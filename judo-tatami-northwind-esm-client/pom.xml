@@ -1,0 +1,1548 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <parent>
+        <groupId>hu.blackbelt.judo.tatami</groupId>
+        <artifactId>judo-tatami-client-parent</artifactId>
+        <version>1.1.0-SNAPSHOT</version>
+        <relativePath>..</relativePath>
+    </parent>
+    
+    <artifactId>judo-tatami-northwind-esm-client</artifactId>
+    <packaging>jar</packaging>
+    <name>Judo :: Tatami :: Northwind Model Flutter Client</name>
+    
+    <properties>
+        <modelFile>${project.basedir}/target/classes/model/northwind-esm.model</modelFile>
+        <modelName>northwind</modelName>
+        <client-target-dir>${project.basedir}/target/classes/model/client</client-target-dir>
+        <client-project-name>${project.artifactId}</client-project-name>
+        <client-generated-actors>*</client-generated-actors>
+        <flutter-home>${project.basedir}/.flutter</flutter-home>
+        <slf4j-version>1.6.2</slf4j-version>
+    </properties>
+
+
+    <build>
+        <plugins>
+            <!-- Report active profiles on console. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-help-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>show-profiles</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>active-profiles</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <version>3.5.1</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <instructions>
+                        <Include-Resource>
+                            {maven-resources}
+                        </Include-Resource>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+    
+    <dependencies>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${slf4j-version}</version>
+        </dependency>
+
+    </dependencies>
+    
+    <profiles>
+        <profile>
+            <id>esm-transformation-pipeline</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if ( !value["skipTests"]) {
+                               true
+                            } else {
+                               false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+
+            <build>
+                <plugins>
+                    <!-- 1. Unpack ESM model -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.1.2</version>
+                        <executions>
+                            <execution>
+                                <id>unpack-northwind-esm-model</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>hu.blackbelt.judo.meta</groupId>
+                                            <artifactId>hu.blackbelt.judo.meta.esm.model.northwind</artifactId>
+                                            <version>${judo-meta-esm-version}</version>
+                                            <outputDirectory>${basedir}/target/classes/model</outputDirectory>
+                                        </artifactItem>
+                                    </artifactItems>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.slf4j</groupId>
+                                <artifactId>slf4j-simple</artifactId>
+                                <version>${slf4j-version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.0.0</version>
+                        <executions>
+ 
+                            <execution>
+                                <id>generate-client-flutter</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>java</goal>
+                                </goals>
+                                <configuration>
+                                    <mainClass>hu.blackbelt.judo.tatami.ui2client.Ui2Client</mainClass>
+                                    <arguments>
+                                        <argument>${basedir}/target/classes/model/northwind-ui.model</argument>
+                                        <argument>northwind</argument>
+                                        <argument>${basedir}/target/classes/model/client</argument>
+                                        <argument>flutter/flutter.yaml</argument>
+                                        <argument>*</argument>
+                                        <argument>${basedir}/target/classes/model/META-INF</argument>
+                                        <argument>${basedir}/target/classes/model</argument>
+                                    </arguments>
+                                    <includeProjectDependencies>true</includeProjectDependencies>
+                                    <includePluginDependencies>true</includePluginDependencies>
+                                    <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                                </configuration>
+                            </execution>
+                            
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>hu.blackbelt.judo.tatami</groupId>
+                                <artifactId>judo-tatami-esm2psm</artifactId>
+                                <version>${judo-tatami-version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>hu.blackbelt.judo.tatami</groupId>
+                                <artifactId>judo-tatami-esm2ui</artifactId>
+                                <version>${project.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>hu.blackbelt.judo.tatami</groupId>
+                                <artifactId>judo-tatami-ui2client</artifactId>
+                                <version>${project.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.slf4j</groupId>
+                                <artifactId>slf4j-simple</artifactId>
+                                <version>${slf4j-version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+
+
+            <plugin>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
+                <version>${judo-tatami-version}</version>
+                <executions>
+                    <execution>
+                        <id>execute-client-from-esm-file</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>esm-default-workflow</goal>
+                        </goals>
+                        <configuration>
+                            <modelName>northwind</modelName>
+                            <destination>${basedir}/target/classes/model</destination>
+                            <esmModelFile>${basedir}/target/classes/model/northwind-esm.model</esmModelFile>
+                            <ignorePsm2Measure>true</ignorePsm2Measure>
+                            <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
+                            <ignoreAsm2Sdk>true</ignoreAsm2Sdk>                            
+                            <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>                            
+                            <ignoreAsm2Expression>true</ignoreAsm2Expression>                            
+                            <ignoreAsm2Script>true</ignoreAsm2Script>                            
+                            <validateModels>true</validateModels>
+                        </configuration>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.slf4j</groupId>
+                        <artifactId>slf4j-simple</artifactId>
+                        <version>${slf4j-version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+
+<!--            
+                    <plugin>
+                        <groupId>org.apache.felix</groupId>
+                        <artifactId>maven-bundle-plugin</artifactId>
+                        <version>3.5.1</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <instructions>
+                                <Judo-Models>name=northwind</Judo-Models>
+                                <Include-Resource>
+                                    {maven-resources},
+                                    target/classes
+                                </Include-Resource>
+                            </instructions>
+                        </configuration>
+                    </plugin>
+-->
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>Windows</id>
+            <activation>
+                <os>
+                    <family>Windows</family>
+                </os>
+            </activation>
+            <properties>
+                <script.executor>powershell.exe</script.executor>
+                <flutter.execute>-c "${basedir}\flutterw.ps1</flutter.execute>
+                <flutter.config.web.execute>-c ${basedir}\flutterw.ps1 config --enable-web</flutter.config.web.execute>
+                <flutter.clean.execute>-c ${basedir}\flutterw.ps1 clean</flutter.clean.execute>
+                <flutter.get.execute>-c ${basedir}\flutterw.ps1 pub get</flutter.get.execute>
+                <flutter.pub.get.execute>-c ${basedir}\flutterw.ps1 pub get</flutter.pub.get.execute>
+                <flutter.pub.upgrade.execute>-c ${basedir}\flutterw.ps1 pub upgrade</flutter.pub.upgrade.execute>
+                <flutter.buildrunner.execute>-c ${basedir}\flutterw.ps1 pub run build_runner build --delete-conflicting-outputs</flutter.buildrunner.execute>
+                <flutter.build.execute>-c ${basedir}\flutterw.ps1 build web --release --dart-define=USE_REQUEST_BASE_URL=true</flutter.build.execute>
+            </properties>
+        </profile>
+        <profile>
+            <id>unix</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <properties>
+                <script.executor>bash</script.executor>
+                <flutter.execute>-c "${basedir}/flutterw</flutter.execute>
+                <flutter.config.web.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw config --enable-web"</flutter.config.web.execute>
+                <flutter.clean.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw clean"</flutter.clean.execute>
+                <flutter.get.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw pub get"</flutter.get.execute>
+                <flutter.pub.get.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw pub get"</flutter.pub.get.execute>
+                <flutter.pub.upgrade.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw pub upgrade"</flutter.pub.upgrade.execute>
+                <flutter.buildrunner.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw pub run build_runner build --delete-conflicting-outputs"</flutter.buildrunner.execute>
+                <flutter.build.execute>-c "chmod +x ${basedir}/flutterw;${basedir}/flutterw build web --dart-define=USE_REQUEST_BASE_URL=true"</flutter.build.execute>
+            </properties>
+
+        </profile>
+
+        <profile>
+            <id>download-flutter-wrapper-unix</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            // This is Groovy.
+                            def flutterwUnix = new File(project.pomFile.parentFile, 'flutterw' )
+                            def flutterwWindows = new File(project.pomFile.parentFile, 'flutterw.ps1' )
+
+                            println("Checking flutter wrapper: " + flutterwUnix)
+                            println("Checking flutter wrapper: " + flutterwWindows)
+                            
+                            if (!flutterwUnix.exists() &&
+                            ( value["smokeTests"] ||
+                                value["allActors"] ||
+                                value["adminActor"] ||
+                                value["authexternaluserActor"] ||
+                                value["authinternaluserActor"] ||
+                                value["externaluserActor"] ||
+                                value["internaluserActor"] )) {
+                                true
+                            } else {
+                               false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <!-- Download flutter wrapper -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>wagon-maven-plugin</artifactId>
+                        <version>1.0</version>
+                        <executions>
+                            <execution>
+                                <id>download-flutter-wrapper-bash-preclean</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>download-single</goal>
+                                </goals>
+                                <configuration>
+                                    <url>https://raw.githubusercontent.com</url>
+                                    <fromFile>BlackbeltTechnology/flutter-wrapper/master/dist/flutterw</fromFile>
+                                    <toDir>${basedir}</toDir>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>download-flutter-wrapper-bash-validate</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>download-single</goal>
+                                </goals>
+                                <configuration>
+                                    <url>https://raw.githubusercontent.com</url>
+                                    <fromFile>BlackbeltTechnology/flutter-wrapper/master/dist/flutterw</fromFile>
+                                    <toDir>${basedir}</toDir>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+
+                    <!-- Execute flutter installer and generate default flutter project skeleton -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>flutter-config-web-enable</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-sources</phase>
+                                <configuration>
+                                    <workingDirectory>${project.basedir}</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.config.web.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>download-flutter-wrapper-windows</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            // This is Groovy.
+                            def flutterwWindows = new File(project.pomFile.parentFile, 'flutterw.ps1' )
+                            println("Checking flutter wrapper windows: " + flutterwWindows)
+                            if (!flutterwWindows.exists() &&
+                            ( value["smokeTests"] ||
+                                value["allActors"] ||
+                                value["adminActor"] ||
+                                value["authexternaluserActor"] ||
+                                value["authinternaluserActor"] ||
+                                value["externaluserActor"] ||
+                                value["internaluserActor"] )) {
+                              true    
+                            } else {
+                              false 
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <!-- Download flutter wrapper -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>wagon-maven-plugin</artifactId>
+                        <version>1.0</version>
+                        <executions>
+                            <execution>
+                                <id>download-flutter-wrapper-ps1-preclean</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>download-single</goal>
+                                </goals>
+                                <configuration>
+                                    <url>https://raw.githubusercontent.com</url>
+                                    <fromFile>BlackbeltTechnology/flutter-wrapper/master/dist/flutterw.ps1</fromFile>
+                                    <toDir>${basedir}</toDir>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>download-flutter-wrapper-ps1-validate</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>download-single</goal>
+                                </goals>
+                                <configuration>
+                                    <url>https://raw.githubusercontent.com</url>
+                                    <fromFile>BlackbeltTechnology/flutter-wrapper/master/dist/flutterw.ps1</fromFile>
+                                    <toDir>${basedir}</toDir>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+
+                    <!-- Execute flutter installer and generate default flutter project skeleton -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>flutter-config-web-enable</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-sources</phase>
+                                <configuration>
+                                    <workingDirectory>${project.basedir}</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.config.web.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        
+        <!-- northwind__admin -->
+        <profile>
+            <id>create-flutter-client-northwind__admin</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if (value["smokeTests"] || value["allActors"] || value["adminActor"]) {
+                              true
+                            } else {
+                              false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+
+            <build>
+                <plugins>
+                    
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            
+                            <execution>
+                                <id>clean-generated-northwind__admin</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__admin/build</directory>
+                                            <includes>
+                                                <include>**/*</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__admin</directory>
+                                            <includes>
+                                                <include>**/*.g.dart</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>create-i10n-dirs-northwind__admin</id>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <tasks>
+                                        <mkdir dir="${client-target-dir}/northwind__admin/lib/admin/l10n/arb"/>
+                                        <mkdir dir="${client-target-dir}/northwind__admin/lib/admin/l10n/dart"/>
+                                    </tasks>
+                                </configuration>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        
+                        <executions>
+                            <execution>
+                                <id>frontend-clean-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.clean.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-pub-get-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.get.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <!--
+                            <execution>
+                                <id>frontend-pub-upgrade-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.upgrade.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            -->
+
+                            <execution>
+                                <id>frontend-buildrunner-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.buildrunner.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-extracti18n-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub run intl_translation:extract_to_arb --output-dir=lib/admin/l10n/arb lib/admin/l10n/app_localizations.dart"</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-generatei18n-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            
+                            <execution>
+                                <id>frontend-build-northwind__admin</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.build.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+					<!--
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.2</version>
+                        <executions>
+                            <execution>
+                                <id>frontend-index-url-replace-northwind__admin</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <basedir>${client-target-dir}/northwind__admin/build/web</basedir>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                    <replacements>
+                                        <replacement>
+                                            <token><![CDATA[<base href="/">]]></token>
+                                            <value><![CDATA[<base href="/northwind/northwind__admin/">]]></value>
+                                        </replacement>
+                                    </replacements>
+                                    <regex>false</regex>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- northwind__authexternaluser -->
+        <profile>
+            <id>create-flutter-client-northwind__authexternaluser</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if (value["smokeTests"] || value["allActors"] || value["authexternaluserActor"]) {
+                              true
+                            } else {
+                              false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            
+                            <execution>
+                                <id>clean-generated-northwind__authexternaluser</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__authexternaluser/build</directory>
+                                            <includes>
+                                                <include>**/*</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__authexternaluser</directory>
+                                            <includes>
+                                                <include>**/*.g.dart</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>create-i10n-dirs-northwind__authexternaluser</id>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <tasks>
+                                        <mkdir dir="${client-target-dir}/northwind__authexternaluser/lib/auth_external_user/l10n/arb"/>
+                                        <mkdir dir="${client-target-dir}/northwind__authexternaluser/lib/auth_external_user/l10n/dart"/>
+                                    </tasks>
+                                </configuration>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        
+                        <executions>
+                            <execution>
+                                <id>frontend-clean-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.clean.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-pub-get-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.get.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <!--
+                            <execution>
+                                <id>frontend-pub-upgrade-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.upgrade.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            -->
+
+                            <execution>
+                                <id>frontend-buildrunner-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.buildrunner.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-extracti18n-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub run intl_translation:extract_to_arb --output-dir=lib/auth_external_user/l10n/arb lib/auth_external_user/l10n/app_localizations.dart"</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-generatei18n-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_external_user/l10n/dart/ --no-use-deferred-loading lib/auth_external_user/l10n/app_localizations.dart lib/auth_external_user/l10n/arb/intl_messages.arb"</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            
+                            <execution>
+                                <id>frontend-build-northwind__authexternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.build.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+					<!--
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.2</version>
+                        <executions>
+                            <execution>
+                                <id>frontend-index-url-replace-northwind__authexternaluser</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <basedir>${client-target-dir}/northwind__authexternaluser/build/web</basedir>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                    <replacements>
+                                        <replacement>
+                                            <token><![CDATA[<base href="/">]]></token>
+                                            <value><![CDATA[<base href="/northwind/northwind__authexternaluser/">]]></value>
+                                        </replacement>
+                                    </replacements>
+                                    <regex>false</regex>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                </plugins>
+            </build>
+        </profile>
+
+
+        <!-- northwind__authinternaluser -->
+        <profile>
+            <id>create-flutter-client-northwind__authinternaluser</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if (value["smokeTests"] || value["allActors"] || value["authinternaluserActor"]) {
+                              true
+                            } else {
+                              false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            
+                            <execution>
+                                <id>clean-generated-northwind__authinternaluser</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__authinternaluser/build</directory>
+                                            <includes>
+                                                <include>**/*</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__authinternaluser</directory>
+                                            <includes>
+                                                <include>**/*.g.dart</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>create-i10n-dirs-northwind__authinternaluser</id>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <tasks>
+                                        <mkdir dir="${client-target-dir}/northwind__authinternaluser/lib/auth_internal_user/l10n/arb"/>
+                                        <mkdir dir="${client-target-dir}/northwind__authinternaluser/lib/auth_internal_user/l10n/dart"/>
+                                    </tasks>
+                                </configuration>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        
+                        <executions>
+                            <execution>
+                                <id>frontend-clean-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.clean.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-pub-get-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.get.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <!--
+                            <execution>
+                                <id>frontend-pub-upgrade-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.upgrade.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            -->
+
+                            <execution>
+                                <id>frontend-buildrunner-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.buildrunner.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-extracti18n-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub run intl_translation:extract_to_arb --output-dir=lib/auth_internal_user/l10n/arb lib/auth_internal_user/l10n/app_localizations.dart"</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-generatei18n-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_internal_user/l10n/dart/ --no-use-deferred-loading lib/auth_internal_user/l10n/app_localizations.dart lib/auth_internal_user/l10n/arb/intl_messages.arb"</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            
+                            <execution>
+                                <id>frontend-build-northwind__authinternaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.build.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+					<!--
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.2</version>
+                        <executions>
+                            <execution>
+                                <id>frontend-index-url-replace-northwind__authinternaluser</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <basedir>${client-target-dir}/northwind__authinternaluser/build/web</basedir>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                    <replacements>
+                                        <replacement>
+                                            <token><![CDATA[<base href="/">]]></token>
+                                            <value><![CDATA[<base href="/northwind/northwind__authinternaluser/">]]></value>
+                                        </replacement>
+                                    </replacements>
+                                    <regex>false</regex>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                </plugins>
+            </build>
+
+        </profile>
+
+        <!-- northwind__externaluser -->
+        <profile>
+            <id>create-flutter-client-northwind__externaluser</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if (value["smokeTests"] || value["allActors"] || value["externaluserActor"]) {
+                              true
+                            } else {
+                              false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            
+                            <execution>
+                                <id>clean-generated-northwind__externaluser</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__externaluser/build</directory>
+                                            <includes>
+                                                <include>**/*</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__externaluser</directory>
+                                            <includes>
+                                                <include>**/*.g.dart</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>create-i10n-dirs-northwind__externaluser</id>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <tasks>
+                                        <mkdir dir="${client-target-dir}/northwind__externaluser/lib/admin/l10n/arb"/>
+                                        <mkdir dir="${client-target-dir}/northwind__externaluser/lib/admin/l10n/dart"/>
+                                    </tasks>
+                                </configuration>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        
+                        <executions>
+                            <execution>
+                                <id>frontend-clean-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.clean.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-pub-get-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.get.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <!--
+                            <execution>
+                                <id>frontend-pub-upgrade-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.upgrade.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            -->
+
+                            <execution>
+                                <id>frontend-buildrunner-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.buildrunner.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-extracti18n-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub run intl_translation:extract_to_arb --output-dir=lib/admin/l10n/arb lib/admin/l10n/app_localizations.dart"</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-generatei18n-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            
+                            <execution>
+                                <id>frontend-build-northwind__externaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.build.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+					<!--
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.2</version>
+                        <executions>
+                            <execution>
+                                <id>frontend-index-url-replace-northwind__externaluser</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <basedir>${client-target-dir}/northwind__externaluser/build/web</basedir>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                    <replacements>
+                                        <replacement>
+                                            <token><![CDATA[<base href="/">]]></token>
+                                            <value><![CDATA[<base href="/northwind/northwind__externaluser/">]]></value>
+                                        </replacement>
+                                    </replacements>
+                                    <regex>false</regex>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                </plugins>
+            </build>
+
+        </profile>
+
+        <!-- northwind__internaluser -->
+        <profile>
+            <id>create-flutter-client-northwind__internaluser</id>
+            <activation>
+                <property>
+                    <name>[ACTIVATOR:GROOVYSCRIPT]</name>
+                    <value>
+                        <![CDATA[
+                            if (value["smokeTests"] || value["allActors"] || value["internaluserActor"]) {
+                              true
+                            } else {
+                              false
+                            }
+                        ]]>
+                    </value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            
+                            <execution>
+                                <id>clean-generated-northwind__internaluser</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>clean</goal>
+                                </goals>
+                                <configuration>
+                                    <filesets>
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__internaluser/build</directory>
+                                            <includes>
+                                                <include>**/*</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                        <fileset>
+                                            <directory>${client-target-dir}/northwind__internaluser</directory>
+                                            <includes>
+                                                <include>**/*.g.dart</include>
+                                            </includes>
+                                            <followSymlinks>false</followSymlinks>
+                                        </fileset>
+
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>create-i10n-dirs-northwind__internaluser</id>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <tasks>
+                                        <mkdir dir="${client-target-dir}/northwind__internaluser/lib/admin/l10n/arb"/>
+                                        <mkdir dir="${client-target-dir}/northwind__internaluser/lib/admin/l10n/dart"/>
+                                    </tasks>
+                                </configuration>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>1.6.0</version>
+                        <configuration>
+                            <environmentVariables>
+                                <FLUTTER_HOME>${flutter-home}</FLUTTER_HOME>
+                            </environmentVariables>
+                        </configuration>
+                        
+                        <executions>
+                            <execution>
+                                <id>frontend-clean-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.clean.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-pub-get-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.get.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <!--
+                            <execution>
+                                <id>frontend-pub-upgrade-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.pub.upgrade.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            -->
+
+                            <execution>
+                                <id>frontend-buildrunner-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.buildrunner.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-extracti18n-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub run intl_translation:extract_to_arb --output-dir=lib/admin/l10n/arb lib/admin/l10n/app_localizations.dart"</commandlineArgs>
+                                </configuration>
+                            </execution>
+
+                            <execution>
+                                <id>frontend-generatei18n-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            
+                            <execution>
+                                <id>frontend-build-northwind__internaluser</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>generate-resources</phase>
+                                <configuration>
+                                    <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
+                                    <executable>${script.executor}</executable>
+                                    <commandlineArgs>${flutter.build.execute}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+					<!--
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.2</version>
+                        <executions>
+                            <execution>
+                                <id>frontend-index-url-replace-northwind__internaluser</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                                <configuration>
+                                    <basedir>${client-target-dir}/northwind__internaluser/build/web</basedir>
+                                    <includes>
+                                        <include>index.html</include>
+                                    </includes>
+                                    <replacements>
+                                        <replacement>
+                                            <token><![CDATA[<base href="/">]]></token>
+                                            <value><![CDATA[<base href="/northwind/northwind__internaluser/">]]></value>
+                                        </replacement>
+                                    </replacements>
+                                    <regex>false</regex>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
