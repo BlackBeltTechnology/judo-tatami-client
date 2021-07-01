@@ -12,9 +12,9 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
-        {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-            {{ variable button.name }}LoadingState = LoadingState(pageState.setDisabledByLoading);
-        {{/ each }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] }}
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/tablepage_sort_variables_init.dart.hbs page=page relation=relation }}
     }
 
     @observable
@@ -80,14 +80,20 @@ abstract class _{{ pageStoreClassName page }} with Store {
         @observable
         bool nextPageIsEmpty = false;
 
-        @observable
-        int {{ fqVariable relation.name }}SortColumnIndex = 0; // TODO: JNG-2716
+        List<ColumnDefinition> {{ fqVariable relation.name }}Columns = [
+            {{# each page.containers.[0].tables.[0].columns as |column| }}
+                ColumnDefinition('{{ getXMIID column.attributeType }}', {{ @index }}, '{{ variable column.attributeType.name }}', {{ isSortableDataType column.attributeType.dataType }}),
+            {{/each}}
+        ];
 
         @observable
-        String {{ fqVariable relation.name }}SortColumnName = '{{ variable page.containers.[0].tables.[0].columns.[0].attributeType.name }}'; // TODO: JNG-2716
+        int {{ fqVariable relation.name }}SortColumnIndex;
 
         @observable
-        bool {{ fqVariable relation.name }}SortAsc = false; // TODO: JNG-2716
+        String {{ fqVariable relation.name }}SortColumnName;
+
+        @observable
+        bool {{ fqVariable relation.name }}SortAsc;
 
         @observable
         Comparator {{ fqVariable relation.name }}SortCompare;
