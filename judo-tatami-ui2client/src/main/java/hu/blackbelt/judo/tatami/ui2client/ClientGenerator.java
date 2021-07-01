@@ -1,6 +1,8 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
 import com.github.jknack.handlebars.Handlebars;
+import com.github.jknack.handlebars.cache.HighConcurrencyTemplateCache;
+import com.github.jknack.handlebars.cache.TemplateCache;
 import com.github.jknack.handlebars.helper.ConditionalHelpers;
 import com.github.jknack.handlebars.io.CompositeTemplateLoader;
 import com.github.jknack.handlebars.io.TemplateLoader;
@@ -31,6 +33,8 @@ public class ClientGenerator {
 
     @Getter
     private final Collection<GeneratorTemplate> generatorTemplates;
+
+    TemplateCache templateCache = new HighConcurrencyTemplateCache();
 
     public ClientGenerator(UiModel uiModel, List<URI> scriptUris, Collection<GeneratorTemplate> generatorTemplates) throws IOException, UiModelResourceSupport.UiValidationException {
 
@@ -69,14 +73,13 @@ public class ClientGenerator {
 
     public Handlebars createHandlebars() {
         Handlebars handlebars = new Handlebars();
-        handlebars.with(scriptDirectoryTemplateLoader);
+        handlebars.with(scriptDirectoryTemplateLoader).with(templateCache);
         handlebars.setStringParams(true);
         handlebars.setCharset(Charsets.UTF_8);
         handlebars.registerHelpers(ConditionalHelpers.class);
         handlebars.prettyPrint(true);
         handlebars.setInfiniteLoops(true);
         handlebars.registerHelpers(FlutterHelper.class);
-
         return handlebars;
     }
 
