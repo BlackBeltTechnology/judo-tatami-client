@@ -125,6 +125,40 @@
                         </dependencies>
                     </plugin>
 
+                    <!-- Generate UI model and client code -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.0.0</version>
+                        <executions>
+                            <execution>
+                                <id>generate-ui</id>
+                                <phase>generate-resources</phase>
+                                <goals>
+                                    <goal>java</goal>
+                                </goals>
+                                <configuration>
+                                    <mainClass>hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork</mainClass>
+                                    <arguments>
+                                        <argument>${basedir}/model/${modelName}.model</argument>
+                                        <argument>${modelName}</argument>
+                                        <argument>${basedir}/target/classes/model/${modelName}-ui.model</argument>
+                                    </arguments>
+                                    <includeProjectDependencies>true</includeProjectDependencies>
+                                    <includePluginDependencies>true</includePluginDependencies>
+                                    <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+
+                            <dependency>
+                                <groupId>hu.blackbelt.judo.tatami</groupId>
+                                <artifactId>judo-tatami-esm2ui</artifactId>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
