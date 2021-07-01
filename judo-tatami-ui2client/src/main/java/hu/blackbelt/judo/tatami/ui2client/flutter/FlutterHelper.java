@@ -8,13 +8,16 @@ import hu.blackbelt.judo.meta.ui.data.*;
 import lombok.SneakyThrows;
 import lombok.extern.java.Log;
 import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
@@ -124,7 +127,7 @@ public class FlutterHelper {
         context.registerFunction("cleanup", FlutterHelper.class.getDeclaredMethod("cleanup", new Class[]{String.class}));
         context.registerFunction("getType", FlutterHelper.class.getDeclaredMethod("getType", new Class[]{VisualElement.class}));
         context.registerFunction("getWidgetTemplate", FlutterHelper.class.getDeclaredMethod("getWidgetTemplate", new Class[]{VisualElement.class}));
-        context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{VisualElement.class}));
+        context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{EObject.class}));
         context.registerFunction("mainAxisAlignment", FlutterHelper.class.getDeclaredMethod("mainAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("crossAxisAlignment", FlutterHelper.class.getDeclaredMethod("crossAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
@@ -133,6 +136,7 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
         context.registerFunction("validatableFlagNeed", FlutterHelper.class.getDeclaredMethod("validatableFlagNeed", new Class[]{RelationType.class}));
@@ -170,7 +174,6 @@ public class FlutterHelper {
         context.registerFunction("getAttributeTypeNamesFromColumnsAndAttributes", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromColumnsAndAttributes", new Class[]{EList.class, EList.class}));
         context.registerFunction("getAttributeTypeNamesFromWidgets", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromWidgets", new Class[]{Container.class}));
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
-        context.registerFunction("isOptionalClassMapper", FlutterHelper.class.getDeclaredMethod("isOptionalClassMapper", new Class[]{ClassType.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
 
         //page store naming
@@ -222,6 +225,13 @@ public class FlutterHelper {
         handlebars.registerHelpers(FlutterHelper.class);
     }
 
+    public static <T> Predicate<T> distinctByKey(
+            Function<? super T, ?> keyExtractor) {
+
+        Map<Object, Boolean> seen = new ConcurrentHashMap<>();
+        return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
+    }
+
     public static boolean isBooleanDataType (DataType dataType) {
         return dataType instanceof BooleanType;
     }
@@ -237,13 +247,27 @@ public class FlutterHelper {
         return flex.getMainAxisSize().getLiteral().toLowerCase();
     }
 
-    public static boolean isOptionalClassMapper(ClassType classType) {
-        return classType.isIsMapped() || classType.getRelations().stream().anyMatch(RelationType::getIsRelationBehaviourTypeRangeable);
-    }
-
     public static boolean isDataTypeFilterable(DataType dataType) {
         String name = openApiDataType(dataType.getName());
         return !name.startsWith("_") && !name.endsWith("Operation");
+    }
+
+    public static List<DataType> getFilterableDataTypes(Application app) {
+        EList<ClassType> classes = app.getClassTypes();
+        List<AttributeType> attributeTypeList = new ArrayList<>();
+
+        for (ClassType clazz : classes) {
+            attributeTypeList.addAll(
+                    clazz.getAttributes().stream()
+                            .filter(attributeType -> attributeType.isIsFilterable())
+                            .collect(Collectors.toList())
+            );
+        }
+
+        return  attributeTypeList.stream()
+                .map(attributeType -> attributeType.getDataType())
+                .filter(distinctByKey(dataType -> getXMIID(dataType)))
+                .collect(Collectors.toList());
     }
 
     public static boolean isOptionalAggregationRelation(RelationType relation) {
@@ -296,8 +320,8 @@ public class FlutterHelper {
         return componentsLocation + visualElementType.eClass().getInstanceClass().getSimpleName().toLowerCase() + ".dart.hbs";
     }
 
-    public static String getXMIID(VisualElement visualElementType) {
-        return ((XMIResource) visualElementType.eResource()).getID(visualElementType);
+    public static String getXMIID(EObject element) {
+        return ((XMIResource) element.eResource()).getID(element);
     }
 
     @Deprecated
