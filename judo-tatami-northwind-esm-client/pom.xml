@@ -626,7 +626,7 @@
                                 <configuration>
                                     <workingDirectory>${client-target-dir}/northwind__admin</workingDirectory>
                                     <executable>${script.executor}</executable>
-                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_*.arb"</commandlineArgs>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
                                 </configuration>
                             </execution>
                             
@@ -842,7 +842,7 @@
                                 <configuration>
                                     <workingDirectory>${client-target-dir}/northwind__authexternaluser</workingDirectory>
                                     <executable>${script.executor}</executable>
-                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_external_user/l10n/dart/ --no-use-deferred-loading lib/auth_external_user/l10n/app_localizations.dart lib/auth_external_user/l10n/arb/intl_*.arb"</commandlineArgs>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_external_user/l10n/dart/ --no-use-deferred-loading lib/auth_external_user/l10n/app_localizations.dart lib/auth_external_user/l10n/arb/intl_messages.arb"</commandlineArgs>
                                 </configuration>
                             </execution>
                             
@@ -1059,7 +1059,7 @@
                                 <configuration>
                                     <workingDirectory>${client-target-dir}/northwind__authinternaluser</workingDirectory>
                                     <executable>${script.executor}</executable>
-                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_internal_user/l10n/dart/ --no-use-deferred-loading lib/auth_internal_user/l10n/app_localizations.dart lib/auth_internal_user/l10n/arb/intl_*.arb"</commandlineArgs>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/auth_internal_user/l10n/dart/ --no-use-deferred-loading lib/auth_internal_user/l10n/app_localizations.dart lib/auth_internal_user/l10n/arb/intl_messages.arb"</commandlineArgs>
                                 </configuration>
                             </execution>
                             
@@ -1276,7 +1276,7 @@
                                 <configuration>
                                     <workingDirectory>${client-target-dir}/northwind__externaluser</workingDirectory>
                                     <executable>${script.executor}</executable>
-                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_*.arb"</commandlineArgs>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
                                 </configuration>
                             </execution>
                             
@@ -1493,7 +1493,7 @@
                                 <configuration>
                                     <workingDirectory>${client-target-dir}/northwind__internaluser</workingDirectory>
                                     <executable>${script.executor}</executable>
-                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_*.arb"</commandlineArgs>
+                                    <commandlineArgs>${flutter.execute} pub pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb"</commandlineArgs>
                                 </configuration>
                             </execution>
                             
