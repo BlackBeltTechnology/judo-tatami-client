@@ -125,6 +125,41 @@
                         </dependencies>
                     </plugin>
 
+                    <plugin>
+                        <groupId>hu.blackbelt.judo.tatami</groupId>
+                        <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
+                        <version>${judo-tatami-version}</version>
+                        <executions>
+                            <execution>
+                                <id>execute-client-from-esm-file</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>esm-default-workflow</goal>
+                                </goals>
+                                <configuration>
+                                    <modelName>${modelName}</modelName>
+                                    <destination>${basedir}/target/classes/model</destination>
+                                    <esmModelFile>${modelFile}</esmModelFile>
+                                    <ignorePsm2Measure>true</ignorePsm2Measure>
+                                    <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
+                                    <ignoreAsm2sdk>true</ignoreAsm2sdk>
+                                    <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>
+                                    <ignoreAsm2Expression>true</ignoreAsm2Expression>
+                                    <ignoreAsm2Script>true</ignoreAsm2Script>
+                                    <ignoreAsm2Keycloak>true</ignoreAsm2Keycloak>
+                                    <validateModels>false</validateModels>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.slf4j</groupId>
+                                <artifactId>slf4j-simple</artifactId>
+                                <version>${slf4j-version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+
                     <!-- Generate UI model and client code -->
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
@@ -140,7 +175,7 @@
                                 <configuration>
                                     <mainClass>hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork</mainClass>
                                     <arguments>
-                                        <argument>${basedir}/model/${modelName}.model</argument>
+                                        <argument>${modelFile}</argument>
                                         <argument>${modelName}</argument>
                                         <argument>${basedir}/target/classes/model/${modelName}-ui.model</argument>
                                     </arguments>
@@ -149,22 +184,8 @@
                                     <cleanupDaemonThreads>false</cleanupDaemonThreads>
                                 </configuration>
                             </execution>
-                        </executions>
-                        <dependencies>
 
-                            <dependency>
-                                <groupId>hu.blackbelt.judo.tatami</groupId>
-                                <artifactId>judo-tatami-esm2ui</artifactId>
-                            </dependency>
-                        </dependencies>
-                    </plugin>
 
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.0.0</version>
-                        <executions>
- 
                             <execution>
                                 <id>generate-client-flutter</id>
                                 <phase>generate-resources</phase>
@@ -174,8 +195,8 @@
                                 <configuration>
                                     <mainClass>hu.blackbelt.judo.tatami.ui2client.Ui2Client</mainClass>
                                     <arguments>
-                                        <argument>${basedir}/target/classes/model/northwind-ui.model</argument>
-                                        <argument>northwind</argument>
+                                        <argument>${basedir}/target/classes/model/${modelName}-ui.model</argument>
+                                        <argument>${modelName}</argument>
                                         <argument>${basedir}/target/classes/model/client</argument>
                                         <argument>flutter/flutter.yaml</argument>
                                         <argument>*</argument>
@@ -187,19 +208,16 @@
                                     <cleanupDaemonThreads>false</cleanupDaemonThreads>
                                 </configuration>
                             </execution>
-                            
+
+
                         </executions>
                         <dependencies>
-                            <dependency>
-                                <groupId>hu.blackbelt.judo.tatami</groupId>
-                                <artifactId>judo-tatami-esm2psm</artifactId>
-                                <version>${judo-tatami-version}</version>
-                            </dependency>
                             <dependency>
                                 <groupId>hu.blackbelt.judo.tatami</groupId>
                                 <artifactId>judo-tatami-esm2ui</artifactId>
                                 <version>${project.version}</version>
                             </dependency>
+
                             <dependency>
                                 <groupId>hu.blackbelt.judo.tatami</groupId>
                                 <artifactId>judo-tatami-ui2client</artifactId>
@@ -210,61 +228,9 @@
                                 <artifactId>slf4j-simple</artifactId>
                                 <version>${slf4j-version}</version>
                             </dependency>
+
                         </dependencies>
                     </plugin>
-
-
-            <plugin>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
-                <version>${judo-tatami-version}</version>
-                <executions>
-                    <execution>
-                        <id>execute-client-from-esm-file</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>esm-default-workflow</goal>
-                        </goals>
-                        <configuration>
-                            <modelName>northwind</modelName>
-                            <destination>${basedir}/target/classes/model</destination>
-                            <esmModelFile>${basedir}/target/classes/model/northwind-esm.model</esmModelFile>
-                            <ignorePsm2Measure>true</ignorePsm2Measure>
-                            <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
-                            <ignoreAsm2Sdk>true</ignoreAsm2Sdk>                            
-                            <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>                            
-                            <ignoreAsm2Expression>true</ignoreAsm2Expression>                            
-                            <ignoreAsm2Script>true</ignoreAsm2Script>                            
-                            <validateModels>true</validateModels>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.slf4j</groupId>
-                        <artifactId>slf4j-simple</artifactId>
-                        <version>${slf4j-version}</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-
-<!--            
-                    <plugin>
-                        <groupId>org.apache.felix</groupId>
-                        <artifactId>maven-bundle-plugin</artifactId>
-                        <version>3.5.1</version>
-                        <extensions>true</extensions>
-                        <configuration>
-                            <instructions>
-                                <Judo-Models>name=northwind</Judo-Models>
-                                <Include-Resource>
-                                    {maven-resources},
-                                    target/classes
-                                </Include-Resource>
-                            </instructions>
-                        </configuration>
-                    </plugin>
--->
                 </plugins>
             </build>
         </profile>
