@@ -57,6 +57,19 @@
   templateName: flutter/lib/error/error_handler.dart.hbs
 
 # ========================================
+# error message
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.dart'"
+  templateName: flutter/lib/error/error_message.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.g.dart'"
+  templateName: flutter/lib/error/error_message.g.dart
+
+# ========================================
 # authentication
 # ========================================
 - overwriteExpression: true
@@ -101,6 +114,17 @@
 # ========================================
 # repositories
 # ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    #repositoryFolderPath(#application.actor) + 'repository_filters.dart'
+  templateName: flutter/lib/repositories/repository_filters.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
@@ -663,4 +687,10 @@
   factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/package.dart'"
   templateName: flutter/lib/utilities/package.dart
+  copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/page_state.dart'"
+  templateName: flutter/lib/ui/utilities/page_state.dart
   copy: true

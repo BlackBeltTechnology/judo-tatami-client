@@ -13,15 +13,16 @@ part of {{ variable ap.name }}.repository;
 
 class {{ repositoryClassName class }} {
 
+  {{# if class.isClassBehaviourTypeTemplateable }}
   //////////////////////////////////////////////////////////////////////////////
   // TEMPLATE (Default)
   //////////////////////////////////////////////////////////////////////////////
   Future<{{ storeClassName class }}> {{ fqVariable class.name }}Default() async {
-    // TODO: NOT SUPPORTED YET
-    // {{ fqClass class.name }} {{ variable class.name }}Response = await DefaultApi(locator<ApiClient>()).{{ fqVariable class.name }}TemplateInstance{{ fqClass name }}();
-    // return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
-    return {{ storeClassName class }}();
+    final response = await DefaultApi(locator<ApiClient>()).{{ repositoryTemplateRequestMethodName class }}();
+    {{ fqClass class.transferObjectTypeName }} data = {{ fqClass class.transferObjectTypeName }}.fromJson(response.toJson());
+    return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}(data);
   }
+  {{/ if }}
   {{# if class.isMapped }}
 
   //////////////////////////////////////////////////////////////////////////////
@@ -88,15 +89,7 @@ class {{ repositoryClassName class }} {
 
     // Sort Attributes
     if (sortColumn != null) {
-                {{# each relation.target.attributes as |attribute| }}
-                    {{# unless (isEnumType attribute.dataType) }}
-                        {{# unless (isBooleanDataType attribute.dataType) }}
-      if (sortColumn == '{{ variable attribute.name }}' ) {
-        orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.{{ variable attribute.name }};
-      }
-                        {{/ unless }}
-                    {{/ unless }}
-                {{/ each }}
+      orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null);
       if (orderBy.attribute != null) {
           orderBy.descending = sortAscending == null ? false : !sortAscending;
           queryCustomizer.orderBy = [orderBy];
@@ -110,29 +103,7 @@ class {{ repositoryClassName class }} {
                 {{# each relation.target.attributes as |attribute| }}
                     {{# if attribute.isFilterable }}
             if (element.attributeName.uncapitalize() == '{{ variable attribute.name }}') {
-                var filter = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}();
-                        {{# if (isStringType attribute.dataType) }}
-                if(element.filterOperation == 'contain'){
-                    filter.value = '%' + (element.filterValue ?? '') + '%';
-                    filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
-                } else if (element.filterOperation == 'beginWith') {
-                    filter.value = (element.filterValue ?? '') + '%';
-                    filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
-                } else {
-                    filter.value = element.filterValue as String;
-                    filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                }
-                        {{/ if }}
-                        {{# if (isEnumType attribute.dataType) }}
-                filter.value = (element.filterValue.toString().split('.').last).toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}ValueEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}ValueEnum.values);
-                filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                        {{/ if }}
-                        {{# unless (isStringType attribute.dataType) }}
-                            {{# unless (isEnumType attribute.dataType) }}
-                filter.value = element.filterValue as {{ dartType attribute.dataType }};
-                filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                            {{/ unless }}
-                        {{/ unless }}
+                var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}](element);
                 queryCustomizer.{{ variable attribute.name }}.add(filter);
             }
                     {{/ if }}
@@ -142,7 +113,7 @@ class {{ repositoryClassName class }} {
             {{/ if }}
 
     if (reverse != null && lastItem != null) {
-      seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass relation.target.name }}From{{ storeClassName relation.target }}(lastItem);
+      seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName relation.target.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}(lastItem);
       seek.reverse = reverse;
     }
     seek.limit = queryLimit ?? 5;
@@ -177,15 +148,7 @@ class {{ repositoryClassName class }} {
 
     // Sort Attributes
     if (sortColumn != null) {
-                {{# each relation.target.attributes as |attribute| }}
-                    {{# unless (isEnumType attribute.dataType) }}
-                        {{# unless (isBooleanDataType attribute.dataType) }}
-      if (sortColumn == '{{ variable attribute.name }}' ) {
-        orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.{{ variable attribute.name }};
-      }
-                        {{/ unless }}
-                    {{/ unless }}
-                {{/ each }}
+      orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null);
       if (orderBy.attribute != null) {
           orderBy.descending = sortAscending == null ? false : !sortAscending;
           queryCustomizer.orderBy = [orderBy];
@@ -199,29 +162,7 @@ class {{ repositoryClassName class }} {
                 {{# each relation.target.attributes as |attribute| }}
                     {{# if attribute.isFilterable }}
             if (element.attributeName.uncapitalize() == '{{ variable attribute.name }}') {
-                var filter = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}();
-                        {{# if (isStringType attribute.dataType) }}
-                if(element.filterOperation == 'contain'){
-                    filter.value = '%' + (element.filterValue ?? '') + '%';
-                    filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
-                } else if (element.filterOperation == 'beginWith') {
-                    filter.value = (element.filterValue ?? '') + '%';
-                    filter.operator_ = {{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.like;
-                } else {
-                    filter.value = element.filterValue as String;
-                    filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                }
-                        {{/ if }}
-                        {{# if (isEnumType attribute.dataType) }}
-                filter.value = (element.filterValue.toString().split('.').last).toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}ValueEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}ValueEnum.values);
-                filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                        {{/ if }}
-                        {{# unless (isStringType attribute.dataType) }}
-                            {{# unless (isEnumType attribute.dataType) }}
-                filter.value = element.filterValue as {{ dartType attribute.dataType }};
-                filter.operator_ = element.filterOperation.toEnum<{{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum>({{ modelName relation.target.name }}ExtensionFilterBy{{ openApiDataType attribute.dataType.name }}OperatorEnum.values);
-                            {{/ unless }}
-                        {{/ unless }}
+                var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}](element);
                 queryCustomizer.{{ variable attribute.name }}.add(filter);
             }
                     {{/ if }}
@@ -231,7 +172,7 @@ class {{ repositoryClassName class }} {
             {{/ if }}
 
     if (reverse != null && lastItem != null) {
-      seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass relation.target.name }}From{{ storeClassName relation.target }}(lastItem);
+      seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName relation.target.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}(lastItem);
       seek.reverse = reverse;
     }
     seek.limit = queryLimit ?? 5;

@@ -11,7 +11,7 @@
 
 part of {{ pageLibraryName page }};
 
-// Container xmi:id="{{ getXMIID this }}"
+{{# if addDebugToTemplate }}// Container xmi:id="{{ getXMIID this }}"{{/ if }}
 Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext context
 
         {{~# if page.isPageTypeDashboard ~}}
@@ -80,7 +80,6 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
                             builder: (_) => {{/ if }}JudoColumn(
                                 col: {{ col }},
                                 row: {{ row }}{{# if (isRefreshTableTypePage page) }} + pageStore.getPlusRowSize{{/ if }},
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                 {{# each this.children as |child| }}
                                     {{# if child }}

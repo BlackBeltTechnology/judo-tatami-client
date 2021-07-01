@@ -1,5 +1,5 @@
 {{ log 'Range action generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
-//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
 {{# if relation.isRelationBehaviourTypeRangeable }}
 @observable
@@ -78,7 +78,7 @@ Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relatio
         ));
 
         List<{{ storeClassName relation.target }}> nextItemsList = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
-        if (nextItemsList.isEmpty) {
+        if (nextItemsList.isEmpty && isNext != null) {
             nextPageIsEmptyFor{{ fqClass relation.name }}Range = true;
             return {{ fqVariable relation.name }}StoreRangeList;
         }
@@ -101,4 +101,4 @@ Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relatio
     }
 }
 {{/ if }}
-//END range_actions.dart.hbs-----{{ relaltion.name }}-----------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//END range_actions.dart.hbs-----{{ relaltion.name }}-----------------------------------------------------------------------------------{{/ if }}

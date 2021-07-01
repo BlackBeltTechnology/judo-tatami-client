@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
-import com.github.jknack.handlebars.io.TemplateLoader;
 import com.github.jknack.handlebars.io.TemplateSource;
 import com.github.jknack.handlebars.io.URLTemplateLoader;
 import lombok.extern.slf4j.Slf4j;
@@ -9,12 +8,17 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Objects;
+import java.util.Stack;
 
 @Slf4j
 public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
     final URI root;
     final ClientGeneratorTemplateLoader parent;
+    final String contextPath;
+    private final ThreadLocal<Stack<String>> pathOrder = ThreadLocal.withInitial(Stack::new);
 
     /**
      * Creates a new {@link ClientGeneratorTemplateLoader}.
@@ -24,9 +28,10 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
      * @param prefix The view prefix. Required.
      * @param suffix The view suffix. Required.
      */
-    public ClientGeneratorTemplateLoader(final ClientGeneratorTemplateLoader parent, final URI root, final String prefix, final String suffix) {
+    public ClientGeneratorTemplateLoader(final ClientGeneratorTemplateLoader parent, final URI root, final String contextPath, final String prefix, final String suffix) {
         this.root = root;
         this.parent = parent;
+        this.contextPath = contextPath;
         setPrefix(prefix);
         setSuffix(suffix);
     }
@@ -38,7 +43,7 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
      * @param prefix The view prefix. Required.
      */
     public ClientGeneratorTemplateLoader(final URI root, final String prefix) {
-        this(null, root, prefix, DEFAULT_SUFFIX);
+        this(null, root, UriHelper.lastPart(root.toString()), prefix, DEFAULT_SUFFIX);
     }
 
     /**
@@ -49,7 +54,7 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
      * @param prefix The view prefix. Required.
      */
     public ClientGeneratorTemplateLoader(final ClientGeneratorTemplateLoader parent, final URI root, final String prefix) {
-        this(parent, root, prefix, DEFAULT_SUFFIX);
+        this(parent, root, UriHelper.lastPart(root.toString()), prefix, DEFAULT_SUFFIX);
     }
 
     /**
@@ -69,22 +74,61 @@ public class ClientGeneratorTemplateLoader extends URLTemplateLoader {
      * @param root The base URI used for loading.. Required.
      */
     public ClientGeneratorTemplateLoader(final ClientGeneratorTemplateLoader parent, final URI root) {
-        this(parent, root, "/");
+        this(parent, root, UriHelper.lastPart(root.toString()), "/", DEFAULT_SUFFIX);
     }
 
+    private String getOverriddenLocationRelativePath(String loc) {
+        return loc.replace(getSuffix(), ".override" + getSuffix());
+    }
+
+    @Override
+    public String getSuffix() {
+        String original = super.getSuffix();
+        return !Objects.equals(original, "") ? original : DEFAULT_SUFFIX;
+    }
 
     @Override
     public TemplateSource sourceAt(final String location) throws IOException {
+        String loc = location;
+        if (location.startsWith(contextPath + "/")) {
+            loc = location.substring(contextPath.length() + 1);
+        }
+        String overrideRelativePath = getOverriddenLocationRelativePath(loc);
+
+        // Need to make sure:
+        // - prevent infinite loops for normal flows where override falls back internally to original template
+        // - devs can explicitly load overrides, e.g. recurse with override
+        if (!loc.equals(overrideRelativePath) && loc.endsWith(getSuffix()) && pathOrder.get().size() > 0 && !pathOrder.get().lastElement().equals(overrideRelativePath)) {
+            pathOrder.get().push(overrideRelativePath);
+            try {
+                URL overrideFullPath = new URI(this.root.toString() + overrideRelativePath).normalize().toURL();
+                try (InputStream is = overrideFullPath.openStream()) {
+                    if (is != null && is.available() > 0) {
+                        return sourceAtInternal(overrideRelativePath, location);
+                    }
+                    return sourceAtInternal(loc, location);
+                } catch (Exception e) {
+                    return sourceAtInternal(loc, location);
+                }
+            } catch (URISyntaxException e) {
+                return sourceAtInternal(loc, location);
+            }
+        }
+        pathOrder.get().push(loc);
+        return sourceAtInternal(loc, location);
+    }
+
+    public TemplateSource sourceAtInternal(final String loc, final String originalLoc) throws IOException {
         try {
-            return super.sourceAt(location);
+            return super.sourceAt(loc);
         } catch (IOException ex) {
             // try next loader in the chain.
-            log.trace("Unable to resolve: {}, trying next loader in the chain.", location);
+            log.trace("Unable to resolve: {}, trying next loader in the chain.", originalLoc);
         }
         if (parent != null) {
-            return parent.sourceAt(location);
+            return parent.sourceAt(loc);
         } else {
-            throw new FileNotFoundException(location);
+            throw new FileNotFoundException(originalLoc);
         }
     }
 

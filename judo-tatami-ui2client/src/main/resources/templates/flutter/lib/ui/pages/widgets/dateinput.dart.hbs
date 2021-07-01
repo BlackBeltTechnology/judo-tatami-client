@@ -1,70 +1,33 @@
 {{~ log 'Date field generation for' (variable application.name) '-' (fqClass page.name)'page'(variable page.dataElement.target.name) attributeType.name level='debug' ~}}
-//START xmi:id="{{ getXMIID this }}" dateinput.dart.hbs-----{{ page.dataElement.target.name }}----------------------------------------------------------------------------
-{{# if (isViewTypePage page) }}
+{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" dateinput.dart.hbs-----{{ page.dataElement.target.name }}----------------------------------------------------------------------------{{/ if }}
 Observer(
     builder: (_) => JudoDateInput(
-        key: UniqueKey(),
+        key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ name }}']{{/ if }},
+        {{# if (isPageValidatable page) }}
+        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
+        {{/ if }}
         col: {{ col }},
-        row: {{ row }},
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# if disabled }}
+            disabled: true,
+        {{ else if enabledBy }}
+            disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
+        {{/ if }}
         initialDate: targetStore.{{ variable attributeType.name }},
-      {{# if this.isLabelVisible }}
+        {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
-      {{/ if }}
-        inCard: {{ isInCard }},
-      {{# if this.isIconVisible }}
+        {{/ if }}
+        {{# if isInCard }}inCard: true,{{/ if }}
+        {{# if this.isIconVisible }}
         icon: Icon(getIconByString('{{ this.icon.name }}')),
-      {{/ if }}
-        readOnly: true,
-    ),
-),
-{{/ if }}
-
-{{# if (isCreateTypePage page) }}
-Observer(
-    builder: (_) => JudoDateInput(
-        key: inputWidgetKeyMap['{{ name }}'],
-        col: {{ col }},
-        row: {{ row }},
-        mandatory: {{ attributeType.isRequired }},
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-        initialDate: targetStore.{{ variable attributeType.name }},
-      {{# if this.isLabelVisible }}
-        label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
-      {{/ if }}
-      {{# if this.isIconVisible }}
-        icon: Icon(getIconByString('{{ this.icon.name }}')),
-      {{/ if }}
-        inCard: {{ isInCard }},
+        {{/ if }}
+        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
+        {{# unless (isViewTypePage page) }}
+        {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) => targetStore.set{{ className attributeType.name }}(value),
         firstDate: DateTime(DateTime.now().year - 5), // TODO: revisit this line
         lastDate: DateTime(DateTime.now().year + 5), // TODO: revisit this line
-        readOnly: {{ attributeType.isReadOnly }},
+        {{/ unless }}
     ),
 ),
-{{/ if }}
-
-{{# if page.isPageTypeUpdate }}
-Observer(
-    builder: (_) => JudoDateInput(
-        key: inputWidgetKeyMap['{{ name }}'],
-        col: {{ col }},
-        row: {{ row }},
-        mandatory: {{ attributeType.isRequired }},
-        disabled: {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-        initialDate: targetStore.{{ variable attributeType.name }},
-      {{# if this.isLabelVisible }}
-        label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
-      {{/ if }}
-      {{# if this.isIconVisible }}
-        icon: Icon(getIconByString('{{ this.icon.name }}')),
-      {{/ if }}
-        inCard: {{ isInCard }},
-        onChanged: (value) => targetStore.set{{ className attributeType.name }}(value),
-        firstDate: DateTime(DateTime.now().year - 5), // TODO: revisit this line
-        lastDate: DateTime(DateTime.now().year + 5), // TODO: revisit this line
-        readOnly: {{ attributeType.isReadOnly }},
-    ),
-),
-{{/ if }}
-//END dateinput.dart.hbs-----{{ page.dataElement.target.name }}------------------------------------------------------------------------------
+{{# if addDebugToTemplate }}//END dateinput.dart.hbs-----{{ page.dataElement.target.name }}------------------------------------------------------------------------------{{/ if }}
