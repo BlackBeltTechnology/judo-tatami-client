@@ -1,4 +1,4 @@
-﻿<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>hu.blackbelt.judo.tatami</groupId>
     <artifactId>judo-tatami-client-parent</artifactId>
@@ -57,8 +57,8 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20210623_162057_67f22ca_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20210623_040501_fa9a28d_feature_JNG_2774_UiListOrder</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20210701_125334_d93146e8_develop</judo-tatami-version>
+        <judo-meta-ui-version>1.0.0.20210623_065203_19c0fbd_develop</judo-meta-ui-version>
+        <judo-tatami-version>1.1.0.20210701_203626_68e0fff7_develop</judo-tatami-version>
 
 
         <!-- Xtend / Xcore -->
