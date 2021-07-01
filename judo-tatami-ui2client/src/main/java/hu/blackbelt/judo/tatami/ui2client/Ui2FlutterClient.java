@@ -77,7 +77,6 @@ public class Ui2FlutterClient {
                                              String openapiYamlNameTemplate,
                                              File overridePath
     ) throws Exception {
-        GeneratorIgnore generatorIgnore = new GeneratorIgnore(targetDirectory.toPath());
         UiModel uiModel = UiModel.loadUiModel(
                 UiModel.LoadArguments.uiLoadArgumentsBuilder().file(uiModelFile).name(modelName));
 
@@ -103,7 +102,6 @@ public class Ui2FlutterClient {
 
         new ObjectMapper().writeValue(new File(targetDirectory, modelName + ".json"), clientNames);
 
-        String finalProjectSkeleton = projectSkeleton;
         String finalOpenapiYamlNameTemplate = openapiYamlNameTemplate;
         generatedApps.entrySet().stream()
                 .forEach(getDirectoryWriter(targetDirectory, OUTPUT_NAME_GENERATOR_FUNCTION, log).andThen(e -> {
@@ -136,35 +134,6 @@ public class Ui2FlutterClient {
                             } catch (IOException e2) {
                                 throw new RuntimeException(e2);
                             }
-                        }
-                    }
-
-                    if (finalProjectSkeleton != null) {
-                        File mergeDirectory = new File(finalProjectSkeleton);
-                        if (!mergeDirectory.exists() || !mergeDirectory.isDirectory()) {
-                            throw new RuntimeException(finalProjectSkeleton + " does not exists or not directory");
-                        }
-
-                        Path sourceDir = mergeDirectory.toPath();
-                        Path destinationDir = new File(targetDirectory, clientName).toPath();
-
-                        log.info("Merge " + sourceDir.toString() + " to " + destinationDir.toString());
-
-                        // Traverse the file tree and copy each file/directory.
-                        try {
-                            Files.walk(sourceDir)
-                                    .forEach(sourcePath -> {
-                                        try {
-                                            Path targetPath = destinationDir.resolve(sourceDir.relativize(sourcePath));
-                                            if (!Files.exists(targetPath) && !generatorIgnore.shouldExcludeFile(targetPath)) {
-                                                Files.copy(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
-                                            }
-                                        } catch (IOException e1) {
-                                            throw new RuntimeException(e1);
-                                        }
-                                    });
-                        } catch (IOException e2) {
-                            throw new RuntimeException(e2);
                         }
                     }
                 }));
