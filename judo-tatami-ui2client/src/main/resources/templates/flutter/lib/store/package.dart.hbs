@@ -10,6 +10,7 @@
 library {{ variable ap.name }}.store;
 
 import 'dart:convert';
+{{> flutter/lib/store/package_extra.dart.hbs ap=ap application=application }}
 
 import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
