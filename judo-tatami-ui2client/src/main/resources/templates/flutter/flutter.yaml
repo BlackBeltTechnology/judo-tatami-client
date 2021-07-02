@@ -694,3 +694,15 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/page_state.dart'"
   templateName: flutter/lib/ui/utilities/page_state.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/column_definition.dart'"
+  templateName: flutter/lib/ui/utilities/column_definition.dart
+  copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/column_sort_helper.dart'"
+  templateName: flutter/lib/ui/utilities/column_sort_helper.dart.hbs
+  copy: true

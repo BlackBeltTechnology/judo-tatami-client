@@ -1,0 +1,21 @@
+{{# each container.links as |table| }}
+    {{# with table.dataElement as |targetRelation| }}
+        {{# if targetRelation.isRelationBehaviourTypeRangeable }}
+            // Rangeable (table) sorting variables init with default values
+            {{ fqVariable targetRelation.name }}SortColumnIndexRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).index; // TODO: JNG-2716
+            {{ fqVariable targetRelation.name }}SortColumnNameRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).name; // TODO: JNG-2716
+            {{ fqVariable targetRelation.name }}SortAscRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).asc; // TODO: JNG-2716
+        {{/ if }}
+    {{/ with }}
+{{/ each }}
+
+{{# each container.links as |table| }}
+    {{# with table.dataElement as |targetRelation| }}
+        {{# if targetRelation.isRelationBehaviourTypeRangeable }}
+            // Rangeable (link) sorting variables init with default values
+            {{ fqVariable targetRelation.name }}SortColumnIndexRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).index; // TODO: JNG-2716
+            {{ fqVariable targetRelation.name }}SortColumnNameRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).name; // TODO: JNG-2716
+            {{ fqVariable targetRelation.name }}SortAscRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable targetRelation.name }}RangeColumns).asc; // TODO: JNG-2716
+        {{/ if }}
+    {{/ with }}
+{{/ each }}

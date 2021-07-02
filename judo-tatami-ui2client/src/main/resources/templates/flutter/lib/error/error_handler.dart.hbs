@@ -86,7 +86,7 @@ class ErrorHandler {
           });
 
           if (fieldErrorsExist) {
-            _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Please make sure all fields are filled in correctly.'), ErrorLevel.error);
+            _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Please make sure all fields are filled in correctly.'), ErrorLevel.error, customSnackDuration: Duration(seconds: 2));
           }
           
           errorList.forEach((element) => _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, element.message), element.level));
@@ -94,16 +94,13 @@ class ErrorHandler {
           ErrorHandler errorHandler = fromJson(decodedErrorJson);
           _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, errorHandler.message), errorHandler.level);
         }
-      } on Exception catch(error) {
-        print(error);
-        _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), ErrorLevel.error);
-      } on Error catch(error) {
+      } catch(error) {
         print(error);
         _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), ErrorLevel.error);
       }
     }
 
-    static void _showJudoSnack(BuildContext context, String message, ErrorLevel errorLevel) {
+    static void _showJudoSnack(BuildContext context, String message, ErrorLevel errorLevel, {Duration customSnackDuration}) {
       if (context == null || message == null) return;
       final navigation = locator<NavigationState>();
 
@@ -119,7 +116,7 @@ class ErrorHandler {
             ),
           ],
         ),
-        duration: _getDurationByErrorLevel(errorLevel),
+        duration: customSnackDuration ?? _getDurationByErrorLevel(errorLevel),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10.0),
