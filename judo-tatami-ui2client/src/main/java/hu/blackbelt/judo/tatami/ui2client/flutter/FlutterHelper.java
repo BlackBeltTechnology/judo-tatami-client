@@ -13,9 +13,11 @@ import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
@@ -134,6 +136,7 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
         context.registerFunction("validatableFlagNeed", FlutterHelper.class.getDeclaredMethod("validatableFlagNeed", new Class[]{RelationType.class}));
@@ -223,6 +226,13 @@ public class FlutterHelper {
         handlebars.registerHelpers(FlutterHelper.class);
     }
 
+    public static <T> Predicate<T> distinctByKey(
+            Function<? super T, ?> keyExtractor) {
+
+        Map<Object, Boolean> seen = new ConcurrentHashMap<>();
+        return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
+    }
+
     public static boolean isBooleanDataType (DataType dataType) {
         return dataType instanceof BooleanType;
     }
@@ -245,6 +255,24 @@ public class FlutterHelper {
     public static boolean isDataTypeFilterable(DataType dataType) {
         String name = openApiDataType(dataType.getName());
         return !name.startsWith("_") && !name.endsWith("Operation");
+    }
+
+    public static List<DataType> getFilterableDataTypes(Application app) {
+        EList<ClassType> classes = app.getClassTypes();
+        List<AttributeType> attributeTypeList = new ArrayList<>();
+
+        for (ClassType clazz : classes) {
+            attributeTypeList.addAll(
+                    clazz.getAttributes().stream()
+                            .filter(attributeType -> attributeType.isIsFilterable())
+                            .collect(Collectors.toList())
+            );
+        }
+
+        return  attributeTypeList.stream()
+                .map(attributeType -> attributeType.getDataType())
+                .filter(distinctByKey(dataType -> getXMIID(dataType)))
+                .collect(Collectors.toList());
     }
 
     public static boolean isOptionalAggregationRelation(RelationType relation) {
