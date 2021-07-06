@@ -508,6 +508,28 @@
     '/ui/drawer_items.dart'
   templateName: flutter/lib/ui/drawer_items.dart.hbs
 
+- overwriteExpression: true
+  factoryExpression: "#application"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/ui/widgets/user.dart'
+  templateName: flutter/lib/ui/widgets/user.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#self"
+
+- overwriteExpression: true
+  factoryExpression: "#application"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/ui/widgets/app_name_and_slogan.dart'
+  templateName: flutter/lib/ui/widgets/app_name_and_slogan.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#self"
+
 # ========================================
 # navigation registry
 # ========================================
