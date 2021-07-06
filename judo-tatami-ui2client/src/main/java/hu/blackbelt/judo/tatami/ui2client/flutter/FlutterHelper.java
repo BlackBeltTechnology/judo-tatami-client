@@ -411,7 +411,7 @@ public class FlutterHelper {
 
     @Deprecated
     public static String fqVariable(String fqName) {
-        return StringUtils.uncapitalize(fqClass(fqName));
+        return reserved(StringUtils.uncapitalize(fqClass(fqName)));
     }
 
     @Deprecated
@@ -827,11 +827,12 @@ public class FlutterHelper {
     }
 
     private static String getCamelCaseVersion(String token) {
-        return StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining()));
+        return reserved(StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining())));
     }
 
     private static String getFileNameVersion(String token) {
-        return token.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+        String input = token.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+        return reserved(input);
     }
 
     private static String getClassName(ClassType type) {
