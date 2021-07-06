@@ -55,7 +55,7 @@
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20210623_162057_67f22ca_develop</judo-meta-esm-version>
         <judo-meta-ui-version>1.0.0.20210623_065203_19c0fbd_develop</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20210701_203626_68e0fff7_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20210702_223247_35d6a2b2_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20210702_170106_83b8ed4_develop</judo-tatami-core-version>
 
         <!-- Xtend / Xcore -->
@@ -460,6 +460,68 @@
                 <module>judo-tatami-ui2client</module>
                 <module>judo-tatami-northwind-esm-client</module>
             </modules>
+        </profile>
+
+        <profile>
+            <id>generate-checksum</id>
+            <activation>
+                <property>
+                    <name>ignore_checksum</name>
+                    <value>!true</value>
+                </property>
+            </activation>
+
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>net.nicoulaj.maven.plugins</groupId>
+                  <artifactId>checksum-maven-plugin</artifactId>
+                  <version>1.10</version>
+                  <executions>
+                    <execution>
+                      <goals>
+                        <goal>artifacts</goal>
+                      </goals>
+                    </execution>
+                  </executions>
+                  <configuration>
+                    <csvSummary>true</csvSummary>
+                    <csvSummaryFile>artifacts-checksums.csv</csvSummaryFile>
+                    <xmlSummary>true</xmlSummary>
+                    <xmlSummaryFile>artifacts-checksums.xml</xmlSummaryFile>
+                  </configuration>
+                </plugin>
+        
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.2.0</version>
+                    <executions>
+                        <execution>
+                            <id>attach-checksum-artifacts</id>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>attach-artifact</goal>
+                            </goals>
+                            <configuration>
+                                <artifacts>
+                                    <artifact>
+                                        <file>${basedir}/target/artifacts-checksums.csv</file>
+                                        <type>csv</type>
+                                        <classifier>checksum</classifier>
+                                    </artifact>
+                                    <artifact>
+                                        <file>${basedir}/target/artifacts-checksums.xml</file>
+                                        <type>xml</type>
+                                        <classifier>checksum</classifier>
+                                    </artifact>
+                                </artifacts>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+              </plugins>
+            </build>
         </profile>
 
         <profile>
