@@ -34,9 +34,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
     }.asObservable();
 
-    // TODO: review that this is necessary in all cases
-    bool validatable = false;
-
 {{# each page.containers.[0].tables as |table| }}
     @observable
     int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
