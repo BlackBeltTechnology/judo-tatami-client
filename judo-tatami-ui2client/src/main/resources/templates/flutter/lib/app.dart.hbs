@@ -28,6 +28,8 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_service.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/user.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/app_name_and_slogan.dart';
 
 Future<bool> hasActorMenuAccess() async {
 {{# if application.principal }}
@@ -157,9 +159,9 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                             child:
                                                                 Column(
                                                                     children: [
-                                                                        appNameAndSlogan(context),
+                                                                        AppNameAndSlogan(),
                                                                         Container(height: 13.3*3,),
-                                                                        _auth.isAuthenticationRequired() ? user(context) : Container(),
+                                                                        _auth.isAuthenticationRequired() ? User(auth: _auth) : Container(),
                                                                         Container(height: 13.3*3,),
                                                                         const Divider(),
                                                                     ],
@@ -241,69 +243,5 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                 ),
             )).toList(),
         ) : Container();
-    }
-
-    Widget appNameAndSlogan(BuildContext context) {
-        ThemeData theme = Theme.of(context);
-        return Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-                Container(
-                    alignment: Alignment.topLeft,
-                    child:
-                    Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                            Text(AppLocalizations.of(context).lookUpValue(context, '{{ modelPackage application.name }}'),
-                              style: JudoComponentCustomizer.get().getAppNameTextStyle(theme)),
-                            Text(AppLocalizations.of(context).lookUpValue(context, '{{ path application.name }}'),
-                              style: JudoComponentCustomizer.get().getActorNameTextStyle(theme)),
-                        ],
-                    )
-                ),
-
-                Expanded(child: Text("")),
-            ]);
-    }
-
-    Widget user(BuildContext context) {
-        ThemeData theme = Theme.of(context);
-        var authInfo = _auth.getAuthInfo();
-
-        return Row(
-            children: [
-                Image(
-                    width: 64,
-                    height: 64,
-                    image: AssetImage('assets/ninja.png')
-                ),
-
-                Container(width: 16,),
-
-                Column(children: [
-                    Observer(
-                        builder: (_) => Text(authInfo.userName == null ? "" : authInfo.userName,
-                            style: JudoComponentCustomizer.get().getUserNameTextStyle(theme),
-                        ),
-                    ),
-
-                    Observer(
-                        builder: (_) => Text(authInfo.email == null ? "" : authInfo.email,
-                            style: JudoComponentCustomizer.get().getActorNameTextStyle(theme),
-                        ),
-                    )
-                ],)
-
-            ],
-        );
-
-
-        Observer(
-            builder: (_) => Text(authInfo.userName == null ? " - " : authInfo.userName,
-                style: JudoComponentCustomizer.get().getActorNameTextStyle(theme),
-            ),
-        );
     }
 }
