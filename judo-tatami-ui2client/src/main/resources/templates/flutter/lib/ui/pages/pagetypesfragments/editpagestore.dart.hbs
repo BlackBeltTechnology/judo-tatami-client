@@ -33,10 +33,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
     }.asObservable();
 
-    {{# if (validatableFlagNeed relation) }}
-    bool validatable = true;
-    {{/ if }}
-
     {{# if relation.isRelationBehaviourTypeRefreshable }}
     @action
     Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {

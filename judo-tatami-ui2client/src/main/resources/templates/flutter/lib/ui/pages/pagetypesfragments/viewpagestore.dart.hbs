@@ -23,10 +23,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     @observable
     {{ storeClassName relation.target }} targetStore;
 
-    {{# if (validatableFlagNeed relation) }}
-        bool validatable = true;
-    {{/ if }}
-
     {{# if page.isPageTypeDashboard }}
         {{# if relation.isRelationBehaviourTypeListable }}
             @observable
