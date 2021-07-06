@@ -1,0 +1,9 @@
+/// REFRESH (Reload with Signed ID)
+Future<{{ storeClassName class }}> {{ fqVariable class.name }}GetByIdentifier({{ storeClassName class }} target, {String mask}) async {
+    var queryCustomizer = {{ modelName class.name }}Extension{{ packageName class.name }}QueryCustomizer{{ className class.name }}();
+    if (mask != null) {
+        queryCustomizer.mask = mask;
+    }
+    {{ fqClass class.transferObjectTypeName }} {{ variable class.name }}Response = await DefaultApi(locator<ApiClient>()).{{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}(target.internal__signedIdentifier, input: queryCustomizer);
+    return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
+}
