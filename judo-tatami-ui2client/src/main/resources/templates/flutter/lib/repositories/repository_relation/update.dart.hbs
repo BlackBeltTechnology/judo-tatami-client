@@ -1,0 +1,4 @@
+/// UPDATE
+Future<{{ storeClassName relation.target }}> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Update({{ storeClassName relation.owner }} owner, {{ storeClassName relation.target }} target) async {
+    return await locator<{{ repositoryClassName application.actor }}>().{{ fqVariable relation.target.name }}Update(target);
+}
