@@ -1,0 +1,16 @@
+part of {{ variable name }}.rest;
+
+class JudoApiClient implements ApiClient {
+    BaseOptions _baseOptions;
+    Dio _dio;
+
+    ApiClient({BaseOptions baseOptions}) {
+        _baseOptions = baseOptions;
+        _dio = Dio(_baseOptions);
+    }
+
+    Dio getDio() {
+        return _dio;
+    }
+
+}

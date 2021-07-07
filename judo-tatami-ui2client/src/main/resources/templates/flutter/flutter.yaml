@@ -130,6 +130,57 @@
       expression: "#application.dataTypes"
 
 # ========================================
+# apis
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/package.dart'"
+  templateName: flutter/lib/rest/package.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models.dart'"
+  templateName: flutter/lib/rest/api_models.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_client.dart'"
+  templateName: flutter/lib/rest/api_client.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/judo_api_client.dart'"
+  templateName: flutter/lib/rest/judo_api_client.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+# ========================================
 # repositories
 # ========================================
 - overwriteExpression: true
