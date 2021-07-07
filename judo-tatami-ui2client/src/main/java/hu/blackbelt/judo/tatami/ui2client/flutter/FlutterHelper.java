@@ -218,6 +218,9 @@ public class FlutterHelper {
         context.registerFunction("repositoryRelationName", FlutterHelper.class.getDeclaredMethod("repositoryRelationName", new Class[]{RelationType.class}));
         context.registerFunction("repositoryTemplateRequestMethodName", FlutterHelper.class.getDeclaredMethod("repositoryTemplateRequestMethodName", new Class[]{ClassType.class}));
 
+        //rest
+        context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
+
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
@@ -1192,6 +1195,37 @@ public class FlutterHelper {
                 .concat(getCamelCaseVersion(relation.getOwnerSimpleName()))
                 .concat("RepositoryFor")
                 .concat(getCamelCaseVersion(relation.getName()));
+    }
+
+    //rest
+    public static String restReturnTypeName(ClassType classType) {
+        return String.join(
+                "",
+                modelName(classType.getFQName()),
+                classType.isIsOptional() ? "OptionalTransferobjecttypes" : "",
+                fqClassWithoutModel(classType.getName())
+        );
+    }
+
+    public static List<RestMethod> restMethods(Application application) {
+        List<RestMethod> methods = new ArrayList<>();
+
+        application.getDataElements().forEach(dataElementType -> {
+            ClassType dataElement = (ClassType) dataElementType;
+            dataElement.getBehaviours().forEach(classBehaviourType -> {
+                ClassBehaviourType behaviour = (ClassBehaviourType) classBehaviourType;
+                if (behaviour.getName().equals(ClassBehaviourType.TEMPLATE.getName())) {
+                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
+                    String methodName = prefix + "GetTemplate" + className(dataElement.getName());
+                    RestMethod restMethod = new RestMethod(restReturnTypeName(dataElement), methodName);
+                    restMethod.addNamedParam("Options", "options");
+
+                    methods.add(restMethod);
+                }
+            });
+        });
+
+        return methods;
     }
 
     //page store naming
