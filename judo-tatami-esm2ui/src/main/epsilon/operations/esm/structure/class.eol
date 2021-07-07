@@ -47,6 +47,7 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
     clazz.setPackageNameTokens(self);
     
     clazz.isMapped = self.isMapped();
+    clazz.isOptional = self.isMapped();
 
     if (esmUtils.isRefreshSupported(self)) {
         clazz.behaviours.add(UI!ui::data::ClassBehaviourType#REFRESH);

@@ -2,17 +2,23 @@
 {{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
 {{# if relation.isRelationBehaviourTypeRangeable }}
+    List<ColumnDefinition> {{ fqVariable relation.name }}RangeColumns = [
+    {{# each table.filters as |column| }}
+            ColumnDefinition('{{ getXMIID column.attributeType }}', {{ @index }}, '{{ variable column.attributeType.name }}', {{ isSortableDataType column.attributeType.dataType }}),
+    {{/each}}
+    ];
+
 @observable
 ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
 
 @observable
-int {{ fqVariable relation.name }}SortColumnIndexRange = 0; // TODO: JNG-2716
+int {{ fqVariable relation.name }}SortColumnIndexRange;
 
 @observable
-String {{ fqVariable relation.name }}SortColumnNameRange = '{{ table.filters.[0].attributeType.name }}'; // TODO: JNG-2716
+String {{ fqVariable relation.name }}SortColumnNameRange;
 
 @observable
-bool {{ fqVariable relation.name }}SortAscRange = false; // TODO: JNG-2716
+bool {{ fqVariable relation.name }}SortAscRange;
 
 @observable
 Comparator {{ fqVariable relation.name }}SortCompareRange;

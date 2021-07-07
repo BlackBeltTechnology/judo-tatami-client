@@ -11,50 +11,50 @@ part of {{ variable ap.name }}.repository;
 
 typedef FilterCreator = dynamic Function(FilterStore filterStore);
 
-enum filter_key {
-{{# each dataTypes as |dataType| }}
-    {{# if (isDataTypeFilterable dataType) }}
-        {{ openApiDataType dataType.name }},
-    {{/if}}
-{{/ each }}
-}
+{{# if (hasFilterableDataTypes application) }}
+    enum filter_key {
+        {{# each (getFilterableDataTypes application) as |dataType| }}
+            {{ openApiDataType dataType.name }},
+        {{/ each }}
+    }
 
-{{# each dataTypes as |dataType| }}
-    {{# if (isDataTypeFilterable dataType) }}
+    {{# each (getFilterableDataTypes application) as |dataType| }}
         {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }} createFilterBy{{ openApiDataType dataType.name }}(FilterStore filterStore) {
-        {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }} filter = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}();
-        {{# if (isStringType dataType) }}
-            if (filterStore.filterOperation == 'contain') {
-            filter.value = '%' + (filterStore.filterValue ?? '') + '%';
-            filter.operator_ = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.like;
-            } else if (filterStore.filterOperation == 'beginWith') {
-            filter.value = (filterStore.filterValue ?? '') + '%';
-            filter.operator_ = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.like;
-            } else {
-            filter.value = filterStore.filterValue as String;
-            filter.operator_ = filterStore.filterOperation.toEnum<{{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum>({{ modelName dataType.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.values);
+            {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }} filter = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}();
+
+            {{# if (isStringType dataType) }}
+                if (filterStore.filterOperation == 'contain') {
+                    filter.value = '%' + (filterStore.filterValue ?? '') + '%';
+                    filter.operator_ = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.like;
+                } else if (filterStore.filterOperation == 'beginWith') {
+                    filter.value = (filterStore.filterValue ?? '') + '%';
+                    filter.operator_ = {{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.like;
+                } else {
+                    filter.value = filterStore.filterValue as String;
+                    filter.operator_ = filterStore.filterOperation.toEnum<{{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum>({{ modelName dataType.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.values);
                 }
-        {{/ if }}
-        {{# if (isEnumType dataType) }}
+            {{/ if }}
+
+            {{# if (isEnumType dataType) }}
                 filter.value = (filterStore.filterValue.toString().split('.').last).toEnum<{{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}ValueEnum>({{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}ValueEnum.values);
                 filter.operator_ = filterStore.filterOperation.toEnum<{{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum>({{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.values);
-        {{/ if }}
-        {{# unless (isStringType dataType) }}
-            {{# unless (isEnumType dataType) }}
+            {{/ if }}
+
+            {{# unless (isStringType dataType) }}
+                {{# unless (isEnumType dataType) }}
                     filter.value = filterStore.filterValue as {{ dartType dataType }};
                     filter.operator_ = filterStore.filterOperation.toEnum<{{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum>({{ modelName ap.name }}ExtensionFilterBy{{ openApiDataType dataType.name }}OperatorEnum.values);
+                {{/ unless }}
             {{/ unless }}
-        {{/ unless }}
-            return filter;
-            }
-    {{/ if }}
 
-{{/ each }}
+            return filter;
+        }
+    {{/ each }}
 
     const Map<filter_key, FilterCreator> repository_filters = {
-{{# each dataTypes as |dataType| }}
-    {{# if (isDataTypeFilterable dataType) }}
+        {{# each (getFilterableDataTypes application) as |dataType| }}
             filter_key.{{ openApiDataType dataType.name }}: createFilterBy{{ openApiDataType dataType.name }},
-    {{/ if }}
-{{/ each }}
+        {{/ each }}
     };
+
+{{/ if }}

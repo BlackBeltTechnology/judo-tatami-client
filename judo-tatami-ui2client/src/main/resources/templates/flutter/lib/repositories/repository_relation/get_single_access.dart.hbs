@@ -1,0 +1,10 @@
+/// GET SINGLE (Access)
+Future<{{ storeClassName relation.target }}> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get({ String mask }) async {
+    var queryCustomizer = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}QueryCustomizer{{ className relation.target.name }}();
+    if (mask != null) {
+        queryCustomizer.mask = mask;
+    }
+
+    {{ fqClass relation.target.transferObjectTypeName }} {{ variable relation.target.name }}Response = await DefaultApi(locator<ApiClient>()).{{ fqVariable relation.owner.name }}List{{ className relation.name }}(input : queryCustomizer);
+    return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }}({{ variable relation.target.name }}Response);
+}

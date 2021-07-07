@@ -1,0 +1,6 @@
+/// VALIDATE UPDATE
+Future<{{ storeClassName class }}> {{ fqVariable class.name }}ValidateForUpdate({{ storeClassName class }} target) async {
+    {{ fqClass class.transferObjectTypeName }}ForCreateAndUpdate {{ variable class.name }}Request = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass class.name }}ForCreateAndUpdateFrom{{ storeClassName class }}(target);
+    {{ fqClass class.transferObjectTypeName }} {{ variable class.name }}Response = await DefaultApi(locator<ApiClient>()).{{ fqVariable class.transferObjectTypeName }}ValidateUpdateInstance{{ fqClass name }}(target.internal__signedIdentifier, {{ variable class.name }}Request);
+    return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
+}

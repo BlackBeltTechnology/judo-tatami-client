@@ -180,7 +180,7 @@ class {{ repositoryStoreMapperClassName ap }} {
   {{/ each }}
 {{/ if }}
 
-{{# if (isOptionalClassMapper class) }}
+{{# if class.isOptional }}
   static {{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }} create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }}({{ storeClassName class }} store) {
     if (store == null) {
       return null;

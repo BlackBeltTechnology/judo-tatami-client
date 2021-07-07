@@ -1,0 +1,13 @@
+{{# if relation.isCollection }}
+    // Table sorting variables init with default values
+    {{ fqVariable relation.name }}SortColumnIndex = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}Columns).index; // TODO: JNG-2716
+    {{ fqVariable relation.name }}SortColumnName = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}Columns).name; // TODO: JNG-2716
+    {{ fqVariable relation.name }}SortAsc = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}Columns).asc; // TODO: JNG-2716
+{{/ if }}
+
+{{# if relation.isRelationBehaviourTypeRangeable }}
+    // Rangeable sorting variables init with default values
+    {{ fqVariable relation.name }}SortColumnIndexRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}RangeColumns).index; // TODO: JNG-2716
+    {{ fqVariable relation.name }}SortColumnNameRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}RangeColumns).name; // TODO: JNG-2716
+    {{ fqVariable relation.name }}SortAscRange = ColumnSortHelper.getDefaultSortColumn('{{ getXMIID page }}', {{ fqVariable relation.name }}RangeColumns).asc; // TODO: JNG-2716
+{{/ if }}

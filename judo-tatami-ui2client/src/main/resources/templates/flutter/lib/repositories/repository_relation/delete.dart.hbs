@@ -1,0 +1,4 @@
+/// DELETE
+Future<void> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Delete({{ storeClassName relation.owner }} owner,  {{ storeClassName relation.target }} target) async {
+    return await locator<{{ repositoryClassName application.actor }}>().{{ fqVariable relation.target.name }}Delete(target);
+}

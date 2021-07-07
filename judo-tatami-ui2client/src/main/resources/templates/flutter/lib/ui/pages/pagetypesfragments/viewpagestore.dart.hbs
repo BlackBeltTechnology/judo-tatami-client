@@ -12,9 +12,9 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
-        {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-            {{ variable button.name }}LoadingState = LoadingState(pageState.setDisabledByLoading);
-        {{/ each }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] }}
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
     }
 
     @observable
@@ -22,10 +22,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     @observable
     {{ storeClassName relation.target }} targetStore;
-
-    {{# if (validatableFlagNeed relation) }}
-        bool validatable = true;
-    {{/ if }}
 
     {{# if page.isPageTypeDashboard }}
         {{# if relation.isRelationBehaviourTypeListable }}

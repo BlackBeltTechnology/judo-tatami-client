@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+
+class AppNameAndSlogan extends StatelessWidget {
+    @override
+    Widget build(BuildContext context) {
+        ThemeData theme = Theme.of(context);
+
+        return Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+                Container(
+                    alignment: Alignment.topLeft,
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                            Text(
+                                AppLocalizations.of(context).lookUpValue(context, '{{ modelPackage application.name }}'),
+                                style: JudoComponentCustomizer.get().getAppNameTextStyle(theme),
+                            ),
+                            Text(
+                                AppLocalizations.of(context).lookUpValue(context, '{{ path application.name }}'),
+                                style: JudoComponentCustomizer.get().getActorNameTextStyle(theme),
+                            ),
+                        ],
+                    )
+                ),
+                Expanded(
+                    child: Text(""),
+                ),
+            ],
+        );
+    }
+}

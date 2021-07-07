@@ -8,13 +8,16 @@ import hu.blackbelt.judo.meta.ui.data.*;
 import lombok.SneakyThrows;
 import lombok.extern.java.Log;
 import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.nio.charset.StandardCharsets;
-import java.util.*;
 import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
@@ -124,7 +127,7 @@ public class FlutterHelper {
         context.registerFunction("cleanup", FlutterHelper.class.getDeclaredMethod("cleanup", new Class[]{String.class}));
         context.registerFunction("getType", FlutterHelper.class.getDeclaredMethod("getType", new Class[]{VisualElement.class}));
         context.registerFunction("getWidgetTemplate", FlutterHelper.class.getDeclaredMethod("getWidgetTemplate", new Class[]{VisualElement.class}));
-        context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{VisualElement.class}));
+        context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{EObject.class}));
         context.registerFunction("mainAxisAlignment", FlutterHelper.class.getDeclaredMethod("mainAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("crossAxisAlignment", FlutterHelper.class.getDeclaredMethod("crossAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
@@ -133,9 +136,10 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
+        context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
-        context.registerFunction("validatableFlagNeed", FlutterHelper.class.getDeclaredMethod("validatableFlagNeed", new Class[]{RelationType.class}));
         context.registerFunction("tableNavigateToViewHasIdParam", FlutterHelper.class.getDeclaredMethod("tableNavigateToViewHasIdParam", new Class[]{PageDefinition.class}));
         context.registerFunction("isEnumType", FlutterHelper.class.getDeclaredMethod("isEnumType", new Class[]{DataType.class}));
         context.registerFunction("isTimestampType", FlutterHelper.class.getDeclaredMethod("isTimestampType", new Class[]{DataType.class}));
@@ -146,7 +150,6 @@ public class FlutterHelper {
         context.registerFunction("isBooleanType", FlutterHelper.class.getDeclaredMethod("isBooleanType", new Class[]{DataType.class}));
         context.registerFunction("isNumericType", FlutterHelper.class.getDeclaredMethod("isNumericType", new Class[]{DataType.class}));
         context.registerFunction("isInputWidgetMapNeed", FlutterHelper.class.getDeclaredMethod("isInputWidgetMapNeed", new Class[]{PageDefinition.class}));
-        context.registerFunction("isValidateHere", FlutterHelper.class.getDeclaredMethod("isValidateHere", new Class[]{PageDefinition.class}));
         context.registerFunction("isSingleRelationDashboardPage", FlutterHelper.class.getDeclaredMethod("isSingleRelationDashboardPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCollectionRelationDashboardPage", FlutterHelper.class.getDeclaredMethod("isCollectionRelationDashboardPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isBookmarkablePage", FlutterHelper.class.getDeclaredMethod("isBookmarkablePage", new Class[]{PageDefinition.class, Application.class}));
@@ -170,7 +173,6 @@ public class FlutterHelper {
         context.registerFunction("getAttributeTypeNamesFromColumnsAndAttributes", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromColumnsAndAttributes", new Class[]{EList.class, EList.class}));
         context.registerFunction("getAttributeTypeNamesFromWidgets", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromWidgets", new Class[]{Container.class}));
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
-        context.registerFunction("isOptionalClassMapper", FlutterHelper.class.getDeclaredMethod("isOptionalClassMapper", new Class[]{ClassType.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
 
         //page store naming
@@ -222,6 +224,13 @@ public class FlutterHelper {
         handlebars.registerHelpers(FlutterHelper.class);
     }
 
+    public static <T> Predicate<T> distinctByKey(
+            Function<? super T, ?> keyExtractor) {
+
+        Map<Object, Boolean> seen = new ConcurrentHashMap<>();
+        return t -> seen.putIfAbsent(keyExtractor.apply(t), Boolean.TRUE) == null;
+    }
+
     public static boolean isBooleanDataType (DataType dataType) {
         return dataType instanceof BooleanType;
     }
@@ -237,13 +246,31 @@ public class FlutterHelper {
         return flex.getMainAxisSize().getLiteral().toLowerCase();
     }
 
-    public static boolean isOptionalClassMapper(ClassType classType) {
-        return classType.isIsMapped() || classType.getRelations().stream().anyMatch(RelationType::getIsRelationBehaviourTypeRangeable);
-    }
-
     public static boolean isDataTypeFilterable(DataType dataType) {
         String name = openApiDataType(dataType.getName());
         return !name.startsWith("_") && !name.endsWith("Operation");
+    }
+
+    public static List<DataType> getFilterableDataTypes(Application app) {
+        EList<ClassType> classes = app.getClassTypes();
+        List<AttributeType> attributeTypeList = new ArrayList<>();
+
+        for (ClassType clazz : classes) {
+            attributeTypeList.addAll(
+                    clazz.getAttributes().stream()
+                            .filter(attributeType -> attributeType.isIsFilterable())
+                            .collect(Collectors.toList())
+            );
+        }
+
+        return  attributeTypeList.stream()
+                .map(attributeType -> attributeType.getDataType())
+                .filter(distinctByKey(dataType -> getXMIID(dataType)))
+                .collect(Collectors.toList());
+    }
+
+    public static Boolean hasFilterableDataTypes(Application app) {
+        return getFilterableDataTypes(app).size() > 0;
     }
 
     public static boolean isOptionalAggregationRelation(RelationType relation) {
@@ -296,8 +323,8 @@ public class FlutterHelper {
         return componentsLocation + visualElementType.eClass().getInstanceClass().getSimpleName().toLowerCase() + ".dart.hbs";
     }
 
-    public static String getXMIID(VisualElement visualElementType) {
-        return ((XMIResource) visualElementType.eResource()).getID(visualElementType);
+    public static String getXMIID(EObject element) {
+        return ((XMIResource) element.eResource()).getID(element);
     }
 
     @Deprecated
@@ -387,7 +414,7 @@ public class FlutterHelper {
 
     @Deprecated
     public static String fqVariable(String fqName) {
-        return StringUtils.uncapitalize(fqClass(fqName));
+        return reserved(StringUtils.uncapitalize(fqClass(fqName)));
     }
 
     @Deprecated
@@ -521,14 +548,6 @@ public class FlutterHelper {
         return new ArrayList<>(resultList);
     }
 
-    public static boolean validatableFlagNeed (RelationType relationType) {
-        return relationType.getIsRelationKindComposition() || relationType.getIsRelationKindAggregation() || relationType.getTarget().getRelations()
-                .stream()
-                .anyMatch(
-                        relationTypeElement -> relationTypeElement.getIsRelationKindAggregation() || relationTypeElement.getIsRelationKindComposition()
-                );
-    }
-
     public static boolean tableNavigateToViewHasIdParam(PageDefinition page) {
         return (page.getIsPageTypeTable() || page.getIsPageTypeDashboard()) && ((RelationType)page.getDataElement()).isIsAccess();
     }
@@ -633,10 +652,6 @@ public class FlutterHelper {
     public static boolean isActionNotNavigateToPage(Action action) {
         return action.getIsCallOperationAction()|| action.getIsSaveAction()
                 || action.getIsRefreshAction() || action.getIsDeleteAction();
-    }
-
-    public static boolean isValidateHere(PageDefinition page){
-        return !page.getIsPageTypeUpdate() && !page.getIsPageTypeView() && !page.getIsPageTypeOperationOutput();
     }
 
     public static boolean isSingleRelationDashboardPage(PageDefinition page){
@@ -803,11 +818,12 @@ public class FlutterHelper {
     }
 
     private static String getCamelCaseVersion(String token) {
-        return StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining()));
+        return reserved(StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining())));
     }
 
     private static String getFileNameVersion(String token) {
-        return token.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+        String input = token.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
+        return reserved(input);
     }
 
     private static String getClassName(ClassType type) {

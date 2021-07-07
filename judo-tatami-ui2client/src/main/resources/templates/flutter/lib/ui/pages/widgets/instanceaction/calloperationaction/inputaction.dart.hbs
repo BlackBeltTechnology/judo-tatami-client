@@ -33,6 +33,6 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
 
 {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
     if (ret != null) {
-        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore);
+        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
 {{/ if }}

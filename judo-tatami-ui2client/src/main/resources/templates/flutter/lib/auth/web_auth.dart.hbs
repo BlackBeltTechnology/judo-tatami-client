@@ -153,15 +153,6 @@ class WebAuth implements Auth {
   _loadClientMetaData() async {
     var apiClient = locator<ApiClient>();
     try {
-      try {
-        await DefaultApi(apiClient).{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
-      } on ArgumentError catch (error) {
-        print("Could not get metadata: " + error.message);
-        // Very nice way to determinate REALM
-        var realm = error.message.toString().substring(26);
-        apiClient.setAuthentication(realm, NoopAuth());
-      }
-
       {{ modelName application.name }}{{ packageName application.name }}MetadataFor{{ className application.name }} meta = await DefaultApi(apiClient).{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
       if (meta.security.isNotEmpty) {
         _securitySettings = meta.security.first;

@@ -1,0 +1,53 @@
+/// GET Collection (Access)
+Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}List({ String sortColumn, bool sortAscending, List<FilterStore> filterStoreList, int queryLimit, String mask, {{ storeClassName relation.target }} lastItem, bool reverse }) async {
+    var queryCustomizer = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}QueryCustomizer{{ className relation.target.name }}();
+    var seek = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}Seek{{ className relation.target.name }}();
+
+    {{# if relation.isOrderable }}
+        var orderBy = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}();
+
+        // Sort Attributes
+        if (sortColumn != null) {
+            orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null);
+
+            if (orderBy.attribute != null) {
+                orderBy.descending = sortAscending == null ? false : !sortAscending;
+                queryCustomizer.orderBy = [orderBy];
+            }
+        }
+    {{/ if }}
+
+    {{# if relation.isFilterable }}
+        if (filterStoreList != null && filterStoreList.isNotEmpty) {
+            filterStoreList.forEach((element) {
+
+            if (element.filterValue == null ) return;
+                {{# each relation.target.attributes as |attribute| }}
+                    {{# if attribute.isFilterable }}
+                        if (element.attributeName.uncapitalize() == '{{ variable attribute.name }}') {
+                            var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}](element);
+                            queryCustomizer.{{ variable attribute.name }}.add(filter);
+                        }
+                    {{/ if }}
+                {{/ each }}
+            });
+        }
+    {{/ if }}
+
+    if (reverse != null && lastItem != null) {
+        seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName relation.target.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}(lastItem);
+        seek.reverse = reverse;
+    }
+
+    seek.limit = queryLimit ?? 5;
+    queryCustomizer.seek = seek;
+
+    if (mask != null) {
+        queryCustomizer.mask = mask;
+    }
+
+    List<{{ fqClass relation.target.transferObjectTypeName }}> {{ variable relation.target.name }}ListResponse = await DefaultApi(locator<ApiClient>()).{{ fqVariable relation.owner.name }}List{{ className relation.name }}(input : queryCustomizer);
+    return {{ variable relation.target.name }}ListResponse
+        .map<{{ storeClassName relation.target }}>({{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }})
+        .toList();
+}

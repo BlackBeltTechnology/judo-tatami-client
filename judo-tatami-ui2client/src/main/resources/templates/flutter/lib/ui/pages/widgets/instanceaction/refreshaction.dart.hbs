@@ -1,12 +1,12 @@
 {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
     {{# if (isRefreshViewTypePage page) }}
         onPressed: () async {
-        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore);
+        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         },
     {{/ if }}
     {{# if (isRefreshTableTypePage page) }}
         onPressed: () async {
-        await pageStore.get{{ className page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }});
+        await pageStore.get{{ className page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         },
     {{/ if }}
 {{/ if }}
