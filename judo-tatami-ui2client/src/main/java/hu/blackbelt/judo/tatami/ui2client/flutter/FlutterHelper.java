@@ -136,6 +136,7 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
@@ -266,6 +267,10 @@ public class FlutterHelper {
                 .map(attributeType -> attributeType.getDataType())
                 .filter(distinctByKey(dataType -> getXMIID(dataType)))
                 .collect(Collectors.toList());
+    }
+
+    public static Boolean hasFilterableDataTypes(Application app) {
+        return getFilterableDataTypes(app).size() > 0;
     }
 
     public static boolean isOptionalAggregationRelation(RelationType relation) {

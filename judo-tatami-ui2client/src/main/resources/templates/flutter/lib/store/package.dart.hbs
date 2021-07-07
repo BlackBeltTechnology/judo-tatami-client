@@ -15,7 +15,9 @@ import 'package:mobx/mobx.dart';
 import 'package:uuid/uuid.dart';
 import 'package:quiver/core.dart' show hash3;
 
+{{# unless (isEmptyList classes) }}
 part 'package.g.dart';
+{{/ unless }}
 
 part 'enum_types.dart';
 {{# each classes as |class| ~}}
