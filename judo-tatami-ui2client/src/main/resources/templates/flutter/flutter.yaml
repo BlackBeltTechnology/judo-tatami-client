@@ -111,6 +111,21 @@
     - name: dataTypes
       expression: "#application.dataTypes"
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/store/' +
+    'store_json_mapper.dart'
+  templateName: flutter/lib/store/store_json_mapper.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+    - name: dataTypes
+      expression: "#application.dataTypes"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
 # ========================================
 # repositories
 # ========================================

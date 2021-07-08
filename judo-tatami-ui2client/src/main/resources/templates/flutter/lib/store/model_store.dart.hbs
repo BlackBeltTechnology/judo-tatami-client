@@ -16,39 +16,57 @@ class {{ storeClassName self }} extends _{{ storeClassName self }}
 
     {{ storeClassName self }}.clone({{ storeClassName self }} storeToClone) : super.clone(storeToClone);
 
+    {{ storeClassName self }}.fromJson(Map<String, dynamic> json) : super.fromJson(json);
+
+    static List<{{ storeClassName self }}> listFromJson(List<dynamic> json) {
+        return json == null
+            ? <{{ storeClassName self }}>[]
+            : json.map((value) => {{ storeClassName self }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ storeClassName self }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, {{ storeClassName self }}>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) =>
+            map[key] = {{ storeClassName self }}.fromJson(value));
+        }
+        return map;
+    }
 }
 
 abstract class _{{ storeClassName self }} with Store {
-  _{{ storeClassName self }}();
+    _{{ storeClassName self }}();
 
-  _{{ storeClassName self }}.clone({{ storeClassName self }} storeToClone) {
-    internal__identifier = storeToClone.internal__identifier;
-    internal__signedIdentifier = storeToClone.internal__signedIdentifier;
-    internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
-    internal__updatable = storeToClone.internal__updatable ?? true;
-    internal__deletable = storeToClone.internal__deletable ?? true;
+    Set changedFields = Set<String>();
 
-    //Attributes
-    {{# each attributes }}
-    {{ variable name }} = storeToClone.{{ variable name }};
-    {{/ each }}
+    _{{ storeClassName self }}.clone({{ storeClassName self }} storeToClone) {
+        internal__identifier = storeToClone.internal__identifier;
+        internal__signedIdentifier = storeToClone.internal__signedIdentifier;
+        internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
+        internal__updatable = storeToClone.internal__updatable ?? true;
+        internal__deletable = storeToClone.internal__deletable ?? true;
 
-    // Relations
-    {{# each relations }}
-      {{# if isCollection }}
-    if (storeToClone.{{ variable name }} != null) {
-      {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }});
-    } else {
-      {{ variable name }} = ObservableList.of([]);
-    }
-      {{ else }}
-    if (storeToClone.{{ variable name }} != null) {
-      {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }});
-    } else {
-      {{ variable name }} = null;
-    }
-      {{/ if }}
-    {{/ each }}
+        //Attributes
+        {{# each attributes }}
+            {{ variable name }} = storeToClone.{{ variable name }};
+        {{/ each }}
+
+        // Relations
+        {{# each relations }}
+              {{# if isCollection }}
+                if (storeToClone.{{ variable name }} != null) {
+                  {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }});
+                } else {
+                  {{ variable name }} = ObservableList.of([]);
+                }
+              {{ else }}
+                if (storeToClone.{{ variable name }} != null) {
+                  {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }});
+                } else {
+                  {{ variable name }} = null;
+                }
+              {{/ if }}
+        {{/ each }}
   }
 
   // ignore: non_constant_identifier_names
@@ -69,124 +87,290 @@ abstract class _{{ storeClassName self }} with Store {
   // Attributes
   {{# each attributes }}
 
-  @observable
-  {{# if (isBooleanDataType dataType) }}
-  {{ dartType dataType }} {{ variable name }} = false;
-  {{ else }}
-  {{ dartType dataType }} {{ variable name }};
-  {{/ if }}
+      @observable
+      {{# if (isBooleanDataType dataType) }}
+        {{ dartType dataType }} {{ variable name }} = false;
+      {{ else }}
+        {{ dartType dataType }} {{ variable name }};
+      {{/ if }}
   {{/ each }}
 
   // Relations
   {{# each relations }}
     {{# if isCollection }}
 
-  @observable
-  var {{ variable name }} = ObservableList<{{ storeClassName target }}>();
-    {{ else }}
+      @observable
+      var {{ variable name }} = ObservableList<{{ storeClassName target }}>();
+        {{ else }}
 
-  @observable
-  {{ storeClassName target }} {{ variable name }};
+      @observable
+      {{ storeClassName target }} {{ variable name }};
     {{/ if }}
   {{/ each }}
 
 
   // Attributes
   {{# each attributes }}
-  @action
-  void set{{ className name }}({{ dartType dataType }} {{ variable name }}) {
-    this.{{ variable name }} = {{ variable name }};
-  }
+      @action
+      void set{{ className name }}({{ dartType dataType }} {{ variable name }}) {
+        this.{{ variable name }} = {{ variable name }};
+      }
   {{/ each }}
 
   // Relations
   {{# each relations }}
     {{# if isCollection }}
-  @action
-  void set{{ className name }}(List<{{ storeClassName target }}> {{ variable name }}) {
-    this.{{ variable name }}.clear();
-    this.{{ variable name }}.addAll({{ variable name }});
-  }
+        @action
+        void set{{ className name }}(List<{{ storeClassName target }}> {{ variable name }}) {
+            changedFields.add("{{ variable name }}");
+            this.{{ variable name }}.clear();
+            this.{{ variable name }}.addAll({{ variable name }});
+        }
     {{ else }}
-  @action
-  void set{{ className name }}({{ storeClassName target }} {{ variable name }}) {
-    this.{{ variable name }} = {{ variable name }};
-  }
+        @action
+        void set{{ className name }}({{ storeClassName target }} {{ variable name }}) {
+            changedFields.add("{{ variable name }}");
+            this.{{ variable name }} = {{ variable name }};
+        }
     {{/ if }}
-
-{{/ each }}
-
+  {{/ each }}
 
   @override
-  bool operator ==(Object other) =>
-    identical(this, other) ||
-    other is _{{ storeClassName self }} &&
-        runtimeType == other.runtimeType &&
-        (
-          (
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    if (other is {{ storeClassName self }} && runtimeType == other.runtimeType) {
+        return
             internal__signedIdentifier == other.internal__signedIdentifier &&
-            internal__signedIdentifier != null &&
-            other.internal__signedIdentifier != null
-          ) || (
             internal__identifier == other.internal__identifier &&
-            internal__identifier != null &&
-            other.internal__identifier != null
-          ) || (
+            internal__deletable == other.internal__deletable &&
+            internal__updatable == other.internal__updatable &&
             internal__referenceIdentifier == other.internal__referenceIdentifier &&
-            internal__referenceIdentifier != null &&
-            other.internal__referenceIdentifier != null
-          )
-        );
+
+            {{# each attributes }}
+                {{ variable name }} == other.{{variable name}} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
+            {{/ each }}
+            {{# each relations }}
+                {{# if isCollection }}
+                    const ListEquality().equals({{ variable name }}, other.{{ variable name }})
+                {{ else }}
+                    {{ variable name }} == other.{{variable name}}
+                {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
+            {{/ each }}
+    }
+    return false;
+  }
+
 
   @override
-  int get hashCode => hash3(internal__signedIdentifier, internal__identifier, internal__referenceIdentifier);
+  int get hashCode {
+    var hashCode = runtimeType.hashCode;
 
-  @action
-  void updateWith({{ storeClassName self }} storeToClone) {
-    internal__identifier = storeToClone.internal__identifier;
-    internal__signedIdentifier = storeToClone.internal__signedIdentifier;
-    internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
-    internal__updatable = storeToClone.internal__updatable ?? true;
-    internal__deletable = storeToClone.internal__deletable ?? true;
+    if (internal__signedIdentifier != null) {
+        hashCode = hashCode * 31 + internal__signedIdentifier.hashCode;
+    }
+
+    if (internal__identifier != null) {
+        hashCode = hashCode * 31 + internal__identifier.hashCode;
+    }
+
+    if (internal__deletable != null) {
+        hashCode = hashCode * 31 + internal__deletable.hashCode;
+    }
+
+    if (internal__updatable != null) {
+        hashCode = hashCode * 31 + internal__updatable.hashCode;
+    }
 
     {{# each attributes }}
-      {{ variable name }} = storeToClone.{{ variable name }};
+        if ({{ variable name }} != null) {
+            hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+        }
+
+    {{/ each }}
+    {{# each relations }}
+        {{# if isCollection }}
+            if ({{ variable name }} != null) {
+                hashCode = hashCode * 31 + const ListEquality().hash({{ variable name }});
+            }
+        {{ else }}
+            if ({{ variable name }} != null) {
+                hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+            }
+        {{/ if }}
+
+    {{/ each }}
+
+    return hashCode;
+  }
+
+
+  @action
+  void updateWith({{ storeClassName self }} storeUpdateWith) {
+    internal__identifier = storeUpdateWith.internal__identifier;
+    internal__signedIdentifier = storeUpdateWith.internal__signedIdentifier;
+    internal__referenceIdentifier = storeUpdateWith.internal__referenceIdentifier;
+    internal__updatable = storeUpdateWith.internal__updatable ?? true;
+    internal__deletable = storeUpdateWith.internal__deletable ?? true;
+
+    {{# each attributes }}
+      {{ variable name }} = storeUpdateWith.{{ variable name }};
     {{/ each }}
 
     // Relations
     {{# each relations }}
       {{# if isCollection }}
-    if (storeToClone.{{ variable name }} != null) {
-      {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }});
-    } else {
-      {{ variable name }} = ObservableList.of([]);
-    }
-      {{ else }}
-    if (storeToClone.{{ variable name }} != null) {
-      {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }});
-    } else {
-      {{ variable name }} = null;
-    }
+        if (storeUpdateWith.{{ variable name }} != null) {
+          {{ variable name }} = ObservableList.of(storeUpdateWith.{{ variable name }});
+        } else {
+          {{ variable name }} = ObservableList.of([]);
+        }
+          {{ else }}
+        if (storeUpdateWith.{{ variable name }} != null) {
+          {{ variable name }} = {{ storeClassName target }}.clone(storeUpdateWith.{{ variable name }});
+        } else {
+          {{ variable name }} = null;
+        }
       {{/ if }}
     {{/ each }}
+    changedFields.clear();
   }
 
-    ////
-
-    /*
-    @observable
-    ObservableFuture<NorthwindServicesProductInfoStore> _northwindServicesProductInfoStoreFuture;
-
-    @computed
-    StoreState get store__state {
-      if (_northwindServicesProductInfoStoreFuture == null ||
-       _northwindServicesProductInfoStoreFuture.status == FutureStatus.rejected) {
-        return StoreState.initial;
-      }
-      return _northwindServicesProductInfoStoreFuture.status == FutureStatus.pending
-        ? StoreState.loading
-        : StoreState.loaded;
+    @override
+    String toString() {
+        return '''
+            {{# each attributes }}
+                {{ variable name }}: ${ {{~ variable name ~}} }{{# if ../relations }},{{ else }}{{# unless @last }},{{/ unless }}{{/ if }}
+            {{/ each }}
+            {{# each relations }}
+                {{ variable name }}: ${ {{~ variable name ~}} }{{# unless @last }},{{/ unless }}
+            {{/ each }}
+        ''';
     }
-    */
 
+    Map<String, dynamic> toJson({ bool changedFieldsOnly = true}) {
+        final json = <String, dynamic>{};
+
+        if (internal__signedIdentifier != null) {
+            json[r'__signedIdentifier'] = internal__signedIdentifier;
+        } else {
+            json[r'__signedIdentifier'] = null;
+        }
+
+        if (internal__identifier != null) {
+            json[r'__identifier'] = internal__identifier;
+        } else {
+            json[r'__identifier'] = null;
+        }
+
+        if (internal__referenceIdentifier != null) {
+            json[r'__referenceId'] = internal__referenceIdentifier;
+        } else {
+            json[r'__referenceId'] = null;
+        }
+
+        if (internal__updatable != null) {
+            json[r'__updateable'] = internal__updatable;
+        } else {
+            json[r'__updateable'] = null;
+        }
+
+        if (internal__deletable != null) {
+            json[r'__deleteable'] = internal__deletable;
+        } else {
+            json[r'__deleteable'] = null;
+        }
+
+        // Attributes
+        {{# each attributes }}
+            if (changedFieldsOnly) {
+                if (changedFields.contains(r'{{ variable name }}')) {
+                    json[r'{{ variable name }}'] = {{ variable name }};
+                }
+            } else if ({{ variable name }} != null) {
+                json[r'{{ variable name }}'] = {{ variable name }};
+            } else {
+                json[r'{{ variable name }}'] = null;
+            }
+        {{/ each }}
+
+        // Relations
+        {{#each relations }}
+            {{# if isCollection }}
+                if ({{ variable name }} != null) {
+                    json[r'{{ variable name }}'] = {{ variable name }}.map((v) => StoreJsonMapper.serialize(v)).toList();
+                } else {
+                    json[r'{{ variable name }}'] = null;
+                }
+            {{ else }}
+                if (changedFieldsOnly) {
+                    if (changedFields.contains(r'{{ variable name }}')) {
+                        json[r'{{ variable name }}'] = {{ variable name }}.toJson();;
+                    }
+                } else if ({{ variable name }} != null) {
+                    json[r'{{ variable name }}'] = {{ variable name }}.toJson();;
+                } else {
+                    json[r'{{ variable name }}'] = null;
+                }
+            {{/ if }}
+        {{/ each }}
+        return json;
+    }
+
+    _{{ storeClassName self }}.fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
+        internal__identifier = (json[r'__identifier'] == null) ? null : (json[r'__identifier'] as String);
+        internal__deletable = (json[r'__deleteable'] == null) ? null : (json[r'__deleteable'] as bool);
+        internal__updatable = (json[r'__updateable'] == null) ? null : (json[r'__updateable'] as bool);
+        internal__referenceIdentifier = (json[r'__referenceId'] == null) ? null : (json[r'__referenceId'] as String);
+
+        // Attributes
+        {{# each attributes }}
+            {{#if (isNumericType dataType)}}
+                {{ variable name }} = (json[r'targy'] == null) ? null : (json[r'{{ variable name }}'] as {{ dartType dataType }});
+            {{/if}}
+            {{#if (isBooleanType dataType)}}
+                {{ variable name }} = (json[r'targy'] == null) ? null : (json[r'{{ variable name }}'] as bool);
+            {{/if}}
+            {{#if (isStringType dataType)}}
+                {{ variable name }} = (json[r'targy'] == null) ? null : (json[r'{{ variable name }}'] as String);
+            {{/if}}
+            {{#if (isDateType dataType)}}
+                {{ variable name }} = (json[r'targy'] == null) ? null : DateTime.parse(json[r'{{ variable name }}']);
+            {{/if}}
+            {{#if (isTimestampType dataType)}}
+                {{ variable name }} = (json[r'targy'] == null) ? null : DateTime.parse(json[r'{{ variable name }}']);
+            {{/if}}
+            {{#if (isEnumType dataType)}}
+                {
+                    final _jsonData = json[r'{{ variable name }}'];
+                    {{ variable name }} = (_jsonData == null)
+                        ? null
+                        : ((dynamic data) {
+                            return {{ className dataType.name }}__Extension.fromJson(data);
+                        }(_jsonData));
+                } // _jsonFieldName
+            {{/if}}
+        {{/ each }}
+
+        // Relations
+        {{#each relations }}
+            {
+                final _jsonData = json[r'{{ variable name }}'];
+                {{ variable name }} = (_jsonData == null)
+                    ? null
+                    : ((dynamic data) {
+                        {{# if isCollection }}
+                            return {{ storeClassName target }}.listFromJson(data);
+                        {{ else }}
+                            return {{ storeClassName target }}.fromJson(data);
+                        {{/ if }}
+                    }(_jsonData));
+            } // _jsonFieldName
+        {{/ each }}
+    }
 }

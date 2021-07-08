@@ -11,15 +11,51 @@ part of {{ variable ap.name }}.store;
 
 {{# each dataTypes as |dataType| }}
     {{# if (isEnumType dataType) }}
-enum {{ className dataType.name }} {
-{{# each dataType.members as |member| }}
-    {{# if (isFilterOperationLike member dataType.name) }}
-    contain,
-    beginWith,
-    {{ else }}
-    {{ member.name }},
-    {{/ if }}
-{{/ each }}
-}
+        enum {{ className dataType.name }} {
+        {{# each dataType.members as |member| }}
+            {{# if (isFilterOperationLike member dataType.name) }}
+                contain,
+                beginWith{{# unless @last }},{{/ unless }}
+            {{ else }}
+                {{ member.name }}{{# unless @last }},{{/ unless }}
+            {{/ if }}
+        {{/ each }}
+        }
+
+        extension {{ className dataType.name }}__Extension on {{ className dataType.name }} {
+        static Map<String, {{ className dataType.name }}> fromMap = {
+
+        {{# each dataType.members as |member| }}
+            {{# if (isFilterOperationLike member dataType.name)}}
+                'contain': {{ className dataType.name }}.contain,
+                'beginWith': {{ className dataType.name }}.beginWith{{# unless @last }},{{/ unless }}
+            {{ else }}
+                '{{ member.name }}': {{ className dataType.name }}.{{ member.name }}{{# unless @last }},{{/ unless }}
+            {{/ if }}
+        {{/each}}
+        };
+        static Map<{{ className dataType.name }}, String> toMap = {
+
+        {{# each dataType.members as |member| }}
+            {{# if (isFilterOperationLike member dataType.name)}}
+                {{ className dataType.name }}.contain: 'contain',
+                {{ className dataType.name }}.beginWith: 'beginWith'{{# unless @last }},{{/ unless }}
+            {{ else }}
+                {{ className dataType.name }}.{{ member.name }}: '{{ member.name }}'{{# unless @last }},{{/ unless }}
+            {{/ if }}
+        {{/each}}
+        };
+
+        String toJson() => toMap[this];
+
+        static {{ className dataType.name }} fromJson(String key) => key == null ? null : fromMap[key];
+
+        static List<{{ className dataType.name }}> listFromJson(List<dynamic> json) =>
+            json == null
+            ? <{{ className dataType.name }}>[]
+            : json.map((value) => fromJson(value)).toList();
+
+            static {{ className dataType.name }} copyWith({{ className dataType.name }} instance) => instance;
+            }
     {{/ if }}
 {{/ each }}
