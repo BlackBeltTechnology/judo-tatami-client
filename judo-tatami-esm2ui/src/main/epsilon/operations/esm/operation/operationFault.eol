@@ -1,0 +1,49 @@
+operation ESM!esm::`operation`::Parameter createViewPageForOperationFault(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation fault for view: " + self.target.name);
+    
+    var op : ESM!esm::`operation`::Operation = self.eContainer;
+    
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalFault = self;
+        
+    page.name = (clazz.name + "." + op.name).anchor("Fault", self.name);
+    page.pageType = UI!ui::PageType#OPERATION_FAULT;
+    
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+        
+    if (self.target.view.isUndefined()) {
+        var flex = new UI!ui::Flex();
+        flex.name = op.name;
+        flex.col = applicationColumns.asReal();
+        pageContainer.children.add(flex);
+        log.warn(self.target.fqName() + " has no view defined");
+    } else {
+        pageContainer.children.add(self.target.view.map(application, page));
+    }
+    
+    page.dataElement = self.mapOperationFaultType(application, clazz);
+    return page;
+}
+
+operation ESM!esm::`operation`::Parameter mapViewPageForOperationFault(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opFaultPage = application.pages.selectOne(p | p.~originalFault == self and p.pageType == UI!ui::PageType#OPERATION_FAULT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opFaultPage.isUndefined()) {
+        opFaultPage = self.createViewPageForOperationFault(application, clazz);
+        application.pages.add(opFaultPage);
+    }
+    return opFaultPage;
+}
+
+operation ESM!esm::`operation`::Parameter mapOperationFaultType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationParameterType {
+    var operationType = self.eContainer.mapOperationType(application, clazz);
+    if (operationType.isUndefined()) {
+        operationType = self.eContainer.createOperationTypeForClass(application, clazz);
+    }
+    return operationType.faults.selectOne(f | f.name == self.name);
+}

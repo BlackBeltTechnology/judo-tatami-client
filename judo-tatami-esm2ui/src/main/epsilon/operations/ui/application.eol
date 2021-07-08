@@ -74,8 +74,9 @@ operation UI!ui::Application removeUnexposedElements() {
     var unexposedClassTypes = allClassTypes.excludingAll(allReferenced);
 
     var unexposedRelations = unexposedClassTypes.collect(c | c.relations).flatten().asSet();
-    var unexposedInputs = unexposedClassTypes.collect(c | c.operations).flatten().select(o | o.input.isDefined()).collect(r | r.input).asSet();
-    var unexposedOutputs = unexposedClassTypes.collect(c | c.operations).flatten().select(o | o.output.isDefined()).collect(r | r.output).asSet();
+    var unexposedInputs = unexposedClassTypes.collect(c | c.operations).flatten().select(o | o.input.isDefined()).collect(o | o.input).asSet();
+    var unexposedOutputs = unexposedClassTypes.collect(c | c.operations).flatten().select(o | o.output.isDefined()).collect(o | o.output).asSet();
+    var unexposedFaults = unexposedClassTypes.collect(c | c.operations).flatten().select(o | not o.faults.isEmpty()).collect(o | o.faults).flatten().asSet();
     
     var pagesToRemove = self.pages.select(p | unexposedRelations.contains(p.dataElement)
                                             or unexposedInputs.contains(p.dataElement)

@@ -49,6 +49,13 @@ operation UI!ui::data::ClassType collectExposedTransferObjects(collected : Set) 
         if (op.output.isDefined() and not collected.includes(op.output.target)) {
             newObjects.add(op.output.target);
         }
+        if (not op.faults.isEmpty()) {
+            for (f in op.faults) {
+                if (not collected.includes(f.target)) {
+                    newObjects.add(f.target);
+                }
+            }
+        }
     }
     
     collected.addAll(newObjects);
