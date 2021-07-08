@@ -181,6 +181,9 @@ public class FlutterHelper {
         context.registerFunction("storeClassPath", FlutterHelper.class.getDeclaredMethod("storeClassPath", new Class[]{ClassType.class, ClassType.class}));
         context.registerFunction("storeClassName", FlutterHelper.class.getDeclaredMethod("storeClassName", new Class[]{ClassType.class}));
 
+        //rest
+        context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+
         //repository naming
         context.registerFunction("repositoryFolderPath", FlutterHelper.class.getDeclaredMethod("repositoryFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("repositoryClassPath", FlutterHelper.class.getDeclaredMethod("repositoryClassPath", new Class[]{ClassType.class, ClassType.class}));
@@ -918,6 +921,65 @@ public class FlutterHelper {
 
     public static String storeClassName(ClassType type) {
         return getClassName(type).concat("Store");
+    }
+
+    //rest
+    private static String fqRestName(String fqName) {
+        return stream(fqName.replaceAll("#", "::")
+                .replaceAll("\\.", "::")
+                .replaceAll("/", "::")
+                .split("::"))
+                .skip(1)
+                .collect(Collectors.joining("/"));
+    }
+
+    public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
+        List<ExcludedRestMethod> methods = new ArrayList<>();
+        String baseUrl = baseUrl(application.getName());
+        Map<ClassBehaviourType, String> excludeMap = new HashMap<>();
+        excludeMap.put(ClassBehaviourType.UPDATE, "update");
+        excludeMap.put(ClassBehaviourType.VALIDATE_UPDATE, "validate");
+
+        application.getDataElements().forEach(dataElementType -> {
+            ClassType dataElement = (ClassType) dataElementType;
+
+            dataElement.getBehaviours().stream()
+                .filter(classBehaviourType -> excludeMap.keySet().stream().anyMatch(it -> classBehaviourType == it))
+                .forEach(classBehaviourType -> {
+                    String operation = excludeMap.get(classBehaviourType);
+                    String classUri = baseUrl + "/" + fqRestName(dataElement.getName()) + "/~" + operation;
+                    List<String> classKeys = dataElement.getRelations().stream()
+                        .filter(relation -> !relation.getIsMemberTypeDerived())
+                        .map(NamedElement::getName)
+                        .collect(Collectors.toList());
+
+                    methods.add(new ExcludedRestMethod(classUri, classKeys));
+
+                    // drill down only on UPDATE operations!
+                    if (classBehaviourType == ClassBehaviourType.UPDATE) {
+                        dataElement.getRelations().stream()
+                            .filter(dataRelation -> !dataRelation.getIsMemberTypeDerived())
+                            .forEach(relation -> {
+                                ClassType relationTarget = relation.getTarget();
+
+                                relationTarget.getBehaviours()
+                                    .stream()
+                                    .filter(relationBehaviourType -> excludeMap.keySet().stream().anyMatch(it -> relationBehaviourType == it))
+                                    .forEach(relationBehaviourType -> {
+                                        String relationUri = classUri + "/" + relation.getName() + "/~" + excludeMap.get(relationBehaviourType);
+                                        List<String> relationKeys = relationTarget.getRelations().stream()
+                                            .filter(relationRelation -> !relationRelation.getIsMemberTypeDerived())
+                                            .map(NamedElement::getName)
+                                            .collect(Collectors.toList());
+
+                                        methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                    });
+                            });
+                    }
+                });
+        });
+
+        return methods;
     }
 
     //repository naming

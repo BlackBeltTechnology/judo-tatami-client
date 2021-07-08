@@ -3,6 +3,7 @@ import 'dart:html' as html;
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth_web/flutter_appauth_web.dart';
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/rest_request_update_filter_interceptor.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
@@ -127,6 +128,7 @@ class WebAuth implements Auth {
         options.headers.putIfAbsent('Authorization', () => 'Bearer $token');
       }
     }));
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
     return dioDelegate;
   }
 
