@@ -3,6 +3,7 @@ import 'dart:html' as html;
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth_web/flutter_appauth_web.dart';
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/rest_request_update_filter_interceptor.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
@@ -83,8 +84,7 @@ class WebAuth implements Auth {
       locator.unregister(instance: _apiClient);
 
       // Add the token refresh interceptor for the rest of the api calls
-      _apiClient =
-          ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegateWithSecurity());
       locator.registerSingleton<ApiClient>(_apiClient);
 
       if (!isNavigateToSettingsPage) {
@@ -94,6 +94,10 @@ class WebAuth implements Auth {
       var token = await getAccessToken();
       _updateAuthInfo(token);
       await _addTokenToApiClient(token);
+    } else {
+      locator.unregister(instance: _apiClient);
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      locator.registerSingleton<ApiClient>(_apiClient);
     }
     await _updatePrincipalAllowed();
   }
@@ -120,6 +124,12 @@ class WebAuth implements Auth {
 
   DioClientDelegate getDioDelegate() {
     var dioDelegate = DioClientDelegate();
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
+    return dioDelegate;
+  }
+
+  DioClientDelegate getDioDelegateWithSecurity() {
+    var dioDelegate = DioClientDelegate();
     dioDelegate.client.interceptors.add(InterceptorsWrapper(onRequest: (options) async {
       var token = await _refreshToken();
       if (token != null) {
@@ -127,6 +137,7 @@ class WebAuth implements Auth {
         options.headers.putIfAbsent('Authorization', () => 'Bearer $token');
       }
     }));
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
     return dioDelegate;
   }
 

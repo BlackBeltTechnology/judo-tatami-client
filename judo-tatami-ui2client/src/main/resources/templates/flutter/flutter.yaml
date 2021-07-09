@@ -678,6 +678,19 @@
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/interceptor_utils.dart'"
+  templateName: flutter/lib/utilities/interceptor_utils.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/rest_request_update_filter_interceptor.dart'"
+  templateName: flutter/lib/utilities/rest_request_update_filter_interceptor.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/constants.dart'"
   templateName: flutter/lib/utilities/constants.dart
 

@@ -94,7 +94,7 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
                                             await prefs.setString('apiUrl', store.apiUrl);
                                             var auth = locator<Auth>();
 
-                                            ApiClient _apiClient = ApiClient(basePath: store.apiUrl + API_RELATIVE_PATH, apiClientDelegate: auth.getDioDelegate());
+                                            ApiClient _apiClient = ApiClient(basePath: store.apiUrl + API_RELATIVE_PATH, apiClientDelegate: auth.getDioDelegateWithSecurity());
                                             locator.unregister(instance: locator<ApiClient>());
                                             locator.registerSingleton<ApiClient>(_apiClient);
                                             navigation.close();
