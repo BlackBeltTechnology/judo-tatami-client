@@ -4,7 +4,11 @@
 Observer(builder: (_) {
     var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
     return JudoTable(
-        disabled: {{# if disabled }}true{{ else }}pageStore.pageState.disabledByLoading{{/ if }},
+        {{# if disabled }}
+            disabled: true,
+        {{ else }}
+            disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{/if}}
         col: {{ col }},
         {{# neq row 2.0 }}row: {{ row }} - 1,{{/ neq }}
         {{# if isInCard }}inCard: true,{{/ if }}
