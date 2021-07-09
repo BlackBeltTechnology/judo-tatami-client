@@ -136,6 +136,8 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("isHideByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isHideByExistsInTabs", new Class[]{TabController.class}));
+        context.registerFunction("isEnabledByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isEnabledByExistsInTabs", new Class[]{TabController.class}));
         context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
@@ -180,6 +182,9 @@ public class FlutterHelper {
         context.registerFunction("storeClassRelativePath", FlutterHelper.class.getDeclaredMethod("storeClassRelativePath", new Class[]{ClassType.class}));
         context.registerFunction("storeClassPath", FlutterHelper.class.getDeclaredMethod("storeClassPath", new Class[]{ClassType.class, ClassType.class}));
         context.registerFunction("storeClassName", FlutterHelper.class.getDeclaredMethod("storeClassName", new Class[]{ClassType.class}));
+
+        //rest
+        context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
 
         //repository naming
         context.registerFunction("repositoryFolderPath", FlutterHelper.class.getDeclaredMethod("repositoryFolderPath", new Class[]{ClassType.class}));
@@ -249,6 +254,14 @@ public class FlutterHelper {
     public static boolean isDataTypeFilterable(DataType dataType) {
         String name = openApiDataType(dataType.getName());
         return !name.startsWith("_") && !name.endsWith("Operation");
+    }
+
+    public static boolean isHideByExistsInTabs(TabController tabController) {
+        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getHideBy() != null);
+    }
+
+    public static boolean isEnabledByExistsInTabs(TabController tabController) {
+        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getEnabledBy() != null);
     }
 
     public static List<DataType> getFilterableDataTypes(Application app) {
@@ -918,6 +931,79 @@ public class FlutterHelper {
 
     public static String storeClassName(ClassType type) {
         return getClassName(type).concat("Store");
+    }
+
+    //rest
+    private static String fqRestName(String fqName) {
+        return stream(fqName.replaceAll("#", "::")
+                .replaceAll("\\.", "::")
+                .replaceAll("/", "::")
+                .split("::"))
+                .skip(1)
+                .collect(Collectors.joining("/"));
+    }
+
+    private static List<String> getKeysForExclusion(ClassType classType) {
+        return classType.getRelations().stream()
+                .filter(RelationType::getIsRelationKindAssociation)
+                .map(NamedElement::getName)
+                .collect(Collectors.toList());
+    }
+
+    public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
+        List<ExcludedRestMethod> methods = new ArrayList<>();
+        String baseUrl = baseUrl(application.getName());
+
+        Map<ClassBehaviourType, String> classBehavioursToExclude = new HashMap<ClassBehaviourType, String>() {{
+            put(ClassBehaviourType.UPDATE, "update");
+            put(ClassBehaviourType.VALIDATE_UPDATE, "validate");
+        }};
+
+        Map<RelationBehaviourType, String> relationBehavioursToExclude = new HashMap<RelationBehaviourType, String>() {{
+            put(RelationBehaviourType.CREATE, "create");
+            put(RelationBehaviourType.VALIDATE_CREATE, "validate");
+            put(RelationBehaviourType.UPDATE, "update");
+            put(RelationBehaviourType.VALIDATE_UPDATE, "validate");
+        }};
+
+        application.getDataElements().forEach(dataElementType -> {
+            ClassType classType = (ClassType) dataElementType;
+
+            classType.getBehaviours().stream()
+                .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
+                .forEach(classBehaviourType -> {
+                    String operation = classBehavioursToExclude.get(classBehaviourType);
+                    String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
+                    List<String> classKeys = getKeysForExclusion(classType);
+
+                    if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
+                        methods.add(new ExcludedRestMethod(classUri, classKeys));
+                    }
+
+                    // drill down only on UPDATE operations!
+                    if (classBehaviourType == ClassBehaviourType.UPDATE) {
+                        classType.getRelations().stream()
+                            .filter(RelationType::getIsRelationKindAssociation)
+                            .forEach(relation -> {
+
+                                relation.getBehaviours()
+                                    .stream()
+                                    .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
+                                    .forEach(relationBehaviourType -> {
+                                        String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
+                                        String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
+                                        List<String> relationKeys = getKeysForExclusion(relation.getTarget());
+
+                                        if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
+                                            methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                        }
+                                    });
+                            });
+                    }
+                });
+        });
+
+        return methods;
     }
 
     //repository naming

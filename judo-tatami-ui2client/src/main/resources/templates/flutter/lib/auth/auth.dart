@@ -47,6 +47,10 @@ abstract class Auth {
     return null;
   }
 
+  DioClientDelegate getDioDelegateWithSecurity() {
+    return null;
+  }
+
   AuthInfoStore getAuthInfo() {
     return null;
   }
