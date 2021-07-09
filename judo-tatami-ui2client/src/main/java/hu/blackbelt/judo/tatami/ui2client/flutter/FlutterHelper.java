@@ -136,6 +136,8 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
+        context.registerFunction("isHideByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isHideByExistsInTabs", new Class[]{TabController.class}));
+        context.registerFunction("isEnabledByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isEnabledByExistsInTabs", new Class[]{TabController.class}));
         context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
@@ -249,6 +251,14 @@ public class FlutterHelper {
     public static boolean isDataTypeFilterable(DataType dataType) {
         String name = openApiDataType(dataType.getName());
         return !name.startsWith("_") && !name.endsWith("Operation");
+    }
+
+    public static boolean isHideByExistsInTabs(TabController tabController) {
+        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getHideBy() != null);
+    }
+
+    public static boolean isEnabledByExistsInTabs(TabController tabController) {
+        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getEnabledBy() != null);
     }
 
     public static List<DataType> getFilterableDataTypes(Application app) {
