@@ -95,6 +95,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeView ~}}
@@ -145,6 +146,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeView ~}}

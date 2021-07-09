@@ -1,0 +1,7 @@
+part of {{ pageLibraryName page }};
+
+class {{ PageConfigClassName page }} extends GlobalTableConfig {
+    {{# if page.isPageTypeTable }}
+        List<FilterStore> defaultOpenedFilters = [];
+    {{/if}}
+}
