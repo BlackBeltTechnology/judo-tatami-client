@@ -933,46 +933,60 @@ public class FlutterHelper {
                 .collect(Collectors.joining("/"));
     }
 
+    private static List<String> getKeysForExclusion(ClassType classType) {
+        return classType.getRelations().stream()
+                .filter(RelationType::getIsRelationKindAssociation)
+                .map(NamedElement::getName)
+                .collect(Collectors.toList());
+    }
+
     public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
         List<ExcludedRestMethod> methods = new ArrayList<>();
         String baseUrl = baseUrl(application.getName());
-        Map<ClassBehaviourType, String> excludeMap = new HashMap<>();
-        excludeMap.put(ClassBehaviourType.UPDATE, "update");
-        excludeMap.put(ClassBehaviourType.VALIDATE_UPDATE, "validate");
+
+        Map<ClassBehaviourType, String> classBehavioursToExclude = new HashMap<ClassBehaviourType, String>() {{
+            put(ClassBehaviourType.UPDATE, "update");
+            put(ClassBehaviourType.VALIDATE_UPDATE, "validate");
+        }};
+
+        Map<RelationBehaviourType, String> relationBehavioursToExclude = new HashMap<RelationBehaviourType, String>() {{
+            put(RelationBehaviourType.CREATE, "create");
+            put(RelationBehaviourType.VALIDATE_CREATE, "validate");
+            put(RelationBehaviourType.UPDATE, "update");
+            put(RelationBehaviourType.VALIDATE_UPDATE, "validate");
+        }};
 
         application.getDataElements().forEach(dataElementType -> {
-            ClassType dataElement = (ClassType) dataElementType;
+            ClassType classType = (ClassType) dataElementType;
 
-            dataElement.getBehaviours().stream()
-                .filter(classBehaviourType -> excludeMap.keySet().stream().anyMatch(it -> classBehaviourType == it))
+            classType.getBehaviours().stream()
+                .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
                 .forEach(classBehaviourType -> {
-                    String operation = excludeMap.get(classBehaviourType);
-                    String classUri = baseUrl + "/" + fqRestName(dataElement.getName()) + "/~" + operation;
-                    List<String> classKeys = dataElement.getRelations().stream()
-                        .filter(relation -> !relation.getIsMemberTypeDerived())
-                        .map(NamedElement::getName)
-                        .collect(Collectors.toList());
+                    String operation = classBehavioursToExclude.get(classBehaviourType);
+                    String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
+                    List<String> classKeys = getKeysForExclusion(classType);
 
-                    methods.add(new ExcludedRestMethod(classUri, classKeys));
+                    if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
+                        methods.add(new ExcludedRestMethod(classUri, classKeys));
+                    }
 
                     // drill down only on UPDATE operations!
                     if (classBehaviourType == ClassBehaviourType.UPDATE) {
-                        dataElement.getRelations().stream()
-                            .filter(dataRelation -> !dataRelation.getIsMemberTypeDerived())
+                        classType.getRelations().stream()
+                            .filter(RelationType::getIsRelationKindAssociation)
                             .forEach(relation -> {
-                                ClassType relationTarget = relation.getTarget();
 
-                                relationTarget.getBehaviours()
+                                relation.getBehaviours()
                                     .stream()
-                                    .filter(relationBehaviourType -> excludeMap.keySet().stream().anyMatch(it -> relationBehaviourType == it))
+                                    .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
                                     .forEach(relationBehaviourType -> {
-                                        String relationUri = classUri + "/" + relation.getName() + "/~" + excludeMap.get(relationBehaviourType);
-                                        List<String> relationKeys = relationTarget.getRelations().stream()
-                                            .filter(relationRelation -> !relationRelation.getIsMemberTypeDerived())
-                                            .map(NamedElement::getName)
-                                            .collect(Collectors.toList());
+                                        String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
+                                        String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
+                                        List<String> relationKeys = getKeysForExclusion(relation.getTarget());
 
-                                        methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                        if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
+                                            methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                        }
                                     });
                             });
                     }

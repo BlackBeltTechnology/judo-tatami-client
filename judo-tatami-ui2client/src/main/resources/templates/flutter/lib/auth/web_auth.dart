@@ -84,8 +84,7 @@ class WebAuth implements Auth {
       locator.unregister(instance: _apiClient);
 
       // Add the token refresh interceptor for the rest of the api calls
-      _apiClient =
-          ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegateWithSecurity());
       locator.registerSingleton<ApiClient>(_apiClient);
 
       if (!isNavigateToSettingsPage) {
@@ -95,6 +94,10 @@ class WebAuth implements Auth {
       var token = await getAccessToken();
       _updateAuthInfo(token);
       await _addTokenToApiClient(token);
+    } else {
+      locator.unregister(instance: _apiClient);
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      locator.registerSingleton<ApiClient>(_apiClient);
     }
     await _updatePrincipalAllowed();
   }
@@ -120,6 +123,12 @@ class WebAuth implements Auth {
   }
 
   DioClientDelegate getDioDelegate() {
+    var dioDelegate = DioClientDelegate();
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
+    return dioDelegate;
+  }
+
+  DioClientDelegate getDioDelegateWithSecurity() {
     var dioDelegate = DioClientDelegate();
     dioDelegate.client.interceptors.add(InterceptorsWrapper(onRequest: (options) async {
       var token = await _refreshToken();
