@@ -19,7 +19,11 @@ Observer(builder: (_) {
             inCard: true,
         {{/ if }}
 
-        disabled: {{# if disabled }}true{{ else }}pageStore.pageState.disabledByLoading{{/ if }},
+        {{# if disabled }}
+            disabled: true,
+        {{ else }}
+            disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{/if}}
 
         {{# if page.isPageTypeView }}
             readOnly: true,
