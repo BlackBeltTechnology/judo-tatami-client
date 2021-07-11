@@ -185,6 +185,8 @@ public class FlutterHelper {
 
         //config
         context.registerFunction("PageConfigClassName", FlutterHelper.class.getDeclaredMethod("PageConfigClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("tablePageTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("tablePageTableConfigVariableName", new Class[]{PageDefinition.class}));
+        context.registerFunction("getDefaultSortColumn", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumn", new Class[]{Table.class}));
 
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
@@ -940,6 +942,24 @@ public class FlutterHelper {
     //config
     public static String PageConfigClassName(PageDefinition page) {
         return getPageClassName(page).concat("Config");
+    }
+
+    public static String tablePageTableConfigVariableName(PageDefinition page) {
+        Table table = (Table) page.getContainers().get(0).getTables().get(0);
+        return variable(table.getDataElement().getName()) + "TableConfig";
+    }
+
+    public static DefaultSortColumn getDefaultSortColumn(Table table) {
+        // isSortableDataType column.attributeType.dataType
+        EList<Filter> filters = table.getFilters();
+        for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
+            AttributeType type = filters.get(filterIndex).getAttributeType();
+            if (isSortableDataType(type.getDataType())) {
+                return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
+            }
+        }
+        // this is not supposed to happen, but still better let the modeller know in time!
+        throw new RuntimeException("Table " + table.getName() + " has no sortable Column!");
     }
 
     //rest

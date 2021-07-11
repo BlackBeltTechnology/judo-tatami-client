@@ -22,8 +22,8 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
     _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
         {{~# if page.isPageTypeTable ~}}
-            if (pageConfig.defaultOpenedFilters.isNotEmpty) {
-                pageStore.availableFilterList.addAll(pageConfig.defaultOpenedFilters);
+            if (pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters.isNotEmpty) {
+                pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters);
             }
         {{/ if }}
 

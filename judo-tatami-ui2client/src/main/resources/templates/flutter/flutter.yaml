@@ -46,15 +46,15 @@
   templateName: flutter/lib/app.dart.hbs
 
 # ========================================
-# global config
+# Config
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
     'lib/' +
     #path(#application.actor.name) + '/config/' +
-    'global_table_config.dart'
-  templateName: flutter/lib/config/global_table_config.dart.hbs
+    'table_config.dart'
+  templateName: flutter/lib/config/table_config.dart.hbs
   templateContext:
     - name: application
       expression: "#self"
@@ -420,7 +420,7 @@
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
     #pageStoreConfigPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page_config.dart.hbs
+  templateName: flutter/lib/ui/pages/page/page__config.dart.hbs
   templateContext:
     - name: container
       expression: "#self"
