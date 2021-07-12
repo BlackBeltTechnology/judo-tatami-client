@@ -18,8 +18,15 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{/ unless }}
 
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
 
     _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
+        {{~# if page.isPageTypeTable ~}}
+            if (pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters.isNotEmpty) {
+                pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters);
+            }
+        {{/ if }}
+
         final navigation = locator<NavigationState>();
         SchedulerBinding.instance.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));

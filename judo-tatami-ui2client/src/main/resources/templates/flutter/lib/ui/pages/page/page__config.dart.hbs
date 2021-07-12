@@ -1,0 +1,11 @@
+part of {{ pageLibraryName page }};
+
+class {{ pageConfigClassName page }} {
+    {{# with page.containers.[0] as |container| }}
+        {{# each container.tables as |table| }}
+            {{# with (getDefaultSortColumn table) as |sortColumn| }}
+                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
+            {{/ with }}
+        {{/ each }}
+    {{/ with }}
+}

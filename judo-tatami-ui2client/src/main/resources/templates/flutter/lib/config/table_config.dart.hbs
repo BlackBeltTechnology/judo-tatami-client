@@ -1,0 +1,18 @@
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/package.dart';
+
+/// Userland Config for Tables, feel free to override or extend to specialize!
+class TableConfig {
+  bool rowClickNavigate = true;
+  List<FilterStore> defaultOpenedFilters = [];
+  bool sortAsc = false; // not used yet
+  int sortColumnIndex = 0; // not used yet
+  String sortColumnName = ''; // not used yet
+
+  TableConfig({
+    this.rowClickNavigate,
+    this.defaultOpenedFilters,
+    this.sortAsc,
+    this.sortColumnIndex,
+    this.sortColumnName,
+  });
+}

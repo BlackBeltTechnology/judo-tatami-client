@@ -1,0 +1,6 @@
+TableConfig {{ variable table.dataElement.name ~}}TableConfig = TableConfig(
+  {{# neq sortColumn null }}
+      sortColumnIndex: {{ sortColumn.index }},
+      sortColumnName: '{{ sortColumn.name }}',
+  {{/ neq }}
+);

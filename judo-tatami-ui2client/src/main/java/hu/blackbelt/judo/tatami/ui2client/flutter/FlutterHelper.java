@@ -183,6 +183,11 @@ public class FlutterHelper {
         context.registerFunction("storeClassPath", FlutterHelper.class.getDeclaredMethod("storeClassPath", new Class[]{ClassType.class, ClassType.class}));
         context.registerFunction("storeClassName", FlutterHelper.class.getDeclaredMethod("storeClassName", new Class[]{ClassType.class}));
 
+        //config
+        context.registerFunction("pageConfigClassName", FlutterHelper.class.getDeclaredMethod("pageConfigClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("tablePageTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("tablePageTableConfigVariableName", new Class[]{PageDefinition.class}));
+        context.registerFunction("getDefaultSortColumn", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumn", new Class[]{Table.class}));
+
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
 
@@ -200,6 +205,7 @@ public class FlutterHelper {
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyPath", FlutterHelper.class.getDeclaredMethod("pageBodyPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageStorePackagePath", FlutterHelper.class.getDeclaredMethod("pageStorePackagePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStorePackageRelativePath", FlutterHelper.class.getDeclaredMethod("pageStorePackageRelativePath", new Class[]{PageDefinition.class}));
@@ -933,6 +939,28 @@ public class FlutterHelper {
         return getClassName(type).concat("Store");
     }
 
+    //config
+    public static String pageConfigClassName(PageDefinition page) {
+        return getPageClassName(page).concat("Config");
+    }
+
+    public static String tablePageTableConfigVariableName(PageDefinition page) {
+        Table table = (Table) page.getContainers().get(0).getTables().get(0);
+        return variable(table.getDataElement().getName()) + "TableConfig";
+    }
+
+    public static DefaultSortColumn getDefaultSortColumn(Table table) {
+        EList<Filter> filters = table.getFilters();
+        for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
+            AttributeType type = filters.get(filterIndex).getAttributeType();
+            if (isSortableDataType(type.getDataType())) {
+                return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
+            }
+        }
+        // not all Tables should be sortable (e.g.: only enum fields)
+        return null;
+    }
+
     //rest
     private static String fqRestName(String fqName) {
         return stream(fqName.replaceAll("#", "::")
@@ -1138,6 +1166,10 @@ public class FlutterHelper {
 
     public static String tablePath(PageDefinition page, String layoutTypeName, String relationName) {
         return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(tableRelativePath(page, layoutTypeName, relationName));
+    }
+
+    public static String pageStoreConfigPath(PageDefinition page) {
+        return pageStorePath(page).replace("page.dart", "page__config.dart");
     }
 
     public static String dialogRelativePath(PageDefinition page, String relationName) {
