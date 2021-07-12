@@ -1,5 +1,15 @@
 part of {{ pageLibraryName page }};
 
+{{# if page.isPageTypeOperationInput }}
+    {{# with page.dataElement as |relation| }}
+        typedef OperationCall = Future<void> Function({
+            NavigationState navigation,
+            {{ pageStoreClassName page }} pageStore,
+            {{ storeClassName relation.target }} targetStore,
+        });
+    {{/ with }}
+{{/ if }}
+
 class {{ pageConfigClassName page }} {
     {{# with page.containers.[0] as |container| }}
         {{# each container.tables as |table| }}
@@ -8,4 +18,8 @@ class {{ pageConfigClassName page }} {
             {{/ with }}
         {{/ each }}
     {{/ with }}
+    {{# if page.isPageTypeOperationInput }}
+        OperationCall operationCall;
+        Function operationCallSuccess;
+    {{/ if }}
 }
