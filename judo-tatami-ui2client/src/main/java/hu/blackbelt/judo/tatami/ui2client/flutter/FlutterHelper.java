@@ -950,7 +950,6 @@ public class FlutterHelper {
     }
 
     public static DefaultSortColumn getDefaultSortColumn(Table table) {
-        // isSortableDataType column.attributeType.dataType
         EList<Filter> filters = table.getFilters();
         for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
             AttributeType type = filters.get(filterIndex).getAttributeType();
@@ -958,8 +957,8 @@ public class FlutterHelper {
                 return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
             }
         }
-        // this is not supposed to happen, but still better let the modeller know in time!
-        throw new RuntimeException("Table " + table.getName() + " has no sortable Column!");
+        // not all Tables should be sortable (e.g.: only enum fields)
+        return null;
     }
 
     //rest
