@@ -131,6 +131,10 @@ class {{ pageClassName page }} extends StatefulWidget {
                     {{~# if (isInputWidgetMapNeed page) ~}}
                     , inputWidgetKeyMap
                     {{~/ if ~}}
+
+                    {{~# if page.isPageTypeOperationInput ~}}
+                    , pageConfig
+                    {{~/ if ~}}
                 );
             }
             {{/ unless }}
@@ -181,6 +185,10 @@ class {{ pageClassName page }} extends StatefulWidget {
 
                 {{~# if (isInputWidgetMapNeed page) ~}}
                 , inputWidgetKeyMap
+                {{~/ if ~}}
+
+                {{~# if page.isPageTypeOperationInput ~}}
+                , pageConfig
                 {{~/ if ~}}
             );
         });
