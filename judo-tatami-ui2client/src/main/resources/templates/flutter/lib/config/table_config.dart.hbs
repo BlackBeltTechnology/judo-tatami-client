@@ -2,17 +2,17 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 
 /// Userland Config for Tables, feel free to override or extend to specialize!
 class TableConfig {
-  bool rowClickNavigate = true;
-  List<FilterStore> defaultOpenedFilters = [];
-  bool sortAsc = false; // not used yet
-  int sortColumnIndex = 0; // not used yet
-  String sortColumnName = ''; // not used yet
+  bool rowClickNavigate;
+  List<FilterStore> defaultOpenedFilters;
+  bool sortAsc; // not used yet
+  int sortColumnIndex; // not used yet
+  String sortColumnName; // not used yet
 
   TableConfig({
-    this.rowClickNavigate,
-    this.defaultOpenedFilters,
-    this.sortAsc,
-    this.sortColumnIndex,
-    this.sortColumnName,
+    this.rowClickNavigate = true,
+    this.defaultOpenedFilters = const [],
+    this.sortAsc = false,
+    this.sortColumnIndex = 0,
+    this.sortColumnName = '',
   });
 }
