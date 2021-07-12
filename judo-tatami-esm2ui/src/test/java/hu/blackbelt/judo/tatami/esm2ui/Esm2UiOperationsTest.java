@@ -1048,6 +1048,16 @@ public class Esm2UiOperationsTest {
                                 .withName("id")
                                 .withLabel("id")
                                 .withDataFeature(id1).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                        .withName("type1View")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newDataFieldBuilder()
+                                        .withName("id")
+                                        .withDataFeature(id1).build()).build()))
                 .withForm(
                         newTransferObjectFormBuilder()
                         .withName("type1Form")
