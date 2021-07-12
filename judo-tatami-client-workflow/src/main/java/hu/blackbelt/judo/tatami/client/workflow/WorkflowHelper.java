@@ -1,0 +1,141 @@
+package hu.blackbelt.judo.tatami.client.workflow;
+
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.tatami.core.workflow.work.WorkReportPredicate;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.core.workflow.work.Work;
+import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
+import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.ui.runtime.UiModel.LoadArguments.uiLoadArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
+import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
+import static java.util.Optional.of;
+import static java.util.Optional.ofNullable;
+
+public class WorkflowHelper {
+    final private TransformationContext transformationContext;
+    final private WorkflowMetrics workflowMetrics;
+
+    public WorkflowHelper(AbstractTatamiClientPipelineWorkflow workflow) {
+        this.transformationContext = workflow.getTransformationContext();
+        this.workflowMetrics = workflow.getMetrics();
+    }
+
+    public WorkflowHelper(TransformationContext transformationContext, WorkflowMetrics workflowMetrics) {
+        this.transformationContext = transformationContext;
+        this.workflowMetrics = workflowMetrics;
+    }
+
+    public void loadEsmModel(final String modelName,
+                             final EsmModel esmModel,
+                             final URI esmModelSourceURI) {
+
+        if (esmModel == null && esmModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(esmModel).orElseGet(() ->
+                sneakyThrows(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+                        .inputStream(
+                                of(esmModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+
+    public void loadUiModel(final String modelName,
+                                    final UiModel uiModel,
+                                    final URI uiModelSourceURI) {
+
+        if (uiModel == null && uiModelSourceURI == null) {
+            return;
+        }
+        transformationContext.put(ofNullable(uiModel).orElseGet(() ->
+                sneakyThrows(() -> UiModel.loadUiModel(uiLoadArgumentsBuilder()
+                        .inputStream(
+                                of(uiModelSourceURI).orElseThrow(() ->
+                                        new IllegalArgumentException("uiModel or uiModelSourceURI have to be defined"))
+                                        .toURL().openStream())
+                        .name(modelName)))));
+    }
+
+    public void loadFlutterClient(final InputStream flutterClient,
+                                    final URI flutterClientSourceURI) {
+
+        if (flutterClient == null && flutterClientSourceURI == null) {
+            return;
+        }
+        transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, ofNullable(flutterClient).orElseGet(() ->
+                sneakyThrows(() -> of(flutterClientSourceURI).orElseThrow(() ->
+                        new IllegalArgumentException("flutterClient or flutterClientSourceURI have to be defined"))
+                        .toURL().openStream())));
+    }
+
+
+    public Work createEsmValidateWork() {
+        return aNewConditionalFlow()
+                .named("Conditional when Esm model exists then Execute EsmValidation")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        new EsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> esm2UiOutputPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class);
+    }
+
+    public Work createEsm2UiWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Esm model exists then Execute Esm2Psm")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Esm2Psm")
+                                .execute(
+                                        new Esm2UiWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(esm2UiOutputPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
+    public Supplier<Boolean> ui2FlutterClientPredicate() {
+        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
+    }
+    
+    public Work createUi2FlutterClientWork() {
+        return 	aNewConditionalFlow()
+                .named("Conditional when Asm model exists then Execute Asm2SDK")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class)))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        aNewSequentialFlow()
+                                .named("Execute Asm2SDK")
+                                .execute(
+                                        new Ui2FlutterClientWork(transformationContext).withMetricsCollector(workflowMetrics),
+                                        new CheckWork(ui2FlutterClientPredicate())
+                                )
+                                .build()
+                )
+                .otherwise(new NoOpWork())
+                .build();
+    }
+}
