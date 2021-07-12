@@ -28,7 +28,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         , {{ storeClassName page.dataElement.owner }} ownerStore
             {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
-        , {{ PageConfigClassName page }} pageConfig
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeView ~}}

@@ -184,7 +184,7 @@ public class FlutterHelper {
         context.registerFunction("storeClassName", FlutterHelper.class.getDeclaredMethod("storeClassName", new Class[]{ClassType.class}));
 
         //config
-        context.registerFunction("PageConfigClassName", FlutterHelper.class.getDeclaredMethod("PageConfigClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageConfigClassName", FlutterHelper.class.getDeclaredMethod("pageConfigClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("tablePageTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("tablePageTableConfigVariableName", new Class[]{PageDefinition.class}));
         context.registerFunction("getDefaultSortColumn", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumn", new Class[]{Table.class}));
 
@@ -940,7 +940,7 @@ public class FlutterHelper {
     }
 
     //config
-    public static String PageConfigClassName(PageDefinition page) {
+    public static String pageConfigClassName(PageDefinition page) {
         return getPageClassName(page).concat("Config");
     }
 

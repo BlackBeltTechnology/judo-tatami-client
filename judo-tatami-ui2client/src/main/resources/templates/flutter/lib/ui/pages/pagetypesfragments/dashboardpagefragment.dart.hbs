@@ -5,7 +5,7 @@
 
 class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
-    final {{ PageConfigClassName page }} pageConfig = {{ PageConfigClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
 
     {{# if page.dataElement }}
         {{ storeClassName page.dataElement.target }} targetStore;

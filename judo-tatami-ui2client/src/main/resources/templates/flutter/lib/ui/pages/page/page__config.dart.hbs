@@ -1,6 +1,6 @@
 part of {{ pageLibraryName page }};
 
-class {{ PageConfigClassName page }} {
+class {{ pageConfigClassName page }} {
     {{# with page.containers.[0] as |container| }}
         {{# each container.tables as |table| }}
             {{# with (getDefaultSortColumn table) as |sortColumn| }}

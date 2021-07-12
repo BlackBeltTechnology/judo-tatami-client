@@ -18,7 +18,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{/ unless }}
 
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
-    final {{ PageConfigClassName page }} pageConfig = {{ PageConfigClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
 
     _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
         {{~# if page.isPageTypeTable ~}}
