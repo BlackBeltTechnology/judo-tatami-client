@@ -1,1 +1,4 @@
 import "operation.eol";
+import "operationFault.eol";
+import "operationInput.eol";
+import "operationOutput.eol";

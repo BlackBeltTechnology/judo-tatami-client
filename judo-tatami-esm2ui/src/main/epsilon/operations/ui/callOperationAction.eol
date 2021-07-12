@@ -37,5 +37,14 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
             }
             //to do: navigate to output table page if input is collection
         }
+        
+        if (not origOp.faults.isEmpty()) {
+            for (f in origOp.faults) {
+                if (f.target.view.isDefined()) {
+                    callAction.faultParameterPages.add(f.mapViewPageForOperationFault(application, clazz));
+                }
+            }
+        }
+        
     }
 }
