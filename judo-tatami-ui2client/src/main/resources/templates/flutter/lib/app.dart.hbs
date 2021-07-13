@@ -224,7 +224,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
         return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
             children: {{ fqClass application.name }}NavigationItems
                                 .navigationItems
-                                .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected))
+                                .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected, setState))
                                 .toList(),
         ) : Container();
     }

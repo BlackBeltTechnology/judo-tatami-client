@@ -2,7 +2,7 @@ part of judo.utility;
 
 class NavigationItem {
   const NavigationItem({
-    @required this.route,
+    this.route,
     this.leading,
     this.title = '',
     this.items = const [],
