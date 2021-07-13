@@ -63,7 +63,70 @@ List<Widget> getInputFilterWidgetsForDialog(BuildContext context, List<FilterSto
   }).toList();
 }
 
-List<Widget> getInputFilterWidgetsForTablePage(BuildContext context, List<FilterStore> filterStoreList, double layoutMaxCols, Function getAction){
+List<Widget> getInputFilterWidgetsForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction, bool horizontal) {
+  if (horizontal) {
+    return getInputFilterWidgetsHorizontalForTablePage(context, filterStoreList, layoutMaxCols, getAction);
+  } else {
+    return getInputFilterWidgetsVerticalForTablePage(context, filterStoreList, layoutMaxCols, getAction);
+  }
+}
+
+List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction) {
+  int filtersPerRow;
+  if (layoutMaxCols >= 12) {
+    filtersPerRow = 3;
+  } else if (layoutMaxCols >= 8) {
+    filtersPerRow = 2;
+  } else if (layoutMaxCols >= 4) {
+    filtersPerRow = 1;
+  } else {
+    filtersPerRow = 1;
+  }
+
+  // wrap filter widget components with row
+  List<Widget> rowWrappedFilterWidgets = filterStoreList.map<Widget>((filterStore) {
+    return JudoRow(
+      col: 4,
+      children: [
+        getOperationsIconButton(context, filterStore),
+        getFilterInputWidget(context: context, filterStore: filterStore, col: 3, getAction: getAction),
+        IconButton(
+          icon: Icon(Icons.close),
+          tooltip: 'Remove filter field',
+          onPressed: () async {
+            filterStoreList.remove(filterStore);
+            await getAction();
+          },
+        ),
+      ],
+    );
+  }).toList();
+
+  // fill missing col numbers with spacer
+  int fillerSize = 0;
+  if (filterStoreList.length % filtersPerRow != 0) {
+    fillerSize = filtersPerRow - (filterStoreList.length % filtersPerRow);
+  }
+  for (int i = 0; i < fillerSize; i++) {
+    rowWrappedFilterWidgets.add(
+      JudoSpacer(col: 4)
+    );
+  }
+
+  // separate filters per row
+  List<Widget> distributedRowWidgets = [];
+  for (int i = 0; i < rowWrappedFilterWidgets.length; i += filtersPerRow) {
+    distributedRowWidgets.add(
+        JudoRow(
+          col: layoutMaxCols.toDouble(),
+          children: rowWrappedFilterWidgets.sublist(i, i + filtersPerRow)
+        )
+    );
+  }
+  return distributedRowWidgets;
+}
+
+List<Widget> getInputFilterWidgetsVerticalForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction){
     double colSize;
     if(layoutMaxCols >= 12) {
         colSize = 2;

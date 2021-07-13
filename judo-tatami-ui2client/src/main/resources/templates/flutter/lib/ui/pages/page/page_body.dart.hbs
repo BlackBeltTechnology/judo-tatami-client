@@ -21,6 +21,9 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
                 {{~/ if ~}}
             {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
+            {{~# if page.relationType.isCollection ~}}
+                , {{ pageConfigClassName page }} pageConfig
+            {{~/ if ~}}
         {{~/ if ~}}
 
         {{~# if page.isPageTypeTable ~}}
