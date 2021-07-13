@@ -79,6 +79,10 @@ post {
     for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
         navigationController.items = navigationController.items.sortBy(e | e.~pos);
     }
+
+    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
+        group.items = group.items.sortBy(e | e.~pos);
+    }
 }
 
 /*
