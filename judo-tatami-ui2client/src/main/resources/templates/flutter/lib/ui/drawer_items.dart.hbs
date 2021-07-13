@@ -16,19 +16,37 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 
 
 class {{ fqClass application.name }}NavigationItems {
-
     static List<NavigationItem> navigationItems = [
         {{# each application.navigationController.items as |item| }}
-        NavigationItem(
-            route: Routes.{{ pageClassVariableName item.target }},
-          {{# if item.isIconVisible }}
-            leading: Icon(getIconByString('{{ item.icon.name }}')),
-          {{/ if }}
-          {{# if item.isLabelVisible }}
-            title: '{{ item.label }}',
-          {{/ if }}
-        ),
-
+            NavigationItem(
+                {{# if (isNavItemAGroup item) }}
+                    isGroup: true,
+                {{/ if }}
+                {{# unless (isNavItemAGroup item) }}
+                    route: Routes.{{ pageClassVariableName item.target }},
+                {{/ unless }}
+                {{# if item.isIconVisible }}
+                    leading: Icon(getIconByString('{{ item.icon.name }}')),
+                {{/ if }}
+                {{# if item.isLabelVisible }}
+                    title: '{{ item.label }}',
+                {{/ if }}
+                items: [
+                    {{# each item.items as |subItem| }}
+                        NavigationItem(
+                            {{# unless (isNavItemAGroup subItem) }}
+                                route: Routes.{{ pageClassVariableName subItem.target }},
+                            {{/ unless }}
+                            {{# if subItem.isIconVisible }}
+                                leading: Icon(getIconByString('{{ subItem.icon.name }}')),
+                            {{/ if }}
+                            {{# if subItem.isLabelVisible }}
+                                title: '{{ subItem.label }}',
+                            {{/ if }}
+                        ),
+                    {{/ each }}
+                ],
+            ),
         {{/ each }}
     ];
 }

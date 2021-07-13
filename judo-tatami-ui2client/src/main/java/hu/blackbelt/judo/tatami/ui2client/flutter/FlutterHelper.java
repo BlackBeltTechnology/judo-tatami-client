@@ -109,6 +109,7 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
         context.registerFunction("uriPath", FlutterHelper.class.getDeclaredMethod("uriPath", new Class[]{String.class}));
         context.registerFunction("uriPathWithIdParam", FlutterHelper.class.getDeclaredMethod("uriPathWithIdParam", new Class[]{String.class}));
         context.registerFunction("fqPath", FlutterHelper.class.getDeclaredMethod("fqPath", new Class[]{String.class}));
@@ -176,6 +177,9 @@ public class FlutterHelper {
         context.registerFunction("getAttributeTypeNamesFromWidgets", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromWidgets", new Class[]{Container.class}));
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
+
+        //menu
+        context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
 
         //page store naming
         context.registerFunction("storeFolderPath", FlutterHelper.class.getDeclaredMethod("storeFolderPath", new Class[]{ClassType.class}));
@@ -355,6 +359,11 @@ public class FlutterHelper {
                 .replaceAll("/", "__")
                 .replaceAll("([a-z])([A-Z]+)", "$1_$2")
                 .toLowerCase();
+    }
+
+    public static String debugger(Object obj, String note) {
+        // place debugger here...
+        return "";
     }
 
     public static String uriPath(String fqName) {
@@ -692,9 +701,21 @@ public class FlutterHelper {
         return page.getIsPageTypeDashboard() || (page.getIsPageTypeTable() && page.getRelationType().isIsAccess());
     }
 
+    private static void flattenNavigationItemsInto(List<NavigationItem> sourceListTree, List<NavigationItem> targetList) {
+        sourceListTree.forEach(item -> {
+            if (item.getItems().size() > 0) {
+                flattenNavigationItemsInto(item.getItems(), targetList);
+            } else {
+                targetList.add(item);
+            }
+        });
+    }
+
     public static boolean isPageWithIdParam(PageDefinition page, Application application){
         if (page.getRelationType() == null) return false;
-        return page.getIsPageTypeView() && page.getRelationType().isIsAccess() && application.getNavigationController().getItems().stream().noneMatch( i -> i.getTarget().getFQName().equals(page.getFQName()));
+        List<NavigationItem> navigationItems = new ArrayList<>();
+        flattenNavigationItemsInto(application.getNavigationController().getItems(), navigationItems);
+        return page.getIsPageTypeView() && page.getRelationType().isIsAccess() && navigationItems.stream().noneMatch( i -> i.getTarget().getFQName().equals(page.getFQName()));
     }
 
     public static boolean isViewTypePage(PageDefinition page) {
@@ -917,6 +938,11 @@ public class FlutterHelper {
         }
         ClassType actor = ((Application)page.eContainer()).getActor();
         return getTypeNamePath(actor).concat(page.getPageType().toString().toLowerCase()).concat("/");
+    }
+
+    //menu
+    public static Boolean isNavItemAGroup(NavigationItem navigationItem) {
+        return navigationItem.getTarget() == null;
     }
 
     //store naming
