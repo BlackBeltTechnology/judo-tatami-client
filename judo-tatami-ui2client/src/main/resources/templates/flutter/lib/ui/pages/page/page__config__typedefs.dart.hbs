@@ -1,0 +1,27 @@
+{{ log 'Page Config Typedefs generation for' (variable application.name) '-' (fqClass page.name) (variable page.dataElement.target.name) level='debug' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+part of {{ pageLibraryName page }};
+
+{{# if page.isPageTypeOperationInput }}
+    {{# with page.dataElement as |relation| }}
+        typedef {{ operationCallClassName page }} = Future<void> Function({
+            NavigationState navigation,
+            {{ pageStoreClassName page }} pageStore,
+            {{ storeClassName relation.target }} targetStore,
+        });
+
+        typedef {{ operationCallSuccessClassName page }} = Future<void> Function({
+            NavigationState navigation,
+            {{ pageStoreClassName page }} pageStore,
+            {{ storeClassName relation.target }} targetStore,
+        });
+    {{/ with }}
+{{/ if }}
