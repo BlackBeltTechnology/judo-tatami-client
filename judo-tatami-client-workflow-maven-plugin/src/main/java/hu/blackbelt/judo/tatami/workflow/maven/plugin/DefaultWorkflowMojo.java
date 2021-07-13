@@ -1,6 +1,6 @@
 package hu.blackbelt.judo.tatami.workflow.maven.plugin;
 
-import hu.blackbelt.judo.tatami.workflow.*;
+import hu.blackbelt.judo.tatami.client.workflow.*;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveInputStream;
@@ -58,50 +58,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "esm")
 	private String esm;
 
-	@Parameter(property = "psm")
-	private String psm;
-
-	@Parameter(property = "asm")
-	private String asm;
-
-	@Parameter(property = "psm2AsmTrace")
-	private String psm2AsmTrace;
-
-	@Parameter(property = "measure")
-	private String measure;
-
-	@Parameter(property = "psm2MeasureTrace")
-	private String psm2MeasureTrace;
-
-	@Parameter(property = "expression")
-	private String expression;
-
-	@Parameter(property = "script")
-	private String script;
-
-	@Parameter(property = "keycloak")
-	private String keycloak;
-
-	@Parameter(property = "asm2KeycloakTrace")
-	private String asm2KeycloakTrace;
-
-	@Parameter(property = "openapi")
-	private String openapi;
-
-	@Parameter(property = "jaxrsapi")
-	private String jaxrsapi;
-
-	@Parameter(property = "sdk")
-	private String sdk;
-
-	@Parameter(property = "sdkInternal")
-	private String sdkInternal;
-
-	@Parameter(property = "operation")
-	private String operation;
+	@Parameter(property = "ui")
+	private String ui;
 
 	@Parameter
-	private Map<String, DialectParam> dialects;
+	private Map<String, ClientParam> clients;
 
 	@Parameter(property = "destination")
 	private File destination;
@@ -109,53 +70,17 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "modelName")
 	private String modelName;
 	
-	@Parameter(property = "dialectList")
-	private List<String> dialectList;
-
 	@Parameter(property = "runInParallel", defaultValue = "true")
 	private Boolean runInParallel = true;
 
 	@Parameter(property = "enableMetrics", defaultValue = "true")
 	private Boolean enableMetrics = true;
 
-	@Parameter(property = "ignoreEsm2Psm", defaultValue = "false")
-	private Boolean ignoreEsm2Psm = false;
-
 	@Parameter(property = "ignoreEsm2Ui", defaultValue = "false")
 	private Boolean ignoreEsm2Ui = false;
 
-	@Parameter(property = "ignorePsm2Asm", defaultValue = "false")
-	private Boolean ignorePsm2Asm = false;
-
-	@Parameter(property = "ignorePsm2Measure", defaultValue = "false")
-	private Boolean ignorePsm2Measure = false;
-
-	@Parameter(property = "ignoreAsm2Openapi", defaultValue = "false")
-	private Boolean ignoreAsm2Openapi = false;
-
-	@Parameter(property = "ignoreAsm2Rdbms", defaultValue = "false")
-	private Boolean ignoreAsm2Rdbms = false;
-
-	@Parameter(property = "ignoreAsm2Keycloak", defaultValue = "false")
-	private Boolean ignoreAsm2Keycloak = false;
-
-	@Parameter(property = "ignoreRdbms2Liquibase", defaultValue = "false")
-	private Boolean ignoreRdbms2Liquibase = false;
-
-	@Parameter(property = "ignoreAsm2sdk", defaultValue = "false")
-	private Boolean ignoreAsm2sdk = false;
-
-	@Parameter(property = "ignoreAsm2jaxrsapi", defaultValue = "false")
-	private Boolean ignoreAsm2jaxrsapi = false;
-
-	@Parameter(property = "ignoreAsm2Expression", defaultValue = "false")
-	private Boolean ignoreAsm2Expression = false;
-
-	@Parameter(property = "ignoreAsm2Script", defaultValue = "false")
-	private Boolean ignoreAsm2Script = false;
-
-	@Parameter(property = "ignoreScript2Operation", defaultValue = "false")
-	private Boolean ignoreScript2Operation = false;
+	@Parameter(property = "ignoreUi2FlutterClient", defaultValue = "false")
+	private Boolean ignoreUi2FlutterClient = false;
 
 	@Parameter(property = "validateModels", defaultValue = "false")
 	private Boolean validateModels = false;
@@ -322,31 +247,19 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			throw new MojoExecutionException("Failed to set classloader", e);
 		}
 
-		DefaultWorkflow defaultWorkflow;
+		DefaultWorkflowClient defaultWorkflow;
 
-		DefaultWorkflowSetupParameters.DefaultWorkflowSetupParametersBuilder parameters =
-				DefaultWorkflowSetupParameters
-				.defaultWorkflowSetupParameters()
+		DefaultClientWorkflowSetupParameters.DefaultClientWorkflowSetupParametersBuilder parameters =
+				DefaultClientWorkflowSetupParameters
+				.defaultClientWorkflowSetupParameters()
 				.runInParallel(runInParallel)
 				.enableMetrics(enableMetrics)
-				.ignoreEsm2Psm(ignoreEsm2Psm)
 				.ignoreEsm2Ui(ignoreEsm2Ui)
-				.ignorePsm2Asm(ignorePsm2Asm)
-				.ignoreAsm2jaxrsapi(ignoreAsm2jaxrsapi)
-				.ignoreAsm2Openapi(ignoreAsm2Openapi)
-				.ignoreAsm2Rdbms(ignoreAsm2Rdbms)
-				.ignoreAsm2Keycloak(ignoreAsm2Keycloak)
-				.ignoreAsm2sdk(ignoreAsm2sdk)
-				.ignoreAsm2Expression(ignoreAsm2Expression)
-				.ignoreAsm2Script(ignoreAsm2Script)
-				.ignorePsm2Measure(ignorePsm2Measure)
-				.ignoreScript2Operation(ignoreScript2Operation)
-				.ignoreRdbms2Liquibase(ignoreRdbms2Liquibase)
+				.ignoreUi2FlutterClient(ignoreUi2FlutterClient)
 				.validateModels(validateModels)
-				.modelName(modelName)
-				.dialectList(dialectList);
+				.modelName(modelName);
 
-		defaultWorkflow = new DefaultWorkflow(parameters);
+		defaultWorkflow = new DefaultWorkflowClient(parameters);
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
@@ -354,61 +267,18 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			workflowHelper.loadEsmModel(modelName, null, getArtifact(esm).toURI());
 		}
 
-		if (psm != null) {
-			workflowHelper.loadPsmModel(modelName, null, getArtifact(psm).toURI());
+		if (ui != null) {
+			workflowHelper.loadUiModel(modelName, null, getArtifact(ui).toURI());
 		}
 
-		if (asm != null && psm2AsmTrace != null) {
-			workflowHelper.loadAsmModel(modelName, null, getArtifact(asm).toURI(),
-					null, getArtifact(psm2AsmTrace).toURI());
-		}
+			for (Map.Entry<String, ClientParam> entry : clients.entrySet()) {
 
-		if (measure != null && psm2MeasureTrace != null) {
-			workflowHelper.loadMeasureModel(modelName, null, getArtifact(measure).toURI(),
-					null, getArtifact(psm2MeasureTrace).toURI());
-		}
-
-		if (script != null) {
-			workflowHelper.loadScriptModel(modelName, null, getArtifact(script).toURI());
-		}
-
-		if (openapi != null) {
-			workflowHelper.loadOpenAPIModel(modelName, null, getArtifact(openapi).toURI());
-		}
-
-		if (expression != null) {
-			workflowHelper.loadExpressionModel(modelName, null, getArtifact(expression).toURI());
-		}
-
-		if (keycloak != null && asm2KeycloakTrace != null) {
-			workflowHelper.loadKeycloakModel(modelName, null, getArtifact(keycloak).toURI(),
-					null, getArtifact(asm2KeycloakTrace).toURI());
-		}
-
-		if (sdk != null && sdkInternal != null) {
-			workflowHelper.loadSdk(null, getArtifact(sdk).toURI(), null, getArtifact(sdkInternal).toURI());
-		}
-
-		if (jaxrsapi != null) {
-			workflowHelper.loadJaxrsAPI(null, getArtifact(jaxrsapi).toURI());
-		}
-
-		if (operation != null) {
-			workflowHelper.loadScriptOperation(null, getArtifact(operation).toURI());
-		}
-
-		if (dialects != null) {
-			for (Map.Entry<String, DialectParam> entry : dialects.entrySet()) {
-
-				if (entry.getValue().getRdbms() != null && entry.getValue().getAsm2rdbmsTrace() != null) {
-					workflowHelper.loadRdbmsModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getRdbms()).toURI(),
-							null, getArtifact(entry.getValue().getAsm2rdbmsTrace()).toURI());
-				}
-				if (entry.getValue().getLiquibase() != null) {
-					workflowHelper.loadLiquibaseModel(modelName, entry.getKey(), null, getArtifact(entry.getValue().getLiquibase()).toURI());
+				if (entry.getValue().getFlutterClient() != null) {
+					workflowHelper.getUiModelClientApplications().forEach(a -> {
+						workflowHelper.loadFlutterClient(modelName, entry.getKey(), null, getArtifact(entry.getValue().getFlutterClient()).toURI());
+					});
 				}
 			}
-		}
 
 
 
@@ -416,7 +286,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			defaultWorkflow.startDefaultWorkflow();
 		} catch (IllegalStateException e) {
 			try {
-				DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
+				DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, );
 			} catch (Exception e2) {
 			}
 			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);

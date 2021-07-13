@@ -20,11 +20,11 @@ public class DefaultClientWorkflowSave {
 
 	private static final boolean VALIDATE_MODELS_ON_SAVE = false; // do not validate models on save
 
-	public static void saveModels(TransformationContext transformationContext, File dest, List<String> dialectList) {
-		saveModels(true, transformationContext, dest, dialectList);
+	public static void saveModels(TransformationContext transformationContext, File dest, List<String> actors) {
+		saveModels(true, transformationContext, dest, actors);
 	}
 
-	public static void saveModels(boolean catchError, TransformationContext transformationContext, File dest, List<String> dialectList) {
+	public static void saveModels(boolean catchError, TransformationContext transformationContext, File dest, List<String> actors) {
 
 		if (!dest.exists()) {
 			throw new IllegalArgumentException("Destination doesn't exist!");
@@ -41,7 +41,9 @@ public class DefaultClientWorkflowSave {
 
 		transformationContext.get(Map.class, Ui2FlutterClientWork.CLIENT_OUTPUT).ifPresent(executeWrapper(catchError, (m) -> {
 			for (Map.Entry<Application, InputStream> e : ((Map<Application, InputStream> ) m).entrySet()) {
-				Files.copy(e.getValue(), deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + e.getKey().getName().replaceAll("::", "__")  + "-flutter-client.zip")).toPath());
+				if (actors == null || actors.size() == 0 || actors.contains(e.getKey().getActor().getName())) {
+					Files.copy(e.getValue(), deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + e.getKey().getName().replaceAll("::", "__")  + "-flutter-client.zip")).toPath());
+				}
 				e.getValue().close();
 			}
 		}));

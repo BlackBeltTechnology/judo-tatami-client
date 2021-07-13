@@ -1,7 +1,9 @@
 package hu.blackbelt.judo.tatami.client.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReportPredicate;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
@@ -10,14 +12,19 @@ import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
 
+import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.LoadArguments.uiLoadArgumentsBuilder;
+import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.loadUi;
 import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
@@ -71,18 +78,31 @@ public class WorkflowHelper {
                         .name(modelName)))));
     }
 
-    public void loadFlutterClient(final InputStream flutterClient,
-                                    final URI flutterClientSourceURI) {
+    public Stream<Application> getUiModelClientApplications() {
+        UiModel uiModel = transformationContext.getByClass(UiModel.class).orElseThrow(() -> new IllegalArgumentException("uiModel have to be defined"));
+        UiModelResourceSupport modelResourceSupport = UiModelResourceSupport.uiModelResourceSupportBuilder()
+                .resourceSet(uiModel.getResourceSet())
+                .uri(uiModel.getUri())
+                .build();
+        return modelResourceSupport.getStreamOfUiApplication();
+    }
+
+    public void loadFlutterClient(final Application application, final InputStream flutterClient,
+                                  final URI flutterClientSourceURI) {
 
         if (flutterClient == null && flutterClientSourceURI == null) {
             return;
         }
-        transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, ofNullable(flutterClient).orElseGet(() ->
+        Optional<HashMap> clientApps = transformationContext.get(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
+        if (!clientApps.isPresent()) {
+            clientApps = Optional.of(new HashMap());
+            transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, clientApps.get());
+        }
+        clientApps.get().put(application, ofNullable(flutterClient).orElseGet(() ->
                 sneakyThrows(() -> of(flutterClientSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("flutterClient or flutterClientSourceURI have to be defined"))
                         .toURL().openStream())));
     }
-
 
     public Work createEsmValidateWork() {
         return aNewConditionalFlow()

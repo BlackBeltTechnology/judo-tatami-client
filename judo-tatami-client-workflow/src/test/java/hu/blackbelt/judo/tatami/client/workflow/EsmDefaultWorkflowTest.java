@@ -81,7 +81,9 @@ public class EsmDefaultWorkflowTest {
 
 		workflowHelper.loadUiModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + UI_MODEL).toURI());
 
-		workflowHelper.loadFlutterClient(null, new File(TARGET_CLASSES, MODEL_NAME + ACTOR_NAME + FLUTTER_CLIENT_ZIP).toURI());
+		workflowHelper.getUiModelClientApplications().forEach(a -> {
+			workflowHelper.loadFlutterClient(a, null, new File(TARGET_CLASSES, MODEL_NAME + "-" + a.getActor().getName().replaceAll("::", "__") + FLUTTER_CLIENT_ZIP).toURI());
+		});
 
 		workReport = defaultWorkflow.startDefaultWorkflow();
 	}
