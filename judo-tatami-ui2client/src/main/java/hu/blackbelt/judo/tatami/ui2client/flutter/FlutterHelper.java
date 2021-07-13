@@ -692,9 +692,21 @@ public class FlutterHelper {
         return page.getIsPageTypeDashboard() || (page.getIsPageTypeTable() && page.getRelationType().isIsAccess());
     }
 
+    private static void flattenNavigationItemsInto(List<NavigationItem> sourceListTree, List<NavigationItem> targetList) {
+        sourceListTree.forEach(item -> {
+            if (item.getItems().size() > 0) {
+                flattenNavigationItemsInto(item.getItems(), targetList);
+            } else {
+                targetList.add(item);
+            }
+        });
+    }
+
     public static boolean isPageWithIdParam(PageDefinition page, Application application){
         if (page.getRelationType() == null) return false;
-        return page.getIsPageTypeView() && page.getRelationType().isIsAccess() && application.getNavigationController().getItems().stream().noneMatch( i -> i.getTarget().getFQName().equals(page.getFQName()));
+        List<NavigationItem> navigationItems = new ArrayList<>();
+        flattenNavigationItemsInto(application.getNavigationController().getItems(), navigationItems);
+        return page.getIsPageTypeView() && page.getRelationType().isIsAccess() && navigationItems.stream().noneMatch( i -> i.getTarget().getFQName().equals(page.getFQName()));
     }
 
     public static boolean isViewTypePage(PageDefinition page) {

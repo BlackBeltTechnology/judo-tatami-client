@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/auth/auth.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/error/error_handler.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/utilities/package.dart';
+
+Theme navigationItemToTheme(
+  NavigationItem navigationItem,
+  BuildContext context,
+  Auth auth,
+  NavigationState navigationState,
+  String selected,
+) {
+  if (navigationItem.items == null || navigationItem.items.length == 0) {
+    return _navigationItemToTheme(navigationItem, context, auth, navigationState, selected);
+  }
+  return _navigationGroupToTheme(navigationItem, context, auth, navigationState, selected);
+}
+
+Theme _navigationGroupToTheme(NavigationItem navigationItem, BuildContext context, Auth auth, NavigationState navigationState, String selected) => Theme(
+  data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
+  child: Column(
+    children: [
+      ListTile(
+        leading: navigationItem.leading,
+        title: Text(AppLocalizations.of(context).lookUpValue(context, navigationItem.title)),
+        selected: navigationItem.route == selected,
+      ),
+      Column(
+        children: (navigationItem.items != null && navigationItem.items.length > 0)
+            ? navigationItem.items.map((e) => _navigationItemToTheme(e, context, auth, navigationState, selected))
+            : [],
+      ),
+    ],
+  ),
+);
+
+Theme _navigationItemToTheme(NavigationItem navigationItem, BuildContext context, Auth auth, NavigationState navigationState, String selected) => Theme(
+      data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
+      child: ListTile(
+        leading: navigationItem.leading,
+        title: Text(AppLocalizations.of(context).lookUpValue(context, navigationItem.title)),
+        onTap: () {
+          if (Info.serverDown) {
+            ErrorHandler.navigateToBuiltInPage();
+          } else {
+            if (auth.isAuthenticationRequired() && !auth.isLoggedIn()) {
+              auth.login();
+            } else {
+              navigationState.navigateTo(navigationItem.route);
+            }
+          }
+        },
+        selected: navigationItem.route == selected,
+      ),
+    );

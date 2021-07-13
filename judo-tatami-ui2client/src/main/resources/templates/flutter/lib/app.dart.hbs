@@ -24,6 +24,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/guards/auth_guard.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/navigationitem_to_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
@@ -221,27 +222,10 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
 
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState, String _selected) {
         return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
-            children: {{ fqClass application.name }}NavigationItems.navigationItems.map(
-                (e) => Theme(
-                    data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
-                    child: ListTile(
-                    leading: e.leading,
-                    title: Text(AppLocalizations.of(context).lookUpValue(context, e.title)),
-                    onTap: () {
-                        if (Info.serverDown) {
-                            ErrorHandler.navigateToBuiltInPage();
-                        } else {
-                            if (_auth.isAuthenticationRequired() && !_auth.isLoggedIn()) {
-                                _auth.login();
-                            } else {
-                                navigationState.navigateTo(e.route);
-                                setState(() => {});
-                            }
-                        }
-                    },
-                    selected: e.route == _selected,
-                ),
-            )).toList(),
+            children: {{ fqClass application.name }}NavigationItems
+                                .navigationItems
+                                .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected))
+                                .toList(),
         ) : Container();
     }
 }

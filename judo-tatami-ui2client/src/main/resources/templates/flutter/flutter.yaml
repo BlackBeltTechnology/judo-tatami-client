@@ -739,6 +739,14 @@
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/navigationitem_to_theme.dart'"
+  templateName: flutter/lib/utilities/navigationitem_to_theme.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/string_extension.dart'"
   templateName: flutter/lib/utilities/string_extension.dart
   copy: true
