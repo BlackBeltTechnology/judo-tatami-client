@@ -54,17 +54,17 @@ abstract class _{{ pageStoreClassName page }} with Store {
             @computed
             int get getPlusRowSize {
                 if (availableFilterList.isEmpty) {
-                return 0;
+                    return 0;
                 }
 
                 if (!filtersHorizontalOrientation) {
-                return availableFilterList.length;
+                    return availableFilterList.length;
                 }
 
                 if (availableFilterList.length % (pageMaxCol / 4) == 0) {
-                return (availableFilterList.length / (pageMaxCol / 4)).round();
+                    return (availableFilterList.length / (pageMaxCol / 4)).round();
                 } else {
-                return (availableFilterList.length / (pageMaxCol / 4)).truncate() + 1;
+                    return (availableFilterList.length / (pageMaxCol / 4)).truncate() + 1;
                 }
             }
 
