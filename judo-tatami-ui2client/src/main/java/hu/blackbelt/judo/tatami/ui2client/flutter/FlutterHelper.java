@@ -206,6 +206,7 @@ public class FlutterHelper {
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageStoreConfigTypeDefPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigTypeDefPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyPath", FlutterHelper.class.getDeclaredMethod("pageBodyPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageStorePackagePath", FlutterHelper.class.getDeclaredMethod("pageStorePackagePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStorePackageRelativePath", FlutterHelper.class.getDeclaredMethod("pageStorePackageRelativePath", new Class[]{PageDefinition.class}));
@@ -218,6 +219,8 @@ public class FlutterHelper {
         context.registerFunction("pageBodyFileName", FlutterHelper.class.getDeclaredMethod("pageBodyFileName", new Class[]{String.class}));
         context.registerFunction("tableFileName", FlutterHelper.class.getDeclaredMethod("tableFileName", new Class[]{String.class, String.class}));
         context.registerFunction("pageStoreClassName", FlutterHelper.class.getDeclaredMethod("pageStoreClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyClassName", FlutterHelper.class.getDeclaredMethod("pageBodyClassName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageClassName", FlutterHelper.class.getDeclaredMethod("pageClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageClassVariableName", FlutterHelper.class.getDeclaredMethod("pageClassVariableName", new Class[]{PageDefinition.class}));
@@ -1118,6 +1121,14 @@ public class FlutterHelper {
         return getPageClassName(page).concat("PageStore");
     }
 
+    public static String operationCallClassName(PageDefinition page) {
+        return getPageClassName(page).concat("OperationCall");
+    }
+
+    public static String operationCallSuccessClassName(PageDefinition page) {
+        return getPageClassName(page).concat("OperationCallSuccess");
+    }
+
     public static String pageClassName(PageDefinition page) {
         return getPageClassName(page).concat("Page");
     }
@@ -1170,6 +1181,10 @@ public class FlutterHelper {
 
     public static String pageStoreConfigPath(PageDefinition page) {
         return pageStorePath(page).replace("page.dart", "page__config.dart");
+    }
+
+    public static String pageStoreConfigTypeDefPath(PageDefinition page) {
+        return pageStorePath(page).replace("page.dart", "page__config__typedefs.dart");
     }
 
     public static String dialogRelativePath(PageDefinition page, String relationName) {
