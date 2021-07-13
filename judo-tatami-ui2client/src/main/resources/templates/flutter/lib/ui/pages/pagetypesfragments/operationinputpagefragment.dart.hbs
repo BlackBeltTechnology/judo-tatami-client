@@ -31,6 +31,8 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         pageStore.targetStore = targetStore;
         pageStore.operationCall = operationCall;
 
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
         final navigation = locator<NavigationState>();
         SchedulerBinding.instance.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
