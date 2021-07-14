@@ -109,6 +109,8 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
+        context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
         context.registerFunction("uriPath", FlutterHelper.class.getDeclaredMethod("uriPath", new Class[]{String.class}));
         context.registerFunction("uriPathWithIdParam", FlutterHelper.class.getDeclaredMethod("uriPathWithIdParam", new Class[]{String.class}));
@@ -236,6 +238,26 @@ public class FlutterHelper {
 
         //utilities
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
+    }
+
+    public static boolean isPageTemplatable (PageDefinition page) {
+        if (page.getIsPageTypeCreate() && page.getRelationType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+            return true;
+        }
+        if (page.getIsPageTypeOperationInput() && page.getOperationParameterType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+            return true;
+        }
+        return false;
+    }
+
+    public static String getPageTemplatableReturnType (PageDefinition page) {
+        if (page.getIsPageTypeCreate()) {
+            return storeClassName(page.getRelationType().getTarget());
+        }
+        if (page.getIsPageTypeOperationInput()) {
+            return storeClassName(page.getOperationParameterType().getTarget());
+        }
+        return null;
     }
 
     public static void registerHandlebars(Handlebars handlebars) {

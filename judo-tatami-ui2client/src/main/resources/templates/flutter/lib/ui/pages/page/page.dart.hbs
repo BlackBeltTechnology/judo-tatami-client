@@ -30,10 +30,10 @@ part of {{ pageLibraryName page }};
     {{/ if }}
 {{/ if }}
 {{# if page.isPageTypeOperationInput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagestore.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
 {{/ if }}
 
 
@@ -193,25 +193,21 @@ class {{ pageClassName page }} extends StatefulWidget {
             );
         });
 
-        {{# if page.isPageTypeCreate }}
-            {{# if page.relationType.target.isClassBehaviourTypeTemplateable }}
-        return FutureBuilder<{{ storeClassName page.relationType.target }}>(
-            future: futureTemplate,
-            builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                    return Text("${snapshot.error}");
-                } else if (snapshot.hasData) {
-                    targetStore.updateWith(snapshot.data);
-                    return layout;
-                }
-                return JudoLoadingProgress();
-            },
-        );
-            {{ else }}
-        return layout;
-            {{/ if }}
+        {{# if (isPageTemplatable page) }}
+            return FutureBuilder<{{ getPageTemplatableReturnType page }}>(
+                future: futureTemplate,
+                builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                        return Text("${snapshot.error}");
+                    } else if (snapshot.hasData) {
+                        targetStore.updateWith(snapshot.data);
+                        return layout;
+                    }
+                    return JudoLoadingProgress();
+                },
+            );
         {{ else }}
-        return layout;
+            return layout;
         {{/ if }}
         {{/ if }}
     }
