@@ -24,16 +24,14 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
 
-    {{# if page.isPageTypeCreate }}
-        {{# if page.relationType.target.isClassBehaviourTypeTemplateable }}
-    Future<{{ storeClassName page.relationType.target }}> futureTemplate;
+    {{# if (isPageTemplatable page) }}
+        Future<{{ getPageTemplatableReturnType page }}> futureTemplate;
 
-    @override
-    void initState() {
-        super.initState();
-        futureTemplate = pageStore.getDefaults();
-    }
-        {{/if}}
+        @override
+        void initState() {
+            super.initState();
+            futureTemplate = pageStore.getDefaults();
+        }
     {{/ if }}
 
 
