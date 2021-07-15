@@ -185,53 +185,56 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                     }),
                   ],
                 ),
-                Row(
-                    children: [
-                        Padding(
-                            padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                            child: Observer(
-                                builder: (_) => Text(
-                                    '${pageStore.{{ variable relation.name }}TableForRangeItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableForRangeItemsRangeEnd}',
-                                    style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
-                                ),
-                            ),
-                        ),
-                        Observer(
-                            builder: (_) => Padding(
-                                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                                child: ElevatedButton(
-                                    onPressed: pageStore.previousButtonEnableFor{{ fqClass relation.name }}Range ? () async {
-                                        await pageStore.getRangeFor{{ fqClass relation.name }}(
-                                            ownerStore,
-                                            queryLimit: dialogHelperStore.tableQueryLimit,
-                                            filterStoreList: dialogHelperStore.availableFilterList,
-                                            // mask: dialogHelperStore.mask,
-                                            isNext: false,
-                                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                                    } : null,
-                                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
-                                ),
-                            ),
-                        ),
-                        Observer(
-                            builder: (_) => Padding(
-                                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                                child: ElevatedButton(
-                                    onPressed: pageStore.nextButtonEnableFor{{ fqClass relation.name }}Range ? () async {
-                                        await pageStore.getRangeFor{{ fqClass relation.name }}(
-                                            ownerStore,
-                                            queryLimit: dialogHelperStore.tableQueryLimit,
-                                            filterStoreList: dialogHelperStore.availableFilterList,
-                                            // mask: dialogHelperStore.mask,
-                                            isNext: true,
-                                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                                    } : null,
-                                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
-                                ),
-                            ),
-                        ),
-                    ],
-                )
+                Padding(
+                    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+                    child: Row(
+                      children: [
+                          Padding(
+                              padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                              child: Observer(
+                                  builder: (_) => Text(
+                                      '${pageStore.{{ variable relation.name }}TableForRangeItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableForRangeItemsRangeEnd}',
+                                      style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.previousButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                          await pageStore.getRangeFor{{ fqClass relation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              // mask: dialogHelperStore.mask,
+                                              isNext: false,
+                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.nextButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                          await pageStore.getRangeFor{{ fqClass relation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              // mask: dialogHelperStore.mask,
+                                              isNext: true,
+                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                                  ),
+                              ),
+                          ),
+                      ],
+                  ),
+                ),
               ],
             ),
           ),

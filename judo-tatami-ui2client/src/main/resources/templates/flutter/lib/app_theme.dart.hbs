@@ -198,6 +198,11 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
+    EdgeInsets getNavigationButtonBarPadding() {
+        return EdgeInsets.all(10);
+    }
+
+    @override
     Decoration getInputBoxCustomizer(bool disabled, bool readOnly) {
         return (disabled || readOnly) ? null :
         BoxDecoration(

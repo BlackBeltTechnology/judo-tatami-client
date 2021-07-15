@@ -73,42 +73,45 @@ Observer(builder: (_) {
     }
 }),
 {{# if relation.isCollection }}
-Row(
-    children: [
-        Padding(
-            padding: JudoComponentCustomizer.get().getDefaultPadding(),
-            child: Observer(
-                builder: (_) => Text(
-                    '${pageStore.pageTableItemsRangeStart} - ${pageStore.pageTableItemsRangeStart - 1 + {{# if relation.isAccess }}pageStore.{{ fqVariable relation.name }}StoreList.length{{ else }}ownerStore.{{ variable relation.name }}.length{{/ if }} }',
-                    style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
-                ),
-            ),
-        ),
-        Observer(
-            builder: (_) => Padding(
+Padding(
+    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+    child: Row(
+        children: [
+            Padding(
                 padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                child: ElevatedButton(
-                    onPressed: pageStore.previousButtonEnable && !pageStore.pageState.disabledByLoading ?
-                        () async {
-                            await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: false);
-                        } : null,
-                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                child: Observer(
+                    builder: (_) => Text(
+                        '${pageStore.pageTableItemsRangeStart} - ${pageStore.pageTableItemsRangeStart - 1 + {{# if relation.isAccess }}pageStore.{{ fqVariable relation.name }}StoreList.length{{ else }}ownerStore.{{ variable relation.name }}.length{{/ if }} }',
+                        style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                    ),
                 ),
             ),
-        ),
-        Observer(
-            builder: (_) => Padding(
-                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                child: ElevatedButton(
-                    onPressed: pageStore.nextButtonEnable && !pageStore.pageState.disabledByLoading ?
-                        () async {
-                            await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: true);
-                        } : null,
-                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+            Observer(
+                builder: (_) => Padding(
+                    padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                    child: ElevatedButton(
+                        onPressed: pageStore.previousButtonEnable && !pageStore.pageState.disabledByLoading ?
+                            () async {
+                                await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: false);
+                            } : null,
+                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                    ),
                 ),
             ),
-        ),
-    ],
+            Observer(
+                builder: (_) => Padding(
+                    padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                    child: ElevatedButton(
+                        onPressed: pageStore.nextButtonEnable && !pageStore.pageState.disabledByLoading ?
+                            () async {
+                                await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: true);
+                            } : null,
+                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                    ),
+                ),
+            ),
+        ],
+    ),
 ),
 {{/ if }}
 {{/with}}
