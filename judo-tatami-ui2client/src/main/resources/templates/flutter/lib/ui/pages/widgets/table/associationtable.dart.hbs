@@ -5,7 +5,7 @@ Observer(
     builder: (_) => JudoColumn(
         col: 1,
         row: pageStore.getPlusRowSize as double,
-        children: getInputFilterWidgetsForTablePage(context, pageStore.availableFilterList, {{ table.col }}, () => pageStore.get{{ className relation.name }}({{# unless relation.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message))),
+        children: getInputFilterWidgetsForTablePage(context, pageStore.availableFilterList, pageStore.pageMaxCol, () => pageStore.get{{ className relation.name }}({{# unless relation.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message)), pageStore.filtersHorizontalOrientation),
     ),
 ),
 // ignore: missing_return

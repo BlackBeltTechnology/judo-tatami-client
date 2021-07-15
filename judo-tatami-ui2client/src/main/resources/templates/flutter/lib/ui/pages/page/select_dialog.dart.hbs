@@ -42,15 +42,39 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 
     @action
     void addNewFilter(FilterStore newFilterStore) => availableFilterList.add(FilterStore.clone(newFilterStore));
+    
+    @observable
+    int numberOfColumns = 0;
+
+    @observable
+    int numberOfColumnsAfterFilterHorizontal= 0;
+
+    @computed
+    double get filterWidgetsColumnHeight {
+      if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
+        if (availableFilterList.length % 2 == 0) {
+          return availableFilterList.length / 2;
+        } else {
+          return ((availableFilterList.length / 2).truncate() + 1).toDouble();
+        }
+      } else {
+        return availableFilterList.length.toDouble();
+      }
+    }
 }
 
-Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false  }) async {
+Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
 {{# if relation.isRelationBehaviourTypeRangeable }}
     {{# unless (isAccessTablePage page) }}
         {{# unless relation.isMemberTypeTransient }}
     var addFilterButtonKey = GlobalKey();
 
     var dialogHelperStore = {{ dialogStoreClassName page relation.name }}();
+    dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
+    dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable relation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
+    if (pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters.isNotEmpty) {
+        dialogHelperStore.availableFilterList.addAll(pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters);
+    }
 
     pageStore.getRangeFor{{ fqClass relation.name }}(
         ownerStore,
@@ -121,23 +145,28 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                     ),
                   ],
                 ),
-                Observer(
-                  builder: (_) => Container(
-                    height: dialogHelperStore.getInputWidgetsHeight,
-                    width: 400,
-                    child: Column(
-                      children: getInputFilterWidgetsForDialog(
-                        context,
-                        dialogHelperStore.availableFilterList,
-                        () => pageStore.getRangeFor{{ fqClass relation.name }}(
-                            ownerStore,
-                            queryLimit: dialogHelperStore.tableQueryLimit,
-                            filterStoreList: dialogHelperStore.availableFilterList,
-                            // mask: dialogHelperStore.mask,
-                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error)), 
+                Row(
+                  children: [
+                    Observer(
+                      builder: (_) => JudoColumn(
+                        col: 1,
+                        row: dialogHelperStore.filterWidgetsColumnHeight,
+                        children: getInputFilterWidgetsForDialog(
+                          context,
+                          dialogHelperStore.availableFilterList,
+                          () => pageStore
+                              .getRangeFor{{ fqClass relation.name }}(
+                                ownerStore,
+                                queryLimit: dialogHelperStore.tableQueryLimit,
+                                filterStoreList: dialogHelperStore.availableFilterList,
+                                // mask: dialogHelperStore.mask,
+                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
+                          dialogHelperStore.numberOfColumns,
+                          dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 Row(
                   children: [

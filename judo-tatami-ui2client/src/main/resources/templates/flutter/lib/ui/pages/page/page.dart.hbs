@@ -84,10 +84,14 @@ class {{ pageClassName page }} extends StatefulWidget {
             {{# each page.containers as |pageContainer| }}
             {{# unless pageContainer.layoutType.original }}
             if (MediaQuery.of(context).size.width >= {{ pageContainer.layoutType.minimumResolution }} && MediaQuery.of(context).size.width <= {{ pageContainer.layoutType.maximumResolution }}) {
+                {{# if (isRefreshTableTypePage page) }}
+                    pageStore.setPageMaxCol({{ pageContainer.layoutType.cols }});
+                {{/ if }}
                 return get{{ pageBodyClassName page pageContainer.layoutType.name }}(context
 
                     {{~# if page.isPageTypeDashboard ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeTable ~}}
@@ -104,10 +108,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeUpdate ~}}
-                    , targetStore, pageStore
+                    , targetStore, pageStore, pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeCreate ~}}
@@ -116,33 +121,36 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationInput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationOutput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if (isInputWidgetMapNeed page) ~}}
                     , inputWidgetKeyMap
                     {{~/ if ~}}
-
-                    {{~# if page.isPageTypeOperationInput ~}}
-                    , pageConfig
-                    {{~/ if ~}}
                 );
             }
             {{/ unless }}
             {{/ each }}
+            {{# if (isRefreshTableTypePage page) }}
+                pageStore.setPageMaxCol({{ application.defaultLayoutType.cols }});
+            {{/ if }}
             return get{{ pageBodyClassName page application.defaultLayoutType.name }}(context
 
                 {{~# if page.isPageTypeDashboard ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeTable ~}}
@@ -159,10 +167,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeUpdate ~}}
-                , targetStore, pageStore
+                , targetStore, pageStore, pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeCreate ~}}
@@ -171,24 +180,23 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationInput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationOutput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if (isInputWidgetMapNeed page) ~}}
                 , inputWidgetKeyMap
-                {{~/ if ~}}
-
-                {{~# if page.isPageTypeOperationInput ~}}
-                , pageConfig
                 {{~/ if ~}}
             );
         });

@@ -21,11 +21,10 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
 
     _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
-        {{~# if page.isPageTypeTable ~}}
-            if (pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters.isNotEmpty) {
-                pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters);
-            }
-        {{/ if }}
+        if (pageConfig.{{ tablePageTableConfigVariableName page ~}}.defaultOpenedFilters.isNotEmpty) {
+            pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters);
+        }
+        pageStore.setFiltersHorizontalOrientation(pageConfig.{{ tablePageTableConfigVariableName page }}.filtersHorizontalOrientation);
 
         final navigation = locator<NavigationState>();
         SchedulerBinding.instance.addPostFrameCallback((_) {

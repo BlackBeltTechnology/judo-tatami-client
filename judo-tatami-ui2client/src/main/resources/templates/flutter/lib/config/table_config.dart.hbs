@@ -7,6 +7,8 @@ class TableConfig {
   bool sortAsc; // not used yet
   int sortColumnIndex; // not used yet
   String sortColumnName; // not used yet
+  bool filtersHorizontalOrientation;
+  int numberOfColumnsAfterFilterHorizontalInDialog;
 
   TableConfig({
     this.rowClickNavigate = true,
@@ -14,5 +16,7 @@ class TableConfig {
     this.sortAsc = false,
     this.sortColumnIndex = 0,
     this.sortColumnName = '',
+    this.filtersHorizontalOrientation = true,
+    this.numberOfColumnsAfterFilterHorizontalInDialog = 4,
   });
 }
