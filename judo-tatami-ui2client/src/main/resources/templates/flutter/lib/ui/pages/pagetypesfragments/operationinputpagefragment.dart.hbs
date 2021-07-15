@@ -33,6 +33,10 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
+        {{# each page.operationParameterType.target.relations as |relation| }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/tablepage_sort_variables_init.dart.hbs page=page relation=relation }}
+        {{/ each }}
+
         final navigation = locator<NavigationState>();
         SchedulerBinding.instance.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));

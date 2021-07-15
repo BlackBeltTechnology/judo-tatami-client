@@ -69,10 +69,6 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         {{~# if (isInputWidgetMapNeed page) ~}}
         , Map inputWidgetKeyMap
         {{~/ if ~}}
-
-        {{~# if page.isPageTypeOperationInput ~}}
-        , {{ pageConfigClassName page }} pageConfig
-        {{~/ if ~}}
     ) {
     final navigation = locator<NavigationState>();
     {{# if (isRefreshTableTypePage page) }}
