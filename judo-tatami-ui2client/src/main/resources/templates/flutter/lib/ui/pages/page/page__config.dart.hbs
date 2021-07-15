@@ -16,11 +16,5 @@ class {{ pageConfigClassName page }} {
     {{# if page.isPageTypeOperationInput }}
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;
-
-        {{# with page.dataElement as |relation| }}
-            {{# with (getDefaultSortColumn table) as |sortColumn| }}
-                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
-            {{/ with }}
-        {{/ with }}
     {{/ if }}
 }
