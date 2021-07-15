@@ -47,11 +47,11 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
     int numberOfColumns = 0;
 
     @observable
-    int numberAfterFilterHorizontal = 0;
+    int numberOfColumnsAfterFilterHorizontal= 0;
 
     @computed
     double get filterWidgetsColumnHeight {
-      if (isFilterWidgetsBreakable(numberOfColumns, numberAfterFilterHorizontal)) {
+      if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
         if (availableFilterList.length % 2 == 0) {
           return availableFilterList.length / 2;
         } else {
@@ -71,7 +71,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
 
     var dialogHelperStore = {{ dialogStoreClassName page relation.name }}();
     dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
-    dialogHelperStore.numberAfterFilterHorizontal = pageConfig.{{ variable relation.name }}TableConfig.numberAfterFilterHorizontalInDialog;
+    dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable relation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
     if (pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters.isNotEmpty) {
         dialogHelperStore.availableFilterList.addAll(pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters);
     }
@@ -162,7 +162,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                 // mask: dialogHelperStore.mask,
                               ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
                           dialogHelperStore.numberOfColumns,
-                          dialogHelperStore.numberAfterFilterHorizontal,
+                          dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                         ),
                       ),
                     ),

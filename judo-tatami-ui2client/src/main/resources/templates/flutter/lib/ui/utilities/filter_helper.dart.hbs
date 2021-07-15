@@ -44,13 +44,13 @@ List<PopupMenuEntry<FilterStore>> getPopupMenuAttributeItems(context, List<Filte
     }).toList();
 }
 
-bool isFilterWidgetsBreakable(int numberOfColumns, int numberAfterFilterHorizontal) {
-  return numberAfterFilterHorizontal > 1 && numberOfColumns >= numberAfterFilterHorizontal;
+bool isFilterWidgetsBreakable(int numberOfColumns, int numberOfColumnsAfterFilterHorizontal) {
+  return numberOfColumnsAfterFilterHorizontal> 1 && numberOfColumns >= numberOfColumnsAfterFilterHorizontal;
 }
 
 List<Widget> getInputFilterWidgetsForDialog(
-    BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction, int numberOfColumns, int numberAfterFilterHorizontal) {
-  if (isFilterWidgetsBreakable(numberOfColumns, numberAfterFilterHorizontal)) {
+    BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction, int numberOfColumns, int numberOfColumnsAfterFilterHorizontal) {
+  if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
     return breakFilterWidgets(context, filterStoreList, getRangeAction, 2); // 2 is the number of filter widgets in a row
   } else {
     return breakFilterWidgets(context, filterStoreList, getRangeAction, 1); // 1 is the number of filter widgets in a row
