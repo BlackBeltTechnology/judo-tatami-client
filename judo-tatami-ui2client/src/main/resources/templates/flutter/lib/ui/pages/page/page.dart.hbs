@@ -91,9 +91,7 @@ class {{ pageClassName page }} extends StatefulWidget {
 
                     {{~# if page.isPageTypeDashboard ~}}
                     , pageStore
-                        {{~# if page.relationType.isCollection ~}}
-                            , pageConfig
-                        {{~/ if ~}}
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeTable ~}}
@@ -110,10 +108,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeUpdate ~}}
-                    , targetStore, pageStore
+                    , targetStore, pageStore, pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeCreate ~}}
@@ -122,24 +121,23 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationInput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationOutput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if (isInputWidgetMapNeed page) ~}}
                     , inputWidgetKeyMap
-                    {{~/ if ~}}
-
-                    {{~# if page.isPageTypeOperationInput ~}}
-                    , pageConfig
                     {{~/ if ~}}
                 );
             }
@@ -152,9 +150,7 @@ class {{ pageClassName page }} extends StatefulWidget {
 
                 {{~# if page.isPageTypeDashboard ~}}
                 , pageStore
-                    {{~# if page.relationType.isCollection ~}}
-                        , pageConfig
-                    {{~/ if ~}}
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeTable ~}}
@@ -171,10 +167,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeUpdate ~}}
-                , targetStore, pageStore
+                , targetStore, pageStore, pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeCreate ~}}
@@ -183,24 +180,23 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationInput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationOutput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if (isInputWidgetMapNeed page) ~}}
                 , inputWidgetKeyMap
-                {{~/ if ~}}
-
-                {{~# if page.isPageTypeOperationInput ~}}
-                , pageConfig
                 {{~/ if ~}}
             );
         });

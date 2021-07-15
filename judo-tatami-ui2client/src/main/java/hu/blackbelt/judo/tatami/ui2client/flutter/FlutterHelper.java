@@ -178,6 +178,7 @@ public class FlutterHelper {
         context.registerFunction("getAttributeTypeNamesFromColumnsAndAttributes", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromColumnsAndAttributes", new Class[]{EList.class, EList.class}));
         context.registerFunction("getAttributeTypeNamesFromWidgets", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromWidgets", new Class[]{Container.class}));
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
+        context.registerFunction("getListLength", FlutterHelper.class.getDeclaredMethod("getListLength", new Class[]{List.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
 
         //menu
@@ -193,6 +194,7 @@ public class FlutterHelper {
         context.registerFunction("pageConfigClassName", FlutterHelper.class.getDeclaredMethod("pageConfigClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("tablePageTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("tablePageTableConfigVariableName", new Class[]{PageDefinition.class}));
         context.registerFunction("getDefaultSortColumn", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumn", new Class[]{Table.class}));
+        context.registerFunction("getDefaultSortColumnForLink", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumnForLink", new Class[]{Link.class}));
 
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
@@ -882,6 +884,8 @@ public class FlutterHelper {
         return list.isEmpty();
     }
 
+    public static int getListLength(List list) { return list.size(); }
+
     private static String getCamelCaseVersion(String token) {
         return reserved(StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining())));
     }
@@ -1002,6 +1006,18 @@ public class FlutterHelper {
 
     public static DefaultSortColumn getDefaultSortColumn(Table table) {
         EList<Filter> filters = table.getFilters();
+        for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
+            AttributeType type = filters.get(filterIndex).getAttributeType();
+            if (isSortableDataType(type.getDataType())) {
+                return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
+            }
+        }
+        // not all Tables should be sortable (e.g.: only enum fields)
+        return null;
+    }
+
+    public static DefaultSortColumn getDefaultSortColumnForLink(Link link) {
+        EList<Filter> filters = link.getFilters();
         for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
             AttributeType type = filters.get(filterIndex).getAttributeType();
             if (isSortableDataType(type.getDataType())) {

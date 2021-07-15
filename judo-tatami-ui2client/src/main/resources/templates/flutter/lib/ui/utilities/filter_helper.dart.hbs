@@ -44,30 +44,25 @@ List<PopupMenuEntry<FilterStore>> getPopupMenuAttributeItems(context, List<Filte
     }).toList();
 }
 
-List<Widget> getInputFilterWidgetsForDialog(BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction){
-  return filterStoreList.map<Widget>( (filterStore) {
-    return Row(
-        children: [
-          getOperationsIconButton(context, filterStore),
-          getFilterInputWidget(context: context, filterStore: filterStore, getAction: getRangeAction),
-          IconButton(
-            icon: Icon(Icons.close),
-            tooltip: 'Remove filter field',
-            onPressed: () async {
-              filterStoreList.remove(filterStore);
-              await getRangeAction();
-            },
-          )
-        ],
-    );
-  }).toList();
+bool isFilterWidgetsBreakable(int numberOfColumns, int numberAfterFilterHorizontal) {
+  return numberAfterFilterHorizontal > 1 && numberOfColumns >= numberAfterFilterHorizontal;
 }
 
-List<Widget> getInputFilterWidgetsForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction, bool horizontal) {
+List<Widget> getInputFilterWidgetsForDialog(
+    BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction, int numberOfColumns, int numberAfterFilterHorizontal) {
+  if (isFilterWidgetsBreakable(numberOfColumns, numberAfterFilterHorizontal)) {
+    return breakFilterWidgets(context, filterStoreList, getRangeAction, 2); // 2 is the number of filter widgets in a row
+  } else {
+    return breakFilterWidgets(context, filterStoreList, getRangeAction, 1); // 1 is the number of filter widgets in a row
+  }
+}
+
+List<Widget> getInputFilterWidgetsForTablePage(
+    BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction, bool horizontal) {
   if (horizontal) {
     return getInputFilterWidgetsHorizontalForTablePage(context, filterStoreList, layoutMaxCols, getAction);
   } else {
-    return getInputFilterWidgetsVerticalForTablePage(context, filterStoreList, layoutMaxCols, getAction);
+    return breakFilterWidgets(context, filterStoreList, getAction, 1); // vertical orientation
   }
 }
 
@@ -83,20 +78,30 @@ List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, L
     filtersPerRow = 1;
   }
 
+  return breakFilterWidgets(context, filterStoreList, getAction, filtersPerRow);
+}
+
+List<Widget> breakFilterWidgets(BuildContext context, List<FilterStore> filterStoreList, Function getAction, int filtersPerRow) {
   // wrap filter widget components with row
   List<Widget> rowWrappedFilterWidgets = filterStoreList.map<Widget>((filterStore) {
     return JudoRow(
-      col: 4,
+      col: 1,
       children: [
-        getOperationsIconButton(context, filterStore),
-        getFilterInputWidget(context: context, filterStore: filterStore, col: 3, getAction: getAction),
-        IconButton(
-          icon: Icon(Icons.close),
-          tooltip: 'Remove filter field',
-          onPressed: () async {
-            filterStoreList.remove(filterStore);
-            await getAction();
-          },
+        Padding(
+          padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
+          child: getOperationsIconButton(context, filterStore),
+        ),
+        getFilterInputWidget(context: context, filterStore: filterStore, getAction: getAction),
+        Padding(
+          padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
+          child: IconButton(
+            icon: Icon(Icons.close),
+            tooltip: 'Remove filter field',
+            onPressed: () async {
+              filterStoreList.remove(filterStore);
+              await getAction();
+            },
+          ),
         ),
       ],
     );
@@ -108,55 +113,15 @@ List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, L
     fillerSize = filtersPerRow - (filterStoreList.length % filtersPerRow);
   }
   for (int i = 0; i < fillerSize; i++) {
-    rowWrappedFilterWidgets.add(
-      JudoSpacer(col: 4)
-    );
+    rowWrappedFilterWidgets.add(JudoSpacer(col: 1));
   }
 
   // separate filters per row
   List<Widget> distributedRowWidgets = [];
   for (int i = 0; i < rowWrappedFilterWidgets.length; i += filtersPerRow) {
-    distributedRowWidgets.add(
-        JudoRow(
-          col: layoutMaxCols.toDouble(),
-          children: rowWrappedFilterWidgets.sublist(i, i + filtersPerRow)
-        )
-    );
+    distributedRowWidgets.add(JudoRow(col: 1, children: rowWrappedFilterWidgets.sublist(i, i + filtersPerRow)));
   }
   return distributedRowWidgets;
-}
-
-List<Widget> getInputFilterWidgetsVerticalForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction){
-    double colSize;
-    if(layoutMaxCols >= 12) {
-        colSize = 2;
-    } else if(layoutMaxCols >= 8) {
-        colSize = 1;
-    } else if(layoutMaxCols >= 4) {
-        colSize = 0;
-    } else {
-        colSize = 0;
-    }
-    return filterStoreList.map<Widget>( (filterStore) {
-        return JudoRow(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            col: 1,
-            row: 1,
-            children: [
-              getOperationsIconButton(context, filterStore),
-              getFilterInputWidget(context: context, filterStore: filterStore, col: 3, getAction: getAction),
-                IconButton(
-                    icon: Icon(Icons.close),
-                    tooltip: 'Remove filter field',
-                    onPressed: () async {
-                        filterStoreList.remove(filterStore);
-                        await getAction();
-                    },
-                ),
-                JudoSpacer(col: colSize, row: 1),
-            ],
-        );
-    }).toList();
 }
 
 Widget getOperationsIconButton(BuildContext context, FilterStore filterStore) {
