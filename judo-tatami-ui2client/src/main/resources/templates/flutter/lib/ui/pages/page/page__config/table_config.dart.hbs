@@ -2,5 +2,7 @@ TableConfig {{ variable table.dataElement.name ~}}TableConfig = TableConfig(
   {{# neq sortColumn null }}
       sortColumnIndex: {{ sortColumn.index }},
       sortColumnName: '{{ sortColumn.name }}',
+  {{ else }}
+      /// Table has no sortable Columns, falling back to defaults in parent Class...
   {{/ neq }}
 );

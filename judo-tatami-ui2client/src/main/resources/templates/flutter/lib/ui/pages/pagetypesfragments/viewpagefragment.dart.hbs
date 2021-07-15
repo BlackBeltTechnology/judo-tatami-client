@@ -28,6 +28,9 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     
     _{{ pageStateClassName page }}({ {{# if (isPageWithIdParam page application) }}this.idParam{{ else }}@required this.targetStore{{/ if }}{{# unless page.dataElement.isAccess }}, @required this.ownerStore{{/ unless }} }){
         final navigation = locator<NavigationState>();
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
         {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
             {{# if (isPageWithIdParam page application) }}
                 targetStore = {{ storeClassName page.dataElement.target }}();

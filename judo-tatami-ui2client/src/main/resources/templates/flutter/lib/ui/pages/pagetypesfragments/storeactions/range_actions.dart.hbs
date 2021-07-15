@@ -2,11 +2,6 @@
 {{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
 {{# if relation.isRelationBehaviourTypeRangeable }}
-    List<ColumnDefinition> {{ fqVariable relation.name }}RangeColumns = [
-    {{# each table.filters as |column| }}
-            ColumnDefinition('{{ getXMIID column.attributeType }}', {{ @index }}, '{{ variable column.attributeType.name }}', {{ isSortableDataType column.attributeType.dataType }}),
-    {{/each}}
-    ];
 
 @observable
 ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
