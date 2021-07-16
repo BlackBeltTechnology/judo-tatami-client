@@ -1,7 +1,7 @@
 onPressed: () async {
     FilterStore selectedAttribute = await judoShowMenu<FilterStore>(
         buttonKey: addFilterButtonKey,
-        items: getPopupMenuAttributeItems(context, pageStore.stringFilterStoreMap.values.toList()),
+        items: getPopupMenuAttributeItems(context, pageStore.selectableFilters),
         context: context,
     );
     if (selectedAttribute != null) {

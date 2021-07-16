@@ -26,6 +26,10 @@ Future<T> judoShowMenu<T>({@required BuildContext context, @required List<PopupM
     );
 }
 
+void setFiltersLocalizedLabel(BuildContext context, List<FilterStore> filters) {
+  filters.forEach((filter) => filter.setWidgetLabel(context));
+}
+
 List<PopupMenuEntry<T>> getPopupMenuFilterOperationItems<T>(List<T> filerOperationList, Function getFilterOperationLabel){
     return filerOperationList.map<PopupMenuEntry<T>>( (element) {
         return PopupMenuItem<T>(
