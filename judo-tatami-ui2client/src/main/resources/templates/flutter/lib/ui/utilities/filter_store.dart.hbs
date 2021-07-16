@@ -15,7 +15,6 @@ enum FilterType {
 }
 
 class FilterStore extends _FilterStore with _$FilterStore {
-
   String attributeLabel;
 
   String attributeName;
@@ -25,13 +24,14 @@ class FilterStore extends _FilterStore with _$FilterStore {
   /// Just for Enumerations
   List enumValues;
 
-  FilterStore({this.attributeLabel, this.attributeName, this.filterType, this.enumValues, String widgetLabel}) : super(attributeLabel, attributeName, filterType, enumValues: enumValues, widgetLabel: widgetLabel);
+  FilterStore({this.attributeLabel, this.attributeName, this.filterType, this.enumValues})
+      : super(attributeLabel, attributeName, filterType, enumValues: enumValues);
 
   FilterStore.clone(FilterStore filterStore) : super.clone(filterStore);
 }
 
 abstract class _FilterStore with Store {
-  _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues, this.widgetLabel}){
+  _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues}) {
     filterOperation = defaultFilterOperation[filterType.toString().split('.').last];
   }
 

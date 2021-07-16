@@ -17,11 +17,11 @@ class {{ dialogStoreClassName page relation.name }} extends _{{ dialogStoreClass
 
 abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 
-    final Map<String, FilterStore> stringFilterStoreMap = {
+    final List<FilterStore> selectableFilters = [
     {{# each table.filters as |filter| }}
-        '{{ variable filter.attributeType.name }}' : FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
+        FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
     {{/ each }}
-    };
+    ];
 
     // String mask = '{
     {{~# each (getAttributeTypeNamesFromColumnsAndAttributes table.filters relation.target.attributes) as |attributeName| ~}}
@@ -74,6 +74,11 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
     dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable relation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
     if (pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters.isNotEmpty) {
         dialogHelperStore.availableFilterList.addAll(pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters);
+        setFiltersLocalizedLabel(context, dialogHelperStore.availableFilterList);
+    }
+    if (pageConfig.{{ variable relation.name }}TableConfig.selectableFilters.isNotEmpty) {
+        dialogHelperStore.selectableFilters.clear();
+        dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable relation.name }}TableConfig.selectableFilters);
     }
 
     pageStore.getRangeFor{{ fqClass relation.name }}(
@@ -117,7 +122,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         onPressed: () async {
                             FilterStore selectedAttribute = await judoShowMenu<FilterStore>(
                                 buttonKey: addFilterButtonKey,
-                                items: getPopupMenuAttributeItems(context, dialogHelperStore.stringFilterStoreMap.values.toList()),
+                                items: getPopupMenuAttributeItems(context, dialogHelperStore.selectableFilters),
                                 context: context,
                             );
                             if (selectedAttribute != null) {
