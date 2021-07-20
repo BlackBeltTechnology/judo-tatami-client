@@ -25,3 +25,8 @@ part of {{ pageLibraryName page }};
         });
     {{/ with }}
 {{/ if }}
+
+typedef {{ className page.name }}BackAction = Future<void> Function({
+    NavigationState navigation,
+    {{ pageStoreClassName page }} pageStore,
+});
