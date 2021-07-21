@@ -166,6 +166,7 @@ public class FlutterHelper {
         context.registerFunction("isRefreshTableTypePage", FlutterHelper.class.getDeclaredMethod("isRefreshTableTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isViewTypePage", FlutterHelper.class.getDeclaredMethod("isViewTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCreateTypePage", FlutterHelper.class.getDeclaredMethod("isCreateTypePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isUpdateTypePage", FlutterHelper.class.getDeclaredMethod("isUpdateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
         context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
@@ -759,6 +760,10 @@ public class FlutterHelper {
 
     public static boolean isCreateTypePage(PageDefinition page) {
         return page.getIsPageTypeCreate() || page.getIsPageTypeOperationInput();
+    }
+
+    public static boolean isUpdateTypePage(PageDefinition page) {
+        return page.getIsPageTypeUpdate();
     }
 
     public static List<PageDefinition> getPagesByRelation(EList<PageDefinition> pages, DataElement relation){
