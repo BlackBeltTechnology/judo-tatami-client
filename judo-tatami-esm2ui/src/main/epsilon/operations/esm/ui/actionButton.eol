@@ -11,6 +11,7 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
     }
     
     ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+    page.hasModeledActions = page.pageType == UI!ui::PageType#OPERATION_INPUT;
     
     return ret;
 }

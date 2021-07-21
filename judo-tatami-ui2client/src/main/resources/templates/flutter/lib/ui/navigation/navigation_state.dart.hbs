@@ -17,6 +17,7 @@ import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/package.dart';
 import 'navigation_registry.dart';
 import 'navigation_service.dart';
 import 'page_navigation.dart';
@@ -34,6 +35,7 @@ abstract class _NavigationState with Store {
     String currentRoute = Routes.{{ pageClassVariableName application.dashboard }};
     PageNavigation currentPageNavigation;
     final List<String> stack = [];
+    final List<PageActions> actionStack = [];
 
     @observable
     ObservableList<BreadCrumbItem> breadcumbItems = [ BreadCrumbItem(content: Icon(Icons.home, color: Color(0xffdcdcdc), size: 20,))].asObservable();
@@ -43,6 +45,12 @@ abstract class _NavigationState with Store {
 
     @action
     void setCurrentTitle(String newTitle) => currentTitle = newTitle;
+
+    @observable
+    PageActions currentPageActions = PageActions();
+
+    @action
+    void setCurrentPageActions(PageActions pageActions) => currentPageActions = pageActions;
 
    bool isMenuCollapsed(BuildContext context) {
         {{# each application.layoutTypes as |layoutType| }}
@@ -73,6 +81,7 @@ abstract class _NavigationState with Store {
             );
 
             stack.clear();
+            actionStack.clear();
 
             var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation);
             if(targetPageNavigation != null) {
@@ -112,6 +121,7 @@ abstract class _NavigationState with Store {
         );
 
         stack.add(currentTitle);
+        actionStack.add(currentPageActions);
         return await navigatorKey.currentState.push(routeName,
             arguments : arguments,
             queryParams : queryParams,
@@ -131,6 +141,7 @@ abstract class _NavigationState with Store {
         if (navigatorKey.currentState.canPop()) {
             currentTitle = stack.removeLast();
             breadcumbItems.removeLast();
+            currentPageActions = actionStack.removeLast();
             navigatorKey.currentState.pop<T>(result);
         }
     }

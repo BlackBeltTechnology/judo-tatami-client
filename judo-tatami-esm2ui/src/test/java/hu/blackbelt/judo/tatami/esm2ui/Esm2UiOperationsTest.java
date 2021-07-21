@@ -164,7 +164,7 @@ public class Esm2UiOperationsTest {
         validateUi(new Slf4jLog(log), uiModel, calculateUiValidationScriptURI());
     }
 
-    @Test 
+    @Test
     void testCalculatePageActions() throws Exception {
         testName = "calculatePageActions";
         
@@ -266,91 +266,35 @@ public class Esm2UiOperationsTest {
                 .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
         
-        final Optional<PageContainer> defaultContainer1 = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer1.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE1View = defaultContainer1.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE1View.isPresent());
-        assertEquals(4, ((Flex)instanceActionsContainerE1View.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE1View.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof BackAction));
-        assertTrue(((Flex)instanceActionsContainerE1View.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof DeleteAction));
-        assertTrue(((Flex)instanceActionsContainerE1View.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof EditAction));
-        assertTrue(((Flex)instanceActionsContainerE1View.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof RefreshAction));
-        
-        final Optional<VisualElement> viewContainerE1View = defaultContainer1.get().getChildren().stream()
-                .filter(c -> c instanceof Flex && c.getName().equals(e1.getName() + "View")).findAny();
-        assertTrue(viewContainerE1View.isPresent());
-        final Optional<VisualElement> uiTable1 = ((Flex)viewContainerE1View.get()).getChildren().stream()
-                .filter(c -> c instanceof Flex && c.getName().startsWith(relation4.getName())).findAny();
-        assertTrue(uiTable1.isPresent());
-        final Optional<VisualElement> instanceActionsUiTable1 = ((Flex)uiTable1.get()).getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsUiTable1.isPresent());
-        assertEquals(1, ((Flex) instanceActionsUiTable1.get()).getChildren().size());
-        assertTrue(((Flex) instanceActionsUiTable1.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() instanceof CreateAction));
-        final Optional<VisualElement> uiTable1Table = ((Flex)uiTable1.get()).getChildren().stream().filter(c -> c instanceof Table).findAny();
-        assertTrue(uiTable1Table.isPresent());
-        assertEquals(3, ((Table)uiTable1Table.get()).getRowActions().size());
-        assertTrue(((Table)uiTable1Table.get()).getRowActions().stream().anyMatch(a -> a instanceof ViewAction));
-        
-        final Optional<VisualElement> uiLink1 = ((Flex)viewContainerE1View.get()).getChildren().stream()
-                .filter(c -> c instanceof Link && c.getName().equals(relation5.getName())).findAny();
-        assertTrue(uiLink1.isPresent());
-        assertEquals(4, ((Link)uiLink1.get()).getActions().size());
-        assertTrue(((Link)uiLink1.get()).getActions().stream().anyMatch(a -> a instanceof ViewAction));
-        assertTrue(((Link)uiLink1.get()).getActions().stream().anyMatch(a -> a instanceof CreateAction));
-        assertTrue(((Link)uiLink1.get()).getActions().stream().anyMatch(a -> a instanceof EditAction));
-        assertTrue(((Link)uiLink1.get()).getActions().stream().anyMatch(a -> a instanceof DeleteAction));
+        assertEquals(4, e1ViewPage.get().getActions().size());
+        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof DeleteAction));
+        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof EditAction));
+        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
         
         final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.CREATE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1CreatePage.isPresent());
-        final Optional<PageContainer> defaultContainer2 = e1CreatePage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer2.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE1Create = defaultContainer2.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE1Create.isPresent());
-        assertEquals(2, ((Flex)instanceActionsContainerE1Create.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE1Create.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof BackAction));
-        assertTrue(((Flex)instanceActionsContainerE1Create.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof SaveAction));
-        
-        final Optional<VisualElement> viewContainerE1Create = defaultContainer2.get().getChildren().stream()
-                .filter(c -> c instanceof Flex && c.getName().equals(e1.getName() + "Form")).findAny();
-        assertTrue(viewContainerE1Create.isPresent());
-        final Optional<VisualElement> uiTable3 = ((Flex)viewContainerE1Create.get()).getChildren().stream()
-                .filter(c -> c instanceof Flex && c.getName().startsWith(relation4.getName())).findAny();
-        assertTrue(uiTable3.isPresent());
-        final Optional<VisualElement> instanceActionsUiTable3 = ((Flex)uiTable3.get()).getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertFalse(instanceActionsUiTable3.isPresent());
-        
-        final Optional<VisualElement> uiTable3Table = ((Flex)uiTable3.get()).getChildren().stream().filter(c -> c instanceof Table).findAny();
-        assertTrue(uiTable3Table.isPresent());
-        assertTrue(((Table)uiTable3Table.get()).getRowActions().isEmpty());
-        
-        final Optional<VisualElement> uiLink2 = ((Flex)viewContainerE1Create.get()).getChildren().stream()
-                .filter(c -> c instanceof Link && c.getName().equals(relation5.getName())).findAny();
-        assertTrue(uiLink2.isPresent());
-        assertTrue(((Link)uiLink2.get()).getActions().isEmpty());
+
+        assertEquals(2, e1CreatePage.get().getActions().size());
+        assertTrue(e1CreatePage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1CreatePage.get().getActions().stream().anyMatch(a -> a instanceof SaveAction));
         
         final Optional<PageDefinition> e1EditPage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.UPDATE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1EditPage.isPresent());
-        final Optional<PageContainer> defaultContainer3 = e1EditPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer3.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE1Update = defaultContainer3.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE1Update.isPresent());
-        assertEquals(2, ((Flex)instanceActionsContainerE1Update.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE1Update.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof BackAction));
-        assertTrue(((Flex)instanceActionsContainerE1Update.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof SaveAction));
+        
+        assertEquals(2, e1EditPage.get().getActions().size());
+        assertTrue(e1EditPage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1EditPage.get().getActions().stream().anyMatch(a -> a instanceof SaveAction));
         
         final Optional<PageDefinition> e1TablePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1TablePage.isPresent());
-        final Optional<PageContainer> defaultContainer4 = e1TablePage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer4.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE1Table = defaultContainer4.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE1Table.isPresent());
-        assertEquals(3, ((Flex)instanceActionsContainerE1Table.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE1Table.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof CreateAction));
-        assertTrue(((Flex)instanceActionsContainerE1Table.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof RefreshAction));
-        assertTrue(((Flex)instanceActionsContainerE1Table.get()).getChildren().stream().anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof FilterAction));
+        assertEquals(3, e1TablePage.get().getActions().size());
+        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
         
         final Optional<Table> uiTable5 = allUi(Table.class)
                 .filter(a -> a.getName().equals(e3.getName()) && a.getPageDefinition().getIsPageTypeTable() && a.getRelationType().equals(uiRelation2.get()))
@@ -369,23 +313,13 @@ public class Esm2UiOperationsTest {
         final Optional<PageDefinition> e3TablePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(relation2.getName())).findAny();
         assertTrue(e3TablePage.isPresent());
-        final Optional<PageContainer> defaultContainer5 = e3TablePage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer5.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE3Table = defaultContainer5.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE3Table.isPresent());
-        assertEquals(6, ((Flex)instanceActionsContainerE3Table.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof BackAction));
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof CreateAction));
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof SetAction));
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof AddAction));
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof RefreshAction));
-        assertTrue(((Flex)instanceActionsContainerE3Table.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof FilterAction));
+        assertEquals(6, e3TablePage.get().getActions().size());
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof SetAction));
+        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof AddAction));
         
         final Optional<Table> uiTable6 = allUi(Table.class)
                 .filter(a -> a.getName().equals(e3.getName()) && a.getPageDefinition().getIsPageTypeTable() && a.getRelationType().equals(uiRelation3.get()))
@@ -399,25 +333,13 @@ public class Esm2UiOperationsTest {
         final Optional<PageDefinition> e3TablePageSingle = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(relation3.getName())).findAny();
         assertTrue(e3TablePageSingle.isPresent());
-        final Optional<PageContainer> defaultContainer6 = e3TablePageSingle.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer6.isPresent());
-        final Optional<VisualElement> instanceActionsContainerE3TableSingle = defaultContainer6.get().getChildren().stream()
-                .filter(c -> c instanceof Flex && c.getName().equals("instanceActions")).findAny();
-        assertTrue(instanceActionsContainerE3TableSingle.isPresent());
-        assertEquals(6, ((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().size());
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof BackAction));
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof CreateAction));
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof SetAction));
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof UnsetAction));
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof RefreshAction));
-        assertTrue(((Flex)instanceActionsContainerE3TableSingle.get()).getChildren().stream()
-                .anyMatch(b -> b instanceof Button && ((Button)b).getAction() != null && ((Button)b).getAction() instanceof FilterAction));
-        
+        assertEquals(6, e3TablePageSingle.get().getActions().size());
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof SetAction));
+        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof UnsetAction));
     }
     
     @Test

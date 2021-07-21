@@ -442,6 +442,19 @@
     - name: ap
       expression: "#application.actor"
 
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
+    #pageActionsPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page__actions.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
 # ========================================
 # page body
 # ========================================
@@ -781,3 +794,9 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/page_state.dart'"
   templateName: flutter/lib/ui/utilities/page_state.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    #utilitiesFolderPath(#application.actor) + 'page_actions.dart'
+  templateName: flutter/lib/ui/utilities/page_actions.dart.hbs

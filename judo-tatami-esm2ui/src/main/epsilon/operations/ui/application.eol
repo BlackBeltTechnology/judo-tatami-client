@@ -15,7 +15,8 @@ operation UI!ui::Application calculatePageActions(preview : Boolean) {
     for (link : UI!ui::Link in UI!ui::Link.all().select(t | t.getPageDefinition().eContainer() == self)) {
         link.calculateActions(self, preview);
     }
-    for (pageDefinition : UI!ui::PageDefinition in self.pages) {
+
+    for (pageDefinition : UI!ui::PageDefinition in self.pages.select(p | not p.hasModeledActions)) {
         pageDefinition.calculateActions(self, preview);
     }
 }
