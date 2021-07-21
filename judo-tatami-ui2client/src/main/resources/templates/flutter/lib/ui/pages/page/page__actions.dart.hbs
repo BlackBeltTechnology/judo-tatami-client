@@ -32,6 +32,13 @@ class {{ pageActionsClassName page }} extends PageActions {
     {{# if page.isPageTypeOperationOutput }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
     {{/ if }}
+    {{# if page.isPageTypeDashboard }}
+        {{# if page.relationType.isCollection }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/tablepagefragment.dart.hbs }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/dashboardpagefragment.dart.hbs }}
+        {{/ if }}
+    {{/ if }}
 
     List<Widget> getActions(BuildContext context) {
         List<Widget> list = [];
