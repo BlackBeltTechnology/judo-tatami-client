@@ -222,7 +222,7 @@ operation UI!ui::Table createActionButtonGroupForTable() : UI!ui::Flex {
 
 operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex {
     var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row);
-    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
     wrapper.stretch = self.stretch;
     self.stretch = UI!ui::Stretch#BOTH;
