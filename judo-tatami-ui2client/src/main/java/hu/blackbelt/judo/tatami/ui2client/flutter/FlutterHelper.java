@@ -181,6 +181,8 @@ public class FlutterHelper {
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
         context.registerFunction("getListLength", FlutterHelper.class.getDeclaredMethod("getListLength", new Class[]{List.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
+        context.registerFunction("getViewActionFromTablePage", FlutterHelper.class.getDeclaredMethod("getViewActionFromTablePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isNavigateToSingleAssociationPage", FlutterHelper.class.getDeclaredMethod("isNavigateToSingleAssociationPage", new Class[]{Action.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -326,6 +328,19 @@ public class FlutterHelper {
 
     public static boolean isOptionalAggregationRelation(RelationType relation) {
         return !relation.getIsRelationKindComposition();
+    }
+
+    public static Action getViewActionFromTablePage(PageDefinition tablePage) {
+        return  ((Table) tablePage.getContainers().get(0)
+                .getTables().get(0))
+                .getRowActions().stream()
+                .filter(Action::getIsViewAction)
+                .findAny()
+                .orElse(null);
+    }
+
+    public static boolean isNavigateToSingleAssociationPage(Action action) {
+        return action.getIsNavigationToPageAction() && action.getDataElement() instanceof RelationType && !((RelationType) action.getDataElement()).isIsCollection();
     }
 
     public static String crossAxisAlignment(Flex flex) {

@@ -30,6 +30,8 @@ Future<void> refresh{{ className relation.target.name }}({{ storeClassName relat
                 {{~/ with ~}}
             }',
         ));
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/single_associations_get_action.dart.hbs page=page }}
     } on ApiException catch (error) {
         errorMessage = "Could not refresh {{ relation.target.name }}";
         throw error;
