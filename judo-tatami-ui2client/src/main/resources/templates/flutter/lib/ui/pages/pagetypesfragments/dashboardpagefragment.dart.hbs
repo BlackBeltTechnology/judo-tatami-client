@@ -16,9 +16,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                 pageStore.targetStore = targetStore;
             {{/ if }}
 
-            {{# with page.relationType as |relation| }}
-                {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/tablepage_sort_variables_init.dart.hbs page=page relation=relation }}
-            {{/ with }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
             final navigation = locator<NavigationState>();
     {{# if page.dataElement }}
@@ -27,6 +25,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                 .then((res) {
                     if (res != null) {
                         targetStore = res;
+                        pageStore.getSingleAssociationsForDashboardView(targetStore);
                         pageStore.getterStatusSetFulfilled();
 
                         SchedulerBinding.instance.addPostFrameCallback((_) {

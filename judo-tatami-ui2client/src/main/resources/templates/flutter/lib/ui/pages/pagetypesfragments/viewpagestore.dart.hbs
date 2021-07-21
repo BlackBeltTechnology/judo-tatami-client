@@ -69,6 +69,18 @@ abstract class _{{ pageStoreClassName page }} with Store {
                     throw error;
                 }
             }
+
+            @action
+            Future<void> getSingleAssociationsForDashboardView({{ storeClassName relation.target }} targetStore) async {
+                try {
+                    errorMessage = null;
+
+                    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/single_associations_get_action.dart.hbs page=page }}
+                }   on ApiException catch (error) {
+                    errorMessage = "Could not load {{ relation.name }}";
+                    throw error;
+                }
+            }
         {{/ if }}
     {{/ if }}
 
