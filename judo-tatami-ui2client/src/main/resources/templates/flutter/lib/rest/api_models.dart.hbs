@@ -1,6 +1,31 @@
 part of {{ variable name }}.rest;
 
-
+/// Actors
 {{# each classes as |class| }}
-class {{ fqClass class.name }} {}
+    class {{ fqClass class.name }} {}
+    {{# if class.isOptional }}
+        class {{ fqClass class.name }}ForCreateAndUpdate {}
+    {{/ if }}
 {{/ each }}
+
+/// Optionals
+{{# each classes as |class| }}
+    {{# if class.isOptional }}
+        class {{ restReturnTypeName class }} {}
+    {{/ if }}
+{{/ each }}
+
+/// Seek
+{{# each classes as |class| }}
+    class {{ modelName classes.[0].fQName }}ExtensionSeek{{ class.simpleName }} {}
+{{/ each }}
+
+/// Filters
+{{# each (getFilterableDataTypes application) as |dataType| }}
+    class {{ modelName classes.[0].fQName }}ExtensionFilterBy{{ openApiDataType dataType.name }} {}
+{{/ each }}
+
+/// Extra
+class SingleReference {}
+class FeedbackItem {}
+class {{ modelName classes.[0].fQName }}Identifier {}
