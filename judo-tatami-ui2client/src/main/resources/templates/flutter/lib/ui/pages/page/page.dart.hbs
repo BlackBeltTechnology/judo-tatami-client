@@ -211,7 +211,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                         targetStore.updateWith(snapshot.data);
                         return layout;
                     }
-                    return JudoLoadingProgress();
+                return Column(
+                    children: [
+                        JudoLoadingProgress()
+                    ]
+                );
                 },
             );
         {{ else }}
