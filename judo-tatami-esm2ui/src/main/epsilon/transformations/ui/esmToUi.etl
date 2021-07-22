@@ -28,12 +28,10 @@ post {
         navigation.addMissingIcons();
     }
     
-    //for (action : UI!ui::Action in UI!ui::Action.all()) {
-        //action.setIcon();
-        //action.setLabel();
-        //TODO: remove if this is not needed or fix due actions of page definition
+    for (action : UI!ui::Action in UI!ui::Action.all()) {
+        //TODO: remove if this is not needed or fix due actions of page definition - (original issue JNG-1795)
         //action.setIsNested();
-    //}
+    }
 
     for (input : UI!ui::Input in UI!ui::Input.all()) {
         input.setIcon();
