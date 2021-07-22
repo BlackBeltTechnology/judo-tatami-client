@@ -2,6 +2,6 @@
     {{ variable button.name }}LoadingState = LoadingState(pageState.setDisabledByLoading);
 {{/ each }}
 
-{{# each page.actions as |action| }}
+{{# each page.pageActions as |action| }}
     {{ getActionLoadingStateName action }} = LoadingState(pageState.setDisabledByLoading);
 {{/ each }}

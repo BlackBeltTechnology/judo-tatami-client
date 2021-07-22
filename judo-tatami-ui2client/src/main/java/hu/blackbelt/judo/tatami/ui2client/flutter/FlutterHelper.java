@@ -1329,7 +1329,7 @@ public class FlutterHelper {
     }
 
     public static String pageActionsRelativePath(PageDefinition page) {
-        return getPageTypePath(page).concat("page__actions.dart");
+        return getPageTypePath(page).concat("page_actions.dart");
     }
 
     public static String pageActionsPath(PageDefinition page) {
@@ -1341,7 +1341,7 @@ public class FlutterHelper {
     }
 
     public static BackAction getBackAction(PageDefinition page) {
-        return page.getActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
+        return page.getPageActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
     }
 
     public static String getActionLoadingStateName(Action action) {

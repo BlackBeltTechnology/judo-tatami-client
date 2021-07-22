@@ -3,19 +3,19 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
 
     if (self.pageType == UI!ui::PageType#CREATE or self.pageType == UI!ui::PageType#UPDATE) {
-        self.actions.add(createBackAction("Back", "arrow_back", true, true));
-        self.actions.add(createSaveAction("Save", "save", true, true));
+        self.pageActions.add(createBackAction("Back", "arrow_back", true, true));
+        self.pageActions.add(createSaveAction("Save", "save", true, true));
     }
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
         
         if (self.pageType == UI!ui::PageType#VIEW and (not relationType.isAccess or relationType.isCollection)) {
-            self.actions.add(createBackAction("Back", "arrow_back", true, true));
+            self.pageActions.add(createBackAction("Back", "arrow_back", true, true));
         }
-        self.actions.add(createRefreshAction("Refresh", "refresh", true, true));
+        self.pageActions.add(createRefreshAction("Refresh", "refresh", true, true));
 
         if (relationType.getIsRelationBehaviourTypeDeletable()) {
-            self.actions.add(createDeleteAction("Delete", "delete_forever", true, true));
+            self.pageActions.add(createDeleteAction("Delete", "delete_forever", true, true));
         }
         
         if (relationType.getIsRelationBehaviourTypeUpdatable()) {
@@ -23,12 +23,12 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
-                self.actions.add(action);
+                self.pageActions.add(action);
             } else {
                 var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
                 if (page.isDefined()) {
                     action.target = page;
-                    self.actions.add(action);
+                    self.pageActions.add(action);
                 } else {
                     delete action;
                     log.warn("No update page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
@@ -44,24 +44,24 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (not relationType.isAccess and self.pageType == UI!ui::PageType#TABLE) {
-            self.actions.add(createBackAction("Back", "arrow_back", true, true));
+            self.pageActions.add(createBackAction("Back", "arrow_back", true, true));
         }
-        self.actions.add(createRefreshAction("Refresh", "refresh", true, true));
+        self.pageActions.add(createRefreshAction("Refresh", "refresh", true, true));
 
         if (relationType.isFilterable) {
-            self.actions.add(createFilterAction("Add Filter", "filter_alt", true, true));
+            self.pageActions.add(createFilterAction("Add Filter", "filter_alt", true, true));
         }
         
         if (relationType.getIsRelationBehaviourTypeCreatable()) {
             var action = createCreateAction("Create", "note_add", true, true);
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
-                self.actions.add(action);
+                self.pageActions.add(action);
             } else {
                 var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
                 if (page.isDefined()) {
                     action.target = page;
-                    self.actions.add(action);
+                    self.pageActions.add(action);
                 } else {
                     delete action;
                     log.warn("No create page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
@@ -70,26 +70,27 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (relationType.getIsRelationBehaviourTypeSetable()) {
-            self.actions.add(createSetAction("Select", "link", true, true));
+            self.pageActions.add(createSetAction("Select", "link", true, true));
         }
         if (relationType.getIsRelationBehaviourTypeUnsetable()) {
-            self.actions.add(createUnsetAction("Unselect", "link_off", true, true));
+            self.pageActions.add(createUnsetAction("Unselect", "link_off", true, true));
         }
         if (relationType.getIsRelationBehaviourTypeAddable()) {
-            self.actions.add(createAddAction("Add", "add_link", true, true));
+            self.pageActions.add(createAddAction("Add", "add_link", true, true));
         }
         
-        // TO-DO if data element of table is not relation type, data element is parameter type - review this case
+        //TODO: if data element of table is not relation type, data element is parameter type - review this case
     }
     
     if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT) {
-        self.actions.add(createBackAction("Back", "arrow_back", true, true));
+        for (container in self.containers) {
+            var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
+            buttonGroup.children.add(createGeneratedActionButton("ok", "Ok", "check", new UI!ui::BackAction()));
+        }
     }
     
     if (self.pageType == UI!ui::PageType#OPERATION_INPUT) {
-        // to do ?? - generate submit and cancel buttons ?? 
-        self.actions.add(createBackAction("Back", "arrow_back", true, true));
-        self.actions.add(createSaveAction("Save", "save", true, true));
+        //TODO: allow generated buttons for input page as well
     }
     
      if (self.pageType == UI!ui::PageType#CUSTOM) {

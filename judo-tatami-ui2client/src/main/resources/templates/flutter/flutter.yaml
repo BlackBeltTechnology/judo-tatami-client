@@ -446,7 +446,7 @@
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
     #pageActionsPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page__actions.dart.hbs
+  templateName: flutter/lib/ui/pages/page/page_actions.dart.hbs
   templateContext:
     - name: container
       expression: "#self"

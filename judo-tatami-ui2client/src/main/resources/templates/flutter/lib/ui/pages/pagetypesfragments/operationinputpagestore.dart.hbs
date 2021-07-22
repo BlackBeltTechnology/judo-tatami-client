@@ -10,7 +10,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
         LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
-    {{# each page.actions as |action| }}
+    {{# each page.pageActions as |action| }}
         LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 

@@ -44,7 +44,7 @@ class {{ pageActionsClassName page }} extends PageActions {
         List<Widget> list = [];
         var addFilterButtonKey = GlobalKey();
 
-    {{# each page.actions as |action| }}
+    {{# each page.pageActions as |action| }}
         {{# unless action.isBackAction }}
         list.add(JudoAppBarButton(
         {{# if (isActionNotNavigateToPage action) }}

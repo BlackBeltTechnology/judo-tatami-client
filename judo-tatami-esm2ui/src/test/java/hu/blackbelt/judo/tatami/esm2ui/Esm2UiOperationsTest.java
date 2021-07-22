@@ -266,35 +266,35 @@ public class Esm2UiOperationsTest {
                 .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
         
-        assertEquals(4, e1ViewPage.get().getActions().size());
-        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
-        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof DeleteAction));
-        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof EditAction));
-        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertEquals(4, e1ViewPage.get().getPageActions().size());
+        assertTrue(e1ViewPage.get().getPageActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1ViewPage.get().getPageActions().stream().anyMatch(a -> a instanceof DeleteAction));
+        assertTrue(e1ViewPage.get().getPageActions().stream().anyMatch(a -> a instanceof EditAction));
+        assertTrue(e1ViewPage.get().getPageActions().stream().anyMatch(a -> a instanceof RefreshAction));
         
         final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.CREATE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1CreatePage.isPresent());
 
-        assertEquals(2, e1CreatePage.get().getActions().size());
-        assertTrue(e1CreatePage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
-        assertTrue(e1CreatePage.get().getActions().stream().anyMatch(a -> a instanceof SaveAction));
+        assertEquals(2, e1CreatePage.get().getPageActions().size());
+        assertTrue(e1CreatePage.get().getPageActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1CreatePage.get().getPageActions().stream().anyMatch(a -> a instanceof SaveAction));
         
         final Optional<PageDefinition> e1EditPage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.UPDATE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1EditPage.isPresent());
         
-        assertEquals(2, e1EditPage.get().getActions().size());
-        assertTrue(e1EditPage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
-        assertTrue(e1EditPage.get().getActions().stream().anyMatch(a -> a instanceof SaveAction));
+        assertEquals(2, e1EditPage.get().getPageActions().size());
+        assertTrue(e1EditPage.get().getPageActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e1EditPage.get().getPageActions().stream().anyMatch(a -> a instanceof SaveAction));
         
         final Optional<PageDefinition> e1TablePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1TablePage.isPresent());
-        assertEquals(3, e1TablePage.get().getActions().size());
-        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
-        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
-        assertTrue(e1TablePage.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
+        assertEquals(3, e1TablePage.get().getPageActions().size());
+        assertTrue(e1TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e1TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e1TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof FilterAction));
         
         final Optional<Table> uiTable5 = allUi(Table.class)
                 .filter(a -> a.getName().equals(e3.getName()) && a.getPageDefinition().getIsPageTypeTable() && a.getRelationType().equals(uiRelation2.get()))
@@ -313,13 +313,13 @@ public class Esm2UiOperationsTest {
         final Optional<PageDefinition> e3TablePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(relation2.getName())).findAny();
         assertTrue(e3TablePage.isPresent());
-        assertEquals(6, e3TablePage.get().getActions().size());
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof SetAction));
-        assertTrue(e3TablePage.get().getActions().stream().anyMatch(a -> a instanceof AddAction));
+        assertEquals(6, e3TablePage.get().getPageActions().size());
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof FilterAction));
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof SetAction));
+        assertTrue(e3TablePage.get().getPageActions().stream().anyMatch(a -> a instanceof AddAction));
         
         final Optional<Table> uiTable6 = allUi(Table.class)
                 .filter(a -> a.getName().equals(e3.getName()) && a.getPageDefinition().getIsPageTypeTable() && a.getRelationType().equals(uiRelation3.get()))
@@ -333,13 +333,13 @@ public class Esm2UiOperationsTest {
         final Optional<PageDefinition> e3TablePageSingle = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(relation3.getName())).findAny();
         assertTrue(e3TablePageSingle.isPresent());
-        assertEquals(6, e3TablePageSingle.get().getActions().size());
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof CreateAction));
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof FilterAction));
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof SetAction));
-        assertTrue(e3TablePageSingle.get().getActions().stream().anyMatch(a -> a instanceof UnsetAction));
+        assertEquals(6, e3TablePageSingle.get().getPageActions().size());
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof CreateAction));
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof RefreshAction));
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof FilterAction));
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof BackAction));
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof SetAction));
+        assertTrue(e3TablePageSingle.get().getPageActions().stream().anyMatch(a -> a instanceof UnsetAction));
     }
     
     @Test
