@@ -266,7 +266,8 @@ public class Esm2UiOperationsTest {
                 .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
         
-        assertEquals(3, e1ViewPage.get().getActions().size());
+        assertEquals(4, e1ViewPage.get().getActions().size());
+        assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof BackAction));
         assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof DeleteAction));
         assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof EditAction));
         assertTrue(e1ViewPage.get().getActions().stream().anyMatch(a -> a instanceof RefreshAction));

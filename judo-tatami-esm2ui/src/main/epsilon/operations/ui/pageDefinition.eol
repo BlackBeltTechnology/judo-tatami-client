@@ -9,7 +9,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
         
-        if (not relationType.isAccess and self.pageType == UI!ui::PageType#VIEW) {
+        if (self.pageType == UI!ui::PageType#VIEW and (not relationType.isAccess or relationType.isCollection)) {
             self.actions.add(new UI!ui::BackAction());
         }
         self.actions.add(new UI!ui::RefreshAction());
