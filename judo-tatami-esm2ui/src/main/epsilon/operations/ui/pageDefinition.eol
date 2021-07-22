@@ -42,7 +42,8 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (relationType.isUndefined()) {
             throw "Table type have to be mapped to relation type";
         }
-        
+         //TODO: if data element of table is not relation type, data element is parameter type - review this case
+
         if (not relationType.isAccess and self.pageType == UI!ui::PageType#TABLE) {
             self.pageActions.add(createBackAction("Back", "arrow_back", true, true));
         }
