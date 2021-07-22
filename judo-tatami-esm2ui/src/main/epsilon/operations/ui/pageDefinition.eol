@@ -3,23 +3,23 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
 
     if (self.pageType == UI!ui::PageType#CREATE or self.pageType == UI!ui::PageType#UPDATE) {
-        self.actions.add(new UI!ui::BackAction());
-        self.actions.add(new UI!ui::SaveAction());
+        self.actions.add(createBackAction("Back", "arrow_back", true, true));
+        self.actions.add(createSaveAction("Save", "save", true, true));
     }
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
         
         if (self.pageType == UI!ui::PageType#VIEW and (not relationType.isAccess or relationType.isCollection)) {
-            self.actions.add(new UI!ui::BackAction());
+            self.actions.add(createBackAction("Back", "arrow_back", true, true));
         }
-        self.actions.add(new UI!ui::RefreshAction());
+        self.actions.add(createRefreshAction("Refresh", "refresh", true, true));
 
         if (relationType.getIsRelationBehaviourTypeDeletable()) {
-            self.actions.add(new UI!ui::DeleteAction());
+            self.actions.add(createDeleteAction("Delete", "delete_forever", true, true));
         }
         
         if (relationType.getIsRelationBehaviourTypeUpdatable()) {
-            var action = new UI!ui::EditAction();
+            var action = createEditAction("Edit", "edit", true, true);
             
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
@@ -44,16 +44,16 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (not relationType.isAccess and self.pageType == UI!ui::PageType#TABLE) {
-            self.actions.add(new UI!ui::BackAction());
+            self.actions.add(createBackAction("Back", "arrow_back", true, true));
         }
-        self.actions.add(new UI!ui::RefreshAction());
+        self.actions.add(createRefreshAction("Refresh", "refresh", true, true));
 
         if (relationType.isFilterable) {
-            self.actions.add(new UI!ui::FilterAction());
+            self.actions.add(createFilterAction("Add Filter", "filter_alt", true, true));
         }
         
         if (relationType.getIsRelationBehaviourTypeCreatable()) {
-            var action = new UI!ui::CreateAction();
+            var action = createCreateAction("Create", "note_add", true, true);
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
                 self.actions.add(action);
@@ -70,28 +70,26 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (relationType.getIsRelationBehaviourTypeSetable()) {
-            self.actions.add(new UI!ui::SetAction());
+            self.actions.add(createSetAction("Select", "link", true, true));
         }
         if (relationType.getIsRelationBehaviourTypeUnsetable()) {
-            self.actions.add(new UI!ui::UnsetAction());
+            self.actions.add(createUnsetAction("Unselect", "link_off", true, true));
         }
         if (relationType.getIsRelationBehaviourTypeAddable()) {
-            self.actions.add(new UI!ui::AddAction());
+            self.actions.add(createAddAction("Add", "add_link", true, true));
         }
         
         // TO-DO if data element of table is not relation type, data element is parameter type - review this case
     }
     
     if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT) {
-        for (container in self.containers) {
-            self.actions.add(new UI!ui::BackAction());
-        }
+        self.actions.add(createBackAction("Back", "arrow_back", true, true));
     }
     
     if (self.pageType == UI!ui::PageType#OPERATION_INPUT) {
         // to do ?? - generate submit and cancel buttons ?? 
-        self.actions.add(new UI!ui::BackAction());
-        self.actions.add(new UI!ui::SaveAction());
+        self.actions.add(createBackAction("Back", "arrow_back", true, true));
+        self.actions.add(createSaveAction("Save", "save", true, true));
     }
     
      if (self.pageType == UI!ui::PageType#CUSTOM) {

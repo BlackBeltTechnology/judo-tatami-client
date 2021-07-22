@@ -1,15 +1,14 @@
 operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
-    
     ret.setVisualProperties(self, application);
     ret.sourceId = self.getID();
     
     if (self.action == ESM!esm::ui::Action#SUBMIT) {
-        ret.action = new UI!ui::SaveAction();
+        ret.action = createSaveAction(ret.label, ret.icon?.name, ret.showLabel, ret.showIcon);
     } else if (self.action == ESM!esm::ui::Action#CANCEL) {
-        ret.action = new UI!ui::BackAction();
+        ret.action = createBackAction(ret.label, ret.icon?.name, ret.showLabel, ret.showIcon);
     }
-    
+
     ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
     page.hasModeledActions = page.pageType == UI!ui::PageType#OPERATION_INPUT;
     
