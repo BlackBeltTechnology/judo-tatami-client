@@ -27,11 +27,6 @@ post {
     for (navigation : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
         navigation.addMissingIcons();
     }
-    
-    for (action : UI!ui::Action in UI!ui::Action.all()) {
-        //TODO: remove if this is not needed - (original issue JNG-1795)
-        action.setIsNested();
-    }
 
     for (input : UI!ui::Input in UI!ui::Input.all()) {
         input.setIcon();

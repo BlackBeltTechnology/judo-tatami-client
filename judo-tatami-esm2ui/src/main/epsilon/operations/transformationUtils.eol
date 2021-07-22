@@ -92,13 +92,6 @@ operation createGeneratedActionButton(name : String, label : String, icon : Stri
     return ret;
 }
 
-operation UI!ui::Action setLabelAndIcon(label : String, icon : String, showLabel : Boolean, showIcon : Boolean) {
-    self.label = label;
-    self.showLabel = showLabel;
-    self.createIconForLabeledElement(icon);
-    self.showIcon = showIcon;
-}
-
 operation createGeneratedCreateAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::CreateAction {
     var action = createCreateAction("Create", "note_add", true, true);
     action.target = target;

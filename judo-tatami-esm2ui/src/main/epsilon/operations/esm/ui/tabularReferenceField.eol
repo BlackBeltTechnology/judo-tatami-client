@@ -81,6 +81,10 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
     
     button.action = createNavigationToPageAction(button.label, button.icon?.name, button.showLabel, button.showIcon);
+    if (button.showIcon and button.icon.isUndefined()) {
+        button.createIconForLabeledElement(button.action.icon.name);
+    }
+    
     button.dataElement = dataElement;
     button.action.dataElement = dataElement;
     

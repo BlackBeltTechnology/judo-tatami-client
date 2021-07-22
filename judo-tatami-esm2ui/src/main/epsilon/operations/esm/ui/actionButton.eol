@@ -8,6 +8,9 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
     } else if (self.action == ESM!esm::ui::Action#CANCEL) {
         ret.action = createBackAction(ret.label, ret.icon?.name, ret.showLabel, ret.showIcon);
     }
+    if (ret.showIcon and ret.icon.isUndefined()) {
+        ret.createIconForLabeledElement(ret.action.icon.name);
+    }
 
     ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
     
