@@ -86,7 +86,7 @@ abstract class _FilterStore with Store {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-          other is _FilterStore && runtimeType == other.runtimeType && attributeName == other.attributeName;
+          other is _FilterStore && runtimeType == other.runtimeType && attributeName == other.attributeName  && filterValue == other.filterValue && filterOperation == other.filterOperation;
 
   @override
   int get hashCode => attributeName.hashCode;
