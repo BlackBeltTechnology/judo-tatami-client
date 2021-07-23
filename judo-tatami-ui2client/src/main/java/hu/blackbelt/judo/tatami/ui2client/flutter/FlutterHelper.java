@@ -243,6 +243,10 @@ public class FlutterHelper {
 
         //utilities
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
+		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
+        context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
+        context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -1322,5 +1326,26 @@ public class FlutterHelper {
         return "lib/"
                 .concat(getFileNameVersion(actor.getSimpleName()))
                 .concat("/ui/utilities/");
+    }
+
+    public static String pageActionsRelativePath(PageDefinition page) {
+        return getPageTypePath(page).concat("page_actions.dart");
+    }
+
+    public static String pageActionsPath(PageDefinition page) {
+        return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(pageActionsRelativePath(page));
+    }
+
+    public static String pageActionsClassName(PageDefinition page) {
+        return getPageClassName(page).concat("PageActions");
+    }
+
+    public static BackAction getBackAction(PageDefinition page) {
+        return page.getPageActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
+    }
+
+    public static String getActionLoadingStateName(Action action) {
+        String name = action.eClass().getInstanceClass().getSimpleName() + "LoadingState";
+        return name.substring(0, 1).toLowerCase() + name.substring(1);
     }
 }

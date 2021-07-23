@@ -14,6 +14,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
 
     _{{ pageStateClassName page }}({@required this.targetStore}) {
         pageStore.targetStore = targetStore;
@@ -21,8 +22,10 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
         final navigation = locator<NavigationState>();
+        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
         SchedulerBinding.instance.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
+            navigation.setCurrentPageActions(pageActions);
         });
     }
         {{# if addDebugToTemplate }}//END editpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}

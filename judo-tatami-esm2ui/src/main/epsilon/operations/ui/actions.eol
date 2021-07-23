@@ -1,322 +1,101 @@
-operation UI!ui::Action setIcon() {}
+operation UI!ui::Action setLabelAndIcon(label : String, icon : String, showLabel : Boolean, showIcon : Boolean) {
+    self.label = label;
+    self.showLabel = showLabel;
+    self.createIconForLabeledElement(icon);
+    self.showIcon = showIcon;
+}
 
-operation UI!ui::NavigationToPageAction setIcon() {
-    self.showIcon = true;
+operation UI!ui::Action setLabelAndIcon(label: String, icon : String, fallBackIcon : String, showLabel : Boolean, showIcon : Boolean) {
+    self.setLabelAndIcon(label, icon, showLabel, showIcon);
+    if (not self.showLabel and not self.showIcon) {
+        self.showLabel = true;
+    }
     if (self.icon.isUndefined()) {
         self.icon = new UI!ui::Icon();
-        self.icon.name = 'navigate_next';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
+        self.icon.name = fallBackIcon;
     }
 }
 
-operation UI!ui::CreateAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'note_add';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createSaveAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::SaveAction {
+       var ret = new UI!ui::SaveAction();
+       ret.setLabelAndIcon(label, icon, "save", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::EditAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'edit';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createBackAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::BackAction {
+       var ret = new UI!ui::BackAction();
+       ret.setLabelAndIcon(label, icon, "arrow_back", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::ViewAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'visibility';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createNavigationToPageAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::NavigationToPageAction {
+       var ret = new UI!ui::NavigationToPageAction();
+       ret.setLabelAndIcon(label, icon, "navigate_next", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::BackAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'arrow_back';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createCreateAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::CreateAction {
+       var ret = new UI!ui::CreateAction();
+       ret.setLabelAndIcon(label, icon, "save", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::SaveAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'save';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createEditAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::EditAction {
+       var ret = new UI!ui::EditAction();
+       ret.setLabelAndIcon(label, icon, "note_add", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::AddAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'add_link';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createViewAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::ViewAction {
+       var ret = new UI!ui::ViewAction();
+       ret.setLabelAndIcon(label, icon, "visibility", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::RemoveAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'link_off';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createAddAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::AddAction {
+       var ret = new UI!ui::AddAction();
+       ret.setLabelAndIcon(label, icon, "add_link", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::DeleteAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'delete_forever';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createRemoveAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::RemoveAction {
+       var ret = new UI!ui::RemoveAction();
+       ret.setLabelAndIcon(label, icon, "link_off", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::SetAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'link';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createDeleteAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::DeleteAction {
+       var ret = new UI!ui::DeleteAction();
+       ret.setLabelAndIcon(label, icon, "delete_forever", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::UnsetAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'link_off';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createSetAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::SetAction {
+       var ret = new UI!ui::SetAction();
+       ret.setLabelAndIcon(label, icon, "link", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::RefreshAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'refresh';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createUnsetAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::UnsetAction {
+       var ret = new UI!ui::UnsetAction();
+       ret.setLabelAndIcon(label, icon, "link_off", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::FilterAction setIcon() {
-    self.showIcon = true;
-    if (self.icon.isUndefined()) {
-        self.icon = new UI!ui::Icon();
-        self.icon.name = 'filter_alt';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button)) {
-        self.eContainer.icon = new UI!ui::Icon();
-        self.eContainer.icon.name = self.icon.name;
-        self.eContainer.showIcon = true;
-    }
+operation createRefreshAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::RefreshAction {
+       var ret = new UI!ui::RefreshAction();
+       ret.setLabelAndIcon(label, icon, "refresh", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::Action setLabel() {}
-
-operation UI!ui::NavigationToPageAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Navigate to ' + self.target.label;
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
+operation createFilterAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::FilterAction {
+       var ret = new UI!ui::FilterAction();
+       ret.setLabelAndIcon(label, icon, "filter_alt", showLabel, showIcon);
+       return ret;
 }
 
-operation UI!ui::CreateAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Create';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::EditAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Edit';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::ViewAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'View';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-
-operation UI!ui::BackAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Back';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::SaveAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Save';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::AddAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Add';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::RemoveAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Remove';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::DeleteAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Delete';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::SetAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Select';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::UnsetAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Unselect';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::RefreshAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Refresh';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::FilterAction setLabel() {
-    self.showLabel = true;
-    if (self.label.isUndefined()) {
-        self.label = 'Add Filter';
-    }
-    if (self.eContainer.isKindOf(UI!ui::Button) and (self.eContainer.label.isUndefined() or self.eContainer.label.trim().length() == 0)) {
-        self.eContainer.label = self.label;
-        self.eContainer.showLabel = true;
-    }
-}
-
-operation UI!ui::Action setIsNested() {
-    if (self.eContainer.dataElement.isDefined() and self.eContainer.dataElement.isKindOf(UI!ui::data::RelationType)) {
-        self.isNested = self.eContainer.dataElement.getIsRelationKindAggregation() or self.eContainer.dataElement.getIsRelationKindComposition();
-    }
+operation createCallOperationAction(label: String, icon : String, showLabel : Boolean, showIcon : Boolean) : UI!ui::CallOperationAction {
+       var ret = new UI!ui::CallOperationAction();
+       ret.setLabelAndIcon(label, icon, "", showLabel, showIcon);
+       return ret;
 }
