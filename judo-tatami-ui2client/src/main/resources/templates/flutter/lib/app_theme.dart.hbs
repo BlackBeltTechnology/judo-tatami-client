@@ -353,11 +353,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
+    @deprecated
     ThemeData getBreadcumbTheme(ThemeData theme) {
         return theme.copyWith(
             primaryColor: theme.cardColor,
         );
     }
+
+
 
     @override
     ThemeData getMenuTheme(ThemeData theme) {
@@ -367,13 +370,27 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
+    @deprecated
     TextStyle getBreadcumbTextStyle() {
-        return TextStyle(
-                color: bodyColor,
-                fontSize: 16,
-                fontFamily: 'SourceSansPro',
-                fontWeight: FontWeight.w500
-        );
+      return TextStyle(
+          color: bodyColor,
+          fontSize: 16,
+          fontFamily: 'SourceSansPro',
+          fontWeight: FontWeight.w500);
+    }
+
+    @override
+    TextStyle getBreadcumbItemTextStyle(ThemeData theme) {
+      return TextStyle(
+          color: bodyColor,
+          fontSize: 16,
+          fontFamily: 'SourceSansPro',
+          fontWeight: FontWeight.w500);
+    }
+
+    @override
+    TextStyle getBreadcumbTitleTextStyle(ThemeData theme) {
+      return theme.textTheme.headline4;
     }
 
     @override
