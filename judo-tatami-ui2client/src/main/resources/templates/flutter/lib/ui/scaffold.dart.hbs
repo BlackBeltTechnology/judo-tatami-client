@@ -129,9 +129,8 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                                 child: new Text(
                                   navigation.currentTitle,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headline4
+                                  style: JudoComponentCustomizer.get()
+                                      .getBreadcumbTitleTextStyle(Theme.of(context)),
                                 ),
                               ),
                             ),
