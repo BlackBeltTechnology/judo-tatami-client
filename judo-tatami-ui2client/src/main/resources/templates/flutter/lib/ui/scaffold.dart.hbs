@@ -95,9 +95,8 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
   Widget getTitle(BuildContext context, NavigationState navigation) {
     return Theme(
       child: Observer(
-          builder: (_) => Expanded(
-              flex: 1,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          builder: (_) =>
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 if (navigation.currentPageActions != null &&
                     navigation.currentPageActions.getBackIcon(context) != null)
                   navigation.currentPageActions.getBackIcon(context),
@@ -107,38 +106,34 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Padding(
-                            padding: EdgeInsets.symmetric(vertical: 1),
-                            child: Observer(
-                              builder: (_) => BreadCrumb(
-                                  items: navigation.breadcumbItems,
-                                  divider: Icon(Icons.chevron_right,
-                                      size: 20,
-                                      color: Theme.of(context).dividerColor),
-                                  overflow: ScrollableOverflow(
-                                    keepLastDivider: false,
-                                    direction: Axis.horizontal,
-                                  )),
-                            )),
+                        Observer(
+                          builder: (_) => BreadCrumb(
+                              items: navigation.breadcumbItems,
+                              divider: Icon(Icons.chevron_right,
+                                  size: 20,
+                                  color: Theme.of(context).dividerColor),
+                              overflow: ScrollableOverflow(
+                                keepLastDivider: false,
+                                direction: Axis.horizontal,
+                              )),
+                        ),
                         new Container(
-                          padding: new EdgeInsets.only(right: 13.0),
                           child: Observer(
-                            builder: (_) => Flexible(
-                              child: new Container(
-                                padding: new EdgeInsets.only(right: 13.0),
-                                child: new Text(
-                                  navigation.currentTitle,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: JudoComponentCustomizer.get()
-                                      .getBreadcumbTitleTextStyle(Theme.of(context)),
-                                ),
+                            builder: (_) => Container(
+                              padding: new EdgeInsets.only(right: 13.0),
+                              child: new Text(
+                                navigation.currentTitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: JudoComponentCustomizer.get()
+                                    .getBreadcumbTitleTextStyle(
+                                        Theme.of(context)),
                               ),
                             ),
                           ),
                         ),
                       ]),
                 ),
-              ]))),
+              ])),
       data: JudoComponentCustomizer.get()
           .getBreadcumbThemeCustomizer(Theme.of(context)),
     );
