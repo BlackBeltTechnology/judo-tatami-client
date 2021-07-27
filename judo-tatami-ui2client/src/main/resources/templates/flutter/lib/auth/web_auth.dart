@@ -8,6 +8,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
 
 import '../injector/injector.dart';
@@ -29,10 +30,19 @@ class WebAuth implements Auth {
 
   {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }} _securitySettings = {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }}();
   var _authInfo = AuthInfoStore();
+  {{# if application.principal }}
+    {{ principalStoreClassName application.actor }} _principal;
+  {{/ if }}
 
   bool isAuthenticationRequired() {
     return _securitySettings.clientId != null;
   }
+
+  {{# if application.principal }}
+    {{ principalStoreClassName application.actor }} getPrincipal() {
+      return _principal;
+    }
+  {{/ if }}
 
   bool isLoggedIn() {
     return _authInfo.loggedIn;
@@ -247,8 +257,8 @@ class WebAuth implements Auth {
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
 
     try {
-      var principal = await _actorRepository.getPrincipal();
-      _authInfo.setIsPrincipalAllowed(principal.email.isNotEmpty);
+      _principal = await _actorRepository.getPrincipal();
+      _authInfo.setIsPrincipalAllowed(_principal.email.isNotEmpty);
     } catch (error) {
       _authInfo.setIsPrincipalAllowed(false);
     }

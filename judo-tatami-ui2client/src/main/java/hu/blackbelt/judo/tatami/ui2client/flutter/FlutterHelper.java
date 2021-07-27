@@ -202,6 +202,9 @@ public class FlutterHelper {
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
 
+        // store naming
+        context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
+
         //repository naming
         context.registerFunction("repositoryFolderPath", FlutterHelper.class.getDeclaredMethod("repositoryFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("repositoryClassPath", FlutterHelper.class.getDeclaredMethod("repositoryClassPath", new Class[]{ClassType.class, ClassType.class}));
@@ -1156,6 +1159,10 @@ public class FlutterHelper {
 
     public static String repositoryClassName(ClassType type) {
         return getClassName(type).concat("Repository");
+    }
+
+    public static String principalStoreClassName(ClassType type) {
+        return getClassName(type).concat("PrincipalStore");
     }
 
     public static String repositoryStoreMapperClassName(ClassType type) {

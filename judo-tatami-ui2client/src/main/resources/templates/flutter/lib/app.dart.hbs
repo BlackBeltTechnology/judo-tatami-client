@@ -31,6 +31,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_service.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/user.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/app_name_and_slogan.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/drawer_items__config.dart';
 
 Future<bool> hasActorMenuAccess() async {
 {{# if application.principal }}
@@ -222,8 +223,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
 
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState, String _selected) {
         return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
-            children: {{ fqClass application.name }}NavigationItems
-                                .navigationItems
+            children: DrawerItemsConfig.getFilteredNavigationItems({{ fqClass application.name }}NavigationItems.navigationItems, _auth)
                                 .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected, setState))
                                 .toList(),
         ) : Container();
