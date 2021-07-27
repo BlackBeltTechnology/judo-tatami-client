@@ -1,4 +1,5 @@
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 
 import '../oauth.dart';
 import 'auth_stub.dart'
@@ -14,6 +15,12 @@ abstract class Auth {
   bool isAuthenticationRequired(){
     return false;
   }
+
+  {{# if application.principal }}
+    {{ principalStoreClassName application.actor }} getPrincipal() {
+      return null;
+    }
+  {{/ if }}
 
   bool isLoggedIn() {
     return false;

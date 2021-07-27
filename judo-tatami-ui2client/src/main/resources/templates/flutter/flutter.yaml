@@ -566,6 +566,14 @@
   templateName: flutter/lib/ui/drawer_items.dart.hbs
 
 - overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/ui/drawer_items__config.dart'
+  templateName: flutter/lib/ui/drawer_items__config.dart.hbs
+
+- overwriteExpression: true
   factoryExpression: "#application"
   pathExpression: >
     'lib/' +
