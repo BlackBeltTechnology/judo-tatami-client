@@ -92,40 +92,50 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
         );
     }
 
-    Widget getTitle(BuildContext context, NavigationState navigation) {
-        return Theme(
-                child: PreferredSize(
-                    preferredSize: Size.fromHeight(105),
-                    child: Observer(
-                        builder: (_) => Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                                if (navigation.currentPageActions != null && navigation.currentPageActions.getBackIcon(context) != null) navigation.currentPageActions.getBackIcon(context),
-                                Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                        Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 1),
-                                            child: Observer(
-                                                builder: (_) => BreadCrumb(
-                                                items: navigation.breadcumbItems,
-                                                divider: Icon(Icons.chevron_right, size: 20, color: Theme.of(context).dividerColor),
-                                                overflow: ScrollableOverflow(
-                                                    keepLastDivider: false,
-                                                    direction: Axis.horizontal,
-                                                )),
-                                            )),
-                                        Observer(
-                                            builder: (_) => Text(
-                                                navigation.currentTitle,
-                                                style: Theme.of(context).textTheme.headline4,
-                                            ),
-                                        ),
-                                    ])
-                            ]))),
-                    data: JudoComponentCustomizer.get().getBreadcumbThemeCustomizer(Theme.of(context)),
-        );
-    }
-
+  Widget getTitle(BuildContext context, NavigationState navigation) {
+    return Theme(
+      child: Observer(
+          builder: (_) =>
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (navigation.currentPageActions != null &&
+                    navigation.currentPageActions.getBackIcon(context) != null)
+                  navigation.currentPageActions.getBackIcon(context),
+                Expanded(
+                  flex: 1,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Observer(
+                          builder: (_) => BreadCrumb(
+                              items: navigation.breadcumbItems,
+                              divider: Icon(Icons.chevron_right,
+                                  size: 20,
+                                  color: Theme.of(context).dividerColor),
+                              overflow: ScrollableOverflow(
+                                keepLastDivider: false,
+                                direction: Axis.horizontal,
+                              )),
+                        ),
+                        new Container(
+                          child: Observer(
+                            builder: (_) => Container(
+                              padding: new EdgeInsets.only(right: 13.0),
+                              child: new Text(
+                                navigation.currentTitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: JudoComponentCustomizer.get()
+                                    .getBreadcumbTitleTextStyle(
+                                        Theme.of(context)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ]),
+                ),
+              ])),
+      data: JudoComponentCustomizer.get()
+          .getBreadcumbThemeCustomizer(Theme.of(context)),
+    );
+  }
 }
