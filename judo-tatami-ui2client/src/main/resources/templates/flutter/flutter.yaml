@@ -45,6 +45,22 @@
     'app.dart'
   templateName: flutter/lib/app.dart.hbs
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/' +
+    'app__config.dart'
+  templateName: flutter/lib/app__config.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/' +
+    'app__config__typedefs.dart'
+  templateName: flutter/lib/app__config__typedefs.dart
+
 # ========================================
 # Config
 # ========================================

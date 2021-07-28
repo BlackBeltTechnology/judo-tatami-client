@@ -12,6 +12,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'app__config.dart';
+import 'app__config__typedefs.dart';
 import 'auth/auth.dart';
 import 'dart:async';
 import 'package:flutter/scheduler.dart';
@@ -55,6 +57,7 @@ Future<bool> hasActorMenuAccess() async {
 
 
 class {{ fqClass application.name }}Application extends StatelessWidget {
+    AppConfigType appConfig = AppConfig();
 
     @override
     Widget build(BuildContext context) {
@@ -64,6 +67,9 @@ class {{ fqClass application.name }}Application extends StatelessWidget {
         return MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales:  AppLocalizations.supportedLocales,
+            localeResolutionCallback: (Locale locale, Iterable<Locale> supportedLocales) {
+                return appConfig.localeResolutionCallback(locale, supportedLocales);
+            },
             title: '{{ modelName application.name }}',
             theme: AppTheme.of(context),
             home: {{ fqClass application.name }}ApplicationPage()
