@@ -131,6 +131,7 @@ public class FlutterHelper {
         context.registerFunction("getType", FlutterHelper.class.getDeclaredMethod("getType", new Class[]{VisualElement.class}));
         context.registerFunction("getWidgetTemplate", FlutterHelper.class.getDeclaredMethod("getWidgetTemplate", new Class[]{VisualElement.class}));
         context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{EObject.class}));
+        context.registerFunction("getFileNameVersion", FlutterHelper.class.getDeclaredMethod("getFileNameVersion", new Class[]{String.class}));
         context.registerFunction("mainAxisAlignment", FlutterHelper.class.getDeclaredMethod("mainAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("crossAxisAlignment", FlutterHelper.class.getDeclaredMethod("crossAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
@@ -917,7 +918,7 @@ public class FlutterHelper {
         return reserved(StringUtils.capitalize(stream(token.split("_")).map(t -> StringUtils.capitalize(t)).collect(Collectors.joining())));
     }
 
-    private static String getFileNameVersion(String token) {
+    public static String getFileNameVersion(String token) {
         String input = token.replaceAll("([a-z])([A-Z]+)", "$1_$2").toLowerCase();
         return reserved(input);
     }

@@ -7,7 +7,17 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of {{ variable application.actor.name }}.store;
+/// part of {{ variable application.actor.name }}.store;
+import 'package:mobx/mobx.dart';
+import 'package:quiver/core.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
+{{# each relations }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath target }}';
+{{/ each }}
+
+part '{{ getFileNameVersion self.simpleName }}__store.g.dart';
 
 class {{ storeClassName self }} extends _{{ storeClassName self }}
     with _${{ storeClassName self }} {

@@ -7,19 +7,19 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-library {{ variable ap.name }}.store;
+/// library {{ variable ap.name }}.store;
 
-{{> flutter/lib/store/package_extra.dart.hbs ap=ap application=application }}
+/// {{> flutter/lib/store/package_extra.dart.hbs ap=ap application=application }}
 
-import 'package:mobx/mobx.dart';
-import 'package:uuid/uuid.dart';
-import 'package:quiver/core.dart' show hash3;
+/// import 'package:mobx/mobx.dart';
+/// import 'package:uuid/uuid.dart';
+/// import 'package:quiver/core.dart' show hash3;
 
 {{# unless (isEmptyList classes) }}
-part 'package.g.dart';
+/// part 'package.g.dart';
 {{/ unless }}
 
-part 'enum_types.dart';
+/// part 'enum_types.dart';
 {{# each classes as |class| ~}}
-part '{{ storeClassRelativePath class }}';
+/// part '{{ storeClassRelativePath class }}';
 {{/ each }}
