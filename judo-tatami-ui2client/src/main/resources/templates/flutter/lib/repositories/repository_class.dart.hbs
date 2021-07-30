@@ -9,7 +9,10 @@
 //
 //   Class: {{ class.name }} behaviours: {{# each class.behaviours }} {{{ . }}} {{/ each }}
 
-part of {{ variable ap.name }}.repository;
+import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/repository_filters.dart';
 
 class {{ repositoryClassName class }} {
   {{# if class.isClassBehaviourTypeTemplateable }}

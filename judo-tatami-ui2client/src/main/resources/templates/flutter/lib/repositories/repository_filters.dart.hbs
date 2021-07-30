@@ -7,7 +7,9 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of {{ variable ap.name }}.repository;
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/string_extension.dart';
 
 typedef FilterCreator = dynamic Function(FilterStore filterStore);
 

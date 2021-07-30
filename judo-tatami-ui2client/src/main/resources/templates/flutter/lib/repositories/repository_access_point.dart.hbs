@@ -11,7 +11,10 @@
 //    TransferObject: {{ target.name }} behaviours: {{# each target.behaviours }} {{{ . }}} {{/ each }}
 // {{/ each }}
 
-part of {{ variable ap.name }}.repository;
+import 'package:injectable/injectable.dart';
+import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
 
 @lazySingleton
 class {{ repositoryClassName application.actor }}{{# if application.relationTypes }} with {{ else }}{{# if classes }} with {{/ if }}{{/ if }}
