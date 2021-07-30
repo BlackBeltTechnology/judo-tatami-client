@@ -1,5 +1,7 @@
 import 'package:openapi_dart_common/openapi.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
+{{# if application.principal }}
+  import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath application.principal }}';
+{{/ if }}
 
 import '../oauth.dart';
 import 'auth_stub.dart'

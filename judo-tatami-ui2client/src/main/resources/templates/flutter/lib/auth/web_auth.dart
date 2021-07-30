@@ -7,8 +7,11 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/info.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/constants.dart';
+{{# if application.principal }}
+  import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath application.principal }}';
+{{/ if }}
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
 
 import '../injector/injector.dart';

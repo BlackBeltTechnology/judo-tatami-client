@@ -10,9 +10,10 @@
 
 import 'package:injectable/injectable.dart';
 import 'page_navigation.dart';
-import '../pages/package.dart';
 import 'navigation_store.dart';
 import '../routes/router.gr.dart';
+
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 
 @lazySingleton
 class NavigationRegistry {

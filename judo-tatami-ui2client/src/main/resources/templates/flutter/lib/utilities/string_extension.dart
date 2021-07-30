@@ -1,5 +1,3 @@
-part of judo.utility;
-
 extension StringExtension on String {
 
   T toEnum<T>(List<T> values) {

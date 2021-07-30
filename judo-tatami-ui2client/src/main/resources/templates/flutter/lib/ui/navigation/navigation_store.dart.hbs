@@ -10,8 +10,9 @@
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
-import '../routes/router.gr.dart';
+{{# if application.principal }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath application.principal }}';
+{{/ if }}
 import 'package:mobx/mobx.dart';
 import 'package:openapi_dart_common/openapi.dart';
 

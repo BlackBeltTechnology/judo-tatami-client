@@ -1,4 +1,6 @@
-part of judo.ui.pages.utility;
+import 'package:mobx/mobx.dart';
+
+part 'page_state.g.dart';
 
 class PageState extends _PageState with _$PageState {}
 

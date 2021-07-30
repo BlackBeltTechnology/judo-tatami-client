@@ -1,4 +1,4 @@
-part of judo.utility;
+import 'package:flutter/material.dart';
 
 class NavigationItem {
   const NavigationItem({

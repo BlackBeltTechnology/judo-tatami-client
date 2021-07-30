@@ -8,7 +8,9 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of judo.ui.pages.utility;
+import 'package:mobx/mobx.dart';
+
+part 'table_helper_store.g.dart';
 
 class TableHelperStore extends _TableHelperStore with _$TableHelperStore {
   TableHelperStore(ObservableList selected, Function getId) : super(selected, getId);

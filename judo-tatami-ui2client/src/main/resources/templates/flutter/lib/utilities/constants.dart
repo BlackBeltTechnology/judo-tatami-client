@@ -8,7 +8,7 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of judo.utility;
+import 'package:flutter/foundation.dart';
 
 const bool isNavigateToSettingsPage = bool.fromEnvironment("TO_SETTINGS_PAGE");
 const bool isReleaseModeDebug = kReleaseMode == false;

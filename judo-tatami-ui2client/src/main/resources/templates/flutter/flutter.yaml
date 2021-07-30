@@ -118,17 +118,6 @@
 # stores
 # ========================================
 - overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #storeFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/store/package.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
   factoryExpression: "#application.dataElements.?[!isActor]"
   pathExpression: >
     #storeClassPath(#self.owner.actor, #self)
@@ -398,12 +387,6 @@
   pathExpression: >
     #utilitiesFolderPath(#application.actor) + 'table_helper_store.dart'
   templateName: flutter/lib/ui/utilities/table_helper_store.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/ui/utilities/package.dart.hbs
 
 # ========================================
 # pages
@@ -804,14 +787,10 @@
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/url_util.dart'"
-  templateName: flutter/lib/utilities/url_util.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/package.dart'"
-  templateName: flutter/lib/utilities/package.dart
-  copy: true
+  templateName: flutter/lib/utilities/url_util.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
