@@ -9,7 +9,24 @@
 // Application: {{ application.name }}
 // Container: {{ container.name }}
 
-part of {{ pageLibraryName page }};
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:mobx/mobx.dart';
+import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/page_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_registry.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'page__extra__imports.dart';
+
+part 'page.g.dart';
+
 {{# if page.isPageTypeView }}
 {{> flutter/lib/ui/pages/pagetypesfragments/viewpagestore.dart.hbs }}
 {{/ if }}

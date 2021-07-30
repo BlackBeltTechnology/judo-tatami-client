@@ -10,7 +10,15 @@
 // Page: {{ page.name }}
 // Table: {{ table.name }}
 
-part of {{ pageLibraryName page }};
+import 'package:flutter/material.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:mobx/mobx.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/table_helper_store.dart';
 
 {{# with table.dataElement as |relation| }}
 class {{ dialogStoreClassName page relation.name }} extends _{{ dialogStoreClassName page relation.name }} with _${{ dialogStoreClassName page relation.name }} {}

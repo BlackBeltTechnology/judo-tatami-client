@@ -8,7 +8,7 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of {{ pageLibraryName page }};
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 
 {{# if page.isPageTypeOperationInput }}
     {{# with page.dataElement as |relation| }}

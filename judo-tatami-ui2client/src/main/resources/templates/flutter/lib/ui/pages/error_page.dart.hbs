@@ -8,6 +8,12 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
 class {{ fqClass application.name }}ErrorPage extends StatefulWidget {
 
   final int errorCode;

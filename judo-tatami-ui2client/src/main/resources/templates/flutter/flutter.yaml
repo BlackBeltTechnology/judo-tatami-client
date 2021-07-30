@@ -405,13 +405,15 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pages"
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
-    #pageStorePackagePath(#self)
-  templateName: flutter/lib/ui/pages/page/package.dart.hbs
+    #pageExtraImportPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page__extra__imports.dart.hbs
   templateContext:
-    - name: page
+    - name: container
       expression: "#self"
+    - name: page
+      expression: "#self.owner"
     - name: ap
       expression: "#application.actor"
 
@@ -469,15 +471,6 @@
       expression: "#self.owner"
     - name: ap
       expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application"
-  pathExpression: >
-    #pagesFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/ui/pages/package.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#self"
 
 # ========================================
 # tables

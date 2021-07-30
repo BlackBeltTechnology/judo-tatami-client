@@ -9,7 +9,15 @@
 // Application: {{ application.name }}
 // Container: {{ container.name }}
 
-part of {{ pageLibraryName page }};
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:flutter/material.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:judo_icon_helper/icons_helper.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 
 {{# if addDebugToTemplate }}// Container xmi:id="{{ getXMIID this }}"{{/ if }}
 Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext context
