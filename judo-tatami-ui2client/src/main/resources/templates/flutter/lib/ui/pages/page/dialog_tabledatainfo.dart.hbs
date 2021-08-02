@@ -8,6 +8,12 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
+
 class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 
     const {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(this.context, {this.disabled = false});

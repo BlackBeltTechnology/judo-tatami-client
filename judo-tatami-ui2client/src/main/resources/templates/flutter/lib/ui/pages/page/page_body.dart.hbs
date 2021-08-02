@@ -9,16 +9,18 @@
 // Application: {{ application.name }}
 // Container: {{ container.name }}
 
+import 'package:mobx/mobx.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter/material.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:judo_icon_helper/icons_helper.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath page }}';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath page }}';
 {{# if page.dataElement }}

@@ -140,7 +140,7 @@ class {{ pageActionsClassName page }} extends PageActions {
         return JudoAppBarButton(
             padding: EdgeInsets.only(right: 8.0),
             icon: Icon(getIconByString('arrow_back'), color: Theme.of(context).colorScheme.secondary, size: 28,),
-            label: null,
+            label: '',
         {{> flutter/lib/ui/pages/widgets/instanceaction/backaction.dart.hbs navigation=navigation action=(getBackAction page) page=page }}
             disabled: pageStore.pageState.disabledByLoading || navigation.stack.length == 0,
         );

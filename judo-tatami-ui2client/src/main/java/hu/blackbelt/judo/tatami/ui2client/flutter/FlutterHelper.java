@@ -221,6 +221,7 @@ public class FlutterHelper {
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageStoreRelativePath", FlutterHelper.class.getDeclaredMethod("pageStoreRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageConfigRelativePath", FlutterHelper.class.getDeclaredMethod("pageConfigRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageExtraImportPath", FlutterHelper.class.getDeclaredMethod("pageExtraImportPath", new Class[]{PageDefinition.class}));
@@ -254,6 +255,7 @@ public class FlutterHelper {
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
 		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageActionsRelativePath", FlutterHelper.class.getDeclaredMethod("pageActionsRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
     }
