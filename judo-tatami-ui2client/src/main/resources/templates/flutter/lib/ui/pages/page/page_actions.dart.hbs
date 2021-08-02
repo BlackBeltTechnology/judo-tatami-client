@@ -17,7 +17,21 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/page_actions.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath page }}';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath page }}';
+{{# if page.dataElement }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.dataElement.target }}';
 
+    {{# or (eq page.isPageTypeView true) (eq page.isPageTypeTable true) (eq page.isPageTypeCreate true) }}
+        {{# unless page.dataElement.isAccess }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.dataElement.owner }}';
+        {{/ unless }}
+    {{/ or }}
+{{/ if }}
+{{# if page.isPageTypeTable }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
+{{/ if }}
 class {{ pageActionsClassName page }} extends PageActions {
 
     NavigationState navigation;

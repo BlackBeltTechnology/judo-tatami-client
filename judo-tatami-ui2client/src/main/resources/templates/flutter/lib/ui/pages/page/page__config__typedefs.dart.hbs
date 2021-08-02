@@ -9,6 +9,13 @@
 // Application: {{ application.name }}
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath page }}';
+
+{{# if page.isPageTypeOperationInput }}
+    {{# with page.dataElement as |relation| }}
+        import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath relation.target }}';
+    {{/ with }}
+{{/ if }}
 
 {{# if page.isPageTypeOperationInput }}
     {{# with page.dataElement as |relation| }}

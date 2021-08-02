@@ -5,12 +5,12 @@ import 'package:flutter_appauth_web/flutter_appauth_web.dart';
 import 'package:openapi_dart_common/openapi.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/rest_request_update_filter_interceptor.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/info.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/constants.dart';
 {{# if application.principal }}
   import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath application.principal }}';
+  import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath application.actor }}';
 {{/ if }}
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
 
