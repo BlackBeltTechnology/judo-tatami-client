@@ -118,7 +118,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         col: 1,
                         alignment: Alignment.center,
                         icon: Icon(Icons.add),
-                        label: 'Add filter',
+                        label: AppLocalizations.of(context).lookUpValue(context, 'Add Filter'),
                         onPressed: () async {
                             FilterStore selectedAttribute = await judoShowMenu<FilterStore>(
                                 buttonKey: addFilterButtonKey,
@@ -137,7 +137,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                           col: 1,
                           alignment: Alignment.center,
                           icon: Icon(Icons.search),
-                          label: 'Search',
+                          label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
                               pageStore.getRangeFor{{ fqClass relation.name }}(
                                   ownerStore,
