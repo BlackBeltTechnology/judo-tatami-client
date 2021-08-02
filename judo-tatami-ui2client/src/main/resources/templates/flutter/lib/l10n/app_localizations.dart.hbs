@@ -118,6 +118,10 @@ class AppLocalizations {
             return AppLocalizations.of(context).{{ l10nLabelName 'Logout' }}();
           case 'Next':
             return AppLocalizations.of(context).{{ l10nLabelName 'Next' }}();
+          case 'API URL':
+            return AppLocalizations.of(context).{{ l10nLabelName 'API_URL' }}();
+          case 'Search':
+            return AppLocalizations.of(context).{{ l10nLabelName 'Search' }}();
           case 'Previous':
             return AppLocalizations.of(context).{{ l10nLabelName 'Previous' }}();
           case 'Please make sure all fields are filled in correctly.':
@@ -454,6 +458,22 @@ class AppLocalizations {
       return Intl.message(
         'Something went wrong. Please contact with the system admins.',
         name: '{{ l10nLabelName 'Something went wrong. Please contact with the system admins.' }}',
+        args: [],
+        locale: localeName,
+      );
+    }
+    String {{ l10nLabelName 'API_URL' }}() {
+      return Intl.message(
+        'API URL',
+        name: '{{ l10nLabelName 'API_URL' }}',
+        args: [],
+        locale: localeName,
+      );
+    }
+    String {{ l10nLabelName 'Search' }}() {
+      return Intl.message(
+        'Search',
+        name: '{{ l10nLabelName 'Search' }}',
         args: [],
         locale: localeName,
       );
