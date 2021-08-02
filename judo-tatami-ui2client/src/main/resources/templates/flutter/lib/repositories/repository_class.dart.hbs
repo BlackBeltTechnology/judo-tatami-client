@@ -23,6 +23,14 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
         import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath relation.owner }}';
     {{/ not }}
 {{/ each }}
+{{# each class.operations as |operation| }}
+    {{# if operation.input }}
+        import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath operation.input.target }}';
+    {{/ if }}
+    {{# if operation.output }}
+        import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath operation.output.target }}';
+    {{/ if }}
+{{/ each }}
 
 class {{ repositoryClassName class }} {
   {{# if class.isClassBehaviourTypeTemplateable }}

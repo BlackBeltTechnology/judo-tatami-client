@@ -17,8 +17,10 @@ import 'app__config__typedefs.dart';
 import 'auth/auth.dart';
 import 'dart:async';
 import 'package:flutter/scheduler.dart';
-import 'repository/package.dart';
 
+{{# if application.principal }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath application.actor }}';
+{{/ if }}
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart' as router;
