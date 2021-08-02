@@ -16,9 +16,18 @@
 //    TransferObject: {{ relation.target.name }} behaviours: {{# each relation.target.behaviours }} {{{ . }}} {{/ each }}
 
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/mapper.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/repository_filters.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/string_extension.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath relation.target }}';
+{{# not relation.isAccess }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath relation.owner }}';
+{{/ not }}
+{{# if relation.isCollection }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/repository_filters.dart';
+{{/ if }}
 
 class {{ repositoryRelationName relation }} {
   {{# if relation.isRelationBehaviourTypeListable }}

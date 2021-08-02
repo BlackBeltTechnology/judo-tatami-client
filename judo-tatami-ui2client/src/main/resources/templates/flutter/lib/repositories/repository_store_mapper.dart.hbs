@@ -8,6 +8,10 @@
 // Application: {{ application.name }}
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
+{{# each classes as |class| }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath class }}';
+{{/ each }}
 
 class {{ repositoryStoreMapperClassName ap }} {
 

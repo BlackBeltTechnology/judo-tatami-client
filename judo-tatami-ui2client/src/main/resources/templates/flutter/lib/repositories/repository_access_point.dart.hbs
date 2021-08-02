@@ -15,6 +15,12 @@ import 'package:injectable/injectable.dart';
 import 'package:openapi_dart_common/openapi.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
+{{# each application.relationTypes as |relation| ~}}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath relation.target }}';
+{{/ each }}
+{{# each classes as |class| ~}}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath class }}';
+{{/ each }}
 
 @lazySingleton
 class {{ repositoryClassName application.actor }}{{# if application.relationTypes }} with {{ else }}{{# if classes }} with {{/ if }}{{/ if }}

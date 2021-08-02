@@ -589,6 +589,8 @@
   templateContext:
     - name: layout
       expression: "#self"
+    - name: ap
+      expression: "#application.actor"
 
 # ========================================
 # navigation store
