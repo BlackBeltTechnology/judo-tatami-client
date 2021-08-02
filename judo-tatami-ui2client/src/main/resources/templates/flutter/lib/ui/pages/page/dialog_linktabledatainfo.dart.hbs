@@ -8,7 +8,13 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-part of {{ pageLibraryName page }};
+import 'package:flutter/material.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath table.pageDefinition }}';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath table.pageDefinition }}';
+
+part '';
 
 class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 

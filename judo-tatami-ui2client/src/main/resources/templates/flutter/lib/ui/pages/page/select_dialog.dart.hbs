@@ -19,6 +19,15 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/table_helper_store.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath table.dataElement.target }}';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath page }}';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath page }}';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ dialogTableRelativePath table.pageDefinition table.dataElement.name }}';
+{{# unless (isAccessTablePage page) }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath table.dataElement.owner }}';
+{{/ unless }}
+
+part '{{ getFileNameVersion table.dataElement.name }}.g.dart';
 
 {{# with table.dataElement as |relation| }}
 class {{ dialogStoreClassName page relation.name }} extends _{{ dialogStoreClassName page relation.name }} with _${{ dialogStoreClassName page relation.name }} {}

@@ -7,8 +7,6 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-/// part of {{ variable ap.name }}.store;
-
 {{# each dataTypes as |dataType| }}
     {{# if (isEnumType dataType) }}
 enum {{ className dataType.name }} {
