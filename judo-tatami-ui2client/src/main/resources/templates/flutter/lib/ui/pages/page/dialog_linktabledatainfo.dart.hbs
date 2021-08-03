@@ -33,11 +33,17 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
 
     @override
     Comparator getSortComparator(int columnIndex, bool asc) {
-        String fieldName = getColumnFieldByIndex(columnIndex, asc);
-        if (asc) {
-            return (a, b) => a[fieldName].compareTo(b[fieldName]);
-        }
-        return (a, b) => b[fieldName].compareTo(a[fieldName]);
+    {{# each parts as |part| }}
+        {{# if (isSortableDataType part.attributeType.dataType) }}
+            if (columnIndex == {{@index}}) {
+                if (asc) {
+                    return (a, b) => a.{{ variable part.attributeType.name }}.compareTo(b.{{ variable part.attributeType.name }});
+                } else {
+                    return (a, b) => b.{{ variable part.attributeType.name }}.compareTo(a.{{ variable part.attributeType.name }});
+                }
+            }
+        {{/ if }}
+    {{/ each }}
     }
 
     @override
