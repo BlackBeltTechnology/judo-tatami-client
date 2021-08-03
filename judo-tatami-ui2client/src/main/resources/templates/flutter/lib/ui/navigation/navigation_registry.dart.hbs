@@ -14,6 +14,17 @@ import 'navigation_store.dart';
 import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/ui/routes/router.gr.dart';
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+{{# each layout.pageContainers as |container| }}
+    {{# with container.owner as |page| }}
+        {{# with page.relationType as |relation| }}
+            {{# if page.dataElement.isAccess }}
+                {{# unless page.dataElement.isCollection }}
+                    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath page }}';
+                {{/ unless }}
+            {{/ if }}
+        {{/ with }}
+    {{/ with }}
+{{/ each }}
 
 @lazySingleton
 class NavigationRegistry {
