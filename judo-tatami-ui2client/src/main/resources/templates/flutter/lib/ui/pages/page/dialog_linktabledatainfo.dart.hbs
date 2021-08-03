@@ -14,8 +14,6 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageStoreRelativePath table.pageDefinition }}';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath table.pageDefinition }}';
 
-part '';
-
 class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 
     const {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(this.context, {this.disabled = false});
