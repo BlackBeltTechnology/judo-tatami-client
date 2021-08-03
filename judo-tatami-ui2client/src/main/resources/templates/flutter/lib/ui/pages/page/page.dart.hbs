@@ -15,6 +15,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:mobx/mobx.dart';
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:auto_route/auto_route_annotations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
@@ -29,6 +30,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath application.actor }}';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath page }}';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageActionsRelativePath page }}';
+
 import 'page__extra__imports.dart';
 {{# if page.dataElement }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.dataElement.target }}';
@@ -44,6 +46,13 @@ import 'page__extra__imports.dart';
 {{/ each }}
 {{# each page.containers.[0].links as |link| }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath link.dataElement.target }}';
+{{/ each }}
+{{# each page.dataElement.target.relations as |relation| }}
+    {{# unless relation.isMemberTypeTransient }}
+        {{# or (eq relation.isRelationKindAggregation true) (eq relation.isRelationKindComposition true) }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath relation.target }}';
+        {{/ or }}
+    {{/ unless }}
 {{/ each }}
 import 'mobile/body.dart';
 import 'tablet/body.dart';
