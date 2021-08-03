@@ -19,12 +19,18 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 {{# if application.principal }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath application.principal }}';
 {{/ if }}
+{{# each application.relationTypes as |relation| ~}}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryRelationRelativePath relation }}';
+{{/ each }}
 {{# each classes as |class| ~}}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/{{ repositoryClassRelativePath class }}';
 {{/ each }}
 
 @lazySingleton
 class {{ repositoryClassName application.actor }}{{# if application.relationTypes }} with {{ else }}{{# if classes }} with {{/ if }}{{/ if }}
+{{# each application.relationTypes as |relation| ~}}
+    {{ repositoryRelationName relation }},
+{{/ each }}
 {{# each classes as |class| ~}}
     {{ repositoryClassName class }}{{# unless @last }},{{/ unless }}
 {{/ each }} {
