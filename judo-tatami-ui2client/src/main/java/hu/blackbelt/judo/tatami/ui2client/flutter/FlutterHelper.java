@@ -235,6 +235,7 @@ public class FlutterHelper {
         context.registerFunction("dialogRelativePath", FlutterHelper.class.getDeclaredMethod("dialogRelativePath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("dialogTablePath", FlutterHelper.class.getDeclaredMethod("dialogTablePath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("dialogTableRelativePath", FlutterHelper.class.getDeclaredMethod("dialogTableRelativePath", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("tableRelativePath", FlutterHelper.class.getDeclaredMethod("tableRelativePath", new Class[]{PageDefinition.class, String.class, String.class}));
         context.registerFunction("dialogTableFileName", FlutterHelper.class.getDeclaredMethod("dialogTableFileName", new Class[]{String.class}));
         context.registerFunction("dialogFileName", FlutterHelper.class.getDeclaredMethod("dialogFileName", new Class[]{String.class}));
         context.registerFunction("pageBodyFileName", FlutterHelper.class.getDeclaredMethod("pageBodyFileName", new Class[]{String.class}));

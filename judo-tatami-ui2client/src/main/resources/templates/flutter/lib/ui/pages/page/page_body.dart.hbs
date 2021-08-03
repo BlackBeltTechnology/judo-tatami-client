@@ -38,6 +38,16 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 {{# each page.containers.[0].links as |link| }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ dialogRelativePath link.pageDefinition link.dataElement.name }}';
 {{/ each }}
+{{# if (isRefreshTableTypePage page) }}
+    {{# each this.children as |child| }}
+        {{ debugger child 'asd!' }}
+        {{# if child }}
+            {{# each child.children as |pageDef| }}
+                import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ tableRelativePath pageDef.pageDefinition pageDef.pageContainer.layoutType.name pageDef.dataElement.name }}';
+            {{/ each }}
+        {{/ if }}
+    {{/ each }}
+{{/ if }}
 
 {{# if addDebugToTemplate }}// Container xmi:id="{{ getXMIID this }}"{{/ if }}
 Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext context
