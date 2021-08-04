@@ -131,6 +131,7 @@ public class FlutterHelper {
         context.registerFunction("getType", FlutterHelper.class.getDeclaredMethod("getType", new Class[]{VisualElement.class}));
         context.registerFunction("getWidgetTemplate", FlutterHelper.class.getDeclaredMethod("getWidgetTemplate", new Class[]{VisualElement.class}));
         context.registerFunction("getXMIID", FlutterHelper.class.getDeclaredMethod("getXMIID", new Class[]{EObject.class}));
+        context.registerFunction("getTabID", FlutterHelper.class.getDeclaredMethod("getTabID", new Class[]{TabController.class}));
         context.registerFunction("mainAxisAlignment", FlutterHelper.class.getDeclaredMethod("mainAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("crossAxisAlignment", FlutterHelper.class.getDeclaredMethod("crossAxisAlignment", new Class[]{Flex.class}));
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
@@ -164,6 +165,7 @@ public class FlutterHelper {
         context.registerFunction("isActionNotNavigateToPage", FlutterHelper.class.getDeclaredMethod("isActionNotNavigateToPage", new Class[]{Action.class}));
         context.registerFunction("isRefreshViewTypePage", FlutterHelper.class.getDeclaredMethod("isRefreshViewTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isRefreshTableTypePage", FlutterHelper.class.getDeclaredMethod("isRefreshTableTypePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isEditOrViewPage", FlutterHelper.class.getDeclaredMethod("isEditOrViewPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isViewTypePage", FlutterHelper.class.getDeclaredMethod("isViewTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCreateTypePage", FlutterHelper.class.getDeclaredMethod("isCreateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isUpdateTypePage", FlutterHelper.class.getDeclaredMethod("isUpdateTypePage", new Class[]{PageDefinition.class}));
@@ -398,6 +400,10 @@ public class FlutterHelper {
 
     public static String getXMIID(EObject element) {
         return ((XMIResource) element.eResource()).getID(element);
+    }
+
+    public static String getTabID(TabController tabController) {
+        return tabController.getPageDefinition().getDataElement().getFQName() + "_" + tabController.getName();
     }
 
     @Deprecated
@@ -766,6 +772,10 @@ public class FlutterHelper {
         List<NavigationItem> navigationItems = new ArrayList<>();
         flattenNavigationItemsInto(application.getNavigationController().getItems(), navigationItems);
         return page.getIsPageTypeView() && page.getRelationType().isIsAccess() && navigationItems.stream().noneMatch( i -> i.getTarget().getFQName().equals(page.getFQName()));
+    }
+
+    public static boolean isEditOrViewPage(PageDefinition page) {
+        return page.getIsPageTypeView() || page.getIsPageTypeUpdate();
     }
 
     public static boolean isViewTypePage(PageDefinition page) {

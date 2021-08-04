@@ -71,6 +71,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         {{~/ if ~}}
     ) {
     final navigation = locator<NavigationState>();
+    final tabService = locator<TabService>();
     {{# if (isRefreshTableTypePage page) }}
     var addFilterButtonKey = GlobalKey();
     {{/ if }}

@@ -824,3 +824,15 @@
   pathExpression: >
     #utilitiesFolderPath(#application.actor) + 'page_actions.dart'
   templateName: flutter/lib/ui/utilities/page_actions.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_store.dart'"
+  templateName: flutter/lib/ui/utilities/tab_store.dart
+  copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_service.dart'"
+  templateName: flutter/lib/ui/utilities/tab_service.dart
+  copy: true
