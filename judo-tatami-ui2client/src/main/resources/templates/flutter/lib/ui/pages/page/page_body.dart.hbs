@@ -48,6 +48,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
         {{/ if }}
     {{/ each }}
 {{/ if }}
+{{> flutter/lib/ui/pages/page/page_body_extra_imports.dart.hbs page=page application=application }}
 
 {{# if addDebugToTemplate }}// Container xmi:id="{{ getXMIID this }}"{{/ if }}
 Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext context

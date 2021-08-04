@@ -179,23 +179,4 @@ abstract class _{{ storeClassName self }} with Store {
       {{/ if }}
     {{/ each }}
   }
-
-    ////
-
-    /*
-    @observable
-    ObservableFuture<NorthwindServicesProductInfoStore> _northwindServicesProductInfoStoreFuture;
-
-    @computed
-    StoreState get store__state {
-      if (_northwindServicesProductInfoStoreFuture == null ||
-       _northwindServicesProductInfoStoreFuture.status == FutureStatus.rejected) {
-        return StoreState.initial;
-      }
-      return _northwindServicesProductInfoStoreFuture.status == FutureStatus.pending
-        ? StoreState.loading
-        : StoreState.loaded;
-    }
-    */
-
 }

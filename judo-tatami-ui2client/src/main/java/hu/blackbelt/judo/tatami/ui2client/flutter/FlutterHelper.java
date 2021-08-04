@@ -224,7 +224,6 @@ public class FlutterHelper {
         context.registerFunction("pageStoreRelativePath", FlutterHelper.class.getDeclaredMethod("pageStoreRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageConfigRelativePath", FlutterHelper.class.getDeclaredMethod("pageConfigRelativePath", new Class[]{PageDefinition.class}));
-        context.registerFunction("pageExtraImportPath", FlutterHelper.class.getDeclaredMethod("pageExtraImportPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigTypeDefPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigTypeDefPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyPath", FlutterHelper.class.getDeclaredMethod("pageBodyPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageStorePackagePath", FlutterHelper.class.getDeclaredMethod("pageStorePackagePath", new Class[]{PageDefinition.class}));
@@ -1289,10 +1288,6 @@ public class FlutterHelper {
 
     public static String pageStoreConfigPath(PageDefinition page) {
         return pageStorePath(page).replace("page.dart", "page__config.dart");
-    }
-
-    public static String pageExtraImportPath(PageDefinition page) {
-        return pageStorePath(page).replace("page.dart", "page__extra__imports.dart");
     }
 
     public static String pageStoreConfigTypeDefPath(PageDefinition page) {

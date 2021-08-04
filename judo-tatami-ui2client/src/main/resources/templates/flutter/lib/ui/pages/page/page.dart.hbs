@@ -31,7 +31,6 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageConfigRelativePath page }}';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ pageActionsRelativePath page }}';
 
-import 'page__extra__imports.dart';
 {{# if page.dataElement }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.dataElement.target }}';
 
@@ -57,6 +56,7 @@ import 'page__extra__imports.dart';
 import 'mobile/body.dart';
 import 'tablet/body.dart';
 import 'desktop/body.dart';
+{{> flutter/lib/ui/pages/page/page_extra_imports.dart.hbs page=page application=application }}
 
 part 'page.g.dart';
 

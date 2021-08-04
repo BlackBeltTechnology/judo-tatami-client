@@ -26,6 +26,10 @@ Theme _navigationGroupToTheme(NavigationItem navigationItem, BuildContext contex
   data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
   child: Column(
     children: [
+      Padding(
+        padding: EdgeInsets.all(5.0),
+        child: Container(),
+      ),
       ListTile(
         title: Text(
             AppLocalizations.of(context).lookUpValue(context, navigationItem.title),
@@ -43,22 +47,22 @@ Theme _navigationGroupToTheme(NavigationItem navigationItem, BuildContext contex
 );
 
 Theme _navigationItemToTheme(NavigationItem navigationItem, BuildContext context, Auth auth, NavigationState navigationState, String selected, Function setState) => Theme(
-      data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
-      child: ListTile(
-        leading: navigationItem.leading,
-        title: Text(AppLocalizations.of(context).lookUpValue(context, navigationItem.title)),
-        onTap: () {
-          if (Info.serverDown) {
-            ErrorHandler.navigateToBuiltInPage();
-          } else {
-            if (auth.isAuthenticationRequired() && !auth.isLoggedIn()) {
-              auth.login();
-            } else {
-              navigationState.navigateTo(navigationItem.route);
-              setState(() => {});
-            }
-          }
-        },
-        selected: navigationItem.route == selected,
-      ),
-    );
+  data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
+  child: ListTile(
+    leading: navigationItem.leading,
+    title: Text(AppLocalizations.of(context).lookUpValue(context, navigationItem.title)),
+    onTap: () {
+      if (Info.serverDown) {
+        ErrorHandler.navigateToBuiltInPage();
+      } else {
+        if (auth.isAuthenticationRequired() && !auth.isLoggedIn()) {
+          auth.login();
+        } else {
+          navigationState.navigateTo(navigationItem.route);
+          setState(() => {});
+        }
+      }
+    },
+    selected: navigationItem.route == selected,
+  ),
+);

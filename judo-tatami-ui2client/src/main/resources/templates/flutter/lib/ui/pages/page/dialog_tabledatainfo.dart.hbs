@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/enum_types.dart';
+{{> flutter/lib/ui/pages/page/dialog_tabledatainfo_extra_imports.dart.hbs table=table columns=columns application=application }}
 
 class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 
