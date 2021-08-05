@@ -35,7 +35,9 @@ part 'navigation_store.g.dart';
 class NavigationStore extends _NavigationStore with _$NavigationStore {}
 
 abstract class _NavigationStore with Store {
-    {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+    {{# if application.principal }}
+        {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+    {{/ if }}
 
     @observable
     String errorMessage;

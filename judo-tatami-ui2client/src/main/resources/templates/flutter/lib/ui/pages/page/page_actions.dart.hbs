@@ -33,6 +33,14 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_helper.dart';
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/filter_store.dart';
 {{/ if }}
+{{# each page.pageActions as |action| }}
+    {{# unless disabled }}
+        {{# or (eq action.isAddAction true) (eq action.isSetAction true) }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ dialogRelativePath page page.dataElement.name }}';
+        {{/ or }}
+    {{/ unless }}
+{{/ each }}
+
 class {{ pageActionsClassName page }} extends PageActions {
 
     NavigationState navigation;
