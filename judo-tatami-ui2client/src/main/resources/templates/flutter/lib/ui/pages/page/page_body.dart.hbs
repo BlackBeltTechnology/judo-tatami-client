@@ -52,6 +52,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
             import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.dataElement.target }}';
         {{/ if }}
     {{/ each }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ tableRelativePath page container.name table.dataElement.name }}';
 {{/ each }}
 {{# each page.containers.[0].links as |link| }}
     {{# each (uniqueLinkActionsForImport link) as |action| }}
