@@ -31,18 +31,18 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
             import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.dataElement.owner }}';
         {{/ unless }}
     {{/ or }}
-    {{# each (getActionsForContainer page.containers.[0]) as |action| }}
-        {{# if action.isCallOperationAction }}
-            {{# if action.operation.input }}
-                import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.input.target }}';
-                import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ actionPageRelativePath action.inputParameterPage }}';
-            {{/ if }}
-            {{# if action.operation.output }}
-                import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.output.target }}';
-            {{/ if }}
-        {{/ if }}
-    {{/ each }}
 {{/ if }}
+{{# each (getActionsForContainer page.containers.[0]) as |action| }}
+    {{# if action.isCallOperationAction }}
+        {{# if action.operation.input }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.input.target }}';
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ actionPageRelativePath action.inputParameterPage }}';
+        {{/ if }}
+        {{# if action.operation.output }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.output.target }}';
+        {{/ if }}
+    {{/ if }}
+{{/ each }}
 {{# if page.relationType }}
     import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath page.relationType.target }}';
 {{/if}}

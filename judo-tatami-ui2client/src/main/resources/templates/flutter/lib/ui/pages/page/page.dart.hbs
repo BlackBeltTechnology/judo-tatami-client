@@ -53,6 +53,17 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
         {{/ or }}
     {{/ unless }}
 {{/ each }}
+{{# each (getActionsForContainer page.containers.[0]) as |action| }}
+    {{# if action.isCallOperationAction }}
+        {{# if action.operation.input }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.input.target }}';
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/{{ actionPageRelativePath action.inputParameterPage }}';
+        {{/ if }}
+        {{# if action.operation.output }}
+            import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/{{ storeClassRelativePath action.operation.output.target }}';
+        {{/ if }}
+    {{/ if }}
+{{/ each }}
 import 'mobile/body.dart';
 import 'tablet/body.dart';
 import 'desktop/body.dart';
