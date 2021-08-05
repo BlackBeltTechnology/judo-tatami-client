@@ -109,6 +109,8 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("uniqueLinkActionsForImport", FlutterHelper.class.getDeclaredMethod("uniqueLinkActionsForImport", new Class[]{Link.class}));
+        context.registerFunction("uniqueTableActionsForImport", FlutterHelper.class.getDeclaredMethod("uniqueTableActionsForImport", new Class[]{Table.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTypePath", FlutterHelper.class.getDeclaredMethod("getPageTypePath", new Class[]{PageDefinition.class}));
@@ -170,6 +172,7 @@ public class FlutterHelper {
         context.registerFunction("isCreateTypePage", FlutterHelper.class.getDeclaredMethod("isCreateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isUpdateTypePage", FlutterHelper.class.getDeclaredMethod("isUpdateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
+        context.registerFunction("getActionsForContainer", FlutterHelper.class.getDeclaredMethod("getActionsForContainer", new Class[]{Container.class}));
         context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
         context.registerFunction("safe", FlutterHelper.class.getDeclaredMethod("safe", new Class[]{String.class, String.class}));
@@ -192,6 +195,7 @@ public class FlutterHelper {
         //page store naming
         context.registerFunction("storeFolderPath", FlutterHelper.class.getDeclaredMethod("storeFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("storeClassRelativePath", FlutterHelper.class.getDeclaredMethod("storeClassRelativePath", new Class[]{ClassType.class}));
+        context.registerFunction("storePageRelativePath", FlutterHelper.class.getDeclaredMethod("storePageRelativePath", new Class[]{PageDefinition.class, ClassType.class}));
         context.registerFunction("storeClassPath", FlutterHelper.class.getDeclaredMethod("storeClassPath", new Class[]{ClassType.class, ClassType.class}));
         context.registerFunction("storeClassName", FlutterHelper.class.getDeclaredMethod("storeClassName", new Class[]{ClassType.class}));
 
@@ -232,6 +236,7 @@ public class FlutterHelper {
         context.registerFunction("tablePath", FlutterHelper.class.getDeclaredMethod("tablePath", new Class[]{PageDefinition.class, String.class, String.class}));
         context.registerFunction("dialogPath", FlutterHelper.class.getDeclaredMethod("dialogPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("dialogRelativePath", FlutterHelper.class.getDeclaredMethod("dialogRelativePath", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("actionPageRelativePath", FlutterHelper.class.getDeclaredMethod("actionPageRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("dialogTablePath", FlutterHelper.class.getDeclaredMethod("dialogTablePath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("dialogTableRelativePath", FlutterHelper.class.getDeclaredMethod("dialogTableRelativePath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("tableRelativePath", FlutterHelper.class.getDeclaredMethod("tableRelativePath", new Class[]{PageDefinition.class, String.class, String.class}));
@@ -422,6 +427,22 @@ public class FlutterHelper {
     public static String debugger(Object obj, String note) {
         // place debugger here...
         return "";
+    }
+
+    public static List<Action> uniqueLinkActionsForImport(Link link) {
+        return link.getActions()
+                .stream()
+                .filter(action -> action.getDataElement() != null)
+                .filter(distinctByKey(action -> action.getDataElement().getFQName()))
+                .collect(Collectors.toList());
+    }
+
+    public static List<Action> uniqueTableActionsForImport(Table table) {
+        return table.getRowActions()
+                .stream()
+                .filter(action -> action.getDataElement() != null)
+                .filter(distinctByKey(action -> action.getDataElement().getFQName()))
+                .collect(Collectors.toList());
     }
 
     public static String uriPath(String fqName) {
@@ -678,6 +699,34 @@ public class FlutterHelper {
         return inputList;
     }
 
+    public static List<Action> getActionsForContainer(Container container) {
+        List<Action> actionList = new ArrayList<>();
+
+        addActionsFromContainers(container, actionList);
+
+        return actionList;
+    }
+
+    private static void addActionsFromContainers(VisualElement container, List<Action> actionList) {
+        List<VisualElement> children = new ArrayList<VisualElement>();
+        if (container instanceof Container) {
+            children = ((Container) container).getChildren();
+        } else {
+            return;
+        }
+
+        for (VisualElement element : children) {
+            if (element instanceof Container) {
+                addActionsFromContainers(element, actionList);
+            } else if (element instanceof TabController) {
+                for (Tab tab : ((TabController) element).getTabs()) {
+                    addActionsFromContainers(tab.getElement(), actionList);
+                }
+            } else if (element instanceof Button) {
+                actionList.add(((Button) element).getAction());
+            }
+        }
+    }
 
     public static void addInputWidgetsFromContainers(VisualElement container, List<VisualElement> inputList) {
         List<VisualElement> children = new ArrayList<VisualElement>();
@@ -1021,6 +1070,11 @@ public class FlutterHelper {
         return getPackagePath(type).concat(getFileNameVersion(type.getSimpleName()).concat("__store.dart"));
     }
 
+    public static String storePageRelativePath(PageDefinition page, ClassType type) {
+        // import 'package:doors/employee/ui/pages/actors/employee/contract_for_action/reject/operation_input/page.dart';
+        return getPackagePath(type).concat(getFileNameVersion(type.getSimpleName()).concat("__store.dart"));
+    }
+
     public static String storeClassPath(ClassType actor, ClassType type) {
         return storeFolderPath(actor).concat(storeClassRelativePath(type));
     }
@@ -1296,6 +1350,10 @@ public class FlutterHelper {
 
     public static String dialogRelativePath(PageDefinition page, String relationName) {
         return getPageTypePath(page).concat(dialogFileName(relationName));
+    }
+
+    public static String actionPageRelativePath(PageDefinition page) {
+        return getPageTypePath(page).concat("page.dart");
     }
 
     public static String dialogFileName(String relationName) {
