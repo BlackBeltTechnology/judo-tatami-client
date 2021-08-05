@@ -83,7 +83,7 @@ Padding(
                     builder: (_) => Text(
                         {{# if relation.isAccess }}pageStore.{{ fqVariable relation.name }}StoreList.length{{ else }}ownerStore.{{ variable relation.name }}.length{{/ if }} != 0 ?
                         '${pageStore.pageTableItemsRangeStart} - ${pageStore.pageTableItemsRangeStart - 1 + {{# if relation.isAccess }}pageStore.{{ fqVariable relation.name }}StoreList.length{{ else }}ownerStore.{{ variable relation.name }}.length{{/ if }} }'
-                        : '0',
+                        : AppLocalizations.of(context).lookUpValue(context, 'No results'),
                         style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
                     ),
                 ),
