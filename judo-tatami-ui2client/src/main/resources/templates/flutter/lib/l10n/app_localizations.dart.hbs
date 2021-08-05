@@ -122,6 +122,8 @@ class AppLocalizations {
             return AppLocalizations.of(context).{{ l10nLabelName 'API_URL' }}();
           case 'Search':
             return AppLocalizations.of(context).{{ l10nLabelName 'Search' }}();
+          case 'No results':
+            return AppLocalizations.of(context).{{ l10nLabelName 'No results' }}();
           case 'Previous':
             return AppLocalizations.of(context).{{ l10nLabelName 'Previous' }}();
           case 'Please make sure all fields are filled in correctly.':
@@ -477,6 +479,14 @@ class AppLocalizations {
         args: [],
         locale: localeName,
       );
+    }
+    String {{ l10nLabelName 'No results' }}() {
+        return Intl.message(
+            'No results',
+            name: '{{ l10nLabelName 'No results' }}',
+            args: [],
+            locale: localeName,
+        );
     }
 }
 

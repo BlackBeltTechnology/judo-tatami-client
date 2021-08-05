@@ -60,7 +60,9 @@ Padding(
                 padding: JudoComponentCustomizer.get().getDefaultPadding(),
                 child: Observer(
                     builder: (_) => Text(
-                        '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}',
+                        pageStore.{{ variable relation.name }}TableItemsRangeEnd != 0 ?
+                        '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}'
+                        : AppLocalizations.of(context).lookUpValue(context, 'No results'),
                         style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
                     ),
                 ),
