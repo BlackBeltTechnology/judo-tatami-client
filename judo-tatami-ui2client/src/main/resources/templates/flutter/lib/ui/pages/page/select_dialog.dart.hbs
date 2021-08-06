@@ -280,7 +280,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
             padding: const EdgeInsets.all(10.0),
             child: Observer(
               builder: (_) => ElevatedButton(
-                child: Text('Select'),
+                child: Text(AppLocalizations.of(context).lookUpValue(context, 'Select')),
                 onPressed: tableHelperStore.selectButtonEnabled ? () {
                   {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} result;
                 {{# if relation.isCollection }}
