@@ -8,24 +8,34 @@ part of {{ variable name }}.rest;
     {{/ if }}
 {{/ each }}
 
-/// Optionals
-{{# each classes as |class| }}
-    {{# if class.isOptional }}
-        class {{ restReturnTypeName class }} {}
-    {{/ if }}
-{{/ each }}
-
 /// Seek
 {{# each classes as |class| }}
-    class {{ modelName classes.[0].fQName }}ExtensionSeek{{ class.simpleName }} {}
+    class {{ restReturnTypeName class "ExtensionSeek" }} {}
+{{/ each }}
+
+/// Query Customizer
+{{# each classes as |class| }}
+    class {{ restReturnTypeName class "QueryCustomizer" }} {}
+{{/ each }}
+
+/// Ordering Type
+{{# each classes as |class| }}
+    class {{ restReturnTypeName class "ExtensionOrderingType" }} {}
 {{/ each }}
 
 /// Filters
 {{# each (getFilterableDataTypes application) as |dataType| }}
-    class {{ modelName classes.[0].fQName }}ExtensionFilterBy{{ openApiDataType dataType.name }} {}
+    class {{ restReturnTypeName dataType "ExtensionFilterBy" }} {}
+{{/ each }}
+
+/// Optionals
+{{# each classes as |class| }}
+    {{# if class.isOptional }}
+        class {{ restReturnTypeName class "OptionalTransferobjecttypes" }} {}
+    {{/ if }}
 {{/ each }}
 
 /// Extra
-class SingleReference {}
-class FeedbackItem {}
+{{> flutter/lib/rest/api_models/single_reference.dart.hbs name="SingleReference" }}
+{{> flutter/lib/rest/api_models/feedback_item.dart.hbs name="FeedbackItem" }}
 class {{ modelName classes.[0].fQName }}Identifier {}

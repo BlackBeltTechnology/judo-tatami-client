@@ -1,0 +1,77 @@
+class {{ name }} {
+    /* Signed ID of referenced instance */
+    String internal__signedIdentifier;
+    {{ name }}();
+
+    @override
+    String toString() {
+        return '{{ name }}[internal__signedIdentifier=$internal__signedIdentifier, ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
+    }
+
+    {{ name }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json); // allows child classes to call
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        if (internal__signedIdentifier != null) {
+            json[r'__signedIdentifier'] = internal__signedIdentifier;
+        } else {
+            json[r'__signedIdentifier'] = null;
+        }
+        return json;
+    }
+
+    static List<{{ name }}> listFromJson(List<dynamic> json) {
+        return json == null ? <{{ name }}>[] : json.map((value) => {{ name }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ name }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, {{ name }}>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = {{ name }}.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is {{ name }} && runtimeType == other.runtimeType) {
+            return internal__signedIdentifier == other.internal__signedIdentifier;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (internal__signedIdentifier != null) {
+            hashCode = hashCode * 31 + internal__signedIdentifier.hashCode;
+        }
+
+        return hashCode;
+    }
+
+    {{ name }} copyWith({
+        String internal__signedIdentifier,
+    }) {
+        {{ name }} copy = SingleReference();
+        internal__signedIdentifier ??= this.internal__signedIdentifier;
+
+        copy.internal__signedIdentifier = internal__signedIdentifier;
+
+        return copy;
+    }
+}

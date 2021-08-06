@@ -1198,12 +1198,13 @@ public class FlutterHelper {
     }
 
     //rest
-    public static String restReturnTypeName(ClassType classType) {
+    public static String restReturnTypeName(NamedElement element, String filler) {
+        String effectiveFiller = filler != null ? filler : "";
         return String.join(
                 "",
-                modelName(classType.getFQName()),
-                classType.isIsOptional() ? "OptionalTransferobjecttypes" : "",
-                fqClassWithoutModel(classType.getName())
+                modelName(element.getFQName()),
+                effectiveFiller,
+                fqClassWithoutModel(element.getName())
         );
     }
 
@@ -1217,7 +1218,7 @@ public class FlutterHelper {
                 if (behaviour.getName().equals(ClassBehaviourType.TEMPLATE.getName())) {
                     String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
                     String methodName = prefix + "GetTemplate" + className(dataElement.getName());
-                    RestMethod restMethod = new RestMethod(restReturnTypeName(dataElement), methodName);
+                    RestMethod restMethod = new RestMethod(restReturnTypeName(dataElement, ""), methodName);
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
