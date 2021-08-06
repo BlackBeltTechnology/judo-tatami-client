@@ -1,0 +1,121 @@
+class {{ name }} {
+    String code;
+
+    {{ name }}LevelEnum level;
+
+    String location;
+    {{ name }}();
+
+    @override
+    String toString() {
+        return '{{ name }}[code=$code, level=$level, location=$location, ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        code = (json[r'code'] == null) ? null : (json[r'code'] as String);
+        level = (json[r'level'] == null) ? null : {{ name }}LevelEnumExtension.fromJson(json[r'level']);
+        location = (json[r'location'] == null) ? null : (json[r'location'] as String);
+    }
+
+    {{ name }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json); // allows child classes to call
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        if (code != null) {
+            json[r'code'] = code;
+        } else {
+            json[r'code'] = null;
+        }
+        if (level != null) {
+            json[r'level'] = level.toJson();
+        } else {
+            json[r'level'] = null;
+        }
+        if (location != null) {
+            json[r'location'] = location;
+        } else {
+            json[r'location'] = null;
+        }
+        return json;
+    }
+
+    static List<{{ name }}> listFromJson(List<dynamic> json) {
+        return json == null ? <{{ name }}>[] : json.map((value) => {{ name }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ name }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, FeedbackItem>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = {{ name }}.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is {{ name }} && runtimeType == other.runtimeType) {
+            return code == other.code && level == other.level && location == other.location;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (code != null) {
+            hashCode = hashCode * 31 + code.hashCode;
+        }
+
+        if (level != null) {
+            hashCode = hashCode * 31 + level.hashCode;
+        }
+
+        if (location != null) {
+            hashCode = hashCode * 31 + location.hashCode;
+        }
+
+        return hashCode;
+    }
+
+    {{ name }} copyWith({
+        String code,
+        {{ name }}LevelEnum level,
+        String location,
+    }) {
+        {{ name }} copy = {{ name }}();
+        code ??= this.code;
+        level ??= this.level;
+        location ??= this.location;
+
+        copy.code = code;
+        copy.level = level;
+        copy.location = location;
+
+        return copy;
+    }
+}
+
+enum {{ name }}LevelEnum { ERROR, WARNING }
+
+extension {{ name }}LevelEnumExtension on {{ name }}LevelEnum {
+    static Map<String, {{ name }}LevelEnum> fromMap = { 'ERROR': {{ name }}LevelEnum.ERROR, 'WARNING': {{ name }}LevelEnum.WARNING };
+    static Map<{{ name }}LevelEnum, String> toMap = { {{ name }}LevelEnum.ERROR: 'ERROR', {{ name }}LevelEnum.WARNING: 'WARNING' };
+
+    String toJson() => toMap[this];
+    static {{ name }}LevelEnum fromJson(String key) => key == null ? null : fromMap[key];
+
+    static List<{{ name }}LevelEnum> listFromJson(List<dynamic> json) =>
+        json == null ? <{{ name }}LevelEnum>[] : json.map((value) => fromJson(value)).toList();
+
+    static {{ name }}LevelEnum copyWith({{ name }}LevelEnum instance) => instance;
+}
