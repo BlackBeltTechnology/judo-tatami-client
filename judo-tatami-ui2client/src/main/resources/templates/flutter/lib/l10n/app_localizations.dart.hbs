@@ -120,6 +120,10 @@ class AppLocalizations {
             return AppLocalizations.of(context).{{ l10nLabelName 'Next' }}();
           case 'API URL':
             return AppLocalizations.of(context).{{ l10nLabelName 'API_URL' }}();
+          case 'Successful operation':
+            return AppLocalizations.of(context).{{ l10nLabelName 'Successful operation' }}();
+          case 'called successfully':
+            return AppLocalizations.of(context).{{ l10nLabelName 'called successfully' }}();
           case 'Search':
             return AppLocalizations.of(context).{{ l10nLabelName 'Search' }}();
           case 'No results':
@@ -468,6 +472,22 @@ class AppLocalizations {
       return Intl.message(
         'API URL',
         name: '{{ l10nLabelName 'API_URL' }}',
+        args: [],
+        locale: localeName,
+      );
+    }
+    String {{ l10nLabelName 'Successful operation' }}() {
+      return Intl.message(
+        'Successful operation',
+        name: '{{ l10nLabelName 'Successful operation' }}',
+        args: [],
+        locale: localeName,
+      );
+    }
+    String {{ l10nLabelName 'called successfully' }}() {
+      return Intl.message(
+        'called successfully',
+        name: '{{ l10nLabelName 'called successfully' }}',
         args: [],
         locale: localeName,
       );
