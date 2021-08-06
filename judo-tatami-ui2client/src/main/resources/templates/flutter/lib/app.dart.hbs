@@ -169,8 +169,8 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                                     children: [
                                                                         AppNameAndSlogan(),
                                                                         Container(height: 13.3*3,),
-                                                                        _auth.isAuthenticationRequired() ? User(auth: _auth) : Container(),
-                                                                        Container(height: 13.3*3,),
+                                                                        User(auth: _auth),
+                                                                        Container(height: 13.3*2,),
                                                                         const Divider(),
                                                                     ],
                                                                 ),
