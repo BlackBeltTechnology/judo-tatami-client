@@ -1,0 +1,27 @@
+{{# each attributes }}
+    {{# if (isNumericType dataType) }}
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : (json[r'{{ variable name }}'] as {{ dartType dataType }});
+    {{/ if }}
+    {{# if (isBooleanType dataType) }}
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : (json[r'{{ variable name }}'] as bool);
+    {{/ if }}
+    {{# if (isStringType dataType) }}
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : (json[r'{{ variable name }}'] as String);
+    {{/ if }}
+    {{# if (isDateType dataType) }}
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : DateTime.parse(json[r'{{ variable name }}']);
+    {{/ if }}
+    {{# if (isTimestampType dataType) }}
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : DateTime.parse(json[r'{{ variable name }}']);
+    {{/ if }}
+    {{# if (isEnumType dataType) }}
+        {
+        final _jsonData = json[r'{{ variable name }}'];
+        {{ variable name }} = (_jsonData == null)
+            ? null
+            : ((dynamic data) {
+                return {{ className dataType.name }}Extension.fromJson(data);
+            }(_jsonData));
+        }
+    {{/ if }}
+{{/ each }}

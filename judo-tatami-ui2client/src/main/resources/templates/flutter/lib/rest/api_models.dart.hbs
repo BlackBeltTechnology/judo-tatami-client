@@ -2,9 +2,10 @@ part of {{ variable name }}.rest;
 
 /// Actors
 {{# each classes as |class| }}
-    class {{ fqClass class.name }} {}
+    {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class }}
+
     {{# if class.isOptional }}
-        class {{ fqClass class.name }}ForCreateAndUpdate {}
+        {{> flutter/lib/rest/api_models/optional_class_model.dart.hbs class=class }}
     {{/ if }}
 {{/ each }}
 
@@ -34,6 +35,11 @@ part of {{ variable name }}.rest;
         class {{ restReturnTypeName class "OptionalTransferobjecttypes" }} {}
     {{/ if }}
 {{/ each }}
+
+/// Enums
+{{# each (getUniqueEnums classes) as |attributeType| }}
+    {{> flutter/lib/rest/api_models/partials/enums.dart.hbs attribute=attributeType }}
+{{/each}}
 
 /// Extra
 {{> flutter/lib/rest/api_models/single_reference.dart.hbs name="SingleReference" }}
