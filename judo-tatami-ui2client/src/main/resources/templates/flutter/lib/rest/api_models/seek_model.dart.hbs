@@ -1,0 +1,99 @@
+class {{ ownClassName }} {
+    {{ ownClassName }} lastItem;
+    int limit;
+    bool reverse;
+
+    {{ ownClassName }}();
+
+    @override
+    String toString() {
+        return '{{ ownClassName }}[lastItem=$lastItem, limit=$limit, reverse=$reverse, ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        lastItem = (json[r'lastItem'] == null) ? null : {{ ownClassName }}.fromJson(json[r'lastItem']);
+        limit = (json[r'limit'] == null) ? null : (json[r'limit'] as int);
+        reverse = (json[r'reverse'] == null) ? null : (json[r'reverse'] as bool);
+    }
+
+    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json);
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        if (lastItem != null) {
+            json[r'lastItem'] = lastItem.toJson();
+        } else {
+            json[r'lastItem'] = null;
+        }
+        json[r'limit'] = limit;
+        json[r'reverse'] = reverse;
+        return json;
+    }
+
+    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+        return json == null
+            ? <{{ ownClassName }}>[]
+            : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, {{ ownClassName }}>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is {{ ownClassName }} && runtimeType == other.runtimeType) {
+            return lastItem == other.lastItem && limit == other.limit && reverse == other.reverse;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (lastItem != null) {
+            hashCode = hashCode * 31 + lastItem.hashCode;
+        }
+
+        if (limit != null) {
+            hashCode = hashCode * 31 + limit.hashCode;
+        }
+
+        if (reverse != null) {
+            hashCode = hashCode * 31 + reverse.hashCode;
+        }
+
+        return hashCode;
+    }
+
+    {{ ownClassName }} copyWith({
+        {{ ownClassName }} lastItem,
+        int limit,
+        bool reverse,
+    }) {
+        {{ ownClassName }} copy = {{ ownClassName }}();
+        lastItem ??= this.lastItem;
+        limit ??= this.limit;
+        reverse ??= this.reverse;
+
+        copy.lastItem = lastItem?.copyWith();
+        copy.limit = limit;
+        copy.reverse = reverse;
+
+        return copy;
+    }
+}
