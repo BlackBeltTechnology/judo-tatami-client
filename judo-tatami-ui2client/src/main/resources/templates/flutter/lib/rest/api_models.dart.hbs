@@ -21,7 +21,7 @@ part of {{ variable name }}.rest;
 
 /// Ordering Type
 {{# each classes as |class| }}
-    class {{ restReturnTypeName class "ExtensionOrderingType" }} {}
+    {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionOrderingType") }}
 {{/ each }}
 
 /// Filters
