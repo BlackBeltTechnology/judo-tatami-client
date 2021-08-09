@@ -1,17 +1,5 @@
-class {{ fqClass class.name }} {
-    /// Attributes
-    {{# each attributes as |attribute| }}
-        {{ dartType attribute.dataType }} {{ variable attribute.name }};
-    {{/ each }}
-
-    /// Relations
-    {{# each relations as |relation| }}
-        {{# if relation.isCollection }}
-            List<{{ fqClass relation.target.name }}> {{ variable relation.name }} = [];
-        {{ else }}
-            {{ fqClass relation.target.name }} {{ variable relation.name }};
-        {{/ if }}
-    {{/ each }}
+class {{ ownClassName }} {
+    {{> flutter/lib/rest/api_models/partials/class_props.dart.hbs class=class }}
 
     /// Internal Types
     String internal__referenceId;
@@ -20,11 +8,11 @@ class {{ fqClass class.name }} {
     bool internal__deletable;
     bool internal__updatable;
 
-    {{ fqClass class.name }}();
+    {{ ownClassName }}();
 
     @override
     String toString() {
-        return '{{ fqClass class.name }}[
+        return '{{ ownClassName }}[
             {{~# each attributes as |attribute| ~}}{{~ variable attribute.name ~}}=${{~ variable attribute.name ~}},{{~/ each ~}}
             {{~# each relations as |relation| ~}}{{~ variable relation.name ~}}=${{~ variable relation.name ~}},{{~/ each ~}}
         ]';
@@ -43,24 +31,32 @@ class {{ fqClass class.name }} {
         {{> flutter/lib/rest/api_models/partials/class_attributes_fromJson.dart.hbs attributes=attributes class=class }}
 
         /// Relations
-        {{# each relations }}
+        {{# each relations as |relation| }}
             {
-                final _jsonData = json[r'{{ variable name }}'];
-                {{ variable name }} = (_jsonData == null)
+                final _jsonData = json[r'{{ variable relation.name }}'];
+                {{ variable relation.name }} = (_jsonData == null)
                     ? null
                     : ((dynamic data) {
-                        {{# if isCollection }}
-                            return {{ fqClass target.name }}.listFromJson(data);
+                        {{# if relation.isCollection }}
+                            {{# if relation.target.isOptional }}
+                                return {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.listFromJson(data);
+                            {{ else }}
+                                return {{ fqClass relation.target.name }}.listFromJson(data);
+                            {{/ if }}
                         {{ else }}
-                            return {{ fqClass target.name }}.fromJson(data);
+                            {{# if relation.target.isOptional }}
+                                return {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.fromJson(data);
+                            {{ else }}
+                                return {{ fqClass relation.target.name }}.fromJson(data);
+                            {{/ if }}
                         {{/ if }}
                     }(_jsonData));
             }
         {{/ each }}
     }
 
-    {{ fqClass class.name }}.fromJson(Map<String, dynamic> json) {
-        fromJson(json); // allows child classes to call
+    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json);
     }
 
     Map<String, dynamic> toJson() {
@@ -93,32 +89,102 @@ class {{ fqClass class.name }} {
         return json;
     }
 
-    {{> flutter/lib/rest/api_models/partials/class_mappers.dart.hbs class=class }}
+    {{> flutter/lib/rest/api_models/partials/class_mappers.dart.hbs class=class ownClassName=ownClassName }}
 
     @override
     bool operator ==(Object other) {
         if (identical(this, other)) {
             return true;
         }
-        if (other is {{ fqClass class.name }} && runtimeType == other.runtimeType) {
-        return
-            internal__signedIdentifier == other.internal__signedIdentifier &&
-            internal__identifier == other.internal__identifier &&
-            internal__deletable == other.internal__deletable &&
-            internal__updatable == other.internal__updatable &&
-            internal__referenceId == other.internal__referenceId &&
-            {{# each attributes }}
-                {{ variable name }} == other.{{ variable name }} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
-            {{/ each }}
-            {{# each relations }}
-                {{# if isCollection }}
-                    const ListEquality().equals({{ variable name }}, other.{{ variable name }})
-                {{ else }}
-                    {{ variable name }} == other.{{variable name}}
-                {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
-            {{/ each }}
+        if (other is {{ ownClassName }} && runtimeType == other.runtimeType) {
+            return
+                internal__signedIdentifier == other.internal__signedIdentifier &&
+                internal__identifier == other.internal__identifier &&
+                internal__deletable == other.internal__deletable &&
+                internal__updatable == other.internal__updatable &&
+                internal__referenceId == other.internal__referenceId &&
+                {{> flutter/lib/rest/api_models/partials/class_equals_props.dart.hbs attributes=attributes relations=relations }}
         }
         return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+        if (internal__signedIdentifier != null) {
+            hashCode = hashCode * 31 + internal__signedIdentifier.hashCode;
+        }
+        if (internal__identifier != null) {
+            hashCode = hashCode * 31 + internal__identifier.hashCode;
+        }
+        if (internal__deletable != null) {
+            hashCode = hashCode * 31 + internal__deletable.hashCode;
+        }
+        if (internal__updatable != null) {
+            hashCode = hashCode * 31 + internal__updatable.hashCode;
+        }
+        {{> flutter/lib/rest/api_models/partials/class_hashcode_props.dart.hbs attributes=attributes relations=relations }}
+        return hashCode;
+    }
+
+    {{ ownClassName }} copyWith({
+        {{# each attributes as |attribute| }}
+            {{ dartType attribute.dataType }} {{ variable attribute.name }},
+        {{/ each }}
+        {{# each relations as |relation| }}
+            {{# if isCollection }}
+                {{# if relation.target.isOptional }}
+                    List<{{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}> {{ variable relation.name }},
+                {{ else }}
+                    List<{{ fqClass relation.target.name }}> {{ variable relation.name }},
+                {{/ if }}
+            {{ else }}
+                {{# if relation.target.isOptional }}
+                    {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }} {{ variable relation.name }},
+                {{ else }}
+                    {{ fqClass relation.target.name }} {{ variable relation.name }},
+                {{/ if }}
+            {{/ if }}
+        {{/ each }}
+    }) {
+        {{ ownClassName }} copy = {{ ownClassName }}();
+        internal__referenceId ??= this.internal__referenceId;
+        internal__signedIdentifier ??= this.internal__signedIdentifier;
+        internal__identifier ??= this.internal__identifier;
+        internal__deletable ??= this.internal__deletable;
+        internal__updatable ??= this.internal__updatable;
+        {{# each attributes as |attribute| }}
+            {{ variable attribute.name }} ??= this.{{ variable attribute.name }};
+        {{/ each }}
+        {{# each relations as |relation| }}
+            {{ variable relation.name }} ??= this.{{ variable relation.name }};
+        {{/ each }}
+
+        copy.internal__referenceId = internal__referenceId;
+        copy.internal__signedIdentifier = internal__signedIdentifier;
+        copy.internal__identifier = internal__identifier;
+        copy.internal__deletable = internal__deletable;
+        copy.internal__updatable = internal__updatable;
+        {{# each attributes as |attribute| }}
+            copy.{{ variable attribute.name }} = {{ variable attribute.name }};
+        {{/ each }}
+        {{# each relations as |relation| }}
+            {{# if relation.isCollection }}
+                copy.{{ variable relation.name }} = ({{ variable relation.name }} == null)
+                    ? null
+                    : ((data) {
+                        {{# if relation.target.isOptional }}
+                            return (data as List<{{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}>).map((data) => data.copyWith()).toList();
+                        {{ else }}
+                            return (data as List<{{ fqClass relation.target.name }}>).map((data) => data.copyWith()).toList();
+                        {{/ if }}
+                    }({{ variable relation.name }}));
+            {{ else }}
+                copy.{{ variable relation.name }} = {{ variable relation.name }}?.copyWith();
+            {{/ if }}
+        {{/ each }}
+
+        return copy;
     }
 
 }

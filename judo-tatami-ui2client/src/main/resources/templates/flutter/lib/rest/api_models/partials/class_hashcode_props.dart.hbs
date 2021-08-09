@@ -1,0 +1,16 @@
+{{# each attributes }}
+    if ({{ variable name }} != null) {
+    hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+    }
+{{/ each }}
+{{# each relations }}
+    {{# if isCollection }}
+        if ({{ variable name }} != null) {
+        hashCode = hashCode * 31 + const ListEquality().hash({{ variable name }});
+        }
+    {{ else }}
+        if ({{ variable name }} != null) {
+        hashCode = hashCode * 31 + {{ variable name }}.hashCode;
+        }
+    {{/ if }}
+{{/ each }}

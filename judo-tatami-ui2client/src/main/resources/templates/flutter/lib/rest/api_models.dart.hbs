@@ -2,10 +2,10 @@ part of {{ variable name }}.rest;
 
 /// Actors
 {{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class }}
+    {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class ownClassName=(fqClass class.name) }}
 
     {{# if class.isOptional }}
-        {{> flutter/lib/rest/api_models/optional_class_model.dart.hbs class=class }}
+        {{> flutter/lib/rest/api_models/create_update_class_model.dart.hbs class=class ownClassName=(fqClassForCreateAndUpdate class.name) }}
     {{/ if }}
 {{/ each }}
 
@@ -32,7 +32,7 @@ part of {{ variable name }}.rest;
 /// Optionals
 {{# each classes as |class| }}
     {{# if class.isOptional }}
-        class {{ restReturnTypeName class "OptionalTransferobjecttypes" }} {}
+        {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class ownClassName=(restReturnTypeName class "OptionalTransferobjecttypes") }}
     {{/ if }}
 {{/ each }}
 
