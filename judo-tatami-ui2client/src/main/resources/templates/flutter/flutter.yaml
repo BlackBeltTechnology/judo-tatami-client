@@ -224,6 +224,12 @@
   templateName: flutter/assets/ninja.png
   copy: true
 
+- overwriteExpression: false
+  factoryExpression: "{#application}"
+  pathExpression: "'assets/judo-color-logo.png'"
+  templateName: flutter/assets/judo-color-logo.png
+  copy: true
+
 # ========================================
 # fonts
 # ========================================

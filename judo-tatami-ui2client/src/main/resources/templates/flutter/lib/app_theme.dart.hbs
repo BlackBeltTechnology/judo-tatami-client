@@ -418,10 +418,20 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     TextStyle getAppNameTextStyle(ThemeData theme) {
         return theme.textTheme.headline6.copyWith(fontWeight: FontWeight.w900);
     }
+    
+    @override
+    TextStyle getSloganTextStyle(ThemeData theme) {
+        return theme.textTheme.bodyText1.copyWith(
+            fontWeight: FontWeight.w300,
+        );
+    }
 
     @override
     TextStyle getActorNameTextStyle(ThemeData theme) {
-        return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w100);
+        return theme.textTheme.subtitle1.copyWith(
+            fontWeight: FontWeight.w900,
+            color: theme.colorScheme.secondary,
+        );
     }
 
     @override
@@ -429,15 +439,21 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
         return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w900);
     }
 
-        @override
-        ThemeData getBreadcumbThemeCustomizer(ThemeData theme) {
-                return theme;
-        }
+    @override
+    TextStyle getEmailTextStyle(ThemeData theme) {
+        return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w100);
+    }
 
-        @override
-        ThemeData getFilterThemeCustomizer(ThemeData theme) {
-                return theme;
-        }
+
+    @override
+    ThemeData getBreadcumbThemeCustomizer(ThemeData theme) {
+            return theme;
+    }
+
+    @override
+    ThemeData getFilterThemeCustomizer(ThemeData theme) {
+            return theme;
+    }
 
     double getContentMargin(BuildContext context) {
         double ceil = 2000;
