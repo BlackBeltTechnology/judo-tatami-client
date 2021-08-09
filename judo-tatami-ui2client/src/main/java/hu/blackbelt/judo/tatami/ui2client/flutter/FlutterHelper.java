@@ -109,6 +109,7 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
@@ -1010,6 +1011,21 @@ public class FlutterHelper {
         return "lib/"
             .concat(getFileNameVersion(actor.getSimpleName()))
             .concat("/store/");
+    }
+
+    public static List<AttributeType> getUniqueEnums(List<ClassType> classes) {
+        List<String> storedFQNames = new ArrayList<>();
+        List<AttributeType> enums = new ArrayList<>();
+        for (ClassType classType: classes) {
+            for (AttributeType attributeType: classType.getAttributes()) {
+                String fqName = attributeType.getDataType().getFQName();
+                if (isEnumType(attributeType.getDataType()) && !storedFQNames.contains(fqName)) {
+                    enums.add(attributeType);
+                    storedFQNames.add(fqName);
+                }
+            }
+        }
+        return enums;
     }
 
     public static String storeClassRelativePath(ClassType type) {

@@ -1,0 +1,124 @@
+class {{ fqClass class.name }} {
+    /// Attributes
+    {{# each attributes as |attribute| }}
+        {{ dartType attribute.dataType }} {{ variable attribute.name }};
+    {{/ each }}
+
+    /// Relations
+    {{# each relations as |relation| }}
+        {{# if relation.isCollection }}
+            List<{{ fqClass relation.target.name }}> {{ variable relation.name }} = [];
+        {{ else }}
+            {{ fqClass relation.target.name }} {{ variable relation.name }};
+        {{/ if }}
+    {{/ each }}
+
+    /// Internal Types
+    String internal__referenceId;
+    String internal__signedIdentifier;
+    String internal__identifier;
+    bool internal__deletable;
+    bool internal__updatable;
+
+    {{ fqClass class.name }}();
+
+    @override
+    String toString() {
+        return '{{ fqClass class.name }}[
+            {{~# each attributes as |attribute| ~}}{{~ variable attribute.name ~}}=${{~ variable attribute.name ~}},{{~/ each ~}}
+            {{~# each relations as |relation| ~}}{{~ variable relation.name ~}}=${{~ variable relation.name ~}},{{~/ each ~}}
+        ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        internal__referenceId = (json[r'__referenceId'] == null) ? null : (json[r'__referenceId'] as String);
+        internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
+        internal__identifier = (json[r'__identifier'] == null) ? null : (json[r'__identifier'] as String);
+        internal__deletable = (json[r'__deleteable'] == null) ? null : (json[r'__deleteable'] as bool);
+        internal__updatable = (json[r'__updateable'] == null) ? null : (json[r'__updateable'] as bool);
+
+        /// Attributes
+        {{> flutter/lib/rest/api_models/partials/class_attributes_fromJson.dart.hbs attributes=attributes class=class }}
+
+        /// Relations
+        {{# each relations }}
+            {
+                final _jsonData = json[r'{{ variable name }}'];
+                {{ variable name }} = (_jsonData == null)
+                    ? null
+                    : ((dynamic data) {
+                        {{# if isCollection }}
+                            return {{ fqClass target.name }}.listFromJson(data);
+                        {{ else }}
+                            return {{ fqClass target.name }}.fromJson(data);
+                        {{/ if }}
+                    }(_jsonData));
+            }
+        {{/ each }}
+    }
+
+    {{ fqClass class.name }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json); // allows child classes to call
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        json[r'__referenceId'] = internal__referenceId;
+        json[r'__signedIdentifier'] = internal__signedIdentifier;
+        json[r'__identifier'] = internal__identifier;
+        json[r'__updateable'] = internal__updatable;
+        json[r'__deleteable'] = internal__deletable;
+
+        /// Attributes
+        {{> flutter/lib/rest/api_models/partials/class_attributes_toJson.dart.hbs attributes=attributes class=class }}
+
+        /// Relations
+        {{# each relations }}
+            {{# if isCollection }}
+                if ({{ variable name }} != null) {
+                    json[r'{{ variable name }}'] = {{ variable name }}.map((v) => v.toJson()).toList();
+                } else {
+                    json[r'{{ variable name }}'] = null;
+                }
+            {{ else }}
+                if ({{ variable name }} != null) {
+                    json[r'{{ variable name }}'] = {{ variable name }}.toJson();
+                } else {
+                    json[r'{{ variable name }}'] = null;
+                }
+            {{/ if }}
+        {{/ each }}
+        return json;
+    }
+
+    {{> flutter/lib/rest/api_models/partials/class_mappers.dart.hbs class=class }}
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+        if (other is {{ fqClass class.name }} && runtimeType == other.runtimeType) {
+        return
+            internal__signedIdentifier == other.internal__signedIdentifier &&
+            internal__identifier == other.internal__identifier &&
+            internal__deletable == other.internal__deletable &&
+            internal__updatable == other.internal__updatable &&
+            internal__referenceId == other.internal__referenceId &&
+            {{# each attributes }}
+                {{ variable name }} == other.{{ variable name }} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
+            {{/ each }}
+            {{# each relations }}
+                {{# if isCollection }}
+                    const ListEquality().equals({{ variable name }}, other.{{ variable name }})
+                {{ else }}
+                    {{ variable name }} == other.{{variable name}}
+                {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
+            {{/ each }}
+        }
+        return false;
+    }
+
+}
