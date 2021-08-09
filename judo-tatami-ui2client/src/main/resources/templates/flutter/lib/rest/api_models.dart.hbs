@@ -26,7 +26,7 @@ part of {{ variable name }}.rest;
 
 /// Filters
 {{# each (getFilterableDataTypes application) as |dataType| }}
-    class {{ restReturnTypeName dataType "ExtensionFilterBy" }} {}
+    {{> flutter/lib/rest/api_models/filter_model.dart.hbs dataType=dataType ownClassName=(restReturnTypeName dataType "ExtensionFilterBy") }}
 {{/ each }}
 
 /// Optionals
