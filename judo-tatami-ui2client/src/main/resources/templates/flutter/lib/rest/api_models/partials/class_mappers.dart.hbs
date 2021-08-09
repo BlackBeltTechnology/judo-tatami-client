@@ -1,11 +1,11 @@
-static List<{{ fqClass class.name }}> listFromJson(List<dynamic> json) {
-    return json == null ? <{{ fqClass class.name }}>[] : json.map((value) => {{ fqClass class.name }}.fromJson(value)).toList();
+static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    return json == null ? <{{ ownClassName }}>[] : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
 }
 
-static Map<String, {{ fqClass class.name }}> mapFromJson(Map<String, dynamic> json) {
-    final map = <String, {{ fqClass class.name }}>{};
+static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+    final map = <String, {{ ownClassName }}>{};
     if (json != null && json.isNotEmpty) {
-        json.forEach((String key, dynamic value) => map[key] = {{ fqClass class.name }}.fromJson(value));
+        json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
     }
     return map;
 }

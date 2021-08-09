@@ -117,6 +117,7 @@ public class FlutterHelper {
         context.registerFunction("uriPathWithIdParam", FlutterHelper.class.getDeclaredMethod("uriPathWithIdParam", new Class[]{String.class}));
         context.registerFunction("fqPath", FlutterHelper.class.getDeclaredMethod("fqPath", new Class[]{String.class}));
         context.registerFunction("fqClass", FlutterHelper.class.getDeclaredMethod("fqClass", new Class[]{String.class}));
+        context.registerFunction("fqClassForCreateAndUpdate", FlutterHelper.class.getDeclaredMethod("fqClassForCreateAndUpdate", new Class[]{String.class}));
         context.registerFunction("fqVariable", FlutterHelper.class.getDeclaredMethod("fqVariable", new Class[]{String.class}));
         context.registerFunction("fqClassWithoutModel", FlutterHelper.class.getDeclaredMethod("fqClassWithoutModel", new Class[]{String.class}));
         context.registerFunction("path", FlutterHelper.class.getDeclaredMethod("path", new Class[]{String.class}));
@@ -453,6 +454,10 @@ public class FlutterHelper {
                 .split("::"))
                 .map(s -> StringUtils.capitalize(s))
                 .collect(Collectors.joining());
+    }
+
+    public static String fqClassForCreateAndUpdate(String fqName) {
+        return fqClass(fqName) + "ForCreateAndUpdate";
     }
 
     public static String fqClassWithoutModel(String fqName) {
