@@ -1,0 +1,116 @@
+class {{ ownClassName }} {
+    {{ ownClassName }}AttributeEnum attribute;
+    bool descending;
+
+    {{ ownClassName }}();
+
+    @override
+    String toString() {
+        return '{{ ownClassName }}[attribute=$attribute, descending=$descending, ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        attribute = (json[r'attribute'] == null) ? null : {{ ownClassName }}AttributeEnumExtension.fromJson(json[r'attribute']);
+        descending = (json[r'descending'] == null) ? null : (json[r'descending'] as bool);
+    }
+
+    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json);
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        if (attribute != null) {
+            json[r'attribute'] = attribute.toJson();
+        } else {
+            json[r'attribute'] = null;
+        }
+        json[r'descending'] = descending;
+        return json;
+    }
+
+    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+        return json == null
+            ? <{{ ownClassName }}>[]
+            : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, {{ ownClassName }}>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is {{ ownClassName }} && runtimeType == other.runtimeType) {
+            return attribute == other.attribute && descending == other.descending;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (attribute != null) {
+            hashCode = hashCode * 31 + attribute.hashCode;
+        }
+
+        if (descending != null) {
+            hashCode = hashCode * 31 + descending.hashCode;
+        }
+
+        return hashCode;
+    }
+
+    {{ ownClassName }} copyWith({
+        {{ ownClassName }}AttributeEnum attribute,
+        bool descending,
+    }) {
+        {{ ownClassName }} copy = {{ ownClassName }}();
+        attribute ??= this.attribute;
+        descending ??= this.descending;
+
+        copy.attribute = attribute;
+        copy.descending = descending;
+
+        return copy;
+    }
+}
+
+enum {{ ownClassName }}AttributeEnum {
+    {{~# each class.attributes as |attribute| ~}}
+        {{~ variable attribute.name ~}},
+    {{~/ each ~}}
+}
+
+extension {{ ownClassName }}AttributeEnumExtension on {{ ownClassName }}AttributeEnum {
+    static Map<String, {{ ownClassName }}AttributeEnum> fromMap = {
+        {{# each class.attributes as |attribute| }}
+            '{{ variable attribute.name }}': {{ ownClassName }}AttributeEnum.{{ variable attribute.name }},
+        {{/ each }}
+    };
+    static Map<{{ ownClassName }}AttributeEnum, String> toMap = {
+        {{# each class.attributes as |attribute| }}
+            {{ ownClassName }}AttributeEnum.{{ variable attribute.name }}: '{{ variable attribute.name }}',
+        {{/ each }}
+    };
+
+    String toJson() => toMap[this];
+
+    static {{ ownClassName }}AttributeEnum fromJson(String key) => key == null ? null : fromMap[key];
+
+    static List<{{ ownClassName }}AttributeEnum> listFromJson(List<dynamic> json) => json == null ? <{{ ownClassName }}AttributeEnum>[] : json.map((value) => fromJson(value)).toList();
+
+    static {{ ownClassName }}AttributeEnum copyWith({{ ownClassName }}AttributeEnum instance) => instance;
+}
