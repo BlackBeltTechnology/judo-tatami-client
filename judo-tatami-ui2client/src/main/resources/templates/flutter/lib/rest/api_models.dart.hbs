@@ -11,7 +11,7 @@ part of {{ variable name }}.rest;
 
 /// Seek
 {{# each classes as |class| }}
-    class {{ restReturnTypeName class "ExtensionSeek" }} {}
+    {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionSeek") }}
 {{/ each }}
 
 /// Query Customizer
