@@ -233,7 +233,7 @@ Widget getFilterInputWidget({
               items: filterStore.enumValues,
               dropdownMenuShow: (value) => new DropdownMenuItem<dynamic>(
                   value: value,
-                  child: new Text(value.toString().split('.').last)
+                  child: Text(AppLocalizations.of(context).lookUpValue(context, value.toString().split('.').last))
               ),
           )
       );
