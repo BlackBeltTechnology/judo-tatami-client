@@ -1,4 +1,4 @@
-class {{ ownClassName }} {
+class {{ ownClassName }} implements RestSerializable {
     {{ ownClassName }} lastItem;
     int limit;
     bool reverse;
@@ -22,13 +22,10 @@ class {{ ownClassName }} {
         fromJson(json);
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
-        if (lastItem != null) {
-            json[r'lastItem'] = lastItem.toJson();
-        } else {
-            json[r'lastItem'] = null;
-        }
+        json[r'lastItem'] = lastItem != null ? lastItem.toJson() : null;
         json[r'limit'] = limit;
         json[r'reverse'] = reverse;
         return json;

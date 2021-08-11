@@ -1,3 +1,7 @@
 {{# each attributes }}
-    json[r'{{ variable name }}'] = {{ variable name }};
+    {{# or (isDateType dataType) (isTimestampType dataType) }}
+        json[r'{{ variable name }}'] = {{ variable name }} != null ? {{ variable name }}.toUtc().toIso8601String() : null;
+    {{ else }}
+        json[r'{{ variable name }}'] = {{ variable name }};
+    {{/ or }}
 {{/ each }}

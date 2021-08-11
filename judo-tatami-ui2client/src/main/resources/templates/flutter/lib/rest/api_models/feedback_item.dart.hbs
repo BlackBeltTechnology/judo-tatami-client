@@ -1,4 +1,4 @@
-class {{ name }} {
+class {{ name }} implements RestSerializable {
     String code;
 
     {{ name }}LevelEnum level;
@@ -23,23 +23,16 @@ class {{ name }} {
         fromJson(json); // allows child classes to call
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
-        if (code != null) {
-            json[r'code'] = code;
-        } else {
-            json[r'code'] = null;
-        }
+        json[r'code'] = code;
         if (level != null) {
             json[r'level'] = level.toJson();
         } else {
             json[r'level'] = null;
         }
-        if (location != null) {
-            json[r'location'] = location;
-        } else {
-            json[r'location'] = null;
-        }
+        json[r'location'] = location;
         return json;
     }
 

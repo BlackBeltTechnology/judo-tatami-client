@@ -1,7 +1,5 @@
-class {{ ownClassName }} {
+class {{ ownClassName }} implements RestSerializable {
     {{> flutter/lib/rest/api_models/partials/class_props.dart.hbs class=class }}
-
-    /// Internal Types
     String internal__referenceId;
     String internal__signedIdentifier;
     String internal__identifier;
@@ -27,10 +25,8 @@ class {{ ownClassName }} {
         internal__deletable = (json[r'__deleteable'] == null) ? null : (json[r'__deleteable'] as bool);
         internal__updatable = (json[r'__updateable'] == null) ? null : (json[r'__updateable'] as bool);
 
-        /// Attributes
         {{> flutter/lib/rest/api_models/partials/class_attributes_fromJson.dart.hbs attributes=attributes class=class }}
 
-        /// Relations
         {{# each relations as |relation| }}
             {
                 final _jsonData = json[r'{{ variable relation.name }}'];
@@ -59,6 +55,7 @@ class {{ ownClassName }} {
         fromJson(json);
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
         json[r'__referenceId'] = internal__referenceId;
@@ -67,23 +64,13 @@ class {{ ownClassName }} {
         json[r'__updateable'] = internal__updatable;
         json[r'__deleteable'] = internal__deletable;
 
-        /// Attributes
         {{> flutter/lib/rest/api_models/partials/class_attributes_toJson.dart.hbs attributes=attributes class=class }}
 
-        /// Relations
         {{# each relations }}
             {{# if isCollection }}
-                if ({{ variable name }} != null) {
-                    json[r'{{ variable name }}'] = {{ variable name }}.map((v) => v.toJson()).toList();
-                } else {
-                    json[r'{{ variable name }}'] = null;
-                }
+                json[r'{{ variable name }}'] = {{ variable name }} != null ? {{ variable name }}.map((v) => ApiSerializer.serialize(v)).toList() : null;
             {{ else }}
-                if ({{ variable name }} != null) {
-                    json[r'{{ variable name }}'] = {{ variable name }}.toJson();
-                } else {
-                    json[r'{{ variable name }}'] = null;
-                }
+                json[r'{{ variable name }}'] = {{ variable name }} != null ? {{ variable name }}.toJson() : null;
             {{/ if }}
         {{/ each }}
         return json;

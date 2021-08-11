@@ -1,7 +1,6 @@
-class {{ ownClassName }} {
+class {{ ownClassName }} implements RestSerializable {
     {{> flutter/lib/rest/api_models/partials/class_props.dart.hbs class=class }}
 
-    /// Internal Types
     String internal__referenceId;
     String internal__signedIdentifier;
 
@@ -21,7 +20,6 @@ class {{ ownClassName }} {
         internal__referenceId = (json[r'__referenceId'] == null) ? null : (json[r'__referenceId'] as String);
         internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
 
-        /// Attributes
         {{> flutter/lib/rest/api_models/partials/class_attributes_fromJson.dart.hbs attributes=attributes class=class }}
     }
 
@@ -29,12 +27,12 @@ class {{ ownClassName }} {
         fromJson(json);
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
         json[r'__referenceId'] = internal__referenceId;
         json[r'__signedIdentifier'] = internal__signedIdentifier;
 
-        /// Attributes
         {{> flutter/lib/rest/api_models/partials/class_attributes_toJson.dart.hbs attributes=attributes class=class }}
 
         return json;
