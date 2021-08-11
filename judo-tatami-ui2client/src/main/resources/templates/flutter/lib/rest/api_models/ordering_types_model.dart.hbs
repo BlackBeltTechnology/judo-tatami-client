@@ -1,4 +1,4 @@
-class {{ ownClassName }} {
+class {{ ownClassName }} implements RestSerializable {
     {{ ownClassName }}AttributeEnum attribute;
     bool descending;
 
@@ -20,13 +20,10 @@ class {{ ownClassName }} {
         fromJson(json);
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
-        if (attribute != null) {
-            json[r'attribute'] = attribute.toJson();
-        } else {
-            json[r'attribute'] = null;
-        }
+        json[r'attribute'] = attribute != null ? attribute.toJson() : null;
         json[r'descending'] = descending;
         return json;
     }

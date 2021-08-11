@@ -1,4 +1,4 @@
-class {{ ownClassName }} {
+class {{ ownClassName }} implements RestSerializable {
     String value;
 
     {{ ownClassName }}OperatorEnum operator_;
@@ -20,18 +20,11 @@ class {{ ownClassName }} {
         fromJson(json);
     }
 
+    @override
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
-        if (value != null) {
-            json[r'value'] = value;
-        } else {
-            json[r'value'] = null;
-        }
-        if (operator_ != null) {
-            json[r'operator'] = operator_.toJson();
-        } else {
-            json[r'operator'] = null;
-        }
+        json[r'value'] = value;
+        json[r'operator'] = operator_ != null ? operator_.toJson() : null;
         return json;
     }
 

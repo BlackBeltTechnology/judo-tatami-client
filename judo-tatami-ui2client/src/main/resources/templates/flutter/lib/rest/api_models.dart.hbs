@@ -4,7 +4,7 @@ part of {{ variable name }}.rest;
 {{# each classes as |class| }}
     {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class ownClassName=(fqClass class.name) }}
 
-    {{# if class.isOptional }}
+    {{# if class.isForCreateOrUpdateType }}
         {{> flutter/lib/rest/api_models/create_update_class_model.dart.hbs class=class ownClassName=(fqClassForCreateAndUpdate class.name) }}
     {{/ if }}
 {{/ each }}
@@ -16,7 +16,7 @@ part of {{ variable name }}.rest;
 
 /// Query Customizer
 {{# each classes as |class| }}
-    class {{ restReturnTypeName class "QueryCustomizer" }} {}
+    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs class=class ownClassName=(restReturnTypeName class "QueryCustomizer") }}
 {{/ each }}
 
 /// Ordering Type
