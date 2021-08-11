@@ -1,0 +1,10 @@
+{{# each container.tables as |table| }}
+    {{# with table.dataElement as |targetRelation| }}
+        {{# if (getDefaultSortColumn table) }}
+                /// Aggregate table sorting variables init with default values
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnName = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortAsc = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc; // TODO: JNG-2716
+        {{/ if }}
+    {{/ with }}
+{{/ each }}

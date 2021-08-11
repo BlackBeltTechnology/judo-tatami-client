@@ -1,0 +1,13 @@
+static Comparator get{{ className table.dataElement.name }}SortComparator(int columnIndex, bool asc) {
+    {{# each table.filters as |column| }}
+        {{# if (isSortableDataType column.attributeType.dataType) }}
+            if (columnIndex == {{@index}}) {
+                if (asc) {
+                    return (a, b) => a.{{ variable column.attributeType.name }}.compareTo(b.{{ variable column.attributeType.name }});
+                } else {
+                    return (a, b) => b.{{ variable column.attributeType.name }}.compareTo(a.{{ variable column.attributeType.name }});
+                }
+            }
+        {{/ if }}
+    {{/ each }}
+}

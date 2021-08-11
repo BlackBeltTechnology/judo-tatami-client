@@ -223,6 +223,7 @@ public class FlutterHelper {
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigTypeDefPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigTypeDefPath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageSortComparatorPath", FlutterHelper.class.getDeclaredMethod("pageSortComparatorPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyPath", FlutterHelper.class.getDeclaredMethod("pageBodyPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageStorePackagePath", FlutterHelper.class.getDeclaredMethod("pageStorePackagePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStorePackageRelativePath", FlutterHelper.class.getDeclaredMethod("pageStorePackageRelativePath", new Class[]{PageDefinition.class}));
@@ -1290,6 +1291,10 @@ public class FlutterHelper {
 
     public static String pageStoreConfigTypeDefPath(PageDefinition page) {
         return pageStorePath(page).replace("page.dart", "page__config__typedefs.dart");
+    }
+
+    public static String pageSortComparatorPath(PageDefinition page) {
+        return pageStorePath(page).replace("page.dart", "sort_comparator.dart");
     }
 
     public static String dialogRelativePath(PageDefinition page, String relationName) {
