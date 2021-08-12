@@ -15,13 +15,6 @@
         {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : DateTime.parse(json[r'{{ variable name }}']);
     {{/ if }}
     {{# if (isEnumType dataType) }}
-        {
-        final _jsonData = json[r'{{ variable name }}'];
-        {{ variable name }} = (_jsonData == null)
-            ? null
-            : ((dynamic data) {
-                return {{ className dataType.name }}Extension.fromJson(data);
-            }(_jsonData));
-        }
+        {{ variable name }} = (json[r'{{ variable name }}'] == null) ? null : {{ className dataType.name }}Extension.fromJson(json[r'{{ variable name }}']);
     {{/ if }}
 {{/ each }}

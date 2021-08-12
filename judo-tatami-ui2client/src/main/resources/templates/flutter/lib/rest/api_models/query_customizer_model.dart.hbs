@@ -1,4 +1,4 @@
-class {{ ownClassName }} implements RestSerializable {
+class {{ ownClassName }} extends RestSerializable {
     String mask;
     {{ restReturnTypeName class "ExtensionSeek" }} seek;
     List<{{ restReturnTypeName class "ExtensionOrderingType" }}> orderBy = [];
@@ -25,24 +25,10 @@ class {{ ownClassName }} implements RestSerializable {
 
         mask = (json[r'_mask'] == null) ? null : (json[r'_mask'] as String);
         seek = (json[r'_seek'] == null) ? null : {{ restReturnTypeName class "ExtensionSeek" }}.fromJson(json[r'_seek']);
-        {
-            final _jsonData = json[r'_orderBy'];
-            orderBy = (_jsonData == null)
-                ? null
-                : ((dynamic data) {
-                    return {{ restReturnTypeName class "ExtensionOrderingType" }}.listFromJson(data);
-                }(_jsonData));
-        }
+        orderBy = (json[r'_orderBy'] == null) ? null : {{ restReturnTypeName class "ExtensionOrderingType" }}.listFromJson(json[r'_orderBy']);
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                {
-                    final _jsonData = json[r'{{ variable attribute.name }}'];
-                    {{ variable attribute.name }} = (_jsonData == null)
-                        ? null
-                        : ((dynamic data) {
-                            return {{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}.listFromJson(data);
-                        }(_jsonData));
-                }
+                {{ variable attribute.name }} = json[r'{{ variable attribute.name }}'] == null ? null : {{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}.listFromJson(json[r'{{ variable attribute.name }}']);
             {{/ if }}
         {{/ each }}
     }

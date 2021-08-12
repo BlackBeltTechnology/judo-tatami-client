@@ -109,6 +109,8 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{RelationType.class}));
+        context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
@@ -1047,6 +1049,21 @@ public class FlutterHelper {
         return enums;
     }
 
+    public static List<OwnerAndRelationship> getUniqueRangeInputs(List<ClassType> classes) {
+        List<String> storedFQNames = new ArrayList<>();
+        List<OwnerAndRelationship> ownerAndRelationships = new ArrayList<>();
+        for (ClassType classType: classes) {
+            for (RelationType relationType: classType.getRelations()) {
+                String targetFqName = relationType.getTarget().getFQName();
+                if (relationType.getIsRelationBehaviourTypeRangeable() && !storedFQNames.contains(targetFqName)) {
+                    ownerAndRelationships.add(new OwnerAndRelationship(classType, relationType));
+                    storedFQNames.add(targetFqName);
+                }
+            }
+        }
+        return ownerAndRelationships;
+    }
+
     public static String storeClassRelativePath(ClassType type) {
         return getPackagePath(type).concat(getFileNameVersion(type.getSimpleName()).concat("__store.dart"));
     }
@@ -1228,6 +1245,16 @@ public class FlutterHelper {
                 fqClassWithoutModel(element.getName())
         );
     }
+
+    public static String restRangeInputTypeName(RelationType relationType) {
+        return String.join(
+                "",
+                restReturnTypeName(relationType.getOwner(), "ExtensionGetRangeInput"),
+                className(relationType.getName())
+        );
+    }
+
+    // {{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}
 
     public static List<RestMethod> restMethods(Application application) {
         List<RestMethod> methods = new ArrayList<>();

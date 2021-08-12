@@ -16,7 +16,7 @@ part of {{ variable name }}.rest;
 
 /// Query Customizer
 {{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs class=class ownClassName=(restReturnTypeName class "QueryCustomizer") }}
+    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionQueryCustomizer") }}
 {{/ each }}
 
 /// Ordering Type
@@ -39,7 +39,12 @@ part of {{ variable name }}.rest;
 /// Enums
 {{# each (getUniqueEnums classes) as |attributeType| }}
     {{> flutter/lib/rest/api_models/partials/enums.dart.hbs attribute=attributeType }}
-{{/each}}
+{{/ each }}
+
+/// RangeInputs
+{{# each (getUniqueRangeInputs classes) as |ownerAndRelationship| }}
+    {{> flutter/lib/rest/api_models/range_input_model.dart.hbs owner=ownerAndRelationship.owner relation=ownerAndRelationship.relationship ownClassName=(restRangeInputTypeName ownerAndRelationship.relationship) }}
+{{/ each }}
 
 /// Extra
 {{> flutter/lib/rest/api_models/single_reference.dart.hbs name="SingleReference" }}
