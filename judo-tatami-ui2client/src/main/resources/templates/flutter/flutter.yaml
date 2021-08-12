@@ -179,20 +179,13 @@
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_serializable.dart'"
-  templateName: flutter/lib/rest/api_models/rest_serializable.dart.hbs
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_classes.dart'"
+  templateName: flutter/lib/rest/api_models/rest_classes.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_client.dart'"
-  templateName: flutter/lib/rest/api_client.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#application"
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_serializable.dart'"
+  templateName: flutter/lib/rest/api_models/rest_serializable.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
