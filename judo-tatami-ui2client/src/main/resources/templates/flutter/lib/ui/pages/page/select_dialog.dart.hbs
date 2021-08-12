@@ -201,7 +201,6 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   dataInfo.getColumnFieldByIndex(columnIndex, asc),
                                   columnIndex,
                                   asc,
-                                  dataInfo.getSortComparator(columnIndex, asc),
                                   filterStoreList: dialogHelperStore.availableFilterList,
                                   // mask: dialogHelperStore.mask,
                               );
