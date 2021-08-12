@@ -1260,9 +1260,27 @@ public class FlutterHelper {
                             restReturnTypeName(dataElement, ""),
                             methodName,
                             dataElement,
+                            behaviour,
                             getRestPathForClassType(dataElement, "/~template"),
                             "GET"
                     );
+                    restMethod.addNamedParam("Options", "options");
+
+                    methods.add(restMethod);
+                }
+                if (behaviour.getName().equals(ClassBehaviourType.REFRESH.getName())) {
+                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
+                    String methodName = prefix + "RefreshInstance" + className(dataElement.getName());
+                    RestMethod restMethod = new RestMethod(
+                            restReturnTypeName(dataElement, ""),
+                            methodName,
+                            dataElement,
+                            behaviour,
+                            getRestPathForClassType(dataElement, "/~get"),
+                            "POST"
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addNamedParam("RestSerializable", "queryCustomizer");
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
