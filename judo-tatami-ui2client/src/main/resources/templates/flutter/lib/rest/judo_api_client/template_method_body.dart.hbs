@@ -1,0 +1,18 @@
+final path = '{{ restMethod.path }}';
+
+final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+headerParams['Accept'] = 'application/json';
+
+final opt = options ?? Options();
+opt.headers = headerParams;
+opt.method = '{{ restMethod.methodType }}';
+opt.responseType = ResponseType.plain;
+opt.receiveDataWhenStatusError = true;
+
+final response = await getDio().request<String>(path, options: opt);
+
+if (response.statusCode >= 400) {
+    throw ApiException(response.statusCode, response.data);
+}
+
+return {{ restMethod.returnType }}.fromJson(jsonDecode(response.data));

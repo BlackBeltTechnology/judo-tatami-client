@@ -1,16 +1,24 @@
 package hu.blackbelt.judo.tatami.ui2client.flutter;
 
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+
 import java.util.*;
 
 public class RestMethod {
+    private final String path;
+    private final String methodType;
     private final String returnType;
     private final String name;
+    private final ClassType forClass;
     private final List<RestParam> params = new ArrayList<>();
     private final List<RestParam> namedParams = new ArrayList<>();
 
-    RestMethod(String returnType, String name) {
+    RestMethod(String returnType, String name, ClassType forClass, String path, String methodType) {
         this.returnType = returnType;
         this.name = name;
+        this.forClass = forClass;
+        this.path = path;
+        this.methodType = methodType;
     }
 
     public String getReturnType() {
@@ -29,6 +37,18 @@ public class RestMethod {
         return namedParams;
     }
 
+    public ClassType getForClass() {
+        return forClass;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public String getMethodType() {
+        return methodType;
+    }
+
     public void addParam(String type, String name) {
         this.params.add(new RestParam(type, name));
     }
@@ -42,14 +62,11 @@ public class RestMethod {
         if (this == o) return true;
         if (!(o instanceof RestMethod)) return false;
         RestMethod that = (RestMethod) o;
-        return getReturnType().equals(that.getReturnType())
-                && getName().equals(that.getName())
-                && getParams().equals(that.getParams())
-                && getNamedParams().equals(that.getNamedParams());
+        return getPath().equals(that.getPath()) && getMethodType().equals(that.getMethodType()) && getReturnType().equals(that.getReturnType()) && getName().equals(that.getName()) && getForClass().equals(that.getForClass()) && getParams().equals(that.getParams()) && getNamedParams().equals(that.getNamedParams());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getReturnType(), getName(), getParams(), getNamedParams());
+        return Objects.hash(getPath(), getMethodType(), getReturnType(), getName(), getForClass(), getParams(), getNamedParams());
     }
 }

@@ -1,6 +1,6 @@
 part of {{ variable name }}.rest;
 
-class JudoApiClient implements ApiClient {
+class JudoApiClient {
     BaseOptions _baseOptions;
     Dio _dio;
 
@@ -13,4 +13,20 @@ class JudoApiClient implements ApiClient {
         return _dio;
     }
 
+    {{# each (restMethods application) as |restMethod| }}
+        Future<{{ restMethod.returnType }}> {{ restMethod.name }}(
+            {{# each restMethod.params as |param| }}
+                {{ param.type }} {{ param.name }},
+            {{/ each }}
+            {{# unless (isEmptyList restMethod.namedParams) }}
+                {
+                    {{# each restMethod.namedParams as |namedParam| }}
+                        {{ namedParam.type }} {{ namedParam.name }}{{# unless @last }},{{/ unless }}
+                    {{/ each }}
+                }
+            {{/ unless }}
+        ) async {
+            {{> flutter/lib/rest/judo_api_client/template_method_body.dart.hbs restMethod=restMethod }}
+        }
+    {{/ each }}
 }

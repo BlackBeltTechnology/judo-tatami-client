@@ -1238,6 +1238,14 @@ public class FlutterHelper {
 
     // {{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}
 
+    private static String getRestPathForClassType(ClassType classType, String suffix) {
+        String effectiveSuffix = suffix == null ? "" : suffix;
+        return "/" + stream(classType.getTransferObjectTypeName().split("::"))
+                .skip(1)
+                .filter(i -> !Objects.equals(i, "_default_transferobjecttypes"))
+                .collect(Collectors.joining("/")) + effectiveSuffix;
+    }
+
     public static List<RestMethod> restMethods(Application application) {
         List<RestMethod> methods = new ArrayList<>();
 
@@ -1248,7 +1256,13 @@ public class FlutterHelper {
                 if (behaviour.getName().equals(ClassBehaviourType.TEMPLATE.getName())) {
                     String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
                     String methodName = prefix + "GetTemplate" + className(dataElement.getName());
-                    RestMethod restMethod = new RestMethod(restReturnTypeName(dataElement, ""), methodName);
+                    RestMethod restMethod = new RestMethod(
+                            restReturnTypeName(dataElement, ""),
+                            methodName,
+                            dataElement,
+                            getRestPathForClassType(dataElement, "/~template"),
+                            "GET"
+                    );
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
