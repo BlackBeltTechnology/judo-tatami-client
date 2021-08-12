@@ -18,6 +18,7 @@ Observer(builder: (_) {
         case FutureStatus.fulfilled:
             var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
             return JudoTable(
+                key: UniqueKey(),
                 {{# if disabled }}
                     disabled: true,
                 {{ else }}
@@ -40,7 +41,6 @@ Observer(builder: (_) {
                             dataInfo.getColumnFieldByIndex(columnIndex, asc),
                             columnIndex,
                             asc,
-                            dataInfo.getSortComparator(columnIndex, asc)
                         );
                     },
                 {{/ if }}

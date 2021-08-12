@@ -1,0 +1,11 @@
+@action
+void initSortAggregatedLists() {
+    {{# each container.tables as |table| }}
+        if (targetStore.{{ variable table.dataElement.name }} != null)
+            targetStore.{{ variable table.dataElement.name }}.sort(
+                {{ pageStoreClassName page }}SortComparator.get{{ className table.dataElement.name }}SortComparator(
+                    {{ variable table.dataElement.name }}SortColumnIndex, {{ variable table.dataElement.name }}SortAsc
+                )
+            );
+    {{/ each }}
+}

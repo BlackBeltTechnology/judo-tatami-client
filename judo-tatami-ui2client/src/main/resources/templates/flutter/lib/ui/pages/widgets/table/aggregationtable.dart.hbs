@@ -4,6 +4,7 @@
 Observer(builder: (_) {
     var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
     return JudoTable(
+        key: UniqueKey(),
         {{# if disabled }}
             disabled: true,
         {{ else }}
@@ -24,7 +25,7 @@ Observer(builder: (_) {
                 dataInfo.getColumnFieldByIndex(columnIndex, asc),
                 columnIndex,
                 asc,
-                dataInfo.getSortComparator(columnIndex, asc),
+                {{ pageStoreClassName page }}SortComparator.get{{ className relation.name }}SortComparator(columnIndex, asc),
                 targetStore
               );
             },

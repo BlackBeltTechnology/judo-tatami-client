@@ -16,9 +16,6 @@ String {{ fqVariable relation.name }}SortColumnNameRange;
 bool {{ fqVariable relation.name }}SortAscRange;
 
 @observable
-Comparator {{ fqVariable relation.name }}SortCompareRange;
-
-@observable
 List<{{ storeClassName relation.target }}> {{ fqVariable relation.name }}StoreRangeList = ObservableList<{{ storeClassName relation.target }}>();
 
 @computed
@@ -40,7 +37,7 @@ bool get previousButtonEnableFor{{ fqClass relation.name }}Range => nextPageCoun
 bool nextPageIsEmptyFor{{ fqClass relation.name }}Range = false;
 
 @action
-void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, Comparator sortCompare, {List<FilterStore> filterStoreList, String mask}) {
+void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore> filterStoreList, String mask}) {
     if ({{ fqVariable relation.name }}SortColumnIndexRange != sortColumnIndex) {
         {{ fqVariable relation.name }}SortAscRange = true;
     } else {
@@ -49,7 +46,6 @@ void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner
 
     {{ fqVariable relation.name }}SortColumnIndexRange = sortColumnIndex;
     {{ fqVariable relation.name }}SortColumnNameRange = sortColumnName;
-    {{ fqVariable relation.name }}SortCompareRange = sortCompare;
 
     getRangeFor{{ fqClass relation.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
 }

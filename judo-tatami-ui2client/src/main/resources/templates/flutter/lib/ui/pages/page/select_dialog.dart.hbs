@@ -185,6 +185,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         case FutureStatus.fulfilled:
                           var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, disabled: false);
                           return JudoSelectorTable(
+                            key: UniqueKey(),
                             alignment: Alignment.center,
                             disabled: false,
                             collectionSelector: {{ relation.isCollection }},
@@ -200,7 +201,6 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   dataInfo.getColumnFieldByIndex(columnIndex, asc),
                                   columnIndex,
                                   asc,
-                                  dataInfo.getSortComparator(columnIndex, asc),
                                   filterStoreList: dialogHelperStore.availableFilterList,
                                   // mask: dialogHelperStore.mask,
                               );
