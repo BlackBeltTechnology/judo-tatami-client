@@ -1,0 +1,91 @@
+class {{ ownClassName }} extends RestSerializable {
+    {{# if owner.isOptional }}
+        {{ restReturnTypeName owner "OptionalTransferobjecttypes" }} owner;
+    {{ else }}
+        {{ fqClass owner.name }} owner;
+    {{/ if }}
+
+    {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }} queryCustomizer;
+    {{ ownClassName }}();
+
+    @override
+    String toString() {
+        return '{{ ownClassName }}[owner=$owner,queryCustomizer=$queryCustomizer]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+
+        owner = (json[r'owner'] == null) ? null : {{# if owner.isOptional }}{{ restReturnTypeName owner "OptionalTransferobjecttypes" }}{{ else }}{{ fqClass owner.name }}{{/ if }}.fromJson(json[r'owner']);
+        queryCustomizer = (json[r'queryCustomizer'] == null) ? null : {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }}.fromJson(json[r'queryCustomizer']);
+    }
+
+    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+        fromJson(json);
+    }
+
+    @override
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        json[r'owner'] = owner != null ? owner.toJson() : null;
+        json[r'queryCustomizer'] = queryCustomizer != null ? queryCustomizer.toJson() : null;
+
+        return json;
+    }
+
+    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+        return json == null
+            ? <{{ ownClassName }}>[]
+            : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
+    }
+
+    static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, {{ ownClassName }}>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is {{ ownClassName }} && runtimeType == other.runtimeType) {
+            return owner == other.owner && queryCustomizer == other.queryCustomizer;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (owner != null) {
+            hashCode = hashCode * 31 + owner.hashCode;
+        }
+
+        if (queryCustomizer != null) {
+            hashCode = hashCode * 31 + queryCustomizer.hashCode;
+        }
+
+        return hashCode;
+    }
+
+    {{ ownClassName }} copyWith({
+        {{# if owner.isOptional }}{{ restReturnTypeName owner "OptionalTransferobjecttypes" }}{{ else }}{{ fqClass owner.name }}{{/ if }} owner,
+        {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }} queryCustomizer,
+    }) {
+        {{ ownClassName }} copy = {{ ownClassName }}();
+        owner ??= this.owner;
+        queryCustomizer ??= this.queryCustomizer;
+
+        copy.owner = owner?.copyWith();
+        copy.queryCustomizer = queryCustomizer?.copyWith();
+
+        return copy;
+    }
+}

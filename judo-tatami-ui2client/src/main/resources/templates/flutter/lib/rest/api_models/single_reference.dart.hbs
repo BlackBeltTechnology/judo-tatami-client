@@ -1,4 +1,4 @@
-class {{ name }} implements RestSerializable {
+class {{ name }} extends RestSerializable {
     /* Signed ID of referenced instance */
     String internal__signedIdentifier;
     {{ name }}();
@@ -15,7 +15,7 @@ class {{ name }} implements RestSerializable {
     }
 
     {{ name }}.fromJson(Map<String, dynamic> json) {
-        fromJson(json); // allows child classes to call
+        fromJson(json);
     }
 
     @override

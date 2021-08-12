@@ -1,4 +1,4 @@
-class {{ ownClassName }} implements RestSerializable {
+class {{ ownClassName }} extends RestSerializable {
     {{> flutter/lib/rest/api_models/partials/class_props.dart.hbs class=class }}
 
     String internal__referenceId;

@@ -1,4 +1,4 @@
-class {{ name }} implements RestSerializable {
+class {{ name }} extends RestSerializable {
     String code;
 
     {{ name }}LevelEnum level;
@@ -20,7 +20,7 @@ class {{ name }} implements RestSerializable {
     }
 
     {{ name }}.fromJson(Map<String, dynamic> json) {
-        fromJson(json); // allows child classes to call
+        fromJson(json);
     }
 
     @override

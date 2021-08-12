@@ -1,4 +1,4 @@
-class {{ ownClassName }} implements RestSerializable {
+class {{ ownClassName }} extends RestSerializable {
     {{> flutter/lib/rest/api_models/partials/class_props.dart.hbs class=class }}
     String internal__referenceId;
     String internal__signedIdentifier;
@@ -28,26 +28,20 @@ class {{ ownClassName }} implements RestSerializable {
         {{> flutter/lib/rest/api_models/partials/class_attributes_fromJson.dart.hbs attributes=attributes class=class }}
 
         {{# each relations as |relation| }}
-            {
-                final _jsonData = json[r'{{ variable relation.name }}'];
-                {{ variable relation.name }} = (_jsonData == null)
-                    ? null
-                    : ((dynamic data) {
-                        {{# if relation.isCollection }}
-                            {{# if relation.target.isOptional }}
-                                return {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.listFromJson(data);
-                            {{ else }}
-                                return {{ fqClass relation.target.name }}.listFromJson(data);
-                            {{/ if }}
-                        {{ else }}
-                            {{# if relation.target.isOptional }}
-                                return {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.fromJson(data);
-                            {{ else }}
-                                return {{ fqClass relation.target.name }}.fromJson(data);
-                            {{/ if }}
-                        {{/ if }}
-                    }(_jsonData));
-            }
+            {{ variable relation.name }} = (json[r'{{ variable relation.name }}'] == null) ? null :
+            {{# if relation.isCollection }}
+                {{# if relation.target.isOptional }}
+                    {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.listFromJson(json[r'{{ variable relation.name }}']);
+                {{ else }}
+                    {{ fqClass relation.target.name }}.listFromJson(json[r'{{ variable relation.name }}']);
+                {{/ if }}
+            {{ else }}
+                {{# if relation.target.isOptional }}
+                    {{ restReturnTypeName relation.target "OptionalTransferobjecttypes" }}.fromJson(json[r'{{ variable relation.name }}']);
+                {{ else }}
+                    {{ fqClass relation.target.name }}.fromJson(json[r'{{ variable relation.name }}']);
+                {{/ if }}
+            {{/ if }}
         {{/ each }}
     }
 
