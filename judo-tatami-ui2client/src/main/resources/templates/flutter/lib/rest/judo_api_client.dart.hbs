@@ -26,7 +26,12 @@ class JudoApiClient {
                 }
             {{/ unless }}
         ) async {
-            {{> flutter/lib/rest/judo_api_client/template_method_body.dart.hbs restMethod=restMethod }}
+            {{# eq restMethod.behaviour.name "TEMPLATE" }}
+                {{> flutter/lib/rest/judo_api_client/template_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour.name "REFRESH" }}
+                {{> flutter/lib/rest/judo_api_client/refresh_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
         }
     {{/ each }}
 }
