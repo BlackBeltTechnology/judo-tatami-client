@@ -24,13 +24,14 @@ class FilterStore extends _FilterStore with _$FilterStore {
   /// Just for Enumerations
   List enumValues;
 
-  FilterStore({this.attributeLabel, this.attributeName, this.filterType, this.enumValues}) : super(attributeLabel, attributeName, filterType, enumValues: enumValues);
+  FilterStore({this.attributeLabel, this.attributeName, this.filterType, this.enumValues})
+      : super(attributeLabel, attributeName, filterType, enumValues: enumValues);
 
   FilterStore.clone(FilterStore filterStore) : super.clone(filterStore);
 }
 
 abstract class _FilterStore with Store {
-  _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues}){
+  _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues}) {
     filterOperation = defaultFilterOperation[filterType.toString().split('.').last];
   }
 
@@ -64,6 +65,9 @@ abstract class _FilterStore with Store {
   String widgetLabel = '';
 
   @action
+  void setWidgetLabelRaw(String label) => widgetLabel = label;
+
+  @action
   void setWidgetLabel(BuildContext context) => widgetLabel = AppLocalizations.of(context).lookUpValue(context, attributeLabel) + ' ' + AppLocalizations.of(context).lookUpValue(context, filterOperation);
 
   @action
@@ -82,7 +86,7 @@ abstract class _FilterStore with Store {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-          other is _FilterStore && runtimeType == other.runtimeType && attributeName == other.attributeName;
+          other is _FilterStore && runtimeType == other.runtimeType && attributeName == other.attributeName  && filterValue == other.filterValue && filterOperation == other.filterOperation;
 
   @override
   int get hashCode => attributeName.hashCode;

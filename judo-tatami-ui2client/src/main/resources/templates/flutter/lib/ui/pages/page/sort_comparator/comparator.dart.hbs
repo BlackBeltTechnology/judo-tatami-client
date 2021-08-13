@@ -1,0 +1,33 @@
+static Comparator get{{ className table.dataElement.name }}SortComparator(int columnIndex, bool asc) {
+    {{# each table.filters as |column| }}
+        {{# if (isSortableDataType column.attributeType.dataType) }}
+            if (columnIndex == {{@index}}) {
+                if (asc) {
+                    return (a, b) {
+                        if (a.{{ variable column.attributeType.name }} == null && b.{{ variable column.attributeType.name }} == null) {
+                            return 0;
+                        } else if (a.{{ variable column.attributeType.name }} == null) {
+                            return 1;
+                        } else if (b.{{ variable column.attributeType.name }} == null) {
+                            return -1;
+                        } else {
+                            return a.{{ variable column.attributeType.name }}.compareTo(b.{{ variable column.attributeType.name }});
+                        }
+                    };
+                } else {
+                    return (a, b) {
+                        if (a.{{ variable column.attributeType.name }} == null && b.{{ variable column.attributeType.name }} == null) {
+                            return 0;
+                        } else if (a.{{ variable column.attributeType.name }} == null) {
+                            return -1;
+                        } else if (b.{{ variable column.attributeType.name }} == null) {
+                            return 1;
+                        } else {
+                            return b.{{ variable column.attributeType.name }}.compareTo(a.{{ variable column.attributeType.name }});
+                        }
+                    };
+                }
+            }
+        {{/ if }}
+    {{/ each }}
+}

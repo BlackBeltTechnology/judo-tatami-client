@@ -30,6 +30,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
     Widget build(BuildContext context) {
         final navigation = locator<NavigationState>();
         final drawer = navigation.isMenuCollapsed(context) ? {{ fqClass application.name }}Drawer() : null;
+        var customizer = new AppDesignCustomizer();
 
         return SafeArea(
             child: Scaffold(
@@ -40,48 +41,26 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                         Column(
                             children: [
                                 Padding(
-                                  padding: EdgeInsets.fromLTRB(new AppDesignCustomizer().getContentMargin(context), 16, 0, 10),
-                                  child: AppBar(
-                                        iconTheme: Theme.of(context).iconTheme.copyWith(
-                                            color: Theme.of(context).primaryColor,
-                                        ),
-                                        automaticallyImplyLeading: drawer != null,
-                                        toolbarHeight: 62,
-                                        title: Theme(
-                                            child: PreferredSize(
-                                                preferredSize: Size.fromHeight(105),
-                                                child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                        Padding(
-                                                            padding: EdgeInsets.symmetric(vertical: 1),
-                                                            child: Observer(
-                                                                builder: (_) => BreadCrumb(
-                                                                  items: navigation.breadcumbItems,
-                                                                  divider: Icon(
-                                                                     Icons.chevron_right,
-                                                                     size: 20,
-                                                                     color: Theme.of(context).dividerColor),
-                                                                  overflow: ScrollableOverflow(
-                                                                      keepLastDivider: false,
-                                                                      direction: Axis.horizontal,
-                                                                  )
-                                                              ),
-                                                            )
-                                                        ),
-                                                        Observer(
-                                                          builder: (_) => Text(
-                                                                  navigation.currentTitle,
-                                                                  style: Theme.of(context).textTheme.headline4,
-                                                          ),
-                                                        ),
-                                                    ]
-                                                )
+                                      padding: EdgeInsets.fromLTRB(customizer.getContentMargin(context), 16, 0, 10),
+                                      child: AppBar(
+                                            iconTheme: Theme.of(context).iconTheme.copyWith(
+                                                color: Theme.of(context).primaryColor,
                                             ),
-                                            data: JudoComponentCustomizer.get().getBreadcumbThemeCustomizer(Theme.of(context)),
+                                            automaticallyImplyLeading: drawer != null,
+                                            toolbarHeight: 62,
+                                            title: getTitle(context, navigation),
+                                            actions: <Widget>[
+                                                Padding(
+                                                    padding: EdgeInsets.only(
+                                                        right: customizer.getContentMargin(context)),
+                                                        child: Observer(
+                                                            builder: (_) => Row(
+                                                                children: navigation.currentPageActions != null ? navigation.currentPageActions.getActions(context) : [],
+                                                            ),
+                                                        )
+                                                    )
+                                            ],
                                         ),
-                                    ),
                                 ),
                                 const Divider()
                             ],
@@ -112,4 +91,51 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
             ),
         );
     }
+
+  Widget getTitle(BuildContext context, NavigationState navigation) {
+    return Theme(
+      child: Observer(
+          builder: (_) =>
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (navigation.currentPageActions != null &&
+                    navigation.currentPageActions.getBackIcon(context) != null)
+                  navigation.currentPageActions.getBackIcon(context),
+                Expanded(
+                  flex: 1,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Observer(
+                          builder: (_) => BreadCrumb(
+                              items: navigation.breadcumbItems,
+                              divider: Icon(Icons.chevron_right,
+                                  size: 20,
+                                  color: Theme.of(context).dividerColor),
+                              overflow: ScrollableOverflow(
+                                keepLastDivider: false,
+                                direction: Axis.horizontal,
+                              )),
+                        ),
+                        new Container(
+                          child: Observer(
+                            builder: (_) => Container(
+                              padding: new EdgeInsets.only(right: 13.0),
+                              child: new Text(
+                                navigation.currentTitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: JudoComponentCustomizer.get()
+                                    .getBreadcumbTitleTextStyle(
+                                        Theme.of(context)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ]),
+                ),
+              ])),
+      data: JudoComponentCustomizer.get()
+          .getBreadcumbThemeCustomizer(Theme.of(context)),
+    );
+  }
 }

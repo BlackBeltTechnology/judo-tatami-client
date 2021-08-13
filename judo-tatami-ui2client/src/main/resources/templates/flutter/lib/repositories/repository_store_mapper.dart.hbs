@@ -194,7 +194,6 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
-        {{# unless isReadOnly }}
             {{~# if (isEnumType attribute.dataType) }}
     if (store.{{ variable attribute.name }} != null) {
         optional{{ className class.name }}.{{ variable attribute.name }} = {{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName class.name }}{{ className class.name }}{{ className attribute.name }}Enum.values[store.{{ variable attribute.name }}.index];
@@ -202,7 +201,6 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{ else }}
     optional{{ className class.name }}.{{ variable attribute.name }} = store.{{ variable attribute.name }};
             {{/ if }}
-        {{/ unless }}
     {{/ each }}
 
     // Relations

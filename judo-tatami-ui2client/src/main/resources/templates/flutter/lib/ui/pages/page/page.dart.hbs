@@ -30,10 +30,10 @@ part of {{ pageLibraryName page }};
     {{/ if }}
 {{/ if }}
 {{# if page.isPageTypeOperationInput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagestore.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
 {{/ if }}
 
 
@@ -84,10 +84,14 @@ class {{ pageClassName page }} extends StatefulWidget {
             {{# each page.containers as |pageContainer| }}
             {{# unless pageContainer.layoutType.original }}
             if (MediaQuery.of(context).size.width >= {{ pageContainer.layoutType.minimumResolution }} && MediaQuery.of(context).size.width <= {{ pageContainer.layoutType.maximumResolution }}) {
+                {{# if (isRefreshTableTypePage page) }}
+                    pageStore.setPageMaxCol({{ pageContainer.layoutType.cols }});
+                {{/ if }}
                 return get{{ pageBodyClassName page pageContainer.layoutType.name }}(context
 
                     {{~# if page.isPageTypeDashboard ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeTable ~}}
@@ -95,6 +99,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeView ~}}
@@ -103,10 +108,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeUpdate ~}}
-                    , targetStore, pageStore
+                    , targetStore, pageStore, pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeCreate ~}}
@@ -115,16 +121,19 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , ownerStore
                         {{~/ unless ~}}
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationInput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeOperationOutput ~}}
                     , targetStore
                     , pageStore
+                    , pageConfig
                     {{~/ if ~}}
 
                     {{~# if (isInputWidgetMapNeed page) ~}}
@@ -134,10 +143,14 @@ class {{ pageClassName page }} extends StatefulWidget {
             }
             {{/ unless }}
             {{/ each }}
+            {{# if (isRefreshTableTypePage page) }}
+                pageStore.setPageMaxCol({{ application.defaultLayoutType.cols }});
+            {{/ if }}
             return get{{ pageBodyClassName page application.defaultLayoutType.name }}(context
 
                 {{~# if page.isPageTypeDashboard ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeTable ~}}
@@ -145,6 +158,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeView ~}}
@@ -153,10 +167,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeUpdate ~}}
-                , targetStore, pageStore
+                , targetStore, pageStore, pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeCreate ~}}
@@ -165,16 +180,19 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , ownerStore
                 {{~/ unless ~}}
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationInput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeOperationOutput ~}}
                 , targetStore
                 , pageStore
+                , pageConfig
                 {{~/ if ~}}
 
                 {{~# if (isInputWidgetMapNeed page) ~}}
@@ -183,25 +201,25 @@ class {{ pageClassName page }} extends StatefulWidget {
             );
         });
 
-        {{# if page.isPageTypeCreate }}
-            {{# if page.relationType.target.isClassBehaviourTypeTemplateable }}
-        return FutureBuilder<{{ storeClassName page.relationType.target }}>(
-            future: futureTemplate,
-            builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                    return Text("${snapshot.error}");
-                } else if (snapshot.hasData) {
-                    targetStore.updateWith(snapshot.data);
-                    return layout;
-                }
-                return JudoLoadingProgress();
-            },
-        );
-            {{ else }}
-        return layout;
-            {{/ if }}
+        {{# if (isPageTemplatable page) }}
+            return FutureBuilder<{{ getPageTemplatableReturnType page }}>(
+                future: futureTemplate,
+                builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                        return Text("${snapshot.error}");
+                    } else if (snapshot.hasData) {
+                        targetStore.updateWith(snapshot.data);
+                        return layout;
+                    }
+                return Column(
+                    children: [
+                        JudoLoadingProgress()
+                    ]
+                );
+                },
+            );
         {{ else }}
-        return layout;
+            return layout;
         {{/ if }}
         {{/ if }}
     }

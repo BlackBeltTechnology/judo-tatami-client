@@ -21,6 +21,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
                 {{~/ if ~}}
             {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeTable ~}}
@@ -28,6 +29,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         , {{ storeClassName page.dataElement.owner }} ownerStore
             {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeView ~}}
@@ -36,10 +38,11 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         , {{ storeClassName page.dataElement.owner }} ownerStore
         {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeUpdate ~}}
-        , {{ storeClassName page.dataElement.target }} targetStore, {{ pageStoreClassName page }} pageStore
+        , {{ storeClassName page.dataElement.target }} targetStore, {{ pageStoreClassName page }} pageStore, {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeCreate ~}}
@@ -48,16 +51,19 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         , {{ storeClassName page.dataElement.owner }} ownerStore
         {{~/ unless ~}}
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeOperationInput ~}}
         , {{ storeClassName page.dataElement.target }} targetStore
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeOperationOutput ~}}
         , {{ storeClassName page.dataElement.target }} targetStore
         , {{ pageStoreClassName page }} pageStore
+        , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if (isInputWidgetMapNeed page) ~}}
@@ -65,6 +71,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         {{~/ if ~}}
     ) {
     final navigation = locator<NavigationState>();
+    final tabService = locator<TabService>();
     {{# if (isRefreshTableTypePage page) }}
     var addFilterButtonKey = GlobalKey();
     {{/ if }}

@@ -17,11 +17,11 @@ class {{ dialogStoreClassName page relation.name }} extends _{{ dialogStoreClass
 
 abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 
-    final Map<String, FilterStore> stringFilterStoreMap = {
+    final List<FilterStore> selectableFilters = [
     {{# each table.filters as |filter| }}
-        '{{ variable filter.attributeType.name }}' : FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
+        FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
     {{/ each }}
-    };
+    ];
 
     // String mask = '{
     {{~# each (getAttributeTypeNamesFromColumnsAndAttributes table.filters relation.target.attributes) as |attributeName| ~}}
@@ -42,15 +42,44 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 
     @action
     void addNewFilter(FilterStore newFilterStore) => availableFilterList.add(FilterStore.clone(newFilterStore));
+    
+    @observable
+    int numberOfColumns = 0;
+
+    @observable
+    int numberOfColumnsAfterFilterHorizontal= 0;
+
+    @computed
+    double get filterWidgetsColumnHeight {
+      if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
+        if (availableFilterList.length % 2 == 0) {
+          return availableFilterList.length / 2;
+        } else {
+          return ((availableFilterList.length / 2).truncate() + 1).toDouble();
+        }
+      } else {
+        return availableFilterList.length.toDouble();
+      }
+    }
 }
 
-Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false  }) async {
+Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
 {{# if relation.isRelationBehaviourTypeRangeable }}
     {{# unless (isAccessTablePage page) }}
         {{# unless relation.isMemberTypeTransient }}
     var addFilterButtonKey = GlobalKey();
 
     var dialogHelperStore = {{ dialogStoreClassName page relation.name }}();
+    dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
+    dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable relation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
+    if (pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters.isNotEmpty) {
+        dialogHelperStore.availableFilterList.addAll(pageConfig.{{ variable relation.name }}TableConfig.defaultOpenedFilters);
+        setFiltersLocalizedLabel(context, dialogHelperStore.availableFilterList);
+    }
+    if (pageConfig.{{ variable relation.name }}TableConfig.selectableFilters.isNotEmpty) {
+        dialogHelperStore.selectableFilters.clear();
+        dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable relation.name }}TableConfig.selectableFilters);
+    }
 
     pageStore.getRangeFor{{ fqClass relation.name }}(
         ownerStore,
@@ -89,11 +118,11 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         col: 1,
                         alignment: Alignment.center,
                         icon: Icon(Icons.add),
-                        label: 'Add filter',
+                        label: AppLocalizations.of(context).lookUpValue(context, 'Add Filter'),
                         onPressed: () async {
                             FilterStore selectedAttribute = await judoShowMenu<FilterStore>(
                                 buttonKey: addFilterButtonKey,
-                                items: getPopupMenuAttributeItems(context, dialogHelperStore.stringFilterStoreMap.values.toList()),
+                                items: getPopupMenuAttributeItems(context, dialogHelperStore.selectableFilters),
                                 context: context,
                             );
                             if (selectedAttribute != null) {
@@ -108,7 +137,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                           col: 1,
                           alignment: Alignment.center,
                           icon: Icon(Icons.search),
-                          label: 'Search',
+                          label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
                               pageStore.getRangeFor{{ fqClass relation.name }}(
                                   ownerStore,
@@ -121,23 +150,28 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                     ),
                   ],
                 ),
-                Observer(
-                  builder: (_) => Container(
-                    height: dialogHelperStore.getInputWidgetsHeight,
-                    width: 400,
-                    child: Column(
-                      children: getInputFilterWidgetsForDialog(
-                        context,
-                        dialogHelperStore.availableFilterList,
-                        () => pageStore.getRangeFor{{ fqClass relation.name }}(
-                            ownerStore,
-                            queryLimit: dialogHelperStore.tableQueryLimit,
-                            filterStoreList: dialogHelperStore.availableFilterList,
-                            // mask: dialogHelperStore.mask,
-                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error)), 
+                Row(
+                  children: [
+                    Observer(
+                      builder: (_) => JudoColumn(
+                        col: 1,
+                        row: dialogHelperStore.filterWidgetsColumnHeight,
+                        children: getInputFilterWidgetsForDialog(
+                          context,
+                          dialogHelperStore.availableFilterList,
+                          () => pageStore
+                              .getRangeFor{{ fqClass relation.name }}(
+                                ownerStore,
+                                queryLimit: dialogHelperStore.tableQueryLimit,
+                                filterStoreList: dialogHelperStore.availableFilterList,
+                                // mask: dialogHelperStore.mask,
+                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
+                          dialogHelperStore.numberOfColumns,
+                          dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 Row(
                   children: [
@@ -151,6 +185,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         case FutureStatus.fulfilled:
                           var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, disabled: false);
                           return JudoSelectorTable(
+                            key: UniqueKey(),
                             alignment: Alignment.center,
                             disabled: false,
                             collectionSelector: {{ relation.isCollection }},
@@ -166,7 +201,6 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   dataInfo.getColumnFieldByIndex(columnIndex, asc),
                                   columnIndex,
                                   asc,
-                                  dataInfo.getSortComparator(columnIndex, asc),
                                   filterStoreList: dialogHelperStore.availableFilterList,
                                   // mask: dialogHelperStore.mask,
                               );
@@ -185,53 +219,58 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                     }),
                   ],
                 ),
-                Row(
-                    children: [
-                        Padding(
-                            padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                            child: Observer(
-                                builder: (_) => Text(
-                                    '${pageStore.{{ variable relation.name }}TableForRangeItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableForRangeItemsRangeEnd}',
-                                    style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
-                                ),
-                            ),
-                        ),
-                        Observer(
-                            builder: (_) => Padding(
-                                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                                child: ElevatedButton(
-                                    onPressed: pageStore.previousButtonEnableFor{{ fqClass relation.name }}Range ? () async {
-                                        await pageStore.getRangeFor{{ fqClass relation.name }}(
-                                            ownerStore,
-                                            queryLimit: dialogHelperStore.tableQueryLimit,
-                                            filterStoreList: dialogHelperStore.availableFilterList,
-                                            // mask: dialogHelperStore.mask,
-                                            isNext: false,
-                                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                                    } : null,
-                                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
-                                ),
-                            ),
-                        ),
-                        Observer(
-                            builder: (_) => Padding(
-                                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                                child: ElevatedButton(
-                                    onPressed: pageStore.nextButtonEnableFor{{ fqClass relation.name }}Range ? () async {
-                                        await pageStore.getRangeFor{{ fqClass relation.name }}(
-                                            ownerStore,
-                                            queryLimit: dialogHelperStore.tableQueryLimit,
-                                            filterStoreList: dialogHelperStore.availableFilterList,
-                                            // mask: dialogHelperStore.mask,
-                                            isNext: true,
-                                        ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                                    } : null,
-                                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
-                                ),
-                            ),
-                        ),
-                    ],
-                )
+                Padding(
+                    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+                    child: Row(
+                      children: [
+                          Padding(
+                              padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                              child: Observer(
+                                  builder: (_) => Text(
+                                      pageStore.{{ variable relation.name }}TableForRangeItemsRangeEnd != 0 ?
+                                      '${pageStore.{{ variable relation.name }}TableForRangeItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableForRangeItemsRangeEnd}'
+                                      : AppLocalizations.of(context).lookUpValue(context, 'No results'),
+                                      style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.previousButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                          await pageStore.getRangeFor{{ fqClass relation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              // mask: dialogHelperStore.mask,
+                                              isNext: false,
+                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.nextButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                          await pageStore.getRangeFor{{ fqClass relation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              // mask: dialogHelperStore.mask,
+                                              isNext: true,
+                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                                  ),
+                              ),
+                          ),
+                      ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -241,7 +280,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
             padding: const EdgeInsets.all(10.0),
             child: Observer(
               builder: (_) => ElevatedButton(
-                child: Text('Select'),
+                child: Text(AppLocalizations.of(context).lookUpValue(context, 'Select')),
                 onPressed: tableHelperStore.selectButtonEnabled ? () {
                   {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} result;
                 {{# if relation.isCollection }}

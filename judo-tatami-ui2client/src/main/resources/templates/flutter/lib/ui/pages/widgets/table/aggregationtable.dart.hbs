@@ -4,7 +4,12 @@
 Observer(builder: (_) {
     var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
     return JudoTable(
-        disabled: {{# if disabled }}true{{ else }}pageStore.pageState.disabledByLoading{{/ if }},
+        key: UniqueKey(),
+        {{# if disabled }}
+            disabled: true,
+        {{ else }}
+            disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+        {{/if}}
         col: {{ col }},
         {{# neq row 2.0 }}row: {{ row }} - 1,{{/ neq }}
         {{# if isInCard }}inCard: true,{{/ if }}
@@ -20,7 +25,7 @@ Observer(builder: (_) {
                 dataInfo.getColumnFieldByIndex(columnIndex, asc),
                 columnIndex,
                 asc,
-                dataInfo.getSortComparator(columnIndex, asc),
+                {{ pageStoreClassName page }}SortComparator.get{{ className relation.name }}SortComparator(columnIndex, asc),
                 targetStore
               );
             },
@@ -48,40 +53,45 @@ Observer(builder: (_) {
         {{/ each }}
     );
 }),
-Row(
-    children: [
-        Padding(
-            padding: JudoComponentCustomizer.get().getDefaultPadding(),
-            child: Observer(
-                builder: (_) => Text(
-                    '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}',
-                    style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
-                ),
-            ),
-        ),
-        Observer(
-            builder: (_) => Padding(
+Padding(
+    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+    child: Row(
+        children: [
+            Padding(
                 padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                child: ElevatedButton(
-                    onPressed: pageStore.{{ variable relation.name }}TablePreviousEnable ? () async {
-                        pageStore.{{ variable relation.name }}TablePreviousPage();
-                    } : null,
-                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                child: Observer(
+                    builder: (_) => Text(
+                        pageStore.{{ variable relation.name }}TableItemsRangeEnd != 0 ?
+                        '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}'
+                        : AppLocalizations.of(context).lookUpValue(context, 'No results'),
+                        style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                    ),
                 ),
             ),
-        ),
-        Observer(
-            builder: (_) => Padding(
-                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                child: ElevatedButton(
-                    onPressed: pageStore.{{ variable relation.name }}TableNextEnable ? () async {
-                        pageStore.{{ variable relation.name }}TableNextPage();
-                    } : null,
-                    child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+            Observer(
+                builder: (_) => Padding(
+                    padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                    child: ElevatedButton(
+                        onPressed: pageStore.{{ variable relation.name }}TablePreviousEnable ? () async {
+                            pageStore.{{ variable relation.name }}TablePreviousPage();
+                        } : null,
+                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                    ),
                 ),
             ),
-        ),
-    ],
+            Observer(
+                builder: (_) => Padding(
+                    padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                    child: ElevatedButton(
+                        onPressed: pageStore.{{ variable relation.name }}TableNextEnable ? () async {
+                            pageStore.{{ variable relation.name }}TableNextPage();
+                        } : null,
+                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                    ),
+                ),
+            ),
+        ],
+    ),
 ),
 {{/ with }}
 {{# if addDebugToTemplate }}//END aggregationtable.dart.hbs-----{{ dataElement.name }}-----------------------------------------------------------------------------------{{/ if }}

@@ -4,16 +4,22 @@
 }
 
 class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
-        final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
 
     {{# if page.dataElement }}
         {{ storeClassName page.dataElement.target }} targetStore;
     {{/ if }}
 
         _{{ pageStateClassName page }}(){
-    {{# if page.dataElement }}
-            pageStore.targetStore = targetStore;
-    {{/ if }}
+            {{# if page.dataElement }}
+                pageStore.targetStore = targetStore;
+            {{/ if }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
             final navigation = locator<NavigationState>();
     {{# if page.dataElement }}
@@ -22,10 +28,15 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                 .then((res) {
                     if (res != null) {
                         targetStore = res;
+                        pageStore.getSingleAssociationsForDashboardView(targetStore);
                         pageStore.getterStatusSetFulfilled();
+                        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
+
+                        pageStore.initSortAggregatedLists();
 
                         SchedulerBinding.instance.addPostFrameCallback((_) {
                             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore?.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
+                            navigation.setCurrentPageActions(pageActions);
                         });
                     } else {
                         var currentPageNavigation = navigationRegistry.getPageNavigationByRoute(Routes.{{ pageClassVariableName application.dashboard }});

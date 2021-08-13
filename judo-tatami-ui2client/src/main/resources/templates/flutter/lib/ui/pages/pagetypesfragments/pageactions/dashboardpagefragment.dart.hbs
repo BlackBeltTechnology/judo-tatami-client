@@ -1,0 +1,8 @@
+{{# if addDebugToTemplate }}//START pageactions/dashboardpagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
+{{# if page.dataElement }}
+    {{ storeClassName page.dataElement.target }} targetStore;
+{{/ if }}
+    final {{ pageStoreClassName page }} pageStore;
+    final {{ pageConfigClassName page }} pageConfig;
+
+    {{ pageActionsClassName page }}(this.navigation, {{# if page.dataElement }}this.targetStore, {{/ if }}this.pageStore, this.pageConfig);

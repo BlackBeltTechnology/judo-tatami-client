@@ -1,0 +1,95 @@
+operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation output for view: " + self.output.target.name);
+    
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+        
+    page.name = (clazz.name + "." + self.name).anchor("Output");
+    page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+        
+    if (self.output.target.view.isUndefined()) {
+        var flex = new UI!ui::Flex();
+        flex.name = self.name;
+        flex.col = applicationColumns.asReal();
+        pageContainer.children.add(flex);
+        log.warn(self.output.target.fqName() + " has no view defined");
+    } else {
+        page.label = self.output.target.view.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
+         "(?<=[A-Z])(?=[A-Z][a-z])|" +
+         "(?<=[^A-Z])(?=[A-Z])|" +
+         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+          " ");
+        pageContainer.children.add(self.output.target.view.map(application, page));
+    }
+    
+    page.dataElement = self.mapOperationOutputType(application, clazz);
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPage = self.createViewPageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPage);
+    }
+    return opOutputPage;
+}
+
+operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation output for table: " + self.output.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();    
+    page.~application = application;
+    page.~originalOperation = self;
+    
+    page.name = (clazz.name + "." + self.name).anchor("OutputTable");
+    page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+    
+    var flex = new UI!ui::Flex();
+    flex.name = self.name;
+    flex.direction = UI!Axis#VERTICAL;
+    flex.col = applicationColumns.asReal();
+    pageContainer.children.add(flex);
+    
+    page.dataElement = self.mapOperationOutputType(application, clazz);
+    
+    if (self.input.target.isTableDefined()) {
+        var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
+        flex.children.add(table);
+    }
+
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPage = self.createTablePageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPage);
+    }
+    return opOutputPage;
+}
+
+operation ESM!esm::`operation`::Operation mapOperationOutputType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationParameterType {
+    var operationType = self.mapOperationType(application, clazz);
+    if (operationType.isUndefined()) {
+        operationType = self.createOperationTypeForClass(application, clazz);
+    }
+    return operationType.output;
+}
+

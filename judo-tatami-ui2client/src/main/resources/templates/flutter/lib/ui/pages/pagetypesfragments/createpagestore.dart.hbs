@@ -11,10 +11,12 @@ abstract class _{{ pageStoreClassName page }} with Store {
         LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
-    _{{ pageStoreClassName page }}(){
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] }}
+    {{# each page.pageActions as |action| }}
+        LoadingState {{ getActionLoadingStateName action }};
+    {{/ each }}
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+    _{{ pageStoreClassName page }}(){
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] page=page }}
     }
 
     @observable

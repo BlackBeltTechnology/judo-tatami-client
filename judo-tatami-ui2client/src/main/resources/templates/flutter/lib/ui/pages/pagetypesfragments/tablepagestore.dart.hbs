@@ -11,10 +11,12 @@ abstract class _{{ pageStoreClassName page }} with Store {
         LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
-    _{{ pageStoreClassName page }}(){
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] }}
+    {{# each page.pageActions as |action| }}
+        LoadingState {{ getActionLoadingStateName action }};
+    {{/ each }}
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/tablepage_sort_variables_init.dart.hbs page=page relation=relation }}
+    _{{ pageStoreClassName page }}(){
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] page=page }}
     }
 
     @observable
@@ -25,11 +27,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{# each page.containers.[0].tables as |table| }}
         {{# if table.pageDefinition.relationType.isFilterable }}
-            final Map<String, FilterStore> stringFilterStoreMap = {
+            final List<FilterStore> selectableFilters = [
                     {{# each table.filters as |filter| }}
-                        '{{ variable filter.attributeType.name }}' : FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
+                        FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
                     {{/ each }}
-            };
+            ];
 
             // final String mask = '{
             {{~# each (getAttributeTypeNamesFromColumnsAndAttributes page.containers.[0].tables.[0].filters relation.target.attributes) as |attributeName| ~}}
@@ -37,8 +39,36 @@ abstract class _{{ pageStoreClassName page }} with Store {
             {{~/ each ~}}
             }';
 
+            bool filtersHorizontalOrientation = true;
+
+            void setFiltersHorizontalOrientation(bool horizontal) {
+                filtersHorizontalOrientation = horizontal;
+            }
+
+            @observable
+            int pageMaxCol = 12;
+
+            @action
+            void setPageMaxCol(int maxCol) {
+                pageMaxCol = maxCol;
+            }
+
             @computed
-            int get getPlusRowSize => availableFilterList.length;
+            int get getPlusRowSize {
+                if (availableFilterList.isEmpty) {
+                    return 0;
+                }
+
+                if (!filtersHorizontalOrientation) {
+                    return availableFilterList.length;
+                }
+
+                if (availableFilterList.length % (pageMaxCol / 4) == 0) {
+                    return (availableFilterList.length / (pageMaxCol / 4)).round();
+                } else {
+                    return (availableFilterList.length / (pageMaxCol / 4)).truncate() + 1;
+                }
+            }
 
             @observable
             ObservableList<FilterStore> availableFilterList = <FilterStore>[].asObservable();
@@ -80,12 +110,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
         @observable
         bool nextPageIsEmpty = false;
 
-        List<ColumnDefinition> {{ fqVariable relation.name }}Columns = [
-            {{# each page.containers.[0].tables.[0].columns as |column| }}
-                ColumnDefinition('{{ getXMIID column.attributeType }}', {{ @index }}, '{{ variable column.attributeType.name }}', {{ isSortableDataType column.attributeType.dataType }}),
-            {{/each}}
-        ];
-
         @observable
         int {{ fqVariable relation.name }}SortColumnIndex;
 
@@ -95,11 +119,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
         @observable
         bool {{ fqVariable relation.name }}SortAsc;
 
-        @observable
-        Comparator {{ fqVariable relation.name }}SortCompare;
-
         @action
-        void {{ fqVariable relation.name }}SetSort({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, Comparator sortCompare) {
+        void {{ fqVariable relation.name }}SetSort({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
 
             if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
               {{ fqVariable relation.name }}SortAsc = true;
@@ -109,15 +130,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
             {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
             {{ fqVariable relation.name }}SortColumnName = sortColumnName;
-            {{ fqVariable relation.name }}SortCompare = sortCompare;
             {{# if relation.isOrderable }}
                 get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-            {{ else }}
-                {{# if page.dataElement.isAccess }}
-                    {{ fqVariable relation.name }}StoreList.sort(sortCompare);
-                {{ else }}
-                    ownerStore.{{ variable relation.name }}.sort(sortCompare);
-                {{/ if }}
             {{/ if }}
         }
     {{ else }}

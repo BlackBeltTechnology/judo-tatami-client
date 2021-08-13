@@ -1,5 +1,3 @@
-import "../../../../operations/_importAll.eol";
-
 rule NavigationController
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::NavigationController {
@@ -22,8 +20,13 @@ rule AccessMenuNavigationItem
         t.showLabel = s.showLabel;
         t.createIconForLabeledElement(s.iconName);
         t.showIcon = s.showIcon;
-        s.eContainer.equivalent("NavigationController").items.add(t);
-        t.~pos = s.eContainer.getMenuItems().indexOf(s);
+        if (s.menuGroup.isDefined()) {
+            s.menuGroup.equivalent("MenuItemGroup").items.add(t);
+            t.~pos = s.menuGroup.getMenuItems().indexOf(s);
+        } else {
+            s.eContainer.equivalent("NavigationController").items.add(t);
+            t.~pos = s.eContainer.getMenuItems().indexOf(s);
+        }
 }
 
 rule AccessMenuNavigationItemTable
@@ -44,4 +47,18 @@ rule AccessMenuNavigationItemView
     
         var application = s.access.eContainer.equivalent("Application");
         t.target = s.access.mapViewPage(application, s.access.target);
+}
+
+
+rule MenuItemGroup
+    transform s: ESM!esm::ui::MenuItemGroup
+    to t : UI!ui::NavigationItem {
+        log.debug("Create Navigation Group: " + s.name );
+        t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
+        t.label = s.getUiLabel();
+        t.showLabel = s.showLabel;
+        t.createIconForLabeledElement(s.iconName);
+        t.showIcon = s.showIcon;
+        s.eContainer.equivalent("NavigationController").items.add(t);
+        t.~pos = s.eContainer.getMenuItems().indexOf(s);
 }

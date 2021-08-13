@@ -2,11 +2,6 @@
 {{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
 {{# if relation.isRelationBehaviourTypeRangeable }}
-    List<ColumnDefinition> {{ fqVariable relation.name }}RangeColumns = [
-    {{# each table.filters as |column| }}
-            ColumnDefinition('{{ getXMIID column.attributeType }}', {{ @index }}, '{{ variable column.attributeType.name }}', {{ isSortableDataType column.attributeType.dataType }}),
-    {{/each}}
-    ];
 
 @observable
 ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
@@ -19,9 +14,6 @@ String {{ fqVariable relation.name }}SortColumnNameRange;
 
 @observable
 bool {{ fqVariable relation.name }}SortAscRange;
-
-@observable
-Comparator {{ fqVariable relation.name }}SortCompareRange;
 
 @observable
 List<{{ storeClassName relation.target }}> {{ fqVariable relation.name }}StoreRangeList = ObservableList<{{ storeClassName relation.target }}>();
@@ -45,7 +37,7 @@ bool get previousButtonEnableFor{{ fqClass relation.name }}Range => nextPageCoun
 bool nextPageIsEmptyFor{{ fqClass relation.name }}Range = false;
 
 @action
-void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, Comparator sortCompare, {List<FilterStore> filterStoreList, String mask}) {
+void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore> filterStoreList, String mask}) {
     if ({{ fqVariable relation.name }}SortColumnIndexRange != sortColumnIndex) {
         {{ fqVariable relation.name }}SortAscRange = true;
     } else {
@@ -54,7 +46,6 @@ void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner
 
     {{ fqVariable relation.name }}SortColumnIndexRange = sortColumnIndex;
     {{ fqVariable relation.name }}SortColumnNameRange = sortColumnName;
-    {{ fqVariable relation.name }}SortCompareRange = sortCompare;
 
     getRangeFor{{ fqClass relation.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
 }

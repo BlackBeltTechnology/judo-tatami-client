@@ -1,15 +1,13 @@
 operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var t : UI!ui::Button = new UI!ui::Button();
-    
     t.setVisualProperties(self, application);
     t.sourceId = self.getID();
     
     log.debug("Create operation form: " + self.name);
     var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
     t.dataElement = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
-    var callAction = new UI!ui::CallOperationAction();
+    var callAction = createCallOperationAction(t.label, t.icon?.name, t.showLabel, t.showIcon);
     callAction.`operation` = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
-    callAction.createIconForLabeledElement(self.iconName);
     
     // Deal the mapping later, to avoid endless loop
     callAction.~originalOperationForm = self;

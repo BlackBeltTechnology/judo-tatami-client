@@ -73,45 +73,45 @@ operation createVerticalFlex(name : String, col : Real, row : Real) : UI!ui::Fle
     return ret;
 }
 
-operation createGeneratedActionButton(name : String, label : String, action : UI!ui::Action) : UI!ui::Button {
+operation createGeneratedActionButton(name : String, label : String, icon : String, action : UI!ui::Action) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
     ret.name = name;
-    ret.label = label;
     ret.col = 2d;
     ret.row = 1d;
     ret.action = action;
     ret.stretch = UI!ui::Stretch#NONE;
+
+    ret.label = label;
     ret.showLabel = true;
+    ret.icon = new UI!ui::Icon();
+    ret.icon.name = icon;
     ret.showIcon = true;
+
+    action.setLabelAndIcon(label, icon, true, true);
+
     return ret;
 }
 
-operation createCreateAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::CreateAction {
-    var action = new UI!ui::CreateAction();
+operation createGeneratedCreateAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::CreateAction {
+    var action = createCreateAction("Create", "note_add", true, true);
     action.target = target;
     action.dataElement = dataElement;
     action.isTransient = isTransient;
-    action.showLabel = true;
-    action.showIcon = true;
     return action;
 }
 
-operation createEditAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::EditAction {
-    var action = new UI!ui::EditAction();
+operation createGeneratedEditAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::EditAction {
+    var action = createEditAction("Edit", "edit", true, true);
     action.target = target;
     action.dataElement = dataElement;
     action.isTransient = isTransient;
-    action.showLabel = true;
-    action.showIcon = true;
     return action;
 }
 
-operation createViewAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::ViewAction {
-    var action = new UI!ui::ViewAction();
+operation createGeneratedViewAction(target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean) : UI!ui::ViewAction {
+    var action = createViewAction("View", "visibility", true, true);
     action.target = target;
     action.dataElement = dataElement;
     action.isTransient = isTransient;
-    action.showLabel = true;
-    action.showIcon = true;
     return action;
 }

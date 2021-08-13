@@ -3,10 +3,12 @@ import 'dart:html' as html;
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth_web/flutter_appauth_web.dart';
 import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/rest_request_update_filter_interceptor.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
 
 import '../injector/injector.dart';
@@ -28,10 +30,19 @@ class WebAuth implements Auth {
 
   {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }} _securitySettings = {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }}();
   var _authInfo = AuthInfoStore();
+  {{# if application.principal }}
+    {{ principalStoreClassName application.actor }} _principal;
+  {{/ if }}
 
   bool isAuthenticationRequired() {
     return _securitySettings.clientId != null;
   }
+
+  {{# if application.principal }}
+    {{ principalStoreClassName application.actor }} getPrincipal() {
+      return _principal;
+    }
+  {{/ if }}
 
   bool isLoggedIn() {
     return _authInfo.loggedIn;
@@ -83,8 +94,7 @@ class WebAuth implements Auth {
       locator.unregister(instance: _apiClient);
 
       // Add the token refresh interceptor for the rest of the api calls
-      _apiClient =
-          ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegateWithSecurity());
       locator.registerSingleton<ApiClient>(_apiClient);
 
       if (!isNavigateToSettingsPage) {
@@ -94,6 +104,10 @@ class WebAuth implements Auth {
       var token = await getAccessToken();
       _updateAuthInfo(token);
       await _addTokenToApiClient(token);
+    } else {
+      locator.unregister(instance: _apiClient);
+      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
+      locator.registerSingleton<ApiClient>(_apiClient);
     }
     await _updatePrincipalAllowed();
   }
@@ -120,6 +134,12 @@ class WebAuth implements Auth {
 
   DioClientDelegate getDioDelegate() {
     var dioDelegate = DioClientDelegate();
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
+    return dioDelegate;
+  }
+
+  DioClientDelegate getDioDelegateWithSecurity() {
+    var dioDelegate = DioClientDelegate();
     dioDelegate.client.interceptors.add(InterceptorsWrapper(onRequest: (options) async {
       var token = await _refreshToken();
       if (token != null) {
@@ -127,6 +147,7 @@ class WebAuth implements Auth {
         options.headers.putIfAbsent('Authorization', () => 'Bearer $token');
       }
     }));
+    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
     return dioDelegate;
   }
 
@@ -236,8 +257,8 @@ class WebAuth implements Auth {
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
 
     try {
-      var principal = await _actorRepository.getPrincipal();
-      _authInfo.setIsPrincipalAllowed(principal.email.isNotEmpty);
+      _principal = await _actorRepository.getPrincipal();
+      _authInfo.setIsPrincipalAllowed(_principal.email.isNotEmpty);
     } catch (error) {
       _authInfo.setIsPrincipalAllowed(false);
     }

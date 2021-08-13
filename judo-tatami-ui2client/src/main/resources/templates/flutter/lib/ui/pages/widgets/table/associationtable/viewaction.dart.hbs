@@ -1,4 +1,4 @@
-navigateToViewPageAction: (element) async {
+navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.rowClickNavigate ? (element) async {
     if (element != null) {
         await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# if (tableNavigateToViewHasIdParam page) }}(id: element.internal__signedIdentifier){{/ if }},
             arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess}}ownerStore: ownerStore, targetStore: element{{/ unless}}));
@@ -7,4 +7,4 @@ navigateToViewPageAction: (element) async {
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{/ unless }}
     }
-},
+} : null,

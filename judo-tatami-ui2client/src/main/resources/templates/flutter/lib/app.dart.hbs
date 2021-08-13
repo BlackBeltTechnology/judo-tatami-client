@@ -12,6 +12,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'app__config.dart';
+import 'app__config__typedefs.dart';
 import 'auth/auth.dart';
 import 'dart:async';
 import 'package:flutter/scheduler.dart';
@@ -24,12 +26,14 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/guards/auth_guard.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/navigationitem_to_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_service.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/user.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/app_name_and_slogan.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/drawer_items__config.dart';
 
 Future<bool> hasActorMenuAccess() async {
 {{# if application.principal }}
@@ -53,6 +57,7 @@ Future<bool> hasActorMenuAccess() async {
 
 
 class {{ fqClass application.name }}Application extends StatelessWidget {
+    AppConfigType appConfig = AppConfig();
 
     @override
     Widget build(BuildContext context) {
@@ -62,6 +67,9 @@ class {{ fqClass application.name }}Application extends StatelessWidget {
         return MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales:  AppLocalizations.supportedLocales,
+            localeResolutionCallback: (Locale locale, Iterable<Locale> supportedLocales) {
+                return appConfig.localeResolutionCallback(locale, supportedLocales);
+            },
             title: '{{ modelName application.name }}',
             theme: AppTheme.of(context),
             home: {{ fqClass application.name }}ApplicationPage()
@@ -161,8 +169,8 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                                     children: [
                                                                         AppNameAndSlogan(),
                                                                         Container(height: 13.3*3,),
-                                                                        _auth.isAuthenticationRequired() ? User(auth: _auth) : Container(),
-                                                                        Container(height: 13.3*3,),
+                                                                        User(auth: _auth),
+                                                                        Container(height: 13.3*2,),
                                                                         const Divider(),
                                                                     ],
                                                                 ),
@@ -221,27 +229,9 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
 
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState, String _selected) {
         return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
-            children: {{ fqClass application.name }}NavigationItems.navigationItems.map(
-                (e) => Theme(
-                    data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
-                    child: ListTile(
-                    leading: e.leading,
-                    title: Text(AppLocalizations.of(context).lookUpValue(context, e.title)),
-                    onTap: () {
-                        if (Info.serverDown) {
-                            ErrorHandler.navigateToBuiltInPage();
-                        } else {
-                            if (_auth.isAuthenticationRequired() && !_auth.isLoggedIn()) {
-                                _auth.login();
-                            } else {
-                                navigationState.navigateTo(e.route);
-                                setState(() => {});
-                            }
-                        }
-                    },
-                    selected: e.route == _selected,
-                ),
-            )).toList(),
+            children: DrawerItemsConfig.getFilteredNavigationItems({{ fqClass application.name }}NavigationItems.navigationItems, _auth)
+                                .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected, setState))
+                                .toList(),
         ) : Container();
     }
 }

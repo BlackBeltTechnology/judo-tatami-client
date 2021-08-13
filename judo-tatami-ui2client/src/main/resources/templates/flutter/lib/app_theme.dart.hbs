@@ -143,6 +143,10 @@ class AppTheme {
             padding: EdgeInsets.symmetric(horizontal: 16),
         ),
 
+        elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(
+            shape: StadiumBorder(),
+        )),
+
         dividerColor: Color(0xffdcdcdc),
         dividerTheme: theme.dividerTheme.copyWith(
                 color: Color(0xffdcdcdc),
@@ -195,6 +199,11 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     @override
     EdgeInsets getDefaultPadding() {
         return EdgeInsets.symmetric(horizontal: 10);
+    }
+
+    @override
+    EdgeInsets getNavigationButtonBarPadding() {
+        return EdgeInsets.all(10);
     }
 
     @override
@@ -344,11 +353,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
+    @deprecated
     ThemeData getBreadcumbTheme(ThemeData theme) {
         return theme.copyWith(
             primaryColor: theme.cardColor,
         );
     }
+
+
 
     @override
     ThemeData getMenuTheme(ThemeData theme) {
@@ -358,13 +370,27 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
+    @deprecated
     TextStyle getBreadcumbTextStyle() {
-        return TextStyle(
-                color: bodyColor,
-                fontSize: 16,
-                fontFamily: 'SourceSansPro',
-                fontWeight: FontWeight.w500
-        );
+      return TextStyle(
+          color: bodyColor,
+          fontSize: 16,
+          fontFamily: 'SourceSansPro',
+          fontWeight: FontWeight.w500);
+    }
+
+    @override
+    TextStyle getBreadcumbItemTextStyle(ThemeData theme) {
+      return TextStyle(
+          color: bodyColor,
+          fontSize: 16,
+          fontFamily: 'SourceSansPro',
+          fontWeight: FontWeight.w500);
+    }
+
+    @override
+    TextStyle getBreadcumbTitleTextStyle(ThemeData theme) {
+      return theme.textTheme.headline4;
     }
 
     @override
@@ -392,10 +418,20 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     TextStyle getAppNameTextStyle(ThemeData theme) {
         return theme.textTheme.headline6.copyWith(fontWeight: FontWeight.w900);
     }
+    
+    @override
+    TextStyle getSloganTextStyle(ThemeData theme) {
+        return theme.textTheme.bodyText1.copyWith(
+            fontWeight: FontWeight.w300,
+        );
+    }
 
     @override
     TextStyle getActorNameTextStyle(ThemeData theme) {
-        return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w100);
+        return theme.textTheme.subtitle1.copyWith(
+            fontWeight: FontWeight.w900,
+            color: theme.colorScheme.secondary,
+        );
     }
 
     @override
@@ -403,15 +439,21 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
         return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w900);
     }
 
-        @override
-        ThemeData getBreadcumbThemeCustomizer(ThemeData theme) {
-                return theme;
-        }
+    @override
+    TextStyle getEmailTextStyle(ThemeData theme) {
+        return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w100);
+    }
 
-        @override
-        ThemeData getFilterThemeCustomizer(ThemeData theme) {
-                return theme;
-        }
+
+    @override
+    ThemeData getBreadcumbThemeCustomizer(ThemeData theme) {
+            return theme;
+    }
+
+    @override
+    ThemeData getFilterThemeCustomizer(ThemeData theme) {
+            return theme;
+    }
 
     double getContentMargin(BuildContext context) {
         double ceil = 2000;

@@ -1,0 +1,8 @@
+import 'dart:ui';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app__config__typedefs.dart';
+
+class AppConfig extends AppConfigType {
+  Locale localeResolutionCallback(Locale locale, Iterable<Locale> supportedLocales) {
+    return locale;
+  }
+}

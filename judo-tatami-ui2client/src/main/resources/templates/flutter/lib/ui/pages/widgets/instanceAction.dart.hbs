@@ -10,7 +10,8 @@ Observer(
         {{/ if }}
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         col: {{ col }},
-        disabled: pageStore.pageState.disabledByLoading || {{# if action.isBackAction }}navigation.stack.length == 0{{ else }}{{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }}{{/ if }},
+        disabled: pageStore.pageState.disabledByLoading || {{# if action.isBackAction }}navigation.stack.length == 0{{ else }}{{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }}{{/ if }}
+            {{# if (isNavigateToSingleAssociationPage action) }} || targetStore.{{ variable action.dataElement.name }} == null{{/ if }},
     {{# unless disabled }}
         {{# if action.isSaveAction }}
             {{> flutter/lib/ui/pages/widgets/instanceaction/saveaction.dart.hbs navigation=navigation action=action page=page }}

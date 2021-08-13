@@ -36,7 +36,7 @@ abstract class _NavigationStore with Store {
     Future<{{ storeClassName relation.target }}> get{{ fqClass relation.name }}() async {
         try {
             errorMessage = null;
-            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get();
+            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(mask: '{}');
         } on ApiException catch (error) {
             errorMessage = "Could not load {{ relation.name }}";
             throw error;

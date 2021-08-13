@@ -4,6 +4,7 @@ await judoSelect{{ dialogClassName page relation.name }}(
     context: context,
     ownerStore: {{~# if page.isPageTypeTable ~}}{{~# unless page.dataElement.isAccess ~}}owner{{ else }}target{{/ unless }}{{ else }}target{{/ if }}Store,
     pageStore: pageStore,
+    pageConfig: pageConfig,
     {{# if addDialog }}
     dialogTypeAdder: true,
     {{/ if }}

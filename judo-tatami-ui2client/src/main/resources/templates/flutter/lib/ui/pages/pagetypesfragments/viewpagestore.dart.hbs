@@ -11,11 +11,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
         LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
-    _{{ pageStoreClassName page }}(){
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] }}
+    {{# each page.pageActions as |action| }}
+        LoadingState {{ getActionLoadingStateName action }};
+    {{/ each }}
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+    _{{ pageStoreClassName page }}(){
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] page=page }}
     }
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/init_sort_aggregated_list.dart.hbs container=page.containers.[0] page=page }}
 
     @observable
     String errorMessage;
@@ -67,6 +71,18 @@ abstract class _{{ pageStoreClassName page }} with Store {
                     ));
                     return await {{ fqVariable relation.name }}StoreFuture;
                 } on ApiException catch (error) {
+                    errorMessage = "Could not load {{ relation.name }}";
+                    throw error;
+                }
+            }
+
+            @action
+            Future<void> getSingleAssociationsForDashboardView({{ storeClassName relation.target }} targetStore) async {
+                try {
+                    errorMessage = null;
+
+                    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/single_associations_get_action.dart.hbs page=page }}
+                }   on ApiException catch (error) {
                     errorMessage = "Could not load {{ relation.name }}";
                     throw error;
                 }

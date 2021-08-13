@@ -1,0 +1,127 @@
+{{ log 'Page action generation for' (variable application.name)(variable layout.name) level='debug' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+part of {{ pageLibraryName page }};
+
+class {{ pageActionsClassName page }} extends PageActions {
+
+    NavigationState navigation;
+
+    {{# if page.isPageTypeView }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/viewpagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeTable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/tablepagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeCreate }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/createpagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeUpdate }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/editpagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeOperationInput }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationinputpagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeOperationOutput }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
+    {{/ if }}
+    {{# if page.isPageTypeDashboard }}
+        {{# if page.relationType.isCollection }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/tablepagefragment.dart.hbs }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/dashboardpagefragment.dart.hbs }}
+        {{/ if }}
+    {{/ if }}
+
+    List<Widget> getActions(BuildContext context) {
+        List<Widget> list = [];
+        var addFilterButtonKey = GlobalKey();
+
+    {{# each page.pageActions as |action| }}
+        {{# unless action.isBackAction }}
+        list.add(JudoAppBarButton(
+        {{# if (isActionNotNavigateToPage action) }}
+            loadingState: pageStore.{{ getActionLoadingStateName action }},
+        {{/ if }}
+        {{# if isLabelVisible }}
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
+        {{/ if }}
+        {{# if isIconVisible }}
+            icon: Icon(getIconByString('{{ icon.name }}')),
+        {{/ if }}
+        {{# if action.isFilterAction }}
+            key: addFilterButtonKey,
+        {{/ if }}
+            disabled: pageStore.pageState.disabledByLoading || {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+            padding: EdgeInsets.symmetric(horizontal: 8.0),
+        {{# unless disabled }}
+            {{# if action.isSaveAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/saveaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isRefreshAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/refreshaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isFilterAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/filteraction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isCreateAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/createaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isDeleteAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/deleteaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isEditAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/editaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isAddAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/addaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isSetAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/setaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isUnsetAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/unsetaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isNavigationToPageAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/navigationtopageaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+            {{# if action.isCallOperationAction }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction.dart.hbs navigation=navigation action=action page=page }}
+            {{/ if }}
+
+        {{/ unless }}            
+        ));
+        {{/ unless }}
+    {{/ each }}
+        return list;
+    }
+
+    {{# if (getBackAction page) }}
+    Widget getBackIcon(BuildContext context) {
+        return JudoAppBarButton(
+            padding: EdgeInsets.only(right: 8.0),
+            icon: Icon(getIconByString('arrow_back'), color: Theme.of(context).colorScheme.secondary, size: 28,),
+            label: null,
+        {{> flutter/lib/ui/pages/widgets/instanceaction/backaction.dart.hbs navigation=navigation action=(getBackAction page) page=page }}
+            disabled: pageStore.pageState.disabledByLoading || navigation.stack.length == 0,
+        );
+    }
+    {{/ if }}
+}

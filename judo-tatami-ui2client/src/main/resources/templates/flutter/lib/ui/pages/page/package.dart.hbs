@@ -12,6 +12,7 @@ library {{ pageLibraryName this }};
 
 {{> flutter/lib/ui/pages/page/package_extra.dart.hbs application=application page=page }}
 
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/config/table_config.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/material.dart';
 import 'package:mobx/mobx.dart';
@@ -44,6 +45,10 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 
 part 'package.g.dart';
 part 'page.dart';
+part 'page__config.dart';
+part 'page__config__typedefs.dart';
+part 'page_actions.dart';
+part 'sort_comparator.dart';
 {{# each containers as |container| }}
   {{# if container.layoutType.original }}
     {{# each tables as |table| }}

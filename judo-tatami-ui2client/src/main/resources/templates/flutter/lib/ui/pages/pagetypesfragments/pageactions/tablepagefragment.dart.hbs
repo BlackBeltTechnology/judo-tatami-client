@@ -1,0 +1,8 @@
+{{# if addDebugToTemplate }}//START pageactions/tablepagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
+{{# unless page.dataElement.isAccess }}
+    final {{ storeClassName page.dataElement.owner }} ownerStore;
+{{/ unless }}
+    final {{ pageStoreClassName page }} pageStore;
+    final {{ pageConfigClassName page }} pageConfig;
+
+    {{ pageActionsClassName page }}(this.navigation, {{# unless page.dataElement.isAccess }}this.ownerStore, {{/ unless }}this.pageStore, this.pageConfig);

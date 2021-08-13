@@ -45,6 +45,40 @@
     'app.dart'
   templateName: flutter/lib/app.dart.hbs
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/' +
+    'app__config.dart'
+  templateName: flutter/lib/app__config.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/' +
+    'app__config__typedefs.dart'
+  templateName: flutter/lib/app__config__typedefs.dart
+
+# ========================================
+# Config
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) + '/config/' +
+    'table_config.dart'
+  templateName: flutter/lib/config/table_config.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#self"
+    - name: ap
+      expression: "#application.actor"
+    - name: dataTypes
+      expression: "#application.dataTypes"
+
 # ========================================
 # error handler
 # ========================================
@@ -188,6 +222,12 @@
   factoryExpression: "{#application}"
   pathExpression: "'assets/ninja.png'"
   templateName: flutter/assets/ninja.png
+  copy: true
+
+- overwriteExpression: false
+  factoryExpression: "{#application}"
+  pathExpression: "'assets/judo-color-logo.png'"
+  templateName: flutter/assets/judo-color-logo.png
   copy: true
 
 # ========================================
@@ -398,6 +438,58 @@
     - name: ap
       expression: "#application.actor"
 
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
+    #pageStoreConfigPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page__config.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
+    #pageStoreConfigTypeDefPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page__config__typedefs.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
+    #pageActionsPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/page_actions.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
+    #pageSortComparatorPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/sort_comparator.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
 # ========================================
 # page body
 # ========================================
@@ -507,6 +599,14 @@
     #path(#application.actor.name) +
     '/ui/drawer_items.dart'
   templateName: flutter/lib/ui/drawer_items.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/' +
+    #path(#application.actor.name) +
+    '/ui/drawer_items__config.dart'
+  templateName: flutter/lib/ui/drawer_items__config.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "#application"
@@ -678,6 +778,19 @@
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/interceptor_utils.dart'"
+  templateName: flutter/lib/utilities/interceptor_utils.dart
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/rest_request_update_filter_interceptor.dart'"
+  templateName: flutter/lib/utilities/rest_request_update_filter_interceptor.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/constants.dart'"
   templateName: flutter/lib/utilities/constants.dart
 
@@ -692,6 +805,14 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/navigation.dart'"
   templateName: flutter/lib/utilities/navigation.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/navigationitem_to_theme.dart'"
+  templateName: flutter/lib/utilities/navigationitem_to_theme.dart.hbs
+  templateContext:
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -719,12 +840,18 @@
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/column_definition.dart'"
-  templateName: flutter/lib/ui/utilities/column_definition.dart
+  pathExpression: >
+    #utilitiesFolderPath(#application.actor) + 'page_actions.dart'
+  templateName: flutter/lib/ui/utilities/page_actions.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_store.dart'"
+  templateName: flutter/lib/ui/utilities/tab_store.dart
   copy: true
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/column_sort_helper.dart'"
-  templateName: flutter/lib/ui/utilities/column_sort_helper.dart.hbs
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_service.dart'"
+  templateName: flutter/lib/ui/utilities/tab_service.dart
   copy: true

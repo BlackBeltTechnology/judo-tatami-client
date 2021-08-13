@@ -44,12 +44,6 @@
                 {{ fqVariable relation.name }}StoreList.clear();
                 {{ fqVariable relation.name }}StoreList.addAll(nextItemsList);
 
-                {{# unless relation.isOrderable }}
-                    if ({{ fqVariable relation.name }}SortCompare != null) {
-                        {{ fqVariable relation.name }}StoreList.sort({{ fqVariable relation.name }}SortCompare);
-                    }
-                {{/ unless }}
-
                 return {{ fqVariable relation.name }}StoreList;
             {{ else }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
@@ -94,11 +88,7 @@
 
                 ownerStore.{{ variable relation.name }}.clear();
                 ownerStore.{{ variable relation.name }}.addAll(nextItemsList);
-                {{# unless relation.isOrderable }}
-                    if ({{ fqVariable relation.name }}SortCompare != null) {
-                        ownerStore.{{ variable relation.name }}.sort({{ fqVariable relation.name }}SortCompare);
-                    }
-                {{/ unless }}
+
                 return ownerStore.{{ variable relation.name }};
             {{ else }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
