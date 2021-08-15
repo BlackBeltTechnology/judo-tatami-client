@@ -1,6 +1,9 @@
-package hu.blackbelt.judo.tatami.workflow.maven.plugin;
+package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
+import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.tatami.client.workflow.*;
+import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
+import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveInputStream;
@@ -29,9 +32,14 @@ import org.eclipse.aether.resolution.ArtifactResult;
 
 import java.io.*;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.*;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
@@ -61,9 +69,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "ui")
 	private String ui;
 
-	@Parameter
-	private Map<String, ClientParam> clients;
-
 	@Parameter(property = "destination")
 	private File destination;
 
@@ -84,6 +89,18 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 	@Parameter(property = "validateModels", defaultValue = "false")
 	private Boolean validateModels = false;
+
+    @Parameter(property = "actors")
+    private List<ClientParam> actors;
+
+    @Parameter(property = "generateZip", defaultValue = "false")
+    private Boolean generateZip;
+
+    @Parameter(property = "overrides")
+    private List<String> overrides = new ArrayList<>();
+
+    @Parameter(property = "additionalFiles")
+	private List<AdditionalFile> additionalFiles = new ArrayList<>();
 
 	Set<URL> classPathUrls = new HashSet<>();
 
@@ -271,33 +288,77 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			workflowHelper.loadUiModel(modelName, null, getArtifact(ui).toURI());
 		}
 
-			for (Map.Entry<String, ClientParam> entry : clients.entrySet()) {
+		List<Application> applications = workflowHelper.getUiModelClientApplications().collect(Collectors.toList());
 
-				if (entry.getValue().getFlutterClient() != null) {
-					workflowHelper.getUiModelClientApplications().forEach(a -> {
-						workflowHelper.loadFlutterClient(modelName, entry.getKey(), null, getArtifact(entry.getValue().getFlutterClient()).toURI());
-					});
+		for (ClientParam clientParam : actors) {
+			if (clientParam.getFlutterClient() != null) {
+				Optional<Application> applicationByName =
+						applications.stream().filter(a -> a.getName().equals(clientParam.getFlutterClient())).findAny();
+				if (applicationByName.isPresent()) {
+					try {
+						workflowHelper.loadFlutterClient(applicationByName.get(), null, getArtifact(clientParam.getUri()).toURI());
+					} catch (MojoExecutionException e) {
+						e.printStackTrace();
+					}
 				}
 			}
+		}
 
+		destination.mkdirs();
 
+		List<String> actorNames = new ArrayList<>();
+		if (actors != null && actors.size() > 0) {
+            actorNames = actors.stream().map(a -> a.getFlutterClient()).collect(Collectors.toList());
+        }
+
+        List<String> finalActorNames = actorNames;
+        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.contains(a.getActor().getName());
+        defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_FIlTER, applicationPredicate);
+
+        if (!generateZip) {
+			defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.OUTPUT_DIRECTORY, destination);
+
+            if (actorNames.size() == 1) {
+                defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
+                        (Supplier<Function<Application, File>>)() -> a -> destination );
+            } else {
+                defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
+                        (Supplier<Function<Application, File>>)() -> a -> new File(destination, FlutterHelper.dart(a.getName())) );
+            }
+		}
+
+		List<URI> overridedUris = new ArrayList<>();
+		if (overrides != null) {
+		    for (String overridePath : overrides) {
+                overridedUris.add(getArtifact(overridePath).toURI());
+            }
+		}
+        defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.OVERRDED_URIS, overridedUris);
+
+		if (additionalFiles != null) {
+            Function<Application, Map<String, InputStream>> additionalFileResolver = a ->
+                additionalFiles.stream().filter(af -> af.getFlutterClient().equals(a.getName()))
+                        .collect(Collectors.toMap(af -> af.getPath(), af -> {
+                            try {
+                                return getArtifact(af.getUri()).toURI().toURL().openStream();
+                            } catch (MojoExecutionException | IOException e) {
+                                getLog().debug("Could not resolve URI: " + af.getUri(), e);
+                                throw new RuntimeException("Could not resolve URI not found: " + af.getUri());
+                            }
+                        }));
+            defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.ADDITIONAL_FILES_RESOLVER, additionalFileResolver);
+        }
 
 		try {
 			defaultWorkflow.startDefaultWorkflow();
 		} catch (IllegalStateException e) {
 			try {
-				DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, );
+				DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, actorNames);
 			} catch (Exception e2) {
 			}
 			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
 		}
 
-		destination.mkdirs();
-		try {
-			DefaultWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, dialectList);
-		} catch (Exception e) {
-			throw new MojoFailureException("An error occurred during the saving phase of the workflow.", e);
-		}
 	}
 
 }

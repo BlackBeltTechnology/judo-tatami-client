@@ -4,10 +4,19 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.Setter;
+
+import java.io.File;
+import java.io.InputStream;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Builder(builderMethodName = "defaultClientWorkflowSetupParameters")
 @Getter
+@Setter
 public class DefaultClientWorkflowSetupParameters {
 
 	/**

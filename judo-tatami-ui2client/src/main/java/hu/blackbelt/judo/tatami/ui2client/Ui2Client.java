@@ -219,7 +219,7 @@ public class Ui2Client {
     }
 
 
-    public static Map<Application, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator, Collection<GeneratorTemplate> generatorTemplates) throws Exception {
+    public static Map<Application, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator) throws Exception {
         return executeUi2ClientGenerationAsZip(clientGenerator, log);
     }
 
@@ -228,12 +228,12 @@ public class Ui2Client {
                 .stream().collect(Collectors.toMap(e -> e.getKey(), e -> getGeneratedFilesAsZip(e.getValue())));
     }
 
-    public static Consumer<Map.Entry<Application, Collection<GeneratedFile>>> getDirectoryWriter(File directory, Function<Application, String> outputNameFunction, Log log) {
-        GeneratorIgnore generatorIgnore = new GeneratorIgnore(directory.toPath());
+    public static Consumer<Map.Entry<Application, Collection<GeneratedFile>>> getDirectoryWriter(Function<Application, File> applicationTargetDirectoryResolver, Log log) {
         return e -> {
-            File output = new File(directory, outputNameFunction.apply(e.getKey()));
+            File targetDirectory = applicationTargetDirectoryResolver.apply(e.getKey());
+            GeneratorIgnore generatorIgnore = new GeneratorIgnore(targetDirectory.toPath());
             e.getValue().stream().forEach(f -> {
-                File outFile = new File(output, f.getPath());
+                File outFile = new File(targetDirectory, f.getPath());
                 outFile.getParentFile().mkdirs();
                 if ((!outFile.exists() || (f.getOverwrite())) && !generatorIgnore.shouldExcludeFile(outFile.toPath())) {
                     try {
@@ -245,14 +245,14 @@ public class Ui2Client {
             });
         };
     }
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, File directory, Function<Application, String> outputNameGenerator) throws Exception {
+    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver) throws Exception {
         executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream().forEach(getDirectoryWriter(directory, outputNameGenerator, log));
+                .stream().forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
     }
 
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, File directory, Function<Application, String> outputNameGenerator, Log log) throws Exception {
+    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Log log) throws Exception {
         executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream().forEach(getDirectoryWriter(directory, outputNameGenerator, log));
+                .stream().forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
 
     }
 

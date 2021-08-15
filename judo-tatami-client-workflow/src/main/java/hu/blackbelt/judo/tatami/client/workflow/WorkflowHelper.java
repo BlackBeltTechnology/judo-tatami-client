@@ -11,14 +11,13 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
+import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 
 import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -96,8 +95,9 @@ public class WorkflowHelper {
         Optional<HashMap> clientApps = transformationContext.get(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
         if (!clientApps.isPresent()) {
             clientApps = Optional.of(new HashMap());
-            transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, clientApps.get());
         }
+        transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, clientApps.get());
+
         clientApps.get().put(application, ofNullable(flutterClient).orElseGet(() ->
                 sneakyThrows(() -> of(flutterClientSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("flutterClient or flutterClientSourceURI have to be defined"))
@@ -121,12 +121,12 @@ public class WorkflowHelper {
 
     public Work createEsm2UiWork() {
         return 	aNewConditionalFlow()
-                .named("Conditional when Esm model exists then Execute Esm2Psm")
+                .named("Conditional when Esm model exists then Execute Esm2Ui")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
-                                .named("Execute Esm2Psm")
+                                .named("Execute Esm2Ui")
                                 .execute(
                                         new Esm2UiWork(transformationContext).withMetricsCollector(workflowMetrics),
                                         new CheckWork(esm2UiOutputPredicate())
@@ -143,12 +143,12 @@ public class WorkflowHelper {
     
     public Work createUi2FlutterClientWork() {
         return 	aNewConditionalFlow()
-                .named("Conditional when Asm model exists then Execute Asm2SDK")
+                .named("Conditional when Asm model exists then Execute Ui2FlutterClient")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class)))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
-                                .named("Execute Asm2SDK")
+                                .named("Execute Ui2FlutterClient")
                                 .execute(
                                         new Ui2FlutterClientWork(transformationContext).withMetricsCollector(workflowMetrics),
                                         new CheckWork(ui2FlutterClientPredicate())

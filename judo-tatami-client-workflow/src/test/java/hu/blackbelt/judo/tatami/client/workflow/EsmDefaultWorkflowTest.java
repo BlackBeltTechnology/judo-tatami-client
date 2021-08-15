@@ -31,7 +31,7 @@ public class EsmDefaultWorkflowTest {
 
     public static final String TARGET_CLASSES = "target/test-classes/esm";
     
-    public static final List<String> DIALECT_LIST = new ArrayList<>(Arrays.asList("hsqldb", "oracle"));
+    public static final List<String> ACTOR_LIST = new ArrayList<>(Arrays.asList("SimpleOrder::actor"));
 
     private WorkReport workReport;
 
@@ -54,7 +54,7 @@ public class EsmDefaultWorkflowTest {
 				.modelName(MODEL_NAME));
 
 		workReport = defaultWorkflow.startDefaultWorkflow();
-		saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, DIALECT_LIST);
+		saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES, ACTOR_LIST);
 	}
 
 
