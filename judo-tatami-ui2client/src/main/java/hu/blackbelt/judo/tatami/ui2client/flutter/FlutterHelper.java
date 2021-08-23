@@ -1104,33 +1104,33 @@ public class FlutterHelper {
             ClassType classType = (ClassType) dataElementType;
 
             classType.getBehaviours().stream()
-                    .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
-                    .forEach(classBehaviourType -> {
-                        String operation = classBehavioursToExclude.get(classBehaviourType);
-                        String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
-                        List<String> classKeys = getKeysForExclusion(classType);
+                .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
+                .forEach(classBehaviourType -> {
+                    String operation = classBehavioursToExclude.get(classBehaviourType);
+                    String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
+                    List<String> classKeys = getKeysForExclusion(classType);
 
-                        if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
-                            methods.add(new ExcludedRestMethod(classUri, classKeys));
-                        }
+                    if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
+                        methods.add(new ExcludedRestMethod(classUri, classKeys));
+                    }
 
-                        // drill down only on UPDATE operations!
-                        if (classBehaviourType == ClassBehaviourType.UPDATE) {
-                            classType.getRelations().stream()
-                                    .filter(RelationType::getIsRelationKindAssociation)
-                                    .forEach(relation -> {
+                    // drill down only on UPDATE operations!
+                    if (classBehaviourType == ClassBehaviourType.UPDATE) {
+                        classType.getRelations().stream()
+                            .filter(RelationType::getIsRelationKindAssociation)
+                            .forEach(relation -> {
 
-                                        relation.getBehaviours()
-                                                .stream()
-                                                .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
-                                                .forEach(relationBehaviourType -> {
-                                                    String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
-                                                    String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
-                                                    List<String> relationKeys = getKeysForExclusion(relation.getTarget());
+                                relation.getBehaviours()
+                                    .stream()
+                                    .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
+                                    .forEach(relationBehaviourType -> {
+                                        String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
+                                        String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
+                                        List<String> relationKeys = getKeysForExclusion(relation.getTarget());
 
-                                                    if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
-                                                        methods.add(new ExcludedRestMethod(relationUri, relationKeys));
-                                                    }
+                                        if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
+                                            methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                        }
                                     });
                             });
                     }
