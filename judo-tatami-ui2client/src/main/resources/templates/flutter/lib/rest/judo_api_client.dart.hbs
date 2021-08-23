@@ -64,20 +64,23 @@ class JudoApiClient {
                 }
             {{/ unless }}
         ) async {
-            {{# eq restMethod.behaviour.name "TEMPLATE" }}
+            {{# eq restMethod.behaviour "CLASS_TEMPLATE" }}
                 {{> flutter/lib/rest/judo_api_client/template_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
-            {{# eq restMethod.behaviour.name "REFRESH" }}
+            {{# eq restMethod.behaviour "CLASS_REFRESH" }}
                 {{> flutter/lib/rest/judo_api_client/refresh_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
-            {{# eq restMethod.behaviour.name "DELETE" }}
+            {{# eq restMethod.behaviour "CLASS_DELETE" }}
                 {{> flutter/lib/rest/judo_api_client/delete_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
-            {{# eq restMethod.behaviour.name "VALIDATE_UPDATE" }}
+            {{# eq restMethod.behaviour "CLASS_VALIDATE_UPDATE" }}
                 {{> flutter/lib/rest/judo_api_client/validate_update_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
-            {{# eq restMethod.behaviour.name "UPDATE" }}
+            {{# eq restMethod.behaviour "CLASS_UPDATE" }}
                 {{> flutter/lib/rest/judo_api_client/update_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "CLASS_OPERATION" }}
+                {{> flutter/lib/rest/judo_api_client/operation_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
         }
     {{/ each }}

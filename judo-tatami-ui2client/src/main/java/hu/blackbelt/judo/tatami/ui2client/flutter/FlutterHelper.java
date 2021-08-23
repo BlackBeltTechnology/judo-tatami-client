@@ -1268,18 +1268,18 @@ public class FlutterHelper {
         List<RestMethod> methods = new ArrayList<>();
 
         application.getDataElements().forEach(dataElementType -> {
-            ClassType dataElement = (ClassType) dataElementType;
-            dataElement.getBehaviours().forEach(classBehaviourType -> {
+            ClassType classType = (ClassType) dataElementType;
+            classType.getBehaviours().forEach(classBehaviourType -> {
                 ClassBehaviourType behaviour = (ClassBehaviourType) classBehaviourType;
                 if (behaviour.getName().equals(ClassBehaviourType.TEMPLATE.getName())) {
-                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
-                    String methodName = prefix + "GetTemplate" + className(dataElement.getName());
+                    String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+                    String methodName = prefix + "GetTemplate" + className(classType.getName());
                     RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(dataElement, ""),
+                            restReturnTypeName(classType, ""),
                             methodName,
-                            dataElement,
-                            behaviour,
-                            getRestPathForClassType(dataElement, "/~template"),
+                            classType,
+                            "CLASS_TEMPLATE",
+                            getRestPathForClassType(classType, "/~template"),
                             "GET"
                     );
                     restMethod.addNamedParam("Options", "options");
@@ -1287,14 +1287,14 @@ public class FlutterHelper {
                     methods.add(restMethod);
                 }
                 if (behaviour.getName().equals(ClassBehaviourType.REFRESH.getName())) {
-                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
-                    String methodName = prefix + "RefreshInstance" + className(dataElement.getName());
+                    String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+                    String methodName = prefix + "RefreshInstance" + className(classType.getName());
                     RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(dataElement, ""),
+                            restReturnTypeName(classType, ""),
                             methodName,
-                            dataElement,
-                            behaviour,
-                            getRestPathForClassType(dataElement, "/~get"),
+                            classType,
+                            "CLASS_REFRESH",
+                            getRestPathForClassType(classType, "/~get"),
                             "POST"
                     );
                     restMethod.addParam("String",  "xJudoSignedIdentifier");
@@ -1304,14 +1304,14 @@ public class FlutterHelper {
                     methods.add(restMethod);
                 }
                 if (behaviour.getName().equals(ClassBehaviourType.DELETE.getName())) {
-                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
-                    String methodName = prefix + "DeleteInstance" + className(dataElement.getName());
+                    String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+                    String methodName = prefix + "DeleteInstance" + className(classType.getName());
                     RestMethod restMethod = new RestMethod(
                             "void",
                             methodName,
-                            dataElement,
-                            behaviour,
-                            getRestPathForClassType(dataElement, "/~delete"),
+                            classType,
+                            "CLASS_DELETE",
+                            getRestPathForClassType(classType, "/~delete"),
                             "POST"
                     );
                     restMethod.addParam("String",  "xJudoSignedIdentifier");
@@ -1320,14 +1320,14 @@ public class FlutterHelper {
                     methods.add(restMethod);
                 }
                 if (behaviour.getName().equals(ClassBehaviourType.VALIDATE_UPDATE.getName())) {
-                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
-                    String methodName = prefix + "ValidateUpdateInstance" + className(dataElement.getName());
+                    String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+                    String methodName = prefix + "ValidateUpdateInstance" + className(classType.getName());
                     RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(dataElement, ""),
+                            restReturnTypeName(classType, ""),
                             methodName,
-                            dataElement,
-                            behaviour,
-                            getRestPathForClassType(dataElement, "/~validate"),
+                            classType,
+                            "CLASS_VALIDATE_UPDATE",
+                            getRestPathForClassType(classType, "/~validate"),
                             "POST"
                     );
                     restMethod.addParam("String",  "xJudoSignedIdentifier");
@@ -1337,14 +1337,14 @@ public class FlutterHelper {
                     methods.add(restMethod);
                 }
                 if (behaviour.getName().equals(ClassBehaviourType.UPDATE.getName())) {
-                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
-                    String methodName = prefix + "UpdateInstance" + className(dataElement.getName());
+                    String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+                    String methodName = prefix + "UpdateInstance" + className(classType.getName());
                     RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(dataElement, ""),
+                            restReturnTypeName(classType, ""),
                             methodName,
-                            dataElement,
-                            behaviour,
-                            getRestPathForClassType(dataElement, "/~update"),
+                            classType,
+                            "CLASS_UPDATE",
+                            getRestPathForClassType(classType, "/~update"),
                             "POST"
                     );
                     restMethod.addParam("String",  "xJudoSignedIdentifier");
@@ -1353,6 +1353,23 @@ public class FlutterHelper {
 
                     methods.add(restMethod);
                 }
+            });
+            classType.getOperations().forEach(operation -> {
+                String prefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
+                String methodName = prefix + className(operation.getName());
+                RestMethod restMethod = new RestMethod(
+                        "void",
+                        methodName,
+                        classType,
+                        "CLASS_OPERATION",
+                        getRestPathForClassType(classType, "/" + operation.getName()),
+                        "POST"
+                );
+                restMethod.addParam("String",  "xJudoSignedIdentifier");
+                restMethod.addParam("RestSerializable",  "input");
+                restMethod.addNamedParam("Options", "options");
+
+                methods.add(restMethod);
             });
         });
 
