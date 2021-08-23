@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.tatami.ui2client.flutter;
 
-import hu.blackbelt.judo.meta.ui.data.ClassBehaviourType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 
 import java.util.*;
@@ -11,11 +10,11 @@ public class RestMethod {
     private final String returnType;
     private final String name;
     private final ClassType forClass;
-    private final ClassBehaviourType behaviour;
+    private final String behaviour;
     private final List<RestParam> params = new ArrayList<>();
     private final List<RestParam> namedParams = new ArrayList<>();
 
-    RestMethod(String returnType, String name, ClassType forClass, ClassBehaviourType behaviour, String path, String methodType) {
+    RestMethod(String returnType, String name, ClassType forClass, String behaviour, String path, String methodType) {
         this.returnType = returnType;
         this.name = name;
         this.forClass = forClass;
@@ -44,7 +43,7 @@ public class RestMethod {
         return forClass;
     }
 
-    public ClassBehaviourType getBehaviour() {
+    public String getBehaviour() {
         return behaviour;
     }
 
