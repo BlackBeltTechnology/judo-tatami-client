@@ -20,6 +20,7 @@ class {{ ownClassName }} extends RestSerializable {
             {{~/ each ~}} ]';
     }
 
+    @override
     fromJson(Map<String, dynamic> json) {
         if (json == null) return;
 

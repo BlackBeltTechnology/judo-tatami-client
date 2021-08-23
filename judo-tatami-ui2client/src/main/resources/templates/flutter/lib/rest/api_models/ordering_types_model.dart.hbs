@@ -9,6 +9,7 @@ class {{ ownClassName }} extends RestSerializable {
         return '{{ ownClassName }}[attribute=$attribute, descending=$descending, ]';
     }
 
+    @override
     fromJson(Map<String, dynamic> json) {
         if (json == null) return;
 

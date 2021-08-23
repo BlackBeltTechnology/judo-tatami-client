@@ -1,13 +1,6 @@
 final path = '{{ restMethod.path }}';
 
-final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
-headerParams['Accept'] = 'application/json';
-
-final opt = options ?? Options();
-opt.headers = headerParams;
-opt.method = '{{ restMethod.methodType }}';
-opt.responseType = ResponseType.plain;
-opt.receiveDataWhenStatusError = true;
+final opt = createQueryOptions(options, null);
 
 final response = await getDio().request<String>(path, options: opt);
 

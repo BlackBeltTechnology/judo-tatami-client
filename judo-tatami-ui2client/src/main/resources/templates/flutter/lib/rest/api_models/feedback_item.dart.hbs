@@ -11,6 +11,7 @@ class {{ name }} extends RestSerializable {
         return '{{ name }}[code=$code, level=$level, location=$location, ]';
     }
 
+    @override
     fromJson(Map<String, dynamic> json) {
         if (json == null) return;
 

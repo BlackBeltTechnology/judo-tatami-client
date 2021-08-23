@@ -10,6 +10,7 @@ class {{ ownClassName }} extends RestSerializable {
         return '{{ ownClassName }}[lastItem=$lastItem, limit=$limit, reverse=$reverse, ]';
     }
 
+    @override
     fromJson(Map<String, dynamic> json) {
         if (json == null) return;
 
