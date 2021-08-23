@@ -249,7 +249,7 @@ public class FlutterHelper {
 
         //utilities
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
-        context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
+		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
@@ -491,7 +491,7 @@ public class FlutterHelper {
                                     .replaceAll("_", "::")
                                     .split("::"))
                                     .map(t -> StringUtils.capitalize(t))
-                                    .collect(Collectors.joining())
+                            .collect(Collectors.joining())
                     ))
                     .collect(Collectors.joining());
         }
@@ -1017,8 +1017,8 @@ public class FlutterHelper {
 
     public static String storeFolderPath(ClassType actor) {
         return "lib/"
-                .concat(getFileNameVersion(actor.getSimpleName()))
-                .concat("/store/");
+            .concat(getFileNameVersion(actor.getSimpleName()))
+            .concat("/store/");
     }
 
     public static String storeClassRelativePath(ClassType type) {
@@ -1131,10 +1131,10 @@ public class FlutterHelper {
                                                     if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
                                                         methods.add(new ExcludedRestMethod(relationUri, relationKeys));
                                                     }
-                                                });
                                     });
-                        }
-                    });
+                            });
+                    }
+                });
         });
 
         return methods;
