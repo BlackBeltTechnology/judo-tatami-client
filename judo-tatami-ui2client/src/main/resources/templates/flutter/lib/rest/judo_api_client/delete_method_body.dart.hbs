@@ -1,0 +1,13 @@
+final path = '{{ restMethod.path }}';
+
+if (xJudoSignedIdentifier == null) {
+    throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
+}
+
+final opt = createCommandOptions(options, xJudoSignedIdentifier, null);
+
+final response = await getDio().request<String>(path, options: opt);
+
+if (response.statusCode >= 400) {
+    throw ApiException(response.statusCode, response.data);
+}

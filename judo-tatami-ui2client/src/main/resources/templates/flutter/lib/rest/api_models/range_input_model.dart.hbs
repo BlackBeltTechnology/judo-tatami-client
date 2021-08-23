@@ -13,6 +13,7 @@ class {{ ownClassName }} extends RestSerializable {
         return '{{ ownClassName }}[owner=$owner,queryCustomizer=$queryCustomizer]';
     }
 
+    @override
     fromJson(Map<String, dynamic> json) {
         if (json == null) return;
 

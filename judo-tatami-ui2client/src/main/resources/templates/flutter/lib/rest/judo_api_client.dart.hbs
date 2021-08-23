@@ -13,6 +13,44 @@ class JudoApiClient {
         return _dio;
     }
 
+    Options createCommandOptions(Options options, String xJudoSignedIdentifier, RestSerializable queryCustomizer) {
+        final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+        headerParams['Accept'] = 'application/json';
+
+        if (xJudoSignedIdentifier != null) {
+            headerParams['X-Judo-SignedIdentifier'] = xJudoSignedIdentifier;
+        }
+
+        if (queryCustomizer != null) {
+            headerParams['Content-Type'] = 'application/json';
+        }
+
+        final opt = options ?? Options();
+        opt.headers = headerParams;
+        opt.method = 'POST';
+        opt.responseType = ResponseType.plain;
+        opt.receiveDataWhenStatusError = true;
+
+        return opt;
+    }
+
+    Options createQueryOptions(Options options, String xJudoSignedIdentifier) {
+        final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+        headerParams['Accept'] = 'application/json';
+
+        if (xJudoSignedIdentifier != null) {
+            headerParams['X-Judo-SignedIdentifier'] = xJudoSignedIdentifier;
+        }
+
+        final opt = options ?? Options();
+        opt.headers = headerParams;
+        opt.method = 'GET';
+        opt.responseType = ResponseType.plain;
+        opt.receiveDataWhenStatusError = true;
+
+        return opt;
+    }
+
     {{# each (restMethods application) as |restMethod| }}
         Future<{{ restMethod.returnType }}> {{ restMethod.name }}(
             {{# each restMethod.params as |param| }}
@@ -31,6 +69,9 @@ class JudoApiClient {
             {{/ eq }}
             {{# eq restMethod.behaviour.name "REFRESH" }}
                 {{> flutter/lib/rest/judo_api_client/refresh_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour.name "DELETE" }}
+                {{> flutter/lib/rest/judo_api_client/delete_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
         }
     {{/ each }}

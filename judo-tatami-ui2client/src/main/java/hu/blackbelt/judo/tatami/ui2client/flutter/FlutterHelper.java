@@ -1303,6 +1303,22 @@ public class FlutterHelper {
 
                     methods.add(restMethod);
                 }
+                if (behaviour.getName().equals(ClassBehaviourType.DELETE.getName())) {
+                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
+                    String methodName = prefix + "DeleteInstance" + className(dataElement.getName());
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            methodName,
+                            dataElement,
+                            behaviour,
+                            getRestPathForClassType(dataElement, "/~delete"),
+                            "POST"
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addNamedParam("Options", "options");
+
+                    methods.add(restMethod);
+                }
             });
         });
 
