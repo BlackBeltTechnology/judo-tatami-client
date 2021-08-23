@@ -1,4 +1,4 @@
-onPressed:{{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }} ownerStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
+onPressed:{{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
     {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}();
     cloned.updateWith(targetStore);
     var ret = await navigation.open(Routes.{{ pageClassVariableName action.target }},
