@@ -1267,6 +1267,22 @@ public class FlutterHelper {
     public static List<RestMethod> restMethods(Application application) {
         List<RestMethod> methods = new ArrayList<>();
 
+        ClassType principal = application.getPrincipal();
+        if (principal != null) {
+            String methodName = StringUtils.uncapitalize(fqClass(principal.getTransferObjectTypeName()));
+            RestMethod restMethod = new RestMethod(
+                    restReturnTypeName(principal, ""),
+                    methodName,
+                    principal,
+                    "PRINCIPAL",
+                    getRestPathForClassType(principal, "/~principal").replace("Principal", ""),// remove unnecessary suffix
+                    "GET"
+            );
+            restMethod.addNamedParam("Options", "options");
+
+            methods.add(restMethod);
+        }
+
         application.getDataElements().forEach(dataElementType -> {
             ClassType classType = (ClassType) dataElementType;
             classType.getBehaviours().forEach(classBehaviourType -> {
