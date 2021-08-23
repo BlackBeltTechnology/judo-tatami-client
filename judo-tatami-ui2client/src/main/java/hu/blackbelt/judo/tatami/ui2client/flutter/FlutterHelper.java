@@ -249,10 +249,11 @@ public class FlutterHelper {
 
         //utilities
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
-		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
+        context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -490,7 +491,7 @@ public class FlutterHelper {
                                     .replaceAll("_", "::")
                                     .split("::"))
                                     .map(t -> StringUtils.capitalize(t))
-                            .collect(Collectors.joining())
+                                    .collect(Collectors.joining())
                     ))
                     .collect(Collectors.joining());
         }
@@ -1016,8 +1017,8 @@ public class FlutterHelper {
 
     public static String storeFolderPath(ClassType actor) {
         return "lib/"
-            .concat(getFileNameVersion(actor.getSimpleName()))
-            .concat("/store/");
+                .concat(getFileNameVersion(actor.getSimpleName()))
+                .concat("/store/");
     }
 
     public static String storeClassRelativePath(ClassType type) {
@@ -1103,37 +1104,37 @@ public class FlutterHelper {
             ClassType classType = (ClassType) dataElementType;
 
             classType.getBehaviours().stream()
-                .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
-                .forEach(classBehaviourType -> {
-                    String operation = classBehavioursToExclude.get(classBehaviourType);
-                    String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
-                    List<String> classKeys = getKeysForExclusion(classType);
+                    .filter(classBehaviourType -> classBehavioursToExclude.keySet().stream().anyMatch(it -> classBehaviourType == it))
+                    .forEach(classBehaviourType -> {
+                        String operation = classBehavioursToExclude.get(classBehaviourType);
+                        String classUri = baseUrl + "/" + fqRestName(classType.getName()) + "/~" + operation;
+                        List<String> classKeys = getKeysForExclusion(classType);
 
-                    if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
-                        methods.add(new ExcludedRestMethod(classUri, classKeys));
-                    }
+                        if (!classKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(classUri))) {
+                            methods.add(new ExcludedRestMethod(classUri, classKeys));
+                        }
 
-                    // drill down only on UPDATE operations!
-                    if (classBehaviourType == ClassBehaviourType.UPDATE) {
-                        classType.getRelations().stream()
-                            .filter(RelationType::getIsRelationKindAssociation)
-                            .forEach(relation -> {
+                        // drill down only on UPDATE operations!
+                        if (classBehaviourType == ClassBehaviourType.UPDATE) {
+                            classType.getRelations().stream()
+                                    .filter(RelationType::getIsRelationKindAssociation)
+                                    .forEach(relation -> {
 
-                                relation.getBehaviours()
-                                    .stream()
-                                    .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
-                                    .forEach(relationBehaviourType -> {
-                                        String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
-                                        String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
-                                        List<String> relationKeys = getKeysForExclusion(relation.getTarget());
+                                        relation.getBehaviours()
+                                                .stream()
+                                                .filter(relationBehaviourType -> relationBehavioursToExclude.keySet().stream().anyMatch(it -> relationBehaviourType == it))
+                                                .forEach(relationBehaviourType -> {
+                                                    String relationOperation = relationBehavioursToExclude.get(relationBehaviourType);
+                                                    String relationUri = classUri + "/" + relation.getName() + "/~" + relationOperation;
+                                                    List<String> relationKeys = getKeysForExclusion(relation.getTarget());
 
-                                        if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
-                                            methods.add(new ExcludedRestMethod(relationUri, relationKeys));
-                                        }
+                                                    if (!relationKeys.isEmpty() && methods.stream().noneMatch(it -> it.getUri().equals(relationUri))) {
+                                                        methods.add(new ExcludedRestMethod(relationUri, relationKeys));
+                                                    }
+                                                });
                                     });
-                            });
-                    }
-                });
+                        }
+                    });
         });
 
         return methods;
@@ -1369,5 +1370,9 @@ public class FlutterHelper {
     public static String getActionLoadingStateName(Action action) {
         String name = action.eClass().getInstanceClass().getSimpleName() + "LoadingState";
         return name.substring(0, 1).toLowerCase() + name.substring(1);
+    }
+
+    public static int getItemValue(List<Action> items, Action item) {
+        return items.indexOf(item);
     }
 }
