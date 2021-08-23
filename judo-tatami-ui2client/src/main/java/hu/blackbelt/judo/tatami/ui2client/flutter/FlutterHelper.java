@@ -1319,6 +1319,40 @@ public class FlutterHelper {
 
                     methods.add(restMethod);
                 }
+                if (behaviour.getName().equals(ClassBehaviourType.VALIDATE_UPDATE.getName())) {
+                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
+                    String methodName = prefix + "ValidateUpdateInstance" + className(dataElement.getName());
+                    RestMethod restMethod = new RestMethod(
+                            restReturnTypeName(dataElement, ""),
+                            methodName,
+                            dataElement,
+                            behaviour,
+                            getRestPathForClassType(dataElement, "/~validate"),
+                            "POST"
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    methods.add(restMethod);
+                }
+                if (behaviour.getName().equals(ClassBehaviourType.UPDATE.getName())) {
+                    String prefix = StringUtils.uncapitalize(fqClass(dataElement.getTransferObjectTypeName()));
+                    String methodName = prefix + "UpdateInstance" + className(dataElement.getName());
+                    RestMethod restMethod = new RestMethod(
+                            restReturnTypeName(dataElement, ""),
+                            methodName,
+                            dataElement,
+                            behaviour,
+                            getRestPathForClassType(dataElement, "/~update"),
+                            "POST"
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    methods.add(restMethod);
+                }
             });
         });
 
