@@ -67,7 +67,6 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
 {{# if relation.isRelationBehaviourTypeRangeable }}
     {{# unless (isAccessTablePage page) }}
         {{# unless relation.isMemberTypeTransient }}
-    var addFilterButtonKey = GlobalKey();
 
     var dialogHelperStore = {{ dialogStoreClassName page relation.name }}();
     dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
@@ -113,23 +112,20 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
               children: [
                 Row(
                   children: [
-                    JudoButton(
-                        key: addFilterButtonKey,
+                    JudoPopupButton(
                         col: 1,
                         alignment: Alignment.center,
                         icon: Icon(Icons.add),
                         label: AppLocalizations.of(context).lookUpValue(context, 'Add Filter'),
-                        onPressed: () async {
-                            FilterStore selectedAttribute = await judoShowMenu<FilterStore>(
-                                buttonKey: addFilterButtonKey,
-                                items: getPopupMenuAttributeItems(context, dialogHelperStore.selectableFilters),
-                                context: context,
-                            );
-                            if (selectedAttribute != null) {
-                                selectedAttribute.setWidgetLabel(context);
-                                dialogHelperStore.addNewFilter(selectedAttribute);
-                            }
-                        },
+                        items: Map<FilterStore, JudoMenuItemData>.fromIterable(dialogHelperStore.selectableFilters,
+                            key: (item) => item,
+                            value: (item) => JudoMenuItemData(
+                            value: item,
+                            label: AppLocalizations.of(context).lookUpValue(context, item.attributeLabel),
+                            onSelected: () {
+                                item.setWidgetLabel(context);
+                                dialogHelperStore.addNewFilter(item);
+                            })),
                     ),
                     Observer(
                       builder: (_) => dialogHelperStore.searchButtonEnabled ? 
@@ -168,6 +164,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                               ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
+                          pageStore.pageState
                         ),
                       ),
                     ),
