@@ -13,7 +13,7 @@ class JudoApiClient {
         return _dio;
     }
 
-    Options createCommandOptions(Options options, String xJudoSignedIdentifier, RestSerializable queryCustomizer) {
+    Options createCommandOptions(Options options, String xJudoSignedIdentifier, RestSerializable data) {
         final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
         headerParams['Accept'] = 'application/json';
 
@@ -21,7 +21,7 @@ class JudoApiClient {
             headerParams['X-Judo-SignedIdentifier'] = xJudoSignedIdentifier;
         }
 
-        if (queryCustomizer != null) {
+        if (data != null) {
             headerParams['Content-Type'] = 'application/json';
         }
 
@@ -72,6 +72,12 @@ class JudoApiClient {
             {{/ eq }}
             {{# eq restMethod.behaviour.name "DELETE" }}
                 {{> flutter/lib/rest/judo_api_client/delete_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour.name "VALIDATE_UPDATE" }}
+                {{> flutter/lib/rest/judo_api_client/validate_update_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour.name "UPDATE" }}
+                {{> flutter/lib/rest/judo_api_client/update_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
         }
     {{/ each }}
