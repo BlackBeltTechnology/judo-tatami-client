@@ -1249,204 +1249,94 @@ public class FlutterHelper {
     public static List<RestMethod> restMethods(Application application) {
         List<RestMethod> methods = new ArrayList<>();
 
-        ClassType principal = application.getPrincipal();
-        if (principal != null) {
-            String methodName = StringUtils.uncapitalize(fqClass(principal.getTransferObjectTypeName()));
-            RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(principal, ""),
-                    methodName,
-                    principal,
-                    "PRINCIPAL",
-                    getRestPathForClassType(principal, "/~principal").replace("Principal", ""),// remove unnecessary suffix
-                    "GET",
-                    null
-            );
-            restMethod.addNamedParam("Options", "options");
+        List<ClassType> classTypesList = application.getDataElements().stream()
+                .filter(f -> !((ClassType) f).isIsActor())
+                .map(c -> (ClassType) c)
+                .collect(Collectors.toList());
 
-            methods.add(restMethod);
-        }
+        classTypesList.forEach(classType -> {
+            String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
+            if (classType.getIsClassBehaviourTypeTemplateable()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(classType, ""),
+                        prefix + "GetTemplate" + className(classType.getName()),
+                        classType,
+                        "CLASS_TEMPLATE",
+                        getRestPathForClassType(classType, "/~template"),
+                        "GET",
+                        null
+                );
+                restMethod.addNamedParam("Options", "options");
 
-        application.getDataElements().forEach(dataElementType -> {
-            ClassType classType = (ClassType) dataElementType;
-            if (classType.getTransferObjectTypeName() != null) {
-                String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
-                if (classType.getIsClassBehaviourTypeTemplateable()) {
-                    RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(classType, ""),
-                            prefix + "GetTemplate" + className(classType.getName()),
-                            classType,
-                            "CLASS_TEMPLATE",
-                            getRestPathForClassType(classType, "/~template"),
-                            "GET",
-                            null
-                    );
-                    restMethod.addNamedParam("Options", "options");
-
-                    methods.add(restMethod);
-                }
-                if (classType.getIsClassBehaviourTypeRefreshable()) {
-                    RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(classType, ""),
-                            prefix + "RefreshInstance" + className(classType.getName()),
-                            classType,
-                            "CLASS_REFRESH",
-                            getRestPathForClassType(classType, "/~get"),
-                            "POST",
-                            null
-                    );
-                    restMethod.addParam("String", "xJudoSignedIdentifier");
-                    restMethod.addNamedParam("RestSerializable", "queryCustomizer");
-                    restMethod.addNamedParam("Options", "options");
-
-                    methods.add(restMethod);
-                }
-                if (classType.getIsClassBehaviourTypeDeletable()) {
-                    RestMethod restMethod = new RestMethod(
-                            "void",
-                            prefix + "DeleteInstance" + className(classType.getName()),
-                            classType,
-                            "CLASS_DELETE",
-                            getRestPathForClassType(classType, "/~delete"),
-                            "POST",
-                            null
-                    );
-                    restMethod.addParam("String", "xJudoSignedIdentifier");
-                    restMethod.addNamedParam("Options", "options");
-
-                    methods.add(restMethod);
-                }
-                if (classType.getIsClassBehaviourTypeUpdateValidatable()) {
-                    RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(classType, ""),
-                            prefix + "ValidateUpdateInstance" + className(classType.getName()),
-                            classType,
-                            "CLASS_VALIDATE_UPDATE",
-                            getRestPathForClassType(classType, "/~validate"),
-                            "POST",
-                            null
-                    );
-                    restMethod.addParam("String", "xJudoSignedIdentifier");
-                    restMethod.addParam("RestSerializable", "input");
-                    restMethod.addNamedParam("Options", "options");
-
-                    methods.add(restMethod);
-                }
-                if (classType.getIsClassBehaviourTypeUpdatable()) {
-                    RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(classType, ""),
-                            prefix + "UpdateInstance" + className(classType.getName()),
-                            classType,
-                            "CLASS_UPDATE",
-                            getRestPathForClassType(classType, "/~update"),
-                            "POST",
-                            null
-                    );
-                    restMethod.addParam("String", "xJudoSignedIdentifier");
-                    restMethod.addParam("RestSerializable", "input");
-                    restMethod.addNamedParam("Options", "options");
-
-                    methods.add(restMethod);
-                }
+                methods.add(restMethod);
             }
 
-            classType.getRelations().forEach(relationType -> {
-                String relationPrefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
-                relationType.getTarget().getRelations().forEach(targetRelationType -> {
-                    if (targetRelationType.getIsRelationBehaviourTypeListable() && !targetRelationType.isIsCollection()) {
-                        RestMethod restMethod = new RestMethod(
-                                restReturnTypeName(targetRelationType.getTarget(), ""),
-                                relationPrefix + "List" + fqClass(targetRelationType.getName()),
-                                relationType.getTarget(),
-                                "RELATION_GET_SINGLE",
-                                getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~get"),
-                                "POST",
-                                null
-                        );
-                        restMethod.addParam("String",  "xJudoSignedIdentifier");
-                        restMethod.addParam("RestSerializable",  "input");
-                        restMethod.addNamedParam("Options", "options");
+            if (classType.getIsClassBehaviourTypeRefreshable()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(classType, ""),
+                        prefix + "RefreshInstance" + className(classType.getName()),
+                        classType,
+                        "CLASS_REFRESH",
+                        getRestPathForClassType(classType, "/~get"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("String", "xJudoSignedIdentifier");
+                restMethod.addNamedParam("RestSerializable", "queryCustomizer");
+                restMethod.addNamedParam("Options", "options");
 
-                        // prevent insertion of duplicates
-                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                            methods.add(restMethod);
-                        }
-                    }
-                    if (targetRelationType.getIsRelationBehaviourTypeListable() && targetRelationType.isIsCollection()) {
-                        RestMethod restMethod = new RestMethod(
-                                "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
-                                relationPrefix + "List" + fqClass(targetRelationType.getName()),
-                                relationType.getTarget(),
-                                "RELATION_GET_COLLECTION",
-                                getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~list"),
-                                "POST",
-                                restReturnTypeName(targetRelationType.getTarget(), "")
-                        );
-                        restMethod.addParam("String",  "xJudoSignedIdentifier");
-                        restMethod.addNamedParam("RestSerializable",  "input");
-                        restMethod.addNamedParam("Options", "options");
+                methods.add(restMethod);
+            }
 
-                        // prevent insertion of duplicates
-                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                            methods.add(restMethod);
-                        }
-                    }
-                    if (targetRelationType.getIsRelationBehaviourTypeSetable()) {
-                        RestMethod restMethod = new RestMethod(
-                                "void",
-                                relationPrefix + "SetReference" + fqClass(targetRelationType.getName()),
-                                relationType.getTarget(),
-                                "RELATION_SET",
-                                getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
-                                "POST",
-                                null
-                        );
-                        restMethod.addParam("String",  "xJudoSignedIdentifier");
-                        restMethod.addParam("RestSerializable",  "input");
-                        restMethod.addNamedParam("Options", "options");
+            if (classType.getIsClassBehaviourTypeDeletable()) {
+                RestMethod restMethod = new RestMethod(
+                        "void",
+                        prefix + "DeleteInstance" + className(classType.getName()),
+                        classType,
+                        "CLASS_DELETE",
+                        getRestPathForClassType(classType, "/~delete"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("String", "xJudoSignedIdentifier");
+                restMethod.addNamedParam("Options", "options");
 
-                        // prevent insertion of duplicates
-                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                            methods.add(restMethod);
-                        }
-                    }
-                    if (targetRelationType.getIsRelationBehaviourTypeUnsetable()) {
-                        RestMethod restMethod = new RestMethod(
-                                "void",
-                                relationPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
-                                relationType.getTarget(),
-                                "RELATION_UNSET",
-                                getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
-                                "POST",
-                                null
-                        );
-                        restMethod.addParam("String",  "xJudoSignedIdentifier");
-                        restMethod.addNamedParam("Options", "options");
+                methods.add(restMethod);
+            }
 
-                        // prevent insertion of duplicates
-                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                            methods.add(restMethod);
-                        }
-                    }
-                    if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
-                        RestMethod restMethod = new RestMethod(
-                                "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
-                                relationPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
-                                relationType.getTarget(),
-                                "RELATION_RANGE",
-                                getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
-                                "POST",
-                                restReturnTypeName(targetRelationType.getTarget(), "")
-                        );
-                        restMethod.addNamedParam("Options", "options");
-                        restMethod.addNamedParam("RestSerializable", "input");
+            if (classType.getIsClassBehaviourTypeUpdateValidatable()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(classType, ""),
+                        prefix + "ValidateUpdateInstance" + className(classType.getName()),
+                        classType,
+                        "CLASS_VALIDATE_UPDATE",
+                        getRestPathForClassType(classType, "/~validate"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("String", "xJudoSignedIdentifier");
+                restMethod.addParam("RestSerializable", "input");
+                restMethod.addNamedParam("Options", "options");
 
-                        // prevent insertion of duplicates
-                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                            methods.add(restMethod);
-                        }
-                    }
-                });
-            });
+                methods.add(restMethod);
+            }
+
+            if (classType.getIsClassBehaviourTypeUpdatable()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(classType, ""),
+                        prefix + "UpdateInstance" + className(classType.getName()),
+                        classType,
+                        "CLASS_UPDATE",
+                        getRestPathForClassType(classType, "/~update"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("String", "xJudoSignedIdentifier");
+                restMethod.addParam("RestSerializable", "input");
+                restMethod.addNamedParam("Options", "options");
+
+                methods.add(restMethod);
+            }
 
             classType.getOperations().forEach(operation -> {
                 String operationPrefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
@@ -1464,6 +1354,133 @@ public class FlutterHelper {
                 restMethod.addNamedParam("Options", "options");
 
                 methods.add(restMethod);
+            });
+
+            classType.getRelations().forEach(relationType -> {
+                String relationPrefix = StringUtils.uncapitalize(fqVariable(classType.getName()));
+                if (relationType.getIsRelationBehaviourTypeRangeable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "List<" + restReturnTypeName(relationType.getTarget(), "") + ">",
+                            relationPrefix + "GetRangeReference" + fqClass(relationType.getName()),
+                            classType,
+                            "RELATION_RANGE",
+                            getRestPathForClassType(classType, "/" + relationType.getName() + "/~range"),
+                            "POST",
+                            restReturnTypeName(relationType.getTarget(), "")
+                    );
+                    restMethod.addNamedParam("Options", "options");
+                    restMethod.addNamedParam("RestSerializable", "input");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+            });
+        });
+
+        List<RelationType> relationTypes = application.getRelationTypes();
+
+        relationTypes.forEach(relationType -> {
+            String relationPrefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
+            relationType.getTarget().getRelations().forEach(targetRelationType -> {
+                if (targetRelationType.getIsRelationBehaviourTypeListable() && !targetRelationType.isIsCollection()) {
+                    RestMethod restMethod = new RestMethod(
+                            restReturnTypeName(targetRelationType.getTarget(), ""),
+                            relationPrefix + "List" + fqClass(targetRelationType.getName()),
+                            relationType.getTarget(),
+                            "RELATION_GET_SINGLE",
+                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~get"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+
+                if (targetRelationType.getIsRelationBehaviourTypeListable() && targetRelationType.isIsCollection()) {
+                    RestMethod restMethod = new RestMethod(
+                            "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
+                            relationPrefix + "List" + fqClass(targetRelationType.getName()),
+                            relationType.getTarget(),
+                            "RELATION_GET_COLLECTION",
+                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~list"),
+                            "POST",
+                            restReturnTypeName(targetRelationType.getTarget(), "")
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addNamedParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+
+                if (targetRelationType.getIsRelationBehaviourTypeSetable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "SetReference" + fqClass(targetRelationType.getName()),
+                            relationType.getTarget(),
+                            "RELATION_SET",
+                            getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+
+                if (targetRelationType.getIsRelationBehaviourTypeUnsetable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
+                            relationType.getTarget(),
+                            "RELATION_UNSET",
+                            getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+
+                if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
+                            relationPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
+                            relationType.getTarget(),
+                            "RELATION_RANGE",
+                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
+                            "POST",
+                            restReturnTypeName(targetRelationType.getTarget(), "")
+                    );
+                    restMethod.addNamedParam("Options", "options");
+                    restMethod.addNamedParam("RestSerializable", "input");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
             });
         });
 
