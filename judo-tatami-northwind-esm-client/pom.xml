@@ -115,7 +115,6 @@
             
             
             <!-- 2. Generate OpenAPI definitions -->
-            <!--
             <plugin>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
@@ -150,9 +149,7 @@
                     </dependency>
                 </dependencies>
             </plugin>
-            -->
             <!-- Generate UI model and client code -->
-            <!--
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -221,9 +218,7 @@
                     
                 </dependencies>
             </plugin>
-            -->
-            
-            
+
             <plugin>
                 <groupId>hu.blackbelt</groupId>
                 <artifactId>flutter-maven-plugin</artifactId>
