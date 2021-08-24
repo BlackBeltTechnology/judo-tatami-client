@@ -1267,10 +1267,9 @@ public class FlutterHelper {
 
         application.getDataElements().forEach(dataElementType -> {
             ClassType classType = (ClassType) dataElementType;
-            classType.getBehaviours().forEach(classBehaviourType -> {
-                ClassBehaviourType behaviour = (ClassBehaviourType) classBehaviourType;
+            if (classType.getTransferObjectTypeName() != null) {
                 String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
-                if (behaviour.getName().equals(ClassBehaviourType.TEMPLATE.getName())) {
+                if (classType.getIsClassBehaviourTypeTemplateable()) {
                     RestMethod restMethod = new RestMethod(
                             restReturnTypeName(classType, ""),
                             prefix + "GetTemplate" + className(classType.getName()),
@@ -1283,7 +1282,7 @@ public class FlutterHelper {
 
                     methods.add(restMethod);
                 }
-                if (behaviour.getName().equals(ClassBehaviourType.REFRESH.getName())) {
+                if (classType.getIsClassBehaviourTypeRefreshable()) {
                     RestMethod restMethod = new RestMethod(
                             restReturnTypeName(classType, ""),
                             prefix + "RefreshInstance" + className(classType.getName()),
@@ -1292,13 +1291,13 @@ public class FlutterHelper {
                             getRestPathForClassType(classType, "/~get"),
                             "POST"
                     );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addNamedParam("RestSerializable", "queryCustomizer");
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
                 }
-                if (behaviour.getName().equals(ClassBehaviourType.DELETE.getName())) {
+                if (classType.getIsClassBehaviourTypeDeletable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
                             prefix + "DeleteInstance" + className(classType.getName()),
@@ -1307,12 +1306,12 @@ public class FlutterHelper {
                             getRestPathForClassType(classType, "/~delete"),
                             "POST"
                     );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
                 }
-                if (behaviour.getName().equals(ClassBehaviourType.VALIDATE_UPDATE.getName())) {
+                if (classType.getIsClassBehaviourTypeUpdateValidatable()) {
                     RestMethod restMethod = new RestMethod(
                             restReturnTypeName(classType, ""),
                             prefix + "ValidateUpdateInstance" + className(classType.getName()),
@@ -1321,13 +1320,13 @@ public class FlutterHelper {
                             getRestPathForClassType(classType, "/~validate"),
                             "POST"
                     );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
-                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addParam("String", "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable", "input");
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
                 }
-                if (behaviour.getName().equals(ClassBehaviourType.UPDATE.getName())) {
+                if (classType.getIsClassBehaviourTypeUpdatable()) {
                     RestMethod restMethod = new RestMethod(
                             restReturnTypeName(classType, ""),
                             prefix + "UpdateInstance" + className(classType.getName()),
@@ -1336,62 +1335,60 @@ public class FlutterHelper {
                             getRestPathForClassType(classType, "/~update"),
                             "POST"
                     );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
-                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addParam("String", "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable", "input");
                     restMethod.addNamedParam("Options", "options");
 
                     methods.add(restMethod);
                 }
-            });
+            }
 
             classType.getRelations().forEach(relationType -> {
-                String prefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
+                String relationPrefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
                 relationType.getTarget().getRelations().forEach(targetRelationType -> {
-                    targetRelationType.getBehaviours().forEach(relationBehaviourType -> {
-                        if (relationBehaviourType.getName().equals(RelationBehaviourType.SET.getName())) {
-                            RestMethod restMethod = new RestMethod(
-                                    "void",
-                                    prefix + "SetReference" + fqClass(targetRelationType.getName()),
-                                    relationType.getTarget(),
-                                    "RELATION_SET",
-                                    getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
-                                    "POST"
-                            );
-                            restMethod.addParam("String",  "xJudoSignedIdentifier");
-                            restMethod.addParam("RestSerializable",  "input");
-                            restMethod.addNamedParam("Options", "options");
+                    if (targetRelationType.getIsRelationBehaviourTypeSetable()) {
+                        RestMethod restMethod = new RestMethod(
+                                "void",
+                                relationPrefix + "SetReference" + fqClass(targetRelationType.getName()),
+                                relationType.getTarget(),
+                                "RELATION_SET",
+                                getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
+                                "POST"
+                        );
+                        restMethod.addParam("String",  "xJudoSignedIdentifier");
+                        restMethod.addParam("RestSerializable",  "input");
+                        restMethod.addNamedParam("Options", "options");
 
-                            // prevent insertion of duplicates
-                            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                                methods.add(restMethod);
-                            }
+                        // prevent insertion of duplicates
+                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                            methods.add(restMethod);
                         }
-                        if (relationBehaviourType.getName().equals(RelationBehaviourType.UNSET.getName())) {
-                            RestMethod restMethod = new RestMethod(
-                                    "void",
-                                    prefix + "UnsetReference" + fqClass(targetRelationType.getName()),
-                                    relationType.getTarget(),
-                                    "RELATION_UNSET",
-                                    getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
-                                    "POST"
-                            );
-                            restMethod.addParam("String",  "xJudoSignedIdentifier");
-                            restMethod.addNamedParam("Options", "options");
+                    }
+                    if (targetRelationType.getIsRelationBehaviourTypeUnsetable()) {
+                        RestMethod restMethod = new RestMethod(
+                                "void",
+                                relationPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
+                                relationType.getTarget(),
+                                "RELATION_UNSET",
+                                getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
+                                "POST"
+                        );
+                        restMethod.addParam("String",  "xJudoSignedIdentifier");
+                        restMethod.addNamedParam("Options", "options");
 
-                            // prevent insertion of duplicates
-                            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                                methods.add(restMethod);
-                            }
+                        // prevent insertion of duplicates
+                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                            methods.add(restMethod);
                         }
-                    });
+                    }
                 });
             });
 
             classType.getOperations().forEach(operation -> {
-                String prefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
+                String operationPrefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
                 RestMethod restMethod = new RestMethod(
                         "void",
-                        prefix + className(operation.getName()),
+                        operationPrefix + className(operation.getName()),
                         classType,
                         "CLASS_OPERATION",
                         getRestPathForClassType(classType, "/" + operation.getName()),
