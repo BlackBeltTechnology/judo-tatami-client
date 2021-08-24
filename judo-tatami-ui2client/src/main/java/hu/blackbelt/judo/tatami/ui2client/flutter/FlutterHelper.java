@@ -1258,7 +1258,7 @@ public class FlutterHelper {
 
     private static String getRestPathForClassType(ClassType classType, String suffix) {
         String effectiveSuffix = suffix == null ? "" : suffix;
-        return "/" + stream(classType.getTransferObjectTypeName().split("::"))
+        return "/" + stream(classType.getName().split("::"))
                 .skip(1)
                 .filter(i -> !Objects.equals(i, "_default_transferobjecttypes"))
                 .collect(Collectors.joining("/")) + effectiveSuffix;
@@ -1376,6 +1376,7 @@ public class FlutterHelper {
 
             classType.getRelations().forEach(relationType -> {
                 String relationPrefix = StringUtils.uncapitalize(fqVariable(classType.getName()));
+
                 if (relationType.getIsRelationBehaviourTypeRangeable()) {
                     RestMethod restMethod = new RestMethod(
                             "List<" + restReturnTypeName(relationType.getTarget(), "") + ">",
@@ -1394,6 +1395,7 @@ public class FlutterHelper {
                         methods.add(restMethod);
                     }
                 }
+
                 if (relationType.getIsRelationBehaviourTypeSetable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
@@ -1413,6 +1415,7 @@ public class FlutterHelper {
                         methods.add(restMethod);
                     }
                 }
+
                 if (relationType.getIsRelationBehaviourTypeUnsetable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
@@ -1431,6 +1434,7 @@ public class FlutterHelper {
                         methods.add(restMethod);
                     }
                 }
+
                 if (relationType.getIsRelationBehaviourTypeAddable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
@@ -1450,6 +1454,7 @@ public class FlutterHelper {
                         methods.add(restMethod);
                     }
                 }
+
                 if (relationType.getIsRelationBehaviourTypeRemovable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
@@ -1475,41 +1480,83 @@ public class FlutterHelper {
         List<RelationType> relationTypes = application.getRelationTypes();
 
         relationTypes.forEach(relationType -> {
-            String relationPrefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
-            relationType.getTarget().getRelations().forEach(targetRelationType -> {
-                if (targetRelationType.getIsRelationBehaviourTypeListable() && !targetRelationType.isIsCollection()) {
-                    RestMethod restMethod = new RestMethod(
-                            restReturnTypeName(targetRelationType.getTarget(), ""),
-                            relationPrefix + "List" + fqClass(targetRelationType.getName()),
-                            relationType.getTarget(),
-                            "RELATION_GET_SINGLE",
-                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~get"),
-                            "POST",
-                            null
-                    );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
-                    restMethod.addParam("RestSerializable",  "input");
-                    restMethod.addNamedParam("Options", "options");
+            ClassType owner = (ClassType) relationType.getOwner();
+            String relationPrefix = StringUtils.uncapitalize(fqVariable(owner.getName()));
 
-                    // prevent insertion of duplicates
-                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                        methods.add(restMethod);
-                    }
+            if (relationType.getIsRelationBehaviourTypeListable() && !relationType.isIsCollection()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(relationType.getTarget(), ""),
+                        relationPrefix + "List" + fqClass(relationType.getName()),
+                        relationType.getTarget(),
+                        "RELATION_GET_SINGLE",
+                        getRestPathForClassType(owner, "/" + relationType.getName() + "/~get"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("String",  "xJudoSignedIdentifier");
+                restMethod.addParam("RestSerializable",  "input");
+                restMethod.addNamedParam("Options", "options");
+
+                // prevent insertion of duplicates
+                if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                    methods.add(restMethod);
                 }
+            }
 
-                if (targetRelationType.getIsRelationBehaviourTypeListable() && targetRelationType.isIsCollection()) {
+            if (relationType.getIsRelationBehaviourTypeListable() && relationType.isIsCollection()) {
+                RestMethod restMethod = new RestMethod(
+                        "List<" + restReturnTypeName(relationType.getTarget(), "") + ">",
+                        relationPrefix + "List" + fqClass(relationType.getName()),
+                        relationType.getTarget(),
+                        "RELATION_GET_COLLECTION",
+                        getRestPathForClassType(owner, "/" + relationType.getName() + "/~list"),
+                        "POST",
+                        restReturnTypeName(relationType.getTarget(), "")
+                );
+                restMethod.addParam("String",  "xJudoSignedIdentifier");
+                restMethod.addNamedParam("RestSerializable",  "input");
+                restMethod.addNamedParam("Options", "options");
+
+                // prevent insertion of duplicates
+                if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                    methods.add(restMethod);
+                }
+            }
+
+            if (relationType.getIsRelationBehaviourTypeCreatable()) {
+                RestMethod restMethod = new RestMethod(
+                        restReturnTypeName(relationType.getTarget(), ""),
+                        relationPrefix + "CreateInstance" + fqClass(relationType.getName()),
+                        owner,
+                        "RELATION_CREATE",
+                        getRestPathForClassType(owner, "/" + relationType.getName() + "/~create"),
+                        "POST",
+                        null
+                );
+                restMethod.addParam("RestSerializable",  "input");
+                restMethod.addNamedParam("Options", "options");
+
+                // prevent insertion of duplicates
+                if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                    methods.add(restMethod);
+                }
+            }
+
+            relationType.getTarget().getRelations().forEach(targetRelationType -> {
+                String relationTargetPrefix = StringUtils.uncapitalize(fqVariable(relationType.getTarget().getName()));
+
+                if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
                     RestMethod restMethod = new RestMethod(
                             "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
-                            relationPrefix + "List" + fqClass(targetRelationType.getName()),
+                            relationTargetPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
                             relationType.getTarget(),
-                            "RELATION_GET_COLLECTION",
-                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~list"),
+                            "RELATION_RANGE",
+                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
                             "POST",
                             restReturnTypeName(targetRelationType.getTarget(), "")
                     );
-                    restMethod.addParam("String",  "xJudoSignedIdentifier");
-                    restMethod.addNamedParam("RestSerializable",  "input");
                     restMethod.addNamedParam("Options", "options");
+                    restMethod.addNamedParam("RestSerializable", "input");
 
                     // prevent insertion of duplicates
                     if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -1520,7 +1567,7 @@ public class FlutterHelper {
                 if (targetRelationType.getIsRelationBehaviourTypeSetable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
-                            relationPrefix + "SetReference" + fqClass(targetRelationType.getName()),
+                            relationTargetPrefix + "SetReference" + fqClass(targetRelationType.getName()),
                             relationType.getTarget(),
                             "RELATION_SET",
                             getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
@@ -1540,7 +1587,7 @@ public class FlutterHelper {
                 if (targetRelationType.getIsRelationBehaviourTypeUnsetable()) {
                     RestMethod restMethod = new RestMethod(
                             "void",
-                            relationPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
+                            relationTargetPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
                             relationType.getTarget(),
                             "RELATION_UNSET",
                             getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
@@ -1549,25 +1596,6 @@ public class FlutterHelper {
                     );
                     restMethod.addParam("String",  "xJudoSignedIdentifier");
                     restMethod.addNamedParam("Options", "options");
-
-                    // prevent insertion of duplicates
-                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
-                        methods.add(restMethod);
-                    }
-                }
-
-                if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
-                    RestMethod restMethod = new RestMethod(
-                            "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
-                            relationPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
-                            relationType.getTarget(),
-                            "RELATION_RANGE",
-                            getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
-                            "POST",
-                            restReturnTypeName(targetRelationType.getTarget(), "")
-                    );
-                    restMethod.addNamedParam("Options", "options");
-                    restMethod.addNamedParam("RestSerializable", "input");
 
                     // prevent insertion of duplicates
                     if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {

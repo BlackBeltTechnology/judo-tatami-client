@@ -127,6 +127,22 @@ class JudoApiClient {
         return response;
     }
 
+    Future<Response<dynamic>> nonVoidCommandWithMandatoryInput(String path, RestSerializable input, Options options) async {
+        if (input == null) {
+            throw ApiException(400, 'Missing required param: input');
+        }
+
+        final opt = createCommandOptions(options, null, input);
+
+        final response = await getDio().request<String>(path, data: input.toJson(), options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
+        }
+
+        return response;
+    }
+
     Future<Response<dynamic>> nonVoidQueryWithoutIdentifier(String path, Options options) async {
         final opt = createQueryOptions(options, null);
 
@@ -177,6 +193,9 @@ class JudoApiClient {
             {{/ eq }}
             {{# eq restMethod.behaviour "RELATION_GET_COLLECTION" }}
                 {{> flutter/lib/rest/judo_api_client/relation_get_collection_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_CREATE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_create_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
             {{# eq restMethod.behaviour "RELATION_SET" }}
                 {{> flutter/lib/rest/judo_api_client/relation_set_method_body.dart.hbs restMethod=restMethod }}
