@@ -85,6 +85,7 @@
 						<configuration>
 							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/artifact</destination>
+							<ui>${basedir}/target/classes/esm/file/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
 							<additionalFiles>
 								<additionalFile>
@@ -111,6 +112,33 @@
 									<flutterClient>northwind__admin</flutterClient>
 									<path>lib/admin/rest/admin.yaml</path>
 									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-Admin-openapi.yaml</uri>
+								</additionalFile>
+							</additionalFiles>
+							<saveModels>true</saveModels>
+						</configuration>
+					</execution>
+
+					<execution>
+						<id>execute-esm-test-model-from-artifact-singleclient</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>default-workflow</goal>
+						</goals>
+						<configuration>
+							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
+							<destination>${basedir}/target/classes/esm/singleclient</destination>
+							<ui>${basedir}/target/classes/esm/file/northwind-ui.model</ui>
+							<modelName>northwind</modelName>
+							<actors>
+								<actor>
+									<flutterClient>northwind__authexternaluser</flutterClient>
+								</actor>
+							</actors>
+							<additionalFiles>
+								<additionalFile>
+									<flutterClient>northwind__authexternaluser</flutterClient>
+									<path>lib/auth_external_user/rest/auth_external_user.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthExternalUser-openapi.yaml</uri>
 								</additionalFile>
 							</additionalFiles>
 							<saveModels>true</saveModels>

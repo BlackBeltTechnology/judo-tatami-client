@@ -295,7 +295,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		destination.mkdirs();
 
 		for (ClientParam clientParam : actors) {
-			if (clientParam.getFlutterClient() != null) {
+			if (clientParam.getFlutterClient() != null && clientParam.getUri() != null && !clientParam.getUri().trim().equals(""))  {
 				try {
 					workflowHelper.loadFlutterClient(clientParam.getFlutterClient(), null, getArtifact(clientParam.getUri()).toURI());
 				} catch (MojoExecutionException e) {
@@ -311,7 +311,8 @@ public class DefaultWorkflowMojo extends AbstractMojo {
         }
 
         List<String> finalActorNames = actorNames;
-        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.size() == 0 || finalActorNames.contains(a.getActor().getName());
+        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.size() == 0 ||
+				finalActorNames.contains(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a));
         defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_FIlTER, applicationPredicate);
 
         if (!generateZip) {
