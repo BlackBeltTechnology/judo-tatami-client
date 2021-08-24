@@ -99,7 +99,7 @@ public class Northwind2UiApplicationTest {
         } */
 
         Ui2Client.executeUi2ClientGenerationToDirectory(Ui2FlutterClient.getFlutterClientGenerator(uiModel),
-                a -> new File(TARGET_TEST_CLASSES, Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)));
+                a -> new File(TARGET_TEST_CLASSES, Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)), a -> true);
 
         final Optional<Application> application = allUi(Application.class)
                 .findAny();

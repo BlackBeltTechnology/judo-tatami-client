@@ -4,16 +4,16 @@ public class AdditionalFile {
 
     private String flutterClient;
 
-    private String path;
+    private String dest;
 
-    private String uri;
+    private String source;
 
-    public String getPath() {
-        return path;
+    public String getDest() {
+        return dest;
     }
 
-    public void setPath(String path) {
-        this.path = path;
+    public void setDest(String dest) {
+        this.dest = dest;
     }
 
     public String getFlutterClient() {
@@ -24,11 +24,11 @@ public class AdditionalFile {
         this.flutterClient = flutterClient;
     }
 
-    public String getUri() {
-        return uri;
+    public String getSource() {
+        return source;
     }
 
-    public void setUri(String uri) {
-        this.uri = uri;
+    public void setSource(String source) {
+        this.source = source;
     }
 }

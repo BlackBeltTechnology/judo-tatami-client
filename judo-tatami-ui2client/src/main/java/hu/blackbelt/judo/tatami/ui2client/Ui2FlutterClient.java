@@ -1,7 +1,5 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.ui.Application;
@@ -11,7 +9,6 @@ import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import org.slf4j.LoggerFactory;
 
 import java.io.*;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +49,8 @@ public class Ui2FlutterClient {
         generatorTemplates.addAll(GeneratorTemplate.loadYamlURL(Ui2Client.calculateUi2ClientTemplateScriptURI("flutter" + SLASH + FLUTTER_YAML).normalize().toURL()));
         // Search for overrided flutter yaml files
         for (URI uri : overridedScriptUris) {
-            Collection<GeneratorTemplate> overridedTemplates = GeneratorTemplate.loadYamlURL(UriHelper.calculateRelativeURI(uri, "templates" + SLASH + FLUTTER_YAML).normalize().toURL());
+            Collection<GeneratorTemplate> overridedTemplates =
+                    GeneratorTemplate.loadYamlURL(UriHelper.calculateRelativeURI(uri, "templates" + SLASH + FLUTTER_YAML).normalize().toURL());
             Collection<GeneratorTemplate> replaceableTemplates = new HashSet<>();
             generatorTemplates.forEach(t -> {
                 overridedTemplates.stream().filter(o -> o.getTemplateName().equals(t.getTemplateName())).forEach(f -> replaceableTemplates.add(f));
@@ -81,19 +79,11 @@ public class Ui2FlutterClient {
                         applicationPredicate,
                         log);
 
-        Map<String, Map<String, String>> clientProperties = generatedApps.entrySet().stream().collect(Collectors.toMap(
-                e -> e.getKey().getFQName(),
-                e -> ImmutableMap.of(
-                        ACTOR_FQ_NAME, e.getKey().getActor().getFQName(),
-                        NAME, e.getKey().getActor().getName(),
-                        CLIENT_NAME, OUTPUT_NAME_GENERATOR_FUNCTION.apply(e.getKey()))));
-
-        //new ObjectMapper().writeValue(new File(targetDirectory,  "application.json"), clientProperties);
         generatedApps.entrySet().stream()
+                .filter(e -> applicationPredicate.test(e.getKey()))
                 .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log).andThen(e -> {
 
                     Application application = e.getKey();
-                    //String clientName = clientProperties.get(e.getKey().getFQName()).get(CLIENT_NAME);
                     Map<String, InputStream> applicationAdditionalFiles = additionalFileResolver.apply(application);
 
                     if (applicationAdditionalFiles != null) {

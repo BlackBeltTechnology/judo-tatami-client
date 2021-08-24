@@ -7,7 +7,6 @@ import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NamedElement;
-import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.ui2client.GeneratorTemplate.TemplateEvaulator;
 import lombok.SneakyThrows;
 import org.eclipse.emf.common.util.ECollections;
@@ -246,14 +245,18 @@ public class Ui2Client {
             });
         };
     }
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver) throws Exception {
+    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Predicate<Application> applicationPredicate) throws Exception {
         executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream().forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
+                .stream()
+                .filter(e -> applicationPredicate.test(e.getKey()))
+                .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
     }
 
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Log log) throws Exception {
+    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Predicate<Application> applicationPredicate, Log log) throws Exception {
         executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream().forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
+                .stream()
+                .filter(e -> applicationPredicate.test(e.getKey()))
+                .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
 
     }
 

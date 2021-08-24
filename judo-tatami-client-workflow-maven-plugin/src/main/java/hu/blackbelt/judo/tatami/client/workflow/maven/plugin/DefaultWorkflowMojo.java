@@ -1,5 +1,7 @@
 package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.client.workflow.*;
@@ -31,20 +33,26 @@ import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.aether.resolution.ArtifactRequest;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
+import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
+import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
@@ -74,7 +82,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "ui")
 	private String ui;
 
-	@Parameter(property = "destination")
+	@Parameter(property = "destination", defaultValue = "${project.basedir}/target/classes/model")
 	private File destination;
 
 	@Parameter(property = "modelName")
@@ -278,22 +286,45 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		DefaultWorkflowClient defaultWorkflow;
 
+		EsmModel esmModel = null;
+		URI esmUri = null;
+
+		if (esm != null && !esm.trim().equals("")) {
+			esmUri = getArtifact(esm).toURI();
+
+			if (modelName == null || modelName.trim().equals("")) {
+				try {
+					EsmModel esmModelForName = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+							.inputStream(
+									of(esmUri).orElseThrow(() ->
+											new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
+											.toURL().openStream())
+							.validateModel(false)
+							.name("forName"));
+
+					modelName = getStreamOf(esmModelForName.getResourceSet(), Model.class)
+							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find Model element")).getName();
+				} catch (IOException | EsmModel.EsmValidationException  e) {
+					throw new MojoExecutionException("Could not load model: ", e);
+				}
+			}
+		}
 		DefaultClientWorkflowSetupParameters.DefaultClientWorkflowSetupParametersBuilder parameters =
 				DefaultClientWorkflowSetupParameters
-				.defaultClientWorkflowSetupParameters()
-				.runInParallel(runInParallel)
-				.enableMetrics(enableMetrics)
-				.ignoreEsm2Ui(ignoreEsm2Ui)
-				.ignoreUi2FlutterClient(ignoreUi2FlutterClient)
-				.validateModels(validateModels)
-				.modelName(modelName);
+						.defaultClientWorkflowSetupParameters()
+						.runInParallel(runInParallel)
+						.enableMetrics(enableMetrics)
+						.ignoreEsm2Ui(ignoreEsm2Ui)
+						.ignoreUi2FlutterClient(ignoreUi2FlutterClient)
+						.validateModels(validateModels)
+						.modelName(modelName);
 
 		defaultWorkflow = new DefaultWorkflowClient(parameters);
 
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-		if (esm != null) {
-			workflowHelper.loadEsmModel(modelName, null, getArtifact(esm).toURI());
+		if (esm != null && !esm.trim().equals("")) {
+			workflowHelper.loadEsmModel(modelName, esmModel, esmUri);
 		}
 
 		if (ui != null && !ui.trim().equals("")) {
@@ -349,13 +380,14 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		if (additionalFiles != null) {
             Function<Application, Map<String, InputStream>> additionalFileResolver = a ->
-                additionalFiles.stream().filter(af -> af.getFlutterClient().equals(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)))
-                        .collect(Collectors.toMap(af -> af.getPath(), af -> {
+                additionalFiles.stream()
+						.filter(af -> af.getFlutterClient().equals(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)))
+                        .collect(Collectors.toMap(af -> af.getDest(), af -> {
                             try {
-                                return getArtifact(af.getUri()).toURI().toURL().openStream();
+								return getArtifact(af.getSource()).toURI().toURL().openStream();
                             } catch (MojoExecutionException | IOException e) {
-                                getLog().debug("Could not resolve URI: " + af.getUri(), e);
-                                throw new RuntimeException("Could not resolve URI not found: " + af.getUri());
+                                getLog().debug("Could not resolve URI: " + af.getSource(), e);
+                                throw new RuntimeException("Could not resolve URI not found: " + af.getSource());
                             }
                         }));
             defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.ADDITIONAL_FILES_RESOLVER, additionalFileResolver);
@@ -386,6 +418,12 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		}
 
 
+	}
+
+	public <T> Stream<T> getStreamOf(ResourceSet resourceSet, final Class<T> clazz) {
+		final Iterable<Notifier> contents = resourceSet::getAllContents;
+		return StreamSupport.stream(contents.spliterator(), false)
+				.filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
 	}
 
 }
