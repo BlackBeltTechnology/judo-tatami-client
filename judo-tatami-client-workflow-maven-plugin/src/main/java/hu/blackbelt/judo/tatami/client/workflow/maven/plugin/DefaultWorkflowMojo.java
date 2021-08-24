@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
 import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.client.workflow.*;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
@@ -41,6 +42,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
+import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
+import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
 
 @Mojo(name = "default-workflow",
 		defaultPhase = LifecyclePhase.COMPILE,
@@ -140,12 +144,16 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	}
 
 
-	/**
-	 * Get the artifact file from the given url.
-	 * @param url
-	 * @return
-	 * @throws MojoExecutionException
-	 */
+	public boolean isFile(String url) throws MojoExecutionException {
+		return !(url.startsWith("mvn:"));
+	}
+
+		/**
+         * Get the artifact file from the given url.
+         * @param url
+         * @return
+         * @throws MojoExecutionException
+         */
 	public File getArtifact(String url) throws MojoExecutionException {
 		if (url.startsWith("mvn:")) {
 			String mvnUrl = url;
@@ -288,8 +296,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			workflowHelper.loadEsmModel(modelName, null, getArtifact(esm).toURI());
 		}
 
-		if (ui != null) {
-			workflowHelper.loadUiModel(modelName, null, getArtifact(ui).toURI());
+		if (ui != null && !ui.trim().equals("")) {
+			File uiFile = getArtifact(ui);
+			if (uiFile != null && uiFile.exists()) {
+				workflowHelper.loadUiModel(modelName, null, uiFile.toURI());
+			}
 		}
 
 		destination.mkdirs();
@@ -362,6 +373,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 				DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, actorNames);
 			} catch (Exception e2) {
 				getLog().error(e2);
+			}
+			if (ui != null && !ui.trim().equals("") && isFile(ui) && !new File(ui).exists()) {
+				defaultWorkflow.getTransformationContext().getByClass(UiModel.class).ifPresent(executeWrapper(true, (m) ->
+						m.saveUiModel(uiSaveArgumentsBuilder().file(new File(ui)))));
+
 			}
 		}
 

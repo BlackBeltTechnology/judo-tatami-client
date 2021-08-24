@@ -71,6 +71,7 @@
 						<configuration>
 							<esm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/file</destination>
+							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
 							<saveModels>true</saveModels>
 						</configuration>
@@ -85,7 +86,7 @@
 						<configuration>
 							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/artifact</destination>
-							<ui>${basedir}/target/classes/esm/file/northwind-ui.model</ui>
+							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
 							<additionalFiles>
 								<additionalFile>
@@ -127,7 +128,7 @@
 						<configuration>
 							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/singleclient</destination>
-							<ui>${basedir}/target/classes/esm/file/northwind-ui.model</ui>
+							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
 							<actors>
 								<actor>
