@@ -9,68 +9,33 @@
 
 part of judo.ui.pages.utility;
 
-Future<T> judoShowMenu<T>({@required BuildContext context, @required List<PopupMenuEntry<T>> items, @required GlobalKey buttonKey}) async {
-    final RenderBox button = buttonKey.currentContext.findRenderObject() as RenderBox;
-    final RenderBox overlay = Navigator.of(context).overlay.context.findRenderObject() as RenderBox;
-    final RelativeRect position = RelativeRect.fromLTRB(
-        button.localToGlobal(button.size.topCenter(Offset.zero), ancestor: overlay).dx,
-        button.localToGlobal(button.size.topCenter(Offset.zero), ancestor: overlay).dy,
-        button.localToGlobal(button.size.bottomRight(Offset.zero) + Offset.zero, ancestor: overlay).dx,
-        button.localToGlobal(button.size.bottomRight(Offset.zero) + Offset.zero, ancestor: overlay).dy,
-    );
-
-    return await showMenu<T>(
-        context: context,
-        position: position,
-        items: items,
-    );
-}
-
 void setFiltersLocalizedLabel(BuildContext context, List<FilterStore> filters) {
   filters.forEach((filter) => filter.setWidgetLabel(context));
 }
 
-List<PopupMenuEntry<T>> getPopupMenuFilterOperationItems<T>(List<T> filerOperationList, Function getFilterOperationLabel){
-    return filerOperationList.map<PopupMenuEntry<T>>( (element) {
-        return PopupMenuItem<T>(
-            value: element,
-            child: Text(getFilterOperationLabel(element)),
-        );
-    }).toList();
-}
-
-List<PopupMenuEntry<FilterStore>> getPopupMenuAttributeItems(context, List<FilterStore> filterStoreList){
-    return filterStoreList.map<PopupMenuEntry<FilterStore>>( (filterStore) {
-        return PopupMenuItem<FilterStore>(
-            value: filterStore,
-            child: Text(AppLocalizations.of(context).lookUpValue(context, filterStore.attributeLabel)),
-        );
-    }).toList();
-}
-
 bool isFilterWidgetsBreakable(int numberOfColumns, int numberOfColumnsAfterFilterHorizontal) {
-  return numberOfColumnsAfterFilterHorizontal> 1 && numberOfColumns >= numberOfColumnsAfterFilterHorizontal;
+  return numberOfColumnsAfterFilterHorizontal > 1 && numberOfColumns >= numberOfColumnsAfterFilterHorizontal;
 }
 
-List<Widget> getInputFilterWidgetsForDialog(
-    BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction, int numberOfColumns, int numberOfColumnsAfterFilterHorizontal) {
+List<Widget> getInputFilterWidgetsForDialog(BuildContext context, List<FilterStore> filterStoreList, Function getRangeAction,
+	int numberOfColumns, int numberOfColumnsAfterFilterHorizontal, PageState pageState) {
   if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
-    return breakFilterWidgets(context, filterStoreList, getRangeAction, 2); // 2 is the number of filter widgets in a row
+    return breakFilterWidgets(context, filterStoreList, getRangeAction, 2, pageState); // 2 is the number of filter widgets in a row
   } else {
-    return breakFilterWidgets(context, filterStoreList, getRangeAction, 1); // 1 is the number of filter widgets in a row
+    return breakFilterWidgets(context, filterStoreList, getRangeAction, 1, pageState); // 1 is the number of filter widgets in a row
   }
 }
 
-List<Widget> getInputFilterWidgetsForTablePage(
-    BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction, bool horizontal) {
+List<Widget> getInputFilterWidgetsForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols,
+ Function getAction, bool horizontal, PageState pageState) {
   if (horizontal) {
-    return getInputFilterWidgetsHorizontalForTablePage(context, filterStoreList, layoutMaxCols, getAction);
+    return getInputFilterWidgetsHorizontalForTablePage(context, filterStoreList, layoutMaxCols, getAction, pageState);
   } else {
-    return breakFilterWidgets(context, filterStoreList, getAction, 1); // vertical orientation
+    return breakFilterWidgets(context, filterStoreList, getAction, 1, pageState); // vertical orientation
   }
 }
 
-List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction) {
+List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, List<FilterStore> filterStoreList, int layoutMaxCols, Function getAction, PageState pageState) {
   int filtersPerRow;
   if (layoutMaxCols >= 12) {
     filtersPerRow = 3;
@@ -82,32 +47,34 @@ List<Widget> getInputFilterWidgetsHorizontalForTablePage(BuildContext context, L
     filtersPerRow = 1;
   }
 
-  return breakFilterWidgets(context, filterStoreList, getAction, filtersPerRow);
+  return breakFilterWidgets(context, filterStoreList, getAction, filtersPerRow, pageState);
 }
 
-List<Widget> breakFilterWidgets(BuildContext context, List<FilterStore> filterStoreList, Function getAction, int filtersPerRow) {
-  // wrap filter widget components with row
-  List<Widget> rowWrappedFilterWidgets = filterStoreList.map<Widget>((filterStore) {
+List<Widget> breakFilterWidgets(BuildContext context, List<FilterStore> filterStoreList, Function getAction, int filtersPerRow, PageState pageState) {
+// wrap filter widget components with row
+List<Widget> rowWrappedFilterWidgets = filterStoreList.map<Widget>((filterStore) {
     return JudoRow(
       col: 1,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
-          child: getOperationsIconButton(context, filterStore),
+          child: getOperationsIconButton(context, filterStore, pageState),
         ),
         getFilterInputWidget(context: context, filterStore: filterStore, getAction: getAction),
         Padding(
           padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
-          child: IconButton(
-            icon: Icon(Icons.close),
-            tooltip: 'Remove filter field',
-            onPressed: () async {
-              filterStoreList.remove(filterStore);
-              await getAction();
-            },
-          ),
-        ),
-      ],
+          child: Observer(
+              builder: (_) => JudoButtonWidget(
+                                icon: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary,),
+                                disabled: pageState.disabledByLoading || false,
+                                outlined: true,
+                                onPressed: () async {
+                                    filterStoreList.remove(filterStore);
+                                    await getAction();
+                                }
+                    )        )
+                )
+            ],
     );
   }).toList();
 
@@ -128,46 +95,43 @@ List<Widget> breakFilterWidgets(BuildContext context, List<FilterStore> filterSt
   return distributedRowWidgets;
 }
 
-Widget getOperationsIconButton(BuildContext context, FilterStore filterStore) {
-  var filterOperationDropdownKey = GlobalKey();
+Widget getOperationsIconButton(BuildContext context, FilterStore filterStore, PageState pageState) {
 
   switch(filterStore.filterType){
     {{# each (getDistinctDataTypes application.dataTypes) as |dataType| }}
     case FilterType.{{ filterDataType dataType }}:
-        return iconDropDownWidget<{{ dataTypeToOperationType dataType }}>(context, filterOperationDropdownKey, filterStore, {{ dataTypeToOperationType dataType }}.values);
+        return iconDropDownWidget<{{ dataTypeToOperationType dataType }}>(context, filterStore, {{ dataTypeToOperationType dataType }}.values, pageState);
     {{/ each }}
     default:
       return Container();
   }
 }
 
-Widget iconDropDownWidget<T>(BuildContext context, GlobalKey operationButtonKey, FilterStore filterStore, List<T> operationValues){
-  return Observer(
-    builder: (_) => Container(
-      padding: JudoComponentCustomizer.get().getDefaultPadding(),
-      decoration: ShapeDecoration(
-          color: Theme.of(context).primaryColor,
-          shape: CircleBorder()
-      ),
-      child: IconButton(
-          iconSize: 20.0,
-          key: operationButtonKey,
-          icon: filterStore.getOperationIcon,
-          color: Theme.of(context).cardColor,
-          onPressed: () async {
-            var filterOperation = await judoShowMenu<T>(
-              buttonKey: operationButtonKey,
-              items: getPopupMenuFilterOperationItems(operationValues, (element) => AppLocalizations.of(context).lookUpValue(context, element.toString().split('.').last) ),
-              context: context,
+Map<T, JudoMenuItemData> getPopupMenuFilterOperationItems<T>(List<T> filterOperationList, Function getFilterOperationLabel,
+    FilterStore filterStore, BuildContext context) {
+    return Map<T, JudoMenuItemData>.fromIterable(filterOperationList,
+                key: (item) => item,
+                value: (item) => JudoMenuItemData(
+                        value: item,
+                        label: getFilterOperationLabel(item),
+                        onSelected: () {
+                            filterStore.setFilterOperation(item.toString().split('.').last);
+                            filterStore.setWidgetLabel(context);
+                        }
+                    )
+        );
+}
+
+Widget iconDropDownWidget<T>(BuildContext context, FilterStore filterStore, List<T> operationValues, PageState pageState) {
+        return Observer(
+            builder: (_) =>
+                JudoPopupButtonWidget(
+                    icon: filterStore.getOperationIcon,
+                    disabled: pageState.disabledByLoading || false,
+                    items: getPopupMenuFilterOperationItems(operationValues, (element) => AppLocalizations.of(context).lookUpValue(context, element.toString().split('.').last),
+                        filterStore, context)
+                )
             );
-            if (filterOperation != null){
-              filterStore.setFilterOperation(filterOperation.toString().split('.').last);
-              filterStore.setWidgetLabel(context);
-            }
-          }
-      ),
-    ),
-  );
 }
 
 Widget getFilterInputWidget({

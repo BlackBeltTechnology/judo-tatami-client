@@ -1,26 +1,22 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTransferObjectFormBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTransferObjectTableBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTransferObjectViewBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTabularReferenceFieldBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataColumnBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataFieldBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newActionButtonBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newGroupBuilder;
 
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 
 import java.util.Arrays;
 
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
+import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
@@ -49,7 +45,6 @@ public class SimpleOrderModel {
 		NumericType integerType = newNumericTypeBuilder().withName("integer").withScale(0).withPrecision(9).build();
 		DateType dateType = newDateTypeBuilder().withName("date").build();
 
-
 		// Order
 		DataMember orderCustomer = newDataMemberBuilder()
 				.withName("customer")
@@ -67,13 +62,20 @@ public class SimpleOrderModel {
 				.build();
 		orderDate.setBinding(orderDate);
 
+		Operation changeOrder = OperationBuilders.newOperationBuilder().withName("changeOrder").withBody("//todo")
+				.withOperationType(OperationType.INSTANCE).withBinding("changeOrder").build();
+		Operation shipOrder = OperationBuilders.newOperationBuilder().withName("shipOrder").withBody("//todo")
+				.withOperationType(OperationType.INSTANCE).withBinding("shipOrder").build();
+		Operation sendMsg = OperationBuilders.newOperationBuilder().withName("sendMsg").withBody("//todo")
+				.withOperationType(OperationType.INSTANCE).withBinding("sendMsg").build();
+
 		EntityType order = newEntityTypeBuilder()
 				.withName("Order")
 				.withAttributes(orderDate)
 				.withAttributes(orderCustomer)
+				.withOperations(changeOrder, shipOrder, sendMsg)
 				.build();
 		order.setMapping(newMappingBuilder().withTarget(order).build());
-
 
 		// Order Item
 		DataMember orderItemQuantity = newDataMemberBuilder()
@@ -123,7 +125,6 @@ public class SimpleOrderModel {
 		useEntityType(order)
 				.withRelations(orderOrderItems)
 				.build();
-
 
 		// Access Point
 		TransferObjectType application = newTransferObjectTypeBuilder()
@@ -261,7 +262,7 @@ public class SimpleOrderModel {
 		TransferObjectView orderView = newTransferObjectViewBuilder()
 				.withName("OrderView")
 				.withLabel("Order")
-				.withComponents(Arrays.asList(
+				.withComponents(
 						newDataFieldBuilder()
 								.withName("customer")
 								.withLabel("Customer")
@@ -302,8 +303,11 @@ public class SimpleOrderModel {
 												.withDataFeature(orderItemPrice)
 												.build()
 								))
-								.build()
-				))
+								.build(),
+						newOperationFormBuilder().withName(changeOrder.getName() + "Form").withLabel("change").withIconName("delta").withOperation(changeOrder.getName()).build(),
+						newOperationFormBuilder().withName(shipOrder.getName() + "Form").withLabel("ship").withIconName("delta").withOperation(shipOrder.getName()).build(),
+						newOperationFormBuilder().withName(sendMsg.getName() + "Form").withLabel("message").withIconName("delta").withOperation(sendMsg.getName()).build()
+				)
 				.build();
 		order.setView(orderView);
 
