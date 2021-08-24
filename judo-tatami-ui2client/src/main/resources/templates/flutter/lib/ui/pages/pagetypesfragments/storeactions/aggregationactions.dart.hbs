@@ -17,10 +17,6 @@ ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}St
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions/remove_action.dart.hbs page=page relation=relation }}
 {{/ if }}
 
-{{# if relation.isRelationBehaviourTypeListable }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions/list_action.dart.hbs page=page relation=relation }}
-{{/ if }}
-
 {{# if relation.isRelationBehaviourTypeSetable }}
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions/set_action.dart.hbs page=page relation=relation }}
 {{/ if }}

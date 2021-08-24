@@ -2,24 +2,34 @@ import 'package:openapi_dart_common/openapi.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 
 import '../oauth.dart';
-import './auth.dart';
+import 'auth_stub.dart'
+  // ignore: uri_does_not_exist
+  if (dart.library.io) 'mobile_auth.dart'
+  // ignore: uri_does_not_exist
+  if (dart.library.html) 'web_auth.dart';
 
-class MobileAuth implements Auth {
-  bool isAuthenticationRequired() {
+abstract class Auth {
+  /**
+   * If App is anonymous or not.
+   */
+  bool isAuthenticationRequired(){
     return false;
   }
 
   {{# if application.principal }}
-    {{ principalStoreClassName application.actor }} getPrincipal() {
+    {{ principalStoreClassName application.principal }} getPrincipal() {
       return null;
     }
   {{/ if }}
 
-  bool isAuthorized() {
+  bool isLoggedIn() {
     return false;
   }
 
-  bool isLoggedIn() {
+  /**
+   * Only relevant in a web context where users can open multiple apps.
+   */
+  bool isAuthorized() {
     return false;
   }
 
@@ -51,6 +61,6 @@ class MobileAuth implements Auth {
   AuthInfoStore getAuthInfo() {
     return null;
   }
-}
 
-Auth getAuth() => MobileAuth();
+  factory Auth() => getAuth();
+}
