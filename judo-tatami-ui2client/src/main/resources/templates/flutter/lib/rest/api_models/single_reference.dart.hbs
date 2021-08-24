@@ -8,18 +8,18 @@ class {{ name }} extends RestSerializable {
         return '{{ name }}[internal__signedIdentifier=$internal__signedIdentifier, ]';
     }
 
-    fromJson(Map<String, dynamic> json) {
+    fromJson(dynamic json) {
         if (json == null) return;
 
         internal__signedIdentifier = (json[r'__signedIdentifier'] == null) ? null : (json[r'__signedIdentifier'] as String);
     }
 
-    {{ name }}.fromJson(Map<String, dynamic> json) {
+    {{ name }}.fromJson(dynamic json) {
         fromJson(json);
     }
 
     @override
-    Map<String, dynamic> toJson() {
+    dynamic toJson() {
         final json = <String, dynamic>{};
         if (internal__signedIdentifier != null) {
             json[r'__signedIdentifier'] = internal__signedIdentifier;
@@ -33,7 +33,7 @@ class {{ name }} extends RestSerializable {
         return json == null ? <{{ name }}>[] : json.map((value) => {{ name }}.fromJson(value)).toList();
     }
 
-    static Map<String, {{ name }}> mapFromJson(Map<String, dynamic> json) {
+    static Map<String, {{ name }}> mapFromJson(dynamic json) {
         final map = <String, {{ name }}>{};
         if (json != null && json.isNotEmpty) {
             json.forEach((String key, dynamic value) => map[key] = {{ name }}.fromJson(value));

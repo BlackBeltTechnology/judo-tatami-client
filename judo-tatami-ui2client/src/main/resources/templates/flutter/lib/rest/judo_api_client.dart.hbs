@@ -176,6 +176,12 @@ class JudoApiClient {
                 {{> flutter/lib/rest/judo_api_client/operation_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
 
+            {{# eq restMethod.behaviour "RELATION_GET_SINGLE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_get_single_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_GET_COLLECTION" }}
+                {{> flutter/lib/rest/judo_api_client/relation_get_collection_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
             {{# eq restMethod.behaviour "RELATION_SET" }}
                 {{> flutter/lib/rest/judo_api_client/relation_set_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}

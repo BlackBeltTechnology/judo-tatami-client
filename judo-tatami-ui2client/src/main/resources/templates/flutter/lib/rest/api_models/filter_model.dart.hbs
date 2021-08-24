@@ -10,19 +10,19 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     @override
-    fromJson(Map<String, dynamic> json) {
+    fromJson(dynamic json) {
         if (json == null) return;
 
         value = (json[r'value'] == null) ? null : (json[r'value'] as String);
         operator_ = (json[r'operator'] == null) ? null : {{ ownClassName }}OperatorEnumExtension.fromJson(json[r'operator']);
     }
 
-    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+    {{ ownClassName }}.fromJson(dynamic json) {
         fromJson(json);
     }
 
     @override
-    Map<String, dynamic> toJson() {
+    dynamic toJson() {
         final json = <String, dynamic>{};
         json[r'value'] = value;
         json[r'operator'] = operator_ != null ? operator_.toJson() : null;
@@ -33,7 +33,7 @@ class {{ ownClassName }} extends RestSerializable {
         return json == null ? <{{ ownClassName }}>[] : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
     }
 
-    static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+    static Map<String, {{ ownClassName }}> mapFromJson(dynamic json) {
         final map = <String, {{ ownClassName }}>{};
         if (json != null && json.isNotEmpty) {
             json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
