@@ -15,6 +15,7 @@
     
     <properties>
         <modelFile>${project.basedir}/target/classes/model/northwind-esm.model</modelFile>
+        <!-- <modelFile>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</modelFile> -->
         <modelName>northwind</modelName>
         <client-target-dir>${project.basedir}/target/classes/model/client</client-target-dir>
         <client-project-name>${project.artifactId}</client-project-name>
@@ -124,7 +125,6 @@
                             </dependency>
                         </dependencies>
                     </plugin>
-
                     <plugin>
                         <groupId>hu.blackbelt.judo.tatami</groupId>
                         <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
@@ -231,6 +231,89 @@
 
                         </dependencies>
                     </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>attach-artifacts</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>attach-artifact</goal>
+                                </goals>
+                                <configuration>
+                                    <artifacts>
+                                        <!-- Models -->
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-esm.model</file>
+                                            <type>model</type>
+                                            <classifier>esm</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-ui.model</file>
+                                            <type>model</type>
+                                            <classifier>script</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-openapi.model</file>
+                                            <type>model</type>
+                                            <classifier>openapi</classifier>
+                                        </artifact>
+
+
+                                        <!-- Openapi schema -->
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-AuthExternalUser-openapi.json</file>
+                                            <type>json</type>
+                                            <classifier>openapi_AuthExternalUser</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-AuthExternalUser-openapi.yaml</file>
+                                            <type>yaml</type>
+                                            <classifier>openapi_AuthExternalUser</classifier>
+                                        </artifact>
+
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-AuthInternalUser-openapi.json</file>
+                                            <type>json</type>
+                                            <classifier>openapi_AuthInternalUser</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-AuthInternalUser-openapi.yaml</file>
+                                            <type>yaml</type>
+                                            <classifier>openapi_AuthInternalUser</classifier>
+                                        </artifact>
+
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-ExternalUser-openapi.json</file>
+                                            <type>json</type>
+                                            <classifier>openapi_ExternalUser</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-ExternalUser-openapi.yaml</file>
+                                            <type>yaml</type>
+                                            <classifier>openapi_ExternalUser</classifier>
+                                        </artifact>
+
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-InternalUser-openapi.json</file>
+                                            <type>json</type>
+                                            <classifier>openapi_InternalUser</classifier>
+                                        </artifact>
+                                        <artifact>
+                                            <file>${basedir}/target/classes/model/${modelName}-InternalUser-openapi.yaml</file>
+                                            <type>yaml</type>
+                                            <classifier>openapi_InternalUser</classifier>
+                                        </artifact>
+
+                                    </artifacts>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
                 </plugins>
             </build>
         </profile>

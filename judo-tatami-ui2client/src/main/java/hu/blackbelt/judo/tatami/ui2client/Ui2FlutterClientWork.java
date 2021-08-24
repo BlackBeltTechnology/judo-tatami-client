@@ -41,6 +41,7 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 		UiModel uiModel = getTransformationContext().getByClass(UiModel.class)
 				.orElseThrow(() -> new IllegalArgumentException("UI Model does not found in transformation context"));
 
+
 		List<URI> overridedURIS = getTransformationContext().get(List.class, OVERRDED_URIS)
 				.orElseGet(() -> Collections.EMPTY_LIST);
 
@@ -58,12 +59,12 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 				targetDirectory.mkdirs();
 			}
 			Function<Application, File> targetDirectoryByApplicationResolver =  getTransformationContext().get(Function.class, APPLICATION_DIRECTORY_RESOLVER)
-					.orElseGet((Supplier<Function<Application, File>>)() -> a -> new File(outputDirectory.get(), FlutterHelper.dart(a.getName())) );
+					.orElseGet(((Supplier<Function<Application, File>>)() -> a -> new File(outputDirectory.get(), FlutterHelper.dart(a.getName()))));
 
-			Map<Application, Map<String, InputStream>> additionalFiles = new HashMap<>();
 			generateFlutterClient(uiModel, targetDirectoryByApplicationResolver, applicationPredicate, additionalFileResolver, overridedURIS);
 		} else {
-			Map<Application, InputStream> ui2flutterZip = executeUi2ClientGenerationAsZip(Ui2FlutterClient.getFlutterClientGenerator(uiModel, overridedURIS),
+			Map<String, InputStream> ui2flutterZip = executeUi2ClientGenerationAsZip(Ui2FlutterClient.getFlutterClientGenerator(uiModel, overridedURIS),
+					applicationPredicate,
 					getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)));
 
 			checkState(ui2flutterZip != null, "No InputStream created");

@@ -18,6 +18,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -86,7 +87,7 @@ public class WorkflowHelper {
         return modelResourceSupport.getStreamOfUiApplication();
     }
 
-    public void loadFlutterClient(final Application application, final InputStream flutterClient,
+    public void loadFlutterClient(final String application, final InputStream flutterClient,
                                   final URI flutterClientSourceURI) {
 
         if (flutterClient == null && flutterClientSourceURI == null) {
@@ -140,10 +141,14 @@ public class WorkflowHelper {
     public Supplier<Boolean> ui2FlutterClientPredicate() {
         return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
     }
-    
+
+    public Supplier<Boolean> ui2FlutterClientPredicateOutputDirectoryDefined() {
+        return () -> transformationContext.get(File.class, Ui2FlutterClientWork.OUTPUT_DIRECTORY).isPresent();
+    }
+
     public Work createUi2FlutterClientWork() {
         return 	aNewConditionalFlow()
-                .named("Conditional when Asm model exists then Execute Ui2FlutterClient")
+                .named("Conditional when Ui model exists then Execute Ui2FlutterClient")
                 .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class)))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
@@ -151,7 +156,7 @@ public class WorkflowHelper {
                                 .named("Execute Ui2FlutterClient")
                                 .execute(
                                         new Ui2FlutterClientWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(ui2FlutterClientPredicate())
+                                        new CheckWork(() -> ui2FlutterClientPredicate().get() || ui2FlutterClientPredicateOutputDirectoryDefined().get())
                                 )
                                 .build()
                 )

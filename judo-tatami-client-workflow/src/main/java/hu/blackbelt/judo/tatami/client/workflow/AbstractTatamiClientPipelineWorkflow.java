@@ -48,15 +48,15 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
 
 		loadModels(workflowHelper, metrics, transformationContext, parameters);
 
-		Optional<Work> validateEsmWork = parameters.getValidateModels() && verifier.verifyClassPresent(EsmModel.class) ?
+		Optional<Work> validateEsmWork = (parameters.getValidateModels() && verifier.verifyClassPresent(EsmModel.class)) ?
 				Optional.of(workflowHelper.createEsmValidateWork()) :
 				Optional.empty();
 
-		Optional<Work> createUiWork = parameters.getIgnoreEsm2Ui() || workflowHelper.esm2UiOutputPredicate().get() ?
+		Optional<Work> createUiWork = (parameters.getIgnoreEsm2Ui() || (workflowHelper.esm2UiOutputPredicate().get())) ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createEsm2UiWork());
 
-		Optional<Work> createFlutterClientWork = parameters.getIgnoreUi2FlutterClient() || workflowHelper.ui2FlutterClientPredicate().get() ?
+		Optional<Work> createFlutterClientWork = (parameters.getIgnoreUi2FlutterClient() || workflowHelper.ui2FlutterClientPredicate().get()) ?
 				Optional.empty() :
 				Optional.of(workflowHelper.createUi2FlutterClientWork());
 
@@ -65,7 +65,7 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
 
 		if (parameters.getRunInParallel()) {
 			workflow = aNewSequentialFlow()
-					.named("Validate ESM and execute ESM, PSM and ASM transformations")
+					.named("Validate ESM and execute UI transformations")
 					.execute(
 							Optional.of(
 									aNewParallelFlow()
@@ -79,7 +79,7 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
 											.build()),
 							Optional.of(
 									aNewParallelFlow()
-											.named("Parallel PSM Transformations")
+											.named("Parallel UI Transformations")
 											.execute(Stream.of(createFlutterClientWork))
 											.build())
 

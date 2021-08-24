@@ -93,14 +93,15 @@ public class Ui2FlutterClient {
                 .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log).andThen(e -> {
 
                     Application application = e.getKey();
-                    String clientName = clientProperties.get(e.getKey().getFQName()).get(CLIENT_NAME);
+                    //String clientName = clientProperties.get(e.getKey().getFQName()).get(CLIENT_NAME);
                     Map<String, InputStream> applicationAdditionalFiles = additionalFileResolver.apply(application);
 
                     if (applicationAdditionalFiles != null) {
                         applicationAdditionalFiles.forEach((fn, is) -> {
-                            Path destinationFile = new File(applicationTargetDirectoryResolver.apply(application), clientName + File.separator + fn).toPath();
+                            Path destinationFile = new File(applicationTargetDirectoryResolver.apply(application), File.separator + fn).toPath();
                             try {
-                                Files.copy(destinationFile, destinationFile, StandardCopyOption.REPLACE_EXISTING);
+                                destinationFile.getParent().toFile().mkdirs();
+                                Files.copy(is, destinationFile, StandardCopyOption.REPLACE_EXISTING);
                             } catch (IOException e2) {
                                 throw new RuntimeException(e2);
                             }
@@ -114,8 +115,7 @@ public class Ui2FlutterClient {
         String actorName = application.getName();
 
         String destinationFile =
-                (clientName + File.separator +
-                        "lib" + File.separator +
+                ("lib" + File.separator +
                         FlutterHelper.path(actorName) + File.separator +
                         "rest" + File.separator +
                         FlutterHelper.path(actorName) + ".yaml");

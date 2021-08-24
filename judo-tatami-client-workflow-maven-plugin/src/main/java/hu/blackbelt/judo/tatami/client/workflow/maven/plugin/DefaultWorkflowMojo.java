@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.tatami.client.workflow.*;
+import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.SneakyThrows;
@@ -101,6 +102,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "additionalFiles")
 	private List<AdditionalFile> additionalFiles = new ArrayList<>();
+
+	@Parameter(property = "saveModels", defaultValue = "false")
+	private Boolean saveModels;
 
 	Set<URL> classPathUrls = new HashSet<>();
 
@@ -288,23 +292,18 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			workflowHelper.loadUiModel(modelName, null, getArtifact(ui).toURI());
 		}
 
-		List<Application> applications = workflowHelper.getUiModelClientApplications().collect(Collectors.toList());
+		destination.mkdirs();
 
 		for (ClientParam clientParam : actors) {
 			if (clientParam.getFlutterClient() != null) {
-				Optional<Application> applicationByName =
-						applications.stream().filter(a -> a.getName().equals(clientParam.getFlutterClient())).findAny();
-				if (applicationByName.isPresent()) {
-					try {
-						workflowHelper.loadFlutterClient(applicationByName.get(), null, getArtifact(clientParam.getUri()).toURI());
-					} catch (MojoExecutionException e) {
-						e.printStackTrace();
-					}
+				try {
+					workflowHelper.loadFlutterClient(clientParam.getFlutterClient(), null, getArtifact(clientParam.getUri()).toURI());
+				} catch (MojoExecutionException e) {
+					getLog().error(e.getMessage());
+					getLog().debug(e);
 				}
 			}
 		}
-
-		destination.mkdirs();
 
 		List<String> actorNames = new ArrayList<>();
 		if (actors != null && actors.size() > 0) {
@@ -312,7 +311,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
         }
 
         List<String> finalActorNames = actorNames;
-        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.contains(a.getActor().getName());
+        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.size() == 0 || finalActorNames.contains(a.getActor().getName());
         defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_FIlTER, applicationPredicate);
 
         if (!generateZip) {
@@ -320,10 +319,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
             if (actorNames.size() == 1) {
                 defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
-                        (Supplier<Function<Application, File>>)() -> a -> destination );
+						(Function<Application, File>) a  -> destination);
             } else {
                 defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
-                        (Supplier<Function<Application, File>>)() -> a -> new File(destination, FlutterHelper.dart(a.getName())) );
+						(Function<Application, File>) a  -> new File(destination, FlutterHelper.dart(a.getName())) );
+
             }
 		}
 
@@ -337,7 +337,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		if (additionalFiles != null) {
             Function<Application, Map<String, InputStream>> additionalFileResolver = a ->
-                additionalFiles.stream().filter(af -> af.getFlutterClient().equals(a.getName()))
+                additionalFiles.stream().filter(af -> af.getFlutterClient().equals(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)))
                         .collect(Collectors.toMap(af -> af.getPath(), af -> {
                             try {
                                 return getArtifact(af.getUri()).toURI().toURL().openStream();
@@ -349,15 +349,25 @@ public class DefaultWorkflowMojo extends AbstractMojo {
             defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.ADDITIONAL_FILES_RESOLVER, additionalFileResolver);
         }
 
+		Exception error = null;
 		try {
 			defaultWorkflow.startDefaultWorkflow();
 		} catch (IllegalStateException e) {
+			error = e;
+		}
+
+		if (saveModels || error != null) {
 			try {
 				DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, actorNames);
 			} catch (Exception e2) {
+				getLog().error(e2);
 			}
-			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", e);
 		}
+
+		if (error != null) {
+			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
+		}
+
 
 	}
 

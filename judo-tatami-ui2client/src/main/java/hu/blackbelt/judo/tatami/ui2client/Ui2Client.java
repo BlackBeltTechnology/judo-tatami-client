@@ -219,13 +219,14 @@ public class Ui2Client {
     }
 
 
-    public static Map<Application, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator) throws Exception {
-        return executeUi2ClientGenerationAsZip(clientGenerator, log);
+    public static Map<String, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator) throws Exception {
+        return executeUi2ClientGenerationAsZip(clientGenerator, p -> true,  log);
     }
 
-    public static Map<Application, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator, Log log) throws Exception {
+    public static Map<String, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator, Predicate<Application> applicationPredicate, Log log) throws Exception {
         return executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream().collect(Collectors.toMap(e -> e.getKey(), e -> getGeneratedFilesAsZip(e.getValue())));
+                .stream().filter(e -> applicationPredicate.test(e.getKey()))
+                .collect(Collectors.toMap(e -> e.getKey().getActor().getName(), e -> getGeneratedFilesAsZip(e.getValue())));
     }
 
     public static Consumer<Map.Entry<Application, Collection<GeneratedFile>>> getDirectoryWriter(Function<Application, File> applicationTargetDirectoryResolver, Log log) {

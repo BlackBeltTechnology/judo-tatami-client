@@ -66,12 +66,54 @@
 						<id>execute-esm-test-model-from-file</id>
 						<phase>compile</phase>
 						<goals>
-							<goal>esm-default-workflow</goal>
+							<goal>default-workflow</goal>
 						</goals>
 						<configuration>
-							<esmModelFile>${basedir}/target/classes/esm/northwind-esm.model/</esmModelFile>
+							<esm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/file</destination>
 							<modelName>northwind</modelName>
+							<saveModels>true</saveModels>
+						</configuration>
+					</execution>
+
+					<execution>
+						<id>execute-esm-test-model-from-artifact</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>default-workflow</goal>
+						</goals>
+						<configuration>
+							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
+							<destination>${basedir}/target/classes/esm/artifact</destination>
+							<modelName>northwind</modelName>
+							<additionalFiles>
+								<additionalFile>
+									<flutterClient>northwind__authexternaluser</flutterClient>
+									<path>lib/auth_external_user/rest/auth_external_user.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthExternalUser-openapi.yaml</uri>
+								</additionalFile>
+								<additionalFile>
+									<flutterClient>northwind__authinternaluser</flutterClient>
+									<path>lib/auth_internal_user/rest/auth_internal_user.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthInternalUser-openapi.yaml</uri>
+								</additionalFile>
+								<additionalFile>
+									<flutterClient>northwind__externaluser</flutterClient>
+									<path>lib/external_user/rest/external_user.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-ExternalUser-openapi.yaml</uri>
+								</additionalFile>
+								<additionalFile>
+									<flutterClient>northwind__internaluser</flutterClient>
+									<path>lib/internal_user/rest/internal_user.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-InternalUser-openapi.yaml</uri>
+								</additionalFile>
+								<additionalFile>
+									<flutterClient>northwind__admin</flutterClient>
+									<path>lib/admin/rest/admin.yaml</path>
+									<uri>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-Admin-openapi.yaml</uri>
+								</additionalFile>
+							</additionalFiles>
+							<saveModels>true</saveModels>
 						</configuration>
 					</execution>
 
@@ -133,10 +175,23 @@
 			<artifactId>judo-tatami-core</artifactId>
 			<version>1.1.0-SNAPSHOT</version>
 		</dependency>
+
+		<dependency>
+			<groupId>hu.blackbelt.judo.tatami</groupId>
+			<artifactId>judo-tatami-northwind-esm-client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+
 		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>
 			<version>2.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.jcabi</groupId>
+			<artifactId>jcabi-log</artifactId>
+			<version>0.19.0</version>
 		</dependency>
 	</dependencies>
 
