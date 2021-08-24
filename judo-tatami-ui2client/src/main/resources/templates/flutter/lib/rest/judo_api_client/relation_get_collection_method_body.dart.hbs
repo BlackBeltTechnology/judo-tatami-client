@@ -1,0 +1,5 @@
+final path = '{{ restMethod.path }}';
+
+final response = await nonVoidFetchCommandWithIdentifierAndInput(path, xJudoSignedIdentifier, input, options);
+
+return {{ restMethod.wrappedReturnType }}.listFromJson(jsonDecode(response.data));

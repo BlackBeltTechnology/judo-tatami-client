@@ -17,7 +17,7 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     @override
-    fromJson(Map<String, dynamic> json) {
+    fromJson(dynamic json) {
         if (json == null) return;
 
         internal__referenceId = (json[r'__referenceId'] == null) ? null : (json[r'__referenceId'] as String);
@@ -46,12 +46,12 @@ class {{ ownClassName }} extends RestSerializable {
         {{/ each }}
     }
 
-    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+    {{ ownClassName }}.fromJson(dynamic json) {
         fromJson(json);
     }
 
     @override
-    Map<String, dynamic> toJson() {
+    dynamic toJson() {
         final json = <String, dynamic>{};
         json[r'__referenceId'] = internal__referenceId;
         json[r'__signedIdentifier'] = internal__signedIdentifier;

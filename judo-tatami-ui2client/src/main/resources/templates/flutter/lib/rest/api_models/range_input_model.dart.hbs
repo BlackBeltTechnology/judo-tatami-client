@@ -14,19 +14,19 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     @override
-    fromJson(Map<String, dynamic> json) {
+    fromJson(dynamic json) {
         if (json == null) return;
 
         owner = (json[r'owner'] == null) ? null : {{# if owner.isOptional }}{{ restReturnTypeName owner "OptionalTransferobjecttypes" }}{{ else }}{{ fqClass owner.name }}{{/ if }}.fromJson(json[r'owner']);
         queryCustomizer = (json[r'queryCustomizer'] == null) ? null : {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }}.fromJson(json[r'queryCustomizer']);
     }
 
-    {{ ownClassName }}.fromJson(Map<String, dynamic> json) {
+    {{ ownClassName }}.fromJson(dynamic json) {
         fromJson(json);
     }
 
     @override
-    Map<String, dynamic> toJson() {
+    dynamic toJson() {
         final json = <String, dynamic>{};
         json[r'owner'] = owner != null ? owner.toJson() : null;
         json[r'queryCustomizer'] = queryCustomizer != null ? queryCustomizer.toJson() : null;
@@ -40,7 +40,7 @@ class {{ ownClassName }} extends RestSerializable {
             : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
     }
 
-    static Map<String, {{ ownClassName }}> mapFromJson(Map<String, dynamic> json) {
+    static Map<String, {{ ownClassName }}> mapFromJson(dynamic json) {
         final map = <String, {{ ownClassName }}>{};
         if (json != null && json.isNotEmpty) {
             json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
