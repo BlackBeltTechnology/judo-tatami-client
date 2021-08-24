@@ -1276,7 +1276,8 @@ public class FlutterHelper {
                     principal,
                     "PRINCIPAL",
                     getRestPathForClassType(principal, "/~principal").replace("Principal", ""),// remove unnecessary suffix
-                    "GET"
+                    "GET",
+                    null
             );
             restMethod.addNamedParam("Options", "options");
 
@@ -1294,7 +1295,8 @@ public class FlutterHelper {
                             classType,
                             "CLASS_TEMPLATE",
                             getRestPathForClassType(classType, "/~template"),
-                            "GET"
+                            "GET",
+                            null
                     );
                     restMethod.addNamedParam("Options", "options");
 
@@ -1307,7 +1309,8 @@ public class FlutterHelper {
                             classType,
                             "CLASS_REFRESH",
                             getRestPathForClassType(classType, "/~get"),
-                            "POST"
+                            "POST",
+                            null
                     );
                     restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addNamedParam("RestSerializable", "queryCustomizer");
@@ -1322,7 +1325,8 @@ public class FlutterHelper {
                             classType,
                             "CLASS_DELETE",
                             getRestPathForClassType(classType, "/~delete"),
-                            "POST"
+                            "POST",
+                            null
                     );
                     restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addNamedParam("Options", "options");
@@ -1336,7 +1340,8 @@ public class FlutterHelper {
                             classType,
                             "CLASS_VALIDATE_UPDATE",
                             getRestPathForClassType(classType, "/~validate"),
-                            "POST"
+                            "POST",
+                            null
                     );
                     restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addParam("RestSerializable", "input");
@@ -1351,7 +1356,8 @@ public class FlutterHelper {
                             classType,
                             "CLASS_UPDATE",
                             getRestPathForClassType(classType, "/~update"),
-                            "POST"
+                            "POST",
+                            null
                     );
                     restMethod.addParam("String", "xJudoSignedIdentifier");
                     restMethod.addParam("RestSerializable", "input");
@@ -1371,7 +1377,8 @@ public class FlutterHelper {
                                 relationType.getTarget(),
                                 "RELATION_SET",
                                 getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~set"),
-                                "POST"
+                                "POST",
+                                null
                         );
                         restMethod.addParam("String",  "xJudoSignedIdentifier");
                         restMethod.addParam("RestSerializable",  "input");
@@ -1389,10 +1396,29 @@ public class FlutterHelper {
                                 relationType.getTarget(),
                                 "RELATION_UNSET",
                                 getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
-                                "POST"
+                                "POST",
+                                null
                         );
                         restMethod.addParam("String",  "xJudoSignedIdentifier");
                         restMethod.addNamedParam("Options", "options");
+
+                        // prevent insertion of duplicates
+                        if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                            methods.add(restMethod);
+                        }
+                    }
+                    if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
+                        RestMethod restMethod = new RestMethod(
+                                "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
+                                relationPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
+                                relationType.getTarget(),
+                                "RELATION_RANGE",
+                                getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
+                                "POST",
+                                restReturnTypeName(targetRelationType.getTarget(), "")
+                        );
+                        restMethod.addNamedParam("Options", "options");
+                        restMethod.addNamedParam("RestSerializable", "input");
 
                         // prevent insertion of duplicates
                         if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -1410,7 +1436,8 @@ public class FlutterHelper {
                         classType,
                         "CLASS_OPERATION",
                         getRestPathForClassType(classType, "/" + operation.getName()),
-                        "POST"
+                        "POST",
+                        null
                 );
                 restMethod.addParam("String",  "xJudoSignedIdentifier");
                 restMethod.addParam("RestSerializable",  "input");
