@@ -1506,12 +1506,13 @@ public class FlutterHelper {
             }
 
             if (relationType.getIsRelationBehaviourTypeCreatable()) {
+                String pathFiller = owner.isIsActor() ? "/" : "/~update/";
                 RestMethod restMethod = new RestMethod(
                         restReturnTypeName(relationType.getTarget(), ""),
                         relationPrefix + "CreateInstance" + fqClass(relationType.getName()),
                         owner,
                         "RELATION_CREATE",
-                        getRestPathForClassType(owner, "/" + relationType.getName() + "/~create"),
+                        getRestPathForClassType(owner, pathFiller + relationType.getName() + "/~create"),
                         "POST",
                         null
                 );
