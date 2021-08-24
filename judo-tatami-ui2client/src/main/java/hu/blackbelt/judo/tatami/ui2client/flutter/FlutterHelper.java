@@ -1376,6 +1376,81 @@ public class FlutterHelper {
                         methods.add(restMethod);
                     }
                 }
+                if (relationType.getIsRelationBehaviourTypeSetable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "SetReference" + fqClass(relationType.getName()),
+                            classType,
+                            "RELATION_SET",
+                            getRestPathForClassType(classType, "/~update/" + relationType.getName() + "/~set"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+                if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "UnsetReference" + fqClass(relationType.getName()),
+                            classType,
+                            "RELATION_UNSET",
+                            getRestPathForClassType(classType, "/~update/" + relationType.getName() + "/~unset"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+                if (relationType.getIsRelationBehaviourTypeAddable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "AddReference" + fqClass(relationType.getName()),
+                            classType,
+                            "RELATION_ADD",
+                            getRestPathForClassType(classType, "/~update/" + relationType.getName() + "/~add"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
+                if (relationType.getIsRelationBehaviourTypeRemovable()) {
+                    RestMethod restMethod = new RestMethod(
+                            "void",
+                            relationPrefix + "RemoveReference" + fqClass(relationType.getName()),
+                            classType,
+                            "RELATION_REMOVE",
+                            getRestPathForClassType(classType, "/~update/" + relationType.getName() + "/~remove"),
+                            "POST",
+                            null
+                    );
+                    restMethod.addParam("String",  "xJudoSignedIdentifier");
+                    restMethod.addParam("RestSerializable",  "input");
+                    restMethod.addNamedParam("Options", "options");
+
+                    // prevent insertion of duplicates
+                    if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                        methods.add(restMethod);
+                    }
+                }
             });
         });
 
