@@ -56,13 +56,9 @@ class JudoApiClient {
             throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
         }
 
-        if (input == null) {
-            throw ApiException(400, 'Missing required param: input');
-        }
-
         final opt = createCommandOptions(options, xJudoSignedIdentifier, input);
 
-        final response = await getDio().request<String>(path, data: input.toJson(), options: opt);
+        final response = await getDio().request<String>(path, data: input?.toJson(), options: opt);
 
         if (response.statusCode >= 400) {
             throw ApiException(response.statusCode, response.data);
@@ -94,6 +90,18 @@ class JudoApiClient {
 
         if (response.statusCode >= 400) {
            throw ApiException(response.statusCode, response.data);
+        }
+
+        return response;
+    }
+
+    Future<Response<dynamic>> nonVoidFetchCommandWithOnlyOptionalInput(String path, RestSerializable input, Options options) async {
+        final opt = createCommandOptions(options, null, input);
+
+        final response = await getDio().request<String>(path, data: input?.toJson(), options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
         }
 
         return response;
@@ -132,14 +140,14 @@ class JudoApiClient {
     }
 
     {{# each (restMethods application) as |restMethod| }}
-        Future<{{ restMethod.returnType }}> {{ restMethod.name }}(
+        Future<{{{ restMethod.returnType }}}> {{ restMethod.name }}(
             {{# each restMethod.params as |param| }}
-                {{ param.type }} {{ param.name }},
+                {{{ param.type }}} {{ param.name }},
             {{/ each }}
             {{# unless (isEmptyList restMethod.namedParams) }}
                 {
                     {{# each restMethod.namedParams as |namedParam| }}
-                        {{ namedParam.type }} {{ namedParam.name }}{{# unless @last }},{{/ unless }}
+                        {{{ namedParam.type }}} {{ namedParam.name }}{{# unless @last }},{{/ unless }}
                     {{/ each }}
                 }
             {{/ unless }}
@@ -173,6 +181,9 @@ class JudoApiClient {
             {{/ eq }}
             {{# eq restMethod.behaviour "RELATION_UNSET" }}
                 {{> flutter/lib/rest/judo_api_client/relation_unset_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_RANGE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_range_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
         }
     {{/ each }}
