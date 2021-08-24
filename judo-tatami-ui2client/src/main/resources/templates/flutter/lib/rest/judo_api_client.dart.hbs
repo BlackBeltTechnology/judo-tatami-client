@@ -51,6 +51,86 @@ class JudoApiClient {
         return opt;
     }
 
+    Future<void> voidCommandWithIdentifierAndInput(String path, String xJudoSignedIdentifier, RestSerializable input, Options options) async {
+        if (xJudoSignedIdentifier == null) {
+            throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
+        }
+
+        if (input == null) {
+            throw ApiException(400, 'Missing required param: input');
+        }
+
+        final opt = createCommandOptions(options, xJudoSignedIdentifier, input);
+
+        final response = await getDio().request<String>(path, data: input.toJson(), options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
+        }
+    }
+
+    Future<void> voidCommandWithIdentifier(String path, String xJudoSignedIdentifier, Options options) async {
+        if (xJudoSignedIdentifier == null) {
+            throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
+        }
+
+        final opt = createCommandOptions(options, xJudoSignedIdentifier, null);
+
+        final response = await getDio().request<String>(path, options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
+        }
+    }
+
+    Future<Response<dynamic>> nonVoidFetchCommandWithIdentifierAndInput(String path, String xJudoSignedIdentifier, RestSerializable input, Options options) async {
+        if (xJudoSignedIdentifier == null) {
+            throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
+        }
+
+        final opt = createCommandOptions(options, xJudoSignedIdentifier, input);
+
+        final response = await getDio().request<String>(path, data: input?.toJson(), options: opt);
+
+        if (response.statusCode >= 400) {
+           throw ApiException(response.statusCode, response.data);
+        }
+
+        return response;
+    }
+
+    Future<Response<dynamic>> nonVoidFetchCommandWithMandatoryIdentifierAndInput(String path, String xJudoSignedIdentifier, RestSerializable input, Options options) async {
+        if (xJudoSignedIdentifier == null) {
+            throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
+        }
+
+        if (input == null) {
+            throw ApiException(400, 'Missing required param: input');
+        }
+
+        final opt = createCommandOptions(options, xJudoSignedIdentifier, input);
+
+        final response = await getDio().request<String>(path, data: input.toJson(), options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
+        }
+
+        return response;
+    }
+
+    Future<Response<dynamic>> nonVoidQueryWithoutIdentifier(String path, Options options) async {
+        final opt = createQueryOptions(options, null);
+
+        final response = await getDio().request<String>(path, options: opt);
+
+        if (response.statusCode >= 400) {
+            throw ApiException(response.statusCode, response.data);
+        }
+
+        return response;
+    }
+
     {{# each (restMethods application) as |restMethod| }}
         Future<{{ restMethod.returnType }}> {{ restMethod.name }}(
             {{# each restMethod.params as |param| }}
@@ -90,6 +170,9 @@ class JudoApiClient {
 
             {{# eq restMethod.behaviour "RELATION_SET" }}
                 {{> flutter/lib/rest/judo_api_client/relation_set_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_UNSET" }}
+                {{> flutter/lib/rest/judo_api_client/relation_unset_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
         }
     {{/ each }}

@@ -1,15 +1,5 @@
 final path = '{{ restMethod.path }}';
 
-if (xJudoSignedIdentifier == null) {
-    throw ApiException(400, 'Missing required param: xJudoSignedIdentifier');
-}
-
-final opt = createCommandOptions(options, xJudoSignedIdentifier, queryCustomizer);
-
-final response = await getDio().request<String>(path, data: queryCustomizer.toJson(), options: opt);
-
-if (response.statusCode >= 400) {
-    throw ApiException(response.statusCode, response.data);
-}
+final response = await nonVoidFetchCommandWithIdentifierAndInput(path, xJudoSignedIdentifier, queryCustomizer, options);
 
 return {{ restMethod.returnType }}.fromJson(jsonDecode(response.data));

@@ -1,11 +1,5 @@
 final path = '{{ restMethod.path }}';
 
-final opt = createQueryOptions(options, null);
-
-final response = await getDio().request<String>(path, options: opt);
-
-if (response.statusCode >= 400) {
-    throw ApiException(response.statusCode, response.data);
-}
+final response = await nonVoidQueryWithoutIdentifier(path, options);
 
 return {{ restMethod.returnType }}.fromJson(jsonDecode(response.data));

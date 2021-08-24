@@ -1384,7 +1384,23 @@ public class FlutterHelper {
                                 methods.add(restMethod);
                             }
                         }
+                        if (relationBehaviourType.getName().equals(RelationBehaviourType.UNSET.getName())) {
+                            RestMethod restMethod = new RestMethod(
+                                    "void",
+                                    prefix + "UnsetReference" + fqClass(targetRelationType.getName()),
+                                    relationType.getTarget(),
+                                    "RELATION_UNSET",
+                                    getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~unset"),
+                                    "POST"
+                            );
+                            restMethod.addParam("String",  "xJudoSignedIdentifier");
+                            restMethod.addNamedParam("Options", "options");
 
+                            // prevent insertion of duplicates
+                            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                                methods.add(restMethod);
+                            }
+                        }
                     });
                 });
             });
