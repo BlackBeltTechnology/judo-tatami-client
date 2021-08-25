@@ -1,0 +1,26 @@
+items: Map<int, JudoMenuItemData>.fromIterable(
+    [
+    {{# each action.items as |item| }}
+        JudoMenuItemData(
+            value: {{ getItemValue action.items item }},
+        {{# if item.isLabelVisible }}
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ item.label }}'),
+        {{/ if }}
+        {{# if item.isIconVisible }}
+            icon: Icon(getIconByString('{{ item.icon.name }}')),
+        {{/ if }}
+        {{# if item.isCallOperationAction }}
+            onSelected: () async {
+            {{# if item.operation.input }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/inputaction.dart.hbs navigation=navigation action=item page=page }}
+            {{ else }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/otheraction.dart.hbs navigation=navigation action=item page=page }}
+            {{/ if }}
+            }
+        {{/ if}}
+        )
+    {{/ each }}
+    ],
+    key: (item) => item.value,
+    value: (item) => item
+),

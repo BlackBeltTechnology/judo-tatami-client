@@ -255,6 +255,7 @@ public class FlutterHelper {
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
+        context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -1397,5 +1398,9 @@ public class FlutterHelper {
     public static String getActionLoadingStateName(Action action) {
         String name = action.eClass().getInstanceClass().getSimpleName() + "LoadingState";
         return name.substring(0, 1).toLowerCase() + name.substring(1);
+    }
+
+    public static int getItemValue(List<Action> items, Action item) {
+        return items.indexOf(item);
     }
 }

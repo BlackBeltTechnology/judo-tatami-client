@@ -1,12 +1,16 @@
 {{ log 'Instance action button generation for' (variable application.name) '-' (fqClass page.name)'page'(variable page.dataElement.target.name) level='debug' ~}}
 {{# if addDebugToTemplate }}//START instanceAction.dart.hbs-----{{ page.dataElement.target.name }}-----------------------------------------------------------------------{{/ if }}
 Observer(
-    builder: (_) => JudoButton(
+    builder: (_) =>
+{{# if action.isFilterAction }}
+    JudoPopupButton
+{{ else }}
+	{{# if action.isPopupAction }}
+    JudoPopupButton
+    {{ else }}
+    JudoButton{{/ if}}{{/ if}}(
         {{# if (isActionNotNavigateToPage action) }}
         loadingState: pageStore.{{ variable button.name }}LoadingState,
-        {{/ if }}
-        {{# if action.isFilterAction }}
-        key: addFilterButtonKey,
         {{/ if }}
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         col: {{ col }},
@@ -59,6 +63,10 @@ Observer(
 
         {{# if action.isCallOperationAction }}
             {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction.dart.hbs navigation=navigation action=action page=page }}
+        {{/ if }}
+
+        {{# if action.isPopupAction }}
+            {{> flutter/lib/ui/pages/widgets/instanceaction/popupaction.dart.hbs navigation=navigation action=action page=page }}
         {{/ if }}
 
     {{/ unless }}
