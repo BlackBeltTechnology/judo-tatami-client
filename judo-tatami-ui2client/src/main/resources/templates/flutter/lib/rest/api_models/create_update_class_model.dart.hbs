@@ -66,6 +66,8 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ fqClass class.name }} copyWith({
+        String internal__referenceId,
+        String internal__signedIdentifier,
         {{# each attributes as |attribute| }}
             {{ dartType attribute.dataType }} {{ variable attribute.name }},
         {{/ each }}
