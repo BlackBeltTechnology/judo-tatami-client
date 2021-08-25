@@ -80,12 +80,12 @@ class {{ ownClassName }} extends RestSerializable {
         }
         if (other is {{ ownClassName }} && runtimeType == other.runtimeType) {
             return
-                internal__signedIdentifier == other.internal__signedIdentifier &&
-                internal__identifier == other.internal__identifier &&
-                internal__deletable == other.internal__deletable &&
-                internal__updatable == other.internal__updatable &&
-                internal__referenceId == other.internal__referenceId &&
-                {{> flutter/lib/rest/api_models/partials/class_equals_props.dart.hbs attributes=attributes relations=relations }}
+                internal__signedIdentifier == other.internal__signedIdentifier
+                && internal__identifier == other.internal__identifier
+                && internal__deletable == other.internal__deletable
+                && internal__updatable == other.internal__updatable
+                && internal__referenceId == other.internal__referenceId
+                {{> flutter/lib/rest/api_models/partials/class_equals_props.dart.hbs attributes=attributes relations=relations }};
         }
         return false;
     }

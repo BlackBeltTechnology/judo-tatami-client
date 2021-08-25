@@ -212,6 +212,9 @@ class JudoApiClient {
             {{# eq restMethod.behaviour "RELATION_ADD" }}
                 {{> flutter/lib/rest/judo_api_client/relation_add_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_REMOVE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_remove_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
         }
     {{/ each }}
 }
