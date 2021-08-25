@@ -1,0 +1,15 @@
+class SingleReferenceList extends RestSerializable {
+  List<SingleReference> singleReferences = [];
+
+  SingleReferenceList(this.singleReferences);
+
+  @override
+  void fromJson(dynamic json) {
+    this.singleReferences = json.map((j) => SingleReference.fromJson(j));
+  }
+
+  @override
+  dynamic toJson() {
+    return singleReferences.map((v) => v.toJson()).toList();
+  }
+}

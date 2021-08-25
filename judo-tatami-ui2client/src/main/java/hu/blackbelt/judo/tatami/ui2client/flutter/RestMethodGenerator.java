@@ -188,7 +188,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam(relationType.isIsCollection() ? "SingleReferenceList" : "RestSerializable",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -227,7 +227,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam("SingleReferenceList",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -247,7 +247,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam("SingleReferenceList",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -371,7 +371,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam(targetRelationType.isIsCollection() ? "SingleReferenceList" : "RestSerializable",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -391,6 +391,26 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addNamedParam("Options", "options");
+
+            // prevent insertion of duplicates
+            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                methods.add(restMethod);
+            }
+        }
+
+        if (targetRelationType.getIsRelationBehaviourTypeAddable()) {
+            RestMethod restMethod = new RestMethod(
+                    "void",
+                    relationTargetPrefix + "AddReference" + fqClass(targetRelationType.getName()),
+                    relationType.getTarget(),
+                    "RELATION_ADD",
+                    getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~add"),
+                    "POST",
+                    null
+            );
+            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("SingleReferenceList",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
