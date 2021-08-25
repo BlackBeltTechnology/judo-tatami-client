@@ -1,10 +1,10 @@
 {{# each attributes }}
-    {{ variable name }} == other.{{ variable name }} {{# if ../relations }}&&{{ else }}{{# unless @last }}&&{{ else }};{{/ unless }}{{/ if }}
+    && {{ variable name }} == other.{{ variable name }}
 {{/ each }}
 {{# each relations }}
-    {{# if isCollection }}
+    && {{# if isCollection }}
         const ListEquality().equals({{ variable name }}, other.{{ variable name }})
     {{ else }}
         {{ variable name }} == other.{{variable name}}
-    {{/ if }} {{# unless @last}}&&{{else}};{{/ unless }}
+    {{/ if }}
 {{/ each }}

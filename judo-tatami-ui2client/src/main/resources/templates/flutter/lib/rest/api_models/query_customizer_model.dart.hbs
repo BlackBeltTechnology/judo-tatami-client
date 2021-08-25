@@ -82,8 +82,7 @@ class {{ ownClassName }} extends RestSerializable {
                     {{# if attribute.isFilterable }}
                         && const ListEquality().equals({{ variable attribute.name }}, other.{{ variable attribute.name }})
                     {{/ if }}
-                    {{~# if @last }};{{/ if ~}}
-                {{/ each }}
+                {{/ each }};
         }
 
         return false;

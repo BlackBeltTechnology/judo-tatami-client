@@ -418,5 +418,25 @@ public class RestMethodGenerator {
                 methods.add(restMethod);
             }
         }
+
+        if (targetRelationType.getIsRelationBehaviourTypeRemovable()) {
+            RestMethod restMethod = new RestMethod(
+                    "void",
+                    relationTargetPrefix + "RemoveReference" + fqClass(targetRelationType.getName()),
+                    relationType.getTarget(),
+                    "RELATION_REMOVE",
+                    getRestPathForClassType(relationType.getTarget(), "/~update/" + targetRelationType.getName() + "/~remove"),
+                    "POST",
+                    null
+            );
+            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("SingleReferenceList",  "input");
+            restMethod.addNamedParam("Options", "options");
+
+            // prevent insertion of duplicates
+            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                methods.add(restMethod);
+            }
+        }
     }
 }
