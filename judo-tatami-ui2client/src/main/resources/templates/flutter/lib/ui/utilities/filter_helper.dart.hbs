@@ -153,7 +153,7 @@ Widget getFilterInputWidget({
       return Observer(builder: (_) => JudoNumericInput(
           col: col,
           label: filterStore.widgetLabel,
-          onChanged: (value) => filterStore.setFilterValue(value),
+          onChanged: (value) => filterStore.setFilterValue(double.parse(value)),
           onSubmitted: (_) => getAction(),
         ),
       );
