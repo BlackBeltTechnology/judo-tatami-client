@@ -110,6 +110,11 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
+        String internal__referenceId,
+        String internal__signedIdentifier,
+        String internal__identifier,
+        bool internal__deletable,
+        bool internal__updatable,
         {{# each attributes as |attribute| }}
             {{ dartType attribute.dataType }} {{ variable attribute.name }},
         {{/ each }}
