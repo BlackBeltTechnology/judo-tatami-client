@@ -194,6 +194,9 @@ class JudoApiClient {
             {{# eq restMethod.behaviour "RELATION_GET_COLLECTION" }}
                 {{> flutter/lib/rest/judo_api_client/relation_get_collection_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_VALIDATE_CREATE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_validate_create_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
             {{# eq restMethod.behaviour "RELATION_CREATE" }}
                 {{> flutter/lib/rest/judo_api_client/relation_create_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}

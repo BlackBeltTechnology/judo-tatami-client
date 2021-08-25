@@ -317,6 +317,27 @@ public class RestMethodGenerator {
                 methods.add(restMethod);
             }
         }
+
+        if (relationType.getIsRelationBehaviourTypeCreateValidatable()) {
+            String pathFiller = owner.isIsActor() ? "/" : "/~update/";
+            RestMethod restMethod = new RestMethod(
+                    restReturnTypeName(relationType.getTarget(), ""),
+                    relationPrefix + "ValidateCreateInstance" + fqClass(relationType.getName()),
+                    owner,
+                    "RELATION_VALIDATE_CREATE",
+                    getRestPathForClassType(owner, pathFiller + relationType.getName() + "/~validate"),
+                    "POST",
+                    null
+            );
+            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addNamedParam("Options", "options");
+
+            // prevent insertion of duplicates
+            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
+                methods.add(restMethod);
+            }
+        }
     }
 
     private static void addMethodsForRelationTypeTargetRelationType(RelationType relationType, RelationType targetRelationType, String relationTargetPrefix, List<RestMethod> methods) {
