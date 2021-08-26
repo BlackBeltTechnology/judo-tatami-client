@@ -21,7 +21,7 @@ part of {{ variable name }}.rest;
 
 /// RangeInputs
 {{# each (getUniqueRangeInputs classes) as |ownerAndRelationship| }}
-    {{> flutter/lib/rest/api_models/range_input_model.dart.hbs owner=ownerAndRelationship.owner relation=ownerAndRelationship.relationship ownClassName=(restRangeInputTypeName ownerAndRelationship.relationship) }}
+    {{> flutter/lib/rest/api_models/range_input_model.dart.hbs owner=ownerAndRelationship.owner relation=ownerAndRelationship.relationship ownClassName=(restRangeInputTypeName ap ownerAndRelationship.owner ownerAndRelationship.relationship) }}
 {{/ each }}
 
 /// Extra

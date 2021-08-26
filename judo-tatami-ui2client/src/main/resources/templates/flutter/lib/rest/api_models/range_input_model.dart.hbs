@@ -1,11 +1,7 @@
 class {{ ownClassName }} extends RestSerializable {
-    {{# if owner.isOptional }}
-        {{ restReturnTypeName owner "OptionalTransferobjecttypes" }} owner;
-    {{ else }}
-        {{ fqClass owner.name }} owner;
-    {{/ if }}
+    dynamic owner;
 
-    {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }} queryCustomizer;
+    {{ restParamName relation.target "QueryCustomizer" }} queryCustomizer;
     {{ ownClassName }}();
 
     @override
@@ -17,8 +13,8 @@ class {{ ownClassName }} extends RestSerializable {
     fromJson(dynamic json) {
         if (json == null) return;
 
-        owner = (json[r'owner'] == null) ? null : {{# if owner.isOptional }}{{ restReturnTypeName owner "OptionalTransferobjecttypes" }}{{ else }}{{ fqClass owner.name }}{{/ if }}.fromJson(json[r'owner']);
-        queryCustomizer = (json[r'queryCustomizer'] == null) ? null : {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }}.fromJson(json[r'queryCustomizer']);
+        owner = json[r'owner'];
+        queryCustomizer = (json[r'queryCustomizer'] == null) ? null : {{ restParamName relation.target "QueryCustomizer" }}.fromJson(json[r'queryCustomizer']);
     }
 
     {{ ownClassName }}.fromJson(dynamic json) {
@@ -77,8 +73,8 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        {{# if owner.isOptional }}{{ restReturnTypeName owner "OptionalTransferobjecttypes" }}{{ else }}{{ fqClass owner.name }}{{/ if }} owner,
-        {{ restReturnTypeName relation.target "ExtensionQueryCustomizer" }} queryCustomizer,
+        dynamic owner,
+        {{ restParamName relation.target "QueryCustomizer" }} queryCustomizer,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
         owner ??= this.owner;
