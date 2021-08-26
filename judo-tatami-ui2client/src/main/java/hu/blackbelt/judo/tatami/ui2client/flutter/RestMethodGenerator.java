@@ -58,7 +58,7 @@ public class RestMethodGenerator {
     private static void addMethodsForClassType(ClassType classType, String prefix, List<RestMethod> methods) {
         if (classType.getIsClassBehaviourTypeTemplateable()) {
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(classType, ""),
+                    "dynamic",
                     prefix + "GetTemplate" + className(classType.getName()),
                     classType,
                     "CLASS_TEMPLATE",
@@ -72,9 +72,10 @@ public class RestMethodGenerator {
         }
 
         if (classType.getIsClassBehaviourTypeRefreshable()) {
+            // {{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(classType, ""),
-                    prefix + "RefreshInstance" + className(classType.getName()),
+                    "dynamic",
+                    fqVariable(classType.getTransferObjectTypeName()) + "RefreshInstance" + fqClass(classType.getName()),
                     classType,
                     "CLASS_REFRESH",
                     getRestPathForClassType(classType, "/~get"),
@@ -82,7 +83,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
-            restMethod.addNamedParam("RestSerializable", "queryCustomizer");
+            restMethod.addNamedParam("RestSerializable", "input");
             restMethod.addNamedParam("Options", "options");
 
             methods.add(restMethod);
@@ -91,7 +92,7 @@ public class RestMethodGenerator {
         if (classType.getIsClassBehaviourTypeDeletable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
-                    prefix + "DeleteInstance" + className(classType.getName()),
+                    fqVariable(classType.getTransferObjectTypeName()) + "DeleteInstance" + fqClass(classType.getName()),
                     classType,
                     "CLASS_DELETE",
                     getRestPathForClassType(classType, "/~delete"),
@@ -106,8 +107,8 @@ public class RestMethodGenerator {
 
         if (classType.getIsClassBehaviourTypeUpdateValidatable()) {
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(classType, ""),
-                    prefix + "ValidateUpdateInstance" + className(classType.getName()),
+                    "dynamic",
+                    fqVariable(classType.getTransferObjectTypeName()) + "ValidateUpdateInstance" + fqClass(classType.getName()),
                     classType,
                     "CLASS_VALIDATE_UPDATE",
                     getRestPathForClassType(classType, "/~validate"),
@@ -123,8 +124,8 @@ public class RestMethodGenerator {
 
         if (classType.getIsClassBehaviourTypeUpdatable()) {
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(classType, ""),
-                    prefix + "UpdateInstance" + className(classType.getName()),
+                    "dynamic",
+                    fqVariable(classType.getTransferObjectTypeName()) + "UpdateInstance" + fqClass(classType.getName()),
                     classType,
                     "CLASS_UPDATE",
                     getRestPathForClassType(classType, "/~update"),
@@ -142,7 +143,7 @@ public class RestMethodGenerator {
     private static void addMethodForClassTypeOperation(ClassType classType, OperationType operation, List<RestMethod> methods) {
         String operationPrefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
         RestMethod restMethod = new RestMethod(
-                "void",
+                operation.getOutput() != null ? "dynamic" : "void",
                 operationPrefix + className(operation.getName()),
                 classType,
                 "CLASS_OPERATION",
@@ -160,13 +161,13 @@ public class RestMethodGenerator {
     private static void addMethodsForClassTypeRelationshipType(ClassType classType, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
         if (relationType.getIsRelationBehaviourTypeRangeable()) {
             RestMethod restMethod = new RestMethod(
-                    "List<" + restReturnTypeName(relationType.getTarget(), "") + ">",
+                    "List<dynamic>",
                     relationPrefix + "GetRangeReference" + fqClass(relationType.getName()),
                     classType,
                     "RELATION_RANGE",
                     getRestPathForClassType(classType, "/" + relationType.getName() + "/~range"),
                     "POST",
-                    restReturnTypeName(relationType.getTarget(), "")
+                    null
             );
             restMethod.addNamedParam("Options", "options");
             restMethod.addNamedParam("RestSerializable", "input");
@@ -260,7 +261,7 @@ public class RestMethodGenerator {
     private static void addMethodsForRelationType(ClassType owner, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
         if (relationType.getIsRelationBehaviourTypeListable() && !relationType.isIsCollection()) {
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(relationType.getTarget(), ""),
+                    "dynamic",
                     relationPrefix + "List" + fqClass(relationType.getName()),
                     relationType.getTarget(),
                     "RELATION_GET_SINGLE",
@@ -269,7 +270,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addNamedParam("RestSerializable",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -280,13 +281,13 @@ public class RestMethodGenerator {
 
         if (relationType.getIsRelationBehaviourTypeListable() && relationType.isIsCollection()) {
             RestMethod restMethod = new RestMethod(
-                    "List<" + restReturnTypeName(relationType.getTarget(), "") + ">",
+                    "List<dynamic>",
                     relationPrefix + "List" + fqClass(relationType.getName()),
                     relationType.getTarget(),
                     "RELATION_GET_COLLECTION",
                     getRestPathForClassType(owner, "/" + relationType.getName() + "/~list"),
                     "POST",
-                    restReturnTypeName(relationType.getTarget(), "")
+                    null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("RestSerializable",  "input");
@@ -301,7 +302,7 @@ public class RestMethodGenerator {
         if (relationType.getIsRelationBehaviourTypeCreatable()) {
             String pathFiller = owner.isIsActor() ? "/" : "/~update/";
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(relationType.getTarget(), ""),
+                    "dynamic",
                     relationPrefix + "CreateInstance" + fqClass(relationType.getName()),
                     owner,
                     "RELATION_CREATE",
@@ -309,6 +310,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
+            restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("RestSerializable",  "input");
             restMethod.addNamedParam("Options", "options");
 
@@ -321,7 +323,7 @@ public class RestMethodGenerator {
         if (relationType.getIsRelationBehaviourTypeCreateValidatable()) {
             String pathFiller = owner.isIsActor() ? "/" : "/~update/";
             RestMethod restMethod = new RestMethod(
-                    restReturnTypeName(relationType.getTarget(), ""),
+                    "dynamic",
                     relationPrefix + "ValidateCreateInstance" + fqClass(relationType.getName()),
                     owner,
                     "RELATION_VALIDATE_CREATE",
@@ -343,13 +345,13 @@ public class RestMethodGenerator {
     private static void addMethodsForRelationTypeTargetRelationType(RelationType relationType, RelationType targetRelationType, String relationTargetPrefix, List<RestMethod> methods) {
         if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
             RestMethod restMethod = new RestMethod(
-                    "List<" + restReturnTypeName(targetRelationType.getTarget(), "") + ">",
+                    "List<dynamic>",
                     relationTargetPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
                     relationType.getTarget(),
                     "RELATION_RANGE",
                     getRestPathForClassType(relationType.getTarget(), "/" + targetRelationType.getName() + "/~range"),
                     "POST",
-                    restReturnTypeName(targetRelationType.getTarget(), "")
+                    null
             );
             restMethod.addNamedParam("Options", "options");
             restMethod.addNamedParam("RestSerializable", "input");

@@ -1,5 +1,5 @@
 final path = '{{ restMethod.path }}';
 
-final response = await nonVoidFetchCommandWithOnlyOptionalInput(path, input, options);
+final response = await dioCommand(path, null, input, options);
 
-return {{ restMethod.wrappedReturnType }}.listFromJson(jsonDecode(response.data));
+return jsonDecode(response.data);

@@ -207,6 +207,8 @@ public class FlutterHelper {
 
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+        context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
+        context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
 
         // store naming
         context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
@@ -535,6 +537,11 @@ public class FlutterHelper {
                 .skip(splitted.length - 1)
                 .findFirst()
                 .get();
+    }
+
+    public static String restParamName(ClassType classType, String filler) {
+        String safeFiller = filler == null ? "" : filler;
+        return modelName(classType.getName()) + "Extension" + packageName(classType.getName()) + safeFiller + className(classType.getName());
     }
 
     public static String className(String fqName) {
@@ -1244,6 +1251,10 @@ public class FlutterHelper {
                 effectiveFiller,
                 fqClassWithoutModel(element.getName())
         );
+    }
+
+    public static String restFilterName(ClassType actor, DataType dataType) {
+        return modelName(actor.getName()) + "ExtensionFilterBy" + openApiDataType(dataType.getName());
     }
 
     public static String restRangeInputTypeName(RelationType relationType) {
