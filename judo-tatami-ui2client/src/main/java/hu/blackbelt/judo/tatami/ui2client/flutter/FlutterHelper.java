@@ -1350,25 +1350,25 @@ public class FlutterHelper {
     public static List<Table> dialogFactoryExpressionForTables(List tables) {
         if(tables != null && !tables.isEmpty()) {
             if (tables.get(0) instanceof Table) {
-                return tables.stream()
+                return ((List<Table>) tables).stream()
                         .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
                         .filter(table -> ((RelationType) table.getDataElement()).getIsRelationBehaviourTypeRangeable())
                         .collect(Collectors.toList());
             }
         }
-        return new ArrayList();
+        return new ArrayList<>();
     }
 
     public static List<Link> dialogFactoryExpressionForLinks(List links) {
         if(links != null && !links.isEmpty()) {
             if (links.get(0) instanceof Link) {
-                return links.stream()
+                return ((List<Link>) links).stream()
                         .filter(link -> !isViewTypePage(link.getPageDefinition()) && link.getPageContainer().getLayoutType().isDefault())
                         .filter(link -> ((RelationType) link.getDataElement()).getIsRelationBehaviourTypeRangeable())
                         .collect(Collectors.toList());
             }
         }
-        return new ArrayList();
+        return new ArrayList<>();
     }
 
     public static String utilitiesFolderPath(ClassType actor) {
