@@ -13,7 +13,7 @@ class {{ repositoryStoreMapperClassName ap }} {
 
 {{# each classes as |class| }}
   // MAPPERS FOR {{ className name }}
-  static {{ storeClassName class }} create{{ storeClassName class }}From{{ fqClass name }}({{ fqClass transferObjectTypeName }} {{ variable name }}) {
+  static {{ storeClassName class }} create{{ storeClassName class }}From{{ fqClass name }}(dynamic {{ variable name }}) {
     if ({{ variable name }} == null) {
       return null;
     }
@@ -22,7 +22,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     return store;
   }
 
-  static void map{{ fqClass name }}To{{ storeClassName class }}({{ fqClass transferObjectTypeName }} {{ variable name }}, {{ storeClassName class }} store) {
+  static void map{{ fqClass name }}To{{ storeClassName class }}(dynamic {{ variable name }}, {{ storeClassName class }} store) {
     // Identifier
     {{# if isMapped }}
     store.internal__identifier = {{ variable name }}.internal__identifier;
@@ -66,16 +66,16 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ each }}
   }
 
-  static {{ fqClass transferObjectTypeName }} create{{ fqClass name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
+  static dynamic create{{ fqClass name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
     if (store == null) {
       return null;
     }
-    var {{ variable name }} = {{ fqClass transferObjectTypeName }}();
+    var {{ variable name }} = {};
     map{{ storeClassName class }}To{{ fqClass name }}(store, {{ variable name }});
     return {{ variable name }};
   }
 
-  static void map{{ storeClassName class }}To{{ fqClass name }}({{ storeClassName class }} store, {{ fqClass transferObjectTypeName }} {{ variable name }}) {
+  static void map{{ storeClassName class }}To{{ fqClass name }}({{ storeClassName class }} store, dynamic {{ variable name }}) {
     {{# if isMapped }}
     {{ variable name }}.internal__identifier = store.internal__identifier;
     {{ variable name }}.internal__signedIdentifier = store.internal__signedIdentifier;
@@ -98,7 +98,7 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{# unless isReadOnly }}
     if (store.{{ variable relation.name }} != null) {
                 {{# if isCollection }}
-      {{ variable class.name }}.{{ variable relation.name }} = store.{{ variable relation.name }}.map<{{ fqClass target.transferObjectTypeName }}>(create{{ fqClass target.name }}From{{ storeClassName target }}).toList();
+      {{ variable class.name }}.{{ variable relation.name }} = store.{{ variable relation.name }}.map<dynamic>(create{{ fqClass target.name }}From{{ storeClassName target }}).toList();
                 {{ else }}
       {{ variable class.name }}.{{ variable relation.name }} = create{{ fqClass target.name }}From{{ storeClassName target }}(store.{{ variable relation.name }});
                 {{/ if }}
@@ -111,13 +111,13 @@ class {{ repositoryStoreMapperClassName ap }} {
 
   {{# if isMapped }}
       {{# if isForCreateOrUpdateType }}
-  static {{ fqClass transferObjectTypeName }}ForCreateAndUpdate create{{ fqClass name }}ForCreateAndUpdateFrom{{ storeClassName class }}({{ storeClassName class }} store) {
-    var {{ variable name }} = {{ fqClass transferObjectTypeName }}ForCreateAndUpdate();
+  static dynamic create{{ fqClass name }}ForCreateAndUpdateFrom{{ storeClassName class }}({{ storeClassName class }} store) {
+    var {{ variable name }} = {};
     map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate(store, {{ variable name }});
     return {{ variable name }};
   }
 
-  static void map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate({{ storeClassName class }} store, {{ fqClass transferObjectTypeName }}ForCreateAndUpdate {{ variable name }}) {
+  static void map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate({{ storeClassName class }} store, dynamic {{ variable name }}) {
     // Identifier
     {{ variable name }}.internal__referenceId = store.internal__referenceIdentifier;
     {{ variable name }}.internal__signedIdentifier = store.internal__signedIdentifier;

@@ -1,5 +1,5 @@
 final path = '{{ restMethod.path }}';
 
-final response = await nonVoidCommandWithMandatoryInput(path, input, options);
+final response = await dioCommand(path, xJudoSignedIdentifier, input, options);
 
-return {{ restMethod.returnType }}.fromJson(jsonDecode(response.data));
+return jsonDecode(response.data);

@@ -1,5 +1,5 @@
 final path = '{{ restMethod.path }}';
 
-final response = await nonVoidQueryWithoutIdentifier(path, options);
+final response = await dioQuery(path, options);
 
-return {{ restMethod.returnType }}.fromJson(jsonDecode(response.data));
+return jsonDecode(response.data);

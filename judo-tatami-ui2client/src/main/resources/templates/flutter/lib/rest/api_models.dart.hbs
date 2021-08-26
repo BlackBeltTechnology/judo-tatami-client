@@ -1,39 +1,17 @@
 part of {{ variable name }}.rest;
 
-/// Actors
-{{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class ownClassName=(fqClass class.name) }}
-
-    {{# if class.isForCreateOrUpdateType }}
-        {{> flutter/lib/rest/api_models/create_update_class_model.dart.hbs class=class ownClassName=(fqClassForCreateAndUpdate class.name) }}
-    {{/ if }}
-{{/ each }}
-
-/// Seek
-{{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionSeek") }}
-{{/ each }}
-
 /// Query Customizer
 {{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionQueryCustomizer") }}
-{{/ each }}
+    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class ownClassName=(restParamName class "QueryCustomizer") }}
 
-/// Ordering Type
-{{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restReturnTypeName class "ExtensionOrderingType") }}
+    {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restParamName class "OrderingType") }}
+
+    {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restParamName class "Seek") }}
 {{/ each }}
 
 /// Filters
 {{# each (getFilterableDataTypes application) as |dataType| }}
-    {{> flutter/lib/rest/api_models/filter_model.dart.hbs dataType=dataType ownClassName=(restReturnTypeName dataType "ExtensionFilterBy") }}
-{{/ each }}
-
-/// Optionals
-{{# each classes as |class| }}
-    {{# if class.isOptional }}
-        {{> flutter/lib/rest/api_models/class_model.dart.hbs class=class ownClassName=(restReturnTypeName class "OptionalTransferobjecttypes") }}
-    {{/ if }}
+    {{> flutter/lib/rest/api_models/filter_model.dart.hbs dataType=dataType ownClassName=(restFilterName ap dataType) }}
 {{/ each }}
 
 /// Enums

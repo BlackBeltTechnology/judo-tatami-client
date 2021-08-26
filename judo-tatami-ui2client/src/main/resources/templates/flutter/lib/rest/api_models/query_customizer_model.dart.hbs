@@ -1,10 +1,10 @@
 class {{ ownClassName }} extends RestSerializable {
     String mask;
-    {{ restReturnTypeName class "ExtensionSeek" }} seek;
-    List<{{ restReturnTypeName class "ExtensionOrderingType" }}> orderBy = [];
+    {{ restParamName class "Seek" }} seek;
+    List<{{ restParamName class "OrderingType" }}> orderBy = [];
     {{# each class.attributes as |attribute| }}
         {{# if attribute.isFilterable }}
-            List<{{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}> {{ variable attribute.name }} = [];
+            List<{{ restFilterName ap attribute.dataType }}> {{ variable attribute.name }} = [];
         {{/ if }}
     {{/ each }}
 
@@ -25,11 +25,11 @@ class {{ ownClassName }} extends RestSerializable {
         if (json == null) return;
 
         mask = (json[r'_mask'] == null) ? null : (json[r'_mask'] as String);
-        seek = (json[r'_seek'] == null) ? null : {{ restReturnTypeName class "ExtensionSeek" }}.fromJson(json[r'_seek']);
-        orderBy = (json[r'_orderBy'] == null) ? null : {{ restReturnTypeName class "ExtensionOrderingType" }}.listFromJson(json[r'_orderBy']);
+        seek = (json[r'_seek'] == null) ? null : {{ restParamName class "Seek" }}.fromJson(json[r'_seek']);
+        orderBy = (json[r'_orderBy'] == null) ? null : {{ restParamName class "OrderingType" }}.listFromJson(json[r'_orderBy']);
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                {{ variable attribute.name }} = json[r'{{ variable attribute.name }}'] == null ? null : {{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}.listFromJson(json[r'{{ variable attribute.name }}']);
+                {{ variable attribute.name }} = json[r'{{ variable attribute.name }}'] == null ? null : {{ restFilterName ap attribute.dataType }}.listFromJson(json[r'{{ variable attribute.name }}']);
             {{/ if }}
         {{/ each }}
     }
@@ -114,11 +114,11 @@ class {{ ownClassName }} extends RestSerializable {
 
     {{ ownClassName }} copyWith({
         String mask,
-        {{ restReturnTypeName class "ExtensionSeek" }} seek,
-        List<{{ restReturnTypeName class "ExtensionOrderingType" }}> orderBy,
+        {{ restParamName class "Seek" }} seek,
+        List<{{ restParamName class "OrderingType" }}> orderBy,
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                List<{{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}> {{ variable attribute.name }},
+                List<{{ restFilterName ap attribute.dataType }}> {{ variable attribute.name }},
             {{/ if }}
         {{/ each }}
     }) {
@@ -137,14 +137,14 @@ class {{ ownClassName }} extends RestSerializable {
         copy.orderBy = (orderBy == null)
             ? null
             : ((data) {
-                return (data as List<{{ restReturnTypeName class "ExtensionOrderingType" }}>).map((data) => data.copyWith()).toList();
+                return (data as List<{{ restParamName class "OrderingType" }}>).map((data) => data.copyWith()).toList();
             }(orderBy));
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
                 copy.{{ variable attribute.name }} = ({{ variable attribute.name }} == null)
                     ? null
                     : ((data) {
-                        return (data as List<{{ restReturnTypeName attribute.dataType "ExtensionFilterBy" }}>).map((data) => data.copyWith()).toList();
+                        return (data as List<{{ restFilterName ap attribute.dataType }}>).map((data) => data.copyWith()).toList();
                     }({{ variable attribute.name }}));
             {{/ if }}
         {{/ each }}

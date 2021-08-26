@@ -1,5 +1,5 @@
 class {{ ownClassName }} extends RestSerializable {
-    String value;
+    {{ dartType dataType }} value;
 
     {{ ownClassName }}OperatorEnum operator_;
     {{ ownClassName }}();
@@ -13,7 +13,7 @@ class {{ ownClassName }} extends RestSerializable {
     fromJson(dynamic json) {
         if (json == null) return;
 
-        value = (json[r'value'] == null) ? null : (json[r'value'] as String);
+        value = (json[r'value'] == null) ? null : (json[r'value'] as {{ dartType dataType }});
         operator_ = (json[r'operator'] == null) ? null : {{ ownClassName }}OperatorEnumExtension.fromJson(json[r'operator']);
     }
 
@@ -70,7 +70,7 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        String value,
+        {{ dartType dataType }} value,
         {{ ownClassName }}OperatorEnum operator_,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
@@ -83,6 +83,35 @@ class {{ ownClassName }} extends RestSerializable {
         return copy;
     }
 }
+
+{{# if (isEnumType dataType) }}
+    enum {{ ownClassName }}ValueEnum {
+        {{~# each dataType.members as |member| ~}}
+            {{~ member.name ~}},
+        {{~/ each ~}}
+    }
+
+    extension {{ ownClassName }}ValueEnumExtension on {{ ownClassName }}ValueEnum {
+        static Map<String, {{ ownClassName }}ValueEnum> fromMap = {
+            {{~# each dataType.members as |member| ~}}
+                '{{~ member.name ~}}': {{ ownClassName }}ValueEnum.{{~ member.name ~}},
+            {{~/ each ~}}
+        };
+        static Map<{{ ownClassName }}ValueEnum, String> toMap = {
+            {{~# each dataType.members as |member| ~}}
+                {{ ownClassName }}ValueEnum.{{~ member.name ~}}: '{{~ member.name ~}}',
+            {{~/ each ~}}
+        };
+
+        String toJson() => toMap[this];
+        static {{ ownClassName }}ValueEnum fromJson(String key) => key == null ? null : fromMap[key];
+
+        static List<{{ ownClassName }}ValueEnum> listFromJson(List<dynamic> json) =>
+            json == null ? <{{ ownClassName }}ValueEnum>[] : json.map((value) => fromJson(value)).toList();
+
+        static {{ ownClassName }}ValueEnum copyWith({{ ownClassName }}ValueEnum instance) => instance;
+    }
+{{/ if }}
 
 enum {{ ownClassName }}OperatorEnum {
     {{~# each dataType.operator.members as |member| ~}}

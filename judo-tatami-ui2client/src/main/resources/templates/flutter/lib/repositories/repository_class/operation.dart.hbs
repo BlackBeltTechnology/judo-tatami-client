@@ -1,17 +1,24 @@
 /// OPERATION {{ variable operation.name }}
 {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName class }} ownerStore{{/ if }}) async {
-    {{# if operation.input }}{{ fqClass operation.input.target.transferObjectTypeName }} {{ fqVariable operation.input.target.name }}Input = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass operation.input.target.name }}From{{ storeClassName operation.input.target }}(targetStore);{{/ if }}
+    {{# if operation.input }}final {{ fqVariable operation.input.target.name }}Input = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass operation.input.target.name }}From{{ storeClassName operation.input.target }}(targetStore);{{/ if }}
     {{# if operation.output }}
         {{# if operation.output.isCollection }}
-            List<{{ fqClass operation.output.target.transferObjectTypeName }}> {{ fqVariable operation.output.target.name }}Output = await DefaultApi(locator<ApiClient>()).{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}({{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}{{# if operation.input }}{{# if operation.input.isOptional }}input: {{/ if }}{{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}{{/ if }});
+            List<dynamic> {{ fqVariable operation.output.target.name }}Output = await locator<JudoApiClient>().{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}({{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}{{# if operation.input }}{{# if operation.input.isOptional }}input: {{/ if }}{{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}{{/ if }});
 
             return {{ fqVariable operation.output.target.name }}Output.map<{{ storeClassName operation.output.target }}>((e) => {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName operation.output.target }}From{{ fqClass operation.output.target.name }}(e)).toList();
         {{ else }}
-            {{ fqClass operation.output.target.transferObjectTypeName }} {{ fqVariable operation.output.target.name }}Output = await DefaultApi(locator<ApiClient>()).{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}({{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}{{# if operation.input }}{{# if operation.input.isOptional }}input: {{/ if }}{{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}{{/ if }});
+            final {{ fqVariable operation.output.target.name }}Output = await locator<JudoApiClient>().{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}({{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}{{# if operation.input }}{{# if operation.input.isOptional }}input: {{/ if }}{{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}{{/ if }});
 
             return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName operation.output.target }}From{{ fqClass operation.output.target.name }}({{ fqVariable operation.output.target.name }}Output);
         {{/ if }}
     {{ else }}
-        return await DefaultApi(locator<ApiClient>()).{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}({{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}{{# if operation.input }}{{# if operation.input.isOptional }}input: {{/ if }}{{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}{{/ if }});
+        return await locator<JudoApiClient>().{{ fqVariable operation.owner.transferObjectTypeName }}{{ className operation.name }}(
+        {{# if operation.isMapped }}ownerStore.internal__signedIdentifier, {{/ if }}
+        {{# if operation.input }}
+            {{# if operation.input.isOptional }}input: {{/ if }}
+            {{# if operation.input.isCollection }}[{{ fqVariable operation.input.target.name }}Input]{{ else }}{{ fqVariable operation.input.target.name }}Input{{/ if }}
+        {{ else }}
+            null
+        {{/ if }});
     {{/ if }}
 }
