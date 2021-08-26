@@ -1350,8 +1350,7 @@ public class FlutterHelper {
     public static List<Table> dialogFactoryExpressionForTables(List tables) {
         if(tables != null && !tables.isEmpty()) {
             if (tables.get(0) instanceof Table) {
-                ArrayList<Table> copyTables = new ArrayList<>(tables);
-                return copyTables.stream()
+                return tables.stream()
                         .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
                         .filter(table -> ((RelationType) table.getDataElement()).getIsRelationBehaviourTypeRangeable())
                         .collect(Collectors.toList());
@@ -1363,8 +1362,7 @@ public class FlutterHelper {
     public static List<Link> dialogFactoryExpressionForLinks(List links) {
         if(links != null && !links.isEmpty()) {
             if (links.get(0) instanceof Link) {
-                ArrayList<Link> copyLinks = new ArrayList<>(links);
-                return copyLinks.stream()
+                return links.stream()
                         .filter(link -> !isViewTypePage(link.getPageDefinition()) && link.getPageContainer().getLayoutType().isDefault())
                         .filter(link -> ((RelationType) link.getDataElement()).getIsRelationBehaviourTypeRangeable())
                         .collect(Collectors.toList());
