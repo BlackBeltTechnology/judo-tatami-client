@@ -109,7 +109,7 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
-        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{RelationType.class}));
+        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
         context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
@@ -1239,12 +1239,9 @@ public class FlutterHelper {
         return modelName(actor.getName()) + "ExtensionFilterBy" + openApiDataType(dataType.getName());
     }
 
-    public static String restRangeInputTypeName(RelationType relationType) {
-        return String.join(
-                "",
-                restReturnTypeName(relationType.getOwner(), "ExtensionGetRangeInput"),
-                className(relationType.getName())
-        );
+    public static String restRangeInputTypeName(ClassType actor, ClassType classType, RelationType relationType) {
+        // {{ modelName ap.name }}Extension{{ packageName class.name }}GetRangeInput{{ className class.name }}{{ className relation.name }}
+        return modelName(actor.getName()) + "Extension" + packageName(classType.getName()) + "GetRangeInput" + className(classType.getName()) + className(relationType.getName());
     }
 
     // {{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}
