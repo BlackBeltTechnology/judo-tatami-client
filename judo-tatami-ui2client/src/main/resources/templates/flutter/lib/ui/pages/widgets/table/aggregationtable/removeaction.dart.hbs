@@ -1,4 +1,4 @@
-removeAction:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} (element) {
+removeAction: targetStore.internal__updatable ? (element) {
     {{# if relation.isRelationBehaviourTypeRemovable }}
         pageStore.remove{{ fqClass relation.name }}(targetStore, element);
     {{ else }}
@@ -6,4 +6,4 @@ removeAction:{{# unless relation.isAccess }}{{# unless relation.isRelationKindSt
             ..remove(element);
         targetStore.set{{ fqClass relation.name }}(temporaryList);
     {{/ if }}
-}{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
+} : null,
