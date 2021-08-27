@@ -1,5 +1,5 @@
 class {{ ownClassName }} extends RestSerializable {
-    {{ dartType dataType }} value;
+    {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }} value;
 
     {{ ownClassName }}OperatorEnum operator_;
     {{ ownClassName }}();
@@ -13,7 +13,12 @@ class {{ ownClassName }} extends RestSerializable {
     fromJson(dynamic json) {
         if (json == null) return;
 
-        value = (json[r'value'] == null) ? null : (json[r'value'] as {{ dartType dataType }});
+        value = (json[r'value'] == null) ? null :
+        {{# if (isEnumType dataType) }}
+            {{ ownClassName }}ValueEnumExtension.fromJson(json[r'value'])
+        {{ else }}
+            (json[r'value'] as {{ dartType dataType }})
+        {{/ if }};
         operator_ = (json[r'operator'] == null) ? null : {{ ownClassName }}OperatorEnumExtension.fromJson(json[r'operator']);
     }
 
@@ -70,7 +75,7 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        {{ dartType dataType }} value,
+        {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }} value,
         {{ ownClassName }}OperatorEnum operator_,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
