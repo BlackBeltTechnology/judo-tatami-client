@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mobx/mobx.dart';
@@ -19,7 +20,6 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
-import 'package:openapi_dart_common/openapi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package.dart';
 
@@ -92,11 +92,9 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
                                         onPressed: () async {
                                             SharedPreferences prefs = await SharedPreferences.getInstance();
                                             await prefs.setString('apiUrl', store.apiUrl);
-                                            var auth = locator<Auth>();
 
-                                            ApiClient _apiClient = ApiClient(basePath: store.apiUrl + API_RELATIVE_PATH, apiClientDelegate: auth.getDioDelegateWithSecurity());
-                                            locator.unregister(instance: locator<ApiClient>());
-                                            locator.registerSingleton<ApiClient>(_apiClient);
+                                            JudoApiClient apiClient = locator<JudoApiClient>();
+                                            apiClient.getDio().options.baseUrl = store.apiUrl + API_RELATIVE_PATH;
                                             navigation.close();
                                         },
                                         label: AppLocalizations.of(context).lookUpValue(context, 'Save'),

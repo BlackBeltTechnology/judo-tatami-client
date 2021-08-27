@@ -2,11 +2,10 @@ import 'dart:html' as html;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_appauth_web/flutter_appauth_web.dart';
-import 'package:openapi_dart_common/openapi.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/rest_request_update_filter_interceptor.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_handler.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/lib/api.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 import 'package:flutter_appauth_platform_interface/flutter_appauth_platform_interface.dart';
@@ -28,7 +27,7 @@ class WebAuth implements Auth {
   static const APP_NAME_KEY = "judo_ng_app_name";
   static const APP_NAME = "{{ modelName application.name }}{{ packageName application.name }}";
 
-  {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }} _securitySettings = {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }}();
+  JudoMetaDataSecurity _securitySettings = JudoMetaDataSecurity();
   var _authInfo = AuthInfoStore();
   {{# if application.principal }}
     {{ principalStoreClassName application.principal }} _principal;
@@ -73,7 +72,7 @@ class WebAuth implements Auth {
   }
 
   Future<void> init(String url) async {
-    var _apiClient = locator<ApiClient>();
+    JudoApiClient _apiClient = locator<JudoApiClient>();
 
     try {
       await _loadClientMetaData();
@@ -94,8 +93,16 @@ class WebAuth implements Auth {
       locator.unregister(instance: _apiClient);
 
       // Add the token refresh interceptor for the rest of the api calls
-      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegateWithSecurity());
-      locator.registerSingleton<ApiClient>(_apiClient);
+      _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: url));
+      _apiClient.getDio().interceptors.add(InterceptorsWrapper(onRequest: (options) async {
+        if (!options.path.endsWith('/~meta')) {
+          await _refreshToken();
+          var accessToken = html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY];
+          options.headers['Authorization'] = 'Bearer $accessToken';
+        }
+      }));
+      _apiClient.getDio().interceptors.add(restRequestUpdateFilterInterceptor);
+      locator.registerSingleton<JudoApiClient>(_apiClient);
 
       if (!isNavigateToSettingsPage) {
         await login();
@@ -103,11 +110,11 @@ class WebAuth implements Auth {
 
       var token = await getAccessToken();
       _updateAuthInfo(token);
-      await _addTokenToApiClient(token);
     } else {
       locator.unregister(instance: _apiClient);
-      _apiClient = ApiClient(basePath: url, apiClientDelegate: getDioDelegate());
-      locator.registerSingleton<ApiClient>(_apiClient);
+      _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: url));
+      _apiClient.getDio().interceptors.add(restRequestUpdateFilterInterceptor);
+      locator.registerSingleton<JudoApiClient>(_apiClient);
     }
     await _updatePrincipalAllowed();
   }
@@ -115,9 +122,8 @@ class WebAuth implements Auth {
   logout() {
     getAuthInfo().setAuthenticated(false);
     html.window.sessionStorage.clear();
-    locator<ApiClient>().setAuthentication(_securitySettings.name, null);
     html.window.location.assign(_securitySettings.logoutEndpoint + "?redirect_uri=${Uri.encodeQueryComponent(_calculateRedirectUri())}");
-    _securitySettings = {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }}();
+    _securitySettings = JudoMetaDataSecurity();
   }
 
   Future<void> login() async {
@@ -132,25 +138,6 @@ class WebAuth implements Auth {
     }
   }
 
-  DioClientDelegate getDioDelegate() {
-    var dioDelegate = DioClientDelegate();
-    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
-    return dioDelegate;
-  }
-
-  DioClientDelegate getDioDelegateWithSecurity() {
-    var dioDelegate = DioClientDelegate();
-    dioDelegate.client.interceptors.add(InterceptorsWrapper(onRequest: (options) async {
-      var token = await _refreshToken();
-      if (token != null) {
-        options.headers.remove('Authorization');
-        options.headers.putIfAbsent('Authorization', () => 'Bearer $token');
-      }
-    }));
-    dioDelegate.client.interceptors.add(restRequestUpdateFilterInterceptor);
-    return dioDelegate;
-  }
-
   AuthInfoStore getAuthInfo() {
     return _authInfo;
   }
@@ -163,9 +150,9 @@ class WebAuth implements Auth {
   }
 
   _loadClientMetaData() async {
-    var apiClient = locator<ApiClient>();
+    JudoApiClient apiClient = locator<JudoApiClient>();
     try {
-      {{ modelName application.name }}{{ packageName application.name }}MetadataFor{{ className application.name }} meta = await DefaultApi(apiClient).{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
+      JudoMetaData meta = await apiClient.{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
       if (meta.security.isNotEmpty) {
         _securitySettings = meta.security.first;
       }
@@ -209,10 +196,6 @@ class WebAuth implements Auth {
 
       _updateAuthInfo(token.accessToken);
 
-      // print('Access token: ${token.accessToken}');
-      // print('Refresh token: ${token.refreshToken}');
-      // print(token.accessTokenExpirationDateTime);
-
       return token.accessToken;
     }
     return null;
@@ -225,11 +208,8 @@ class WebAuth implements Auth {
     // print("Token expires in ${expireIn}");
 
     if (expireIn.inMinutes < 1) {
-      var token = await _requestToken(GRANT_REFRESH);
-      await _addTokenToApiClient(token);
-      return token;
+      return await _requestToken(GRANT_REFRESH);
     }
-    return null;
   }
 
   _updateAuthInfo(String token) {
@@ -243,12 +223,6 @@ class WebAuth implements Auth {
       _authInfo.setAuthenticated(false);
       _authInfo.setUserName(null);
       _authInfo.setEmail(null);
-    }
-  }
-
-  _addTokenToApiClient(String token) {
-    if (token != null) {
-      locator<ApiClient>().setAuthentication(_securitySettings.name, OAuth(accessToken: token));
     }
   }
 

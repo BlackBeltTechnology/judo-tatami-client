@@ -3,5 +3,5 @@ final path = '{{ restMethod.path }}';
 final response = await dioQuery(path, options);
 
 if (response.data != null) {
-    return jsonDecode(response.data);
+    return JudoMetaData.fromJson(jsonDecode(response.data));
 }

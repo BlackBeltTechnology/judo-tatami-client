@@ -44,10 +44,10 @@ class {{ ownClassName }} extends RestSerializable {
 
         json[r'_mask'] = mask;
         json[r'_seek'] = seek != null ? seek.toJson() : null;
-        json[r'_orderBy'] = orderBy != null ? orderBy.map((v) => ApiSerializer.serialize(v)).toList() : null;
+        json[r'_orderBy'] = orderBy != null ? orderBy.map((v) => v.toJson()).toList() : null;
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                json[r'{{ variable attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}.map((v) => ApiSerializer.serialize(v)).toList() : null;
+                json[r'{{ variable attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}.map((v) => v.toJson()).toList() : null;
             {{/ if }}
         {{/ each }}
 

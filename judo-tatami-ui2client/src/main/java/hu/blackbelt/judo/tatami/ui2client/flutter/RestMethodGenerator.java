@@ -65,7 +65,7 @@ public class RestMethodGenerator {
     private static void addMetaMethod(ClassType actor, List<RestMethod> methods) {
         String prefix = StringUtils.uncapitalize(fqClass(actor.getName()));
         RestMethod restMethod = new RestMethod(
-                "dynamic",
+                "JudoMetaData",
                 prefix + "Metadata",
                 actor,
                 "META",
