@@ -88,6 +88,10 @@ class JudoApiClient {
                 }
             {{/ unless }}
         ) async {
+            {{# eq restMethod.behaviour "META" }}
+                {{> flutter/lib/rest/judo_api_client/meta_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+
             {{# eq restMethod.behaviour "PRINCIPAL" }}
                 {{> flutter/lib/rest/judo_api_client/principal_method_body.dart.hbs restMethod=restMethod }}
             {{/ eq }}

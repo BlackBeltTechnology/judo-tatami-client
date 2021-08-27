@@ -22,6 +22,8 @@ public class RestMethodGenerator {
                 .map(c -> (ClassType) c)
                 .collect(Collectors.toList());
 
+        addMetaMethod(application.getActor(), methods);
+
         if (principal != null) {
             addPrincipalMethod(principal, methods);
         }
@@ -58,6 +60,22 @@ public class RestMethodGenerator {
         });
 
         return methods;
+    }
+
+    private static void addMetaMethod(ClassType actor, List<RestMethod> methods) {
+        String prefix = StringUtils.uncapitalize(fqClass(actor.getName()));
+        RestMethod restMethod = new RestMethod(
+                "dynamic",
+                prefix + "Metadata",
+                actor,
+                "META",
+                getRestPathForClassType(actor, "/~meta"),
+                "GET",
+                null
+        );
+        restMethod.addNamedParam("Options", "options");
+
+        methods.add(restMethod);
     }
 
     private static void addPrincipalMethod(ClassType principal, List<RestMethod> methods) {
