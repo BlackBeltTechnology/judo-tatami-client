@@ -1,5 +1,9 @@
 part of {{ variable name }}.rest;
 
+/// Meta
+{{> flutter/lib/rest/api_models/meta_model.dart.hbs }}
+{{> flutter/lib/rest/api_models/meta_security_model.dart.hbs }}
+
 /// Query Customizer
 {{# each classes as |class| }}
     {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class ownClassName=(restParamName class "QueryCustomizer") }}

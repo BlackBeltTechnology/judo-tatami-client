@@ -12,12 +12,12 @@ library {{ pageLibraryName this }};
 
 {{> flutter/lib/ui/pages/page/package_extra.dart.hbs application=application page=page }}
 
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/config/table_config.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/material.dart';
 import 'package:mobx/mobx.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:openapi_dart_common/openapi.dart';
 import 'package:intl/intl.dart';
 import 'package:auto_route/auto_route_annotations.dart';
 

@@ -8,8 +8,9 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:openapi_dart_common/openapi.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 
@@ -26,9 +27,9 @@ void main() async {
     var apiUrl = await UrlUtil.getApiUrl();
 
     // Call the meta data with no token refresh interceptor
-    ApiClient _apiClient = ApiClient(basePath: apiUrl, apiClientDelegate: DioClientDelegate());
+    JudoApiClient _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: apiUrl));
     Auth _auth = Auth();
-    locator.registerSingleton<ApiClient>(_apiClient);
+    locator.registerSingleton<JudoApiClient>(_apiClient);
     locator.registerSingleton<Auth>(_auth);
 
     await _auth.init(apiUrl);

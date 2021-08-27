@@ -1,4 +1,3 @@
-import 'package:openapi_dart_common/openapi.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
 
 import '../oauth.dart';
@@ -49,14 +48,6 @@ abstract class Auth {
   logout() {}
 
   Future<void> login() async {}
-
-  DioClientDelegate getDioDelegate() {
-    return null;
-  }
-
-  DioClientDelegate getDioDelegateWithSecurity() {
-    return null;
-  }
 
   AuthInfoStore getAuthInfo() {
     return null;

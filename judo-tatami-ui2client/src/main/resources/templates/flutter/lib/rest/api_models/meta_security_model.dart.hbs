@@ -1,0 +1,167 @@
+class JudoMetaDataSecurity {
+    String tokenEndpoint;
+
+    String clientId;
+
+    String openIdConfigurationUrl;
+
+    String authEndpoint;
+
+    String logoutEndpoint;
+
+    String name;
+
+    String defaultScopes;
+
+    String clientBaseUrl;
+
+    String issuer;
+    JudoMetaDataSecurity();
+
+    @override
+    String toString() {
+        return 'JudoMetaDataSecurity[tokenEndpoint=$tokenEndpoint, clientId=$clientId, openIdConfigurationUrl=$openIdConfigurationUrl, authEndpoint=$authEndpoint, logoutEndpoint=$logoutEndpoint, name=$name, defaultScopes=$defaultScopes, clientBaseUrl=$clientBaseUrl, issuer=$issuer, ]';
+    }
+
+    fromJson(Map<String, dynamic> json) {
+        if (json == null) return;
+            tokenEndpoint = (json[r'tokenEndpoint'] == null) ? null : (json[r'tokenEndpoint'] as String);
+            clientId = (json[r'clientId'] == null) ? null : (json[r'clientId'] as String);
+            openIdConfigurationUrl = (json[r'openIdConfigurationUrl'] == null) ? null : (json[r'openIdConfigurationUrl'] as String);
+            authEndpoint = (json[r'authEndpoint'] == null) ? null : (json[r'authEndpoint'] as String);
+            logoutEndpoint = (json[r'logoutEndpoint'] == null) ? null : (json[r'logoutEndpoint'] as String);
+            name = (json[r'name'] == null) ? null : (json[r'name'] as String);
+            defaultScopes = (json[r'defaultScopes'] == null) ? null : (json[r'defaultScopes'] as String);
+            clientBaseUrl = (json[r'clientBaseUrl'] == null) ? null : (json[r'clientBaseUrl'] as String);
+            issuer = (json[r'issuer'] == null) ? null : (json[r'issuer'] as String);
+        }
+
+    JudoMetaDataSecurity.fromJson(Map<String, dynamic> json) {
+        fromJson(json);
+    }
+
+    Map<String, dynamic> toJson() {
+        final json = <String, dynamic>{};
+        json[r'tokenEndpoint'] = tokenEndpoint;
+        json[r'clientId'] = clientId;
+        json[r'openIdConfigurationUrl'] = openIdConfigurationUrl;
+        json[r'authEndpoint'] = authEndpoint;
+        json[r'logoutEndpoint'] = logoutEndpoint;
+        json[r'name'] = name;
+        json[r'defaultScopes'] = defaultScopes;
+        json[r'clientBaseUrl'] = clientBaseUrl;
+        json[r'issuer'] = issuer;
+        return json;
+    }
+
+    static List<JudoMetaDataSecurity> listFromJson(List<dynamic> json) {
+        return json == null ? <JudoMetaDataSecurity>[] : json.map((value) => JudoMetaDataSecurity.fromJson(value)).toList();
+    }
+
+    static Map<String, JudoMetaDataSecurity> mapFromJson(Map<String, dynamic> json) {
+        final map = <String, JudoMetaDataSecurity>{};
+        if (json != null && json.isNotEmpty) {
+            json.forEach((String key, dynamic value) => map[key] = JudoMetaDataSecurity.fromJson(value));
+        }
+        return map;
+    }
+
+    @override
+    bool operator ==(Object other) {
+        if (identical(this, other)) {
+            return true;
+        }
+
+        if (other is JudoMetaDataSecurity && runtimeType == other.runtimeType) {
+            return tokenEndpoint == other.tokenEndpoint &&
+            clientId == other.clientId &&
+            openIdConfigurationUrl == other.openIdConfigurationUrl &&
+            authEndpoint == other.authEndpoint &&
+            logoutEndpoint == other.logoutEndpoint &&
+            name == other.name &&
+            defaultScopes == other.defaultScopes &&
+            clientBaseUrl == other.clientBaseUrl &&
+            issuer == other.issuer;
+        }
+
+        return false;
+    }
+
+    @override
+    int get hashCode {
+        var hashCode = runtimeType.hashCode;
+
+        if (tokenEndpoint != null) {
+            hashCode = hashCode * 31 + tokenEndpoint.hashCode;
+        }
+
+        if (clientId != null) {
+            hashCode = hashCode * 31 + clientId.hashCode;
+        }
+
+        if (openIdConfigurationUrl != null) {
+            hashCode = hashCode * 31 + openIdConfigurationUrl.hashCode;
+        }
+
+        if (authEndpoint != null) {
+            hashCode = hashCode * 31 + authEndpoint.hashCode;
+        }
+
+        if (logoutEndpoint != null) {
+            hashCode = hashCode * 31 + logoutEndpoint.hashCode;
+        }
+
+        if (name != null) {
+            hashCode = hashCode * 31 + name.hashCode;
+        }
+
+        if (defaultScopes != null) {
+            hashCode = hashCode * 31 + defaultScopes.hashCode;
+        }
+
+        if (clientBaseUrl != null) {
+            hashCode = hashCode * 31 + clientBaseUrl.hashCode;
+        }
+
+        if (issuer != null) {
+            hashCode = hashCode * 31 + issuer.hashCode;
+        }
+
+        return hashCode;
+    }
+
+        JudoMetaDataSecurity copyWith({
+        String tokenEndpoint,
+        String clientId,
+        String openIdConfigurationUrl,
+        String authEndpoint,
+        String logoutEndpoint,
+        String name,
+        String defaultScopes,
+        String clientBaseUrl,
+        String issuer,
+    }) {
+        JudoMetaDataSecurity copy = JudoMetaDataSecurity();
+        tokenEndpoint ??= this.tokenEndpoint;
+        clientId ??= this.clientId;
+        openIdConfigurationUrl ??= this.openIdConfigurationUrl;
+        authEndpoint ??= this.authEndpoint;
+        logoutEndpoint ??= this.logoutEndpoint;
+        name ??= this.name;
+        defaultScopes ??= this.defaultScopes;
+        clientBaseUrl ??= this.clientBaseUrl;
+        issuer ??= this.issuer;
+
+        copy.tokenEndpoint = tokenEndpoint;
+        copy.clientId = clientId;
+        copy.openIdConfigurationUrl = openIdConfigurationUrl;
+        copy.authEndpoint = authEndpoint;
+        copy.logoutEndpoint = logoutEndpoint;
+        copy.name = name;
+        copy.defaultScopes = defaultScopes;
+        copy.clientBaseUrl = clientBaseUrl;
+        copy.issuer = issuer;
+
+        return copy;
+    }
+}

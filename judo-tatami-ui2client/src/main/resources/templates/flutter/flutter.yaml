@@ -174,11 +174,6 @@
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_serializer.dart'"
-  templateName: flutter/lib/rest/api_serializer.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
   pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_classes.dart'"
   templateName: flutter/lib/rest/api_models/rest_classes.dart.hbs
 
@@ -785,19 +780,6 @@
     #path(#application.actor.name) +
     '/l10n/app_localizations.dart'
   templateName: flutter/lib/l10n/app_localizations.dart.hbs
-
-# ========================================
-# openapi generator
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/rest/' +
-    #path(#application.actor.name) +
-    '.dart'
-  templateName: flutter/lib/rest/openapi_generator_config.dart.hbs
 
 # ========================================
 # test

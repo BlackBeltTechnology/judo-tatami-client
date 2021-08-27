@@ -7,8 +7,6 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-import 'package:openapi_generator_annotations/openapi_generator_annotations.dart';
-
 @Openapi(
     additionalProperties: AdditionalProperties(pubName: '{{ variable application.name }}', pubAuthor: 'Judo Generator', generateNullValuesToJson: true),
     inputSpecFile: 'lib/{{ path application.name }}/rest/{{ path application.name }}.yaml',
