@@ -15,11 +15,16 @@ import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper.*;
 public class RestMethodGenerator {
     public static List<RestMethod> restMethods(Application application) {
         List<RestMethod> methods = new ArrayList<>();
+        ClassType principal = application.getPrincipal();
 
         List<ClassType> classTypesList = application.getDataElements().stream()
                 .filter(f -> !((ClassType) f).isIsActor())
                 .map(c -> (ClassType) c)
                 .collect(Collectors.toList());
+
+        if (principal != null) {
+            addPrincipalMethod(principal, methods);
+        }
 
         classTypesList.forEach(classType -> {
             String prefix = StringUtils.uncapitalize(fqClass(classType.getTransferObjectTypeName()));
@@ -53,6 +58,22 @@ public class RestMethodGenerator {
         });
 
         return methods;
+    }
+
+    private static void addPrincipalMethod(ClassType principal, List<RestMethod> methods) {
+        String prefix = StringUtils.uncapitalize(fqClass(principal.getTransferObjectTypeName()));
+        RestMethod restMethod = new RestMethod(
+                "dynamic",
+                prefix,
+                principal,
+                "PRINCIPAL",
+                getRestPathForClassType(principal, "/~principal").replace("Principal", ""),
+                "GET",
+                null
+        );
+        restMethod.addNamedParam("Options", "options");
+
+        methods.add(restMethod);
     }
 
     private static void addMethodsForClassType(ClassType classType, String prefix, List<RestMethod> methods) {
