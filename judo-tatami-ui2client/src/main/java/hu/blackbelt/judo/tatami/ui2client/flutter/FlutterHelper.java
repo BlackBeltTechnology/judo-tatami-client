@@ -248,6 +248,8 @@ public class FlutterHelper {
         context.registerFunction("dialogStoreClassName", FlutterHelper.class.getDeclaredMethod("dialogStoreClassName", new Class[]{PageDefinition.class, String.class}));
 
         //utilities
+        context.registerFunction("dialogFactoryExpressionForTables", FlutterHelper.class.getDeclaredMethod("dialogFactoryExpressionForTables", new Class[]{List.class}));
+        context.registerFunction("dialogFactoryExpressionForLinks", FlutterHelper.class.getDeclaredMethod("dialogFactoryExpressionForLinks", new Class[]{List.class}));
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
 		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
@@ -1174,7 +1176,7 @@ public class FlutterHelper {
     }
 
     public static String principalStoreClassName(ClassType type) {
-        return getClassName(type).concat("PrincipalStore");
+        return getClassName(type).concat("Store");
     }
 
     public static String repositoryStoreMapperClassName(ClassType type) {
@@ -1344,6 +1346,30 @@ public class FlutterHelper {
     }
 
     // ui utilities
+
+    public static List<Table> dialogFactoryExpressionForTables(List tables) {
+        if(tables != null && !tables.isEmpty()) {
+            if (tables.get(0) instanceof Table) {
+                return ((List<Table>) tables).stream()
+                        .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
+                        .filter(table -> ((RelationType) table.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .collect(Collectors.toList());
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    public static List<Link> dialogFactoryExpressionForLinks(List links) {
+        if(links != null && !links.isEmpty()) {
+            if (links.get(0) instanceof Link) {
+                return ((List<Link>) links).stream()
+                        .filter(link -> !isViewTypePage(link.getPageDefinition()) && link.getPageContainer().getLayoutType().isDefault())
+                        .filter(link -> ((RelationType) link.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .collect(Collectors.toList());
+            }
+        }
+        return new ArrayList<>();
+    }
 
     public static String utilitiesFolderPath(ClassType actor) {
         return "lib/"
