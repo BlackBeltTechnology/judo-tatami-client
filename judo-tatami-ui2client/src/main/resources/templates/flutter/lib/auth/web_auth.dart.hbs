@@ -31,7 +31,7 @@ class WebAuth implements Auth {
   {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }} _securitySettings = {{ modelName application.name }}{{ packageName application.name }}MetadataSecurityFor{{ className application.name }}();
   var _authInfo = AuthInfoStore();
   {{# if application.principal }}
-    {{ principalStoreClassName application.actor }} _principal;
+    {{ principalStoreClassName application.principal }} _principal;
   {{/ if }}
 
   bool isAuthenticationRequired() {
@@ -39,7 +39,7 @@ class WebAuth implements Auth {
   }
 
   {{# if application.principal }}
-    {{ principalStoreClassName application.actor }} getPrincipal() {
+    {{ principalStoreClassName application.principal }} getPrincipal() {
       return _principal;
     }
   {{/ if }}

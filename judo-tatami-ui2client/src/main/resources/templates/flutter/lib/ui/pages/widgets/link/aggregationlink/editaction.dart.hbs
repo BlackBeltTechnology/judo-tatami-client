@@ -4,19 +4,12 @@
             Icons.{{ action.icon.name }},
         ),
         onPressed:{{# unless relation.isAccess }} targetStore.internal__updatable ?{{/ unless }} () async {
-            {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}();
-            cloned.updateWith(targetStore.{{ variable relation.name }});
+            {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}.clone(targetStore.{{ variable relation.name }});
             var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
                 arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
             if (res != null) {
-                targetStore.{{ variable relation.name }}.updateWith(cloned);
-                var updated = await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(targetStore.{{ variable relation.name }}, targetStore)
+                await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)
                     .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                if (updated != null) {
-                    targetStore.{{ variable relation.name }}.updateWith(updated);
-                    pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}targetStore{{/ unless }})
-                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                }
             }
         }{{# unless relation.isAccess }} : null{{/ unless }}
     ) : null,

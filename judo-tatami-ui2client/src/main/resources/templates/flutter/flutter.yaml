@@ -340,7 +340,7 @@
 # dialogs
 # ========================================
 - overwriteExpression: true
-  factoryExpression: "#application.tables.?[pageContainer.layoutType.original]"
+  factoryExpression: "#dialogFactoryExpressionForTables(#application.tables)"
   pathExpression: >
     #dialogPath(#self.pageDefinition, #self.dataElement.name)
   templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
@@ -353,7 +353,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.links.?[pageContainer.layoutType.original]"
+  factoryExpression: "#dialogFactoryExpressionForLinks(#application.links)"
   pathExpression: >
     #dialogPath(#self.pageDefinition, #self.dataElement.name)
   templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
@@ -366,7 +366,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.tables.?[pageContainer.layoutType.original]"
+  factoryExpression: "#dialogFactoryExpressionForTables(#application.tables)"
   pathExpression: >
     #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
   templateName: flutter/lib/ui/pages/page/dialog_tabledatainfo.dart.hbs
@@ -377,7 +377,7 @@
       expression: "#self.pageDefinition"
 
 - overwriteExpression: true
-  factoryExpression: "#application.links.?[pageContainer.layoutType.original]"
+  factoryExpression: "#dialogFactoryExpressionForLinks(#application.links)"
   pathExpression: >
     #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
   templateName: flutter/lib/ui/pages/page/dialog_linktabledatainfo.dart.hbs
@@ -563,7 +563,7 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/auth.dart'
-  templateName: flutter/lib/auth/auth.dart
+  templateName: flutter/lib/auth/auth.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -571,7 +571,7 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/auth_stub.dart'
-  templateName: flutter/lib/auth/auth_stub.dart
+  templateName: flutter/lib/auth/auth_stub.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -579,7 +579,7 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/mobile_auth.dart'
-  templateName: flutter/lib/auth/mobile_auth.dart
+  templateName: flutter/lib/auth/mobile_auth.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -587,7 +587,7 @@
     'lib/' +
     #path(#application.actor.name) +
     '/auth/web_auth.dart'
-  templateName: flutter/lib/auth/web_auth.dart
+  templateName: flutter/lib/auth/web_auth.dart.hbs
 
 # ========================================
 # drawer
