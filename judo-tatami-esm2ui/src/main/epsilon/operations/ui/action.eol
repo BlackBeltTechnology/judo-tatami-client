@@ -1,0 +1,123 @@
+operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, label : String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) {
+    self.label = label;
+    self.showLabel = showLabel;
+    self.createIconForLabeledElement(icon);
+    self.showIcon = showIcon;
+    self.type = resolveActionType(type) ?: UI!ui::ActionType#PAGE;
+    self.dataElement = dataElement;
+}
+
+operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, label: String, icon : String, fallBackIcon : String, showLabel : Boolean, showIcon : Boolean, type : Any) {
+    self.setActionData(dataElement, label, icon, showLabel, showIcon, type);
+    if (not self.showLabel and not self.showIcon) {
+        self.showLabel = true;
+    }
+    if (self.icon.isUndefined()) {
+        self.icon = new UI!ui::Icon();
+        self.icon.name = fallBackIcon;
+    }
+}
+
+operation createSaveAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveAction {
+       var ret = new UI!ui::SaveAction();
+       ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createBackAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::BackAction {
+       var ret = new UI!ui::BackAction();
+       ret.setActionData(dataElement, label, icon, "arrow_back", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createNavigationToPageAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::NavigationToPageAction {
+       var ret = new UI!ui::NavigationToPageAction();
+       ret.setActionData(dataElement, label, icon, "navigate_next", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createCreateAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CreateAction {
+       var ret = new UI!ui::CreateAction();
+       ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createEditAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::EditAction {
+       var ret = new UI!ui::EditAction();
+       ret.setActionData(dataElement, label, icon, "note_add", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createViewAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::ViewAction {
+       var ret = new UI!ui::ViewAction();
+       ret.setActionData(dataElement, label, icon, "visibility", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createAddAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::AddAction {
+       var ret = new UI!ui::AddAction();
+       ret.setActionData(dataElement, label, icon, "add_link", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createRemoveAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::RemoveAction {
+       var ret = new UI!ui::RemoveAction();
+       ret.setActionData(dataElement, label, icon, "link_off", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createDeleteAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::DeleteAction {
+       var ret = new UI!ui::DeleteAction();
+       ret.setActionData(dataElement, label, icon, "delete_forever", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createSetAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SetAction {
+       var ret = new UI!ui::SetAction();
+       ret.setActionData(dataElement, label, icon, "link", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createUnsetAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::UnsetAction {
+       var ret = new UI!ui::UnsetAction();
+       ret.setActionData(dataElement, label, icon, "link_off", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createRefreshAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::RefreshAction {
+       var ret = new UI!ui::RefreshAction();
+       ret.setActionData(dataElement, label, icon, "refresh", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createFilterAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::FilterAction {
+       var ret = new UI!ui::FilterAction();
+       ret.setActionData(dataElement, label, icon, "filter_alt", showLabel, showIcon, type);
+       return ret;
+}
+
+operation createCallOperationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CallOperationAction {
+       var ret = new UI!ui::CallOperationAction();
+       ret.setActionData(dataElement, label, icon, "", showLabel, showIcon, type);
+       return ret;
+}
+
+operation resolveActionType(type : Any) {
+    if (type.isDefined()) {
+        if (type == UI!ui::ActionType#PAGE) {
+            return UI!ui::ActionType#PAGE;
+        }
+        if (type == UI!ui::ActionType#TABLE) {
+            return UI!ui::ActionType#TABLE;
+        }
+        if (type == UI!ui::ActionType#ROW) {
+            return UI!ui::ActionType#ROW;
+        }
+        if (type == UI!ui::ActionType#LINK) {
+            return UI!ui::ActionType#LINK;
+        }
+        if (type == UI!ui::ActionType#BUTTON) {
+            return UI!ui::ActionType#BUTTON;
+        }
+    }
+}
