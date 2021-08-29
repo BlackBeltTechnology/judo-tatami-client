@@ -15,6 +15,7 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.*;
 
@@ -86,7 +87,14 @@ public class GeneratorTemplate {
 
 	public static Collection<GeneratorTemplate> loadYamlURL(URL yaml) throws IOException {
 		ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-		List<GeneratorTemplate> templates = mapper.readValue(yaml, new TypeReference<List<GeneratorTemplate>>(){});
+		List<GeneratorTemplate> templates = new ArrayList<>();
+		try {
+			InputStream is = yaml.openStream();
+			templates = mapper.readValue(is, new TypeReference<List<GeneratorTemplate>>(){});
+		} catch (IOException e) {
+			log.warn("Yaml file not defined: " + yaml.toString());
+		}
+
 		log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
 		return templates;
 	}

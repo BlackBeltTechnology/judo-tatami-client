@@ -17,11 +17,11 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 
-public class Ui2ClientWorkTest {
+public class Ui2FlutterClientWorkTest {
 
 	private final String TEST = "test";
 
-	Ui2ClientWork ui2FlutterWork;
+	Ui2FlutterClientWork ui2FlutterWork;
 	TransformationContext transformationContext;
 	UiModel uiModel;
 
@@ -36,7 +36,7 @@ public class Ui2ClientWorkTest {
 		transformationContext = new TransformationContext(TEST);
 		transformationContext.put(uiModel);
 
-		ui2FlutterWork = new Ui2ClientWork(transformationContext);
+		ui2FlutterWork = new Ui2FlutterClientWork(transformationContext);
 	}
 
 	@Test

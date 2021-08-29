@@ -21,8 +21,6 @@ import java.util.Optional;
 @Slf4j
 public class Esm2UiWork extends AbstractTransformationWork {
 
-    public static final String ESM_VALIDATION_SCRIPT_URI = "esmValidationScriptUri";
-
     final URI transformationScriptRoot;
 
     public Esm2UiWork(TransformationContext transformationContext) {
