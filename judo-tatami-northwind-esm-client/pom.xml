@@ -26,7 +26,7 @@
         <flutter-home>${project.parent.basedir}/.flutter</flutter-home>
         <flutter-maven-plugin-version>1.0.0</flutter-maven-plugin-version>
     </properties>
-
+    
     <build>
         <pluginManagement>
             <plugins>
@@ -38,13 +38,13 @@
                         <installDirectory>${flutter-home}</installDirectory>
                     </configuration>
                 </plugin>
-
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-antrun-plugin</artifactId>
                     <version>1.8</version>
                 </plugin>
-
+                
             </plugins>
         </pluginManagement>
         
@@ -79,146 +79,8 @@
                     </instructions>
                 </configuration>
             </plugin>
-    
-            <!-- 1. Unpack ESM model -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.1.2</version>
-                <executions>
-                    <execution>
-                        <id>unpack-northwind-esm-model</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>unpack</goal>
-                        </goals>
-                        <configuration>
-                            <artifactItems>
-                                <artifactItem>
-                                    <groupId>hu.blackbelt.judo.meta</groupId>
-                                    <artifactId>hu.blackbelt.judo.meta.esm.model.northwind</artifactId>
-                                    <version>${judo-meta-esm-version}</version>
-                                    <outputDirectory>${basedir}/target/classes/model</outputDirectory>
-                                </artifactItem>
-                            </artifactItems>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.slf4j</groupId>
-                        <artifactId>slf4j-simple</artifactId>
-                        <version>${slf4j-version}</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
             
             
-            <!-- 2. Generate OpenAPI definitions -->
-            <plugin>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
-                <version>${judo-tatami-version}</version>
-                <executions>
-                    <execution>
-                        <id>execute-client-from-esm-file</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>esm-default-workflow</goal>
-                        </goals>
-                        <configuration>
-                            <modelName>${modelName}</modelName>
-                            <destination>${basedir}/target/classes/model</destination>
-                            <esmModelFile>${modelFile}</esmModelFile>
-                            <ignorePsm2Measure>true</ignorePsm2Measure>
-                            <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
-                            <ignoreAsm2sdk>true</ignoreAsm2sdk>
-                            <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>
-                            <ignoreAsm2Expression>true</ignoreAsm2Expression>
-                            <ignoreAsm2Script>true</ignoreAsm2Script>
-                            <ignoreAsm2Keycloak>true</ignoreAsm2Keycloak>
-                            <validateModels>false</validateModels>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.slf4j</groupId>
-                        <artifactId>slf4j-simple</artifactId>
-                        <version>${slf4j-version}</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-            <!-- Generate UI model and client code -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.0.0</version>
-                <executions>
-                    <execution>
-                        <id>generate-ui</id>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                        <configuration>
-                            <mainClass>hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork</mainClass>
-                            <arguments>
-                                <argument>${modelFile}</argument>
-                                <argument>${modelName}</argument>
-                                <argument>${basedir}/target/classes/model/${modelName}-ui.model</argument>
-                            </arguments>
-                            <includeProjectDependencies>true</includeProjectDependencies>
-                            <includePluginDependencies>true</includePluginDependencies>
-                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
-                        </configuration>
-                    </execution>
-                    
-                    
-                    <execution>
-                        <id>generate-client-flutter</id>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                        <configuration>
-                            <mainClass>hu.blackbelt.judo.tatami.ui2client.Ui2Client</mainClass>
-                            <arguments>
-                                <argument>${basedir}/target/classes/model/${modelName}-ui.model</argument>
-                                <argument>${modelName}</argument>
-                                <argument>${basedir}/target/classes/model/client</argument>
-                                <argument>flutter/flutter.yaml</argument>
-                                <argument>*</argument>
-                                <argument>${basedir}/target/classes/model/META-INF</argument>
-                                <argument>${basedir}/target/classes/model</argument>
-                            </arguments>
-                            <includeProjectDependencies>true</includeProjectDependencies>
-                            <includePluginDependencies>true</includePluginDependencies>
-                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>hu.blackbelt.judo.tatami</groupId>
-                        <artifactId>judo-tatami-esm2ui</artifactId>
-                        <version>${project.version}</version>
-                    </dependency>
-                    
-                    <dependency>
-                        <groupId>hu.blackbelt.judo.tatami</groupId>
-                        <artifactId>judo-tatami-ui2client</artifactId>
-                        <version>${project.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.slf4j</groupId>
-                        <artifactId>slf4j-simple</artifactId>
-                        <version>${slf4j-version}</version>
-                    </dependency>
-                    
-                </dependencies>
-            </plugin>
-
             <plugin>
                 <groupId>hu.blackbelt</groupId>
                 <artifactId>flutter-maven-plugin</artifactId>
@@ -262,9 +124,171 @@
     
     <profiles>
         <profile>
+            <id>model-generation</id>
+            <activation>
+                <property>
+                    <name>!skipModels</name>
+                </property>
+            </activation>
+            
+            <build>
+                <plugins>
+                    <!-- 1. Unpack ESM model -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.1.2</version>
+                        <executions>
+                            <execution>
+                                <id>unpack-northwind-esm-model</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>hu.blackbelt.judo.meta</groupId>
+                                            <artifactId>hu.blackbelt.judo.meta.esm.model.northwind</artifactId>
+                                            <version>${judo-meta-esm-version}</version>
+                                            <outputDirectory>${basedir}/target/classes/model</outputDirectory>
+                                        </artifactItem>
+                                    </artifactItems>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.slf4j</groupId>
+                                <artifactId>slf4j-simple</artifactId>
+                                <version>${slf4j-version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                    
+                    
+                    <!-- 2. Generate OpenAPI definitions -->
+                    <plugin>
+                        <groupId>hu.blackbelt.judo.tatami</groupId>
+                        <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
+                        <version>${judo-tatami-version}</version>
+                        <executions>
+                            <execution>
+                                <id>execute-client-from-esm-file</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>esm-default-workflow</goal>
+                                </goals>
+                                <configuration>
+                                    <modelName>${modelName}</modelName>
+                                    <destination>${basedir}/target/classes/model</destination>
+                                    <esmModelFile>${modelFile}</esmModelFile>
+                                    <ignorePsm2Measure>true</ignorePsm2Measure>
+                                    <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
+                                    <ignoreAsm2sdk>true</ignoreAsm2sdk>
+                                    <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>
+                                    <ignoreAsm2Expression>true</ignoreAsm2Expression>
+                                    <ignoreAsm2Script>true</ignoreAsm2Script>
+                                    <ignoreAsm2Keycloak>true</ignoreAsm2Keycloak>
+                                    <validateModels>false</validateModels>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.slf4j</groupId>
+                                <artifactId>slf4j-simple</artifactId>
+                                <version>${slf4j-version}</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                    
+                </plugins>
+            </build>
+        </profile>
+        
+        
+        
+        <profile>
+            <id>frontend-generatrion</id>
+            <activation>
+                <property>
+                    <name>!skipFrontendGeneration</name>
+                </property>
+            </activation>
+            
+            <build>
+                <plugins>
+                    <!-- Generate UI model and client code -->
+                    <plugin>
+                        <groupId>hu.blackbelt.judo.tatami</groupId>
+                        <artifactId>judo-tatami-client-workflow-maven-plugin</artifactId>
+                        <version>${project.version}</version>
+                        <executions>
+                            <execution>
+                                <id>execute-ui-transformation</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>default-workflow</goal>
+                                </goals>
+                                <configuration>
+                                    <esm>${modelFile}</esm>
+                                    
+                                    <destination>${basedir}/target/classes/model/client/</destination>
+                                    <additionalFiles>
+                                        <additionalFile>
+                                            <flutterClient>northwind__internaluser</flutterClient>
+                                            <dest>lib/internal_user/rest/internal_user.yaml</dest>
+                                            <source>${basedir}/target/classes/model/northwind-InternalUser-openapi.yaml</source>
+                                        </additionalFile>
+                                        
+                                        <additionalFile>
+                                            <flutterClient>northwind__externaluser</flutterClient>
+                                            <dest>lib/external_user/rest/external_user.yaml</dest>
+                                            <source>${basedir}/target/classes/model/northwind-ExternalUser-openapi.yaml</source>
+                                        </additionalFile>
+                                        
+                                        <additionalFile>
+                                            <flutterClient>northwind__authinternaluser</flutterClient>
+                                            <dest>lib/auth_internal_user/rest/auth_internal_user.yaml</dest>
+                                            <source>${basedir}/target/classes/model/northwind-AuthInternalUser-openapi.yaml</source>
+                                        </additionalFile>
+                                        
+                                        <additionalFile>
+                                            <flutterClient>northwind__authexternaluser</flutterClient>
+                                            <dest>lib/auth_external_user/rest/auth_external_user.yaml</dest>
+                                            <source>${basedir}/target/classes/model/northwind-AuthExternalUser-openapi.yaml</source>
+                                        </additionalFile>
+                                        
+                                        <additionalFile>
+                                            <flutterClient>northwind__admin</flutterClient>
+                                            <dest>lib/admin/rest/admin.yaml</dest>
+                                            <source>${basedir}/target/classes/model/northwind-Admin-openapi.yaml</source>
+                                        </additionalFile>
+                                        
+                                    </additionalFiles>
+                                    <saveModels>true</saveModels>
+                                    <runInParallel>true</runInParallel>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    
+                    
+                </plugins>
+            </build>
+        </profile>
+        
+        
+        
+        
+        
+        <profile>
             <id>frontend-admin</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>!skipFrontendCompile</name>
+                </property>
             </activation>
             
             <build>
@@ -357,14 +381,16 @@
                 </plugins>
             </build>
         </profile>
-
-
+        
+        
         <profile>
             <id>frontend-externaluser</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>!skipFrontendCompile</name>
+                </property>
             </activation>
-
+            
             <build>
                 <plugins>
                     <plugin>
@@ -400,7 +426,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-extract_l10n-externaluser</id>
                                 <phase>compile</phase>
@@ -410,7 +436,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-generate_l10n-externaluser</id>
                                 <phase>compile</phase>
@@ -420,7 +446,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-format-externaluser</id>
                                 <phase>compile</phase>
@@ -430,7 +456,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-buildrunner-externaluser</id>
                                 <phase>compile</phase>
@@ -440,7 +466,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-build-web-externaluser</id>
                                 <phase>compile</phase>
@@ -455,13 +481,15 @@
                 </plugins>
             </build>
         </profile>
-
+        
         <profile>
             <id>frontend-internaluser</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>!skipFrontendCompile</name>
+                </property>
             </activation>
-
+            
             <build>
                 <plugins>
                     <plugin>
@@ -497,7 +525,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-extract_l10n-internaluser</id>
                                 <phase>compile</phase>
@@ -507,7 +535,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-generate_l10n-internaluser</id>
                                 <phase>compile</phase>
@@ -517,7 +545,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-format-internaluser</id>
                                 <phase>compile</phase>
@@ -527,7 +555,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-buildrunner-internaluser</id>
                                 <phase>compile</phase>
@@ -537,7 +565,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-build-web-internaluser</id>
                                 <phase>compile</phase>
@@ -552,13 +580,15 @@
                 </plugins>
             </build>
         </profile>
-
+        
         <profile>
             <id>frontend-authexternaluser</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>!skipFrontendCompile</name>
+                </property>
             </activation>
-
+            
             <build>
                 <plugins>
                     <plugin>
@@ -594,7 +624,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-extract_l10n-authexternaluser</id>
                                 <phase>compile</phase>
@@ -604,7 +634,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-generate_l10n-authexternaluser</id>
                                 <phase>compile</phase>
@@ -614,7 +644,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-format-authexternaluser</id>
                                 <phase>compile</phase>
@@ -624,7 +654,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-buildrunner-authexternaluser</id>
                                 <phase>compile</phase>
@@ -634,7 +664,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-build-web-authexternaluser</id>
                                 <phase>compile</phase>
@@ -649,13 +679,15 @@
                 </plugins>
             </build>
         </profile>
-
+        
         <profile>
             <id>frontend-authinternaluser</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <property>
+                    <name>!skipFrontendCompile</name>
+                </property>
             </activation>
-
+            
             <build>
                 <plugins>
                     <plugin>
@@ -691,7 +723,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-extract_l10n-authinternaluser</id>
                                 <phase>compile</phase>
@@ -701,7 +733,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-generate_l10n-authinternaluser</id>
                                 <phase>compile</phase>
@@ -711,7 +743,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-format-authinternaluser</id>
                                 <phase>compile</phase>
@@ -721,7 +753,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-buildrunner-authinternaluser</id>
                                 <phase>compile</phase>
@@ -731,7 +763,7 @@
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
-
+                            
                             <execution>
                                 <id>flutter-build-web-authinternaluser</id>
                                 <phase>compile</phase>
@@ -746,7 +778,7 @@
                 </plugins>
             </build>
         </profile>
-
+        
     </profiles>
     <dependencies>
         <dependency>

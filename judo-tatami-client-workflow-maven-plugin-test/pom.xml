@@ -88,8 +88,8 @@
 							<goal>default-workflow</goal>
 						</goals>
 						<configuration>
-							<esm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</esm>
-							<destination>${basedir}/target/classes/esm/file</destination>
+                            <esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
+                            <destination>${basedir}/target/classes/esm/file</destination>
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
@@ -103,7 +103,7 @@
 							<goal>default-workflow</goal>
 						</goals>
 						<configuration>
-							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
+                            <esm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.esm.model.northwind:${judo-meta-esm-version}!northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/artifact</destination>
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
