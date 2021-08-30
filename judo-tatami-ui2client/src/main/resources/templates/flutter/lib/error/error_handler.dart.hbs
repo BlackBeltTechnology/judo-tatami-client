@@ -66,7 +66,7 @@ class ErrorHandler {
       if (context == null || jsonMessage == null) return;
 
       try {
-        var decodedErrorJson = jsonDecode(jsonMessage);
+        var decodedErrorJson = json.decode(jsonMessage);
         if (decodedErrorJson is List) {
           List errorList = (decodedErrorJson).map<ErrorHandler>((e) {
             return fromJson(e);

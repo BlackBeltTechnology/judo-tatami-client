@@ -14,15 +14,11 @@ class JudoApiClient {
     }
 
     Options createCommandOptions(Options options, String xJudoSignedIdentifier, RestSerializable data) {
-        final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+        Map<String, dynamic> headerParams = <String, dynamic>{}..addAll(options?.headers?.cast<String, dynamic>() ?? {});
         headerParams['Accept'] = 'application/json';
 
         if (xJudoSignedIdentifier != null) {
             headerParams['X-Judo-SignedIdentifier'] = xJudoSignedIdentifier;
-        }
-
-        if (data != null) {
-            headerParams['Content-Type'] = 'application/json';
         }
 
         final opt = options ?? Options();

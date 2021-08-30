@@ -2,6 +2,10 @@ final path = '{{ restMethod.path }}';
 
 final response = await dioQuery(path, options);
 
+if (response.statusCode >= 400) {
+    throw ApiException(response.statusCode, response.data);
+}
+
 if (response.data != null) {
-    return JudoMetaData.fromJson(jsonDecode(response.data));
+    return JudoMetaData.fromJson(json.decode(response.data));
 }

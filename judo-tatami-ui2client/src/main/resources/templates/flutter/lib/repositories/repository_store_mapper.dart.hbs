@@ -25,40 +25,40 @@ class {{ repositoryStoreMapperClassName ap }} {
   static void map{{ fqClass name }}To{{ storeClassName class }}(dynamic {{ variable name }}, {{ storeClassName class }} store) {
     // Identifier
     {{# if isMapped }}
-    store.internal__identifier = {{ variable name }}.internal__identifier;
-    store.internal__signedIdentifier = {{ variable name }}.internal__signedIdentifier;
-    store.internal__referenceIdentifier = {{ variable name }}.internal__referenceId;
-    store.internal__updatable = {{ variable name }}.internal__updatable;
-    store.internal__deletable = {{ variable name }}.internal__deletable;
+    store.internal__identifier = {{ variable name }}['__identifier'];
+    store.internal__signedIdentifier = {{ variable name }}['__signedIdentifier'];
+    store.internal__referenceIdentifier = {{ variable name }}['__referenceId'];
+    store.internal__updatable = {{ variable name }}['__updatable'];
+    store.internal__deletable = {{ variable name }}['__deletable'];
 
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
         {{~# if (isEnumType attribute.dataType) }}
             if ({{ variable class.name }}.{{ variable attribute.name }} != null) {
-                store.{{ variable attribute.name }} = {{ variable class.name }}.{{ variable attribute.name }};
+                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'];
             }
         {{ else }}
             {{# if (isTimestampType attribute.dataType) }}
-                store.{{ variable attribute.name }} = {{ variable class.name }}.{{ variable attribute.name }} != null ? {{ variable class.name }}.{{ variable attribute.name }}.toLocal() : null;
+                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'] != null ? {{ variable class.name }}['{{ variable attribute.name }}'].toLocal() : null;
             {{ else }}
-                store.{{ variable attribute.name }} = {{ variable class.name }}.{{ variable attribute.name }};
+                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'];
             {{/ if }}
         {{/ if }}
     {{/ each }}
     // Relations
     {{# each relations as |relation| }}
         {{# if isRelationEmbedded }}
-            if ({{ variable class.name }}.{{ variable relation.name }} != null) {
+            if ({{ variable class.name }}['{{ variable relation.name }}'] != null) {
                 {{# if isCollection }}
-                      store.{{ variable relation.name }}.addAll({{ variable class.name }}.{{ variable relation.name }}.map<{{ storeClassName target }}>(({{ variable target.name }}) {
+                      store.{{ variable relation.name }}.addAll({{ variable class.name }}['{{ variable relation.name }}'].map<{{ storeClassName target }}>(({{ variable target.name }}) {
                         var store = {{ storeClassName target }}();
                         map{{ fqClass target.name }}To{{ storeClassName target }}({{ variable target.name }}, store);
                         return store;
                       }).toList());
                 {{ else }}
                     var {{ variable name }} = {{ storeClassName target }}();
-                    map{{ fqClass target.name }}To{{ storeClassName target }}({{ variable class.name }}.{{ variable relation.name }}, {{ variable name }});
+                    map{{ fqClass target.name }}To{{ storeClassName target }}({{ variable class.name }}['{{ variable relation.name }}'], {{ variable name }});
                     store.set{{ className name }}({{ variable name }});
                 {{/ if }}
             }
@@ -77,9 +77,9 @@ class {{ repositoryStoreMapperClassName ap }} {
 
   static void map{{ storeClassName class }}To{{ fqClass name }}({{ storeClassName class }} store, dynamic {{ variable name }}) {
     {{# if isMapped }}
-        {{ variable name }}['internal__identifier'] = store.internal__identifier;
-        {{ variable name }}['internal__signedIdentifier'] = store.internal__signedIdentifier;
-        {{ variable name }}['internal__referenceId'] = store.internal__referenceIdentifier;
+        {{ variable name }}['__identifier'] = store.internal__identifier;
+        {{ variable name }}['__signedIdentifier'] = store.internal__signedIdentifier;
+        {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
     // Attributes
@@ -119,8 +119,8 @@ class {{ repositoryStoreMapperClassName ap }} {
 
           static void map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate({{ storeClassName class }} store, dynamic {{ variable name }}) {
             // Identifier
-            {{ variable name }}.internal__referenceId = store.internal__referenceIdentifier;
-            {{ variable name }}.internal__signedIdentifier = store.internal__signedIdentifier;
+            {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
+            {{ variable name }}['__signedIdentifier'] = store.internal__signedIdentifier;
 
             // Attributes
             {{# each attributes as |attribute| }}
@@ -128,10 +128,10 @@ class {{ repositoryStoreMapperClassName ap }} {
                     {{# unless isReadOnly }}
                         {{~# if (isEnumType attribute.dataType) }}
             if (store.{{ variable attribute.name }} != null) {
-                {{ variable class.name }}.{{ variable attribute.name }} = store.{{ variable attribute.name }};
+                {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }};
             }
                         {{ else }}
-            {{ variable class.name }}.{{ variable attribute.name }} = store.{{ variable attribute.name }};
+            {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }};
                         {{/ if }}
                     {{/ unless }}
                 {{/ unless }}
@@ -143,11 +143,11 @@ class {{ repositoryStoreMapperClassName ap }} {
                         {{# unless isMemberTypeTransient }}
             if (store.{{ variable relation.name }} != null) {
                             {{# if isCollection }}
-              {{ variable class.name }}.{{ variable relation.name }} = store.{{ variable relation.name }}.map<dynamic>((store) {
+              {{ variable class.name }}['{{ variable relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>((store) {
                   return {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store);
               }).toList();
                             {{ else }}
-              {{ variable class.name }}.{{ variable relation.name }} = {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store.{{ variable relation.name }});
+              {{ variable class.name }}['{{ variable relation.name }}'] = {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store.{{ variable relation.name }});
                             {{/ if }}
             }
                         {{/ unless }}
@@ -187,9 +187,9 @@ class {{ repositoryStoreMapperClassName ap }} {
     }
     var optional{{ className name }} = {};
     {{# if isMapped }}
-    optional{{ className name }}['internal__identifier'] = store.internal__identifier;
-    optional{{ className name }}['internal__signedIdentifier'] = store.internal__signedIdentifier;
-    optional{{ className name }}['internal__referenceId'] = store.internal__referenceIdentifier;
+    optional{{ className name }}['__identifier'] = store.internal__identifier;
+    optional{{ className name }}['__signedIdentifier'] = store.internal__signedIdentifier;
+    optional{{ className name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
     // Attributes

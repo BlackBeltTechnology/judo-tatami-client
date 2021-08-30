@@ -1,26 +1,26 @@
-enum {{ className attribute.dataType.name }} {
+enum {{ className attribute.dataType.name }}RestEnum {
     {{# each attribute.dataType.members as |member| }}
         {{ member.name }},
     {{/ each }}
 }
 
-extension {{ className attribute.dataType.name }}Extension on {{ className attribute.dataType.name }} {
-    static Map<String, {{ className attribute.dataType.name }}> fromMap = {
+extension {{ className attribute.dataType.name }}RestEnumExtension on {{ className attribute.dataType.name }}RestEnum{
+    static Map<String, {{ className attribute.dataType.name }}RestEnum> fromMap = {
         {{# each attribute.dataType.members as |member| }}
-            '{{ member.name }}': {{ className attribute.dataType.name }}.{{ member.name }},
+            '{{ member.name }}': {{ className attribute.dataType.name }}RestEnum.{{ member.name }},
         {{/ each }}
     };
-    static Map<{{ className attribute.dataType.name }}, String> toMap = {
+    static Map<{{ className attribute.dataType.name }}RestEnum, String> toMap = {
         {{# each attribute.dataType.members as |member| }}
-            {{ className attribute.dataType.name }}.{{ member.name }}: '{{ member.name }}',
+            {{ className attribute.dataType.name }}RestEnum.{{ member.name }}: '{{ member.name }}',
         {{/ each }}
     };
 
     String toJson() => toMap[this];
 
-    static {{ className attribute.dataType.name }} fromJson(String key) => key == null ? null : fromMap[key];
+    static {{ className attribute.dataType.name }}RestEnum fromJson(String key) => key == null ? null : fromMap[key];
 
-    static List<{{ className attribute.dataType.name }}> listFromJson(List<dynamic> json) => json == null ? <{{ className attribute.dataType.name }}>[] : json.map((value) => fromJson(value)).toList();
+    static List<{{ className attribute.dataType.name }}RestEnum> listFromJson(List<dynamic> json) => json == null ? <{{ className attribute.dataType.name }}RestEnum>[] : json.map((value) => fromJson(value)).toList();
 
-    static {{ className attribute.dataType.name }} copyWith({{ className attribute.dataType.name }} instance) => instance;
+    static {{ className attribute.dataType.name }}RestEnum copyWith({{ className attribute.dataType.name }}RestEnum instance) => instance;
 }

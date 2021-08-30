@@ -1,3 +1,7 @@
 final path = '{{ restMethod.path }}';
 
-await dioCommand(path, xJudoSignedIdentifier, null, options);
+final response = await dioCommand(path, xJudoSignedIdentifier, null, options);
+
+if (response.statusCode >= 400) {
+    throw ApiException(response.statusCode, response.data);
+}

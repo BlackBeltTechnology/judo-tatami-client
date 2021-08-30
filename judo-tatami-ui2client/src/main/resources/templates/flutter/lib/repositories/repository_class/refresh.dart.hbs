@@ -4,6 +4,6 @@ Future<{{ storeClassName class }}> {{ fqVariable class.name }}GetByIdentifier({{
     if (mask != null) {
         queryCustomizer.mask = mask;
     }
-    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}(target.internal__signedIdentifier, input: queryCustomizer.toJson());
+    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}(target.internal__signedIdentifier, input: queryCustomizer);
     return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
 }
