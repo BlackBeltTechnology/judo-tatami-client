@@ -35,8 +35,8 @@ class {{ repositoryStoreMapperClassName ap }} {
     // Attributes
     {{# each attributes as |attribute| }}
         {{~# if (isEnumType attribute.dataType) }}
-            if ({{ variable class.name }}.{{ variable attribute.name }} != null) {
-                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'];
+            if ({{ variable class.name }}['{{ variable attribute.name }}'] != null) {
+                store.{{ variable attribute.name }} = enumFromString<{{ className attribute.dataType.name }}>({{ className attribute.dataType.name }}.values, {{ variable class.name }}['{{ variable attribute.name }}']);
             }
         {{ else }}
             {{# if (isTimestampType attribute.dataType) }}
