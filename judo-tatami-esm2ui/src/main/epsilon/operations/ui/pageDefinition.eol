@@ -104,24 +104,15 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
 
 operation UI!ui::PageDefinition clonePage(classType : UI!ui::data::ClassType, relation : UI!ui::data::RelationType, anchor : String) : UI!ui::PageDefinition {
     var clone = ecoreUtil.copy(self);
-    var clonedActions = clone.actions.clone();
-    var mapOfActions = self.actions.aggregate(a | a, ecoreUtil.copy(a));
     
-    clone.updateClonedButtons(self, mapOfActions);
-    clone.updateClonedTables(self, mapOfActions);
-    clone.updateClonedLinks(self, mapOfActions);
+    var origButtons = self.getAllCallOperationActionButtonsOfPageDefinition();
+    var clonedButtons = clone.getAllCallOperationActionButtonsOfPageDefinition();
     
-    clone.actions.addAll(mapOfActions.values());
-    
-    var iterator = clonedActions.iterator();
-    while (iterator.hasNext()) {
-        var a = iterator.next();
-        iterator.remove();
-        delete a;
-    }
-    
-    for (a in clone.actions.select(a | a.type == UI!ui::ActionType#PAGE)) {
-        a.dataElement = relation;
+    for (button in origButtons) {
+        var buttonFqName = button.getFQName();
+        var clonedButton = clonedButtons.selectOne(a | buttonFqName.endsWith(a.getFQName()));
+        clonedButton.action.~originalOperationForm = button.action.~originalOperationForm;
+        clonedButton.action.~application = button.action.~application;
     }
     
     clone.name = (esmUtils.getNamespaceElementFQName(classType.~originalClass) + "." + relation.~originalRelation.name).anchor(anchor);
@@ -130,72 +121,27 @@ operation UI!ui::PageDefinition clonePage(classType : UI!ui::data::ClassType, re
     return clone;
 }
 
-operation UI!ui::PageDefinition updateClonedButtons(original : UI!ui::PageDefinition, mapOfActions : Map) {
-    var origButtons = original.getButtons();
-    var clonedButtons = self.getButtons();
-    
-    for (b in clonedButtons) {
-        var clonedAction = b.action.updateClonedAction(mapOfActions);
-        b.action = clonedAction;
+operation UI!ui::PageDefinition getAllCallOperationActionButtonsOfPageDefinition() : Set {
+    var buttons : Set = new Set();
+    for (container in self.containers) {
+        buttons.addAll(container.getAllCallOperationActionButtonsOfContainer());
     }
+    return buttons;
 }
 
-operation UI!ui::PageDefinition updateClonedTables(original : UI!ui::PageDefinition, mapOfActions : Map) {
-    var origTables = original.getTables();
-    var clonedTables = self.getTables();
-    var newActions = new List;
-    var newRowActions = new List;
-    
-    for (t in clonedTables) {
-        for (a in t.actions) {
-            var clonedAction = a.updateClonedAction(mapOfActions);
-            newActions.add(clonedAction);
-        }
-        t.actions.clear();
-        t.actions.addAll(newActions);
-        
-        for (a in t.rowActions) {
-            var clonedAction = a.updateClonedAction(mapOfActions);
-            newRowActions.add(clonedAction);
-        }
-        t.rowActions.clear();
-        t.rowActions.addAll(newRowActions);
-        
-    }
+operation UI!ui::Container getAllCallOperationActionButtonsOfContainer() : Set {
+    var buttons : Set = new Set();
+    self.addCallOperationActionButtonsOfContainer(buttons);
+    return buttons;
 }
 
-operation UI!ui::PageDefinition updateClonedLinks(original : UI!ui::PageDefinition, mapOfActions : Map) {
-    var origLinks = original.getLinks();
-    var clonedLinks = self.getLinks();
-    var newActions = new List;
-    
-    for (l in clonedLinks) {
-        for (a in l.actions) {
-            var clonedAction = a.updateClonedAction(mapOfActions);
-            newActions.add(clonedAction);
-        }
-        l.actions.clear();
-        l.actions.addAll(newActions);
+operation UI!ui::Container addCallOperationActionButtonsOfContainer(foundButtons : Set) {
+    var newButtons : Set = self.children
+        .select(c | c.isKindOf(UI!ui::Button) and c.action.isDefined() and c.action.isKindOf(UI!ui::CallOperationAction)).asSet();
+    foundButtons.addAll(newButtons);
+    for (container in self.children.select(c | c.isKindOf(UI!ui::Container))) {
+        container.addCallOperationActionButtonsOfContainer(foundButtons);
     }
-}
-
-operation UI!ui::Action updateClonedAction(mapOfActions : Map) : UI!ui::Action {
-    var clonedAction = mapOfActions.get(self);
-        
-    if (self.isKindOf(UI!ui::PopupAction)) {
-        clonedAction.items = new List;
-        for (i in self.items) {
-            clonedAction.items.add(mapOfActions.get(i));
-        }
-    }
-    
-    if (self.isKindOf(UI!ui::CallOperationAction)) {
-        clonedAction.~originalOperationForm = self.~originalOperationForm;
-        clonedAction.~application = self.~application;
-    }
-    
-    return clonedAction;
-
 }
 
 operation UI!ui::PageDefinition updateRelationPageContent() {

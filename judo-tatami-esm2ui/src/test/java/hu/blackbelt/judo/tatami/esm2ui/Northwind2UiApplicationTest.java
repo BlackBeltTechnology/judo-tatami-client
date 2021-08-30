@@ -35,7 +35,6 @@ import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
 
-@Disabled("JNG-2930: test throws NullPointerExpression - TODO: fix transformation")
 @Slf4j
 public class Northwind2UiApplicationTest {
 

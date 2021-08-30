@@ -27,8 +27,6 @@ import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 
-@Disabled("JNG-1406 Work in progress")
-
 class Esm2UiWorkTest {
 
     public static final String NORTHWIND = "northwind";
