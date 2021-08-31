@@ -38,12 +38,12 @@ class {{ repositoryStoreMapperClassName ap }} {
             if ({{ variable class.name }}['{{ variable attribute.name }}'] != null) {
                 store.{{ variable attribute.name }} = enumFromString<{{ className attribute.dataType.name }}>({{ className attribute.dataType.name }}.values, {{ variable class.name }}['{{ variable attribute.name }}']);
             }
+        {{ else if (isTimestampType attribute.dataType) }}
+            store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'] != null ? DateTime.tryParse({{ variable class.name }}['{{ variable attribute.name }}']) : null;
+        {{ else if (isDateType attribute.dataType) }}
+            store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'] != null ? DateTime.tryParse({{ variable class.name }}['{{ variable attribute.name }}']) : null;
         {{ else }}
-            {{# if (isTimestampType attribute.dataType) }}
-                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'] != null ? {{ variable class.name }}['{{ variable attribute.name }}'].toLocal() : null;
-            {{ else }}
-                store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'];
-            {{/ if }}
+            store.{{ variable attribute.name }} = {{ variable class.name }}['{{ variable attribute.name }}'];
         {{/ if }}
     {{/ each }}
     // Relations

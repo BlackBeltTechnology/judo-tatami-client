@@ -191,7 +191,7 @@ public class RestMethodGenerator {
                 null
         );
         restMethod.addParam("String",  "xJudoSignedIdentifier");
-        restMethod.addParam("RestSerializable",  "input");
+        restMethod.addParam("dynamic",  "input");
         restMethod.addNamedParam("Options", "options");
 
         methods.add(restMethod);
