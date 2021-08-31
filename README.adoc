@@ -1,1 +1,11 @@
 # judo-tatami-client
+
+image::https://app.wercker.com/status/79a341fbcf929bc3115fbaa02fbf0b0c/m/develop[link="https://app.wercker.com/project/byKey/79a341fbcf929bc3115fbaa02fbf0b0c" float="center"]
+
+JUDO Tatami client project contains the transformation and
+client tempaltes for frontend generation.
+
+For usage in project check
+xref:judo-tatami-client-workflow-maven-plugin/README.adoc [judo-tatatmi-client-workflow-maven pligin documentation]
+for more information.
+

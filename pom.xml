@@ -56,7 +56,7 @@
         <judo-meta-esm-version>1.1.0.20210714_091942_495d7dc_develop</judo-meta-esm-version>
         <judo-meta-ui-version>1.0.0.20210829_181901_60c08f6_feature_JNG_2930_action_group_for_tables</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20210730_135625_94bcc72d_develop</judo-tatami-version>
-        <judo-tatami-core-version>1.1.0.20210706_232513_41cf759_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.0.20210813_142623_3f8dbd5_feature_JNG_2888_SupportDifferentFlows</judo-tatami-core-version>
 
         <!-- Xtend / Xcore -->
         <emf-version>2.21.0</emf-version>
@@ -87,6 +87,7 @@
 
     <scm>
         <connection>scm:git:git@github.com:${project-repositoryId}.git</connection>
+        <!--suppress UnresolvedMavenProperty -->
         <developerConnection>scm:git:ssh://${git.username}@github.com:${project-repositoryId}.git
         </developerConnection>
         <url>http://github.com/${project-repositoryId}</url>
@@ -224,24 +225,6 @@
                 <version>3.13.102</version>
             </dependency>
 
-            <!--
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-core</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-emf</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.epsilon</groupId>
-                <artifactId>epsilon-spreadsheets</artifactId>
-                <version>${epsilon-version}</version>
-            </dependency>
-            -->
-
             <dependency>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>hu.blackbelt.judo.meta.ui.model</artifactId>
@@ -289,6 +272,7 @@
                 <artifactId>judo-tatami-esm-validation</artifactId>
                 <version>${judo-tatami-version}</version>
             </dependency>
+
             <dependency>
                 <groupId>org.hamcrest</groupId>
                 <artifactId>hamcrest-library</artifactId>
@@ -304,6 +288,12 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-ui2client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-client-workflow</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -344,20 +334,22 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>2.5.2</version>
-                    <executions>
-                        <execution>
-                            <id>default-install</id>
-                            <configuration>
-                                <skip>${deployOnly}</skip>
-                            </configuration>
-                        </execution>
-                        <execution>
-                            <id>default-test</id>
-                            <configuration>
-                                <skip>${deployOnly}</skip>
-                            </configuration>
-                        </execution>
-                    </executions>
+                    <!--
+                                        <executions>
+                                            <execution>
+                                                <id>default-install</id>
+                                                <configuration>
+                                                    <skip>${deployOnly}</skip>
+                                                </configuration>
+                                            </execution>
+                                            <execution>
+                                                <id>default-test</id>
+                                                <configuration>
+                                                    <skip>${deployOnly}</skip>
+                                                </configuration>
+                                            </execution>
+                                        </executions>
+                    -->
                 </plugin>
 
                 <plugin>
@@ -458,6 +450,9 @@
             <modules>
                 <module>judo-tatami-esm2ui</module>
                 <module>judo-tatami-ui2client</module>
+                <module>judo-tatami-client-workflow</module>
+                <module>judo-tatami-client-workflow-maven-plugin</module>
+                <module>judo-tatami-client-workflow-maven-plugin-test</module>
                 <module>judo-tatami-northwind-esm-client</module>
             </modules>
         </profile>
@@ -574,10 +569,12 @@
             <distributionManagement>
                 <snapshotRepository>
                     <id>judong-nexus-distribution</id>
+                    <!--suppress UnresolvedMavenProperty -->
                     <url>${env.JUDONG_MAVEN_UPSTREAM_SNAPSHOT}</url>
                 </snapshotRepository>
                 <repository>
                     <id>judong-nexus-distribution</id>
+                    <!--suppress UnresolvedMavenProperty -->
                     <url>${env.JUDONG_MAVEN_UPSTREAM_RELEASE}</url>
                 </repository>
             </distributionManagement>
@@ -590,6 +587,7 @@
                     <plugin>
                         <groupId>org.sonatype.plugins</groupId>
                         <artifactId>nexus-staging-maven-plugin</artifactId>
+                        <version>1.6.8</version>
                         <extensions>true</extensions>
                         <configuration>
                             <serverId>ossrh</serverId>
@@ -601,6 +599,7 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
+                        <version>3.2.1</version>
                         <executions>
                             <execution>
                                 <id>attach-sources</id>

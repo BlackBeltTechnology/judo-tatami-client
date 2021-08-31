@@ -60,3 +60,6 @@ wercker.env
 .vscode
 .release
 /build.log
+
+.flutter
+
