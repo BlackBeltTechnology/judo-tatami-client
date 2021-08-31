@@ -209,7 +209,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addNamedParam("Options", "options");
-            restMethod.addNamedParam("RestSerializable", "input");
+            restMethod.addNamedParam("dynamic", "input");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -393,7 +393,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addNamedParam("Options", "options");
-            restMethod.addNamedParam("RestSerializable", "input");
+            restMethod.addNamedParam("dynamic", "input");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {

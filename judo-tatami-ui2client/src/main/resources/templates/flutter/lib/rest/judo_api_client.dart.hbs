@@ -13,7 +13,7 @@ class JudoApiClient {
         return _dio;
     }
 
-    Options createCommandOptions(Options options, String xJudoSignedIdentifier, RestSerializable data) {
+    Options createCommandOptions(Options options, String xJudoSignedIdentifier) {
         Map<String, dynamic> headerParams = <String, dynamic>{}..addAll(options?.headers?.cast<String, dynamic>() ?? {});
         headerParams['Accept'] = 'application/json';
 
@@ -48,7 +48,7 @@ class JudoApiClient {
     }
 
     Future<Response<dynamic>> dioCommand(String path, String xJudoSignedIdentifier, dynamic input, Options options) async {
-        final opt = createCommandOptions(options, xJudoSignedIdentifier, input);
+        final opt = createCommandOptions(options, xJudoSignedIdentifier);
 
         final response = await getDio().request<String>(path, data: input, options: opt);
 

@@ -47,7 +47,7 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable class.name }}Ra
         queryCustomizer.mask = mask;
     }
 
-    {{ variable class.name }}Request.queryCustomizer = queryCustomizer;
+    {{ variable class.name }}Request['queryCustomizer'] = queryCustomizer.toJson();
 
     List<dynamic> {{ variable relation.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}GetRangeReference{{ fqClass relation.name }}(input: {{ variable class.name }}Request);
 
