@@ -122,7 +122,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
-            restMethod.addNamedParam("RestSerializable", "input");
+            restMethod.addNamedParam("dynamic", "input");
             restMethod.addNamedParam("Options", "options");
 
             methods.add(restMethod);
@@ -155,7 +155,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable", "input");
+            restMethod.addParam("dynamic", "input");
             restMethod.addNamedParam("Options", "options");
 
             methods.add(restMethod);
@@ -172,7 +172,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable", "input");
+            restMethod.addParam("dynamic", "input");
             restMethod.addNamedParam("Options", "options");
 
             methods.add(restMethod);
@@ -180,7 +180,8 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodForClassTypeOperation(ClassType classType, OperationType operation, List<RestMethod> methods) {
-        String operationPrefix = StringUtils.uncapitalize(fqVariable(operation.getOwner().getName()));
+        ClassType owner = (ClassType) operation.getOwner();
+        String operationPrefix = StringUtils.uncapitalize(fqVariable(owner.getTransferObjectTypeName()));
         RestMethod restMethod = new RestMethod(
                 operation.getOutput() != null ? "dynamic" : "void",
                 operationPrefix + className(operation.getName()),
@@ -228,7 +229,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam(relationType.isIsCollection() ? "SingleReferenceList" : "RestSerializable",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -267,7 +268,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("SingleReferenceList",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -287,7 +288,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("SingleReferenceList",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -309,7 +310,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addNamedParam("RestSerializable",  "input");
+            restMethod.addNamedParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -329,7 +330,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addNamedParam("RestSerializable",  "input");
+            restMethod.addNamedParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -350,7 +351,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -371,7 +372,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("RestSerializable",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -412,7 +413,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam(targetRelationType.isIsCollection() ? "SingleReferenceList" : "RestSerializable",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -451,7 +452,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("SingleReferenceList",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates
@@ -471,7 +472,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addParam("SingleReferenceList",  "input");
+            restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options", "options");
 
             // prevent insertion of duplicates

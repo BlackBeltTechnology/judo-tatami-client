@@ -5,6 +5,6 @@ Future<{{ storeClassName relation.target }}> {{ fqVariable relation.owner.name }
         queryCustomizer.mask = mask;
     }
 
-    final {{ variable relation.target.name }}Response = await locator<JudoApiClient>().{{ fqVariable relation.owner.name }}List{{ className relation.name }}(null, input: queryCustomizer);
+    final {{ variable relation.target.name }}Response = await locator<JudoApiClient>().{{ fqVariable relation.owner.name }}List{{ className relation.name }}(null, input: queryCustomizer.toJson());
     return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }}({{ variable relation.target.name }}Response);
 }

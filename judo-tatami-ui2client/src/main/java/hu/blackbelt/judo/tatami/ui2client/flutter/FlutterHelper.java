@@ -110,8 +110,10 @@ public class FlutterHelper {
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
         context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
+        context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
         context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
+        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class, List.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
@@ -1041,19 +1043,34 @@ public class FlutterHelper {
             .concat("/store/");
     }
 
-    public static List<AttributeType> getUniqueEnums(List<ClassType> classes) {
+    public static Boolean isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
+        return relationTypes.stream()
+                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName()));
+    }
+
+    public static List<AttributeType> getUniqueEnums(List<RelationType> relationTypes) {
         List<String> storedFQNames = new ArrayList<>();
         List<AttributeType> enums = new ArrayList<>();
-        for (ClassType classType: classes) {
-            for (AttributeType attributeType: classType.getAttributes()) {
-                String fqName = attributeType.getDataType().getFQName();
-                if (isEnumType(attributeType.getDataType()) && !storedFQNames.contains(fqName)) {
-                    enums.add(attributeType);
-                    storedFQNames.add(fqName);
+        for (RelationType relationType: relationTypes) {
+            if (relationType.isIsOrderable()) {
+                ClassType classType = relationType.getTarget();
+                for (AttributeType attributeType: classType.getAttributes()) {
+                    String fqName = attributeType.getDataType().getFQName();
+                    if (isEnumType(attributeType.getDataType()) && !storedFQNames.contains(fqName)) {
+                        enums.add(attributeType);
+                        storedFQNames.add(fqName);
+                    }
                 }
             }
         }
         return enums;
+    }
+
+    public static List<ClassType> getAllClassesForRestMapping(Application application) {
+        return application.getDataElements().stream()
+                .filter(f -> !((ClassType) f).isIsActor())
+                .map(c -> (ClassType) c)
+                .collect(Collectors.toList());
     }
 
     public static List<OwnerAndRelationship> getUniqueRangeInputs(List<ClassType> classes) {

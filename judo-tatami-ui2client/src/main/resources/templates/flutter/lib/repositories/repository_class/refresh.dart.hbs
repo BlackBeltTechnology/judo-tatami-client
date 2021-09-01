@@ -1,9 +1,9 @@
 /// REFRESH (Reload with Signed ID)
 Future<{{ storeClassName class }}> {{ fqVariable class.name }}GetByIdentifier({{ storeClassName class }} target, {String mask}) async {
-    var queryCustomizer = {{ modelName class.name }}Extension{{ packageName class.name }}QueryCustomizer{{ className class.name }}();
+    var queryCustomizer = {{ restParamName class "QueryCustomizer" }}();
     if (mask != null) {
         queryCustomizer.mask = mask;
     }
-    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}(target.internal__signedIdentifier, input: queryCustomizer);
+    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}(target.internal__signedIdentifier, input: queryCustomizer.toJson());
     return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
 }

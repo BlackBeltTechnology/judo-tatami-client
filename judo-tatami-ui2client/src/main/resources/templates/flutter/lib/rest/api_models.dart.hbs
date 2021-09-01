@@ -5,12 +5,16 @@ part of {{ variable name }}.rest;
 {{> flutter/lib/rest/api_models/meta_security_model.dart.hbs }}
 
 /// Query Customizer
-{{# each classes as |class| }}
-    {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class ownClassName=(restParamName class "QueryCustomizer") }}
+{{# each (getAllClassesForRestMapping application) as |class| }}
+    {{# with (isClassForOrderableRelation class application.relationTypes) as |isOrderable| }}
+        {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class isOrderable=isOrderable ownClassName=(restParamName class "QueryCustomizer") }}
 
-    {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restParamName class "OrderingType") }}
+        {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restParamName class "Seek") }}
 
-    {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restParamName class "Seek") }}
+        {{# if isOrderable }}
+            {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restParamName class "OrderingType") }}
+        {{/if}}
+    {{/with}}
 {{/ each }}
 
 /// Filters
@@ -19,7 +23,7 @@ part of {{ variable name }}.rest;
 {{/ each }}
 
 /// Enums
-{{# each (getUniqueEnums classes) as |attributeType| }}
+{{# each (getUniqueEnums application.relationTypes) as |attributeType| }}
     {{> flutter/lib/rest/api_models/partials/enums.dart.hbs attribute=attributeType }}
 {{/ each }}
 
