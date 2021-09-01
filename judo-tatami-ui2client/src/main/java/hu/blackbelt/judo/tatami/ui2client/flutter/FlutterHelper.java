@@ -1046,11 +1046,13 @@ public class FlutterHelper {
     }
 
     public static DefaultSortColumn getDefaultSortColumn(Table table) {
-        EList<Filter> filters = table.getFilters();
-        for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
-            AttributeType type = filters.get(filterIndex).getAttributeType();
-            if (isSortableDataType(type.getDataType())) {
-                return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
+        EList<VisualElement> columns = table.getColumns();
+        for (int idx = 0; idx < columns.size(); idx++) {
+            if (columns.get(idx) instanceof Formatted) {
+                AttributeType type = ((Formatted) columns.get(idx)).getAttributeType();
+                if (isSortableDataType(type.getDataType())) {
+                    return new DefaultSortColumn(idx, variable(type.getName()), false);
+                }
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
@@ -1058,11 +1060,13 @@ public class FlutterHelper {
     }
 
     public static DefaultSortColumn getDefaultSortColumnForLink(Link link) {
-        EList<Filter> filters = link.getFilters();
-        for (int filterIndex = 0; filterIndex < filters.size(); filterIndex++) {
-            AttributeType type = filters.get(filterIndex).getAttributeType();
-            if (isSortableDataType(type.getDataType())) {
-                return new DefaultSortColumn(filterIndex, variable(type.getName()), false);
+        EList<VisualElement> parts = link.getParts();
+        for (int idx = 0; idx < parts.size(); idx++) {
+            if (parts.get(idx) instanceof Formatted) {
+                AttributeType type = ((Formatted) parts.get(idx)).getAttributeType();
+                if (isSortableDataType(type.getDataType())) {
+                    return new DefaultSortColumn(idx, variable(type.getName()), false);
+                }
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
