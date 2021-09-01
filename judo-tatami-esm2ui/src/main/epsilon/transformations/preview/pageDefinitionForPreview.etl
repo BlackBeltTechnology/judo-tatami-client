@@ -12,6 +12,10 @@ rule CreatePageDefinitionForPreview
         pageContainer.direction = UI!Axis#VERTICAL;
     
         t.containers.add(pageContainer);
+        
+        var relation : UI!ui::data::RelationType = application.actor.relations.selectOne(r | r.name == "previewRelation");
+        relation.target = previewElement.getRoot().eContainer().mapClassType(application);
+        t.dataElement = relation;
 
         var flex = new UI!ui::Flex();
         
@@ -60,10 +64,6 @@ rule CreatePageDefinitionForPreview
         for (component in s.components) {
             flex.children.add(component.map(application, t));
         }
-    
-        var relation : UI!ui::data::RelationType = application.actor.relations.selectOne(r | r.name == "previewRelation");
-        relation.target = previewElement.getRoot().eContainer().mapClassType(application);
-        t.dataElement = relation;
         
         pageContainer.children.add(flex);
         application.pages.add(t);
@@ -134,7 +134,7 @@ rule CreatePageDefinitionForPreviewFromTable
     
     pageContainer.children.add(flex);
     
-    application.pages.add(t);    
+    application.pages.add(t);
     previewPage.add(t);
     
     log.debug("Created table to preview: " + s.getFQName());

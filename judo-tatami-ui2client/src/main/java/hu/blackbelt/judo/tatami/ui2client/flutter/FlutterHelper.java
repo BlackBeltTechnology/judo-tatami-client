@@ -1390,7 +1390,7 @@ public class FlutterHelper {
     }
 
     public static BackAction getBackAction(PageDefinition page) {
-        return page.getPageActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
+        return page.getActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
     }
 
     public static String getActionLoadingStateName(Action action) {

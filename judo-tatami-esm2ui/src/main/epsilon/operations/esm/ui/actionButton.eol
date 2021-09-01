@@ -4,9 +4,9 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
     ret.sourceId = self.getID();
     
     if (self.action == ESM!esm::ui::Action#SUBMIT) {
-        ret.action = createSaveAction(page.dataElement, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
+        ret.action = mapSaveAction(page.dataElement, page, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
     } else if (self.action == ESM!esm::ui::Action#CANCEL) {
-        ret.action = createBackAction(page.dataElement, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
+        ret.action = mapBackAction(page.dataElement, page, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
     }
     
     page.actions.add(ret.action);

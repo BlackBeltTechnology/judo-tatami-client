@@ -73,7 +73,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
 }
 
 //to many relations Set, Remove, Add actions are applicable (Unset is only applicable to single relation)
-operation UI!ui::Table createRemoveAddSetActions(relationType : UI!ui::data::RelationType) {
+operation UI!ui::Table createRemoveAddSetActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     if (relationType.getIsRelationBehaviourTypeRemovable()) {
         self.createRemoveAction(relationType, pageDefinition);
     }

@@ -5,6 +5,7 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     self.showIcon = showIcon;
     self.type = resolveActionType(type) ?: UI!ui::ActionType#PAGE;
     self.dataElement = dataElement;
+    self.name = dataElement.getFQName().anchor(self.resolveActionNameAnchor());
 }
 
 operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, label: String, icon : String, fallBackIcon : String, showLabel : Boolean, showIcon : Boolean, type : Any) {
@@ -18,10 +19,20 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     }
 }
 
+operation mapSaveAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveAction {
+       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::SaveAction) and a.dataElement == dataElement);
+       return action.isDefined() ? action : createSaveAction(dataElement, label, icon, showLabel, showIcon, type);
+}
+
 operation createSaveAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveAction {
        var ret = new UI!ui::SaveAction();
        ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
        return ret;
+}
+
+operation mapBackAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::BackAction {
+       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::BackAction) and a.dataElement == dataElement);
+       return action.isDefined() ? action : createBackAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
 operation createBackAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::BackAction {
@@ -39,6 +50,7 @@ operation createNavigationToPageAction(dataElement : UI!ui::data::DataElement, l
 operation createCreateAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CreateAction {
        var ret = new UI!ui::CreateAction();
        ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
+       ret.name = dataElement.getFQName().anchor("Create");
        return ret;
 }
 
@@ -121,3 +133,51 @@ operation resolveActionType(type : Any) {
         }
     }
 }
+
+operation UI!ui::Action resolveActionNameAnchor() : String {
+
+    if (self.isKindOf(UI!ui::SaveAction)) {
+        return "Save";
+    }
+    if (self.isKindOf(UI!ui::BackAction)) {
+        return "Back";
+    }
+    if (self.isKindOf(UI!ui::NavigationToPageAction)) {
+        return "Navigate";
+    }
+    if (self.isKindOf(UI!ui::CreateAction)) {
+        return "Create";
+    }
+    if (self.isKindOf(UI!ui::EditAction)) {
+        return "Edit";
+    }
+    if (self.isKindOf(UI!ui::ViewAction)) {
+        return "View";
+    }
+    if (self.isKindOf(UI!ui::AddAction)) {
+        return "Add";
+    }
+    if (self.isKindOf(UI!ui::RemoveAction)) {
+        return "Remove";
+    }
+    if (self.isKindOf(UI!ui::DeleteAction)) {
+        return "Delete";
+    }
+    if (self.isKindOf(UI!ui::SetAction)) {
+        return "Set";
+    }
+    if (self.isKindOf(UI!ui::UnsetAction)) {
+        return "Unset";
+    }
+    if (self.isKindOf(UI!ui::RefreshAction)) {
+        return "Refresh";
+    }
+    if (self.isKindOf(UI!ui::FilterAction)) {
+        return "Filter";
+    }
+    if (self.isKindOf(UI!ui::CallOperationAction)) {
+        return "CallOperation";
+    }
+    return "Action";
+}
+
