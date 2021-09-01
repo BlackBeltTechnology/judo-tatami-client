@@ -19,13 +19,35 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     }
 }
 
-operation mapSaveAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveAction {
-       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::SaveAction) and a.dataElement == dataElement);
-       return action.isDefined() ? action : createSaveAction(dataElement, label, icon, showLabel, showIcon, type);
+operation mapSaveInputAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveInputAction {
+       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::SaveInputAction) and a.dataElement == dataElement);
+       return action.isDefined() ? action : createSaveInputAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
-operation createSaveAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveAction {
-       var ret = new UI!ui::SaveAction();
+operation createSaveInputAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveInputAction {
+       var ret = new UI!ui::SaveInputAction();
+       ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
+       return ret;
+}
+
+operation mapSaveCreateAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveCreateAction {
+       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::SaveCreateAction) and a.dataElement == dataElement);
+       return action.isDefined() ? action : createSaveCreateAction(dataElement, label, icon, showLabel, showIcon, type);
+}
+
+operation createSaveCreateAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveCreateAction {
+       var ret = new UI!ui::SaveCreateAction();
+       ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
+       return ret;
+}
+
+operation mapSaveEditAction(dataElement : UI!ui::data::DataElement, page : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveEditAction {
+       var action = page.actions.selectOne(a | a.isKindOf(UI!ui::SaveEditAction) and a.dataElement == dataElement);
+       return action.isDefined() ? action : createSaveEditAction(dataElement, label, icon, showLabel, showIcon, type);
+}
+
+operation createSaveEditAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveEditAction {
+       var ret = new UI!ui::SaveEditAction();
        ret.setActionData(dataElement, label, icon, "save", showLabel, showIcon, type);
        return ret;
 }
@@ -136,8 +158,14 @@ operation resolveActionType(type : Any) {
 
 operation UI!ui::Action resolveActionNameAnchor() : String {
 
-    if (self.isKindOf(UI!ui::SaveAction)) {
-        return "Save";
+    if (self.isKindOf(UI!ui::SaveCreateAction)) {
+        return "SaveCreate";
+    }
+    if (self.isKindOf(UI!ui::SaveEditAction)) {
+        return "SaveEdit";
+    }
+    if (self.isKindOf(UI!ui::SaveInputAction)) {
+        return "SaveInput";
     }
     if (self.isKindOf(UI!ui::BackAction)) {
         return "Back";
@@ -180,4 +208,3 @@ operation UI!ui::Action resolveActionNameAnchor() : String {
     }
     return "Action";
 }
-

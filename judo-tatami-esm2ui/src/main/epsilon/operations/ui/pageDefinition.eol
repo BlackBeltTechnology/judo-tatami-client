@@ -2,9 +2,14 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
     var relationType = self.getRelationType();
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
 
-    if (self.pageType == UI!ui::PageType#CREATE or self.pageType == UI!ui::PageType#UPDATE) {
+    if (self.pageType == UI!ui::PageType#CREATE) {
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
-        self.actions.add(mapSaveAction(relationType, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
+        self.actions.add(mapSaveCreateAction(relationType, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
+    }
+    
+    if (self.pageType == UI!ui::PageType#UPDATE) {
+        self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
+        self.actions.add(mapSaveEditAction(relationType, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
     }
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {

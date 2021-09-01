@@ -54,7 +54,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20210714_091942_495d7dc_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20210901_043102_5454ad6_feature_JNG_2930_action_group_for_tables</judo-meta-ui-version>
+        <judo-meta-ui-version>1.0.0.20210901_194533_230847d_feature_JNG_2930_action_group_for_tables</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20210730_135625_94bcc72d_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20210813_142623_3f8dbd5_feature_JNG_2888_SupportDifferentFlows</judo-tatami-core-version>
 
