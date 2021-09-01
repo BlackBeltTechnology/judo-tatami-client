@@ -74,7 +74,7 @@ operation UI!ui::Link createViewCreateUpdateDeleteActions(relationType : UI!ui::
 //create view action
 operation UI!ui::Link createViewAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
     if (preview) {
-        var action = createGeneratedViewAction(application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
+        var action = createGeneratedViewAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
         self.actions.add(action);
         pageDefinition.actions.add(action);
@@ -82,7 +82,7 @@ operation UI!ui::Link createViewAction(relationType : UI!ui::data::RelationType,
         var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#VIEW and p.getRelationType() == relationType);
         if (page.isDefined()) {
             log.debug(" ========= Found view page for LINK " + relationType.name + " - " + page.name);
-            var action = createGeneratedViewAction(page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+            var action = createGeneratedViewAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
             self.actions.add(action);
             pageDefinition.actions.add(action);
         } else {
@@ -95,7 +95,7 @@ operation UI!ui::Link createViewActionForTransientInput(relationType : UI!ui::da
     var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
     if (page.isDefined()) {
         log.debug(" ========= Found edit page for transient LINK " + relationType.name + " - " + page.name);
-        var action = createGeneratedViewAction(page, relationType, pageDefinition, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+        var action = createGeneratedViewAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
         self.actions.add(action);
         pageDefinition.actions.add(action);
     } else {
@@ -106,7 +106,7 @@ operation UI!ui::Link createViewActionForTransientInput(relationType : UI!ui::da
 //create create action
 operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
     if (preview) {
-        var action = createGeneratedCreateAction(application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
+        var action = createGeneratedCreateAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
         self.actions.add(action);
         pageDefinition.actions.add(action);
@@ -114,7 +114,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
         var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
         if (page.isDefined()) {
             log.debug(" ========= Found create page for LINK" + relationType.eContainer.name + "." + relationType.name + " - " + page.name);
-            var action = createGeneratedCreateAction(page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+            var action = createGeneratedCreateAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
             self.actions.add(action);
             pageDefinition.actions.add(action);
         } else {
@@ -125,7 +125,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
 
 //create delete action
 operation UI!ui::Link createDeleteAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = createDeleteAction(relationType, "Delete", "delete_forever", true, true, UI!ui::ActionType#LINK);
+    var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", true, true, UI!ui::ActionType#LINK);
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
     self.actions.add(action);
     pageDefinition.actions.add(action);
@@ -134,7 +134,7 @@ operation UI!ui::Link createDeleteAction(relationType : UI!ui::data::RelationTyp
 //create update action
 operation UI!ui::Link createUpdateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
     if (preview) {
-        var action = createGeneratedEditAction(application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
+        var action = createGeneratedEditAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
         self.actions.add(action);
         pageDefinition.actions.add(action);
@@ -142,7 +142,7 @@ operation UI!ui::Link createUpdateAction(relationType : UI!ui::data::RelationTyp
         var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
         if (page.isDefined()) {
             log.debug(" ========= Found update page for LINK: " + relationType.name + " - " + page.name);
-            var action = createGeneratedEditAction(page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+            var action = createGeneratedEditAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
             self.actions.add(action);
             pageDefinition.actions.add(action);
         } else {
@@ -164,14 +164,14 @@ operation UI!ui::Link createSetUnsetActions(relationType : UI!ui::data::Relation
 
 //create unset action
 operation UI!ui::Link createUnsetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = createUnsetAction(relationType, "Unselect", "link_off", true, true, UI!ui::ActionType#LINK);
+    var action = mapUnsetAction(relationType, pageDefinition, "Unselect", "link_off", true, true, UI!ui::ActionType#LINK);
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
 
 //create set action
 operation UI!ui::Link createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = createSetAction(relationType, "Select", "link", true, true, UI!ui::ActionType#LINK);
+    var action = mapSetAction(relationType, pageDefinition, "Select", "link", true, true, UI!ui::ActionType#LINK);
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
