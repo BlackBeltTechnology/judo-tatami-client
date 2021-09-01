@@ -5,16 +5,16 @@ part of {{ variable name }}.rest;
 {{> flutter/lib/rest/api_models/meta_security_model.dart.hbs }}
 
 /// Query Customizer
-{{# each (getAllClassesForRestMapping application) as |class| }}
+{{# each classes as |class| }}
     {{# with (isClassForOrderableRelation class application.relationTypes) as |isOrderable| }}
         {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class isOrderable=isOrderable ownClassName=(restParamName class "QueryCustomizer") }}
 
         {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restParamName class "Seek") }}
 
-        {{# if isOrderable }}
+        {{# eq isOrderable "yes" }}
             {{> flutter/lib/rest/api_models/ordering_types_model.dart.hbs class=class ownClassName=(restParamName class "OrderingType") }}
-        {{/if}}
-    {{/with}}
+        {{/ eq }}
+    {{/ with }}
 {{/ each }}
 
 /// Filters

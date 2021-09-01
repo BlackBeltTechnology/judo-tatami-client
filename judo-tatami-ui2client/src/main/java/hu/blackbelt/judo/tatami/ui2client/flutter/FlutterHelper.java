@@ -1043,9 +1043,9 @@ public class FlutterHelper {
             .concat("/store/");
     }
 
-    public static Boolean isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
+    public static String isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
         return relationTypes.stream()
-                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName()));
+                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName())) ? "yes" : "no";
     }
 
     public static List<AttributeType> getUniqueEnums(List<RelationType> relationTypes) {
