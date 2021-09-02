@@ -12,8 +12,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
             self.createViewUpdateDeleteActions(relationType, pageDefinition, application, preview);
             
             if (relationType.getIsRelationBehaviourTypeCreatable()){
-                 var buttonGroup : UI!ui::Flex = self.createActionButtonGroupForTable();
-                 self.createCreateAction(relationType, pageDefinition, application, preview, buttonGroup);
+                 self.createCreateAction(relationType, pageDefinition, application, preview);
             }
             
             if (allRowActions) {
@@ -23,10 +22,9 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         
         if (pageType == UI!ui::PageType#CREATE) {
             if (not self.disabled) {
-                var buttonGroup : UI!ui::Flex = self.createActionButtonGroupForTable();
                 self.createRemoveAction(relationType, pageDefinition);
-                self.createSetAction(relationType, pageDefinition, buttonGroup);
-                self.createAddAction(relationType, pageDefinition, buttonGroup);
+                self.createSetAction(relationType, pageDefinition);
+                self.createAddAction(relationType, pageDefinition);
             }
         }
         
@@ -38,10 +36,9 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         // **** INPUT PAGE:
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
             if (not self.disabled and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
-                var buttonGroup : UI!ui::Flex = self.createActionButtonGroupForTable();
                 self.createRemoveAction(relationType, pageDefinition);
-                self.createSetAction(relationType, pageDefinition, buttonGroup);
-                self.createAddAction(relationType, pageDefinition, buttonGroup);
+                self.createSetAction(relationType, pageDefinition);
+                self.createAddAction(relationType, pageDefinition);
             }
             //TODO: review behaviour of transient relations on input pages
             /*if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
@@ -78,12 +75,11 @@ operation UI!ui::Table createRemoveAddSetActions(relationType : UI!ui::data::Rel
         self.createRemoveAction(relationType, pageDefinition);
     }
     if (relationType.getIsRelationBehaviourTypeSetable() or relationType.getIsRelationBehaviourTypeAddable()){
-        var buttonGroup : UI!ui::Flex = self.createActionButtonGroupForTable();
         if (relationType.getIsRelationBehaviourTypeSetable()) {
-            self.createSetAction(relationType, pageDefinition, buttonGroup);
+            self.createSetAction(relationType, pageDefinition);
         }
         if (relationType.getIsRelationBehaviourTypeAddable()) {
-            self.createAddAction(relationType, pageDefinition, buttonGroup);
+            self.createAddAction(relationType, pageDefinition);
         }
     }
 }
@@ -96,19 +92,17 @@ operation UI!ui::Table createRemoveAction(relationType : UI!ui::data::RelationTy
 }
 
 //adding set action to table
-operation UI!ui::Table createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, buttonGroup : UI!ui::Flex) {
+operation UI!ui::Table createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapSetAction(relationType, pageDefinition, "Select", "link", true, true, UI!ui::ActionType#TABLE);
-    var button : UI!ui::Button = createGeneratedActionButton("set", "Select", "link", action);
-    buttonGroup.children.add(button);
-    pageDefinition.actions.add(button.action);
+    pageDefinition.actions.add(action);
+    self.actions.add(action);
 }
 
 //adding add action to table
-operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, buttonGroup : UI!ui::Flex) {
+operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapAddAction(relationType, pageDefinition, "Add", "add_link", true, true, UI!ui::ActionType#TABLE);
-    var button : UI!ui::Button = createGeneratedActionButton("add", "Add", "add_link", action);
-    buttonGroup.children.add(button);
-    pageDefinition.actions.add(button.action);
+    pageDefinition.actions.add(action);
+    self.actions.add(action);
 }
 
 //creating View, Update and Delete Actions - row actions applicable to View and Table pages
@@ -183,53 +177,23 @@ operation UI!ui::Table createUpdateAction(relationType : UI!ui::data::RelationTy
 }
 
 //create create action - applicable to view page only
-operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean, buttonGroup : UI!ui::Flex) {
+operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
     if (preview) {
         var action = createGeneratedCreateAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#TABLE);
-        var button : UI!ui::Button = createGeneratedActionButton("create", "Create", "note_add", action);
-        buttonGroup.children.add(button);
         pageDefinition.actions.add(action);
+        self.actions.add(action);
     } else {
         var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
         if (targetPage.isDefined()) {
             log.debug(" ========= Found create page for TABLE " + relationType.name + " - " + targetPage.name);
             var action = createGeneratedCreateAction(pageDefinition, targetPage, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#TABLE);
-            var button : UI!ui::Button = createGeneratedActionButton("create", "Create", "note_add", action);
-            buttonGroup.children.add(button);
             pageDefinition.actions.add(action);
+            self.actions.add(action);
         } else {
             log.warn("No update page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
         }
     }
-}
-
-//creating a flex for instance action buttons
-operation UI!ui::Table createActionButtonGroupForTable() : UI!ui::Flex {
-
-    var tableContainer : UI!ui::Flex = self.eContainer();
-    var tableIndex : Integer = tableContainer.children.indexOf(self);
-    
-    var buttonGroup : UI!ui::Flex = createHorizontalFlex("instanceActions", self.col, 1d);
-    buttonGroup.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    buttonGroup.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
-    buttonGroup.stretch = UI!ui::Stretch#NONE;
-
-    if (tableContainer.~wrapper.isDefined()) {
-        tableContainer.children.add(tableIndex, buttonGroup);
-        tableContainer.row = tableContainer.row + 1d;
-    } else {
-        var wrapper = createVerticalFlex(self.name.anchor("Wrapper"), self.col, self.row + 1d);
-        wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
-        wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-        wrapper.stretch = self.stretch;
-        self.stretch = UI!ui::Stretch#BOTH;
-        wrapper.children.add(buttonGroup);
-        wrapper.children.add(self);
-        tableContainer.children.add(tableIndex, wrapper);
-    }
-    
-    return buttonGroup;
 }
 
 operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex {
@@ -242,27 +206,27 @@ operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex 
     
     if (not isInTablePage and (self.getIsLabelVisible() or self.getIsIconVisible())) {
         var label : UI!ui::Label = new UI!ui::Label();
-	    label.row = 1d;
-	    label.col = self.col;
-	    label.stretch = UI!ui::Stretch#HORIZONTAL;
-	    label.name = self.name.anchor("Label"); 
-	    
-	    if (self.getIsLabelVisible()) {
-	        label.label = self.label;
-	        label.showLabel = true;
-	        label.labelMargin = new UI!ui::Margin();
-	    }
-	    
-	    if (self.getIsIconVisible()) {
-	        var icon : UI!ui::Icon = new UI!ui::Icon();
-	        icon.name = self.icon.name;
-	        label.icon = icon;
-	        label.showIcon = true;
-	        label.iconMargin = new UI!ui::Margin();
-	    }
-	    
-	    wrapper.row = self.row + 1d;
-	    wrapper.children.add(label);
+        label.row = 1d;
+        label.col = self.col;
+        label.stretch = UI!ui::Stretch#HORIZONTAL;
+        label.name = self.name.anchor("Label"); 
+        
+        if (self.getIsLabelVisible()) {
+            label.label = self.label;
+            label.showLabel = true;
+            label.labelMargin = new UI!ui::Margin();
+        }
+        
+        if (self.getIsIconVisible()) {
+            var icon : UI!ui::Icon = new UI!ui::Icon();
+            icon.name = self.icon.name;
+            label.icon = icon;
+            label.showIcon = true;
+            label.iconMargin = new UI!ui::Margin();
+        }
+        
+        wrapper.row = self.row + 1d;
+        wrapper.children.add(label);
     }
 
     wrapper.children.add(self);
