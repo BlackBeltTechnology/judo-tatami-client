@@ -2,6 +2,6 @@ final path = '{{ restMethod.path }}';
 
 final response = await dioCommand(path, xJudoSignedIdentifier, input, options);
 
-if (response.data != null) {
+if (response.data != null && response.data != '') {
     return json.decode(response.data);
 }
