@@ -41,14 +41,6 @@ class {{ name }} extends RestSerializable {
         return json == null ? <{{ name }}>[] : json.map((value) => {{ name }}.fromJson(value)).toList();
     }
 
-    static Map<String, {{ name }}> mapFromJson(dynamic json) {
-        final map = <String, FeedbackItem>{};
-        if (json != null && json.isNotEmpty) {
-            json.forEach((String key, dynamic value) => map[key] = {{ name }}.fromJson(value));
-        }
-        return map;
-    }
-
     @override
     bool operator ==(Object other) {
         if (identical(this, other)) {

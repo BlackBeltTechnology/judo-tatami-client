@@ -58,14 +58,6 @@ class JudoMetaDataSecurity {
         return json == null ? <JudoMetaDataSecurity>[] : json.map((value) => JudoMetaDataSecurity.fromJson(value)).toList();
     }
 
-    static Map<String, JudoMetaDataSecurity> mapFromJson(Map<String, dynamic> json) {
-        final map = <String, JudoMetaDataSecurity>{};
-        if (json != null && json.isNotEmpty) {
-            json.forEach((String key, dynamic value) => map[key] = JudoMetaDataSecurity.fromJson(value));
-        }
-        return map;
-    }
-
     @override
     bool operator ==(Object other) {
         if (identical(this, other)) {

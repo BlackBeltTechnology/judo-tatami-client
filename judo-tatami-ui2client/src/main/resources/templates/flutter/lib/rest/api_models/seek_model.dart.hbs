@@ -1,5 +1,5 @@
 class {{ ownClassName }} extends RestSerializable {
-    {{ ownClassName }} lastItem;
+    dynamic lastItem;
     int limit;
     bool reverse;
 
@@ -14,7 +14,7 @@ class {{ ownClassName }} extends RestSerializable {
     fromJson(dynamic json) {
         if (json == null) return;
 
-        lastItem = (json[r'lastItem'] == null) ? null : {{ ownClassName }}.fromJson(json[r'lastItem']);
+        lastItem = json[r'lastItem'];
         limit = (json[r'limit'] == null) ? null : (json[r'limit'] as int);
         reverse = (json[r'reverse'] == null) ? null : (json[r'reverse'] as bool);
     }
@@ -26,7 +26,7 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'lastItem'] = lastItem != null ? lastItem.toJson() : null;
+        json[r'lastItem'] = lastItem;
         json[r'limit'] = limit;
         json[r'reverse'] = reverse;
         return json;
@@ -36,14 +36,6 @@ class {{ ownClassName }} extends RestSerializable {
         return json == null
             ? <{{ ownClassName }}>[]
             : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
-    }
-
-    static Map<String, {{ ownClassName }}> mapFromJson(dynamic json) {
-        final map = <String, {{ ownClassName }}>{};
-        if (json != null && json.isNotEmpty) {
-            json.forEach((String key, dynamic value) => map[key] = {{ ownClassName }}.fromJson(value));
-        }
-        return map;
     }
 
     @override
@@ -79,7 +71,7 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        {{ ownClassName }} lastItem,
+        dynamic lastItem,
         int limit,
         bool reverse,
     }) {
@@ -88,7 +80,7 @@ class {{ ownClassName }} extends RestSerializable {
         limit ??= this.limit;
         reverse ??= this.reverse;
 
-        copy.lastItem = lastItem?.copyWith();
+        copy.lastItem = lastItem;
         copy.limit = limit;
         copy.reverse = reverse;
 

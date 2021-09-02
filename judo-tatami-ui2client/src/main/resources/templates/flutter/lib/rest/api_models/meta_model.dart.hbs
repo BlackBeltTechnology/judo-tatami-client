@@ -38,14 +38,6 @@ class JudoMetaData {
         return json == null ? <JudoMetaData>[] : json.map((value) => JudoMetaData.fromJson(value)).toList();
     }
 
-    static Map<String, JudoMetaData> mapFromJson(Map<String, dynamic> json) {
-        final map = <String, JudoMetaData>{};
-        if (json != null && json.isNotEmpty) {
-            json.forEach((String key, dynamic value) => map[key] = JudoMetaData.fromJson(value));
-        }
-        return map;
-    }
-
     @override
     bool operator ==(Object other) {
         if (identical(this, other)) {

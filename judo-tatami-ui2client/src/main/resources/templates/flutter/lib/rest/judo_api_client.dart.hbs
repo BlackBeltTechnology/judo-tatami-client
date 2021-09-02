@@ -49,11 +49,13 @@ class JudoApiClient {
 
     Future<Response<dynamic>> dioCommand(String path, String xJudoSignedIdentifier, dynamic input, Options options) async {
         final opt = createCommandOptions(options, xJudoSignedIdentifier);
+        var response;
 
-        final response = await getDio().request<String>(path, data: input, options: opt);
-
-        if (response.statusCode >= 400) {
-            throw ApiException(response.statusCode, response.data);
+        try {
+            response = await getDio().request<String>(path, data: input, options: opt);
+        } catch (error) {
+            DioError errorTyped = error;
+            throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
         }
 
         return response;
@@ -61,11 +63,13 @@ class JudoApiClient {
 
     Future<Response<dynamic>> dioQuery(String path, Options options) async {
         final opt = createQueryOptions(options, null);
+        var response;
 
-        final response = await getDio().request<String>(path, options: opt);
-
-        if (response.statusCode >= 400) {
-            throw ApiException(response.statusCode, response.data);
+        try {
+            response = await getDio().request<String>(path, options: opt);
+        } catch (error) {
+            DioError errorTyped = error;
+            throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
         }
 
         return response;

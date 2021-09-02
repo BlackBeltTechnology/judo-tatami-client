@@ -2,8 +2,4 @@ final path = '{{ restMethod.path }}';
 
 final response = await dioCommand(path, null, input, options);
 
-if (response.statusCode >= 400) {
-    throw ApiException(response.statusCode, response.data);
-}
-
 return json.decode(response.data);
