@@ -18,7 +18,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     final bool disabled;
 
     @override
-    List<DataColumn> getColumns(Function onAdd, Function onSort, Widget tableActions) {
+    List<DataColumn> getColumns(Function onAdd, Function onSort) {
         return [
             {{# each columns as |column| }}
             DataColumn(
@@ -36,11 +36,6 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                     label: Text("")
                 ),
             {{/ times }}
-            {{# unless (isEmptyList table.actions) }}
-                DataColumn(
-                    label: tableActions,
-                ),
-            {{/ unless }}
         ];
     }
 
