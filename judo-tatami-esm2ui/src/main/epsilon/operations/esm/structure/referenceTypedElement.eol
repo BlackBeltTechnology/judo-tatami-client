@@ -182,7 +182,7 @@ operation ESM!esm::structure::ReferenceTypedElement isRefreshSupported() : Boole
     return self.target.mapping.isDefined();
 }
 
-operation ESM!esm::structure::ReferenceTypedElement isUpdateSupported() : Boolean {
+operation ESM!esm::accesspoint::Access isUpdateSupported() : Boolean {
     return self.target.mapping.isDefined() and self.isUpdateAllowed();
 }
 
@@ -190,6 +190,19 @@ operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() 
     return self.isUpdateSupported();
 }
 
-operation ESM!esm::structure::ReferenceTypedElement isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined() and self.isDeleteAllowed() and (self.lower < self.upper or self.upper == -1);
+operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
+    return self.target.mapping.isDefined() 
+        and self.isDeleteAllowed()
+        and (self.lower < self.upper or self.upper == -1);
+}
+
+operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
+    return self.target.mapping.isDefined() and self.isUpdateAllowed() and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+}
+
+operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
+    return self.target.mapping.isDefined() 
+        and self.isDeleteAllowed()
+        and (self.lower < self.upper or self.upper == -1)
+        and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
 }
