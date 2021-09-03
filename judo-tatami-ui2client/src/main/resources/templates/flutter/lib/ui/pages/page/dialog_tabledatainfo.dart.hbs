@@ -18,7 +18,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     final bool disabled;
 
     @override
-    List<DataColumn> getColumns(Function onAdd, Function onSort) {
+    List<DataColumn> getColumns(Function onAdd, Function onSort, Widget tableActions) {
         return [
             {{# each columns as |column| }}
             DataColumn(

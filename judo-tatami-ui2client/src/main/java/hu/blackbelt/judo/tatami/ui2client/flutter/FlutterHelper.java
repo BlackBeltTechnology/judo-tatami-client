@@ -256,6 +256,7 @@ public class FlutterHelper {
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
+        context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -1404,5 +1405,13 @@ public class FlutterHelper {
 
     public static int getItemValue(List<Action> items, Action item) {
         return items.indexOf(item);
+    }
+
+    public static int getNumberOfExtraColumns(Table table) {
+        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
+        int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
+        return n < 1 ? 0 : n;
     }
 }

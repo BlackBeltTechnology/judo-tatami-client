@@ -18,7 +18,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     final bool disabled;
 
     @override
-    List<DataColumn> getColumns(Function onAdd, Function onSort) {
+    List<DataColumn> getColumns(Function onAdd, Function onSort, Widget tableActions) {
         return [
             {{# each columns as |column| }}
             DataColumn(
@@ -31,21 +31,16 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 {{/ if }}
             ),
             {{/ each }}
-            {{# each table.rowActions as |action| }}
-                {{# unless action.isViewAction }}
-                    {{# if action.isEditAction }}
-                        {{# unless table.pageDefinition.isPageTypeOperationInput }}
-                    DataColumn(
-                        label: Text("")
-                    ),
-                        {{/ unless }}
-                    {{ else }}
-                    DataColumn(
-                        label: Text("")
-                    ),
-                    {{/ if }}
-                {{/ unless }}
-            {{/ each }}
+            {{# times (getNumberOfExtraColumns table) }}
+                DataColumn(
+                    label: Text("")
+                ),
+            {{/ times }}
+            {{# unless (isEmptyList table.actions) }}
+                DataColumn(
+                    label: tableActions,
+                ),
+            {{/ unless }}
         ];
     }
 

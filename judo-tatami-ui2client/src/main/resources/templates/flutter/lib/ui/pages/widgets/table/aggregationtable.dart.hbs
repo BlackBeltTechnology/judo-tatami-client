@@ -30,6 +30,40 @@ Observer(builder: (_) {
               );
             },
         {{/if}}
+        {{# unless (isEmptyList table.actions) }}
+            tableActions: {
+                {{# each table.actions as |action| }}
+                {{ getItemValue table.actions action }}: JudoMenuItemData(
+                        value: {{ getItemValue table.actions action }},
+                        
+                    {{# if action.isLabelVisible }}
+                        label: AppLocalizations.of(context).lookUpValue(context, '{{ action.label }}'),
+                    {{/ if }}
+
+                    {{# if action.isIconVisible }}
+                        icon: Icon(getIconByString('{{ action.icon.name }}')),
+                    {{/ if }}
+                    
+                        onSelected:
+                    {{# if action.isCreateAction }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/createaction.dart.hbs action=action page=page relation=relation }}
+                    {{/ if }}
+                    
+                    {{# if action.isAddAction }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/addaction.dart.hbs action=action page=page relation=relation }}
+                    {{/ if }}
+                    
+                    {{# if action.isSetAction }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/setaction.dart.hbs action=action page=page relation=relation }}
+                    {{/ if }}
+                    
+                    {{# if action.isUnsetAction }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/unsetaction.dart.hbs action=action page=page relation=relation }}
+                    {{/ if }}
+                ),
+                {{/each}}
+            },
+        {{/ unless }}
         {{#each table.rowActions as |rowAction|}}
             {{#if rowAction.isViewAction}}
                 {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page rowAction=rowAction }}

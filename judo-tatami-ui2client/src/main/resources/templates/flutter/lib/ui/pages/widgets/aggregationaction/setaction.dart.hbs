@@ -1,4 +1,4 @@
-onPressed:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
+{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
     var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
     if (selected != null) {
         {{# if relation.isRelationBehaviourTypeSetable }}
@@ -8,4 +8,4 @@ onPressed:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStati
             targetStore.set{{ fqClass relation.name }}(selected);
         {{/ if }}
     }
-}{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
+}{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }}

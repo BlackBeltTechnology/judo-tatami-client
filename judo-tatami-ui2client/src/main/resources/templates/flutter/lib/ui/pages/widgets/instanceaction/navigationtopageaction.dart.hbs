@@ -1,4 +1,4 @@
-onPressed: () async {
+() async {
 {{# with action.dataElement as |relation| }}
     {{# unless relation.isCollection }}
         {{# with (getViewActionFromTablePage action.target) as |action| }}
@@ -18,5 +18,5 @@ onPressed: () async {
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
     {{/ unless }}
 {{/with}}
-},
+}
 

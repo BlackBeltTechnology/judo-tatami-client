@@ -1,9 +1,0 @@
-var res = await pageStore.validate(targetStore)
-    .catchError((error) => ErrorHandler.showErrorSnack(
-        context,
-        error.message,
-        validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
-    ));
-if (res != null) {
-    navigation.close(targetStore);
-}
