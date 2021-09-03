@@ -84,9 +84,17 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
-        {{~# if (isEnumType attribute.dataType) }}
+        {{# if (isEnumType attribute.dataType) }}
             if (store.{{ variable attribute.name }} != null) {
                 {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toString().split('.').last;
+            }
+        {{ else if (isDateType attribute.dataType) }}
+            if (store.{{ variable attribute.name }} != null) {
+                {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String().substring(0, 10);
+            }
+        {{ else if (isTimestampType attribute.dataType) }}
+            if (store.{{ variable attribute.name }} != null) {
+                {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String();
             }
         {{ else }}
             {{ variable class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }};
@@ -194,9 +202,17 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
-            {{~# if (isEnumType attribute.dataType) }}
+            {{# if (isEnumType attribute.dataType) }}
                 if (store.{{ variable attribute.name }} != null) {
                     optional{{ className class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toString().split('.').last;
+                }
+            {{ else if (isDateType attribute.dataType) }}
+                if (store.{{ variable attribute.name }} != null) {
+                    optional{{ className class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String().substring(0, 10);
+                }
+            {{ else if (isTimestampType attribute.dataType) }}
+                if (store.{{ variable attribute.name }} != null) {
+                    optional{{ className class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String();
                 }
             {{ else }}
                 optional{{ className class.name }}['{{ variable attribute.name }}'] = store.{{ variable attribute.name }};

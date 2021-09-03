@@ -109,8 +109,6 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
-        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
-        context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
         context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
         context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class, List.class}));
@@ -211,6 +209,9 @@ public class FlutterHelper {
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
         context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
         context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
+        context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
+        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
+        context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
 
         // store naming
         context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
@@ -225,9 +226,6 @@ public class FlutterHelper {
         context.registerFunction("repositoryStoreMapperClassName", FlutterHelper.class.getDeclaredMethod("repositoryStoreMapperClassName", new Class[]{ClassType.class}));
         context.registerFunction("repositoryRelationName", FlutterHelper.class.getDeclaredMethod("repositoryRelationName", new Class[]{RelationType.class}));
         context.registerFunction("repositoryTemplateRequestMethodName", FlutterHelper.class.getDeclaredMethod("repositoryTemplateRequestMethodName", new Class[]{ClassType.class}));
-
-        //rest
-        context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
 
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
@@ -1275,11 +1273,8 @@ public class FlutterHelper {
     }
 
     public static String restRangeInputTypeName(ClassType actor, ClassType classType, RelationType relationType) {
-        // {{ modelName ap.name }}Extension{{ packageName class.name }}GetRangeInput{{ className class.name }}{{ className relation.name }}
         return modelName(actor.getName()) + "Extension" + packageName(classType.getName()) + "GetRangeInput" + className(classType.getName()) + className(relationType.getName());
     }
-
-    // {{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}
 
     public static String getRestPathForClassType(ClassType classType, String suffix) {
         String effectiveSuffix = suffix == null ? "" : suffix;
