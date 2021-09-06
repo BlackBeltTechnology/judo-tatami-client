@@ -25,7 +25,7 @@ public class RestMethodGenerator {
         addMetaMethod(application.getActor(), methods);
 
         if (principal != null) {
-            addPrincipalMethod(principal, methods);
+            addPrincipalMethod(principal, application.getActor(), methods);
         }
 
         classTypesList.forEach(classType -> {
@@ -78,14 +78,14 @@ public class RestMethodGenerator {
         methods.add(restMethod);
     }
 
-    private static void addPrincipalMethod(ClassType principal, List<RestMethod> methods) {
-        String prefix = StringUtils.uncapitalize(fqClass(principal.getTransferObjectTypeName()));
+    private static void addPrincipalMethod(ClassType principal, ClassType actor, List<RestMethod> methods) {
+        String prefix = fqVariable(principal.getTransferObjectTypeName());
         RestMethod restMethod = new RestMethod(
                 "dynamic",
                 prefix,
-                principal,
+                actor,
                 "PRINCIPAL",
-                getRestPathForClassType(principal, "/~principal").replace("Principal", ""),
+                getRestPathForClassType(actor, "/~principal"),
                 "GET",
                 null
         );
