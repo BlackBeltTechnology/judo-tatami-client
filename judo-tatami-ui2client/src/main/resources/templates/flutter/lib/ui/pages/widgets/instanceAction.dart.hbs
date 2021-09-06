@@ -19,8 +19,7 @@ Observer(
     {{# unless disabled }}
         {{# if action.isFilterAction }}
             items: {{> flutter/lib/ui/pages/widgets/instanceaction/filteraction.dart.hbs navigation=navigation action=action page=page }},
-        {{ else }}
-            {{# if action.isPopupAction }}
+        {{ else if action.isPopupAction }}
                 items: {{> flutter/lib/ui/pages/widgets/instanceaction/popupaction.dart.hbs navigation=navigation action=action page=page }},
             {{ else }}
                 onPressed:
@@ -75,7 +74,6 @@ Observer(
                 {{# if action.isCallOperationAction }}
                     {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction.dart.hbs navigation=navigation action=action page=page }},
                 {{/ if }}
-            {{/ if }}
         {{/ if }}
 
     {{/ unless }}
