@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static java.util.Arrays.stream;
+import static java.util.Optional.ofNullable;
 
 @Log
 public class FlutterHelper {
@@ -541,7 +542,8 @@ public class FlutterHelper {
 
     public static String restParamName(ClassType classType, String filler) {
         String safeFiller = filler == null ? "" : filler;
-        return modelName(classType.getName()) + "Extension" + packageName(classType.getName()) + safeFiller + className(classType.getName());
+        String packName = ofNullable(packageName(classType.getName())).orElse("");
+        return modelName(classType.getName()) + "Extension" + packName + safeFiller + className(classType.getName());
     }
 
     public static String className(String fqName) {
