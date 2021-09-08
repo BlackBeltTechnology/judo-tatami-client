@@ -3,6 +3,7 @@ package hu.blackbelt.judo.tatami.ui2client.flutter;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.internal.lang3.StringUtils;
 import com.google.common.collect.Sets;
+import com.google.common.collect.Streams;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import lombok.SneakyThrows;
@@ -20,6 +21,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterL10NHelper.*;
 import static java.util.Arrays.stream;
 
 @Log
@@ -256,6 +258,10 @@ public class FlutterHelper {
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
+
+        // l10n
+        context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
+
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -1401,4 +1407,15 @@ public class FlutterHelper {
     public static int getItemValue(List<Action> items, Action item) {
         return items.indexOf(item);
     }
+
+    public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
+        return Streams.concat(
+                reservedLabels().stream(),
+                l10nAllLabelElement(application).stream(),
+                l10nAllEnumValue(application).stream()
+        )
+                .distinct().sorted(Comparator.comparing(FlutterL10NHelper.L10N::getName))
+                .collect(Collectors.toList());
+    }
+
 }
