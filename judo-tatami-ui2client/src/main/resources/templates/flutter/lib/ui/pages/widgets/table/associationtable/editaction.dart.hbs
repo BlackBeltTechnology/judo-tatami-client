@@ -1,4 +1,4 @@
-navigateToEditPageAction:{{# unless relation.isAccess }} ownerStore.internal__updatable ?{{/ unless }} (element) async {
+navigateToEditPageAction: (element) async {
     {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}();
     cloned.updateWith(element);
     var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
@@ -13,4 +13,4 @@ navigateToEditPageAction:{{# unless relation.isAccess }} ownerStore.internal__up
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         }
     }
-}{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
+},

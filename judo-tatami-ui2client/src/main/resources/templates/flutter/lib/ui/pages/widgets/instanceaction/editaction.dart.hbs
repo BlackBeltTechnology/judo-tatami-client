@@ -1,4 +1,4 @@
-onPressed:{{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }} targetStore.internal__updatable ?{{/ unless }}{{/ unless }} () async {
+onPressed: () async {
     {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}();
     cloned.updateWith(targetStore);
     var ret = await navigation.open(Routes.{{ pageClassVariableName action.target }},
@@ -11,4 +11,4 @@ onPressed:{{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isR
             targetStore.updateWith(updated);
         }
     }
-}{{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
+},
