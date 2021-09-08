@@ -95,7 +95,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 ),
                 {{/ if }}
                 {{# if action.isDeleteAction }}
-                target{{ className table.dataElement.target.name }}?.internal__deletable == true && deleteAction != null // function null if the owner is not updatable
+                target{{ className table.dataElement.target.name }}?.internal__deletable == true && deleteAction != null
                 ? DataCell(
                     Icon(
                         Icons.{{ action.icon.name }},
