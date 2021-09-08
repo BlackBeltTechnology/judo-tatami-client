@@ -5,4 +5,4 @@
         pageStore.create{{ fqClass relation.name }}({{# unless relation.isAccess }}targetStore ,{{/ unless }}created)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
-},
+}

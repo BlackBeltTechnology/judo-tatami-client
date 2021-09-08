@@ -2,4 +2,4 @@
     await pageStore.delete{{ className page.relationType.target.name }}(targetStore)
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     navigation.close(targetStore);
-},
+}

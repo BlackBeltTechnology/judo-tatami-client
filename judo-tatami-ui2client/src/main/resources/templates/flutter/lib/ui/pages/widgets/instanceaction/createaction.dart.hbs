@@ -5,4 +5,4 @@
         pageStore.create{{ fqClass page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore ,{{/ unless }}created)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
-},
+}
