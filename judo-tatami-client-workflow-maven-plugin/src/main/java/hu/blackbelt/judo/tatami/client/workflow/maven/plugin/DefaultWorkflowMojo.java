@@ -286,7 +286,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
 		DefaultWorkflowClient defaultWorkflow;
 
-		EsmModel esmModel = null;
 		URI esmUri = null;
 
 		if (esm != null && !esm.trim().equals("")) {
@@ -324,7 +323,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
 		if (esm != null && !esm.trim().equals("")) {
-			workflowHelper.loadEsmModel(modelName, esmModel, esmUri);
+			workflowHelper.loadEsmModel(modelName, null, esmUri);
 		}
 
 		if (ui != null && !ui.trim().equals("")) {
@@ -416,8 +415,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 		if (error != null) {
 			throw new MojoFailureException("An error occurred during the execution phase of the workflow.", error);
 		}
-
-
 	}
 
 	public <T> Stream<T> getStreamOf(ResourceSet resourceSet, final Class<T> clazz) {
