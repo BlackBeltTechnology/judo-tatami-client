@@ -1,7 +1,7 @@
-operation ESM!esm::ui::Placeholder createSpacerFromPlaceholder(application : UI!ui::Application) : UI!ui::VisualElement {
+operation ESM!esm::ui::Placeholder createSpacerFromPlaceholder(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::Spacer = new UI!ui::Spacer();
     
-    ret.setVisualProperties(self, application);
+    ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
     
     if (ret.getIsLabelVisible() or ret.getIsIconVisible()) {
@@ -12,5 +12,5 @@ operation ESM!esm::ui::Placeholder createSpacerFromPlaceholder(application : UI!
 }
 
 operation ESM!esm::ui::Placeholder map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
-    return self.createSpacerFromPlaceholder(application);
+    return self.createSpacerFromPlaceholder(application, page);
 }

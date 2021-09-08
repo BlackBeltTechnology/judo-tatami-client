@@ -33,11 +33,9 @@ abstract class _{{ pageStoreClassName page }} with Store {
                     {{/ each }}
             ];
 
-            // final String mask = '{
-            {{~# each (getAttributeTypeNamesFromColumnsAndAttributes page.containers.[0].tables.[0].filters relation.target.attributes) as |attributeName| ~}}
-                {{ variable attributeName }}{{# unless @last }},{{/ unless }}
-            {{~/ each ~}}
-            }';
+            // {{ page.mask.attributeTypes }}
+            // {{ page.maskRelations }}
+            final String mask = '{{ page.formattedMask }}';
 
             bool filtersHorizontalOrientation = true;
 

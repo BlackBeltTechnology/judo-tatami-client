@@ -1,6 +1,6 @@
 operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
-    ret.setVisualProperties(self, application);
+    ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
     
     if (self.action == ESM!esm::ui::Action#SUBMIT) {

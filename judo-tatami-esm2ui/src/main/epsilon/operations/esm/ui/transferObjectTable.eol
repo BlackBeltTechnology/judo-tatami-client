@@ -15,6 +15,8 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     } else {
         t.row = 2d;
     }
+
+    uiUtils.addAttributeToPageMaskRelation(page, t.dataElement, t.columns.collect(column | column.attributeType));
     
     return t;
 }
@@ -32,6 +34,9 @@ operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(app
         }
     }
     t.row = 1d;
+
+    uiUtils.addAttributeToPageMaskRelation(page, t.dataElement, t.parts.collect(part | part.attributeType));
+
     return t;
 }
 

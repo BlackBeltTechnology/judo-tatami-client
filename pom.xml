@@ -54,13 +54,13 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20210714_091942_495d7dc_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20210824_140940_6e82995_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.0.0-SNAPSHOT</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20210730_135625_94bcc72d_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20210813_142623_3f8dbd5_feature_JNG_2888_SupportDifferentFlows</judo-tatami-core-version>
 
         <!-- Xtend / Xcore -->
-        <emf-version>2.21.0</emf-version>
-        <emf-common-version>2.18.0</emf-common-version>
+        <emf-version>2.24.0</emf-version>
+        <emf-common-version>2.22.0</emf-common-version>
         <core-resources-version>3.12.0</core-resources-version>
         <eclipse-text-version>3.5.101</eclipse-text-version>
         <emf-codegen-version>2.19.0</emf-codegen-version>
@@ -207,12 +207,12 @@
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.ecore</artifactId>
-                <version>${emf-version}</version>
+                <version>2.24.0</version>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.common</artifactId>
-                <version>${emf-common-version}</version>
+                <version>2.22.0</version>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
