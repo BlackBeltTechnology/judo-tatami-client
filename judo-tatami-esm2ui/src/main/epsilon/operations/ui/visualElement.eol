@@ -19,6 +19,14 @@ operation UI!ui::VisualElement updateInheritedReferences(pageDef : UI!ui::PageDe
         if (pageDef.pageType == UI!ui::PageType#TABLE) {
             if (relation <> self.dataElement) {
                 self.dataElement = relation;
+                var mask = pageDef.mapMask();
+                var maskRelation = mask.maskRelations.selectOne(maskRelation | maskRelation.relationType == old);
+                if (maskRelation.isDefined()) {
+                    maskRelation.relationType = relation;
+                } else {
+                    mask.maskRelations.add(createMaskRelation(self));
+                }
+
                 log.debug("Changed table page's data element from " + old.eContainer.name + "." + old.name + " to " + self.dataElement.eContainer.name + "." + self.dataElement.name );
             }
         }
@@ -73,7 +81,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     
     if (component.enabledBy.isDefined()) {
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
-        uiUtils.addAttributeToPageMask(page, self.enabledBy);
+        page.addAttributeToMask(self.enabledBy);
     }
 }
 

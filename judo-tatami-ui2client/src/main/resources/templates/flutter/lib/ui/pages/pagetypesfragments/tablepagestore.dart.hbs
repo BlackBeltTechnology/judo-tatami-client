@@ -33,9 +33,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
                     {{/ each }}
             ];
 
-            // {{ page.mask.attributeTypes }}
-            // {{ page.maskRelations }}
-            final String mask = '{{ page.formattedMask }}';
+            final String mask = '{{ table.formattedMask }}';
 
             bool filtersHorizontalOrientation = true;
 

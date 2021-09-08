@@ -45,11 +45,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
         
         table.dataElement = dataElement;
 
-        if (table.isKindOf(UI!ui::Table)) {
-            uiUtils.addAttributeToPageMaskRelation(page, table.dataElement, table.columns.collect(column | column.attributeType));
-        } else {
-            uiUtils.addAttributeToPageMaskRelation(page, table.dataElement, table.parts.collect(part | part.attributeType));
-        }
+        page.addRelationToMask(table);
     }
 
     table.setVisualProperties(self, application, page);

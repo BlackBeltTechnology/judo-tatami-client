@@ -1,0 +1,21 @@
+operation createMaskRelation(link : UI!ui::Link) : UI!ui::MaskRelation {
+    var maskRelation = new UI!ui::MaskRelation();
+    maskRelation.relationType = link.dataElement;
+
+    for (part in link.parts) {
+        maskRelation.attributeTypes.add(part.attributeType);
+    }
+
+    return maskRelation;
+}
+
+operation createMaskRelation(table : UI!ui::Table) : UI!ui::MaskRelation {
+    var maskRelation = new UI!ui::MaskRelation();
+    maskRelation.relationType = table.dataElement;
+
+    for (col in table.columns) {
+        maskRelation.attributeTypes.add(col.attributeType);
+    }
+
+    return maskRelation;
+}

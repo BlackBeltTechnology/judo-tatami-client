@@ -10,10 +10,10 @@ operation ESM!esm::ui::DataField createInputFromDataField(application : UI!ui::A
 	        ret.sourceId = self.getID();
 	        return ret;
     } if (dataType.isKindOf(ESM!esm::type::StringType) and self.textWidget == ESM!esm::ui::TextWidget#TEXT) {
-            uiUtils.addAttributeToPageMask(page, attributeType);
+            page.addAttributeToMask(attributeType);
 	        return dataType.formatted(self, attributeType, application, page);
     } else {
-            uiUtils.addAttributeToPageMask(page, attributeType);
+            page.addAttributeToMask(attributeType);
 	        return self.dataFeature.getMember().getDataType().input(self, attributeType, application, page);
     }
 }

@@ -168,3 +168,37 @@ operation UI!ui::PageDefinition isTablePage() : Boolean {
     
     return false;
 }
+
+operation UI!ui::PageDefinition mapMask() : UI!ui::Mask {
+    if (self.mask.isDefined()) {
+        return self.mask;
+    }
+
+    return self.createMask();
+}
+
+operation UI!ui::PageDefinition createMask() : UI!ui::Mask {
+    self.mask = new UI!ui::Mask();
+    return self.mask;
+}
+
+operation UI!ui::PageDefinition addAttributeToMask(attribute : UI!ui::data::AttributeType) {
+    var mask = self.mapMask();
+
+    if (not mask.attributeTypes.includes(attribute)) {
+        self.mask.attributeTypes.add(attribute);
+    }
+
+}
+
+operation UI!ui::PageDefinition addRelationToMask(table : UI!ui::Table) {
+    var mask = self.mapMask();
+
+    mask.maskRelations.add(createMaskRelation(table));
+}
+
+operation UI!ui::PageDefinition addRelationToMask(link : UI!ui::Link) {
+    var mask = self.mapMask();
+
+    mask.maskRelations.add(createMaskRelation(link));
+}
