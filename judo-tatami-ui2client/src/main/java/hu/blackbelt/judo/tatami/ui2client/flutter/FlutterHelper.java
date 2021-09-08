@@ -258,6 +258,7 @@ public class FlutterHelper {
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
+        context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
 
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
@@ -1400,7 +1401,7 @@ public class FlutterHelper {
     }
 
     public static BackAction getBackAction(PageDefinition page) {
-        return page.getPageActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
+        return page.getActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
     }
 
     public static String getActionLoadingStateName(Action action) {
@@ -1412,14 +1413,21 @@ public class FlutterHelper {
         return items.indexOf(item);
     }
 
+    public static int getNumberOfExtraColumns(Table table) {
+        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
+        int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
+        return n < 1 ? 0 : n;
+    }
+
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
         return Streams.concat(
-                reservedLabels().stream(),
-                l10nAllLabelElement(application).stream(),
-                l10nAllEnumValue(application).stream()
-        )
+                        reservedLabels().stream(),
+                        l10nAllLabelElement(application).stream(),
+                        l10nAllEnumValue(application).stream()
+                )
                 .distinct().sorted(Comparator.comparing(FlutterL10NHelper.L10N::getName))
                 .collect(Collectors.toList());
     }
-
 }

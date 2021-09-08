@@ -1,6 +1,8 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
 import com.github.jknack.handlebars.Handlebars;
+import com.github.jknack.handlebars.Helper;
+import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.cache.HighConcurrencyTemplateCache;
 import com.github.jknack.handlebars.cache.TemplateCache;
 import com.github.jknack.handlebars.helper.ConditionalHelpers;
@@ -80,6 +82,13 @@ public class ClientGenerator {
         handlebars.prettyPrint(true);
         handlebars.setInfiniteLoops(true);
         handlebars.registerHelpers(FlutterHelper.class);
+        handlebars.registerHelper("times", (Helper<Integer>) (n, options) -> {
+            String accum = "";
+            for(Integer i = 0; i < n; ++i) {
+                accum += options.fn(i);
+            }
+            return accum;
+        });
         return handlebars;
     }
 

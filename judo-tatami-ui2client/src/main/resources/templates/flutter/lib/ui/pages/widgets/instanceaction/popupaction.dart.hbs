@@ -1,4 +1,4 @@
-items: Map<int, JudoMenuItemData>.fromIterable(
+Map<int, JudoMenuItemData>.fromIterable(
     [
     {{# each action.items as |item| }}
         JudoMenuItemData(
@@ -23,4 +23,4 @@ items: Map<int, JudoMenuItemData>.fromIterable(
     ],
     key: (item) => item.value,
     value: (item) => item
-),
+)
