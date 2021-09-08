@@ -6,22 +6,17 @@ import com.github.jknack.handlebars.Options;
 import com.github.jknack.handlebars.cache.HighConcurrencyTemplateCache;
 import com.github.jknack.handlebars.cache.TemplateCache;
 import com.github.jknack.handlebars.helper.ConditionalHelpers;
-import com.github.jknack.handlebars.io.CompositeTemplateLoader;
-import com.github.jknack.handlebars.io.TemplateLoader;
 import com.google.common.base.Charsets;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.Getter;
-import lombok.SneakyThrows;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.LoadArguments.uiLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.loadUi;

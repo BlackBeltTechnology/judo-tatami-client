@@ -146,6 +146,55 @@
       expression: "#application.dataTypes"
 
 # ========================================
+# apis
+# ========================================
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/package.dart'"
+  templateName: flutter/lib/rest/package.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models.dart'"
+  templateName: flutter/lib/rest/api_models.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_classes.dart'"
+  templateName: flutter/lib/rest/api_models/rest_classes.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_serializable.dart'"
+  templateName: flutter/lib/rest/api_models/rest_serializable.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/judo_api_client.dart'"
+  templateName: flutter/lib/rest/judo_api_client.dart.hbs
+  templateContext:
+    - name: application
+      expression: "#application"
+    - name: ap
+      expression: "#application.actor"
+    - name: classes
+      expression: "#application.dataElements.?[!isActor]"
+
+# ========================================
 # repositories
 # ========================================
 - overwriteExpression: true
@@ -750,19 +799,6 @@
     #path(#application.actor.name) +
     '/l10n/app_localizations.dart'
   templateName: flutter/lib/l10n/app_localizations.dart.hbs
-
-# ========================================
-# openapi generator
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/rest/' +
-    #path(#application.actor.name) +
-    '.dart'
-  templateName: flutter/lib/rest/openapi_generator_config.dart.hbs
 
 # ========================================
 # test

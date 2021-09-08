@@ -11,19 +11,8 @@
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:convert';
 import 'package:mobx/mobx.dart';
-import 'package:openapi_dart_common/openapi.dart';
-
 
 part 'oauth.g.dart';
-
-
-class NoopAuth implements Authentication {
-    void applyToParams(
-    List<QueryParam> queryParams, Map<String, dynamic> headerParams) {
-        headerParams["Authorization"] = null;
-    }
-}
-
 
 class AuthInfoStore extends _AuthInfoStore with _$AuthInfoStore {
   AuthInfoStore() : super();
