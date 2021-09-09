@@ -23,11 +23,7 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
     {{/ each }}
     ];
 
-    // String mask = '{
-    {{~# each (getAttributeTypeNamesFromColumnsAndAttributes table.filters relation.target.attributes) as |attributeName| ~}}
-        {{ variable attributeName }}{{# unless @last }},{{/ unless }}
-    {{~/ each ~}}
-    }';
+    String mask = '{{ table.formattedMask }}';
 
     int tableQueryLimit = ({{ table.row }}-2).round() < 5 ? 5 : ({{ table.row }}-2).round();
 
@@ -83,7 +79,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
     pageStore.getRangeFor{{ fqClass relation.name }}(
         ownerStore,
         queryLimit: dialogHelperStore.tableQueryLimit,
-        // mask: dialogHelperStore.mask,
+        mask: dialogHelperStore.mask,
     ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
 
     {{# if relation.isCollection }}
@@ -139,7 +135,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   ownerStore,
                                   queryLimit: dialogHelperStore.tableQueryLimit,
                                   filterStoreList: dialogHelperStore.availableFilterList,
-                                  // mask: dialogHelperStore.mask,
+                                  mask: dialogHelperStore.mask,
                               ).catchError((error) => ErrorHandler.showErrorSnack(context, error));
                           },
                       ) : JudoSpacer(col: 1),
@@ -160,7 +156,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                 ownerStore,
                                 queryLimit: dialogHelperStore.tableQueryLimit,
                                 filterStoreList: dialogHelperStore.availableFilterList,
-                                // mask: dialogHelperStore.mask,
+                                mask: dialogHelperStore.mask,
                               ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
@@ -199,7 +195,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   columnIndex,
                                   asc,
                                   filterStoreList: dialogHelperStore.availableFilterList,
-                                  // mask: dialogHelperStore.mask,
+                                  mask: dialogHelperStore.mask,
                               );
                             },
                             rowList: pageStore.{{ fqVariable relation.name }}StoreRangeList,
@@ -240,7 +236,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
-                                              // mask: dialogHelperStore.mask,
+                                              mask: dialogHelperStore.mask,
                                               isNext: false,
                                           ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
                                       } : null,
@@ -257,7 +253,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
-                                              // mask: dialogHelperStore.mask,
+                                              mask: dialogHelperStore.mask,
                                               isNext: true,
                                           ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
                                       } : null,
