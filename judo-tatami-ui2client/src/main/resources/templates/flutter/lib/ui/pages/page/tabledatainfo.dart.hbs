@@ -31,21 +31,11 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 {{/ if }}
             ),
             {{/ each }}
-            {{# each table.rowActions as |action| }}
-                {{# unless action.isViewAction }}
-                    {{# if action.isEditAction }}
-                        {{# unless table.pageDefinition.isPageTypeOperationInput }}
-                    DataColumn(
-                        label: Text("")
-                    ),
-                        {{/ unless }}
-                    {{ else }}
-                    DataColumn(
-                        label: Text("")
-                    ),
-                    {{/ if }}
-                {{/ unless }}
-            {{/ each }}
+            {{# times (getNumberOfExtraColumns table) }}
+                DataColumn(
+                    label: Text("")
+                ),
+            {{/ times }}
         ];
     }
 
@@ -105,7 +95,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 ),
                 {{/ if }}
                 {{# if action.isDeleteAction }}
-                target{{ className table.dataElement.target.name }}?.internal__deletable == true && deleteAction != null // function null if the owner is not updatable
+                target{{ className table.dataElement.target.name }}?.internal__deletable == true && deleteAction != null
                 ? DataCell(
                     Icon(
                         Icons.{{ action.icon.name }},

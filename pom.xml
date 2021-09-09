@@ -54,7 +54,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20210714_091942_495d7dc_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20210824_140940_6e82995_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.0.0.20210903_075311_4f263e7_feature_JNG_2930_action_group_for_tables</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20210730_135625_94bcc72d_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20210813_142623_3f8dbd5_feature_JNG_2888_SupportDifferentFlows</judo-tatami-core-version>
 
@@ -380,7 +380,7 @@
                 <plugin>
                     <groupId>org.apache.felix</groupId>
                     <artifactId>maven-bundle-plugin</artifactId>
-                    <version>4.2.1</version>
+                    <version>5.1.2</version>
                 </plugin>
 
                 <!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->

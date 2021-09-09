@@ -1,0 +1,129 @@
+part of {{ variable name }}.rest;
+
+class JudoApiClient {
+    BaseOptions _baseOptions;
+    Dio _dio;
+
+    JudoApiClient({BaseOptions baseOptions}) {
+        _baseOptions = baseOptions;
+        _dio = Dio(_baseOptions);
+    }
+
+    Dio getDio() {
+        return _dio;
+    }
+
+    Options _createOptions(String method, Options options, String xJudoSignedIdentifier) {
+        final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
+        headerParams['Accept'] = 'application/json';
+
+        if (xJudoSignedIdentifier != null) {
+            headerParams['X-Judo-SignedIdentifier'] = xJudoSignedIdentifier;
+        }
+
+        final opt = options ?? Options();
+        opt.headers = headerParams;
+        opt.method = method;
+        opt.responseType = ResponseType.plain;
+        opt.receiveDataWhenStatusError = true;
+
+        return opt;
+    }
+
+    Future<Response<dynamic>> _runRequest(String path, dynamic input, Options opt) async {
+        var response;
+
+        try {
+            response = await getDio().request<String>(path, data: input, options: opt);
+        } catch (error) {
+            DioError errorTyped = error;
+            if (errorTyped.response != null) {
+                throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
+            }
+            throw ApiException(418, errorTyped.error.cause);
+        }
+
+        return response;
+    }
+
+    Future<Response<dynamic>> dioCommand(String path, String xJudoSignedIdentifier, dynamic input, Options options) async {
+        final opt = _createOptions('POST', options, xJudoSignedIdentifier);
+        return _runRequest(path, input, opt);
+    }
+
+    Future<Response<dynamic>> dioQuery(String path, Options options) async {
+        final opt = _createOptions('GET', options, null);
+        return _runRequest(path, null, opt);
+    }
+
+    {{# each (restMethods application) as |restMethod| }}
+        Future<{{{ restMethod.returnType }}}> {{ restMethod.name }}(
+            {{# each restMethod.params as |param| }}
+                {{{ param.type }}} {{ param.name }},
+            {{/ each }}
+            {{# unless (isEmptyList restMethod.namedParams) }}
+                {
+                    {{# each restMethod.namedParams as |namedParam| }}
+                        {{{ namedParam.type }}} {{ namedParam.name }}{{# unless @last }},{{/ unless }}
+                    {{/ each }}
+                }
+            {{/ unless }}
+        ) async {
+            {{# eq restMethod.behaviour "META" }}
+                {{> flutter/lib/rest/judo_api_client/meta_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+
+            {{# eq restMethod.behaviour "PRINCIPAL" }}
+                {{> flutter/lib/rest/judo_api_client/principal_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+
+            {{# eq restMethod.behaviour "CLASS_TEMPLATE" }}
+                {{> flutter/lib/rest/judo_api_client/template_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "CLASS_REFRESH" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "CLASS_DELETE" }}
+                {{> flutter/lib/rest/judo_api_client/partial_void_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "CLASS_VALIDATE_UPDATE" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "CLASS_UPDATE" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+
+            {{# eq restMethod.behaviour "CLASS_OPERATION" }}
+                {{> flutter/lib/rest/judo_api_client/operation_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+
+            {{# eq restMethod.behaviour "RELATION_GET_SINGLE" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_GET_COLLECTION" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_VALIDATE_CREATE" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_CREATE" }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_SET" }}
+                {{> flutter/lib/rest/judo_api_client/full_void_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_UNSET" }}
+                {{> flutter/lib/rest/judo_api_client/partial_void_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_RANGE" }}
+                {{> flutter/lib/rest/judo_api_client/relation_range_method_body.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_ADD" }}
+                {{> flutter/lib/rest/judo_api_client/full_void_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+            {{# eq restMethod.behaviour "RELATION_REMOVE" }}
+                {{> flutter/lib/rest/judo_api_client/full_void_command.dart.hbs restMethod=restMethod }}
+            {{/ eq }}
+        }
+    {{/ each }}
+}

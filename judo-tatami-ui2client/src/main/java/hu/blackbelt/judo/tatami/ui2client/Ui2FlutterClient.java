@@ -100,42 +100,6 @@ public class Ui2FlutterClient {
                 }));
     }
 
-    public static String getOpenAPITargetPath(Application application) {
-        String clientName = OUTPUT_NAME_GENERATOR_FUNCTION.apply(application);
-        String actorName = application.getName();
-
-        String destinationFile =
-                ("lib" + File.separator +
-                        FlutterHelper.path(actorName) + File.separator +
-                        "rest" + File.separator +
-                        FlutterHelper.path(actorName) + ".yaml");
-        return destinationFile;
-    }
-
-
-    public static Map<Application, Map<String, InputStream>> getOpenapiSpecificationsFromDirectory(Map<Application,
-            Map<String, InputStream>> additionalFiles, String modelName, Set<Application> applications, String sourceDirectory) throws IOException {
-
-        for (Application application : applications) {
-
-            Map<String, InputStream> appFiles = new HashMap<>();
-
-            String actorFqName = modelName + "-" + FlutterHelper.className(application.getActor().getName());
-            String sourceFileName = sourceDirectory + File.separator + actorFqName
-                    + "-openapi.yaml";
-
-            Path sourceFile = new File(sourceFileName).toPath();
-
-            if (!Files.exists(sourceFile)) {
-                throw new RuntimeException("File does not exists: " + sourceFileName);
-            }
-
-            appFiles.put(getOpenAPITargetPath(application), sourceFile.toUri().toURL().openStream());
-            additionalFiles.put(application, appFiles);
-        }
-        return additionalFiles;
-    }
-
     public static Set<Application> getEffectiveApplications(UiModel uiModel, Predicate<Application> applicationPredicate)
             throws UiModelResourceSupport.UiValidationException, IOException {
         UiModelResourceSupport uiModelResourceSupport = loadUi(uiLoadArgumentsBuilder()
@@ -165,11 +129,6 @@ public class Ui2FlutterClient {
             applicationPredicate = (Application a) -> actors.contains(a.getActor().getName());
         }
 
-        String openapiSpecDirectory = null;
-        if (args.length > 6) {
-            openapiSpecDirectory = args[6];
-        }
-
         if (!targetDirectory.exists()) {
             targetDirectory.mkdirs();
         }
@@ -187,12 +146,6 @@ public class Ui2FlutterClient {
                 UiModel.LoadArguments.uiLoadArgumentsBuilder().file(uiModelFile).name(modelName));
 
         Map<Application, Map<String, InputStream>> additionalFiles = new HashMap<>();
-        if (openapiSpecDirectory != null) {
-
-             additionalFiles = getOpenapiSpecificationsFromDirectory(additionalFiles, modelName,
-                    getEffectiveApplications(uiModel, applicationPredicate), openapiSpecDirectory);
-
-        }
 
         Function<Application, File> applicationByActorNameDirectoryResolver = (Application a) -> new File(targetDirectory, FlutterHelper.dart(a.getName()));
 

@@ -1,4 +1,4 @@
-items: Map<FilterStore, JudoMenuItemData>.fromIterable(pageStore.selectableFilters,
+Map<FilterStore, JudoMenuItemData>.fromIterable(pageStore.selectableFilters,
     key: (item) => item,
     value: (item) => JudoMenuItemData(
     	value: item,
@@ -8,4 +8,4 @@ items: Map<FilterStore, JudoMenuItemData>.fromIterable(pageStore.selectableFilte
         	pageStore.addNewFilter(item);
     	}
     )
-),
+)

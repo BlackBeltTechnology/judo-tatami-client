@@ -9,6 +9,7 @@ operation ESM!esm::`operation`::Parameter createViewPageForOperationFault(applic
         
     page.name = (clazz.name + "." + op.name).anchor("Fault", self.name);
     page.pageType = UI!ui::PageType#OPERATION_FAULT;
+    page.dataElement = self.mapOperationFaultType(application, clazz);
     
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -27,7 +28,6 @@ operation ESM!esm::`operation`::Parameter createViewPageForOperationFault(applic
         pageContainer.children.add(self.target.view.map(application, page));
     }
     
-    page.dataElement = self.mapOperationFaultType(application, clazz);
     return page;
 }
 
