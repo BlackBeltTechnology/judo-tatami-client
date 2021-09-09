@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.esm2ui;
+package hu.blackbelt.judo.tatami.client.workflow;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
