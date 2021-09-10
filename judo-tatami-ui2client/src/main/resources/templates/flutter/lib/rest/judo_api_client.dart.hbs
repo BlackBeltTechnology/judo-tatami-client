@@ -94,7 +94,7 @@ class JudoApiClient {
             {{/ eq }}
 
             {{# eq restMethod.behaviour "CLASS_OPERATION" }}
-                {{> flutter/lib/rest/judo_api_client/operation_method_body.dart.hbs restMethod=restMethod }}
+                {{> flutter/lib/rest/judo_api_client/full_return_command.dart.hbs restMethod=restMethod }}
             {{/ eq }}
 
             {{# eq restMethod.behaviour "RELATION_GET_SINGLE" }}

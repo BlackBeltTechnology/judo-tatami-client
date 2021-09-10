@@ -13,7 +13,6 @@ import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.MappingBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.TwoWayRelationMemberBuilder;
-import hu.blackbelt.judo.tatami.esm2ui.SimpleOrderModel;
 import org.eclipse.emf.common.util.URI;
 
 import java.io.IOException;
