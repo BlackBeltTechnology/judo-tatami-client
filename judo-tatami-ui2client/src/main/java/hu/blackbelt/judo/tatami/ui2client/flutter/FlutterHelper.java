@@ -814,11 +814,11 @@ public class FlutterHelper {
     }
 
     public static boolean isRefreshViewTypePage(PageDefinition page) {
-        return page.getIsPageTypeView() || isSingleRelationDashboardPage(page);
+        return isViewTypePage(page) && page.getActions().stream().anyMatch(a -> a instanceof RefreshAction && ActionType.PAGE.equals(a.getType()));
     }
 
     public static boolean isRefreshTableTypePage(PageDefinition page) {
-        return page.getIsPageTypeTable() || isCollectionRelationDashboardPage(page);
+        return (page.getIsPageTypeTable() || isCollectionRelationDashboardPage(page)) && page.getActions().stream().anyMatch(a -> a instanceof RefreshAction && ActionType.PAGE.equals(a.getType()));
     }
 
     public static boolean isCreateTypePage(PageDefinition page) {

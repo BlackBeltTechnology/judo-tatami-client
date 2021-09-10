@@ -1,14 +1,15 @@
-{{# if (isRefreshViewTypePage page) }}
 @action
 Future<{{ storeClassName relation.target }}> update{{ className relation.name }}{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore, {{ storeClassName relation.owner }} ownerStore) async {
     try {
         errorMessage = null;
         var result = await _actorRepository.{{ fqVariable relation.target.name }}Update(targetStore);
+        {{# if (isRefreshViewTypePage page) }}
         refresh{{ className relation.owner.name }}(ownerStore);
+        {{/ if }}
         return result;
     } on ApiException catch (error) {
         errorMessage = "Could not update {{ variable relation.target.name }}";
         throw error;
     }
 }
-{{/ if }}
+
