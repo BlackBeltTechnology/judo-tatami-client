@@ -2,7 +2,7 @@ navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.row
     if (element != null) {
         await navigation.open(Routes.{{ pageClassVariableName rowAction.target }}{{# if (tableNavigateToViewHasIdParam page) }}(id: element.internal__signedIdentifier){{/ if}},
             arguments: {{ pageArgumentsClassName rowAction.target }}({{# unless relation.isAccess}}ownerStore: targetStore, targetStore: element{{/ unless}}));
-        {{# if (isRefreshViewTypePage page) }}
+        {{# if page.dataElement.target.isClassBehaviourTypeRefreshable }}
             pageStore.refresh{{ className relation.owner.name }}(targetStore)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{/ if }}
