@@ -27,7 +27,7 @@ Observer(
         onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.parse(value)),
         onBlur: () {
             if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore{{# unless page.dataElement.isAccess }}, ownerStore: ownerStore{{/ unless }});
+                pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
             }
         },
         {{/ unless }}

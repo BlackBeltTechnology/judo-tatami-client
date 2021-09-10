@@ -35,10 +35,7 @@ typedef {{ pageClassName page }}BackAction = Future<void> Function({
     {{# each (getInputWidgets page.containers.[0]) as |input| }}
         typedef {{ postInputChangeTypeName page input }} = Function(dynamic value, {
             {{ pageStoreClassName page }} pageStore,
-            {{ storeClassName page.dataElement.target }} targetStore,
-            {{# and (neq page.dataElement.isAccess true) (neq page.isPageTypeOperationInput true) }}
-                {{ storeClassName page.dataElement.owner }} ownerStore
-            {{/ and }}
+            {{ storeClassName page.dataElement.target }} targetStore
         });
 
     {{/ each }}
