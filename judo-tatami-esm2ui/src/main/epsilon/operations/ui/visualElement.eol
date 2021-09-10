@@ -83,6 +83,8 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
         page.addAttributeToMask(self.enabledBy);
     }
+    
+    // TODO: implement here component.hideBy like enabledBy if it will exist in ESM
 }
 
 operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
