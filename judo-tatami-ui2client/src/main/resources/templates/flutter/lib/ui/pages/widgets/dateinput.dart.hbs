@@ -25,6 +25,11 @@ Observer(
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) => targetStore.set{{ className attributeType.name }}(value),
+        onBlur: () {
+            if (pageConfig.post{{ className attributeType.name }}Changed != null) {
+                pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore{{# unless page.dataElement.isAccess }}, ownerStore: ownerStore{{/ unless }});
+            }
+        },
         firstDate: DateTime(DateTime.now().year - 5), // TODO: revisit this line
         lastDate: DateTime(DateTime.now().year + 5), // TODO: revisit this line
         {{/ unless }}
