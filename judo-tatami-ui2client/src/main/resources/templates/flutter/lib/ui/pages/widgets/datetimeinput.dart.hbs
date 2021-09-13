@@ -24,8 +24,8 @@ Observer(
         {{# if isInCard }}inCard: true,{{/ if }}
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
-        onChanged: (value) => targetStore.set{{ className attributeType.name }}(value),
-        onBlur: () {
+        onChanged: (value) {
+            targetStore.set{{ className attributeType.name }}(value);
             if (pageConfig.post{{ className attributeType.name }}Changed != null) {
                 pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
             }

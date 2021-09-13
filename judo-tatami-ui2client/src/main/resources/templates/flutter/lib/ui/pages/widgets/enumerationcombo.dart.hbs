@@ -23,8 +23,8 @@ Observer(
         items: {{ className attributeType.dataType.name }}.values,
         value: targetStore.{{ variable attributeType.name }},
         {{# unless (isViewTypePage page) }}
-        onChanged: (value) => targetStore.set{{ className attributeType.name }}(value),
-        onBlur: () {
+        onChanged: (value) {
+            targetStore.set{{ className attributeType.name }}(value);
             if (pageConfig.post{{ className attributeType.name }}Changed != null) {
                 pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
             }
