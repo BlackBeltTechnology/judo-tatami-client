@@ -1,4 +1,4 @@
 /// UNSET {{ variable relation.name }}
 Future<void> {{ fqVariable class.name }}Unset{{ fqClass relation.name }}({{ storeClassName class }} target) async {
-    return await DefaultApi(locator<ApiClient>()).{{ fqVariable class.transferObjectTypeName }}UnsetReference{{ className relation.name }}(target.internal__signedIdentifier);
+    return await locator<JudoApiClient>().{{ fqVariable class.name }}UnsetReference{{ fqClass relation.name }}(target.internal__signedIdentifier);
 }

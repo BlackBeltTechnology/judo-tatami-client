@@ -7,6 +7,7 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         
     page.name = (clazz.name + "." + self.name).anchor("Output");
     page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    page.dataElement = self.mapOperationOutputType(application, clazz);
     
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -30,7 +31,6 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         pageContainer.children.add(self.output.target.view.map(application, page));
     }
     
-    page.dataElement = self.mapOperationOutputType(application, clazz);
     return page;
 }
 
@@ -52,6 +52,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(appl
     
     page.name = (clazz.name + "." + self.name).anchor("OutputTable");
     page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    page.dataElement = self.mapOperationOutputType(application, clazz);
     
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -65,8 +66,6 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(appl
     flex.direction = UI!Axis#VERTICAL;
     flex.col = applicationColumns.asReal();
     pageContainer.children.add(flex);
-    
-    page.dataElement = self.mapOperationOutputType(application, clazz);
     
     if (self.input.target.isTableDefined()) {
         var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);

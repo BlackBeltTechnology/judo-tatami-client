@@ -7,7 +7,8 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
     
     page.name = (clazz.name + "." + self.name).anchor("Input");
     page.pageType = UI!ui::PageType#OPERATION_INPUT;
-
+    page.dataElement = self.mapOperationInputType(application, clazz);
+    
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
@@ -30,7 +31,6 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
         pageContainer.children.add(self.input.target.form.map(application, page));
     }
     
-    page.dataElement = self.mapOperationInputType(application, clazz);
     return page;
 }
 
@@ -53,6 +53,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
     
     page.name = (clazz.name + "." + self.name).anchor("InputTable");
     page.pageType = UI!ui::PageType#OPERATION_INPUT;
+    page.dataElement = self.mapOperationInputType(application, clazz);
     
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -66,8 +67,6 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
     flex.col = applicationColumns.asReal();
     flex.direction = UI!Axis#VERTICAL;
     pageContainer.children.add(flex);
-    
-    page.dataElement = self.mapOperationInputType(application, clazz);
     
     if (self.input.target.isTableDefined()) {
         var table = self.input.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);

@@ -3,6 +3,7 @@ package hu.blackbelt.judo.tatami.ui2client.flutter;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.internal.lang3.StringUtils;
 import com.google.common.collect.Sets;
+import com.google.common.collect.Streams;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import lombok.SneakyThrows;
@@ -20,7 +21,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterL10NHelper.*;
 import static java.util.Arrays.stream;
+import static java.util.Optional.ofNullable;
 
 @Log
 public class FlutterHelper {
@@ -109,6 +112,9 @@ public class FlutterHelper {
 
     @SneakyThrows
     public static void registerSpEL(StandardEvaluationContext context) {
+        context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
+        context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
+        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class, List.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
@@ -116,6 +122,7 @@ public class FlutterHelper {
         context.registerFunction("uriPathWithIdParam", FlutterHelper.class.getDeclaredMethod("uriPathWithIdParam", new Class[]{String.class}));
         context.registerFunction("fqPath", FlutterHelper.class.getDeclaredMethod("fqPath", new Class[]{String.class}));
         context.registerFunction("fqClass", FlutterHelper.class.getDeclaredMethod("fqClass", new Class[]{String.class}));
+        context.registerFunction("fqClassForCreateAndUpdate", FlutterHelper.class.getDeclaredMethod("fqClassForCreateAndUpdate", new Class[]{String.class}));
         context.registerFunction("fqVariable", FlutterHelper.class.getDeclaredMethod("fqVariable", new Class[]{String.class}));
         context.registerFunction("fqClassWithoutModel", FlutterHelper.class.getDeclaredMethod("fqClassWithoutModel", new Class[]{String.class}));
         context.registerFunction("path", FlutterHelper.class.getDeclaredMethod("path", new Class[]{String.class}));
@@ -203,6 +210,11 @@ public class FlutterHelper {
 
         //rest
         context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+        context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
+        context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
+        context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
+        context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
+        context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
 
         // store naming
         context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
@@ -256,6 +268,11 @@ public class FlutterHelper {
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
+        context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
+
+        // l10n
+        context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
+
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -451,6 +468,10 @@ public class FlutterHelper {
                 .collect(Collectors.joining());
     }
 
+    public static String fqClassForCreateAndUpdate(String fqName) {
+        return fqClass(fqName) + "ForCreateAndUpdate";
+    }
+
     public static String fqClassWithoutModel(String fqName) {
         return stream(fqName.replaceAll("#", "::")
                 .replaceAll("\\.", "::")
@@ -524,6 +545,12 @@ public class FlutterHelper {
                 .skip(splitted.length - 1)
                 .findFirst()
                 .get();
+    }
+
+    public static String restParamName(ClassType classType, String filler) {
+        String safeFiller = filler == null ? "" : filler;
+        String packName = ofNullable(packageName(classType.getName())).orElse("");
+        return modelName(classType.getName()) + "Extension" + packName + safeFiller + className(classType.getName());
     }
 
     public static String className(String fqName) {
@@ -1023,6 +1050,51 @@ public class FlutterHelper {
             .concat("/store/");
     }
 
+    public static String isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
+        return relationTypes.stream()
+                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName())) ? "yes" : "no";
+    }
+
+    public static List<AttributeType> getUniqueEnums(List<RelationType> relationTypes) {
+        List<String> storedFQNames = new ArrayList<>();
+        List<AttributeType> enums = new ArrayList<>();
+        for (RelationType relationType: relationTypes) {
+            if (relationType.isIsOrderable()) {
+                ClassType classType = relationType.getTarget();
+                for (AttributeType attributeType: classType.getAttributes()) {
+                    String fqName = attributeType.getDataType().getFQName();
+                    if (isEnumType(attributeType.getDataType()) && !storedFQNames.contains(fqName)) {
+                        enums.add(attributeType);
+                        storedFQNames.add(fqName);
+                    }
+                }
+            }
+        }
+        return enums;
+    }
+
+    public static List<ClassType> getAllClassesForRestMapping(Application application) {
+        return application.getDataElements().stream()
+                .filter(f -> !((ClassType) f).isIsActor())
+                .map(c -> (ClassType) c)
+                .collect(Collectors.toList());
+    }
+
+    public static List<OwnerAndRelationship> getUniqueRangeInputs(List<ClassType> classes) {
+        List<String> storedFQNames = new ArrayList<>();
+        List<OwnerAndRelationship> ownerAndRelationships = new ArrayList<>();
+        for (ClassType classType: classes) {
+            for (RelationType relationType: classType.getRelations()) {
+                String targetFqName = relationType.getTarget().getFQName();
+                if (relationType.getIsRelationBehaviourTypeRangeable() && !storedFQNames.contains(targetFqName)) {
+                    ownerAndRelationships.add(new OwnerAndRelationship(classType, relationType));
+                    storedFQNames.add(targetFqName);
+                }
+            }
+        }
+        return ownerAndRelationships;
+    }
+
     public static String storeClassRelativePath(ClassType type) {
         return getPackagePath(type).concat(getFileNameVersion(type.getSimpleName()).concat("__store.dart"));
     }
@@ -1192,6 +1264,37 @@ public class FlutterHelper {
                 .concat(getCamelCaseVersion(relation.getOwnerSimpleName()))
                 .concat("RepositoryFor")
                 .concat(getCamelCaseVersion(relation.getName()));
+    }
+
+    //rest
+    public static String restReturnTypeName(NamedElement element, String filler) {
+        String effectiveFiller = filler != null ? filler : "";
+        return String.join(
+                "",
+                modelName(element.getFQName()),
+                effectiveFiller,
+                fqClassWithoutModel(element.getName())
+        );
+    }
+
+    public static String restFilterName(ClassType actor, DataType dataType) {
+        return modelName(actor.getName()) + "ExtensionFilterBy" + openApiDataType(dataType.getName());
+    }
+
+    public static String restRangeInputTypeName(ClassType actor, ClassType classType, RelationType relationType) {
+        return modelName(actor.getName()) + "Extension" + packageName(classType.getName()) + "GetRangeInput" + className(classType.getName()) + className(relationType.getName());
+    }
+
+    public static String getRestPathForClassType(ClassType classType, String suffix) {
+        String effectiveSuffix = suffix == null ? "" : suffix;
+        return "/" + stream(classType.getName().split("::"))
+                .skip(1)
+                .filter(i -> !Objects.equals(i, "_default_transferobjecttypes"))
+                .collect(Collectors.joining("/")) + effectiveSuffix;
+    }
+
+    public static List<RestMethod> restMethods(Application application) {
+        return RestMethodGenerator.restMethods(application);
     }
 
     //page store naming
@@ -1394,7 +1497,7 @@ public class FlutterHelper {
     }
 
     public static BackAction getBackAction(PageDefinition page) {
-        return page.getPageActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
+        return page.getActions().stream().filter(a -> a instanceof BackAction).map(a -> (BackAction) a).findAny().orElse(null);
     }
 
     public static String getActionLoadingStateName(Action action) {
@@ -1404,5 +1507,23 @@ public class FlutterHelper {
 
     public static int getItemValue(List<Action> items, Action item) {
         return items.indexOf(item);
+    }
+
+    public static int getNumberOfExtraColumns(Table table) {
+        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
+        int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
+        return n < 1 ? 0 : n;
+    }
+
+    public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
+        return Streams.concat(
+                        reservedLabels().stream(),
+                        l10nAllLabelElement(application).stream(),
+                        l10nAllEnumValue(application).stream()
+                )
+                .distinct().sorted(Comparator.comparing(FlutterL10NHelper.L10N::getName))
+                .collect(Collectors.toList());
     }
 }

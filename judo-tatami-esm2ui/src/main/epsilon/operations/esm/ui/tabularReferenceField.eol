@@ -81,16 +81,16 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     button.sourceId = self.getID();
     
     var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
+    button.dataElement = dataElement;
     
-    button.action = createNavigationToPageAction(button.label, button.icon?.name, button.showLabel, button.showIcon);
+    button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, button.showLabel, button.showIcon, UI!ui::ActionType#BUTTON);
     if (button.showIcon and button.icon.isUndefined()) {
         button.createIconForLabeledElement(button.action.icon.name);
     }
-    
-    button.dataElement = dataElement;
-    button.action.dataElement = dataElement;
-    
+
     button.action.target = relation.mapTablePage(application, relation.target);
+    
+    page.actions.add(button.action);
     log.debug("Create button action target: " + button.action.target.name);
     return button;
 }

@@ -1,8 +1,8 @@
-onPressed: () async {
+() async {
     var selected =
         {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=page.dataElement }}
     if (selected != null) {
         pageStore.set{{ fqClass page.relationType.name }}(ownerStore, selected)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
-},
+}

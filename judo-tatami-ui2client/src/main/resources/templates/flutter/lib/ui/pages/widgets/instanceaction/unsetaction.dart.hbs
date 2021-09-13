@@ -1,4 +1,4 @@
-onPressed: () async {
+() async {
     pageStore.unset{{ fqClass page.relationType.name }}(ownerStore)
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-},
+}

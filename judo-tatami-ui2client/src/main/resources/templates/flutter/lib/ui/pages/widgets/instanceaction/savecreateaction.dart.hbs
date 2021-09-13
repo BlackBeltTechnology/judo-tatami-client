@@ -1,0 +1,11 @@
+() async {
+    var res = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
+        .catchError((error) => ErrorHandler.showErrorSnack(
+            context,
+            error.message,
+            validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
+        ));
+    if (res != null) {
+        navigation.close(targetStore);
+    }
+}

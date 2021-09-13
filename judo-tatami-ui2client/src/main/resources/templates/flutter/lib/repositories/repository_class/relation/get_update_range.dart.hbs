@@ -47,9 +47,9 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable class.name }}Ra
         queryCustomizer.mask = mask;
     }
 
-    {{ variable class.name }}Request.queryCustomizer = queryCustomizer;
+    {{ variable class.name }}Request['queryCustomizer'] = queryCustomizer.toJson();
 
-    List<{{ fqClass relation.target.transferObjectTypeName }}> {{ variable relation.target.name }}ListResponse = await DefaultApi(locator<ApiClient>()).{{ fqVariable class.transferObjectTypeName }}GetRangeReference{{ fqClass relation.name }}(input: {{ variable class.name }}Request);
+    List<dynamic> {{ variable relation.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable class.name }}GetRangeReference{{ fqClass relation.name }}(input: {{ variable class.name }}Request);
 
     return {{ variable relation.target.name }}ListResponse
                 .map<{{ storeClassName relation.target }}>({{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }})

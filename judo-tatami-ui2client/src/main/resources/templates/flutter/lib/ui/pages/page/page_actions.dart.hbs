@@ -59,50 +59,58 @@ class {{ pageActionsClassName page }} extends PageActions {
             {{> flutter/lib/ui/pages/widgets/instanceaction/instance_runtime_disabled.dart.hbs action=action relation=relation }},
             padding: EdgeInsets.symmetric(horizontal: 8.0),
         {{# unless disabled }}
-            {{# if action.isSaveAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/saveaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
-
-            {{# if action.isRefreshAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/refreshaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
-
             {{# if action.isFilterAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/filteraction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                items: {{> flutter/lib/ui/pages/widgets/instanceaction/filteraction.dart.hbs navigation=navigation action=action page=page }},
+            {{ else }}
+                onPressed:
+                {{# if action.isSaveCreateAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/savecreateaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isCreateAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/createaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isSaveEditAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/saveeditaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isDeleteAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/deleteaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isSaveInputAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/saveinputaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isEditAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/editaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isRefreshAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/refreshaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isAddAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/addaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isCreateAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/createaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isSetAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/setaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isDeleteAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/deleteaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isUnsetAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/unsetaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isEditAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/editaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isNavigationToPageAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/navigationtopageaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isAddAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/addaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
-            {{# if action.isCallOperationAction }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction.dart.hbs navigation=navigation action=action page=page }}
-            {{/ if }}
+                {{# if action.isSetAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/setaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
 
+                {{# if action.isUnsetAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/unsetaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
+
+                {{# if action.isNavigationToPageAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/navigationtopageaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
+
+                {{# if action.isCallOperationAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction.dart.hbs navigation=navigation action=action page=page }},
+                {{/ if }}
+            {{/ if }}
         {{/ unless }}            
         ));
         {{/ unless }}
@@ -117,7 +125,7 @@ class {{ pageActionsClassName page }} extends PageActions {
             icon: Icon(getIconByString('arrow_back'), color: Theme.of(context).colorScheme.secondary, size: 28,),
             label: null,
             outlined: true,
-        {{> flutter/lib/ui/pages/widgets/instanceaction/backaction.dart.hbs navigation=navigation action=(getBackAction page) page=page }}
+            onPressed: {{> flutter/lib/ui/pages/widgets/instanceaction/backaction.dart.hbs navigation=navigation action=(getBackAction page) page=page }},
             disabled: pageStore.pageState.disabledByLoading || navigation.stack.length == 0,
         );
     }

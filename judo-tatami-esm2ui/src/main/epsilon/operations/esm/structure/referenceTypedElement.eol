@@ -20,8 +20,12 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.~application = application;
     page.~originalRelation = self;
     
+    application.pages.add(page);
+    
     page.name = self.fqName().anchor("View");
     page.pageType = UI!ui::PageType#VIEW;
+    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
+    
     page.label = target.view.getUiLabel();
     page.createIconForLabeledElement(target.view.iconName);
     page.showLabel = target.view.showLabel;
@@ -38,8 +42,6 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
 
     pageContainer.children.add(target.view.map(application, page));
     
-    application.pages.add(page);
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     return page;
 }
 
@@ -60,8 +62,12 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.~application = application;
     page.~originalRelation = self;
     
+    application.pages.add(page);
+    
     page.name = self.fqName().anchor("Create");
     page.pageType = UI!ui::PageType#CREATE;
+    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
+    
     page.label = target.form.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
          "(?<=[A-Z])(?=[A-Z][a-z])|" +
          "(?<=[^A-Z])(?=[A-Z])|" +
@@ -81,8 +87,6 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.containers.add(pageContainer);
 
     pageContainer.children.add(target.form.map(application, page));
-    application.pages.add(page);
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     return page;
 }
 
@@ -103,8 +107,12 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.~application = application;
     page.~originalRelation = self;
     
+    application.pages.add(page);
+    
     page.name = self.fqName().anchor("Edit");
     page.pageType = UI!ui::PageType#UPDATE;
+    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
+    
     page.label = target.view.getUiLabel();
     page.createIconForLabeledElement(target.view.iconName);
     page.showLabel = target.view.showLabel;
@@ -120,9 +128,7 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.containers.add(pageContainer);
 
     pageContainer.children.add(target.view.map(application, page));
-    application.pages.add(page);
     
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     return page;
 }
 
@@ -137,11 +143,14 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
     page = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalRelation = self;
-    var relation = self.mapRelationType(application, self.eContainer.mapClassType(application));
-
-    page.dataElement = relation;
+    
+    application.pages.add(page);
+    
     page.name = self.fqName().anchor("Table");
     page.pageType = UI!ui::PageType#TABLE;
+    var relation = self.mapRelationType(application, self.eContainer.mapClassType(application));
+    page.dataElement = relation;
+    
     page.label = target.table.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
          "(?<=[A-Z])(?=[A-Z][a-z])|" +
          "(?<=[^A-Z])(?=[A-Z])|" +
@@ -172,8 +181,6 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
         var table = target.table.createTableFromTransferObjectTable(application, relation, page);
         flex.children.add(table);
     }
-    
-    application.pages.add(page);
     
     return page;
 }

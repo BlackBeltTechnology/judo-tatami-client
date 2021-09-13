@@ -6,14 +6,15 @@ operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application :
     log.debug("Create operation form: " + self.name);
     var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
     t.dataElement = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
-    var callAction = createCallOperationAction(t.label, t.icon?.name, t.showLabel, t.showIcon);
+    var callAction = mapCallOperationAction(t.dataElement, page, t.label, t.icon?.name, t.showLabel, t.showIcon, UI!ui::ActionType#PAGE);
     callAction.`operation` = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
     
     // Deal the mapping later, to avoid endless loop
     callAction.~originalOperationForm = self;
     callAction.~application = application;
-    
+    callAction.type = UI!ui::ActionType#BUTTON;
     t.action = callAction;
+    page.actions.add(callAction);
     
     t.disabled = (page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT or 
             (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and op.isStateful));

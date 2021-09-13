@@ -4,10 +4,13 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
     ret.sourceId = self.getID();
     
     if (self.action == ESM!esm::ui::Action#SUBMIT) {
-        ret.action = createSaveAction(ret.label, ret.icon?.name, ret.showLabel, ret.showIcon);
+        ret.action = mapSaveInputAction(page.dataElement, page, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
     } else if (self.action == ESM!esm::ui::Action#CANCEL) {
-        ret.action = createBackAction(ret.label, ret.icon?.name, ret.showLabel, ret.showIcon);
+        ret.action = mapBackAction(page.dataElement, page, ret.label, ret.icon?.name, ret.showLabel, ret.showIcon, UI!ui::ActionType#BUTTON);
     }
+    
+    page.actions.add(ret.action);
+    
     if (ret.showIcon and ret.icon.isUndefined()) {
         ret.createIconForLabeledElement(ret.action.icon.name);
     }

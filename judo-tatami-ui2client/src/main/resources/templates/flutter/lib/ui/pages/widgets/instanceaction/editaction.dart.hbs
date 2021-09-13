@@ -1,4 +1,4 @@
-onPressed: () async {
+() async {
     {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}();
     cloned.updateWith(targetStore);
     var ret = await navigation.open(Routes.{{ pageClassVariableName action.target }},
@@ -11,4 +11,4 @@ onPressed: () async {
             targetStore.updateWith(updated);
         }
     }
-},
+}
