@@ -17,7 +17,6 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (self.pageType == UI!ui::PageType#VIEW and (not relationType.isAccess or relationType.isCollection)) {
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         }
-
         self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
         if (relationType.getIsRelationBehaviourTypeDeletable()) {
@@ -53,7 +52,6 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (not relationType.isAccess and self.pageType == UI!ui::PageType#TABLE) {
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         }
-
         self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
         if (relationType.isFilterable) {

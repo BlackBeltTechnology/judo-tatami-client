@@ -7,8 +7,8 @@
             {{# unless relation.isMemberTypeTransient }}
                 {{# unless page.isPageTypeOperationOutput }}
                     if (response != null) {
-                    pageStore.refresh{{ className relation.owner.name }}(targetStore)
-                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                        pageStore.refresh{{ className relation.owner.name }}(targetStore)
+                            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
                     }
                 {{/ unless }}
             {{/ unless }}

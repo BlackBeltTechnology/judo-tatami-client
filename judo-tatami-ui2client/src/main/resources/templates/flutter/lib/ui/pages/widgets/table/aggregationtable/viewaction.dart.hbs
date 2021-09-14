@@ -5,7 +5,7 @@ navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.row
         {{# unless relation.isMemberTypeTransient }}
             {{# unless page.isPageTypeOperationOutput }}
                 pageStore.refresh{{ className relation.owner.name }}(targetStore)
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{/ unless }}
         {{/ unless }}
     }
