@@ -18,9 +18,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         }
 
-        if (relationType.getIsRelationBehaviourTypeRefreshable()) {
-            self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
-        }
+        self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
         if (relationType.getIsRelationBehaviourTypeDeletable()) {
             self.actions.add(mapDeleteAction(relationType, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
@@ -56,9 +54,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         }
 
-        if (relationType.getIsRelationBehaviourTypeRefreshable()) {
-            self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
-        }
+        self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
         if (relationType.isFilterable) {
             self.actions.add(mapFilterAction(relationType, self, "Add Filter", "filter_alt", true, true, UI!ui::ActionType#PAGE));
