@@ -1,14 +1,9 @@
 () async {
-    {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}();
-    cloned.updateWith(targetStore);
-    var ret = await navigation.open(Routes.{{ pageClassVariableName action.target }},
-    arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
-    if (ret != null) {
-        targetStore.updateWith(cloned);
-        var updated = await pageStore.update{{ className page.relationType.target.name }}(targetStore)
+    {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}.clone(targetStore);
+    var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+        arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
+    if (res != null) {
+        await pageStore.update{{ className page.dataElement.target.name }}(cloned)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        if (updated != null) {
-            targetStore.updateWith(updated);
-        }
     }
 }
