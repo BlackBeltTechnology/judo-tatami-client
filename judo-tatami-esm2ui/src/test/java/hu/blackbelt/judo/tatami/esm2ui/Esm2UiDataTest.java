@@ -45,6 +45,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -1129,11 +1130,9 @@ public class Esm2UiDataTest {
                 .build();
         useActorType(actor2).withAccesses(access2).build();
 
-        SimpleOrderModel.setFormForTransferObjectType(e1);
-
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, actor2, e1, xmlType, password, string, numeric, dateType, custom, booleanType, enumeration, timestamp, binary).build();
-
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
         esmModel.addContent(model);
 
         transform();
@@ -1160,6 +1159,12 @@ public class Esm2UiDataTest {
         assertTrue(uiTimestamp.isPresent());
         Optional<DataType> uiEnumeration = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny();
         assertTrue(uiEnumeration.isPresent());
+        Optional<DataType> uiBinary = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
+        assertTrue(uiBinary.isPresent());
+        Optional<BinaryTypeInput> binaryInput = allUi(BinaryTypeInput.class).filter(b -> b.getAttributeType().getDataType().equals(uiBinary.get())).findAny();
+        assertTrue(binaryInput.isPresent());
+        assertEquals("document", binaryInput.get().getName());
+        assertEquals("image", binaryInput.get().getIcon().getName());
 
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(actor2.getFQName()))
                 .findAny();
@@ -1183,6 +1188,8 @@ public class Esm2UiDataTest {
         assertTrue(uiTimestamp2.isPresent());
         Optional<DataType> uiEnumeration2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny();
         assertTrue(uiEnumeration2.isPresent());
+        Optional<DataType> uiBinary2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
+        assertTrue(uiBinary2.isPresent());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
