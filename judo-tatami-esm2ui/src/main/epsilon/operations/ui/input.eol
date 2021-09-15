@@ -58,3 +58,9 @@ operation UI!ui::EnumerationCombo setIcon() {
     }
 }
 
+operation UI!ui::BinaryTypeInput setIcon() {
+    if (self.icon.isUndefined()) {
+        self.icon = new UI!ui::Icon();
+        self.icon.name = 'image';
+    }
+}

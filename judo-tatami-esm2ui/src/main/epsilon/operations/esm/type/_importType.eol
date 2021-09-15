@@ -6,3 +6,4 @@ import "numericType.eol";
 import "passwordType.eol";
 import "stringType.eol";
 import "timestampType.eol";
+import "binaryType.eol";
