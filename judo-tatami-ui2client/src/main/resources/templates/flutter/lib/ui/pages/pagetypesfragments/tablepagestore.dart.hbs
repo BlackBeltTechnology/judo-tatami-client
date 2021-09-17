@@ -5,6 +5,7 @@ class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with 
 abstract class _{{ pageStoreClassName page }} with Store {
     {{# with page.relationType as |relation| }}
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+    TableService tableService = locator<TableService>();
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
@@ -130,6 +131,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
             {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
             {{ fqVariable relation.name }}SortColumnName = sortColumnName;
+            tableService.storeSorting('{{ fqVariable relation.name }}',
+                sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex,
+                sortColumnName: {{ fqVariable relation.name }}SortColumnName,
+                sortAsc: {{ fqVariable relation.name }}SortAsc,
+            );
             {{# if relation.isOrderable }}
                 get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{/ if }}

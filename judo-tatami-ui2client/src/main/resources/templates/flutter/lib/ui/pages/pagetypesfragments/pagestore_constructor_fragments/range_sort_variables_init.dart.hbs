@@ -3,9 +3,15 @@
         {{# if targetRelation.isRelationBehaviourTypeRangeable }}
             {{# if (getDefaultSortColumnForLink table) }}
                 /// Rangeable (link) sorting variables init with default values
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndexRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnNameRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortAscRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc;
+                SortSettings linkSortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable targetRelation.name }}',
+                    sortColumnIndex: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex,
+                    sortColumnName: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName,
+                    sortAsc: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc,
+                );
+
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndexRange = linkSortSettings.sortColumnIndex; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnNameRange = linkSortSettings.sortColumnName; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortAscRange = linkSortSettings.sortAsc;
             {{/ if }}
         {{/ if }}
     {{/ with }}
@@ -14,10 +20,16 @@
     {{# with table.dataElement as |targetRelation| }}
         {{# if targetRelation.isRelationBehaviourTypeRangeable }}
             {{# if (getDefaultSortColumn table) }}
-                /// Rangeable (link) sorting variables init with default values
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndexRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnNameRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortAscRange = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc;
+                /// Rangeable (table) sorting variables init with default values
+                SortSettings tableSortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable targetRelation.name }}Range',
+                    sortColumnIndex: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex,
+                    sortColumnName: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName,
+                    sortAsc: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc,
+                );
+
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndexRange = tableSortSettings.sortColumnIndex; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnNameRange = tableSortSettings.sortColumnName; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortAscRange = tableSortSettings.sortAsc;
             {{/ if }}
         {{/ if }}
     {{/ with }}
