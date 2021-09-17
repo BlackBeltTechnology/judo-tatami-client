@@ -709,7 +709,7 @@ public class FlutterHelper {
     }
 
 
-    public static void addInputWidgetsFromContainers(VisualElement container, List<Input> inputList) {
+    private static void addInputWidgetsFromContainers(VisualElement container, List<Input> inputList) {
         List<VisualElement> children = new ArrayList<VisualElement>();
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
