@@ -2,9 +2,15 @@
     {{# with table.dataElement as |targetRelation| }}
         {{# if (getDefaultSortColumn table) }}
                 /// Aggregate table sorting variables init with default values
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnName = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortAsc = pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc; // TODO: JNG-2716
+                SortSettings sortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable targetRelation.name }}',
+                    sortColumnIndex: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex,
+                    sortColumnName: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName,
+                    sortAsc: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc,
+                );
+
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = sortSettings.sortColumnIndex; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnName = sortSettings.sortColumnName; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortAsc = sortSettings.sortAsc; // TODO: JNG-2716
         {{/ if }}
     {{/ with }}
 {{/ each }}
