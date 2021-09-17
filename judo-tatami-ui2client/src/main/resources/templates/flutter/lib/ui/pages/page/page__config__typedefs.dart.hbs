@@ -30,3 +30,13 @@ typedef {{ pageClassName page }}BackAction = Future<void> Function({
     NavigationState navigation,
     {{ pageStoreClassName page }} pageStore,
 });
+
+{{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput }}
+    {{# each (getInputWidgets page.containers.[0]) as |input| }}
+        typedef {{ postInputChangeTypeName page input }} = Function(dynamic value, {
+            {{ pageStoreClassName page }} pageStore,
+            {{ storeClassName page.dataElement.target }} targetStore
+        });
+
+    {{/ each }}
+{{/ or }}

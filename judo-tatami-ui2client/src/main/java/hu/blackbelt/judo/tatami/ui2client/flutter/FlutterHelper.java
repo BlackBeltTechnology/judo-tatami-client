@@ -249,6 +249,7 @@ public class FlutterHelper {
         context.registerFunction("tableFileName", FlutterHelper.class.getDeclaredMethod("tableFileName", new Class[]{String.class, String.class}));
         context.registerFunction("pageStoreClassName", FlutterHelper.class.getDeclaredMethod("pageStoreClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
         context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyClassName", FlutterHelper.class.getDeclaredMethod("pageBodyClassName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageClassName", FlutterHelper.class.getDeclaredMethod("pageClassName", new Class[]{PageDefinition.class}));
@@ -699,8 +700,8 @@ public class FlutterHelper {
         return String.valueOf(Math.round(col * 100));
     }
 
-    public static List<VisualElement> getInputWidgets(Container container) {
-        List<VisualElement> inputList = new ArrayList<VisualElement>();
+    public static List<Input> getInputWidgets(Container container) {
+        List<Input> inputList = new ArrayList<>();
 
         addInputWidgetsFromContainers(container, inputList);
 
@@ -708,7 +709,7 @@ public class FlutterHelper {
     }
 
 
-    public static void addInputWidgetsFromContainers(VisualElement container, List<VisualElement> inputList) {
+    private static void addInputWidgetsFromContainers(VisualElement container, List<Input> inputList) {
         List<VisualElement> children = new ArrayList<VisualElement>();
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
@@ -719,12 +720,8 @@ public class FlutterHelper {
         for (VisualElement element : children) {
             if (element instanceof Container) {
                 addInputWidgetsFromContainers(element, inputList);
-            } else if (element instanceof TabController) {
-                for (Tab tab : ((TabController) element).getTabs()) {
-                    addInputWidgetsFromContainers(tab.getElement(), inputList);
-                }
             } else if (element instanceof Input) {
-                inputList.add(element);
+                inputList.add((Input) element);
             }
         }
     }
@@ -1339,6 +1336,11 @@ public class FlutterHelper {
 
     public static String operationCallClassName(PageDefinition page) {
         return getPageClassName(page).concat("OperationCall");
+    }
+
+    public static String postInputChangeTypeName(PageDefinition page, Input input) {
+        String suffix = "Post" + className(input.getAttributeType().getName()) + "Changed";
+        return getPageClassName(page).concat(suffix);
     }
 
     public static String operationCallSuccessClassName(PageDefinition page) {
