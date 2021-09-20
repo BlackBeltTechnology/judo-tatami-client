@@ -25,9 +25,11 @@ Observer(
         {{# unless (isViewTypePage page) }}
         onChanged: (value) {
             targetStore.set{{ className attributeType.name }}(value);
-            if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
-            }
+            {{# unless attributeType.isReadOnly }}
+                if (pageConfig.post{{ className attributeType.name }}Changed != null) {
+                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                }
+            {{/ unless }}
         },
         {{/ unless }}
         dropdownMenuShow: (value) => new DropdownMenuItem<{{ className attributeType.dataType.name }}>(
