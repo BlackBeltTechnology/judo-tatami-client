@@ -53,8 +53,8 @@
         <epsilon-runtime-version>1.4.0.20210919_103207_8f2ef01_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.1.0.20210919_140542_7d7b9da_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20210919_143217_c2d4d4d_develop</judo-meta-ui-version>
+        <judo-meta-esm-version>1.1.0.20210920_123817_b205ded_feature_JNG_2511_support_mime_type_in_esm</judo-meta-esm-version>
+        <judo-meta-ui-version>1.0.0.20210920_131443_26f5b40_feature_JNG_3106_support_mime_type_in_ui_model</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20210919_153604_8459eb3d_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20210919_133819_4ad9e8a_develop</judo-tatami-core-version>
 

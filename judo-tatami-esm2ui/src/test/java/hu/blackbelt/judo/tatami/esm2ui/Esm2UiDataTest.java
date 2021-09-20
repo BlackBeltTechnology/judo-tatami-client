@@ -4,6 +4,7 @@ import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBui
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.useActorType;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newMimeTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newParameterBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
@@ -46,6 +47,8 @@ import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
+
+import org.checkerframework.checker.units.qual.m;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +62,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
+import hu.blackbelt.judo.meta.esm.namespace.MimeType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -1054,7 +1058,10 @@ public class Esm2UiDataTest {
         //TODO JNG-2229
         CustomType custom = newCustomTypeBuilder().withName("custom").build();
 
-        BinaryType binary = newBinaryTypeBuilder().withName("binarytype").build();
+        MimeType mimeType1 = newMimeTypeBuilder().withType("image").withSubType("png").build();
+        MimeType mimeType2 = newMimeTypeBuilder().withType("image").withSubType("jpeg").build();
+        BinaryType binary = newBinaryTypeBuilder().withName("binarytype")
+                .withMimeTypes(mimeType1, mimeType2).build();
 
         PasswordType password = newPasswordTypeBuilder().withName("password").build();
         StringType string = newStringTypeBuilder().withName("string")
@@ -1131,7 +1138,8 @@ public class Esm2UiDataTest {
         useActorType(actor2).withAccesses(access2).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(actor, actor2, e1, xmlType, password, string, numeric, dateType, custom, booleanType, enumeration, timestamp, binary).build();
+                .withElements(actor, actor2, e1, xmlType, password, string, numeric, dateType, custom, booleanType, enumeration, timestamp, binary)
+                .withMimeTypes(mimeType1, mimeType2).build();
         SimpleOrderModel.addUiElementsToTransferObjects(model);
         esmModel.addContent(model);
 
@@ -1165,7 +1173,14 @@ public class Esm2UiDataTest {
         assertTrue(binaryInput.isPresent());
         assertEquals("document", binaryInput.get().getName());
         assertEquals("image", binaryInput.get().getIcon().getName());
-
+        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().size());
+        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType1 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny();
+        assertTrue(uiMimeType1.isPresent());
+        assertEquals(application.get(), uiMimeType1.get().eContainer());
+        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType2 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
+        assertTrue(uiMimeType2.isPresent());
+        assertEquals(application.get(), uiMimeType2.get().eContainer());
+        
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(actor2.getFQName()))
                 .findAny();
         assertTrue(application2.isPresent());
@@ -1190,6 +1205,13 @@ public class Esm2UiDataTest {
         assertTrue(uiEnumeration2.isPresent());
         Optional<DataType> uiBinary2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
         assertTrue(uiBinary2.isPresent());
+        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().size());
+        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType3 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny();
+        assertTrue(uiMimeType3.isPresent());
+        assertEquals(application2.get(), uiMimeType3.get().eContainer());
+        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType4 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
+        assertTrue(uiMimeType4.isPresent());
+        assertEquals(application2.get(), uiMimeType4.get().eContainer());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
