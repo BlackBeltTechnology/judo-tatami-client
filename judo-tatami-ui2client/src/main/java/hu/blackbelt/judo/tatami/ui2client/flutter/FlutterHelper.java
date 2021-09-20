@@ -720,7 +720,11 @@ public class FlutterHelper {
         for (VisualElement element : children) {
             if (element instanceof Container) {
                 addInputWidgetsFromContainers(element, inputList);
-            } else if (element instanceof Input) {
+            } else if (element instanceof TabController) {
+                for (Tab tab : ((TabController) element).getTabs()) {
+                    addInputWidgetsFromContainers(tab.getElement(), inputList);
+                }
+            } else if (element instanceof Input && !((Input) element).getAttributeType().isIsReadOnly()) {
                 inputList.add((Input) element);
             }
         }
