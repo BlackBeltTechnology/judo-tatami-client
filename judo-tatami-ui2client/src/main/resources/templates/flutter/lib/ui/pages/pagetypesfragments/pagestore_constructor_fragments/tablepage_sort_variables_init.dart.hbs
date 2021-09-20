@@ -2,28 +2,28 @@
     {{# if (getDefaultSortColumn table) }}
         {{# if relation.isCollection }}
             // Table sorting variables init with default values
-            SortSettings sortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable relation.name }}',
+            SortSettings {{ variable table.dataElement.name }}SortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass relation.name }}',
                 sortColumnIndex: pageConfig.{{ fqVariable relation.name }}TableConfig.sortColumnIndex,
                 sortColumnName: pageConfig.{{ fqVariable relation.name }}TableConfig.sortColumnName,
                 sortAsc: pageConfig.{{ fqVariable relation.name }}TableConfig.sortAsc,
             );
 
-            pageStore.{{ fqVariable relation.name }}SortColumnIndex = sortSettings.sortColumnIndex; // TODO: JNG-2716
-            pageStore.{{ fqVariable relation.name }}SortColumnName = sortSettings.sortColumnName; // TODO: JNG-2716
-            pageStore.{{ fqVariable relation.name }}SortAsc = sortSettings.sortAsc; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortColumnIndex = {{ variable table.dataElement.name }}SortSettings.sortColumnIndex; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortColumnName = {{ variable table.dataElement.name }}SortSettings.sortColumnName; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortAsc = {{ variable table.dataElement.name }}SortSettings.sortAsc; // TODO: JNG-2716
         {{/ if }}
 
         {{# if relation.isRelationBehaviourTypeRangeable }}
             // Rangeable sorting variables init with default values
-            SortSettings sortRangeSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable relation.name }}Range',
+            SortSettings {{ variable table.dataElement.name }}SortRangeSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass relation.name }}Range',
                 sortColumnIndex: pageConfig.{{ fqVariable relation.name }}TableConfig.sortColumnIndex,
                 sortColumnName: pageConfig.{{ fqVariable relation.name }}TableConfig.sortColumnName,
                 sortAsc: pageConfig.{{ fqVariable relation.name }}TableConfig.sortAsc,
             );
 
-            pageStore.{{ fqVariable relation.name }}SortColumnIndexRange = sortRangeSettings.sortColumnIndex; // TODO: JNG-2716
-            pageStore.{{ fqVariable relation.name }}SortColumnNameRange = sortRangeSettings.sortColumnName; // TODO: JNG-2716
-            pageStore.{{ fqVariable relation.name }}SortAscRange = sortRangeSettings.sortAsc; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortColumnIndexRange = {{ variable table.dataElement.name }}SortRangeSettings.sortColumnIndex; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortColumnNameRange = {{ variable table.dataElement.name }}SortRangeSettings.sortColumnName; // TODO: JNG-2716
+            pageStore.{{ fqVariable relation.name }}SortAscRange = {{ variable table.dataElement.name }}SortRangeSettings.sortAsc; // TODO: JNG-2716
         {{/ if }}
     {{/ if }}
 {{/ with }}

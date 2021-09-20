@@ -131,7 +131,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
             {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
             {{ fqVariable relation.name }}SortColumnName = sortColumnName;
-            tableService.storeSorting('{{ fqVariable relation.name }}',
+            tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}',
                 sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex,
                 sortColumnName: {{ fqVariable relation.name }}SortColumnName,
                 sortAsc: {{ fqVariable relation.name }}SortAsc,
