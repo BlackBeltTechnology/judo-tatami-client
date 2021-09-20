@@ -48,7 +48,6 @@ import java.util.stream.StreamSupport;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
 
-import org.checkerframework.checker.units.qual.m;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
