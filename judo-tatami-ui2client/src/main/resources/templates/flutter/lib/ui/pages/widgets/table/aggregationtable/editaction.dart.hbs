@@ -1,5 +1,5 @@
 navigateToEditPageAction: (element) async {
-    {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}.clone(element);
+    {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
     var res = await navigation.open(Routes.{{ pageClassVariableName rowAction.target }},
         arguments: {{ pageArgumentsClassName rowAction.target }}(targetStore: cloned));
     if (res != null) {
