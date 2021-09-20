@@ -2,15 +2,15 @@
     {{# with table.dataElement as |targetRelation| }}
         {{# if (getDefaultSortColumn table) }}
                 /// Aggregate table sorting variables init with default values
-                SortSettings sortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqVariable targetRelation.name }}',
+                SortSettings {{ variable table.dataElement.name }}SortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass targetRelation.name }}',
                     sortColumnIndex: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex,
                     sortColumnName: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnName,
                     sortAsc: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortAsc,
                 );
 
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = sortSettings.sortColumnIndex; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortColumnName = sortSettings.sortColumnName; // TODO: JNG-2716
-                pageStore.{{ fqVariable targetRelation.name }}SortAsc = sortSettings.sortAsc; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = {{ variable table.dataElement.name }}SortSettings.sortColumnIndex; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortColumnName = {{ variable table.dataElement.name }}SortSettings.sortColumnName; // TODO: JNG-2716
+                pageStore.{{ fqVariable targetRelation.name }}SortAsc = {{ variable table.dataElement.name }}SortSettings.sortAsc; // TODO: JNG-2716
         {{/ if }}
     {{/ with }}
 {{/ each }}
