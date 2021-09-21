@@ -47,6 +47,12 @@ void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner
     {{ fqVariable relation.name }}SortColumnIndexRange = sortColumnIndex;
     {{ fqVariable relation.name }}SortColumnNameRange = sortColumnName;
 
+    tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}Range',
+        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndexRange,
+        sortColumnName: {{ fqVariable relation.name }}SortColumnNameRange,
+        sortAsc: {{ fqVariable relation.name }}SortAscRange,
+    );
+
     getRangeFor{{ fqClass relation.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
 }
 
