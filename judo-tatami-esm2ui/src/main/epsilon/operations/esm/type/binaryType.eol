@@ -19,6 +19,7 @@ operation ESM!esm::type::BinaryType fqName() {
 operation ESM!esm::type::BinaryType createBinaryType(application : UI!ui::Application) : UI!ui::data::BinaryType {
     var type = new UI!ui::data::BinaryType();
     type.name = self.fqName();
+    type.maxFileSize = self.maxFileSize;
     
     for (m in self.mimeTypes) {
         type.mimeTypes.add(m.mapMimeType(application));

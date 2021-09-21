@@ -1060,7 +1060,9 @@ public class Esm2UiDataTest {
         MimeType mimeType1 = newMimeTypeBuilder().withType("image").withSubType("png").build();
         MimeType mimeType2 = newMimeTypeBuilder().withType("image").withSubType("jpeg").build();
         BinaryType binary = newBinaryTypeBuilder().withName("binarytype")
-                .withMimeTypes(mimeType1, mimeType2).build();
+                .withMimeTypes(mimeType1, mimeType2)
+                .withMaxFileSize(1024l)
+                .build();
 
         PasswordType password = newPasswordTypeBuilder().withName("password").build();
         StringType string = newStringTypeBuilder().withName("string")
@@ -1101,7 +1103,7 @@ public class Esm2UiDataTest {
                 .withMemberType(MemberType.STORED).build();
         DataMember enumerationAttribute = newDataMemberBuilder().withName("enumeration").withDataType(enumeration)
                 .withMemberType(MemberType.STORED).build();
-        DataMember documentAttribute = newDataMemberBuilder().withName("document").withDataType(binary)
+        DataMember picAttribute = newDataMemberBuilder().withName("picture").withDataType(binary)
                 .withMemberType(MemberType.STORED).build();
 
         ActorType actor = newActorTypeBuilder()
@@ -1117,7 +1119,7 @@ public class Esm2UiDataTest {
                 .withName(ENTITY_TYPE_NAME_1)
                 .build();
         useEntityType(e1).withMappedEntity(e1).build();
-        useEntityType(e1).withAttributes(passwordAttribute, stringAttribute, numericAttribute, booleanAttribute, dateAttribute, timestampAttribute, enumerationAttribute, documentAttribute).build();
+        useEntityType(e1).withAttributes(passwordAttribute, stringAttribute, numericAttribute, booleanAttribute, dateAttribute, timestampAttribute, enumerationAttribute, picAttribute).build();
 
         Access access1 = newAccessBuilder().withName("e1")
                 .withTarget(e1)
@@ -1168,9 +1170,10 @@ public class Esm2UiDataTest {
         assertTrue(uiEnumeration.isPresent());
         Optional<DataType> uiBinary = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
         assertTrue(uiBinary.isPresent());
+        assertEquals(1024l, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMaxFileSize());
         Optional<BinaryTypeInput> binaryInput = allUi(BinaryTypeInput.class).filter(b -> b.getAttributeType().getDataType().equals(uiBinary.get())).findAny();
         assertTrue(binaryInput.isPresent());
-        assertEquals("document", binaryInput.get().getName());
+        assertEquals("picture", binaryInput.get().getName());
         assertEquals("image", binaryInput.get().getIcon().getName());
         assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().size());
         Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType1 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny();
