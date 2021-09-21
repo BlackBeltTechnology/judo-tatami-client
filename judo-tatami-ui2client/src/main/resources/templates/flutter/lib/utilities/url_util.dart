@@ -1,7 +1,6 @@
 part of judo.utility;
 
 class UrlUtil {
-
   static getApiUrl() async {
     // 1. Base URL is the generated default URL or defined in compile time
     //    with --dart-define=API_DEFAULT_BASE_URL=http://some.nice.url/
@@ -14,8 +13,11 @@ class UrlUtil {
     //    with --dart-define=USE_REQUEST_BASE_URL_FOR_API=true
     if (UniversalPlatform.isWeb) {
       if (USE_REQUEST_BASE_URL_FOR_API) {
-        var protocol =  window.location.protocol ?? "http";
+        var protocol = window.location.protocol ?? "http";
         var port = window.location.port;
+        if (port == '') {
+          port = null;
+        }
         if (protocol == 'http' && port != null && port == '80') {
           port = null;
         }
@@ -28,7 +30,7 @@ class UrlUtil {
           host = host.substring(0, host.lastIndexOf(":"));
         }
 
-        url = protocol + "//" + host + (port != null ? ":" + port : '') + API_RELATIVE_PATH;
+        url = protocol + "//" + host + (port != null ? (":" + port) : '') + API_RELATIVE_PATH;
         print("Use API URL from request URL: " + url);
       }
     }
