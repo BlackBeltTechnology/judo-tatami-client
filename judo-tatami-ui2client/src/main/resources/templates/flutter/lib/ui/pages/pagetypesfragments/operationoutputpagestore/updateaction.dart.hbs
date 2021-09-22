@@ -4,7 +4,7 @@ Future<void> update{{ className relation.target.name }}({{ storeClassName relati
         errorMessage = null;
         await _actorRepository.{{ fqVariable relation.target.name }}Update(newTargetStore);
     {{# if (isRefreshablePage page) }}
-        await refresh{{ className relation.target.name }}({oldTargetStore);
+        await refresh{{ className relation.target.name }}(oldTargetStore);
     {{/ if }}
     } on ApiException catch (error) {
         errorMessage = "Could not update {{ variable relation.target.name }}";
