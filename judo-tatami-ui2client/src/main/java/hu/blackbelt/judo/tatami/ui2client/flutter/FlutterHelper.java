@@ -192,6 +192,7 @@ public class FlutterHelper {
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
         context.registerFunction("getViewActionFromTablePage", FlutterHelper.class.getDeclaredMethod("getViewActionFromTablePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isNavigateToSingleAssociationPage", FlutterHelper.class.getDeclaredMethod("isNavigateToSingleAssociationPage", new Class[]{Action.class}));
+        context.registerFunction("isRefreshablePage", FlutterHelper.class.getDeclaredMethod("isRefreshablePage", new Class[]{PageDefinition.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -372,6 +373,12 @@ public class FlutterHelper {
 
     public static boolean isNavigateToSingleAssociationPage(Action action) {
         return action.getIsNavigationToPageAction() && action.getDataElement() instanceof RelationType && !((RelationType) action.getDataElement()).isIsCollection();
+    }
+
+    public static boolean isRefreshablePage(PageDefinition page) {
+        return page.getDataElement() instanceof RelationType &&
+                ((RelationType) page.getDataElement()).getIsRelationBehaviourTypeRefreshable() &&
+                ((RelationType) page.getDataElement()).getTarget().isIsMapped();
     }
 
     public static String crossAxisAlignment(Flex flex) {

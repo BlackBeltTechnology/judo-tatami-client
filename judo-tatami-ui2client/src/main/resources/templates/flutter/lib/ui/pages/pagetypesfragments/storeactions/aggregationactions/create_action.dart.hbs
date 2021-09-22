@@ -4,7 +4,9 @@ Future<void> create{{ fqClass relation.name }}({{# unless relation.isAccess }}{{
     try {
         errorMessage = null;
         await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create({{# unless relation.isAccess }}ownerStore, {{/ unless }}targetStore);
+    {{# if (isRefreshablePage page) }}
         refresh{{ className relation.owner.name }}(ownerStore);
+    {{/ if }}
     } on ApiException catch (error) {
         errorMessage = "Could not create {{ relation.name }}";
         throw error;
