@@ -3,7 +3,7 @@ navigateToEditPageAction: (element) async {
     var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
         arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
     if (res != null) {
-        await pageStore.update{{ className relation.target.name }}(cloned)
+        await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
 },
