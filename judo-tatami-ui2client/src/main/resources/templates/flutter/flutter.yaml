@@ -891,3 +891,9 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_service.dart'"
   templateName: flutter/lib/ui/utilities/tab_service.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_service.dart'"
+  templateName: flutter/lib/ui/utilities/table_service.dart
+  copy: true

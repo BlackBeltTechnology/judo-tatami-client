@@ -26,6 +26,12 @@ void {{ fqVariable relation.name }}SetSort(BuildContext context, String sortColu
     {{ fqVariable relation.name }}SortColumnName = sortColumnName;
     {{ fqVariable relation.name }}SortCompare = sortCompare;
 
+    tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}',
+        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex,
+        sortColumnName: {{ fqVariable relation.name }}SortColumnName,
+        sortAsc: {{ fqVariable relation.name }}SortAsc,
+    );
+
     store.{{ variable relation.name }}.sort(sortCompare);
 }
 {{/if}}

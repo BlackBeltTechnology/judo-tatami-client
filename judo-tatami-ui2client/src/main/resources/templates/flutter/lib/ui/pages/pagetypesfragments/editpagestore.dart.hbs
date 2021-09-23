@@ -5,6 +5,7 @@ class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with 
 abstract class _{{ pageStoreClassName page }} with Store {
     {{# with page.relationType as |relation| }}
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+    final tableService = locator<TableService>();
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
