@@ -138,7 +138,7 @@ public class Esm2Ui {
                 .forEach(e -> ( (XMLResource) e.eResource()).setID(e,  e.eClass().getName() + "@" + e.getFQName().replaceAll("#", "/").replaceAll("::", "/")));
 
 
-        for (Class clazz : new Class[] {Icon.class, Frame.class, Margin.class, Padding.class, Size.class, SizeConstraint.class, Align.class}) {
+        for (Class clazz : new Class[] {Icon.class, Frame.class, Margin.class, Padding.class, Size.class, SizeConstraint.class, Align.class, Mask.class, MaskRelation.class}) {
             StreamSupport.stream(contents.spliterator(), false)
                     .filter(e -> clazz.isAssignableFrom(e.getClass()))
                     .map(e -> (EObject) e)

@@ -185,8 +185,6 @@ public class FlutterHelper {
         context.registerFunction("isFilterOperationLike", FlutterHelper.class.getDeclaredMethod("isFilterOperationLike", new Class[]{EnumerationMember.class, String.class}));
         context.registerFunction("labelName", FlutterHelper.class.getDeclaredMethod("labelName", new Class[]{String.class}));
         context.registerFunction("l10nLabelName", FlutterHelper.class.getDeclaredMethod("l10nLabelName", new Class[]{String.class}));
-        context.registerFunction("getAttributeTypeNamesFromColumnsAndAttributes", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromColumnsAndAttributes", new Class[]{EList.class, EList.class}));
-        context.registerFunction("getAttributeTypeNamesFromWidgets", FlutterHelper.class.getDeclaredMethod("getAttributeTypeNamesFromWidgets", new Class[]{Container.class}));
         context.registerFunction("isEmptyList", FlutterHelper.class.getDeclaredMethod("isEmptyList", new Class[]{List.class}));
         context.registerFunction("getListLength", FlutterHelper.class.getDeclaredMethod("getListLength", new Class[]{List.class}));
         context.registerFunction("isOptionalAggregationRelation", FlutterHelper.class.getDeclaredMethod("isOptionalAggregationRelation", new Class[]{RelationType.class}));
@@ -892,61 +890,6 @@ public class FlutterHelper {
 
     public static boolean isFilterOperationLike(EnumerationMember operator, String enumName) {
         return variable(operator.getName()).equals("like") && className(enumName).equals("StringOperation");
-    }
-
-    public static List<String> getAttributeTypeNamesFromColumnsAndAttributes(EList<Filter> filterList, EList<AttributeType> attributeTypeList) {
-        List<String> attributeNameList = filterList
-                .stream()
-                .map(filter -> filter.getAttributeType().getName())
-                .collect(Collectors.toList());
-
-        for (AttributeType element : attributeTypeList ) {
-            if (element.isIsRequired()) {
-                if (!attributeNameList.contains(element.getName())) {
-                    attributeNameList.add(element.getName());
-                }
-            }
-        }
-
-        return attributeNameList;
-    }
-
-    public static List<String> getAttributeTypeNamesFromWidgets(Container container) {
-
-        List<String> inputList = new ArrayList<>();
-
-        attributeTypeNames(container, inputList);
-
-        return inputList;
-    }
-
-    public static void attributeTypeNames(Container container, List<String> inputList) {
-        List<VisualElement> children = container.getChildren();
-
-        for (VisualElement element : children ) {
-            if(element.getEnabledBy() != null){
-                if(!inputList.contains(element.getEnabledBy().getName())) {
-                    inputList.add((element).getEnabledBy().getName());
-                }
-            }
-            if (element instanceof Container ) {
-                attributeTypeNames((Container) element, inputList);
-            } else if (element instanceof Input ) {
-                if(!inputList.contains(((Input) element).getAttributeType().getName())) {
-                    inputList.add(((Input) element).getAttributeType().getName());
-                }
-            } else if (element instanceof Formatted) {
-                if(!inputList.contains(((Formatted) element).getAttributeType().getName())) {
-                    inputList.add(((Formatted) element).getAttributeType().getName());
-                }
-            } else if (element instanceof Button) {
-                if(((Button) element).getAction().getConfirmationCondition() != null) {
-                    if(!inputList.contains(((Button) element).getAction().getConfirmationCondition().getName())) {
-                        inputList.add(((Button) element).getAction().getConfirmationCondition().getName());
-                    }
-                }
-            }
-        }
     }
 
     public static boolean isEmptyList(List list){

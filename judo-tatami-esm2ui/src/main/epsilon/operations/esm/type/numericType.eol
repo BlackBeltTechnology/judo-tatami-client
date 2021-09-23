@@ -1,11 +1,11 @@
-operation ESM!esm::type::NumericType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application): UI!ui::Input {
+operation ESM!esm::type::NumericType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::NumericInput();
-    return input.fillInput(dataField, attributeType, application);
+    return input.fillInput(dataField, attributeType, application, page);
 }
 
 // TODO: sprinf numberic format
-operation ESM!esm::type::NumericType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application): UI!ui::Formatted {
-    return createFormatted(dataField, attributeType, application);
+operation ESM!esm::type::NumericType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
+    return createFormatted(dataField, attributeType, application, page);
 }
 
 @cached

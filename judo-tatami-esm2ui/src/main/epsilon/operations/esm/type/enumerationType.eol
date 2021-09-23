@@ -1,4 +1,4 @@
-operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application): UI!ui::VisualElement {
+operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::VisualElement {
     
     if (dataField.enumWidget == ESM!esm::ui::EnumWidget#RADIO) {
         var radio = new UI!ui::EnumerationRadio();
@@ -10,7 +10,7 @@ operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataFiel
             radio.options.add(opt);
         }
 
-        var inputRadio = radio.fillInput(dataField, attributeType, application);
+        var inputRadio = radio.fillInput(dataField, attributeType, application, page);
 
         if (inputRadio.getIsLabelVisible() or inputRadio.getIsIconVisible()) {
             return inputRadio.wrapAndLabelVisualElement();
@@ -25,12 +25,12 @@ operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataFiel
             opt.enumerationMember = m;
             combo.options.add(opt);
         }
-        return combo.fillInput(dataField, attributeType, application);
+        return combo.fillInput(dataField, attributeType, application, page);
     }
 }
 
-operation ESM!esm::type::EnumerationType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application): UI!ui::Formatted {
-    return createFormatted(dataField, attributeType, application);
+operation ESM!esm::type::EnumerationType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
+    return createFormatted(dataField, attributeType, application, page);
 }
 
 @cached

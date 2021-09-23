@@ -1,7 +1,7 @@
 operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::TabController {
     var ret : UI!ui::TabController = new UI!ui::TabController();
     
-    ret.setVisualProperties(self, application);
+    ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
     
     for (t in self.tabs) {

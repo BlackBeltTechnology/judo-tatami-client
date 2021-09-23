@@ -12,3 +12,4 @@ import "formatted.eol";
 import "flex.eol";
 import "labeledElement.eol";
 import "navigationController.eol";
+import "mask.eol";

@@ -35,6 +35,12 @@ post {
     for (classType : UI!ui::data::ClassType in UI!ui::data::ClassType.all()) {
         classType.calculateRepresentation();
     }
+
+    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined() and p.dataElement.isKindOf(UI!ui::data::RelationType))) {
+        if (page.dataElement.target.representation.isDefined()) {
+            page.addAttributeToMask(page.dataElement.target.representation);
+        }
+    }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         uiUtils.organizeApplication(application, "mobile", 4, 56);

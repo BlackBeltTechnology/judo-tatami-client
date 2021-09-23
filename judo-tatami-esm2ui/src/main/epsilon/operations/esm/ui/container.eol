@@ -2,7 +2,7 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
     var ret = new UI!ui::Flex();
     
     if (self.isKindOf(ESM!esm::ui::Component)) {
-        ret.setVisualProperties(self, application);
+        ret.setVisualProperties(self, application, page);
     } else {
         ret.name = self.name;
         ret.label = self.getUiLabel();

@@ -1,6 +1,6 @@
-operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application) : UI!ui::Formatted {
+operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Formatted {
     var formatted = new UI!ui::Formatted();
-    formatted.setVisualProperties(dataField, application);
+    formatted.setVisualProperties(dataField, application, page);
     formatted.format = "%s";
     formatted.attributeType = attributeType;
     formatted.sourceId = dataField.getID();

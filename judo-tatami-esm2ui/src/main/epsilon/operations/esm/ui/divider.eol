@@ -1,7 +1,7 @@
-operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::Application) : UI!ui::VisualElement {
+operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::Divider = new UI!ui::Divider();
     
-    ret.setVisualProperties(self, application);
+    ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
     
     if (ret.getIsLabelVisible() or ret.getIsIconVisible()) {
@@ -12,5 +12,5 @@ operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::App
 }
 
 operation ESM!esm::ui::Divider map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
-    return self.createDividerFromDivider(application);
+    return self.createDividerFromDivider(application, page);
 }

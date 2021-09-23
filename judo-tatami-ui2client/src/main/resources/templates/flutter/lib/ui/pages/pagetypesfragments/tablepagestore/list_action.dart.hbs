@@ -11,19 +11,19 @@
         {{# if page.dataElement.isAccess }}
             {{# if relation.isCollection }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}List(
-                sortColumn: {{ fqVariable relation.name }}SortColumnName,
-                sortAscending: {{ fqVariable relation.name }}SortAsc,
-                {{# if relation.isFilterable }}
-                    filterStoreList: availableFilterList,
-                {{/ if }}
-                queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
-                // mask: mask,
-                lastItem: isNext != null ?
-                    (isNext ? {{ fqVariable relation.name }}StoreList.last : {{ fqVariable relation.name }}StoreList.first)
-                    : null,
-                reverse: isNext != null ?
-                    !isNext
-                    : null,
+                    sortColumn: {{ fqVariable relation.name }}SortColumnName,
+                    sortAscending: {{ fqVariable relation.name }}SortAsc,
+                    {{# if relation.isFilterable }}
+                        filterStoreList: availableFilterList,
+                    {{/ if }}
+                    queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
+                    mask: mask,
+                    lastItem: isNext != null ?
+                        (isNext ? {{ fqVariable relation.name }}StoreList.last : {{ fqVariable relation.name }}StoreList.first)
+                        : null,
+                    reverse: isNext != null ?
+                        !isNext
+                        : null,
                 ));
 
                 List<{{ storeClassName relation.target }}> nextItemsList = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
@@ -47,7 +47,7 @@
                 return {{ fqVariable relation.name }}StoreList;
             {{ else }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
-                    // mask: mask,
+                    mask: mask,
                 ));
                 store = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
                 return store;
@@ -61,7 +61,7 @@
                 {{# if relation.isFilterable }}
                     filterStoreList: availableFilterList,
                     queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
-                    // mask: mask,
+                    mask: mask,
                     lastItem: isNext != null ?
                         (isNext ? ownerStore.{{ variable relation.name }}.last : ownerStore.{{ variable relation.name }}.first)
                         : null,
@@ -92,8 +92,8 @@
                 return ownerStore.{{ variable relation.name }};
             {{ else }}
                 {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(
-                ownerStore,
-                // mask: mask,
+                    ownerStore,
+                    mask: mask,
                 ));
                 ownerStore.{{ variable relation.name }} = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
                 return ownerStore.{{ variable relation.name }};

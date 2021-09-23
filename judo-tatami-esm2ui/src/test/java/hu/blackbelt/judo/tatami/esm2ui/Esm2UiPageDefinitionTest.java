@@ -32,6 +32,7 @@ import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformati
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.util.Iterator;
@@ -41,6 +42,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.judo.meta.ui.Table;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -628,6 +630,161 @@ public class Esm2UiPageDefinitionTest {
         final Optional<PageDefinition> rel4PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Table")).findAny();
         assertFalse(rel4PageTable.isPresent());
+    }
+
+    @Test
+    void testPageMask() throws Exception {
+        testName = "testPageMask";
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ENTITY_TYPE_NAME_3 = "E3";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("atr1")
+                                .withDataType(str)
+                                .withMemberType(MemberType.STORED)
+                                .build(),
+                        newDataMemberBuilder().withName("atr2")
+                                .withDataType(str)
+                                .withMemberType(MemberType.STORED)
+                                .build()
+                )
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("atr3")
+                                .withDataType(str)
+                                .withMemberType(MemberType.STORED)
+                                .build(),
+                        newDataMemberBuilder().withName("atr4")
+                                .withDataType(str)
+                                .withMemberType(MemberType.STORED)
+                                .build(),
+                        newDataMemberBuilder().withName("atr5")
+                                .withDataType(str)
+                                .withMemberType(MemberType.STORED)
+                                .build()
+                )
+                .build();
+        useEntityType(e2).withMappedEntity(e2).build();
+
+        final EntityType e3 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_3)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
+                .build();
+        useEntityType(e3).withMappedEntity(e3).build();
+
+        Access access1 = newAccessBuilder()
+                .withName("e3")
+                .withTarget(e3)
+                .withLower(0)
+                .withUpper(-1)
+                .build();
+
+        OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
+                .withName("relation1")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e2)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+        OneWayRelationMember relation2 = newOneWayRelationMemberBuilder()
+                .withName("relation2")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e2)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .build();
+        OneWayRelationMember relation3 = newOneWayRelationMemberBuilder()
+                .withName("relation3")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(e2)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .build();
+        useEntityType(e1).withRelations(relation1, relation2, relation3).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, e2, e3, str).build();
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
+        assertFalse(uiE1.isPresent());
+        final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
+        assertTrue(uiE2.isPresent());
+        final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
+        assertTrue(uiE3.isPresent());
+
+        //exposed access: view, table
+        final Optional<PageDefinition> access1PageTable = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + access1.getName() + "#Table")).findAny();
+        assertTrue(access1PageTable.isPresent());
+        assertEquals("{atr1,atr2}", ((Table) access1PageTable.get().getContainers().get(0).getTables().get(0)).getFormattedMask());
+
+        final Optional<PageDefinition> access1PageView = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + access1.getName() + "#View")).findAny();
+        assertTrue(access1PageView.isPresent());
+        assertEquals("{atr1,atr2,relation2{atr3,atr4,atr5},relation3{atr3,atr4,atr5}}", access1PageView.get().getFormattedMask());
+
+        //exposed stored association: view, table
+        final Optional<PageDefinition> rel1PageTable = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e3) + "." + relation1.getName() + "#Table")).findAny();
+        assertTrue(rel1PageTable.isPresent());
+        assertEquals("{atr3,atr4,atr5}", ((Table) rel1PageTable.get().getContainers().get(0).getTables().get(0)).getFormattedMask());
+
+        final Optional<PageDefinition> rel1PageView = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e3) + "." + relation1.getName() + "#View")).findAny();
+        assertTrue(rel1PageView.isPresent());
+        assertEquals("{atr3,atr4,atr5}", rel1PageView.get().getFormattedMask());
+
+        //exposed stored compositions: view
+        final Optional<PageDefinition> rel2PageView = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e3) + "." + relation2.getName() + "#View")).findAny();
+        assertTrue(rel2PageView.isPresent());
+        assertEquals("{atr3,atr4,atr5}", rel2PageView.get().getFormattedMask());
+
+        final Optional<PageDefinition> rel3PageView = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e3) + "." + relation3.getName() + "#View")).findAny();
+        assertTrue(rel3PageView.isPresent());
+        assertEquals("{atr3,atr4,atr5}", rel3PageView.get().getFormattedMask());
     }
     
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

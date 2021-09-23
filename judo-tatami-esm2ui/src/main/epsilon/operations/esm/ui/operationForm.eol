@@ -1,6 +1,6 @@
 operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var t : UI!ui::Button = new UI!ui::Button();
-    t.setVisualProperties(self, application);
+    t.setVisualProperties(self, application, page);
     t.sourceId = self.getID();
     
     log.debug("Create operation form: " + self.name);
