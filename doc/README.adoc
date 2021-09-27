@@ -1,35 +1,35 @@
 = Framework User Guide
 
-* <<_tech_stack>>
-* <<_project_setup>>
-** <<_pom_xml>>
-** <<_wercker_yml>>
-** <<_generator_overrides>>
-** <<_actor_n_client>>
-*** <<_assets>>
-*** <<_fonts>>
-*** <<_lib>>
-*** <<_pom_xml_actor>>
-*** <<_pubspec_yaml>>
-*** <<_pubspec_lock>>
-* <<_application>>
-** <<_l10n>>
-** <<_pages>>
-*** <<_crud_pages>>
-*** <<_operation_pages>>
-*** <<_sub_page_structure>>
-* <<_common_override_and_configuration_use_cases>>
-** <<_how_can_i_tell_the_generator_not_to_touch_an_already_generated_file_i_want_to_replace_define_the_implementation>>
-** <<_templates>>
-*** <<_general_replacing_templates_completely>>
-*** <<_general_overriding_a_certain_template_but_only_if_a_certain_condition_is_met>>
-*** <<_i_would_like_to_define_a_custom_widget_for_a_certain_attribute_relation_in_a_to>>
-** <<_configuration>>
-*** <<_i_would_like_to_define_custom_table_behavior>>
-*** <<_i_would_like_to_implement_the_action_triggered_by_an_operation_call>>
-*** <<_i_would_like_to_define_what_should_happen_after_a_successful_operation_call>>
-*** <<_i_would_like_to_define_where_should_the_user_navigate_from_an_operation_result_screen>>
-*** <<_i_would_like_to_change_a_form_fields_value_based_on_a_value_change_in_a_different_field>>
+* xref:_tech_stack[]
+* xref:_project_setup[]
+** xref:_pom_xml[]
+** xref:_wercker_yml[]
+** xref:_generator_overrides[]
+** xref:_actor_n_client[]
+*** xref:_assets[]
+*** xref:_fonts[]
+*** xref:_lib[]
+*** xref:_pom_xml_actor[]
+*** xref:_pubspec_yaml[]
+*** xref:_pubspec_lock[]
+* xref:_application[]
+** xref:_l10n[]
+** xref:_pages[]
+*** xref:_crud_pages[]
+*** xref:_operation_pages[]
+*** xref:_sub_page_structure[]
+* xref:_common_override_and_configuration_use_cases[]
+** xref:_how_can_i_tell_the_generator_not_to_touch_an_already_generated_file_i_want_to_replace_define_the_implementation[]
+** xref:_templates[]
+*** xref:_general_replacing_templates_completely[]
+*** xref:_general_overriding_a_certain_template_but_only_if_a_certain_condition_is_met[]
+*** xref:_i_would_like_to_define_a_custom_widget_for_a_certain_attribute_relation_in_a_to[]
+** xref:_configuration[]
+*** xref:_i_would_like_to_define_custom_table_behavior[]
+*** xref:_i_would_like_to_implement_the_action_triggered_by_an_operation_call[]
+*** xref:_i_would_like_to_define_what_should_happen_after_a_successful_operation_call[]
+*** xref:_i_would_like_to_define_where_should_the_user_navigate_from_an_operation_result_screen[]
+*** xref:_i_would_like_to_change_a_form_fields_value_based_on_a_value_change_in_a_different_field[]
 
 
 
@@ -180,7 +180,7 @@ also supports globbing format.
 
 Please keep in mind if the model changes after your modifications, you MUST handle potential regressions in such sources!
 
-=== TEMPLATES
+=== Templates
 Whenever you would like to add overrides which affect all Actors and/or are concerned of the override/customization of
 general logic in the Applications, your best weapon is overriding templates.
 
@@ -322,7 +322,7 @@ Create the following two files:
 
 ```
 
-=== CONFIGURATION
+=== Configuration
 As you could see in the previous sections, every page has a `page__config.dart` where you have the option to configure
 behavior.
 
