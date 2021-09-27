@@ -195,7 +195,7 @@ All template overrides *MUST* go under `/generator-overrides/templates/`.
 If you would like to completely replace a template used by the generator, you need to create the template file in the
 same path as where it is in the `judo-tatami-ui2client` project.
 
-E.g.: Replacing the `pubspec.yaml.hbs` template in the Application root:
+*E.g.: Replacing the `pubspec.yaml.hbs` template in the Application root:*
 
 - Template path under https://github.com/BlackBeltTechnology/judo-tatami-client[judo-tatami-client]:  `src/main/resources/templates/flutter/pubspec.yaml.hbs`
 - Template path under `/generator-overrides/`: `generator-overrides/templates/pubspec.yaml.hbs`
@@ -209,7 +209,7 @@ behavior and only add a special case you want the generator to produce something
 For this, the method is similar to the one described above. The only difference is that you need to suffix your template
 file under `/generator-overrides/` with `.override.hbs` instead of `.hbs`. Afterwards you can include the original template content in any section of your overrided template.
 
-E.g.: To display a custom component in Table cell for a custom data-type:
+*E.g.: To display a custom component in Table cell for a custom data-type:*
 
 `generator-overrides/templates/flutter/lib/ui/pages/widgets/formatted.dart.override.hbs`:
 
@@ -252,7 +252,7 @@ NumericInput, for textual content the String type - TextInput)
 It's advised to inherit from either String/URL or some Numeric type, because handling REST communication is the easiest
 for those.
 
-E.g.: Using a Download Component instead of TextInput
+*E.g.: Using a Download Component instead of TextInput*
 
 Create the following two files:
 
@@ -333,7 +333,7 @@ Currently, you cannot configure "everything", but *identifying what you can do i
 `page__config.dart` file, and have at it.
 
 All the config files contain type-safe configuration interfaces to make it as straightforward as possible for you to
-implement custom behavior. Type definitions are placed next to the config file, named: `page__config__typedefs.dart`.
+implement custom behavior. Type definitions are placed next to the config file, named: `page\__config__typedefs.dart`.
 
 If you cannot find a configuration property, then that means that it's not available / supported right now.
 
@@ -388,7 +388,7 @@ Currently, the framework relies upon the "Back" button functionality for this.
 
 Available in `[...]/operation_output/page__config.dart` file's `backAction` method.
 
-E.g.:
+*E.g.:*
 ```dart
 part of employee.ui.pages.actors.employee.contract_type.create_contract.operation_output;
 
@@ -413,8 +413,8 @@ methods in the following page configs:
 * update
 * operation_input
 
-E.g.: If we would like to set the `gireCore` attribute on a form to "1111" each time the user provides a `name` which is
-equal to "test"
+*E.g.: If we would like to set the `gireCore` attribute on a form to "1111" each time the user provides a `name` which is
+equal to "test"*
 ```dart
 part of admin.ui.pages.actors.admin.admin.banks.update;
 
