@@ -117,6 +117,7 @@ class {{ pageActionsClassName page }} extends PageActions {
     {{/ each }}
         if (pageConfig.extendActions != null) {
             return pageConfig.extendActions(list,
+                context: context,
                 navigation: navigation,
                 pageStore: pageStore,
                 {{# or page.isPageTypeTable page.isPageTypeView page.isPageTypeCreate }}

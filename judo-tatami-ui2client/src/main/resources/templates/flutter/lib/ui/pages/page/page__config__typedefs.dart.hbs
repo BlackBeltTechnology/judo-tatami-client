@@ -32,6 +32,7 @@ typedef {{ pageClassName page }}BackAction = Future<void> Function({
 });
 
 typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widget> originalListOfActions, {
+    BuildContext context,
     NavigationState navigation,
     {{ pageStoreClassName page }} pageStore,
     {{# or page.isPageTypeTable page.isPageTypeView page.isPageTypeCreate }}
