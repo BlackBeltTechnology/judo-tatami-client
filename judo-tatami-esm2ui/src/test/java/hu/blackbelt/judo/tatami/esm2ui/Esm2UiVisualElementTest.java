@@ -411,7 +411,7 @@ public class Esm2UiVisualElementTest {
         //justify  START, END, SPACE_A, SPACE-B, CENTER
         //align  START, END, STRETCH, CENTER
         
-        Group group9 = newGroupBuilder().withName("group9").withLabel("G9").withCol(4).withRow(6)
+        Group group9 = newGroupBuilder().withName("group9").withLabel("G 9").withCol(4).withRow(6)
                 .withFrame(true)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.LEFT)
@@ -419,7 +419,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group10 = newGroupBuilder().withName("group10").withLabel("G10").withCol(8).withRow(2)
+        Group group10 = newGroupBuilder().withName("group10").withLabel("G 10").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.RIGHT)
@@ -427,7 +427,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group11 = newGroupBuilder().withName("group11").withLabel("G11").withCol(8).withRow(2)
+        Group group11 = newGroupBuilder().withName("group11").withLabel("G 11").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.DEFAULT)
                 .withHorizontal(Horizontal.CENTER)
@@ -435,7 +435,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group12 = newGroupBuilder().withName("group12").withLabel("G12").withCol(8).withRow(2)
+        Group group12 = newGroupBuilder().withName("group12").withLabel("G 12").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.CENTER)
@@ -444,7 +444,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group13 = newGroupBuilder().withName("group13").withLabel("G13").withCol(8).withRow(2)
+        Group group13 = newGroupBuilder().withName("group13").withLabel("G 13").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.SPACE_AROUND)
@@ -452,7 +452,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group14 = newGroupBuilder().withName("group14").withLabel("G14").withCol(8).withRow(2)
+        Group group14 = newGroupBuilder().withName("group14").withLabel("G 14").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.SPACE_BETWEEN)

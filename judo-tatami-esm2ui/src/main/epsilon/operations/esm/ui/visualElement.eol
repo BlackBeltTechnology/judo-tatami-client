@@ -1,17 +1,18 @@
 @cached
 operation ESM!esm::ui::VisualElement getUiLabel() : String {
-    var lab = self.getEffectiveLabel();
+    var lab = self.label;
     if (lab.isUndefined() and self.name.isDefined()) {
-        lab = self.name.firstToUpperCase();
+        return self.name.firstToUpperCase().replaceAll(
+             "(?<=[A-Z])(?=[A-Z][a-z])|" +
+             "(?<=[^A-Z])(?=[A-Z])|" +
+             "(_)|" +
+             "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+          " ");
     }
     if (lab.isUndefined()) {
         return "";
     } else {
-        return lab.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-      " ");
+        return lab;
     }
 }
 
