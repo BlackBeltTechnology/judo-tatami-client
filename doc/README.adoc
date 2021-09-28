@@ -429,3 +429,44 @@ class ActorsAdminAdminBanksUpdateConfig {
 }
 ```
 
+==== I would like to add custom Actions to the top a Page
+If you would like to add a Button with a custom implementation which is not part of the Project Model, you can do so by
+adding them in `page__config.dart` files.
+
+Method name is fixed to: `extendActions`. The parameters of this method vary based on screen type!
+
+*E.g.: adding a Button which prints out parameters to the end of modelled Actions:*
+
+```dart
+part of admin.ui.pages.actors.admin.admin.applications.update;
+
+class ActorsAdminAdminApplicationsUpdateConfig {
+  /// ...
+  ActorsAdminAdminApplicationsUpdatePageExtendActions extendActions = (
+    List<Widget> originalListOfActions, {
+    BuildContext context,
+    NavigationState navigation,
+    ActorsAdminAdminApplicationsUpdatePageStore pageStore,
+    ActorsAdminApplicationStore targetStore,
+  }) {
+    return [
+      ...originalListOfActions,
+      JudoAppBarButton(
+        label: AppLocalizations.of(context).lookUpValue(context, 'Custom'),
+        icon: Icon(getIconByString('note_add')),
+        disabled: pageStore.pageState.disabledByLoading || false,
+        padding: EdgeInsets.symmetric(horizontal: 8.0),
+        onPressed: () async {
+          print(pageStore);
+          print(targetStore);
+          /// await navigation.open(Routes.actorsAdminAdminCampaignsCreatePage);
+        },
+      )
+    ];
+  };
+}
+
+```
+
+
+
