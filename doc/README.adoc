@@ -21,6 +21,7 @@
 * xref:_common_override_and_configuration_use_cases[]
 ** xref:_how_can_i_tell_the_generator_not_to_touch_an_already_generated_file_i_want_to_replace_define_the_implementation[]
 ** xref:_templates[]
+*** xref:_general_figuring_out_which_template_produces_what_source[]
 *** xref:_general_replacing_templates_completely[]
 *** xref:_general_overriding_a_certain_template_but_only_if_a_certain_condition_is_met[]
 *** xref:_i_would_like_to_define_a_custom_widget_for_a_certain_attribute_relation_in_a_to[]
@@ -30,7 +31,11 @@
 *** xref:_i_would_like_to_define_what_should_happen_after_a_successful_operation_call[]
 *** xref:_i_would_like_to_define_where_should_the_user_navigate_from_an_operation_result_screen[]
 *** xref:_i_would_like_to_change_a_form_fields_value_based_on_a_value_change_in_a_different_field[]
-
+*** xref:_i_would_like_to_add_custom_actions_to_the_top_a_page[]
+* xref:_speeding_up_build_times_in_development[]
+** xref:_only_build_specific_actor[]
+** xref:_build_clients_when_there_were_no_model_changes[]
+** xref:_using_the_dev_server[]
 
 
 == Tech stack
@@ -190,6 +195,25 @@ figure out what are the templates which you can work with.
 Please check the following folder fo all templates: `/judo-tatami-ui2client/src/main/resources/templates/flutter/`.
 
 All template overrides *MUST* go under `/generator-overrides/templates/`.
+
+==== [GENERAL] Figuring out which template produces what source
+Most, if not all generated sources contain a comment section at the top with information about where it came from.
+
+*Sample:*
+```dart
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: #application.pageContainers.?[layoutType.original]
+// Path expression: #pageActionsPath(#self.owner)
+// Overwrite: true
+// Template name: flutter/lib/ui/pages/page/page_actions.dart.hbs
+// Application: doors::actors::employee::Employee
+
+part of employee.ui.pages.actors.employee.employee.in_progress_contracts.table;
+
+/// ...
+```
 
 ==== [GENERAL] Replacing templates completely
 If you would like to completely replace a template used by the generator, you need to create the template file in the
@@ -468,5 +492,45 @@ class ActorsAdminAdminApplicationsUpdateConfig {
 
 ```
 
+== Speeding up build times in development
 
+By default a `mvn clean install` command produces a production artifact. This means that it does all the optimizations
+necessary to produce the leanest output.
 
+=== Only build specific actor
+
+You can optimize build times by only compiling a specific actor.
+
+This still produces a production build.
+
+```
+cd actor_N_client
+mvn clean install
+```
+
+=== Build Clients when there were no model changes
+
+If you haven't made any model changes just want to do a rebuild to e.g. test the outcome of changes, you can skip the
+model transformation step.
+
+```
+mvn clean install -DskipModels
+```
+
+=== Using the dev server
+
+If there are no model changes, and you are only working with the frontend code, you can run it in a "devServer" mode.
+
+*This only works in Actor folders!*
+
+```
+mvn -DskipDist -DrunServer
+```
+
+Running the following command
+
+* starts a constantly running Dev Server, which watches file system changes and does an
+almost immediate reload of content
+* skips the production bundling process
+
+Whenever you change any sources, you need to press the `R` button and press `Enter` in the terminal.
