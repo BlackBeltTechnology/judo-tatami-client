@@ -92,3 +92,47 @@ operation ESM!esm::`operation`::Operation mapOperationOutputType(application : U
     return operationType.output;
 }
 
+operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation output for update: " + self.output.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+
+    page.name = (clazz.name + "." + self.name).anchor("Edit");
+    page.pageType = UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
+    page.dataElement = self.mapOperationOutputType(application, clazz);
+
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+
+    if (self.output.target.view.isUndefined()) {
+        var flex = new UI!ui::Flex();
+        flex.name = self.name;
+        flex.col = applicationColumns.asReal();
+        pageContainer.children.add(flex);
+        log.warn(self.output.target.fqName() + " has no view defined");
+    } else {
+        page.label = self.output.target.view.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
+         "(?<=[A-Z])(?=[A-Z][a-z])|" +
+         "(?<=[^A-Z])(?=[A-Z])|" +
+         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+          " ");
+        pageContainer.children.add(self.output.target.view.map(application, page));
+    }
+
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapUpdatePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPageUpdate = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPageUpdate = self.createUpdatePageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPageUpdate);
+    }
+    return opOutputPageUpdate;
+}

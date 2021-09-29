@@ -19,9 +19,9 @@ part of {{ pageLibraryName page }};
 {{# if page.isPageTypeCreate }}
 {{> flutter/lib/ui/pages/pagetypesfragments/createpagestore.dart.hbs }}
 {{/ if }}
-{{# if page.isPageTypeUpdate }}
+{{# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate }}
 {{> flutter/lib/ui/pages/pagetypesfragments/editpagestore.dart.hbs }}
-{{/ if }}
+{{/ or }}
 {{# if page.isPageTypeDashboard }}
     {{# if page.relationType.isCollection }}
 {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore.dart.hbs }}
@@ -56,9 +56,9 @@ class {{ pageClassName page }} extends StatefulWidget {
 {{# if page.isPageTypeCreate }}
 {{> flutter/lib/ui/pages/pagetypesfragments/createpagefragment.dart.hbs }}
 {{/ if }}
-{{# if page.isPageTypeUpdate }}
+{{# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate }}
 {{> flutter/lib/ui/pages/pagetypesfragments/editpagefragment.dart.hbs }}
-{{/ if }}
+{{/ or }}
 {{# if page.isPageTypeOperationInput }}
 {{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagefragment.dart.hbs }}
 {{/ if }}
@@ -111,9 +111,9 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , pageConfig
                     {{~/ if ~}}
 
-                    {{~# if page.isPageTypeUpdate ~}}
+                    {{~# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate ~}}
                     , targetStore, pageStore, pageConfig
-                    {{~/ if ~}}
+                    {{~/ or ~}}
 
                     {{~# if page.isPageTypeCreate ~}}
                     , targetStore
@@ -170,9 +170,9 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , pageConfig
                 {{~/ if ~}}
 
-                {{~# if page.isPageTypeUpdate ~}}
+                {{~# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate ~}}
                 , targetStore, pageStore, pageConfig
-                {{~/ if ~}}
+                {{~/ or ~}}
 
                 {{~# if page.isPageTypeCreate ~}}
                 , targetStore

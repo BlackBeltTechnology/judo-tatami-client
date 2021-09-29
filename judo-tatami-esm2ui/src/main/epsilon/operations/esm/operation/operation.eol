@@ -42,6 +42,16 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
         type.isOptional = (self.output.lower == 0);
         type.target = targetClass;
         operationType.output = type;
+
+        if (targetClass.getIsClassBehaviourTypeRefreshable()) {
+            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
+        }
+        if (self.output.target.updateable) {
+            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#UPDATE);
+        }
+        if (self.output.target.deleteable) {
+            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
+        }
     }
     
     if (not self.faults.isEmpty()) {

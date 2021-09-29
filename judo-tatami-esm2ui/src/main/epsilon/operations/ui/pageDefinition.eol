@@ -1,6 +1,7 @@
 operation UI!ui::PageDefinition calculateActions(application : UI!ui::Application, preview : Boolean) {
     var relationType = self.getRelationType();
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
+    var isMappedOperationTarget = self.getOperationParameterType().isDefined() and self.getOperationParameterType().target.isMapped;
 
     if (self.pageType == UI!ui::PageType#CREATE) {
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
@@ -10,6 +11,49 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
     if (self.pageType == UI!ui::PageType#UPDATE) {
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         self.actions.add(mapSaveEditAction(relationType, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
+    }
+
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
+        var operationParameter = self.getOperationParameterType();
+
+        self.actions.add(mapBackAction(operationParameter, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
+        self.actions.add(mapSaveEditAction(operationParameter, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
+    }
+
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget) {
+        var operationParameter = self.getOperationParameterType();
+
+        self.actions.add(mapRefreshAction(operationParameter, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
+
+        if (operationParameter.getIsOperationTargetBehaviourTypeDeletable()) {
+            self.actions.add(mapDeleteAction(operationParameter, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
+        }
+
+        if (operationParameter.getIsOperationTargetBehaviourTypeUpdatable()) {
+            var action = mapEditAction(operationParameter, self, "Edit", "edit", true, true, UI!ui::ActionType#PAGE);
+
+            if (preview) {
+                action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
+                self.actions.add(action);
+            } else {
+                var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#OPERATION_OUTPUT_UPDATE and p.dataElement == operationParameter);
+                if (page.isDefined()) {
+                    action.target = page;
+                    self.actions.add(action);
+                } else {
+                    delete action;
+                    log.warn("No update page defined for: " + self.name + " - " + operationParameter.eContainer.name + ".");
+                }
+            }
+
+        }
+
+        for (container in self.containers) {
+            var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
+            var action = mapBackAction(operationParameter, self, "Ok", "check", true, true, UI!ui::ActionType#PAGE);
+            buttonGroup.children.add(createGeneratedActionButton("ok", "Ok", "check", action));
+            self.actions.add(action);
+        }
     }
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
@@ -40,7 +84,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
                 }
             }
             
-            }
+        }
     }
     
     if (self.pageType == UI!ui::PageType#TABLE or (dashboard and relationType.isCollection)) {
@@ -88,7 +132,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         //TODO: if data element of table is not relation type, data element is parameter type - review this case
     }
     
-    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT) {
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
         for (container in self.containers) {
             var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
             var action = mapBackAction(self.getOperationParameterType(), self, "Ok", "check", true, true, UI!ui::ActionType#PAGE);

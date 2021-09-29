@@ -977,10 +977,10 @@ public class FlutterHelper {
     }
 
     public static String getPageTypePath(PageDefinition page) {
-        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT))) {
+        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
             return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
-        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT)){
+        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE)){
             OperationType dataElement = (OperationType) (page.getDataElement().eContainer());
             return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
         }
@@ -1251,10 +1251,10 @@ public class FlutterHelper {
     //page store naming
 
     private static String getPageClassName(PageDefinition page) {
-        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT))) {
+        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
             return getClassName(dataElement).concat(getCamelCaseVersion(page.getPageType().toString().toLowerCase()));
-        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT)){
+        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE)) {
             OperationType dataElement = (OperationType) (page.getDataElement().eContainer());
             return getClassName(dataElement).concat(getCamelCaseVersion(page.getPageType().toString().toLowerCase()));
         }

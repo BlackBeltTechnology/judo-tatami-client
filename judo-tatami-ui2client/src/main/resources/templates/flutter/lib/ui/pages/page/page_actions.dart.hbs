@@ -23,9 +23,9 @@ class {{ pageActionsClassName page }} extends PageActions {
     {{# if page.isPageTypeCreate }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/createpagefragment.dart.hbs }}
     {{/ if }}
-    {{# if page.isPageTypeUpdate }}
+    {{~# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate ~}}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/editpagefragment.dart.hbs }}
-    {{/ if }}
+    {{/ or }}
     {{# if page.isPageTypeOperationInput }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationinputpagefragment.dart.hbs }}
     {{/ if }}

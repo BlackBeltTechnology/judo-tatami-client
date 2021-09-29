@@ -3,7 +3,7 @@
 class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with _${{ pageStoreClassName page }} {}
 
 abstract class _{{ pageStoreClassName page }} with Store {
-{{# with page.dataElement as |relation| }}
+{{# with page.dataElement as |operation| }}
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
     final tableService = locator<TableService>();
 
@@ -26,26 +26,23 @@ abstract class _{{ pageStoreClassName page }} with Store {
     String errorMessage;
 
     @observable
-    {{ storeClassName relation.target }} targetStore;
+    {{ storeClassName operation.target }} targetStore;
 
     @observable
-    ObservableFuture {{ fqVariable relation.name }}StoreFuture;
+    ObservableFuture {{ fqVariable operation.name }}StoreFuture;
 
-    {{# if relation.isRelationBehaviourTypeRefreshable }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/refreshaction.dart.hbs page=page relation=relation }}
+    {{# if operation.isOperationTargetBehaviourTypeRefreshable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/refreshaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeUpdatable }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/updateaction.dart.hbs page=page relation=relation }}
+    {{# if operation.isOperationTargetBehaviourTypeUpdatable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/updateaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeDeletable }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/deleteaction.dart.hbs page=page relation=relation }}
+    {{# if operation.isOperationTargetBehaviourTypeDeletable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/deleteaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeCreateValidatable }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/validateaction.dart.hbs page=page relation=relation }}
-    {{/ if }}
 {{/ with }}
 
 {{# each page.containers.[0].tables as |table| }}
