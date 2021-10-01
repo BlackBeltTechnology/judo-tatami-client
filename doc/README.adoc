@@ -18,6 +18,7 @@
 *** xref:_crud_pages[]
 *** xref:_operation_pages[]
 *** xref:_sub_page_structure[]
+** xref:_design_theme[]
 * xref:_common_override_and_configuration_use_cases[]
 ** xref:_how_can_i_tell_the_generator_not_to_touch_an_already_generated_file_i_want_to_replace_define_the_implementation[]
 ** xref:_templates[]
@@ -31,7 +32,8 @@
 *** xref:_i_would_like_to_define_what_should_happen_after_a_successful_operation_call[]
 *** xref:_i_would_like_to_define_where_should_the_user_navigate_from_an_operation_result_screen[]
 *** xref:_i_would_like_to_change_a_form_fields_value_based_on_a_value_change_in_a_different_field[]
-*** xref:_i_would_like_to_add_custom_actions_to_the_top_a_page[]
+*** xref:_i_would_like_to_add_custom_actions_to_the_top_of_a_page[]
+*** xref:_i_would_like_to_change_the_appearance_of_a_widget[]
 * xref:_speeding_up_build_times_in_development[]
 ** xref:_only_build_specific_actor[]
 ** xref:_build_clients_when_there_were_no_model_changes[]
@@ -78,7 +80,7 @@ CI/CD configuration for the Project's pipeline on https://app.wercker.com[Wercke
 Folder where developers can define code generator template overrides. These overrides effect *EVERY ACTOR APPLICATION*.
 
 === /actor_N_client/
-Every project root is an aggregate of multiple Client Projects (e.g.: `/actor_1_client`, `/actor_2_client`, `/actor_N_client`,
+Every project root is an aggregate of multiple Client Projects (e.g., `/actor_1_client`, `/actor_2_client`, `/actor_N_client`,
 etc...). We generate 1 folder for every Actor in the Project Model.
 
 Every Client Project has its own lifecycle, and can be ran/built on its own (not only from the root).
@@ -96,7 +98,7 @@ Source code for the specific Client. The `main.dart` file inside is the entrypoi
 Application specific Wrapper for developer workflow.
 
 ==== pubspec.yaml
-Package descriptor for *Pub*. Build configurations go inside of it and e.g. the list of dependencies.
+Package descriptor for *Pub*. Build configurations, list of dependencies, etc. go inside it.
 
 ==== pubspec.lock
 Package lock file to fixate transitive dependency versions.
@@ -108,13 +110,13 @@ _This is only one form of configuration / override mechanics. Other forms will b
 
 *Layout:*
 
-- auth: Authentication / Authorization specific code is generated here
-- l10n: Localization sources are stored here
-- repository: Data Access logic is stored here. E.g.: whenever we want to do a REST call to a modelled endpoint, we
-should use Repositories as the abstraction to do so
-- rest: REST mappers, and low-level technical mappings are stored here. You should rarely need to look inside
-- store: MobX stores are contained in this folder, primarily used by Pages
-- ui: User Interface specific code is stored here
+- `auth`: Authentication / Authorization specific code is generated here.
+- `l10n`: Localization sources are stored here.
+- `repository`: Data Access logic is stored here. For example, whenever you want to do a REST call to a modelled endpoint, you should use Repositories as the abstraction to do so.
+- `rest`: REST mappers, and low-level technical mappings are stored here. You should rarely need to look inside.
+- `store`: MobX stores are contained in this folder, primarily used by Pages.
+- `ui`: User Interface specific code is stored here.
+- `app_theme.dart`: Colours, font styles and other design details are defined in this file. For example, if you want to change the appearance of input fields, you can customize their decoration here.
 
 === l10n
 There are two types of l10n sources:
@@ -128,8 +130,7 @@ The `ui/pages/` contains all pages generated from the Project Model. The folder 
 package structure.
 
 ==== CRUD Pages
-Every CRUD-ish Page will end up in the folder tree ending in the corresponding View Type's name. E.g.:
-`ui/pages/[...]/transfer_object/create/`, `ui/pages/[...]/transfer_object/table/`, etc...
+Every CRUD-ish Page will end up in the folder tree ending in the corresponding View Type's name (`ui/pages/[...]/transfer_object/create/`, `ui/pages/[...]/transfer_object/table/`, etc.).
 
 These folders can be the following:
 
@@ -166,6 +167,14 @@ Examples:
 - `/page__config_typedef.dart` contains typedefs for the above, no concrete implementation
 - `/page__actions.dart` contains Actions available in the Ribbon of the GUI
 - `/sort_comparator.dart` sort algorithms for Table(s) on the Page
+
+=== Design Theme
+The components of the Application are mainly implementing the https://material.io/design/guidelines-overview[Material Design guidelines]. Details on the looks of the Application can be found in a dedicated file `app_theme.dart`, which includes the classes `AppTheme` and `AppDesignCustomizer`.
+
+- `AppTheme` wraps the `ThemeData` widget that defines the colours and font styles used throughout the Application. (You may find further information on design themes https://flutter.dev/docs/cookbook/design[here] and https://api.flutter.dev/flutter/material/ThemeData-class.html[here].)
+- `AppDesignCustomizer` implements `JudoComponentCustomizer` which includes the methods that create customized decorations and styles used by Judo Components (`JudoInputText`, `JudoButton`, etc.).
+
+In order to change the appearance of components and widgets, you need to override the template of `app_theme.dart`. Keep in mind, however, that changing colours, customizer methods, etc. will have effect on all components and widgets using the changed configurations.
 
 == Common Override and Configuration use-cases
 
@@ -219,7 +228,9 @@ part of employee.ui.pages.actors.employee.employee.in_progress_contracts.table;
 If you would like to completely replace a template used by the generator, you need to create the template file in the
 same path as where it is in the `judo-tatami-ui2client` project.
 
-*E.g.: Replacing the `pubspec.yaml.hbs` template in the Application root:*
+*Example:*
+
+Replacing the `pubspec.yaml.hbs` template in the Application root:
 
 - Template path under https://github.com/BlackBeltTechnology/judo-tatami-client[judo-tatami-client]:  `src/main/resources/templates/flutter/pubspec.yaml.hbs`
 - Template path under `/generator-overrides/`: `generator-overrides/templates/pubspec.yaml.hbs`
@@ -233,7 +244,9 @@ behavior and only add a special case you want the generator to produce something
 For this, the method is similar to the one described above. The only difference is that you need to suffix your template
 file under `/generator-overrides/` with `.override.hbs` instead of `.hbs`. Afterwards you can include the original template content in any section of your overrided template.
 
-*E.g.: To display a custom component in Table cell for a custom data-type:*
+*Example:*
+
+To display a custom component in Table cell for a custom data-type:
 
 `generator-overrides/templates/flutter/lib/ui/pages/widgets/formatted.dart.override.hbs`:
 
@@ -266,7 +279,7 @@ Currently you cannot swap out the Widget assigned to a pre-defined data-type.
 The recommended way of doing this is the following:
 
 * model a custom data type
-* this data type should inherit from the best suited pre-shipped type (e.g.: for numeric types some numeric type -
+* this data type should inherit from the best suited pre-shipped type (e.g., for numeric types some numeric type -
 NumericInput, for textual content the String type - TextInput)
 * create an `.override.hbs` for:
 ** `/templates/flutter/lib/ui/pages/widgets/formatted.dart.hbs`: this is used for table cell rendering
@@ -276,7 +289,9 @@ NumericInput, for textual content the String type - TextInput)
 It's advised to inherit from either String/URL or some Numeric type, because handling REST communication is the easiest
 for those.
 
-*E.g.: Using a Download Component instead of TextInput*
+*Example:*
+
+Using a Download Component instead of TextInput
 
 Create the following two files:
 
@@ -390,7 +405,7 @@ Available options include:
 * Default Sort Column
 * Default Sort Order
 * List of Filters opened by default
-* Available Filter the user can choose (e.g.: if you want to limit them)
+* Available Filter the user can choose (e.g., if you want to limit them)
 * etc...
 
 ==== I would like to implement the Action triggered by an Operation call
@@ -412,7 +427,8 @@ Currently, the framework relies upon the "Back" button functionality for this.
 
 Available in `[...]/operation_output/page__config.dart` file's `backAction` method.
 
-*E.g.:*
+*Example:*
+
 ```dart
 part of employee.ui.pages.actors.employee.contract_type.create_contract.operation_output;
 
@@ -437,8 +453,10 @@ methods in the following page configs:
 * update
 * operation_input
 
-*E.g.: If we would like to set the `gireCore` attribute on a form to "1111" each time the user provides a `name` which is
-equal to "test"*
+*Example:*
+
+If you would like to set the `gireCore` attribute on a form to "1111" each time the user provides a `name` which is
+equal to "test"
 ```dart
 part of admin.ui.pages.actors.admin.admin.banks.update;
 
@@ -453,13 +471,15 @@ class ActorsAdminAdminBanksUpdateConfig {
 }
 ```
 
-==== I would like to add custom Actions to the top a Page
+==== I would like to add custom Actions to the top of a Page
 If you would like to add a Button with a custom implementation which is not part of the Project Model, you can do so by
 adding them in `page__config.dart` files.
 
 Method name is fixed to: `extendActions`. The parameters of this method vary based on screen type!
 
-*E.g.: adding a Button which prints out parameters to the end of modelled Actions:*
+*Example:*
+
+Adding a Button which prints out parameters to the end of modelled Actions.
 
 ```dart
 part of admin.ui.pages.actors.admin.admin.applications.update;
@@ -492,6 +512,61 @@ class ActorsAdminAdminApplicationsUpdateConfig {
 
 ```
 
+==== I would like to change the appearance of a widget
+
+You can change the appearance of widgets by overriding the template `app_theme.dart.hbs` with your own copy of it which includes your custom design configurations. To do so, follow the steps described xref:_general_replacing_templates_completely[here].
+
+*Example:*
+
+Specifying a different shade of grey for disabled input fields.
+
+- changing the colour of the content and label (`textTheme` and `inputDecorationTheme` are overridden)
+```dart
+  @override
+  ThemeData getInputThemeCustomizer(ThemeData theme, bool disabled, bool readOnly, bool inCard) {
+    return theme.copyWith(
+        textTheme: theme.textTheme.copyWith(
+          subtitle1: (disabled || readOnly) ? theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w500, color: Color(0xffbdbdbd)) :
+            theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w500),
+        ),
+        primaryColor: (disabled || readOnly) ? theme.iconTheme.color : theme.colorScheme.secondary,
+        inputDecorationTheme: (disabled || readOnly)
+            ? theme.inputDecorationTheme.copyWith(filled: false,  labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Color(0xffbdbdbd)),)
+            : inCard
+                ? theme.inputDecorationTheme.copyWith(
+                    fillColor: theme.backgroundColor,
+                  )
+                : null);
+  }
+```
+
+- changing the colour of the input fields underline border (`color` of `BorderSide` is overridden)
+```dart
+      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+/// ...
+        //disabled underline colour can be changed here or even the border type can be changed to OutlineInputBorder
+        disabledBorder: UnderlineInputBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color: Color(0xffbdbdbd))),
+      ),
+```
+
+- changing the colour of the icon (`prefixIcon` is overridden)
+```dart
+  @override
+  InputDecoration getInputDecoration(
+      ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
+    return InputDecoration(
+      labelText: label != null ? (mandatory ? label + ' *' : label) : null,
+      prefixIcon: errorMessage != null && prefixIcon != null
+          ? Icon(
+              prefixIcon.icon,
+              color: errorColor,
+            )
+          : (disabled || readOnly) ? Icon(prefixIcon.icon, color: Color(0xffbdbdbd),) : prefixIcon, //prefix icon colour can be changed here
+/// ...
+```
+
+
 == Speeding up build times in development
 
 By default a `mvn clean install` command produces a production artifact. This means that it does all the optimizations
@@ -510,8 +585,7 @@ mvn clean install
 
 === Build Clients when there were no model changes
 
-If you haven't made any model changes just want to do a rebuild to e.g. test the outcome of changes, you can skip the
-model transformation step.
+If you haven't made any model changes just want to do a rebuild to (e.g., to test the outcome of changes, you can skip the model transformation step).
 
 ```
 mvn clean install -DskipModels
