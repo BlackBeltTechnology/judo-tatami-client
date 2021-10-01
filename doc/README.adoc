@@ -188,6 +188,7 @@ part of employee.ui.pages.actors.employee.employee.in_progress_contracts.table;
 /// ...
 ```
 
+[#replacing-templates-completely]
 ==== [GENERAL] Replacing templates completely
 If you would like to completely replace a template used by the generator, you need to create the template file in the
 same path as where it is in the `judo-tatami-ui2client` project.
@@ -478,7 +479,7 @@ class ActorsAdminAdminApplicationsUpdateConfig {
 
 ==== I would like to change the appearance of a widget
 
-You can change the appearance of widgets by overriding the template `app_theme.dart.hbs` with your own copy of it which includes your custom design configurations. To do so, follow the steps described xref:_general_replacing_templates_completely[here].
+You can change the appearance of widgets by overriding the template `app_theme.dart.hbs` with your own copy of it which includes your custom design configurations. To do so, follow the steps of <<replacing-templates-completely>>.
 
 *Example:*
 
