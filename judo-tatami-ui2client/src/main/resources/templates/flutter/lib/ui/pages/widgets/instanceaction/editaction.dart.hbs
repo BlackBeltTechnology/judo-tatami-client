@@ -1,4 +1,5 @@
 () async {
+    pageStore.pageState.disabledByLoading = true;
     {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}.clone(targetStore);
     var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
         arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
@@ -6,4 +7,5 @@
         await pageStore.update{{ className page.dataElement.target.name }}(cloned, targetStore)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
+    pageStore.pageState.disabledByLoading = false;
 }
