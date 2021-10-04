@@ -135,10 +135,10 @@ Examples:
 === Design Theme
 The components of the Application are mainly implementing the https://material.io/design/guidelines-overview[Material Design guidelines]. Details on the looks of the Application can be found in a dedicated file `app_theme.dart`, which includes the classes `AppTheme` and `AppDesignCustomizer`.
 
-- `AppTheme` wraps the `ThemeData` widget that defines the colours and font styles used throughout the Application. (You may find further information on design themes https://flutter.dev/docs/cookbook/design[here] and https://api.flutter.dev/flutter/material/ThemeData-class.html[here].)
+- `AppTheme` wraps the `ThemeData` Widget that defines the colours and font styles used throughout the Application. (You may find further information on design themes https://flutter.dev/docs/cookbook/design[here] and https://api.flutter.dev/flutter/material/ThemeData-class.html[here].)
 - `AppDesignCustomizer` implements `JudoComponentCustomizer` which includes the methods that create customized decorations and styles used by Judo Components (`JudoInputText`, `JudoButton`, etc.).
 
-In order to change the appearance of components and widgets, you need to override the template of `app_theme.dart`. Keep in mind, however, that changing colours, customizer methods, etc. will have effect on all components and widgets using the changed configurations.
+In order to change the appearance of Widgets, you need to override the template of `app_theme.dart`. Keep in mind, however, that changing colours, customizer methods, etc. will have effect on all Widgets using the changed configurations.
 
 == Common Override and Configuration use-cases
 
@@ -477,9 +477,9 @@ class ActorsAdminAdminApplicationsUpdateConfig {
 
 ```
 
-==== I would like to change the appearance of a widget
+==== I would like to change the appearance of a Widget
 
-You can change the appearance of widgets by overriding the template `app_theme.dart.hbs` with your own copy of it which includes your custom design configurations. To do so, follow the steps of <<replacing-templates-completely>>.
+You can change the appearance of Widgets by overriding the template `app_theme.dart.hbs` with your own copy of it which includes your custom design configurations. To do so, follow the steps of <<replacing-templates-completely>>.
 
 *Example:*
 
@@ -508,7 +508,7 @@ Specifying a different shade of grey for disabled input fields.
 - changing the colour of the input fields underline border (`color` of `BorderSide` is overridden)
 ```dart
       inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-/// ...
+        /// ...
         //disabled underline colour can be changed here or even the border type can be changed to OutlineInputBorder
         disabledBorder: UnderlineInputBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color: Color(0xffbdbdbd))),
@@ -528,7 +528,7 @@ Specifying a different shade of grey for disabled input fields.
               color: errorColor,
             )
           : (disabled || readOnly) ? Icon(prefixIcon.icon, color: Color(0xffbdbdbd),) : prefixIcon, //prefix icon colour can be changed here
-/// ...
+      /// ...
 ```
 
 
