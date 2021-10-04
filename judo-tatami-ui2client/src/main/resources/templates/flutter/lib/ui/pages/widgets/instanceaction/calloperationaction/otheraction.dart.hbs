@@ -13,8 +13,8 @@
             await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
                 arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
         }
-    {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
-        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
+        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{/ if }}
 {{ else }}
     {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}targetStore{{/ if }})
@@ -24,7 +24,7 @@
             text: '${AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
         ))
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-    {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
-        await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
+        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{/ if }}
 {{/ if }}

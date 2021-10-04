@@ -7,10 +7,8 @@ targetStore.{{ variable relation.name }} != null ?
             var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
                 arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
             {{# if (isRefreshablePage page) }}
-                if (response != null) {
-                    pageStore.refresh{{ className relation.owner.name }}(targetStore)
-                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                }
+                pageStore.refresh{{ className relation.owner.name }}(targetStore)
+                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{/ if }}
         }
     ) : null,

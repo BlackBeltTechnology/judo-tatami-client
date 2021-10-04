@@ -50,10 +50,10 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{# if relation.isRelationBehaviourTypeCreateValidatable }}
     @action
-    Future<{{ storeClassName relation.target }}> validate({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
+    Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore);
+            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
         } on ApiException catch (error) {
             errorMessage = "Could not validate {{ relation.name }}";
             throw error;

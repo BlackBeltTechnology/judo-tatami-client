@@ -11,16 +11,16 @@
 
 part of {{ pageLibraryName page }};
 {{# if page.isPageTypeView }}
-{{> flutter/lib/ui/pages/pagetypesfragments/viewpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/viewpagestore.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeTable }}
-{{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeCreate }}
-{{> flutter/lib/ui/pages/pagetypesfragments/createpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/createpagestore.dart.hbs }}
 {{/ if }}
 {{# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate }}
-{{> flutter/lib/ui/pages/pagetypesfragments/editpagestore.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/editpagestore.dart.hbs }}
 {{/ or }}
 {{# if page.isPageTypeDashboard }}
     {{# if page.relationType.isCollection }}
@@ -33,7 +33,11 @@ part of {{ pageLibraryName page }};
     {{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagestore.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
+    {{# if page.dataElement.target.isMapped }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/viewpagestore.dart.hbs }}
+    {{ else }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
+    {{/ if }}
 {{/ if }}
 
 
@@ -42,28 +46,32 @@ class {{ pageClassName page }} extends StatefulWidget {
 
 {{# if page.isPageTypeDashboard }}
     {{# if page.relationType.isCollection }}
-{{> flutter/lib/ui/pages/pagetypesfragments/tablepagefragment.dart.hbs }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/tablepagefragment.dart.hbs }}
     {{ else }}
-{{> flutter/lib/ui/pages/pagetypesfragments/dashboardpagefragment.dart.hbs }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/dashboardpagefragment.dart.hbs }}
     {{/ if }}
 {{/ if }}
 {{# if page.isPageTypeTable }}
-{{> flutter/lib/ui/pages/pagetypesfragments/tablepagefragment.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/tablepagefragment.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeView }}
-{{> flutter/lib/ui/pages/pagetypesfragments/viewpagefragment.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/viewpagefragment.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeCreate }}
-{{> flutter/lib/ui/pages/pagetypesfragments/createpagefragment.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/createpagefragment.dart.hbs }}
 {{/ if }}
 {{# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate }}
-{{> flutter/lib/ui/pages/pagetypesfragments/editpagefragment.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/editpagefragment.dart.hbs }}
 {{/ or }}
 {{# if page.isPageTypeOperationInput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagefragment.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/operationinputpagefragment.dart.hbs }}
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
-{{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagefragment.dart.hbs }}
+    {{# if page.dataElement.target.isMapped }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/viewpagefragment.dart.hbs }}
+    {{ else }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagefragment.dart.hbs }}
+    {{/ if }}
 {{/ if }}
 
     {{# if (isInputWidgetMapNeed page) }}
@@ -95,18 +103,18 @@ class {{ pageClassName page }} extends StatefulWidget {
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeTable ~}}
-                        {{~# unless page.dataElement.isAccess ~}}
+                        {{~# if (isOwnerRequired page) ~}}
                     , ownerStore
-                        {{~/ unless ~}}
+                        {{~/ if ~}}
                     , pageStore
                     , pageConfig
                     {{~/ if ~}}
 
                     {{~# if page.isPageTypeView ~}}
                     , targetStore
-                        {{~# unless page.dataElement.isAccess ~}}
+                        {{~# if (isOwnerRequired page) ~}}
                     , ownerStore
-                        {{~/ unless ~}}
+                        {{~/ if ~}}
                     , pageStore
                     , pageConfig
                     {{~/ if ~}}
@@ -117,9 +125,9 @@ class {{ pageClassName page }} extends StatefulWidget {
 
                     {{~# if page.isPageTypeCreate ~}}
                     , targetStore
-                        {{~# unless page.dataElement.isAccess ~}}
+                        {{~# if (isOwnerRequired page) ~}}
                     , ownerStore
-                        {{~/ unless ~}}
+                        {{~/ if ~}}
                     , pageStore
                     , pageConfig
                     {{~/ if ~}}
@@ -154,18 +162,18 @@ class {{ pageClassName page }} extends StatefulWidget {
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeTable ~}}
-                {{~# unless page.dataElement.isAccess ~}}
+                {{~# if (isOwnerRequired page) ~}}
                 , ownerStore
-                {{~/ unless ~}}
+                {{~/ if ~}}
                 , pageStore
                 , pageConfig
                 {{~/ if ~}}
 
                 {{~# if page.isPageTypeView ~}}
                 , targetStore
-                {{~# unless page.dataElement.isAccess ~}}
+                {{~# if (isOwnerRequired page) ~}}
                 , ownerStore
-                {{~/ unless ~}}
+                {{~/ if ~}}
                 , pageStore
                 , pageConfig
                 {{~/ if ~}}
@@ -176,9 +184,9 @@ class {{ pageClassName page }} extends StatefulWidget {
 
                 {{~# if page.isPageTypeCreate ~}}
                 , targetStore
-                {{~# unless page.dataElement.isAccess ~}}
+                {{~# if (isOwnerRequired page) ~}}
                 , ownerStore
-                {{~/ unless ~}}
+                {{~/ if ~}}
                 , pageStore
                 , pageConfig
                 {{~/ if ~}}

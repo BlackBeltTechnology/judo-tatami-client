@@ -1,5 +1,5 @@
 () async {
-    var res = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
+    var res = await pageStore.validate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore)
         .catchError((error) => ErrorHandler.showErrorSnack(
             context,
             error.message,

@@ -2,7 +2,7 @@
 {{# if addDebugToTemplate }}//START dialog.dart.hbs-----{{ relation.name }}----------------------------------------------------------------------------------------------{{/ if }}
 await judoSelect{{ dialogClassName page relation.name }}(
     context: context,
-    ownerStore: {{~# if page.isPageTypeTable ~}}{{~# unless page.dataElement.isAccess ~}}owner{{ else }}target{{/ unless }}{{ else }}target{{/ if }}Store,
+    ownerStore: {{~# if page.isPageTypeTable ~}}{{~# if (isOwnerRequired page) ~}}owner{{ else }}target{{/ if }}{{ else }}target{{/ if }}Store,
     pageStore: pageStore,
     pageConfig: pageConfig,
     {{# if addDialog }}

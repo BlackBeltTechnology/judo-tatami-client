@@ -2,12 +2,14 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
     var relationType = self.getRelationType();
     var pageDefinition = self.getPageDefinition();
     var pageType = pageDefinition.pageType;
+    var isMappedOperationTarget = pageDefinition.getOperationParameterType().isDefined() and pageDefinition.getOperationParameterType().target.isMapped;
 
     if (relationType.isDefined()) {
     
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
         if (pageType == UI!ui::PageType#VIEW or
-            (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection)) {
+            (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection) or
+            (pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget)) {
             
             self.createViewCreateUpdateDeleteActions(relationType, pageDefinition, application, preview);
             
@@ -23,7 +25,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
             }
         }
         
-        if (pageType == UI!ui::PageType#UPDATE) {
+        if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
             if (not self.disabled) {
                 self.createSetUnsetActions(relationType, pageDefinition);
             }
@@ -42,7 +44,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
             }*/
         }
         
-        if (pageType == UI!ui::PageType#OPERATION_OUTPUT) {
+        if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
             self.createViewAction(relationType, pageDefinition, application, preview);
         }
 

@@ -130,7 +130,7 @@ operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(app
 
 operation ESM!esm::`operation`::Operation mapUpdatePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     var opOutputPageUpdate = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE and p.dataElement.eContainer().eContainer() == clazz);
-    if (opOutputPage.isUndefined()) {
+    if (opOutputPageUpdate.isUndefined()) {
         opOutputPageUpdate = self.createUpdatePageForOperationOutput(application, clazz);
         application.pages.add(opOutputPageUpdate);
     }

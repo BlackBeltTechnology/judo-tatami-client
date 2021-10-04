@@ -117,7 +117,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
         bool {{ fqVariable relation.name }}SortAsc;
 
         @action
-        void {{ fqVariable relation.name }}SetSort({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
+        void {{ fqVariable relation.name }}SetSort({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
 
             if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
               {{ fqVariable relation.name }}SortAsc = true;
@@ -133,7 +133,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
                 sortAsc: {{ fqVariable relation.name }}SortAsc,
             );
             {{# if relation.isOrderable }}
-                get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{/ if }}
         }
     {{ else }}

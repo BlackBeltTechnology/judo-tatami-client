@@ -2,12 +2,14 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
     var relationType = self.getRelationType();
     var pageDefinition = self.getPageDefinition();
     var pageType = pageDefinition.pageType;
+    var isMappedOperationTarget = pageDefinition.getOperationParameterType().isDefined() and pageDefinition.getOperationParameterType().target.isMapped;
 
     if (relationType.isDefined()) {
 
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
         if (pageType == UI!ui::PageType#VIEW or
-            (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection)) {
+            (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection) or
+            (pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget)) {
             
             self.createViewUpdateDeleteActions(relationType, pageDefinition, application, preview);
             
@@ -28,7 +30,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
             }
         }
         
-        if (pageType == UI!ui::PageType#UPDATE) {
+        if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
             if (not self.disabled) {
                 self.createRemoveAddSetActions(relationType, pageDefinition);
             }
@@ -49,7 +51,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
             }*/
         }
         // **** OUTPUT PAGE:
-        if (pageType == UI!ui::PageType#OPERATION_OUTPUT) {
+        if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
             self.createViewAction(relationType, pageDefinition, application, preview);
         }
         
@@ -74,13 +76,11 @@ operation UI!ui::Table createRemoveAddSetActions(relationType : UI!ui::data::Rel
     if (relationType.getIsRelationBehaviourTypeRemovable()) {
         self.createRemoveAction(relationType, pageDefinition);
     }
-    if (relationType.getIsRelationBehaviourTypeSetable() or relationType.getIsRelationBehaviourTypeAddable()){
-        if (relationType.getIsRelationBehaviourTypeSetable()) {
-            self.createSetAction(relationType, pageDefinition);
-        }
-        if (relationType.getIsRelationBehaviourTypeAddable()) {
-            self.createAddAction(relationType, pageDefinition);
-        }
+    if (relationType.getIsRelationBehaviourTypeSetable()) {
+        self.createSetAction(relationType, pageDefinition);
+    }
+    if (relationType.getIsRelationBehaviourTypeAddable()) {
+        self.createAddAction(relationType, pageDefinition);
     }
 }
 

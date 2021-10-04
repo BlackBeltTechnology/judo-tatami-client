@@ -31,7 +31,7 @@ typedef {{ pageClassName page }}BackAction = Future<void> Function({
     {{ pageStoreClassName page }} pageStore,
 });
 
-{{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput }}
+{{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput page.isPageTypeOperationOutputUpdate }}
     {{# each (getInputWidgets page.containers.[0]) as |input| }}
         typedef {{ postInputChangeTypeName page input }} = Function(dynamic value, {
             {{ pageStoreClassName page }} pageStore,

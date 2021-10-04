@@ -1,8 +1,8 @@
 () async {
-    var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless page.dataElement.isAccess }},
-        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ unless }});
+    var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# if (isOwnerRequired page) }},
+        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ if }});
     if (created != null) {
-        pageStore.create{{ fqClass page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore ,{{/ unless }}created)
+        pageStore.create{{ fqClass page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore ,{{/ if }}created)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
 }

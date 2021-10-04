@@ -25,18 +25,18 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         {{~/ if ~}}
 
         {{~# if page.isPageTypeTable ~}}
-            {{~# unless page.dataElement.isAccess ~}}
+            {{~# if (isOwnerRequired page) ~}}
         , {{ storeClassName page.dataElement.owner }} ownerStore
-            {{~/ unless ~}}
+            {{~/ if ~}}
         , {{ pageStoreClassName page }} pageStore
         , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
         {{~# if page.isPageTypeView ~}}
         , {{ storeClassName page.dataElement.target }} targetStore
-        {{~# unless page.dataElement.isAccess ~}}
+        {{~# if (isOwnerRequired page) ~}}
         , {{ storeClassName page.dataElement.owner }} ownerStore
-        {{~/ unless ~}}
+        {{~/ if ~}}
         , {{ pageStoreClassName page }} pageStore
         , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
@@ -47,9 +47,9 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
 
         {{~# if page.isPageTypeCreate ~}}
         , {{ storeClassName page.dataElement.target }} targetStore
-        {{~# unless page.dataElement.isAccess ~}}
+        {{~# if (isOwnerRequired page) ~}}
         , {{ storeClassName page.dataElement.owner }} ownerStore
-        {{~/ unless ~}}
+        {{~/ if ~}}
         , {{ pageStoreClassName page }} pageStore
         , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}

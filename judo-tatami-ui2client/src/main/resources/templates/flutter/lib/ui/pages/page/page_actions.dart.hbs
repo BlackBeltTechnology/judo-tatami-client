@@ -30,7 +30,11 @@ class {{ pageActionsClassName page }} extends PageActions {
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationinputpagefragment.dart.hbs }}
     {{/ if }}
     {{# if page.isPageTypeOperationOutput }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
+        {{# if page.dataElement.target.isMapped }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/viewpagefragment.dart.hbs }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
+        {{/ if }}
     {{/ if }}
     {{# if page.isPageTypeDashboard }}
         {{# if page.relationType.isCollection }}

@@ -3,7 +3,7 @@
 class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with _${{ pageStoreClassName page }} {}
 
 abstract class _{{ pageStoreClassName page }} with Store {
-    {{# with page.relationType as |relation| }}
+    {{# with page.dataElement as |relation| }}
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
     final tableService = locator<TableService>();
 
@@ -76,15 +76,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
         {{/ if }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeRefreshable }}
+    {{# if relation.target.isClassBehaviourTypeRefreshable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/refresh_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeUpdatable }}
+    {{# if relation..target.isClassBehaviourTypeUpdatable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/update_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeDeletable }}
+    {{# if relation.target.isClassBehaviourTypeDeletable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/delete_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 

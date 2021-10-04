@@ -17,7 +17,7 @@ class {{ pageConfigClassName page }} {
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;
     {{/ if }}
-    {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput }}
+    {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput page.isPageTypeOperationOutputUpdate }}
         {{# each (getInputWidgets container) as |input| }}
             {{ postInputChangeTypeName page input }} post{{ className input.attributeType.name }}Changed;
         {{/ each }}
