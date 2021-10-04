@@ -1,7 +1,7 @@
 class {{ ownClassName }} extends RestSerializable {
     dynamic lastItem;
-    int limit;
-    bool reverse;
+    int? limit;
+    bool? reverse;
 
     {{ ownClassName }}();
 
@@ -32,7 +32,7 @@ class {{ ownClassName }} extends RestSerializable {
         return json;
     }
 
-    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    static List<{{ ownClassName }}> listFromJson(List<dynamic>? json) {
         return json == null
             ? <{{ ownClassName }}>[]
             : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
@@ -72,8 +72,8 @@ class {{ ownClassName }} extends RestSerializable {
 
     {{ ownClassName }} copyWith({
         dynamic lastItem,
-        int limit,
-        bool reverse,
+        int? limit,
+        bool? reverse,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
         lastItem ??= this.lastItem;

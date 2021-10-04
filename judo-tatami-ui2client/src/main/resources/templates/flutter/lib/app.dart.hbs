@@ -41,7 +41,7 @@ Future<bool> hasActorMenuAccess() async {
 
     try {
         var principal = await _actorRepository.getPrincipal();
-        if (principal.email.isNotEmpty) {
+        if (principal.email != null && principal.email!.isNotEmpty) {
             return true;
         } else {
             return false;
@@ -61,13 +61,13 @@ class {{ fqClass application.name }}Application extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance?.addPostFrameCallback((_) {
             ErrorHandler.navigateToBuiltInPage();
         });
         return MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales:  AppLocalizations.supportedLocales,
-            localeResolutionCallback: (Locale locale, Iterable<Locale> supportedLocales) {
+            localeResolutionCallback: (Locale? locale, Iterable<Locale> supportedLocales) {
                 return appConfig.localeResolutionCallback(locale, supportedLocales);
             },
             title: '{{ modelName application.name }}',
@@ -78,9 +78,9 @@ class {{ fqClass application.name }}Application extends StatelessWidget {
 }
 
 class {{ fqClass application.name }}ApplicationPage extends StatefulWidget {
-    final String title;
+    final String? title;
 
-    {{ fqClass application.name }}ApplicationPage({Key key, this.title}) : super(key: key);
+    {{ fqClass application.name }}ApplicationPage({Key? key, this.title}) : super(key: key);
 
     @override
     {{ fqClass application.name }}ApplicationPageState createState() => {{ fqClass application.name }}ApplicationPageState();
@@ -128,8 +128,8 @@ class {{ fqClass application.name }}Drawer extends StatefulWidget {
 }
 
 class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass application.name }}Drawer> {
-    Future<bool> _hasActorMenuAccess;
-    Auth _auth;
+    late Future<bool> _hasActorMenuAccess;
+    late Auth _auth;
 
     @override
     void initState() {
@@ -228,7 +228,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
     }
 
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState, String _selected) {
-        return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed) ? Column(
+        return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed!) ? Column(
             children: DrawerItemsConfig.getFilteredNavigationItems({{ fqClass application.name }}NavigationItems.navigationItems, _auth)
                                 .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected, setState))
                                 .toList(),

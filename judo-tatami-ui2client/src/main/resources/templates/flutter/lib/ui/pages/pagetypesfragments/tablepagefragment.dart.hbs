@@ -20,7 +20,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final tableService = locator<TableService>();
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
-    {{ pageActionsClassName page }} pageActions;
+    late {{ pageActionsClassName page }} pageActions;
 
     _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
         if (pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters.isNotEmpty) {

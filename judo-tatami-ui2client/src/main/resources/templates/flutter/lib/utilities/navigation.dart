@@ -2,8 +2,8 @@ part of judo.utility;
 
 class NavigationItem {
   const NavigationItem({
-    this.route,
-    this.leading,
+    required this.route,
+    required this.leading,
     this.title = '',
     this.items = const [],
     this.isGroup = false,

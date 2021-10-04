@@ -14,17 +14,17 @@ class {{ pageConfigClassName page }} {
         {{/ each }}
     {{/ with }}
     {{# if page.isPageTypeOperationInput }}
-        {{ operationCallClassName page }} operationCall;
-        {{ operationCallSuccessClassName page }} operationCallSuccess;
+        {{ operationCallClassName page }}? operationCall;
+        {{ operationCallSuccessClassName page }}? operationCallSuccess;
     {{/ if }}
     {{# and page.isPageTypeCreate page.dataElement.isAccess }}
         {{ createCallSuccessClassName page }} createCallSuccess;
     {{/ and }}
     {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput }}
         {{# each (getInputWidgets container) as |input| }}
-            {{ postInputChangeTypeName page input }} post{{ className input.attributeType.name }}Changed;
+            {{ postInputChangeTypeName page input }}? post{{ className input.attributeType.name }}Changed;
         {{/ each }}
     {{/ or }}
-    {{ pageClassName page }}BackAction backAction;
-    {{ pageClassName page }}ExtendActions extendActions;
+    {{ pageClassName page }}BackAction? backAction;
+    {{ pageClassName page }}ExtendActions? extendActions;
 }

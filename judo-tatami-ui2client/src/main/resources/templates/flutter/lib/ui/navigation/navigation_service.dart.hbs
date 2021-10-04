@@ -29,21 +29,21 @@ class NavigationService {
     }
 
     bool bookmarkablePageMatched = bookmarkableRoutes.any((element) {
-      var regExp = pathToRegExp(element.path);
+      var regExp = pathToRegExp(element.path!);
       return regExp.hasMatch(fragment);
     });
 
     return bookmarkablePageMatched ? fragment : '/';
   }
 
-  static Future<PageNavigation> whereToGo(PageNavigation pageNavigation, [Object target, Object owner]) async {
+  static Future<PageNavigation?> whereToGo(PageNavigation? pageNavigation, [Object? target, Object? owner]) async {
     NavigationState navigationState = locator<NavigationState>();
     if(pageNavigation == null) return null;
 
     if(pageNavigation.pageType == PageType.View) {
         if (target == null) {
             if (pageNavigation.crudFunctions[Crud.Read] != null) {
-                var result = await pageNavigation.crudFunctions[Crud.Read]();
+                var result = await pageNavigation.crudFunctions[Crud.Read]!();
                 if (result != null) {
                     pageNavigation.targetStore = result;
                     return pageNavigation;
@@ -56,7 +56,7 @@ class NavigationService {
     if(pageNavigation.pageType == PageType.Create) {
         if(target != null) {
             if (pageNavigation.crudFunctions[Crud.Create] != null) {
-                var result = await pageNavigation.crudFunctions[Crud.Create](target);
+                var result = await pageNavigation.crudFunctions[Crud.Create]!(target);
                 if (result != null) {
                     navigationState.navigateTo(pageNavigation.viewPage.route);
                     return pageNavigation.viewPage;

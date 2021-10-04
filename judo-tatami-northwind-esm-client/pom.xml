@@ -21,7 +21,8 @@
         <client-project-name>${project.artifactId}</client-project-name>
         
         <slf4j-version>1.6.2</slf4j-version>
-        
+
+        <flutter-version>2.5.2</flutter-version>
         <flutter-home>${project.parent.basedir}/.flutter</flutter-home>
         <flutter-maven-plugin-version>1.0.1</flutter-maven-plugin-version>
     </properties>
@@ -91,7 +92,7 @@
                             <goal>install-flutter</goal>
                         </goals>
                         <configuration>
-                            <flutterVersion>2.2.3</flutterVersion>
+                            <flutterVersion>${flutter-version}</flutterVersion>
                             <flutterChannel>stable</flutterChannel>
                         </configuration>
                     </execution>
@@ -103,7 +104,7 @@
                             <goal>install-flutter</goal>
                         </goals>
                         <configuration>
-                            <flutterVersion>2.2.3</flutterVersion>
+                            <flutterVersion>${flutter-version}</flutterVersion>
                             <flutterChannel>stable</flutterChannel>
                         </configuration>
                     </execution>
@@ -369,7 +370,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:extract_to_arb --output-dir=lib/external_user/l10n/arb lib/external_user/l10n/app_localizations.dart</arguments>
+                                    <arguments>pub run intl_generator:extract_to_arb --output-dir=lib/external_user/l10n/arb lib/external_user/l10n/app_localizations.dart</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -379,7 +380,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:generate_from_arb --output-dir=lib/external_user/l10n/dart/ --no-use-deferred-loading lib/external_user/l10n/app_localizations.dart lib/external_user/l10n/arb/intl_messages.arb</arguments>
+                                    <arguments>pub run intl_generator:generate_from_arb --output-dir=lib/external_user/l10n/dart/ --no-use-deferred-loading lib/external_user/l10n/app_localizations.dart lib/external_user/l10n/arb/intl_messages.arb</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__externaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -468,7 +469,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:extract_to_arb --output-dir=lib/internal_user/l10n/arb lib/internal_user/l10n/app_localizations.dart</arguments>
+                                    <arguments>pub run intl_generator:extract_to_arb --output-dir=lib/internal_user/l10n/arb lib/internal_user/l10n/app_localizations.dart</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -478,7 +479,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:generate_from_arb --output-dir=lib/internal_user/l10n/dart/ --no-use-deferred-loading lib/internal_user/l10n/app_localizations.dart lib/internal_user/l10n/arb/intl_messages.arb</arguments>
+                                    <arguments>pub run intl_generator:generate_from_arb --output-dir=lib/internal_user/l10n/dart/ --no-use-deferred-loading lib/internal_user/l10n/app_localizations.dart lib/internal_user/l10n/arb/intl_messages.arb</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__internaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -567,7 +568,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:extract_to_arb --output-dir=lib/auth_external_user/l10n/arb lib/auth_external_user/l10n/app_localizations.dart</arguments>
+                                    <arguments>pub run intl_generator:extract_to_arb --output-dir=lib/auth_external_user/l10n/arb lib/auth_external_user/l10n/app_localizations.dart</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -577,7 +578,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:generate_from_arb --output-dir=lib/auth_external_user/l10n/dart/ --no-use-deferred-loading lib/auth_external_user/l10n/app_localizations.dart lib/auth_external_user/l10n/arb/intl_messages.arb</arguments>
+                                    <arguments>pub run intl_generator:generate_from_arb --output-dir=lib/auth_external_user/l10n/dart/ --no-use-deferred-loading lib/auth_external_user/l10n/app_localizations.dart lib/auth_external_user/l10n/arb/intl_messages.arb</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authexternaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -666,7 +667,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:extract_to_arb --output-dir=lib/auth_internal_user/l10n/arb lib/auth_internal_user/l10n/app_localizations.dart</arguments>
+                                    <arguments>pub run intl_generator:extract_to_arb --output-dir=lib/auth_internal_user/l10n/arb lib/auth_internal_user/l10n/app_localizations.dart</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>
@@ -676,7 +677,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:generate_from_arb --output-dir=lib/auth_internal_user/l10n/dart/ --no-use-deferred-loading lib/auth_internal_user/l10n/app_localizations.dart lib/auth_internal_user/l10n/arb/intl_messages.arb</arguments>
+                                    <arguments>pub run intl_generator:generate_from_arb --output-dir=lib/auth_internal_user/l10n/dart/ --no-use-deferred-loading lib/auth_internal_user/l10n/app_localizations.dart lib/auth_internal_user/l10n/arb/intl_messages.arb</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__authinternaluser</workingDirectory>
                                 </configuration>
                             </execution>

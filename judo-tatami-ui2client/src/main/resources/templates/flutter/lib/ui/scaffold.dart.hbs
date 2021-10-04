@@ -20,11 +20,11 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 /// A responsive scaffold for our application.
 /// Displays the navigation drawer alongside the [Scaffold] if the screen/window size is large enough
 class {{ fqClass application.name }}Scaffold extends StatelessWidget {
-    const {{ fqClass application.name }}Scaffold({@required this.body, this.floatingActionButton, Key key}) : super(key: key);
+    const {{ fqClass application.name }}Scaffold({required this.body, this.floatingActionButton, Key? key}) : super(key: key);
 
     final Widget body;
 
-    final Widget floatingActionButton;
+    final Widget? floatingActionButton;
 
     @override
     Widget build(BuildContext context) {
@@ -96,7 +96,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 if (navigation.currentPageActions != null &&
                     navigation.currentPageActions.getBackIcon(context) != null)
-                  navigation.currentPageActions.getBackIcon(context),
+                  navigation.currentPageActions.getBackIcon(context)!,
                 Expanded(
                   flex: 1,
                   child: Column(

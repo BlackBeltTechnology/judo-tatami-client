@@ -6,7 +6,7 @@ class ErrorMessage extends _ErrorMessage with _$ErrorMessage {}
 
 abstract class _ErrorMessage with Store {
     @observable
-    String message;
+    String? message;
 
     @action
     void setMessage(String newMessage) {

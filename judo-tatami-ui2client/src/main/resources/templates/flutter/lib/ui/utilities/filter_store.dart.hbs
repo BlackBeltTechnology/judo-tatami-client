@@ -15,16 +15,16 @@ enum FilterType {
 }
 
 class FilterStore extends _FilterStore with _$FilterStore {
-  String attributeLabel;
+  late String attributeLabel;
 
-  String attributeName;
+  late String attributeName;
 
-  FilterType filterType;
+  late FilterType filterType;
 
   /// Just for Enumerations
-  List enumValues;
+  List? enumValues;
 
-  FilterStore({this.attributeLabel, this.attributeName, this.filterType, this.enumValues})
+  FilterStore({required this.attributeLabel, required this.attributeName, required this.filterType, this.enumValues})
       : super(attributeLabel, attributeName, filterType, enumValues: enumValues);
 
   FilterStore.clone(FilterStore filterStore) : super.clone(filterStore);
@@ -32,7 +32,7 @@ class FilterStore extends _FilterStore with _$FilterStore {
 
 abstract class _FilterStore with Store {
   _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues}) {
-    filterOperation = defaultFilterOperation[filterType.toString().split('.').last];
+    filterOperation = defaultFilterOperation[filterType.toString().split('.').last]!;
   }
 
   _FilterStore.clone(FilterStore filterStore) {
@@ -40,26 +40,26 @@ abstract class _FilterStore with Store {
     this.attributeName = filterStore.attributeName;
     this.filterType = filterStore.filterType;
     if (filterStore.enumValues != null) {
-        this.enumValues = List.of(filterStore.enumValues);
+        this.enumValues = List.of(filterStore.enumValues!);
     }
     this.filterOperation = filterStore.filterOperation;
     this.filterValue = filterStore.filterValue;
     this.widgetLabel = filterStore.widgetLabel;
   }
 
-  String attributeLabel;
+  late String attributeLabel;
 
-  String attributeName;
+  late String attributeName;
 
-  FilterType filterType;
+  late FilterType filterType;
 
-  List enumValues;
-
-  @observable
-  String filterOperation;
+  List? enumValues;
 
   @observable
-  dynamic filterValue;
+  late String filterOperation;
+
+  @observable
+  late dynamic filterValue;
 
   @observable
   String widgetLabel = '';

@@ -91,7 +91,7 @@ class NavigationRegistry {
     {{/ each }}
   }
 
-  PageNavigation getPageNavigationByRoute (String route) {
+  PageNavigation? getPageNavigationByRoute (String route) {
     switch(route) {
     {{# each layout.pageContainers as |container| }}
         {{# with container.owner as |page| }}
@@ -110,8 +110,8 @@ class NavigationRegistry {
     }
   }
 
-  static Object pageNavigationArgumentObject({PageNavigation pageNavigation, Object target, Object owner}) {
-    switch(pageNavigation.route) {
+  static Object? pageNavigationArgumentObject({PageNavigation? pageNavigation, Object? target, Object? owner}) {
+    switch(pageNavigation?.route) {
     {{# each layout.pageContainers as |container| }}
         {{# with container.owner as |page| }}
             {{# with page.relationType as |relation| }}

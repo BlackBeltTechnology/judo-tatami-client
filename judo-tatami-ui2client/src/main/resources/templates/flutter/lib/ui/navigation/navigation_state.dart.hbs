@@ -33,7 +33,7 @@ abstract class _NavigationState with Store {
     final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
 
     String currentRoute = Routes.{{ pageClassVariableName application.dashboard }};
-    PageNavigation currentPageNavigation;
+    PageNavigation? currentPageNavigation;
     final List<String> stack = [];
     final List<PageActions> actionStack = [];
 
@@ -77,7 +77,7 @@ abstract class _NavigationState with Store {
             stack.clear();
             actionStack.clear();
 
-            var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation);
+            var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!);
             if(targetPageNavigation != null) {
                 currentRoute = targetPageNavigation.route;
                 navigatorKey.currentState.pushAndRemoveUntil(targetPageNavigation.route, (route) => false, arguments: targetPageNavigation.getPageArgumentObject());
@@ -94,10 +94,11 @@ abstract class _NavigationState with Store {
     }
 
     @optionalTypeArgs
-    Future<T> open<T extends Object>(String routeName,
-        {Object arguments,
-            Map<String, String> queryParams,
-            OnNavigationRejected onReject}) async {
+    Future<T> open<T extends Object>(String routeName, {
+      Object? arguments,
+      Map<String, String>? queryParams,
+      OnNavigationRejected? onReject
+    }) async {
 
         currentRoute = routeName;
 
@@ -116,11 +117,11 @@ abstract class _NavigationState with Store {
     }
 
     @optionalTypeArgs
-    void close<T extends Object>([T result, bool access = false]) async {
+    void close<T extends Object>([T? result, bool access = false]) async {
         NavigationRegistry navigationRegistry = locator<NavigationRegistry>();
         currentPageNavigation = navigationRegistry.getPageNavigationByRoute(currentRoute);
 
-        var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation, result);
+        var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!, result!);
         if(targetPageNavigation != null) {
             navigateTo(targetPageNavigation.route);
         }

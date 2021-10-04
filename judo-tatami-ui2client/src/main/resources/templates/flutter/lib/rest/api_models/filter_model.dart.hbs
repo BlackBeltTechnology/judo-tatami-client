@@ -1,7 +1,8 @@
 class {{ ownClassName }} extends RestSerializable {
-    {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }} value;
+    {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }}? value;
 
-    {{ ownClassName }}OperatorEnum operator_;
+    {{ ownClassName }}OperatorEnum? operator_;
+
     {{ ownClassName }}();
 
     @override
@@ -30,11 +31,11 @@ class {{ ownClassName }} extends RestSerializable {
     dynamic toJson() {
         final json = <String, dynamic>{};
         json[r'value'] = value;
-        json[r'operator'] = operator_ != null ? operator_.toJson() : null;
+        json[r'operator'] = operator_ != null ? operator_!.toJson() : null;
         return json;
     }
 
-    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    static List<{{ ownClassName }}> listFromJson(List<dynamic>? json) {
         return json == null ? <{{ ownClassName }}>[] : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
     }
 
@@ -67,8 +68,8 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }} value,
-        {{ ownClassName }}OperatorEnum operator_,
+        {{# if (isEnumType dataType) }}{{ ownClassName }}ValueEnum{{ else }}{{ dartType dataType }}{{/ if }}? value,
+        {{ ownClassName }}OperatorEnum? operator_,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
         value ??= this.value;
@@ -128,11 +129,11 @@ extension {{ ownClassName }}OperatorEnumExtension on {{ ownClassName }}OperatorE
         {{/ each }}
     };
 
-    String toJson() => toMap[this];
-    static {{ ownClassName }}OperatorEnum fromJson(String key) => key == null ? null : fromMap[key];
+    String toJson() => toMap[this]!;
+    static {{ ownClassName }}OperatorEnum? fromJson(String? key) => key == null ? null : fromMap[key];
 
-    static List<{{ ownClassName }}OperatorEnum> listFromJson(List<dynamic> json) =>
-        json == null ? <{{ ownClassName }}OperatorEnum>[] : json.map((value) => fromJson(value)).toList();
+    static List<{{ ownClassName }}OperatorEnum> listFromJson(List<dynamic>? json) =>
+        json == null ? <{{ ownClassName }}OperatorEnum>[] : json.map((value) => fromJson(value)!).toList();
 
     static {{ ownClassName }}OperatorEnum copyWith({{ ownClassName }}OperatorEnum instance) => instance;
 }

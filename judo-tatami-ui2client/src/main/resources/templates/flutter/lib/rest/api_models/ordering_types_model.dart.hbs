@@ -1,6 +1,6 @@
 class {{ ownClassName }} extends RestSerializable {
-    {{ ownClassName }}AttributeEnum attribute;
-    bool descending;
+    {{ ownClassName }}AttributeEnum? attribute;
+    bool? descending;
 
     {{ ownClassName }}();
 
@@ -24,15 +24,15 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'attribute'] = attribute != null ? attribute.toJson() : null;
+        json[r'attribute'] = attribute != null ? attribute!.toJson() : null;
         json[r'descending'] = descending;
         return json;
     }
 
-    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    static List<{{ ownClassName }}> listFromJson(List<dynamic>? json) {
         return json == null
             ? <{{ ownClassName }}>[]
-            : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
+            : json!.map((value) => {{ ownClassName }}.fromJson(value)).toList();
     }
 
     @override
@@ -64,8 +64,8 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        {{ ownClassName }}AttributeEnum attribute,
-        bool descending,
+        {{ ownClassName }}AttributeEnum? attribute,
+        bool? descending,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
         attribute ??= this.attribute;
@@ -98,9 +98,9 @@ extension {{ ownClassName }}AttributeEnumExtension on {{ ownClassName }}Attribut
 
     String toJson() => toMap[this];
 
-    static {{ ownClassName }}AttributeEnum fromJson(String key) => key == null ? null : fromMap[key];
+    static {{ ownClassName }}AttributeEnum? fromJson(String? key) => key == null ? null : fromMap[key];
 
-    static List<{{ ownClassName }}AttributeEnum> listFromJson(List<dynamic> json) => json == null ? <{{ ownClassName }}AttributeEnum>[] : json.map((value) => fromJson(value)).toList();
+    static List<{{ ownClassName }}AttributeEnum> listFromJson(List<dynamic>? json) => json == null ? <{{ ownClassName }}AttributeEnum>[] : json!.map((value) => fromJson(value)!).toList();
 
     static {{ ownClassName }}AttributeEnum copyWith({{ ownClassName }}AttributeEnum instance) => instance;
 }

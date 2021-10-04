@@ -1,6 +1,6 @@
 class {{ name }} extends RestSerializable {
     /* Signed ID of referenced instance */
-    String internal__signedIdentifier;
+    String? internal__signedIdentifier;
     {{ name }}();
 
     @override
@@ -29,7 +29,7 @@ class {{ name }} extends RestSerializable {
         return json;
     }
 
-    static List<{{ name }}> listFromJson(List<dynamic> json) {
+    static List<{{ name }}> listFromJson(List<dynamic>? json) {
         return json == null ? <{{ name }}>[] : json.map((value) => {{ name }}.fromJson(value)).toList();
     }
 
@@ -58,7 +58,7 @@ class {{ name }} extends RestSerializable {
     }
 
     {{ name }} copyWith({
-        String internal__signedIdentifier,
+        String? internal__signedIdentifier,
     }) {
         {{ name }} copy = SingleReference();
         internal__signedIdentifier ??= this.internal__signedIdentifier;

@@ -1,7 +1,8 @@
 class {{ ownClassName }} extends RestSerializable {
     dynamic owner;
 
-    {{ restParamName relation.target "QueryCustomizer" }} queryCustomizer;
+    {{ restParamName relation.target "QueryCustomizer" }}? queryCustomizer;
+
     {{ ownClassName }}();
 
     @override
@@ -24,16 +25,16 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'owner'] = owner != null ? owner.toJson() : null;
-        json[r'queryCustomizer'] = queryCustomizer != null ? queryCustomizer.toJson() : null;
+        json[r'owner'] = owner != null ? owner!.toJson() : null;
+        json[r'queryCustomizer'] = queryCustomizer != null ? queryCustomizer!.toJson() : null;
 
         return json;
     }
 
-    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    static List<{{ ownClassName }}> listFromJson(List<dynamic>? json) {
         return json == null
             ? <{{ ownClassName }}>[]
-            : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
+            : json!.map((value) => {{ ownClassName }}.fromJson(value)).toList();
     }
 
     @override
@@ -66,7 +67,7 @@ class {{ ownClassName }} extends RestSerializable {
 
     {{ ownClassName }} copyWith({
         dynamic owner,
-        {{ restParamName relation.target "QueryCustomizer" }} queryCustomizer,
+        {{ restParamName relation.target "QueryCustomizer" }}? queryCustomizer,
     }) {
         {{ ownClassName }} copy = {{ ownClassName }}();
         owner ??= this.owner;

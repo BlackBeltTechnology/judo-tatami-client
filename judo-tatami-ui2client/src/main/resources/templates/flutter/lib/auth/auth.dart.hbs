@@ -17,7 +17,7 @@ abstract class Auth {
 
   {{# if application.principal }}
     {{ principalStoreClassName application.principal }} getPrincipal() {
-      return null;
+      throw Exception('getPrincipal() not implemented');
     }
   {{/ if }}
 
@@ -36,7 +36,7 @@ abstract class Auth {
     return false;
   }
 
-  Future<String> getAccessToken() async {
+  Future<String?> getAccessToken() async {
     return Future.delayed(
       Duration(seconds: 0),
           () => '',
@@ -50,7 +50,7 @@ abstract class Auth {
   Future<void> login() async {}
 
   AuthInfoStore getAuthInfo() {
-    return null;
+    throw Exception('getAuthInfo() not implemented');
   }
 
   factory Auth() => getAuth();

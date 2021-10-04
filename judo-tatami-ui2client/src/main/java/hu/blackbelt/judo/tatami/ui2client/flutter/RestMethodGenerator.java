@@ -65,7 +65,7 @@ public class RestMethodGenerator {
     private static void addMetaMethod(ClassType actor, List<RestMethod> methods) {
         String prefix = StringUtils.uncapitalize(fqClass(actor.getName()));
         RestMethod restMethod = new RestMethod(
-                "JudoMetaData",
+                "JudoMetaData?",
                 prefix + "Metadata",
                 actor,
                 "META",
@@ -73,7 +73,7 @@ public class RestMethodGenerator {
                 "GET",
                 null
         );
-        restMethod.addNamedParam("Options", "options");
+        restMethod.addNamedParam("Options?", "options");
 
         methods.add(restMethod);
     }
@@ -89,7 +89,7 @@ public class RestMethodGenerator {
                 "GET",
                 null
         );
-        restMethod.addNamedParam("Options", "options");
+        restMethod.addNamedParam("Options?", "options");
 
         methods.add(restMethod);
     }
@@ -105,7 +105,7 @@ public class RestMethodGenerator {
                     "GET",
                     null
             );
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
         }
@@ -123,7 +123,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic", "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
         }
@@ -139,7 +139,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
         }
@@ -156,7 +156,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
             restMethod.addParam("dynamic", "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
         }
@@ -173,7 +173,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String", "xJudoSignedIdentifier");
             restMethod.addParam("dynamic", "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
         }
@@ -193,7 +193,7 @@ public class RestMethodGenerator {
         );
         restMethod.addParam("String",  "xJudoSignedIdentifier");
         restMethod.addParam("dynamic",  "input");
-        restMethod.addNamedParam("Options", "options");
+        restMethod.addNamedParam("Options?", "options");
 
         methods.add(restMethod);
     }
@@ -209,7 +209,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
             restMethod.addNamedParam("dynamic", "input");
 
             // prevent insertion of duplicates
@@ -230,7 +230,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -249,7 +249,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -269,7 +269,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -289,7 +289,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -311,7 +311,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -331,7 +331,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -352,7 +352,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -373,7 +373,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -393,7 +393,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
             restMethod.addNamedParam("dynamic", "input");
 
             // prevent insertion of duplicates
@@ -414,7 +414,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -433,7 +433,7 @@ public class RestMethodGenerator {
                     null
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -453,7 +453,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {
@@ -473,7 +473,7 @@ public class RestMethodGenerator {
             );
             restMethod.addParam("String",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
-            restMethod.addNamedParam("Options", "options");
+            restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
             if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(restMethod.getPath()))) {

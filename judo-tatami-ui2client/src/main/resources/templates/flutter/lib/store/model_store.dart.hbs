@@ -54,30 +54,30 @@ abstract class _{{ storeClassName self }} with Store {
   }
 
   // ignore: non_constant_identifier_names
-  String internal__identifier;
+  String? internal__identifier;
 
   // ignore: non_constant_identifier_names
-  String internal__signedIdentifier;
+  String? internal__signedIdentifier;
 
   // ignore: non_constant_identifier_names
-  String internal__referenceIdentifier = Uuid().v1();
-
-  // ignore: non_constant_identifier_names
-  @observable
-  bool internal__updatable = true;
+  String? internal__referenceIdentifier = Uuid().v1();
 
   // ignore: non_constant_identifier_names
   @observable
-  bool internal__deletable = true;
+  bool? internal__updatable = true;
+
+  // ignore: non_constant_identifier_names
+  @observable
+  bool? internal__deletable = true;
 
   // Attributes
   {{# each attributes }}
 
   @observable
   {{# if (isBooleanDataType dataType) }}
-  {{ dartType dataType }} {{ variable name }} = false;
+  {{ dartType dataType }}? {{ variable name }} = false;
   {{ else }}
-  {{ dartType dataType }} {{ variable name }};
+  {{ dartType dataType }}? {{ variable name }};
   {{/ if }}
   {{/ each }}
 
@@ -212,13 +212,13 @@ abstract class _{{ storeClassName self }} with Store {
     {{# each relations }}
       {{# if isCollection }}
         if (storeToClone.{{ variable name }} != null) {
-          {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }});
+          {{ variable name }} = ObservableList.of(storeToClone.{{ variable name }}!);
         } else {
           {{ variable name }} = ObservableList.of([]);
         }
       {{ else }}
         if (storeToClone.{{ variable name }} != null) {
-          {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }});
+          {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }}!);
         } else {
           {{ variable name }} = null;
         }

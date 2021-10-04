@@ -66,7 +66,7 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
 
     _{{ fqClass application.name }}SettingsPageState()  {
         final navigation = locator<NavigationState>();
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance!.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ fqClass application.name }}SettingsPage.title));
         });
         store.loadApiUrl();

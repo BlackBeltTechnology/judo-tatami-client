@@ -135,9 +135,9 @@ Widget iconDropDownWidget<T>(BuildContext context, FilterStore filterStore, List
 }
 
 Widget getFilterInputWidget({
-  @required BuildContext context,
-  @required FilterStore filterStore,
-  Function getAction,
+  required BuildContext context,
+  required FilterStore filterStore,
+  required Function getAction,
   double col = 1,
 }){
   switch(filterStore.filterType){
@@ -194,7 +194,7 @@ Widget getFilterInputWidget({
                 filterStore.setFilterValue(value);
                 getAction();
               },
-              items: filterStore.enumValues,
+              items: filterStore.enumValues ?? [],
               dropdownMenuShow: (value) => new DropdownMenuItem<dynamic>(
                   value: value,
                   child: Text(AppLocalizations.of(context).lookUpValue(context, value.toString().split('.').last))

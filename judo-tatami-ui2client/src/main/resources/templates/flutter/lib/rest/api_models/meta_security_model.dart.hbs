@@ -1,21 +1,22 @@
 class JudoMetaDataSecurity {
-    String tokenEndpoint;
+    String? tokenEndpoint;
 
-    String clientId;
+    String? clientId;
 
-    String openIdConfigurationUrl;
+    String? openIdConfigurationUrl;
 
-    String authEndpoint;
+    String? authEndpoint;
 
-    String logoutEndpoint;
+    String? logoutEndpoint;
 
-    String name;
+    String? name;
 
-    String defaultScopes;
+    String? defaultScopes;
 
-    String clientBaseUrl;
+    String? clientBaseUrl;
 
-    String issuer;
+    String? issuer;
+
     JudoMetaDataSecurity();
 
     @override
@@ -54,7 +55,7 @@ class JudoMetaDataSecurity {
         return json;
     }
 
-    static List<JudoMetaDataSecurity> listFromJson(List<dynamic> json) {
+    static List<JudoMetaDataSecurity> listFromJson(List<dynamic>? json) {
         return json == null ? <JudoMetaDataSecurity>[] : json.map((value) => JudoMetaDataSecurity.fromJson(value)).toList();
     }
 
@@ -122,16 +123,16 @@ class JudoMetaDataSecurity {
         return hashCode;
     }
 
-        JudoMetaDataSecurity copyWith({
-        String tokenEndpoint,
-        String clientId,
-        String openIdConfigurationUrl,
-        String authEndpoint,
-        String logoutEndpoint,
-        String name,
-        String defaultScopes,
-        String clientBaseUrl,
-        String issuer,
+    JudoMetaDataSecurity copyWith({
+        String? tokenEndpoint,
+        String? clientId,
+        String? openIdConfigurationUrl,
+        String? authEndpoint,
+        String? logoutEndpoint,
+        String? name,
+        String? defaultScopes,
+        String? clientBaseUrl,
+        String? issuer,
     }) {
         JudoMetaDataSecurity copy = JudoMetaDataSecurity();
         tokenEndpoint ??= this.tokenEndpoint;

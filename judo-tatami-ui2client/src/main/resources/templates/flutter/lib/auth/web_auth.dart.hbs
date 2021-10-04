@@ -30,7 +30,7 @@ class WebAuth implements Auth {
   JudoMetaDataSecurity _securitySettings = JudoMetaDataSecurity();
   var _authInfo = AuthInfoStore();
   {{# if application.principal }}
-    {{ principalStoreClassName application.principal }} _principal;
+    {{ principalStoreClassName application.principal }}? _principal;
   {{/ if }}
 
   bool isAuthenticationRequired() {
@@ -39,7 +39,7 @@ class WebAuth implements Auth {
 
   {{# if application.principal }}
     {{ principalStoreClassName application.principal }} getPrincipal() {
-      return _principal;
+      return _principal!;
     }
   {{/ if }}
 
@@ -52,18 +52,18 @@ class WebAuth implements Auth {
   }
 
   bool isAccessTokenSet() {
-    return html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY] != null && html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY].isNotEmpty;
+    return html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY] != null && html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY]!.isNotEmpty;
   }
 
-  Future<String> getAccessToken() async {
+  Future<String?> getAccessToken() async {
     if (!isAccessTokenSet()) {
       var authResponse = AppAuthWebPlugin.processLoginResult(
         html.window.location.href,
-        html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY],
+        html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY]!,
       );
 
       if (authResponse != null) {
-        html.window.sessionStorage[AUTH_CODE_KEY] = authResponse.authorizationCode;
+        html.window.sessionStorage[AUTH_CODE_KEY] = authResponse.authorizationCode!;
         return await _requestToken(GRANT_AUTHORIZATION);
       }
       return null;
@@ -109,7 +109,7 @@ class WebAuth implements Auth {
       }
 
       var token = await getAccessToken();
-      _updateAuthInfo(token);
+      _updateAuthInfo(token!);
     } else {
       locator.unregister(instance: _apiClient);
       _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: url));
@@ -127,7 +127,7 @@ class WebAuth implements Auth {
   }
 
   Future<void> login() async {
-    if (html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY] == null || html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY].isEmpty) {
+    if (html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY] == null || html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY]!.isEmpty) {
       var auth = AppAuthWebPlugin();
       var request = AuthorizationTokenRequest(
           _securitySettings.clientId,
@@ -164,7 +164,7 @@ class WebAuth implements Auth {
     }
   }
 
-  Future<String> _requestToken(String grantType) async {
+  Future<String?> _requestToken(String grantType) async {
     // print("authResponse: ${authResponse.authorizationCode}");
     var tokenRequest = TokenRequest(
         _securitySettings.clientId,
@@ -186,23 +186,23 @@ class WebAuth implements Auth {
       }
     });
     if (token != null) {
-      html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY] = token.accessToken;
+      html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY] = token.accessToken!;
       html.window.sessionStorage[AUTH_ACCESS_TOKEN_EXPIRE] = token.accessTokenExpirationDateTime.toString();
-      html.window.sessionStorage[AUTH_REFRESH_TOKEN_KEY] = token.refreshToken;
+      html.window.sessionStorage[AUTH_REFRESH_TOKEN_KEY] = token.refreshToken!;
       
       if (html.window.sessionStorage[APP_NAME_KEY] == null) {
         html.window.sessionStorage[APP_NAME_KEY] = APP_NAME;
       }
 
-      _updateAuthInfo(token.accessToken);
+      _updateAuthInfo(token.accessToken!);
 
-      return token.accessToken;
+      return token.accessToken!;
     }
     return null;
   }
 
-  Future<String> _refreshToken() async {
-    var tokenExpiration = DateTime.parse(html.window.sessionStorage[AUTH_ACCESS_TOKEN_EXPIRE]);
+  Future<String?> _refreshToken() async {
+    var tokenExpiration = DateTime.parse(html.window.sessionStorage[AUTH_ACCESS_TOKEN_EXPIRE]!);
     var expireIn = tokenExpiration.difference(DateTime.now());
 
     // print("Token expires in ${expireIn}");
