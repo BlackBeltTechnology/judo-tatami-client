@@ -79,6 +79,7 @@ class {{ fqClass application.name }}Application extends StatelessWidget {
 
 class {{ fqClass application.name }}ApplicationPage extends StatefulWidget {
     final String? title;
+    final _appRouter = AppRouter();
 
     {{ fqClass application.name }}ApplicationPage({Key? key, this.title}) : super(key: key);
 
@@ -91,13 +92,14 @@ class {{ fqClass application.name }}ApplicationPageState extends State<{{ fqClas
     @override
     Widget build(BuildContext context) {
         final navigation = locator<NavigationState>();
+        AutoRouter.of(context);
 
-            final menu = Container(
-                child: SafeArea(
-                    child: {{ fqClass application.name }}Drawer(),
-                    right: false,
-                ),
-            );
+        final menu = Container(
+            child: SafeArea(
+                child: {{ fqClass application.name }}Drawer(),
+                right: false,
+            ),
+        );
 
         final screen = Row(
             children: <Widget>[
@@ -105,12 +107,7 @@ class {{ fqClass application.name }}ApplicationPageState extends State<{{ fqClas
                 Expanded(
                     child: {{ fqClass application.name }}Scaffold(
                         key: navigation.scaffoldKey,
-                        body: ExtendedNavigator(
-                            initialRoute: NavigationService.getInitialRoute(),
-                            key: navigation.navigatorKey,
-                            router: router.Router(),
-                            guards: [AuthGuard()],
-                        ),
+                        body: AutoRouter(),
                     ),
                 ),
             ],

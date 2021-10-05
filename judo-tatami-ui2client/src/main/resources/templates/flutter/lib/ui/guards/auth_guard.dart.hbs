@@ -14,21 +14,21 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart' as router;
 
-class AuthGuard extends RouteGuard {
+class AuthGuard extends AutoRouteGuard {
 
   @override
-  Future<bool> canNavigate(ExtendedNavigatorState navigator, String routeName, Object arguments) async {
+  Future<bool> onNavigation(NavigationResolver resolver, StackRouter router) async {
     var auth = locator<Auth>();
     if (auth.getAuthInfo().isPrincipalAllowed) {
-      return true;
+      resolver.next(true);
     }
 
-    _navigateToErrorPage(navigator, routeName);
+    _navigateToErrorPage(router, routeName);
     return false;
   }
 
-  void _navigateToErrorPage(ExtendedNavigatorState navigation, String routeName) {
-    navigation.push(router.Routes.{{ fqVariable application.name }}ErrorPage,
+  void _navigateToErrorPage(StackRouter router, String routeName) {
+    router.push(router.Routes.{{ fqVariable application.name }}ErrorPage,
       arguments: router.{{ fqClass application.name }}ErrorPageArguments(
         icon: Icon(Icons.error_outline),
         title: 'Unauthorized',
