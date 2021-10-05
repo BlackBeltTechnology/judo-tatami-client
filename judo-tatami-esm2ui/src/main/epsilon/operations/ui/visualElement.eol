@@ -106,6 +106,7 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     if (self.getIsLabelVisible()) {
         label.label = self.label;
         label.showLabel = true;
+        self.showLabel = false;
         label.labelMargin = new UI!ui::Margin();
     }
     
@@ -114,6 +115,7 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
         icon.name = self.icon.name;
         label.icon = icon;
         label.showIcon = true;
+        self.showIcon = false;
         label.iconMargin = new UI!ui::Margin();
     }
     

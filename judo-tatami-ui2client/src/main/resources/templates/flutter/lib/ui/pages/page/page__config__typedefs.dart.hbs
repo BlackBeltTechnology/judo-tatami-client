@@ -31,6 +31,20 @@ typedef {{ pageClassName page }}BackAction = Future<void> Function({
     {{ pageStoreClassName page }} pageStore,
 });
 
+typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widget> originalListOfActions, {
+    BuildContext context,
+    NavigationState navigation,
+    {{ pageStoreClassName page }} pageStore,
+    {{# or page.isPageTypeTable page.isPageTypeView page.isPageTypeCreate }}
+        {{~# unless page.dataElement.isAccess ~}}
+            {{ storeClassName page.dataElement.owner }} ownerStore,
+        {{/ unless }}
+    {{/or}}
+    {{# or page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput page.isPageTypeOperationOutputUpdate }}
+        {{ storeClassName page.dataElement.target }} targetStore,
+    {{/or}}
+});
+
 {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput page.isPageTypeOperationOutputUpdate }}
     {{# each (getInputWidgets page.containers.[0]) as |input| }}
         typedef {{ postInputChangeTypeName page input }} = Function(dynamic value, {

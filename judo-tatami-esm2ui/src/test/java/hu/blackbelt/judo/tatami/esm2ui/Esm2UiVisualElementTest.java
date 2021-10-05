@@ -89,6 +89,7 @@ import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TextField;
 import hu.blackbelt.judo.meta.esm.ui.TextWidget;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.esm.ui.Vertical;
 import hu.blackbelt.judo.meta.ui.Application;
@@ -411,7 +412,7 @@ public class Esm2UiVisualElementTest {
         //justify  START, END, SPACE_A, SPACE-B, CENTER
         //align  START, END, STRETCH, CENTER
         
-        Group group9 = newGroupBuilder().withName("group9").withLabel("G9").withCol(4).withRow(6)
+        Group group9 = newGroupBuilder().withName("group9").withLabel("G 9").withCol(4).withRow(6)
                 .withFrame(true)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.LEFT)
@@ -419,7 +420,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group10 = newGroupBuilder().withName("group10").withLabel("G10").withCol(8).withRow(2)
+        Group group10 = newGroupBuilder().withName("group10").withLabel("G 10").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.RIGHT)
@@ -427,7 +428,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group11 = newGroupBuilder().withName("group11").withLabel("G11").withCol(8).withRow(2)
+        Group group11 = newGroupBuilder().withName("group11").withLabel("G 11").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.DEFAULT)
                 .withHorizontal(Horizontal.CENTER)
@@ -435,7 +436,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group12 = newGroupBuilder().withName("group12").withLabel("G12").withCol(8).withRow(2)
+        Group group12 = newGroupBuilder().withName("group12").withLabel("G 12").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.CENTER)
@@ -444,7 +445,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group13 = newGroupBuilder().withName("group13").withLabel("G13").withCol(8).withRow(2)
+        Group group13 = newGroupBuilder().withName("group13").withLabel("G 13").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.SPACE_AROUND)
@@ -452,7 +453,7 @@ public class Esm2UiVisualElementTest {
                 .withShowLabel(false)
                 .build();
         
-        Group group14 = newGroupBuilder().withName("group14").withLabel("G14").withCol(8).withRow(2)
+        Group group14 = newGroupBuilder().withName("group14").withLabel("G 14").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.SPACE_BETWEEN)
@@ -1345,7 +1346,106 @@ public class Esm2UiVisualElementTest {
         assertNull(tab3.get().getIcon());
         assertEquals(3, tab3.get().getChildren().size());
     }
-    
+
+    @Test
+    void testTextForEmptyTables() throws Exception {
+        testName = "TextForEmptyTables";
+
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        StringType string = newStringTypeBuilder().withName("string")
+                .withMaxLength(256)
+                .build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e1.setMappedEntity(e1);
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e2.setMappedEntity(e2);
+
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s").withTarget(e2).withUpper(-1).build();
+        relation.setBinding(relation);
+
+        useEntityType(e1).withRelations(relation).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        TransferObjectForm form1 = newTransferObjectFormBuilder().withName("formE1").withComponents(newGroupBuilder().withName("empty").build()).build();
+        TransferObjectView view1 = newTransferObjectViewBuilder().withName("viewE1").withComponents(
+                newGroupBuilder().withName("empty")
+                        .withComponents(
+                                newTabularReferenceFieldBuilder().withName("tableWithNoColumns").withRelationFeature(relation).withShowLabel(false).withShowIcon(false).build()
+                        )
+                        .build()).build();
+        TransferObjectTable table1 = newTransferObjectTableBuilder().withName("table1").build();
+
+        TransferObjectForm form2 = newTransferObjectFormBuilder().withName("formE2").withComponents(newGroupBuilder().withName("empty").build()).build();
+        TransferObjectView view2 = newTransferObjectViewBuilder().withName("viewE2").withComponents(newGroupBuilder().withName("empty").build()).build();
+        TransferObjectTable table2 = newTransferObjectTableBuilder().withName("table2").build();
+
+        useEntityType(e1).withView(view1).withForm(form1).withTable(table1).build();
+        useEntityType(e2).withView(view2).withForm(form2).withTable(table2).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, string, e2).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(e1.getFQName()))
+                .map(e -> (ClassType) e).findAny();
+        assertTrue(uiE1.isPresent());
+
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
+                .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
+        assertTrue(e1ViewPage.isPresent());
+        final Optional<PageContainer> defaultContainer = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
+        assertTrue(defaultContainer.isPresent());
+        final Optional<VisualElement> flexFromViewOpt = defaultContainer.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        assertTrue(flexFromViewOpt.isPresent());
+        Flex flexFromView = (Flex) flexFromViewOpt.get();
+
+        final Optional<Flex> emptyFlexWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
+                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty#LabelWrapper")).findAny();
+        assertTrue(emptyFlexWrapper.isPresent());
+        final Optional<Flex> emptyFlex = ((Flex) emptyFlexWrapper.get()).getChildren().stream().filter(c -> c instanceof Flex)
+                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty")).findAny();
+        assertTrue(emptyFlex.isPresent());
+
+        final Optional<Text> text = ((Flex) emptyFlex.get()).getChildren().stream().filter(c -> c instanceof Text)
+                .map(c -> (Text) c).filter(t -> t.getText().equals("Table has no columns.")).findAny();
+        assertTrue(text.isPresent());
+    }
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);

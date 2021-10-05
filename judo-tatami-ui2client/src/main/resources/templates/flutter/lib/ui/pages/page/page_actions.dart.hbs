@@ -119,6 +119,22 @@ class {{ pageActionsClassName page }} extends PageActions {
         ));
         {{/ unless }}
     {{/ each }}
+        if (pageConfig.extendActions != null) {
+            return pageConfig.extendActions(list,
+                context: context,
+                navigation: navigation,
+                pageStore: pageStore,
+                {{# or page.isPageTypeTable page.isPageTypeView page.isPageTypeCreate }}
+                    {{~# unless page.dataElement.isAccess ~}}
+                        ownerStore: ownerStore,
+                    {{/ unless }}
+                {{/or}}
+                {{# or page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput }}
+                    targetStore: targetStore,
+                {{/or}}
+            );
+        }
+
         return list;
     }
 
