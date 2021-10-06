@@ -20,6 +20,8 @@ Observer(
         {{ else if enabledBy }}
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
+        {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         items: {{ className attributeType.dataType.name }}.values,
         value: targetStore.{{ variable attributeType.name }},
         {{# unless (isViewTypePage page) }}
@@ -36,7 +38,6 @@ Observer(
             value: value,
             child: new Text(AppLocalizations.of(context).lookUpValue(context, value.toString().split('.').last))
         ),
-        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
     )
 ),
 {{# if addDebugToTemplate }}//END enumerationcombo.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}

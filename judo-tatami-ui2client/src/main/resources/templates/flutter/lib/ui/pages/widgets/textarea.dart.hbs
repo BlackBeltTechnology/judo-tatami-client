@@ -16,6 +16,7 @@ Observer(
         {{ else if enabledBy }}
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
         {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
         {{/ if }}
@@ -23,7 +24,6 @@ Observer(
         icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
         initialValue: targetStore.{{ variable attributeType.name }},
-        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) => targetStore.set{{ className attributeType.name }}(value.toString()),

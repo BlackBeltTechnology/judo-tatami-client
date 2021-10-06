@@ -78,6 +78,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     } else {
         self.stretch = UI!ui::Stretch#BOTH;
     }
+
+    self.isReadOnly = page.pageType <> UI!ui::PageType#CREATE and
+        page.pageType <> UI!ui::PageType#UPDATE and
+        page.pageType <> UI!ui::PageType#OPERATION_INPUT;
     
     if (component.enabledBy.isDefined()) {
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
@@ -85,6 +89,16 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     }
     
     // TODO: implement here component.hideBy like enabledBy if it will exist in ESM
+}
+
+operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, attributeType : UI!ui::data::AttributeType) {
+    self.setVisualProperties(component, application, page);
+    self.isReadOnly = self.isReadOnly or attributeType.isReadOnly;
+}
+
+operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
+    self.setVisualProperties(component, application, page);
+    self.isReadOnly = self.isReadOnly or relationType.isReadOnly;
 }
 
 operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
