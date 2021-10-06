@@ -11,6 +11,7 @@ operation ESM!esm::structure::RelationFeature createRelationTypeForClass(applica
 
     relation.name = self.name;
     relation.isCollection = (self.upper == -1);
+    relation.isOptional = (self.lower == 0);
     relation.isReadOnly = self.isReadOnly();
     
     relation.target = self.target.mapClassType(application);
