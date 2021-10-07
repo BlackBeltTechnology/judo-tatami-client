@@ -6,7 +6,6 @@
         <groupId>hu.blackbelt.judo.tatami</groupId>
         <artifactId>judo-tatami-client-parent</artifactId>
         <version>1.1.0-SNAPSHOT</version>
-        <relativePath>..</relativePath>
     </parent>
     
     <artifactId>judo-tatami-northwind-esm-client</artifactId>
@@ -24,7 +23,7 @@
         <slf4j-version>1.6.2</slf4j-version>
         
         <flutter-home>${project.parent.basedir}/.flutter</flutter-home>
-        <flutter-maven-plugin-version>1.0.0</flutter-maven-plugin-version>
+        <flutter-maven-plugin-version>1.0.1</flutter-maven-plugin-version>
     </properties>
     
     <build>
@@ -165,44 +164,6 @@
                             </dependency>
                         </dependencies>
                     </plugin>
-                    
-                    
-                    <!-- 2. Generate OpenAPI definitions -->
-                    <plugin>
-                        <groupId>hu.blackbelt.judo.tatami</groupId>
-                        <artifactId>judo-tatami-workflow-maven-plugin</artifactId>
-                        <version>${judo-tatami-version}</version>
-                        <executions>
-                            <execution>
-                                <id>execute-client-from-esm-file</id>
-                                <phase>generate-sources</phase>
-                                <goals>
-                                    <goal>esm-default-workflow</goal>
-                                </goals>
-                                <configuration>
-                                    <modelName>${modelName}</modelName>
-                                    <destination>${basedir}/target/classes/model</destination>
-                                    <esmModelFile>${modelFile}</esmModelFile>
-                                    <ignorePsm2Measure>true</ignorePsm2Measure>
-                                    <ignoreAsm2Rdbms>true</ignoreAsm2Rdbms>
-                                    <ignoreAsm2sdk>true</ignoreAsm2sdk>
-                                    <ignoreAsm2jaxrsapi>true</ignoreAsm2jaxrsapi>
-                                    <ignoreAsm2Expression>true</ignoreAsm2Expression>
-                                    <ignoreAsm2Script>true</ignoreAsm2Script>
-                                    <ignoreAsm2Keycloak>true</ignoreAsm2Keycloak>
-                                    <validateModels>false</validateModels>
-                                </configuration>
-                            </execution>
-                        </executions>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.slf4j</groupId>
-                                <artifactId>slf4j-simple</artifactId>
-                                <version>${slf4j-version}</version>
-                            </dependency>
-                        </dependencies>
-                    </plugin>
-                    
                 </plugins>
             </build>
         </profile>
@@ -235,38 +196,7 @@
                                     <esm>${modelFile}</esm>
                                     
                                     <destination>${basedir}/target/classes/model/client/</destination>
-                                    <additionalFiles>
-                                        <additionalFile>
-                                            <flutterClient>northwind__internaluser</flutterClient>
-                                            <dest>lib/internal_user/rest/internal_user.yaml</dest>
-                                            <source>${basedir}/target/classes/model/northwind-InternalUser-openapi.yaml</source>
-                                        </additionalFile>
-                                        
-                                        <additionalFile>
-                                            <flutterClient>northwind__externaluser</flutterClient>
-                                            <dest>lib/external_user/rest/external_user.yaml</dest>
-                                            <source>${basedir}/target/classes/model/northwind-ExternalUser-openapi.yaml</source>
-                                        </additionalFile>
-                                        
-                                        <additionalFile>
-                                            <flutterClient>northwind__authinternaluser</flutterClient>
-                                            <dest>lib/auth_internal_user/rest/auth_internal_user.yaml</dest>
-                                            <source>${basedir}/target/classes/model/northwind-AuthInternalUser-openapi.yaml</source>
-                                        </additionalFile>
-                                        
-                                        <additionalFile>
-                                            <flutterClient>northwind__authexternaluser</flutterClient>
-                                            <dest>lib/auth_external_user/rest/auth_external_user.yaml</dest>
-                                            <source>${basedir}/target/classes/model/northwind-AuthExternalUser-openapi.yaml</source>
-                                        </additionalFile>
-                                        
-                                        <additionalFile>
-                                            <flutterClient>northwind__admin</flutterClient>
-                                            <dest>lib/admin/rest/admin.yaml</dest>
-                                            <source>${basedir}/target/classes/model/northwind-Admin-openapi.yaml</source>
-                                        </additionalFile>
-                                        
-                                    </additionalFiles>
+
                                     <saveModels>true</saveModels>
                                     <runInParallel>true</runInParallel>
                                 </configuration>

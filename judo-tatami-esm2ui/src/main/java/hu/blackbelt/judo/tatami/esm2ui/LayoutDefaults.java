@@ -38,7 +38,7 @@ public class LayoutDefaults {
         return UiBuilders.newLayoutTypeBuilder()
                                 .withName("desktop")
                                 .withCols(8)
-                                .withDefault_(false)
+                                .withDefault_(true)
                                 .withMinimumResolution(32767)
                                 .withMaximumResolution(840)
                                 .withMenuCollapsed(false)

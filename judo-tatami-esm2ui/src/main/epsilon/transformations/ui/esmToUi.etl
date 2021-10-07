@@ -49,7 +49,7 @@ post {
             layoutType.minimumResolution = layout.minimumResolution;
             layoutType.maximumResolution = layout.maximumResolution;
             layoutType.menuCollapsed = layout.menuCollapsed;
-            layoutType.`default` = layout.`default`;
+            layoutType.`default` = layout.isDefault();
         }
     }
     
