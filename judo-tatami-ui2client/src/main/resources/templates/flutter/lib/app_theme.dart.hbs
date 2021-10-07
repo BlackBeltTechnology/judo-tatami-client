@@ -179,17 +179,17 @@ class AppTheme {
             hoverColor: backgroundColor,
             border: UnderlineInputBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
-                borderSide: BorderSide(color: transparentColor)),
+                borderSide: BorderSide(width: 1.0, color: transparentColor)),
             labelStyle:
                 TextStyle(fontWeight: FontWeight.w600, color: inputLabelColor),
             enabledBorder: UnderlineInputBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
-                borderSide: BorderSide(color: inputUnderlineColor)),
+                borderSide: BorderSide(width: 1.0, color: inputUnderlineColor)),
             focusedBorder: UnderlineInputBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
                 borderSide: BorderSide(width: 2.0, color: secondaryColor)),
             disabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(width: 2.0, color: disabledColor),
+                borderSide: BorderSide(width: 1.0, color: disabledColor),
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(10.0),
                 )),
@@ -231,7 +231,7 @@ class AppTheme {
                     color: inputLabelColor),
           ),
       iconTheme: Theme.of(context).iconTheme.copyWith(
-            size: 20,
+            size: 24,
             color: bodyColor,
           ),
     );
