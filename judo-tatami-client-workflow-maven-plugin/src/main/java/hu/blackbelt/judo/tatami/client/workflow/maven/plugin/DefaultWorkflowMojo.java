@@ -4,9 +4,11 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.util.builder.UiBuilders;
 import hu.blackbelt.judo.tatami.client.workflow.*;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.Esm2UiWorkParameterBuilder;
+import hu.blackbelt.judo.tatami.esm2ui.LayoutTypeResolver;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient;
-import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.Ui2FlutterClientWorkParameterBuilder;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.SneakyThrows;
@@ -42,7 +44,6 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -53,6 +54,7 @@ import java.util.stream.StreamSupport;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
+import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter;
 import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.ui2FlutterClientWorkParameter;
 import static java.util.Optional.of;
 
@@ -118,7 +120,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	private List<AdditionalFile> additionalFiles = new ArrayList<>();
 
 	@Parameter(property = "layoutDefinitions")
-	private List<LayoutDefinition> laypoutDefinitions = new ArrayList<>();
+	private List<LayoutDefinition> layoutDefinitions = new ArrayList<>();
 
 	@Parameter(property = "saveModels", defaultValue = "false")
 	private Boolean saveModels;
@@ -398,11 +400,25 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			ui2clientParameters.additionalFileResolver(additionalFileResolver);
         }
 
-//		if (laypoutDefinitions != null && laypoutDefinitions.size() > 0) {
-//
-//		}
+		Esm2UiWorkParameterBuilder esm2uiParameterBuuilder = esm2UiWorkParameter();
+		// TODO: Other parameters
+		if (layoutDefinitions != null && layoutDefinitions.size() > 0) {
+			LayoutTypeResolver layoutTypeResolver = application -> layoutDefinitions.stream().map(lt -> UiBuilders.newLayoutTypeBuilder()
+					.withName(lt.getName())
+					.withRowHeight(lt.getRowHeight())
+					.withDefault_(lt.getDefaultLayout())
+					.withCols(lt.getColumns())
+					.withMenuCollapsed(lt.getMenuCollapsed())
+					.withMinimumResolution(lt.getMinimumResolution())
+					.withMaximumResolution(lt.getMaximumResolution())
+					.build()
+			).collect(Collectors.toList());
+			esm2uiParameterBuuilder.layoutTypeResolver(layoutTypeResolver);
+		}
 
+		defaultWorkflow.getTransformationContext().put(esm2uiParameterBuuilder.build());
 		defaultWorkflow.getTransformationContext().put(ui2clientParameters.build());
+
 		Exception error = null;
 		try {
 			defaultWorkflow.startDefaultWorkflow();

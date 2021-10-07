@@ -3,10 +3,10 @@ package hu.blackbelt.judo.tatami.esm2ui;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.LayoutType;
 
-import java.util.Set;
+import java.util.List;
 
 public interface LayoutTypeResolver {
 
-    Set<LayoutType> getLayoutsForApplication(Application application);
+    List<LayoutType> getLayoutsForApplication(Application application);
 
 }

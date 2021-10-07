@@ -199,6 +199,13 @@
 
                                     <saveModels>true</saveModels>
                                     <runInParallel>true</runInParallel>
+
+                                    <layoutDefinitions>
+        								<layoutDefinition>
+                                          <name>desktop</name>
+			        					</layoutDefinition>
+					        		</layoutDefinitions>
+
                                 </configuration>
                             </execution>
                         </executions>

@@ -13,7 +13,7 @@ public class LayoutDefinition {
 
     String name = "desktop";
     Integer columns = 12;
-    Boolean default_ = true;
+    Boolean defaultLayout = true;
     Integer minimumResolution = 0;
     Integer maximumResolution = 32767;
     Boolean menuCollapsed = false;

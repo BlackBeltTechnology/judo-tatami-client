@@ -3,6 +3,7 @@ package hu.blackbelt.judo.tatami.ui2client;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.LayoutType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -32,7 +33,8 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 
 	@Builder(builderMethodName = "ui2FlutterClientWorkParameter")
 	public static final class Ui2FlutterClientWorkParameter {
-		File outputDirectory;
+		@Builder.Default
+		File outputDirectory = null;
 
 		@Builder.Default
 		List<URI> overridedURIS = Collections.EMPTY_LIST;
@@ -43,7 +45,9 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 		@Builder.Default
 		Function<Application, Map<String, InputStream>> additionalFileResolver = a -> new HashMap<>();
 
-		Function<Application, File> targetDirectoryByApplicationResolver;
+		@Builder.Default
+		Function<Application, File> targetDirectoryByApplicationResolver = null;
+
 	}
 
 	public static void putOutputStreams(TransformationContext transformationContext, Map<String, InputStream> ui2flutterZipsStreams) {

@@ -41,6 +41,9 @@ public class Esm2UiWork extends AbstractTransformationWork {
 
         @Builder.Default
         Boolean parallel = true;
+
+        @Builder.Default
+        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
     }
 
 
@@ -84,6 +87,7 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 .scriptDir(transformationScriptRoot)
                 .createTrace(workParam.createTrace)
                 .parallel(workParam.parallel)
+                .layoutTypeResolver(workParam.layoutTypeResolver)
                 .build());
 
         getTransformationContext().put(esm2UiTransformationTrace);

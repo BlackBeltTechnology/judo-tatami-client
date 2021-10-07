@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.judo.meta.ui.LayoutType;
 import hu.blackbelt.judo.meta.ui.util.builder.UiBuilders;
@@ -37,7 +38,7 @@ public class LayoutDefaults {
     public static LayoutType desktop() {
         return UiBuilders.newLayoutTypeBuilder()
                                 .withName("desktop")
-                                .withCols(8)
+                                .withCols(12)
                                 .withDefault_(true)
                                 .withMinimumResolution(840)
                                 .withMaximumResolution(32767)
@@ -47,7 +48,7 @@ public class LayoutDefaults {
     }
 
     public static LayoutTypeResolver defaultLayouts() {
-        return application -> ImmutableSet.<LayoutType>builder()
+        return application -> ImmutableList.<LayoutType>builder()
                 .add(mobile(), tablet(), desktop())
                 .build();
     }
