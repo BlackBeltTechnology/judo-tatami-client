@@ -263,6 +263,192 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
+  ThemeData getInputThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    if (errorMessage != null) {
+      return theme.copyWith(
+          colorScheme:
+              theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
+          textTheme: theme.textTheme.copyWith(
+            subtitle1: theme.textTheme.subtitle1.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: 16.0,
+                color: theme.errorColor),
+          ),
+          inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            fillColor: theme.errorColor.withOpacity(0.1),
+            hoverColor: theme.errorColor.withOpacity(0.1),
+          ),
+          iconTheme: theme.iconTheme.copyWith(color: theme.errorColor),
+          buttonTheme: theme.buttonTheme.copyWith());
+    }
+    return theme.copyWith(
+        colorScheme:
+            theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
+        textTheme: disabled
+            ? theme.textTheme.copyWith(
+                subtitle1: theme.textTheme.subtitle1.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16.0,
+                    color: theme.disabledColor),
+              )
+            : theme.textTheme.copyWith(
+                subtitle1: theme.textTheme.subtitle1
+                    .copyWith(fontWeight: FontWeight.w600, fontSize: 16.0),
+              ),
+        inputDecorationTheme: (disabled || readOnly)
+            ? theme.inputDecorationTheme.copyWith(filled: false)
+            : inCard
+                ? theme.inputDecorationTheme.copyWith(
+                    fillColor: theme.backgroundColor,
+                    hoverColor: theme.cardColor,
+                  )
+                : null);
+  }
+
+  @override
+  ThemeData getInputTextThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return getInputThemeCustomizer(
+        theme, disabled, readOnly, inCard, errorMessage);
+  }
+
+  @override
+  ThemeData getInputDateThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return getInputThemeCustomizer(
+        theme, disabled, readOnly, inCard, errorMessage);
+  }
+
+  @override
+  ThemeData getInputDateTimeThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return getInputThemeCustomizer(
+        theme, disabled, readOnly, inCard, errorMessage);
+  }
+
+  @override
+  ThemeData getInputLinkThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return getInputThemeCustomizer(
+            theme, disabled, readOnly, inCard, errorMessage)
+        .copyWith(
+      iconTheme: theme.iconTheme.copyWith(color: theme.colorScheme.secondary),
+    );
+  }
+
+  @override
+  ThemeData getInputNumericTimeThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return getInputThemeCustomizer(
+        theme, disabled, readOnly, inCard, errorMessage);
+  }
+
+  @override
+  ThemeData getInputComboboxThemeCustomizer(ThemeData theme, bool disabled,
+      bool readOnly, bool inCard, String errorMessage) {
+    return readOnly
+        ? getInputThemeCustomizer(
+                theme, disabled, readOnly, inCard, errorMessage)
+            .copyWith(
+            disabledColor: theme.unselectedWidgetColor,
+          )
+        : getInputThemeCustomizer(
+            theme, disabled, readOnly, inCard, errorMessage);
+  }
+
+  @override
+  ThemeData getSwitchThemeData(
+      ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
+    return disabled
+        ? theme.copyWith(
+            checkboxTheme: theme.checkboxTheme.copyWith(
+              fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
+              side: BorderSide(width: 2.0, color: theme.disabledColor),
+            ),
+          )
+        : errorMessage != null
+            ? theme.copyWith(
+                checkboxTheme: theme.checkboxTheme.copyWith(
+                  fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
+                  side: BorderSide(width: 2.0, color: theme.errorColor),
+                ),
+              )
+            : theme;
+  }
+
+  @override
+  ThemeData getRadioThemeData(ThemeData theme, bool disabled, bool readOnly,
+      bool selected, String errorMessage) {
+    if (errorMessage != null) {
+      return theme.copyWith(
+        radioTheme: theme.radioTheme.copyWith(
+          fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
+        ),
+      );
+    }
+    if (disabled) {
+      return theme.copyWith(
+        radioTheme: theme.radioTheme.copyWith(
+          fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
+        ),
+      );
+    }
+    if (selected) {
+      return theme.copyWith(
+        radioTheme: theme.radioTheme.copyWith(
+          fillColor:
+              MaterialStateProperty.all<Color>(theme.colorScheme.secondary),
+        ),
+      );
+    }
+    return theme;
+  }
+
+  @override
+  ThemeData getTableThemeData(ThemeData theme) {
+    return theme.copyWith(
+      iconTheme: theme.iconTheme.copyWith(
+        color: theme.colorScheme.secondary,
+        size: 24,
+      ),
+    );
+  }
+
+  @override
+  ThemeData getBreadcrumbThemeCustomizer(ThemeData theme) {
+    return theme.copyWith(
+        iconTheme: theme.iconTheme.copyWith(
+      color: theme.dividerColor,
+      size: 20,
+    ));
+  }
+
+  @override
+  ThemeData getFilterThemeCustomizer(ThemeData theme) {
+    return theme;
+  }
+
+  @override
+  ThemeData getMenuTheme(ThemeData theme) {
+    return theme.copyWith(
+        primaryColor: theme.colorScheme.secondary,
+        colorScheme:
+            theme.colorScheme.copyWith(primary: theme.colorScheme.secondary));
+  }
+
+  @override
+  ThemeData getBooleanColorTheme(ThemeData theme, bool value) {
+    return theme.copyWith(
+        iconTheme: theme.iconTheme.copyWith(
+            color: value == null
+                ? theme.dividerColor
+                : value
+                    ? booleanTrueColor
+                    : booleanFalseColor));
+  }
+
+  @override
   Decoration getInputBoxCustomizer(
       ThemeData theme, bool disabled, bool readOnly) {
     return (disabled || readOnly)
@@ -410,159 +596,6 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  ThemeData getInputThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    if (errorMessage != null) {
-      return theme.copyWith(
-          colorScheme:
-              theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
-          textTheme: theme.textTheme.copyWith(
-            subtitle1: theme.textTheme.subtitle1.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 16.0,
-                color: theme.errorColor),
-          ),
-          inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-            fillColor: theme.errorColor.withOpacity(0.1),
-            hoverColor: theme.errorColor.withOpacity(0.1),
-          ),
-          iconTheme: theme.iconTheme.copyWith(color: theme.errorColor),
-          buttonTheme: theme.buttonTheme.copyWith());
-    }
-    return theme.copyWith(
-        colorScheme:
-            theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
-        textTheme: disabled
-            ? theme.textTheme.copyWith(
-                subtitle1: theme.textTheme.subtitle1.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16.0,
-                    color: theme.disabledColor),
-              )
-            : theme.textTheme.copyWith(
-                subtitle1: theme.textTheme.subtitle1
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 16.0),
-              ),
-        inputDecorationTheme: (disabled || readOnly)
-            ? theme.inputDecorationTheme.copyWith(filled: false)
-            : inCard
-                ? theme.inputDecorationTheme.copyWith(
-                    fillColor: theme.backgroundColor,
-                    hoverColor: theme.cardColor,
-                  )
-                : null);
-  }
-
-  @override
-  ThemeData getInputTextThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return getInputThemeCustomizer(
-        theme, disabled, readOnly, inCard, errorMessage);
-  }
-
-  @override
-  ThemeData getInputDateThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return getInputThemeCustomizer(
-        theme, disabled, readOnly, inCard, errorMessage);
-  }
-
-  @override
-  ThemeData getInputDateTimeThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return getInputThemeCustomizer(
-        theme, disabled, readOnly, inCard, errorMessage);
-  }
-
-  @override
-  ThemeData getInputLinkThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return getInputThemeCustomizer(
-            theme, disabled, readOnly, inCard, errorMessage)
-        .copyWith(
-      iconTheme: theme.iconTheme.copyWith(color: theme.colorScheme.secondary),
-    );
-  }
-
-  @override
-  ThemeData getInputNumericTimeThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return getInputThemeCustomizer(
-        theme, disabled, readOnly, inCard, errorMessage);
-  }
-
-  @override
-  ThemeData getInputComboboxThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
-    return readOnly
-        ? getInputThemeCustomizer(
-                theme, disabled, readOnly, inCard, errorMessage)
-            .copyWith(
-            disabledColor: theme.unselectedWidgetColor,
-          )
-        : getInputThemeCustomizer(
-            theme, disabled, readOnly, inCard, errorMessage);
-  }
-
-  @override
-  ThemeData getMenuTheme(ThemeData theme) {
-    return theme.copyWith(
-        primaryColor: theme.colorScheme.secondary,
-        colorScheme:
-            theme.colorScheme.copyWith(primary: theme.colorScheme.secondary));
-  }
-
-  @override
-  ThemeData getTableThemeData(ThemeData theme) {
-    return theme.copyWith(
-      iconTheme: theme.iconTheme.copyWith(
-        color: theme.colorScheme.secondary,
-        size: 24,
-      ),
-    );
-  }
-
-  @override
-  ThemeData getSwitchThemeData(
-      ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
-    return disabled
-        ? theme.copyWith(
-            checkboxTheme: theme.checkboxTheme.copyWith(
-              fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
-              side: BorderSide(width: 2.0, color: theme.disabledColor),
-            ),
-          )
-        : errorMessage != null
-            ? theme.copyWith(
-                checkboxTheme: theme.checkboxTheme.copyWith(
-                  fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
-                  side: BorderSide(width: 2.0, color: theme.errorColor),
-                ),
-              )
-            : theme;
-  }
-
-  @override
-  ThemeData getRadioThemeData(ThemeData theme, bool disabled, bool readOnly,
-      bool selected, String errorMessage) {
-    if (errorMessage != null) {
-      return theme.copyWith(
-        radioTheme: theme.radioTheme.copyWith(
-          fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
-        ),
-      );
-    }
-    if (disabled) {
-      return theme.copyWith(
-        radioTheme: theme.radioTheme.copyWith(
-          fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
-        ),
-      );
-    }
-    return theme;
-  }
-
-  @override
   TextStyle getBreadcrumbItemTextStyle(ThemeData theme) {
     return theme.textTheme.headline6.copyWith(fontSize: 16.0);
   }
@@ -637,20 +670,6 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  ThemeData getBreadcrumbThemeCustomizer(ThemeData theme) {
-    return theme.copyWith(
-        iconTheme: theme.iconTheme.copyWith(
-      color: theme.dividerColor,
-      size: 20,
-    ));
-  }
-
-  @override
-  ThemeData getFilterThemeCustomizer(ThemeData theme) {
-    return theme;
-  }
-
-  @override
   TextStyle getLabelTextStyle(ThemeData theme) {
     return theme.textTheme.subtitle1
         .copyWith(fontWeight: FontWeight.w700, fontSize: 25);
@@ -659,6 +678,12 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   TextStyle getTitleTextStyle(ThemeData theme) {
     return theme.textTheme.headline1;
+  }
+
+  @override
+  TextStyle getRowCounterTextStyle(ThemeData theme) {
+    return theme.textTheme.caption
+        .copyWith(color: theme.colorScheme.primaryVariant);
   }
 
   @override
@@ -677,17 +702,6 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
       }
       return inCard ? theme.cardColor : theme.backgroundColor;
     });
-  }
-
-  @override
-  ThemeData getBooleanColorTheme(ThemeData theme, bool value) {
-    return theme.copyWith(
-        iconTheme: theme.iconTheme.copyWith(
-            color: value == null
-                ? theme.dividerColor
-                : value
-                    ? booleanTrueColor
-                    : booleanFalseColor));
   }
 
   double getContentMargin(BuildContext context) {
