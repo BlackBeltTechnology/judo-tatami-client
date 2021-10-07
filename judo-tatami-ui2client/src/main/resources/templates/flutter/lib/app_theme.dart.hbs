@@ -21,25 +21,26 @@ class AppTheme {
         );
 
         final ThemeData theme = Theme.of(context).copyWith(
-                primaryColor: Color(0xff3c4166), //colour of filter button
-                backgroundColor: Color(0xfffafafa), //colour of the bar on top of the page
+                primaryColor: Color(0xff3c4166),
+                backgroundColor: Color(0xfffafafa),
                 dividerColor: Color(0x13000000),
-                cardColor: Color(0xffffffff), //colour of menu background, table rows, card
+                cardColor: Color(0xffffffff),
                 disabledColor: Color(0xff3c4166),
                 hintColor: Color(0xff3c4166),
 
                 colorScheme: original.colorScheme.copyWith(
-                    primary: Color(0xff3c4166), //colour of (active) buttons
-                    primaryVariant: Color(0xc03c4166), //colour of table row counter
-                    background: Color(0xffe9e9e9), //colour of null symbol in table cell
-                    secondary: Color(0xffe7501d), //colour of actor name, delete icon, back icon, etc. (everything that is orange)
+                    primary: Color(0xff3c4166),
+                    primaryVariant: Color(0xc03c4166),
+                    background: Color(0xffe9e9e9),
+                    secondary: Color(0xffe7501d),
                     secondaryVariant: Color(0xc0e7501d),
                 )
         );
 
-        Color displayColor = Color(0xff17191d); //colour of page title and text in table cells, table headers
-        Color bodyColor = Color(0xff434448); //colour of company name, unselected menu items, breadcrumb, labels, data in fields, etc.
+        Color displayColor = Color(0xff17191d);
+        Color bodyColor = Color(0xff434448);
         Color inputUnderlineColor = Color(0xfff0f0f0);
+        Color shadowColor = Colors.black12;
         Color transparentColor = Colors.transparent;
         Color inputLabelColor = Color(0xff8f8f8f);
 
@@ -71,128 +72,114 @@ class AppTheme {
       /// "medium" is `FontWeight.w500`.
       ///
         textTheme: theme.textTheme.copyWith(
-                headline1: theme.textTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
-                headline2: theme.textTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
-                headline3: theme.textTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
-                headline4: theme.textTheme.headline4.copyWith(fontFamily: 'SourceSansPro', fontSize: 30.0, fontWeight: FontWeight.bold, color: displayColor),
-                headline5: theme.textTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
-                headline6: theme.textTheme.headline6.copyWith(fontFamily: 'SourceSansPro', color: bodyColor),
-                subtitle1: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w600, color: bodyColor),
-                subtitle2: theme.textTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w300, color: inputUnderlineColor),
-                bodyText1: theme.textTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
-                bodyText2: theme.textTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro', fontSize: 16.0, color: displayColor),
-                button: theme.textTheme.button.copyWith(fontFamily: 'SourceSansPro'),
-                caption: theme.textTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-                overline: theme.textTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-            ),
+            headline1: theme.textTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
+            headline2: theme.textTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
+            headline3: theme.textTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
+            headline4: theme.textTheme.headline4.copyWith(fontFamily: 'SourceSansPro', fontSize: 30.0, fontWeight: FontWeight.bold, color: displayColor),
+            headline5: theme.textTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
+            headline6: theme.textTheme.headline6.copyWith(fontFamily: 'SourceSansPro', color: bodyColor),
+            subtitle1: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w600, color: bodyColor),
+            subtitle2: theme.textTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w300, color: inputUnderlineColor),
+            bodyText1: theme.textTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
+            bodyText2: theme.textTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro', fontSize: 16.0, color: displayColor),
+            button: theme.textTheme.button.copyWith(fontFamily: 'SourceSansPro'),
+            caption: theme.textTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+            overline: theme.textTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+        ),
 
 
-            primaryTextTheme: theme.primaryTextTheme.copyWith(
-                headline1: theme.primaryTextTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
-                headline2: theme.primaryTextTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
-                headline3: theme.primaryTextTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
-                headline4: theme.primaryTextTheme.headline4.copyWith(fontFamily: 'SourceSansPro'),
-                headline5: theme.primaryTextTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
-                headline6: theme.primaryTextTheme.headline6.copyWith(fontFamily: 'SourceSansPro'),
-                subtitle1: theme.primaryTextTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro'),
-                subtitle2: theme.primaryTextTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro'),
-                bodyText1: theme.primaryTextTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
-                bodyText2: theme.primaryTextTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro'),
-                button: theme.primaryTextTheme.button.copyWith(fontFamily: 'SourceSansPro'),
-                caption: theme.primaryTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-                overline: theme.primaryTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-            ),
+        primaryTextTheme: theme.primaryTextTheme.copyWith(
+            headline1: theme.primaryTextTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
+            headline2: theme.primaryTextTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
+            headline3: theme.primaryTextTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
+            headline4: theme.primaryTextTheme.headline4.copyWith(fontFamily: 'SourceSansPro'),
+            headline5: theme.primaryTextTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
+            headline6: theme.primaryTextTheme.headline6.copyWith(fontFamily: 'SourceSansPro'),
+            subtitle1: theme.primaryTextTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro'),
+            subtitle2: theme.primaryTextTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro'),
+            bodyText1: theme.primaryTextTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
+            bodyText2: theme.primaryTextTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro'),
+            button: theme.primaryTextTheme.button.copyWith(fontFamily: 'SourceSansPro'),
+            caption: theme.primaryTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+            overline: theme.primaryTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+        ),
 
-            accentTextTheme: theme.accentTextTheme.copyWith(
-                headline1: theme.accentTextTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
-                headline2: theme.accentTextTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
-                headline3: theme.accentTextTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
-                headline4: theme.accentTextTheme.headline4.copyWith(fontFamily: 'SourceSansPro'),
-                headline5: theme.accentTextTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
-                headline6: theme.accentTextTheme.headline6.copyWith(fontFamily: 'SourceSansPro'),
-                subtitle1: theme.accentTextTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro'),
-                subtitle2: theme.accentTextTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro'),
-                bodyText1: theme.accentTextTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
-                bodyText2: theme.accentTextTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro'),
-                button: theme.accentTextTheme.button.copyWith(fontFamily: 'SourceSansPro'),
-                caption: theme.accentTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-                overline: theme.accentTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
-            ),
+        accentTextTheme: theme.accentTextTheme.copyWith(
+            headline1: theme.accentTextTheme.headline1.copyWith(fontFamily: 'SourceSansPro'),
+            headline2: theme.accentTextTheme.headline2.copyWith(fontFamily: 'SourceSansPro'),
+            headline3: theme.accentTextTheme.headline3.copyWith(fontFamily: 'SourceSansPro'),
+            headline4: theme.accentTextTheme.headline4.copyWith(fontFamily: 'SourceSansPro'),
+            headline5: theme.accentTextTheme.headline5.copyWith(fontFamily: 'SourceSansPro'),
+            headline6: theme.accentTextTheme.headline6.copyWith(fontFamily: 'SourceSansPro'),
+            subtitle1: theme.accentTextTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro'),
+            subtitle2: theme.accentTextTheme.subtitle2.copyWith(fontFamily: 'SourceSansPro'),
+            bodyText1: theme.accentTextTheme.bodyText1.copyWith(fontFamily: 'SourceSansPro'),
+            bodyText2: theme.accentTextTheme.bodyText2.copyWith(fontFamily: 'SourceSansPro'),
+            button: theme.accentTextTheme.button.copyWith(fontFamily: 'SourceSansPro'),
+            caption: theme.accentTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+            overline: theme.accentTextTheme.caption.copyWith(fontFamily: 'SourceSansPro'),
+        ),
 
-            appBarTheme: AppBarTheme(
-                    color: theme.backgroundColor,
-                    elevation: 0,
-                    textTheme: TextTheme(
-                        headline6: TextStyle(
-                            color: displayColor,
-                            fontFamily: 'SourceSansPro',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 32.0,
-                        ),
+        appBarTheme: AppBarTheme(
+                color: theme.backgroundColor,
+                elevation: 0,
+                textTheme: TextTheme(
+                    headline6: TextStyle(
+                        color: displayColor,
+                        fontFamily: 'SourceSansPro',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 32.0,
                     ),
-                    centerTitle: false
-            ),
+                ),
+                centerTitle: false
+        ),
 
-            buttonTheme: theme.buttonTheme.copyWith(
-                buttonColor: original.primaryColor,
-                disabledColor: Color(0xdcffffff),
-                hoverColor: Color(0x3fffffff),
-                textTheme: ButtonTextTheme.primary,
-                shape: StadiumBorder(),
-                padding: EdgeInsets.symmetric(horizontal: 16),
-            ),
+        buttonTheme: theme.buttonTheme.copyWith(
+            buttonColor: original.primaryColor,
+            disabledColor: Color(0xdcffffff),
+            hoverColor: Color(0x3fffffff),
+            textTheme: ButtonTextTheme.primary,
+            shape: StadiumBorder(),
+            padding: EdgeInsets.symmetric(horizontal: 16),
+        ),
 
-            elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(
-                shape: StadiumBorder(),
-            )),
+        elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(
+            shape: StadiumBorder(),
+        )),
 
-            dividerColor: Color(0xffdcdcdc),
-            dividerTheme: theme.dividerTheme.copyWith(
-                    color: Color(0xffdcdcdc),
-                    thickness: 1,
-                    indent: 0,
-                    endIndent: 0,
-                    space: 16.0,
-            ),
+        dividerColor: Color(0xffdcdcdc),
+        dividerTheme: theme.dividerTheme.copyWith(
+                color: Color(0xffdcdcdc),
+                thickness: 1,
+                indent: 0,
+                endIndent: 0,
+                space: 16.0,
+        ),
 
-            //defines the input decoration values - this definition is used by
-            //    AppDesignCustomizer#getInputDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage)
-            //    AppDesignCustomizer#getInputThemeCustomizer(ThemeData theme, bool disabled, bool readOnly, bool inCard)
-            //    AppDesignCustomizer#getInputLinkThemeCustomizer(ThemeData theme, bool disabled, bool readOnly, bool inCard)
-            inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-                filled: true,
-                fillColor: theme.cardColor,
-                focusColor: theme.colorScheme.secondary,
-                border: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(color: transparentColor)),
-                labelStyle: TextStyle(fontWeight: FontWeight.bold, color: inputLabelColor),
+        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            filled: true,
+            fillColor: theme.cardColor,
+            focusColor: theme.colorScheme.secondary,
+            border: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(color: transparentColor)),
+            labelStyle: TextStyle(fontWeight: FontWeight.bold, color: inputLabelColor),
+            enabledBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(color: transparentColor)),
+            focusedBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color:theme.colorScheme.secondary)),
+            disabledBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color: inputUnderlineColor)),
+        ),
 
-                //enabled underline colour can be changed here or even the border type can be changed to OutlineInputBorder
-                enabledBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(color: transparentColor)),
+        indicatorColor: Color(0xffe7501d),
 
-                //focused underline colour can be changed here or even the border type can be changed to OutlineInputBorder
-                focusedBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color:theme.colorScheme.secondary)),
+    tabBarTheme: theme.tabBarTheme.copyWith(
+        labelColor: theme.colorScheme.secondary,
+        labelStyle: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w700, color: theme.colorScheme.secondary),
+        unselectedLabelColor: inputLabelColor,
+        unselectedLabelStyle: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w600, color: inputLabelColor),
+    ),
 
-                //disabled underline colour can be changed here or even the border type can be changed to OutlineInputBorder
-                disabledBorder: UnderlineInputBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color: inputUnderlineColor)),
-            ),
-
-            indicatorColor: Color(0xffe7501d),
-
-            tabBarTheme: theme.tabBarTheme.copyWith(
-                labelColor: theme.colorScheme.secondary,
-                labelStyle: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w700, color: theme.colorScheme.secondary),
-                unselectedLabelColor: inputLabelColor,
-                unselectedLabelStyle: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w600, color: inputLabelColor),
-            ),
-
-            dataTableTheme: theme.dataTableTheme.copyWith(
-                headingTextStyle: theme.textTheme.subtitle1.copyWith(fontFamily: 'SourceSansPro', fontWeight: FontWeight.w600, color: displayColor),
-            ),
-
-            disabledColor: inputLabelColor,
-            toggleableActiveColor: theme.colorScheme.secondary,
-            unselectedWidgetColor: bodyColor,
-        );
+    disabledColor: inputLabelColor,
+    toggleableActiveColor: theme.colorScheme.secondary,
+    unselectedWidgetColor: bodyColor,
+);
     }
 
 }
@@ -234,7 +221,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
-    InputDecoration getInputDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
+    InputDecoration getInputDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
         return InputDecoration(
             labelText: label != null ?
             ( mandatory ? label + ' *' : label )
@@ -242,7 +229,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
             prefixIcon: errorMessage != null && prefixIcon != null ? Icon(
                 prefixIcon.icon,
                 color: errorColor,
-            ) : prefixIcon, //prefix icon colour can be changed here
+            ) : prefixIcon,
             suffixIcon: suffixIcon,
             counterText: '',
             errorText: errorMessage,
@@ -261,37 +248,37 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     }
 
     @override
-    InputDecoration getInputTextDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool multiline, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage).copyWith(
+    InputDecoration getInputTextDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool multiline, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage).copyWith(
             floatingLabelBehavior: multiline ? FloatingLabelBehavior.always : null
         );
     }
 
     @override
-    InputDecoration getInputDateDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage);
+    InputDecoration getInputDateDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage);
     }
 
     @override
-    InputDecoration getInputDateTimeDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage);
+    InputDecoration getInputDateTimeDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage);
     }
 
     @override
-    InputDecoration getInputLinkDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage).copyWith(
+    InputDecoration getInputLinkDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage).copyWith(
             errorBorder: errorMessage != null ? OutlineInputBorder(borderSide: BorderSide(color: errorColor, width: 2.0)) : null,
         );
     }
 
     @override
-    InputDecoration getInputNumericDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage);
+    InputDecoration getInputNumericDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage);
     }
 
     @override
-    InputDecoration getInputComboboxDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage).copyWith();
+    InputDecoration getInputComboboxDecoration(ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, String errorMessage) {
+        return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, errorMessage).copyWith();
     }
 
     @override
@@ -299,7 +286,6 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
             ThemeData theme, bool disabled, bool readOnly, bool inCard) {
         return theme.copyWith(
                 textTheme: theme.textTheme.copyWith(
-                    //text style of input text is defined here
                     subtitle1: theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w500),
                 ),
                 primaryColor: (disabled || readOnly)
@@ -373,6 +359,8 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
             primaryColor: theme.cardColor,
         );
     }
+
+
 
     @override
     ThemeData getMenuTheme(ThemeData theme) {
@@ -465,23 +453,6 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
     @override
     ThemeData getFilterThemeCustomizer(ThemeData theme) {
             return theme;
-    }
-
-    @override
-    MaterialStateProperty<Color> getRowColour(ThemeData theme, int index, bool inCard) {
-        return MaterialStateProperty.resolveWith<Color>(
-            (Set<MaterialState> states) {
-                // All rows will have the same selected color.
-                if (states.contains(MaterialState.selected)) {
-                    return theme.colorScheme.primary.withOpacity(0.08);
-                }
-                // Even rows will have a grey color.
-                if (index % 2 == 0) {
-                    return inCard ? theme.backgroundColor : theme.cardColor;
-                }
-                return inCard ? theme.cardColor : theme.backgroundColor;
-            }
-        );
     }
 
     double getContentMargin(BuildContext context) {
