@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
@@ -20,6 +21,22 @@ import java.util.Optional;
 
 @Slf4j
 public class Esm2UiWork extends AbstractTransformationWork {
+
+    @Builder(builderMethodName = "esm2UiWorkParameter")
+    public static final class Esm2UiWorkParameter {
+        @Builder.Default
+        String applicationType = "default";
+
+        @Builder.Default
+        Integer applicationColumns = 12;
+
+        @Builder.Default
+        Boolean allRowActions = false;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Esm2UiWork.log);
+    }
+
 
     final URI transformationScriptRoot;
 
@@ -48,57 +65,19 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 .orElseGet(() -> buildUiModel().name(esmModel.get().getName()).build());
         getTransformationContext().put(uiModel);
 
-        Esm2UiTransformationTrace esm2UiTransformationTrace = executeEsm2UiTransformation(esmModel.get(), 
-                getTransformationContext().get(String.class, "applicationType").orElseGet(() -> "default"),
-                getTransformationContext().get(Integer.class, "applicationColumns").orElseGet(() -> new Integer(12)),
-                false,
-                uiModel,
-                getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)),
-                transformationScriptRoot);
+        Esm2UiWorkParameter workParam = getTransformationContext().getByClass(Esm2UiWorkParameter.class)
+                .orElseGet(() -> Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter().build());
+
+        Esm2UiTransformationTrace esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel.get())
+                .uiModel(uiModel)
+                .applicationType(workParam.applicationType)
+                .applicationColumns(workParam.applicationColumns)
+                .allRowActions(workParam.allRowActions)
+                .log(workParam.log)
+                .scriptDir(transformationScriptRoot)
+                .build());
 
         getTransformationContext().put(esm2UiTransformationTrace);
     }
-
-    public static void main(String[] args) throws Exception {
-
-        File esmModelFile = new File(args[0]);
-        String modelName = args[1];
-        File uiModelFile = new File(args[2]);
-
-        EsmModel esmModel = EsmModel.loadEsmModel(
-                esmLoadArgumentsBuilder().validateModel(true).file(esmModelFile).name(modelName));
-
-        UiModel uiModel = buildUiModel().name(esmModel.getName()).build();
-
-        executeEsm2UiTransformation(esmModel,
-                "default",
-                new Integer(12),
-                false,
-                uiModel,
-                new Slf4jLog(log),
-                Esm2Ui.calculateEsm2UiTransformationScriptURI());
-
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(uiModelFile).build());
-
-        /*
-        Esm2UiWork esm2UiWork;
-        TransformationContext transformationContext;
-
-        EsmModel esmModel = EsmModel.loadEsmModel(
-                esmLoadArgumentsBuilder().validateModel(true).file(esmModelFile).name(modelName));
-
-        transformationContext = new TransformationContext(modelName);
-        transformationContext.put(esmModel);
-        transformationContext.put(new Slf4jLog(LoggerFactory.getLogger(Esm2UiWork.class)));
-
-        esm2UiWork = new Esm2UiWork(transformationContext, Esm2Ui.calculateEsm2UiTransformationScriptURI());
-
-        WorkFlow workflow = aNewSequentialFlow().execute(esm2UiWork).build();
-        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-        WorkReport workReport = workFlowEngine.run(workflow);
-
-        UiModel uiModel = transformationContext.getByClass(UiModel.class).get();
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(uiModelFile).build()); */
-    }
-
 }

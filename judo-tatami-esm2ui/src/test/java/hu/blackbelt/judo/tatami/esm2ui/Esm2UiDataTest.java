@@ -139,8 +139,10 @@ public class Esm2UiDataTest {
         assertTrue(esmModel.isValid());
         validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
         // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(esmModel, "default", 12, false, uiModel, new Slf4jLog(log),
-                calculateEsm2UiTransformationScriptURI());
+        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel)
+                .uiModel(uiModel)
+                .build());
 
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());

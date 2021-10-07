@@ -43,25 +43,14 @@ post {
     }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
-        uiUtils.organizeApplication(application, "mobile", 4, 56);
-        uiUtils.organizeApplication(application, "tablet", 8, 56);
-        uiUtils.organizeApplication(application, "desktop", 12, 56);
-
-        var mobile = application.layoutTypes.selectOne(l | l.name == "mobile");
-        mobile.minimumResolution = 0;
-        mobile.maximumResolution = 599;
-        mobile.menuCollapsed = true;
-
-        var tablet = application.layoutTypes.selectOne(l | l.name == "tablet");
-        tablet.minimumResolution = 600;
-        tablet.maximumResolution = 839;
-        tablet.menuCollapsed = true;
-        
-        var desktop = application.layoutTypes.selectOne(l | l.name == "desktop");
-        desktop.minimumResolution = 840;
-        desktop.maximumResolution = 32767;
-        desktop.`default` = true;
-
+        for (layout in layoutPrameterResolver.getLayoutsForApplication(application)) {
+            uiUtils.organizeApplication(application, layout.name, layout.cols, layout.rowHeight);
+            var layoutType = application.layoutTypes.selectOne(l | l.name == layout.name);
+            layoutType.minimumResolution = layout.minimumResolution;
+            layoutType.maximumResolution = layout.maximumResolution;
+            layoutType.menuCollapsed = layout.menuCollapsed;
+            layoutType.`default` = layout.`default`;
+        }
     }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {

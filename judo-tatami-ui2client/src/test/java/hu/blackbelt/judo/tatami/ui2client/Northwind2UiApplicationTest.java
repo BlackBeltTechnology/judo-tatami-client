@@ -8,6 +8,7 @@ import hu.blackbelt.judo.meta.ui.NavigationController;
 import hu.blackbelt.judo.meta.ui.data.NumericType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationTrace;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
@@ -65,8 +66,13 @@ public class Northwind2UiApplicationTest {
 
     private void transformEsm2Ui() throws Exception {
         // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(esmModel, "default", 12,true, uiModel, new Slf4jLog(log),
-                calculateEsm2UiTransformationScriptURI());
+        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel)
+                .uiModel(uiModel)
+                .applicationType("desktop")
+                .allRowActions(true)
+                .applicationColumns(12)
+                .build());
 
         assertTrue(uiModel.isValid());
         validateUi(slf4jlog, uiModel, calculateUiValidationScriptURI());

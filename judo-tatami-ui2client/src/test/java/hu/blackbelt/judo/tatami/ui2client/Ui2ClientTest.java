@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
 import org.eclipse.emf.common.util.ECollections;
 import org.eclipse.emf.common.util.EList;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -40,7 +41,13 @@ public class Ui2ClientTest {
         esmModel = EsmModel.buildEsmModel().name(testName).build();
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
         uiModel = UiModel.buildUiModel().name(testName).build();
-        executeEsm2UiTransformation(esmModel, "desktop", 12, true, uiModel);
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel)
+                .uiModel(uiModel)
+                .applicationType("desktop")
+                .allRowActions(true)
+                .applicationColumns(12)
+                .build());
     }
 
     public void generateClient() throws Exception {
