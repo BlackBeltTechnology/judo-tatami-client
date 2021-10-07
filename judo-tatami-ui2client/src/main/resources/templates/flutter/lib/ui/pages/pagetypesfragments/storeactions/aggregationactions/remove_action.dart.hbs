@@ -3,7 +3,7 @@
     Future<void> remove{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{ storeClassName relation.target }} selectedStore) async {
         try {
             errorMessage = null;
-            ownerStore.{{ variable relation.name }}.remove(selectedStore);
+            ownerStore.remove{{ fqClass relation.name }}(selectedStore);
         } on ApiException catch (error) {
             errorMessage = "Could not remove {{ relation.name }}";
             throw error;
