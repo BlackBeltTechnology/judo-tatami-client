@@ -76,11 +76,11 @@ _This is only one form of configuration / override mechanics. Other forms will b
 
 - `auth`: Authentication / Authorization specific code is generated here.
 - `l10n`: Localization sources are stored here.
-- `repository`: Data Access logic is stored here. For example, whenever you want to do a REST call to a modelled endpoint, you should use Repositories as the abstraction to do so.
+- `repository`: Data Access logic is stored here. For example, whenever you want to do a REST call to a modeled endpoint, you should use Repositories as the abstraction to do so.
 - `rest`: REST mappers, and low-level technical mappings are stored here. You should rarely need to look inside.
 - `store`: MobX stores are contained in this folder, primarily used by Pages.
 - `ui`: User Interface specific code is stored here.
-- `app_theme.dart`: Colours, font styles and other design details are defined in this file. For example, if you want to change the appearance of input fields, you can customize their decoration here.
+- `app_theme.dart`: Colors, font styles and other design details are defined in this file. For example, if you want to change the appearance of input fields, you can customize their decoration here.
 
 === l10n
 There are two types of l10n sources:
@@ -135,10 +135,10 @@ Examples:
 === Design Theme
 The components of the Application are mainly implementing the https://material.io/design/guidelines-overview[Material Design guidelines]. Details on the looks of the Application can be found in a dedicated file `app_theme.dart`, which includes the classes `AppTheme` and `AppDesignCustomizer`.
 
-- `AppTheme` wraps the `ThemeData` Widget that defines the colours and font styles used throughout the Application. (You may find further information on design themes https://flutter.dev/docs/cookbook/design[here] and https://api.flutter.dev/flutter/material/ThemeData-class.html[here].)
+- `AppTheme` wraps the `ThemeData` Widget that defines the colors and font styles used throughout the Application. (You may find further information on design themes https://flutter.dev/docs/cookbook/design[here] and https://api.flutter.dev/flutter/material/ThemeData-class.html[here].)
 - `AppDesignCustomizer` implements `JudoComponentCustomizer` which includes the methods that create customized decorations and styles used by Judo Components (`JudoInputText`, `JudoButton`, etc.).
 
-In order to change the appearance of Widgets, you need to override the template of `app_theme.dart`. Keep in mind, however, that changing colours, customizer methods, etc. will have effect on all Widgets using the changed configurations.
+In order to change the appearance of Widgets, you need to override the template of `app_theme.dart`. Keep in mind, however, that changing colors, customizer methods, etc. will have effect on all Widgets using the changed configurations.
 
 == Common Override and Configuration use-cases
 
@@ -384,7 +384,7 @@ Whenever the user clicks a Button triggering the operation call.
 Only available in `[...]/operation_input/page__config.dart` file's `operationCallSuccess` method.
 
 ==== I would like to define where should the user navigate from an Operation Result Screen
-Whenever the modeller models an operation which has a non-void return type, the UI displays a "Result Screen".
+Whenever the modeler models an operation which has a non-void return type, the UI displays a "Result Screen".
 
 This screen usually contains the Response text, and an "Ok" button. This "Ok" button can be customized.
 
@@ -444,7 +444,7 @@ Method name is fixed to: `extendActions`. The parameters of this method vary bas
 
 *Example:*
 
-Adding a Button which prints out parameters to the end of modelled Actions.
+Adding a Button which prints out parameters to the end of modeled Actions.
 
 ```dart
 part of admin.ui.pages.actors.admin.admin.applications.update;
@@ -485,52 +485,10 @@ You can change the appearance of Widgets by overriding the template `app_theme.d
 
 Specifying a different shade of grey for disabled input fields.
 
-- changing the colour of the content and label (`textTheme` and `inputDecorationTheme` are overridden)
+Change the following color in your template override.
 ```dart
-  @override
-  ThemeData getInputThemeCustomizer(ThemeData theme, bool disabled, bool readOnly, bool inCard) {
-    return theme.copyWith(
-        textTheme: theme.textTheme.copyWith(
-          subtitle1: (disabled || readOnly) ? theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w500, color: Color(0xffbdbdbd)) :
-            theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w500),
-        ),
-        primaryColor: (disabled || readOnly) ? theme.iconTheme.color : theme.colorScheme.secondary,
-        inputDecorationTheme: (disabled || readOnly)
-            ? theme.inputDecorationTheme.copyWith(filled: false,  labelStyle: TextStyle(fontWeight: FontWeight.bold, color: Color(0xffbdbdbd)),)
-            : inCard
-                ? theme.inputDecorationTheme.copyWith(
-                    fillColor: theme.backgroundColor,
-                  )
-                : null);
-  }
+Color disabledColor = Color(0xffbdbdbd);
 ```
-
-- changing the colour of the input fields underline border (`color` of `BorderSide` is overridden)
-```dart
-      inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-        /// ...
-        //disabled underline colour can be changed here or even the border type can be changed to OutlineInputBorder
-        disabledBorder: UnderlineInputBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)), borderSide: BorderSide(width: 2.0, color: Color(0xffbdbdbd))),
-      ),
-```
-
-- changing the colour of the icon (`prefixIcon` is overridden)
-```dart
-  @override
-  InputDecoration getInputDecoration(
-      ThemeData theme, String label, Icon prefixIcon, Widget suffixIcon, bool mandatory, bool disabled, bool readOnly, String errorMessage) {
-    return InputDecoration(
-      labelText: label != null ? (mandatory ? label + ' *' : label) : null,
-      prefixIcon: errorMessage != null && prefixIcon != null
-          ? Icon(
-              prefixIcon.icon,
-              color: errorColor,
-            )
-          : (disabled || readOnly) ? Icon(prefixIcon.icon, color: Color(0xffbdbdbd),) : prefixIcon, //prefix icon colour can be changed here
-      /// ...
-```
-
 
 == Speeding up build times in development
 
