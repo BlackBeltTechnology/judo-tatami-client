@@ -53,7 +53,8 @@ public class Ui2ClientTest {
     public void generateClient() throws Exception {
         uiModel.saveUiModel(UiModel.SaveArguments.uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")).build());
         Map<Application, Collection<GeneratedFile>> generatedFiles =
-                Ui2Client.executeUi2ClientGenerationByApplication(Ui2FlutterClient.getFlutterClientGenerator(uiModel));
+                Ui2Client.executeUi2ClientGenerationByApplication(Ui2Client.Ui2ClientParameter.ui2ClientParameter()
+                        .clientGenerator(Ui2FlutterClient.getFlutterClientGenerator(uiModel)));
         for (Application app : generatedFiles.keySet()) {
             try (OutputStream zipOutputStream =
                          new FileOutputStream(new File(TARGET_TEST_CLASSES, testName + "-" +

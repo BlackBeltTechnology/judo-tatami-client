@@ -39,8 +39,8 @@ public class LayoutDefaults {
                                 .withName("desktop")
                                 .withCols(8)
                                 .withDefault_(true)
-                                .withMinimumResolution(32767)
-                                .withMaximumResolution(840)
+                                .withMinimumResolution(840)
+                                .withMaximumResolution(32767)
                                 .withMenuCollapsed(false)
                                 .withRowHeight(56)
                                 .build();

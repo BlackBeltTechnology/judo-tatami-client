@@ -7,6 +7,8 @@ import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
@@ -24,15 +26,43 @@ import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient.generateFlutte
 @Slf4j
 public class Ui2FlutterClientWork extends AbstractTransformationWork {
 
-	public static final String CLIENT_OUTPUT = "ui2client:output";
-	public static final String OVERRDED_URIS = "ui2client:overrided-uris";
-	public static final String OUTPUT_DIRECTORY = "ui2client:output-directory";
-	public static final String APPLICATION_FIlTER = "ui2client:filter";
-	public static final String APPLICATION_DIRECTORY_RESOLVER = "ui2client:application-directory-resolver";
-	public static final String ADDITIONAL_FILES_RESOLVER = "ui2client:additional-files-resolver";
-
 	public Ui2FlutterClientWork(TransformationContext transformationContext) {
 		super(transformationContext);
+	}
+
+	@Builder(builderMethodName = "ui2FlutterClientWorkParameter")
+	public static final class Ui2FlutterClientWorkParameter {
+		File outputDirectory;
+
+		@Builder.Default
+		List<URI> overridedURIS = Collections.EMPTY_LIST;
+
+		@Builder.Default
+		Predicate<Application> applicationPredicate =  x -> true;
+
+		@Builder.Default
+		Function<Application, Map<String, InputStream>> additionalFileResolver = a -> new HashMap<>();
+
+		Function<Application, File> targetDirectoryByApplicationResolver;
+	}
+
+	public static void putOutputStreams(TransformationContext transformationContext, Map<String, InputStream> ui2flutterZipsStreams) {
+		transformationContext.put("ui2client:output", new HashMap<>(ui2flutterZipsStreams));
+	}
+
+	public static Optional<Map<String, InputStream>> getOutputStreams(TransformationContext transformationContext) {
+		return Optional.ofNullable(transformationContext.get(HashMap.class, "ui2client:output").orElse(null));
+	}
+
+	public static Optional<File> getOutputDirectory(TransformationContext transformationContext) {
+		return transformationContext.get(File.class, "ui2client:outputDirectory");
+	}
+
+	@Builder(builderMethodName = "ui2FlutterClientWorkOutput")
+	@Getter
+	public static final class Ui2FlutterClientOutput {
+		@Builder.Default
+		Map<String, InputStream>  ui2flutterZipsStreams = new HashMap<>();
 	}
 
 	@Override
@@ -41,35 +71,31 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 		UiModel uiModel = getTransformationContext().getByClass(UiModel.class)
 				.orElseThrow(() -> new IllegalArgumentException("UI Model does not found in transformation context"));
 
+		Ui2FlutterClientWorkParameter parameter = getTransformationContext().getByClass(Ui2FlutterClientWorkParameter.class)
+				.orElseGet(() -> Ui2FlutterClientWorkParameter.ui2FlutterClientWorkParameter().build());
 
-		List<URI> overridedURIS = getTransformationContext().get(List.class, OVERRDED_URIS)
-				.orElseGet(() -> Collections.EMPTY_LIST);
-
-		Optional<File> outputDirectory = getTransformationContext().get(File.class, OUTPUT_DIRECTORY);
-
-		Predicate<Application> applicationPredicate =  getTransformationContext().get(Predicate.class, APPLICATION_FIlTER)
-				.orElseGet(() -> x -> true);
-
-		Function<Application, Map<String, InputStream>> additionalFileResolver  =  getTransformationContext().get(Function.class, ADDITIONAL_FILES_RESOLVER)
-				.orElseGet(() -> a -> new HashMap<>());
-
-		if (outputDirectory.isPresent()) {
-			File targetDirectory = outputDirectory.get();
+		if (Optional.ofNullable(parameter.outputDirectory).isPresent()) {
+			getTransformationContext().put("ui2client:outputDirectory", parameter.outputDirectory);
+			File targetDirectory = parameter.outputDirectory;
 			if (!targetDirectory.exists()) {
 				targetDirectory.mkdirs();
 			}
-			Function<Application, File> targetDirectoryByApplicationResolver =  getTransformationContext().get(Function.class, APPLICATION_DIRECTORY_RESOLVER)
-					.orElseGet(((Supplier<Function<Application, File>>)() -> a -> new File(outputDirectory.get(), FlutterHelper.dart(a.getName()))));
+			Function<Application, File> targetDirectoryByApplicationResolver =
+					Optional.ofNullable(parameter.targetDirectoryByApplicationResolver)
+					.orElseGet(() -> a -> new File(parameter.outputDirectory, FlutterHelper.dart(a.getName())));
 
-			generateFlutterClient(uiModel, targetDirectoryByApplicationResolver, applicationPredicate, additionalFileResolver, overridedURIS);
+			generateFlutterClient(uiModel,
+					targetDirectoryByApplicationResolver,
+					parameter.applicationPredicate,
+					parameter.additionalFileResolver, parameter.overridedURIS);
 		} else {
-			Map<String, InputStream> ui2flutterZip = executeUi2ClientGenerationAsZip(Ui2FlutterClient.getFlutterClientGenerator(uiModel, overridedURIS),
-					applicationPredicate,
+			Map<String, InputStream> ui2flutterZip = executeUi2ClientGenerationAsZip(Ui2FlutterClient.getFlutterClientGenerator(uiModel, parameter.overridedURIS),
+					parameter.applicationPredicate,
 					getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)));
 
 			checkState(ui2flutterZip != null, "No InputStream created");
 
-			getTransformationContext().put(CLIENT_OUTPUT, ui2flutterZip);
+			getTransformationContext().put(Ui2FlutterClientOutput.ui2FlutterClientWorkOutput().ui2flutterZipsStreams(ui2flutterZip).build());
 		}
 	}
 

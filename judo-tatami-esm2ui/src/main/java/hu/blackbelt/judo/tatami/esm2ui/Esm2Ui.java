@@ -24,6 +24,8 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -46,6 +48,12 @@ public class Esm2Ui {
 
         @NonNull
         UiModel uiModel;
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
 
         @Builder.Default
         String applicationType = "default";
@@ -107,6 +115,7 @@ public class Esm2Ui {
         executionContext.commit();
         executionContext.close();
 
+
         final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
 
         StreamSupport.stream(contents.spliterator(), false)
@@ -121,11 +130,16 @@ public class Esm2Ui {
                     .forEach(e -> ((XMLResource) e.eResource()).setID(e, ((XMLResource) e.eResource()).getID(e.eContainer()) + "/" + e.eClass().getName()));
         }
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ESM_2_UI_URI_POSTFIX, etlExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (parameter.createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ESM_2_UI_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolveEsm2UiTrace(traceModel, parameter.esmModel, parameter.uiModel);
+        }
+
         return Esm2UiTransformationTrace.esm2UiTransformationTraceBuilder()
                 .esmModel(parameter.esmModel)
                 .uiModel(parameter.uiModel)
-                .trace(resolveEsm2UiTrace(traceModel, parameter.esmModel, parameter.uiModel)).build();
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

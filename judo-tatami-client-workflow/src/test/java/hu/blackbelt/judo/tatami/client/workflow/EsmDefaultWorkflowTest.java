@@ -102,11 +102,11 @@ public class EsmDefaultWorkflowTest {
 
 		workflowHelper.loadUiModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + UI_MODEL).toURI());
 
-		assertFalse(defaultWorkflow.getTransformationContext().get(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT).isPresent());
+		assertFalse(defaultWorkflow.getTransformationContext().getByClass(Ui2FlutterClientWork.Ui2FlutterClientOutput.class).isPresent());
 
 		workReport = defaultWorkflow.startDefaultWorkflow();
 
-		assertTrue(defaultWorkflow.getTransformationContext().get(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT).isPresent());
+		assertTrue(defaultWorkflow.getTransformationContext().getByClass(Ui2FlutterClientWork.Ui2FlutterClientOutput.class).isPresent());
 
 	}
 }

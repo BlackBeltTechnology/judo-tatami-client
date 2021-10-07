@@ -85,27 +85,11 @@ public class Northwind2UiApplicationTest {
 
         esmModel = NorthwindEsmModel.fullDemo();
 
-//        Load UI model from file for manual xml edit.
-//        uiModel = uiModel.loadResource(UiModel.LoadArguments.uiLoadArgumentsBuilder()
-//                .uri(org.eclipse.emf.common.util.URI.createURI("ui:" + TEST))
-//                .file(new File("src/test/resources/nortwind-ui-with-actions.model"))
-//                .build());
-
         transformEsm2Ui();
-        /*
-        Map<Application, Collection<GeneratedFile>> generatedFiles = Ui2Client.executeUi2ClientGeneration(uiModel,
-                GeneratorTemplate.loadYamlURL(Ui2Client.calculateUi2ClientTemplateScriptURI().resolve("flutter/flutter.yaml").toURL()));
-        for (Application app : generatedFiles.keySet()) {
-            try (OutputStream zipOutputStream =
-                         new FileOutputStream(new File(TARGET_TEST_CLASSES, TEST + "-" +
-                                 app.getName().replaceAll("[^\\.A-Za-z0-9_]", "_") +
-                                 "-flutter.zip"))) {
-                ByteStreams.copy(getGeneratedFilesAsZip(generatedFiles.get(app)), zipOutputStream);
-            }
-        } */
 
-        Ui2Client.executeUi2ClientGenerationToDirectory(Ui2FlutterClient.getFlutterClientGenerator(uiModel),
-                a -> new File(TARGET_TEST_CLASSES, Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)), a -> true);
+        Ui2Client.executeUi2ClientGenerationToDirectory(Ui2Client.Ui2ClientParameter.ui2ClientParameter()
+                        .clientGenerator(Ui2FlutterClient.getFlutterClientGenerator(uiModel))
+                        .applicationTargetDirectoryResolver( a -> new File(TARGET_TEST_CLASSES, Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a))));
 
         final Optional<Application> application = allUi(Application.class)
                 .findAny();

@@ -35,6 +35,12 @@ public class Esm2UiWork extends AbstractTransformationWork {
 
         @Builder.Default
         Log log = new Slf4jLog(Esm2UiWork.log);
+
+        @Builder.Default
+        Boolean createTrace = true;
+
+        @Builder.Default
+        Boolean parallel = true;
     }
 
 
@@ -76,6 +82,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 .allRowActions(workParam.allRowActions)
                 .log(workParam.log)
                 .scriptDir(transformationScriptRoot)
+                .createTrace(workParam.createTrace)
+                .parallel(workParam.parallel)
                 .build());
 
         getTransformationContext().put(esm2UiTransformationTrace);

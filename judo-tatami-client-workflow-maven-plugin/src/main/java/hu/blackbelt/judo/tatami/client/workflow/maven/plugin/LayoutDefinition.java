@@ -1,37 +1,21 @@
 package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class LayoutDefinition {
 
-    Integer height = 56;
-
-
-    private String flutterClient;
-
-    private String dest;
-
-    private String source;
-
-    public String getDest() {
-        return dest;
-    }
-
-    public void setDest(String dest) {
-        this.dest = dest;
-    }
-
-    public String getFlutterClient() {
-        return flutterClient;
-    }
-
-    public void setFlutterClient(String flutterClient) {
-        this.flutterClient = flutterClient;
-    }
-
-    public String getSource() {
-        return source;
-    }
-
-    public void setSource(String source) {
-        this.source = source;
-    }
+    String name = "desktop";
+    Integer columns = 12;
+    Boolean default_ = true;
+    Integer minimumResolution = 0;
+    Integer maximumResolution = 32767;
+    Boolean menuCollapsed = false;
+    Integer rowHeight = 56;
 }
