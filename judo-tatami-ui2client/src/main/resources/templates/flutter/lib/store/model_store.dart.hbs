@@ -109,26 +109,34 @@ abstract class _{{ storeClassName self }} with Store {
       @action
       void addAll{{ className name }}(List<{{ storeClassName target }}> {{ variable name }}) {
         this.{{ variable name }}.addAll({{ variable name }});
-        changedFields.add('{{ variable name }}');
+        {{# unless isRelationKindAssociation }}
+            changedFields.add('{{ variable name }}');
+        {{/ unless }}
       }
 
       @action
       void set{{ className name }}(List<{{ storeClassName target }}> {{ variable name }}) {
         this.{{ variable name }}.clear();
         this.{{ variable name }}.addAll({{ variable name }});
-        changedFields.add('{{ variable name }}');
+        {{# unless isRelationKindAssociation }}
+            changedFields.add('{{ variable name }}');
+        {{/ unless }}
       }
 
       @action
       void remove{{ className name }}({{ storeClassName target }} {{ variable name }}) {
         this.{{ variable name }}.remove({{ variable name }});
-        changedFields.add('{{ variable name }}');
+        {{# unless isRelationKindAssociation }}
+            changedFields.add('{{ variable name }}');
+        {{/ unless }}
       }
     {{ else }}
       @action
       void set{{ className name }}({{ storeClassName target }} {{ variable name }}) {
         this.{{ variable name }} = {{ variable name }};
-        changedFields.add('{{ variable name }}');
+        {{# unless isRelationKindAssociation }}
+            changedFields.add('{{ variable name }}');
+        {{/ unless }}
       }
     {{/ if }}
 
