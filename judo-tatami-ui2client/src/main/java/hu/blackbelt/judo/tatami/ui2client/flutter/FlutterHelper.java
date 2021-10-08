@@ -277,10 +277,10 @@ public class FlutterHelper {
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
-        if (page.getIsPageTypeCreate() && page.getRelationType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+        if (page.getIsPageTypeCreate() && page.getRelationType().getTarget().getIsTemplateable()) {
             return true;
         }
-        if (page.getIsPageTypeOperationInput() && page.getOperationParameterType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+        if (page.getIsPageTypeOperationInput() && page.getOperationParameterType().getTarget().getIsTemplateable()) {
             return true;
         }
         return false;
@@ -376,12 +376,12 @@ public class FlutterHelper {
 
     public static boolean isRefreshablePage(PageDefinition page) {
         if (page.getDataElement() instanceof RelationType) {
-            return ((RelationType) page.getDataElement()).getIsRelationBehaviourTypeRefreshable() &&
+            return ((RelationType) page.getDataElement()).getIsRefreshable() &&
                 ((RelationType) page.getDataElement()).getTarget().isIsMapped();
         }
 
         if (page.getDataElement() instanceof OperationParameterType) {
-            return page.getOperationParameterType().getIsOperationTargetBehaviourTypeRefreshable() &&
+            return page.getOperationParameterType().getIsRefreshable() &&
                 page.getOperationParameterType().getTarget().isIsMapped();
         }
 
@@ -1054,7 +1054,7 @@ public class FlutterHelper {
         for (ClassType classType: classes) {
             for (RelationType relationType: classType.getRelations()) {
                 String targetFqName = relationType.getTarget().getFQName();
-                if (relationType.getIsRelationBehaviourTypeRangeable() && !storedFQNames.contains(targetFqName)) {
+                if (relationType.getIsRangeable() && !storedFQNames.contains(targetFqName)) {
                     ownerAndRelationships.add(new OwnerAndRelationship(classType, relationType));
                     storedFQNames.add(targetFqName);
                 }
@@ -1432,7 +1432,7 @@ public class FlutterHelper {
             if (tables.get(0) instanceof Table) {
                 return ((List<Table>) tables).stream()
                         .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
-                        .filter(table -> ((RelationType) table.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .filter(table -> ((RelationType) table.getDataElement()).getIsRangeable())
                         .collect(Collectors.toList());
             }
         }
@@ -1444,7 +1444,7 @@ public class FlutterHelper {
             if (links.get(0) instanceof Link) {
                 return ((List<Link>) links).stream()
                         .filter(link -> !isViewTypePage(link.getPageDefinition()) && link.getPageContainer().getLayoutType().isDefault())
-                        .filter(link -> ((RelationType) link.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .filter(link -> ((RelationType) link.getDataElement()).getIsRangeable())
                         .collect(Collectors.toList());
             }
         }

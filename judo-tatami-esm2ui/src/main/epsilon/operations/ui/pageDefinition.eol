@@ -25,11 +25,11 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
 
         self.actions.add(mapRefreshAction(operationParameter, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
-        if (operationParameter.getIsOperationTargetBehaviourTypeDeletable()) {
+        if (operationParameter.getIsDeletable()) {
             self.actions.add(mapDeleteAction(operationParameter, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
         }
 
-        if (operationParameter.getIsOperationTargetBehaviourTypeUpdatable()) {
+        if (operationParameter.getIsUpdatable()) {
             var action = mapEditAction(operationParameter, self, "Edit", "edit", true, true, UI!ui::ActionType#PAGE);
 
             if (preview) {
@@ -63,11 +63,11 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
-        if (relationType.getIsRelationBehaviourTypeDeletable()) {
+        if (relationType.getIsDeletable()) {
             self.actions.add(mapDeleteAction(relationType, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
         }
         
-        if (relationType.getIsRelationBehaviourTypeUpdatable()) {
+        if (relationType.getIsUpdatable()) {
             var action = mapEditAction(relationType, self, "Edit", "edit", true, true, UI!ui::ActionType#PAGE);
             
             if (preview) {
@@ -102,7 +102,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(mapFilterAction(relationType, self, "Add Filter", "filter_alt", true, true, UI!ui::ActionType#PAGE));
         }
         
-        if (relationType.getIsRelationBehaviourTypeCreatable()) {
+        if (relationType.getIsCreatable()) {
             var action = mapCreateAction(relationType, self, "Create", "note_add", true, true, UI!ui::ActionType#PAGE);
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
@@ -119,13 +119,13 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             }
         }
         
-        if (relationType.getIsRelationBehaviourTypeSetable()) {
+        if (relationType.getIsSetable()) {
             self.actions.add(mapSetAction(relationType, self, "Select", "link", true, true, UI!ui::ActionType#PAGE));
         }
-        if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+        if (relationType.getIsUnsetable()) {
             self.actions.add(mapUnsetAction(relationType, self, "Unselect", "link_off", true, true, UI!ui::ActionType#PAGE));
         }
-        if (relationType.getIsRelationBehaviourTypeAddable()) {
+        if (relationType.getIsAddable()) {
             self.actions.add(mapAddAction(relationType, self, "Add", "add_link", true, true, UI!ui::ActionType#PAGE));
         }
         
@@ -203,10 +203,10 @@ operation UI!ui::PageDefinition updateRelationPageContent() {
 operation UI!ui::PageDefinition hasInstanceActions() : Boolean {
     var relationType = self.getRelationType();
     return not relationType.isAccess or
-        relationType.getIsRelationBehaviourTypeCreatable() or
-        relationType.getIsRelationBehaviourTypeSetable() or
-        relationType.getIsRelationBehaviourTypeUnsetable() or
-        relationType.getIsRelationBehaviourTypeAddable();
+        relationType.getIsCreatable() or
+        relationType.getIsSetable() or
+        relationType.getIsUnsetable() or
+        relationType.getIsAddable();
 }
 
 operation UI!ui::PageDefinition isTablePage() : Boolean {

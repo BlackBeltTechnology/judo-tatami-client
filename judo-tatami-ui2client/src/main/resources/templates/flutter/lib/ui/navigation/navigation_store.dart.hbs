@@ -31,7 +31,7 @@ abstract class _NavigationStore with Store {
             {{# if page.dataElement.isAccess }}
                 {{# unless page.dataElement.isCollection }}
                     {{# if page.isPageTypeView }}
-                        {{# if relation.isRelationBehaviourTypeListable }}
+                        {{# if relation.isListable }}
     @action
     Future<{{ storeClassName relation.target }}> get{{ fqClass relation.name }}() async {
         try {
@@ -46,7 +46,7 @@ abstract class _NavigationStore with Store {
                         {{/ if }}
                     {{/ if }}
                     {{# if page.isPageTypeUpdate }}
-                        {{# if relation.isRelationBehaviourTypeUpdatable }}
+                        {{# if relation.isUpdatable }}
     @action
     Future<{{ storeClassName relation.target }}> update{{ fqClass relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
@@ -61,7 +61,7 @@ abstract class _NavigationStore with Store {
                         {{/ if }}
                     {{/ if }}
                     {{# if page.isPageTypeView }}
-                        {{# if relation.isRelationBehaviourTypeDeletable }}
+                        {{# if relation.isDeletable }}
     @action
     Future<void> delete{{ fqClass relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
@@ -76,7 +76,7 @@ abstract class _NavigationStore with Store {
                         {{/ if }}
                     {{/ if }}
                     {{# if page.isPageTypeCreate }}
-                        {{# if relation.isRelationBehaviourTypeCreatable }}
+                        {{# if relation.isCreatable }}
     @action
     Future<{{ storeClassName relation.target }}> create{{ fqClass relation.name }}({{ storeClassName relation.target }} targetStore) async {
         try {

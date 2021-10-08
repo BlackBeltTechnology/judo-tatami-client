@@ -1,9 +1,9 @@
-{{# and page.dataElement.target.isClassBehaviourTypeRefreshable (isRefreshViewTypePage page) }}
+{{# and page.dataElement.target.isRefreshable (isRefreshViewTypePage page) }}
     () async {
         await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
 {{ else }}
-    {{# and page.dataElement.isRelationBehaviourTypeRefreshable (isRefreshTableTypePage page) }}
+    {{# and page.dataElement.isRefreshable (isRefreshTableTypePage page) }}
         () async {
         await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         }

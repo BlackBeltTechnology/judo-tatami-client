@@ -36,7 +36,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
     }.asObservable();
 
-    {{# if relation.target.isClassBehaviourTypeTemplateable }}
+    {{# if relation.target.isTemplateable }}
     @action
     Future<{{ storeClassName relation.target }}> getDefaults() async {
         try {
@@ -48,7 +48,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
     {{/if}}
 
-    {{# if relation.isRelationBehaviourTypeCreateValidatable }}
+    {{# if relation.isCreateValidatable }}
     @action
     Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
         try {

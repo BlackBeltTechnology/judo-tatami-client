@@ -4,7 +4,7 @@
             Icons.{{ action.icon.name }},
         ),
         onPressed: () async {
-            {{# if relation.isRelationBehaviourTypeUnsetable }}
+            {{# if relation.isUnsetable }}
                 pageStore.unset{{ fqClass relation.name }}(targetStore)
                     .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{ else }}

@@ -31,15 +31,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
     @observable
     ObservableFuture {{ fqVariable operation.name }}StoreFuture;
 
-    {{# if operation.isOperationTargetBehaviourTypeRefreshable }}
+    {{# if operation.isRefreshable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/refreshaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 
-    {{# if operation.isOperationTargetBehaviourTypeUpdatable }}
+    {{# if operation.isUpdatable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/updateaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 
-    {{# if operation.isOperationTargetBehaviourTypeDeletable }}
+    {{# if operation.isDeletable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/deleteaction.dart.hbs page=page operation=operation }}
     {{/ if }}
 

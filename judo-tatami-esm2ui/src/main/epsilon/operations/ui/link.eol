@@ -62,13 +62,13 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
 operation UI!ui::Link createViewCreateUpdateDeleteActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
 
     self.createViewAction(relationType, pageDefinition, application, preview);
-    if (relationType.getIsRelationBehaviourTypeCreatable()) {
+    if (relationType.getIsCreatable()) {
         self.createCreateAction(relationType, pageDefinition, application, preview);
     }
-    if (relationType.getIsRelationBehaviourTypeUpdatable()) {
+    if (relationType.getIsUpdatable()) {
         self.createUpdateAction(relationType, pageDefinition, application, preview);
     }
-    if (relationType.getIsRelationBehaviourTypeDeletable()) {
+    if (relationType.getIsDeletable()) {
         self.createDeleteAction(relationType, pageDefinition);
     }
 }
@@ -156,10 +156,10 @@ operation UI!ui::Link createUpdateAction(relationType : UI!ui::data::RelationTyp
 //create set and unset actions (add and remove is not applicable to single relations)
 operation UI!ui::Link createSetUnsetActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
 
-    if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+    if (relationType.getIsUnsetable()) {
         self.createUnsetAction(relationType, pageDefinition);
     }
-    if (relationType.getIsRelationBehaviourTypeSetable()) {
+    if (relationType.getIsSetable()) {
         self.createSetAction(relationType, pageDefinition);
     }
 }

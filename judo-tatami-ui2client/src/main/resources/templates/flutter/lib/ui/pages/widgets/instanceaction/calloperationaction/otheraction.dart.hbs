@@ -13,7 +13,7 @@
             await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
                 arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
         }
-    {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
+    {{# if page.dataElement.isRefreshable }}
         await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{/ if }}
 {{ else }}
@@ -24,7 +24,7 @@
             text: '${AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
         ))
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-    {{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
+    {{# if page.dataElement.isRefreshable }}
         await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{/ if }}
 {{/ if }}

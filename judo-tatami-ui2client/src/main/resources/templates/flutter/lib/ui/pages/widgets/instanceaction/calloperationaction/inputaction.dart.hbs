@@ -31,7 +31,7 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
     }
 {{/ if }}
 
-{{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
+{{# if page.dataElement.isRefreshable }}
     if (ret != null) {
         await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }

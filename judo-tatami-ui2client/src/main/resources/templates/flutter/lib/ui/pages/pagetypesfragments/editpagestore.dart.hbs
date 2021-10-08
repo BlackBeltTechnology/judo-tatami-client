@@ -38,7 +38,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
     }.asObservable();
 
-    {{# if relation.target.isClassBehaviourTypeRefreshable }}
+    {{# if relation.target.isRefreshable }}
     @action
     Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
@@ -51,7 +51,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
 
     {{/ if }}
-    {{# if relation.target.isClassBehaviourTypeUpdateValidatable }}
+    {{# if relation.target.isUpdateValidatable }}
     @action
     Future<{{ storeClassName relation.target }}> validate({{ storeClassName relation.target }} targetStore) async {
             try {

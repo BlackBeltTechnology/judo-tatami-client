@@ -43,7 +43,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
         type.target = targetClass;
         operationType.output = type;
 
-        if (targetClass.getIsClassBehaviourTypeRefreshable()) {
+        if (targetClass.getIsRefreshable()) {
             type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
         }
         if (self.output.target.updateable) {

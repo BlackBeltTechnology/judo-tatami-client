@@ -177,7 +177,7 @@ class {{ repositoryStoreMapperClassName ap }} {
   // For rangeable handling
 {{# if isOptional }}
   {{# each relations as |relation| }}
-      {{# if relation.isRelationBehaviourTypeRangeable }}
+      {{# if relation.isRangeable }}
           static dynamic create{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
             if (store == null) {
               return null;

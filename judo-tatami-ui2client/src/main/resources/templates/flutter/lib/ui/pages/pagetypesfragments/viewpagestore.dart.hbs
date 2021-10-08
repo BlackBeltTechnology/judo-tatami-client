@@ -29,7 +29,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{ storeClassName relation.target }} targetStore;
 
     {{# if page.isPageTypeDashboard }}
-        {{# if relation.isRelationBehaviourTypeListable }}
+        {{# if relation.isListable }}
             @observable
             ObservableFuture {{ fqVariable relation.name }}StoreFuture;
 
@@ -76,15 +76,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
         {{/ if }}
     {{/ if }}
 
-    {{# if relation.target.isClassBehaviourTypeRefreshable }}
+    {{# if relation.isRefreshable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/refresh_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation..target.isClassBehaviourTypeUpdatable }}
+    {{# if relation.isUpdatable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/update_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.target.isClassBehaviourTypeDeletable }}
+    {{# if relation.isDeletable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/delete_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
