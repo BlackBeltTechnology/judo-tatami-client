@@ -82,7 +82,7 @@ class {{ repositoryStoreMapperClassName ap }} {
         {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
-    // Attributes
+    /// Attributes
     {{# each attributes as |attribute| }}
         if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
             {{# if (isEnumType attribute.dataType) }}
@@ -96,11 +96,11 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{/ if }}
         }
     {{/ each }}
-    // Relations
+    /// Relations
     {{# each relations as |relation| }}
         {{# if isRelationEmbedded }}
             {{# unless isReadOnly }}
-                if (store.{{ variable relation.name }} != null) {
+                if (store.changedFields.contains(r'{{ variable relation.name }}')) {
                     {{# if isCollection }}
                           {{ variable class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>(create{{ fqClass target.name }}From{{ storeClassName target }}).toList();
                     {{ else }}
