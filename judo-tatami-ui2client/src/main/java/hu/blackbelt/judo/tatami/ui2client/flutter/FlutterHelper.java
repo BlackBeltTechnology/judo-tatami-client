@@ -208,7 +208,7 @@ public class FlutterHelper {
         context.registerFunction("getDefaultSortColumnForLink", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumnForLink", new Class[]{Link.class}));
 
         //rest
-        context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+        // context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
         context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
         context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
         context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
@@ -1114,6 +1114,7 @@ public class FlutterHelper {
                 .collect(Collectors.toList());
     }
 
+    /*
     public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
         List<ExcludedRestMethod> methods = new ArrayList<>();
         String baseUrl = baseUrl(application.getName());
@@ -1168,7 +1169,7 @@ public class FlutterHelper {
         });
 
         return methods;
-    }
+    }*/
 
     //repository naming
     public static String repositoryTemplateRequestMethodName(ClassType classType) {
