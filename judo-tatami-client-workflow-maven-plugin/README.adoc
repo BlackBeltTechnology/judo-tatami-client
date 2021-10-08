@@ -68,6 +68,19 @@ Installing flutter for the project.
             <override>${basedir}/overrides<override> <!-- 17 -->
         <overrides>
         <saveModels>false</saveModels> <!-- 18 -->
+
+        <layoutDefinitions> <!-- 19 -->
+            <layoutDefinition>
+                <name>desktop</name> <!-- 20 -->
+                <columns>12</columns> <!-- 21 -->
+                <defaultLayout>true</defaultLayout> <!-- 22 -->
+                <minimumResolution>0</minimumResolution> <!-- 23 -->
+                <maximumResolution>32767</maximumResolution> <!-- 24 -->
+                <menuCollapsed>false</menuCollapsed> <!-- 25 -->
+                <rowHeight>56</rowHeight> <!-- 26 -->
+            </layoutDefinition>
+        </layoutDefinitions>
+
     </configuration>
 </execution>
 
@@ -124,6 +137,34 @@ on that case Esm2Ui is skipped.
 
 <18> Save models (Optional) Save models after conversion pipeline.
 (Default: `false`)
+
+<19> Layout definitions. If it's given and it have more than 0 definition, it will
+override default, which is mobile, tablet and desktop definitions with sensible defaults.
+
+<20> Name of the layout (Mandatory)
+
+<21> Number of layout columns. (Optional) (Minimum 1 maximum 12) It is the logical
+column numbers on the layout type.
+(Default: `12`)
+
+<22> Default Layout (Optional) - If true it will be used as default layout
+(Default: `true`)
+
+<23> Minimum resolution (Optional) - When multiple resolution is given
+it defines what is the minimum resolution to activate this layout.
+(Default: `0`)
+
+<24> Maximum resolution (Optional) - When multiple resolution is given
+it defines what is the maximum resolution to activate this layout.
+(Default: `32768`)
+
+<25> Menu collapsed (Optional) - If `true` the mau is collapsed as
+hamburger menu by default.
+(Default: `false`)
+
+<26> Logical row height (Optional) - It defines the height of components /
+table rows in pixel
+(Default: `56`)
 
 ## Generation
 

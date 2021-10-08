@@ -9,23 +9,23 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.ui.*;
-import hu.blackbelt.judo.meta.ui.impl.NamedElementImpl;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
-import hu.blackbelt.judo.tatami.core.TransformationTraceUtil;
+import lombok.Builder;
+import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -40,90 +40,74 @@ public class Esm2Ui {
 
     public static final String SCRIPT_ROOT_TATAMI_ESM_2_UI = "tatami/esm2ui/transformations/ui/";
 
-    /**
-     * Execute ESM to UI model transformation,
-     *
-     * @param esmModel  The ESM model definition and loaded resources
-     * @param uiModel  The UI model definition transformed to
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Esm2UiTransformationTrace executeEsm2UiTransformation(EsmModel esmModel, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel) throws Exception {
-    	return executeEsm2UiTransformation(esmModel, applicationType, applicationColumns, allRowActions, uiModel, new Slf4jLog(log), calculateEsm2UiTransformationScriptURI());
+    @Builder(builderMethodName = "esm2UiParameter")
+    public static final class Esm2UiParameter {
+
+        @NonNull
+        EsmModel esmModel;
+
+        @NonNull
+        UiModel uiModel;
+
+        @Builder.Default
+        Boolean createTrace = false;
+
+        @Builder.Default
+        Boolean parallel = true;
+
+        @Builder.Default
+        String applicationType = "default";
+
+        @Builder.Default
+        Integer applicationColumns = 12;
+
+        @Builder.Default
+        boolean allRowActions = false;
+
+        @Builder.Default
+        Log log = new Slf4jLog(Esm2Ui.log);
+
+        @Builder.Default
+        URI scriptDir = calculateEsm2UiTransformationScriptURI();
+
+        @Builder.Default
+        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
     }
 
-    /**
-     * Execute ESM to UI model transformation,
-     *
-     * @param esmModel  The ESM model definition and loaded resources
-     * @param uiModel  The UI model definition transformed to
-     * @param log       The log instance used in scripts
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Esm2UiTransformationTrace executeEsm2UiTransformation(EsmModel esmModel, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel, Log log) throws Exception {
-    	return executeEsm2UiTransformation(esmModel, applicationType, applicationColumns, allRowActions, uiModel, log, calculateEsm2UiTransformationScriptURI());
-    }
 
-    /**
-     * Execute ESM to UI model transformation,
-     *
-     * @param esmModel  The ESM model definition and loaded resources
-     * @param uiModel  The UI model definition transformed to
-     * @param scriptDir The physical filesystem directory where the script root is
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Esm2UiTransformationTrace executeEsm2UiTransformation(EsmModel esmModel, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel, URI scriptDir) throws Exception {
-    	return executeEsm2UiTransformation(esmModel, applicationType, applicationColumns, allRowActions, uiModel, new Slf4jLog(log), scriptDir);
-    }
-
-    /**
-     * Execute ESM to UI model transformation,
-     *
-     * @param esmModel  The ESM model definition and loaded resources
-     * @param uiModel  The UI model definition transformed to
-     * @param log       The log instance used in scripts
-     * @param scriptDir The physical filesystem directory where the script root is
-     * @return The trace object list of the transformation conforms the meta model defined in {@link TransformationTraceUtil}.
-     * @throws Exception
-     */
-    public static Esm2UiTransformationTrace executeEsm2UiTransformation(EsmModel esmModel, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel, Log log, URI scriptDir) throws Exception {
+    public static Esm2UiTransformationTrace executeEsm2UiTransformation(Esm2UiParameter parameter) throws Exception {
 
         EsmUtils esmUtils = new EsmUtils();
 
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
-                .log(log)
+                .log(parameter.log)
                 .modelContexts(ImmutableList.of(
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("ESM")
-                                .resource(esmModel.getResource())
+                                .resource(parameter.esmModel.getResource())
                                 .build(),
                         wrappedEmfModelContextBuilder()
-                                .log(log)
+                                .log(parameter.log)
                                 .name("UI")
-                                .resource(uiModel.getResource())
+                                .resource(parameter.uiModel.getResource())
                                 .build()))
-                .injectContexts(ImmutableMap.of(
-                        "esmUtils", new EsmUtils(),
-                        "uiUtils", new UiUtils(),
-                        "applicationType", applicationType,
-                        "applicationColumns", applicationColumns,
-                        "allRowActions", allRowActions
-                ))
+                .injectContexts(ImmutableMap.<String, Object>builder()
+                        .put("esmUtils", new EsmUtils())
+                        .put("uiUtils", new UiUtils())
+                        .put("applicationType", parameter.applicationType)
+                        .put("applicationColumns", parameter.applicationColumns)
+                        .put("allRowActions", parameter.allRowActions)
+                        .put("layoutPrameterResolver", parameter.layoutTypeResolver)
+                        .build())
                 .build();
 
         // run the model / metadata loading
         executionContext.load();
 
         EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("esmToUi.etl", scriptDir))
+                .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
                 .build();
 
         // Transformation script
@@ -131,7 +115,8 @@ public class Esm2Ui {
         executionContext.commit();
         executionContext.close();
 
-        final Iterable<Notifier> contents = uiModel.getResource().getResourceSet()::getAllContents;
+
+        final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
 
         StreamSupport.stream(contents.spliterator(), false)
                 .filter(e -> NamedElement.class.isAssignableFrom(e.getClass())).map(e -> (NamedElement) e)
@@ -145,11 +130,16 @@ public class Esm2Ui {
                     .forEach(e -> ((XMLResource) e.eResource()).setID(e, ((XMLResource) e.eResource()).getID(e.eContainer()) + "/" + e.eClass().getName()));
         }
 
-        List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ESM_2_UI_URI_POSTFIX, etlExecutionContext);
+        Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
+        if (parameter.createTrace) {
+            List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ESM_2_UI_URI_POSTFIX, etlExecutionContext);
+            traceMap = resolveEsm2UiTrace(traceModel, parameter.esmModel, parameter.uiModel);
+        }
+
         return Esm2UiTransformationTrace.esm2UiTransformationTraceBuilder()
-                .esmModel(esmModel)
-                .uiModel(uiModel)
-                .trace(resolveEsm2UiTrace(traceModel, esmModel, uiModel)).build();
+                .esmModel(parameter.esmModel)
+                .uiModel(parameter.uiModel)
+                .trace(traceMap).build();
     }
 
     @SneakyThrows(URISyntaxException.class)

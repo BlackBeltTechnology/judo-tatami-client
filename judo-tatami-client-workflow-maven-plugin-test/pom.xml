@@ -7,7 +7,6 @@
 		<groupId>hu.blackbelt.judo.tatami</groupId>
 		<artifactId>judo-tatami-client-parent</artifactId>
 		<version>1.1.0-SNAPSHOT</version>
-		<relativePath>..</relativePath>
 	</parent>
 
 	<artifactId>judo-tatami-client-workflow-maven-plugin-test</artifactId>
@@ -93,6 +92,11 @@
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
+							<layoutDefinitions>
+								<layoutDefinition>
+									<name>desktop</name>
+								</layoutDefinition>
+							</layoutDefinitions>
 						</configuration>
 					</execution>
 
@@ -107,35 +111,13 @@
 							<destination>${basedir}/target/classes/esm/artifact</destination>
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<modelName>northwind</modelName>
-							<additionalFiles>
-								<additionalFile>
-									<flutterClient>northwind__authexternaluser</flutterClient>
-									<dest>lib/auth_external_user/rest/auth_external_user.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthExternalUser-openapi.yaml</source>
-								</additionalFile>
-								<additionalFile>
-									<flutterClient>northwind__authinternaluser</flutterClient>
-									<dest>lib/auth_internal_user/rest/auth_internal_user.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthInternalUser-openapi.yaml</source>
-								</additionalFile>
-								<additionalFile>
-									<flutterClient>northwind__externaluser</flutterClient>
-									<dest>lib/external_user/rest/external_user.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-ExternalUser-openapi.yaml</source>
-								</additionalFile>
-								<additionalFile>
-									<flutterClient>northwind__internaluser</flutterClient>
-									<dest>lib/internal_user/rest/internal_user.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-InternalUser-openapi.yaml</source>
-								</additionalFile>
-								<additionalFile>
-									<flutterClient>northwind__admin</flutterClient>
-									<dest>lib/admin/rest/admin.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-Admin-openapi.yaml</source>
-								</additionalFile>
-							</additionalFiles>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
+							<layoutDefinitions>
+								<layoutDefinition>
+									<name>desktop</name>
+								</layoutDefinition>
+							</layoutDefinitions>
 						</configuration>
 					</execution>
 					<execution>
@@ -153,18 +135,16 @@
 									<flutterClient>northwind__authexternaluser</flutterClient>
 								</actor>
 							</actors>
-							<additionalFiles>
-								<additionalFile>
-									<flutterClient>northwind__authexternaluser</flutterClient>
-									<dest>lib/auth_external_user/rest/auth_external_user.yaml</dest>
-									<source>mvn:${project.groupId}:judo-tatami-northwind-esm-client:${project.version}!model/northwind-AuthExternalUser-openapi.yaml</source>
-								</additionalFile>
-							</additionalFiles>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
 							<overrides>
 								<override>${basedir}/override</override>
 							</overrides>
+							<layoutDefinitions>
+								<layoutDefinition>
+									<name>desktop</name>
+								</layoutDefinition>
+							</layoutDefinitions>
 						</configuration>
 					</execution>
 
@@ -199,10 +179,10 @@
 											hu.blackbelt.judo.tatami
 										</groupId>
 										<artifactId>
-											judo-tatami-workflow-maven-plugin
+											judo-tatami-workflow-client-maven-plugin
 										</artifactId>
 										<versionRange>
-											[1.1.0-SNAPSHOT,)
+											[1.0.0-SNAPSHOT,)
 										</versionRange>
 										<goals>
 											<goal>psm-default-workflow</goal>
