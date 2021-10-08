@@ -73,29 +73,32 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
     final navigation = locator<NavigationState>();
     final tabService = locator<TabService>();
 
-    return CustomScrollView(
-        slivers: [
-            SliverFillRemaining(
-                hasScrollBody: false,
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                        {{# if (isRefreshTableTypePage page) }}Observer(
-                            builder: (_) => {{/ if }}JudoColumn(
-                                col: {{ col }},
-                                row: {{ row }}{{# if (isRefreshTableTypePage page) }} + pageStore.getPlusRowSize{{/ if }},
-                                children: [
-                                {{# each this.children as |child| }}
-                                    {{# if child }}
-                                    {{> (getWidgetTemplate child) }}
-                                    {{/ if }}
-                                {{/ each }}
-                                ],
-                            ),{{# if (isRefreshTableTypePage page) }}
-                        ),{{/ if }}
-                    ]
-                ),
-            )
-        ]
+    return Scrollbar(
+        isAlwaysShown: true,
+        child: CustomScrollView(
+            slivers: [
+                SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                            {{# if (isRefreshTableTypePage page) }}Observer(
+                                builder: (_) => {{/ if }}JudoColumn(
+                                    col: {{ col }},
+                                    row: {{ row }}{{# if (isRefreshTableTypePage page) }} + pageStore.getPlusRowSize{{/ if }},
+                                    children: [
+                                    {{# each this.children as |child| }}
+                                        {{# if child }}
+                                        {{> (getWidgetTemplate child) }}
+                                        {{/ if }}
+                                    {{/ each }}
+                                    ],
+                                ),{{# if (isRefreshTableTypePage page) }}
+                            ),{{/ if }}
+                        ]
+                    ),
+                )
+            ]
+        ),
     );
 }
