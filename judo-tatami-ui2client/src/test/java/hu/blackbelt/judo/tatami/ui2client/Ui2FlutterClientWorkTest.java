@@ -8,6 +8,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +33,14 @@ public class Ui2FlutterClientWorkTest {
 
 		// Create empty UI model
         uiModel = UiModel.buildUiModel().name(TEST).build();
-        executeEsm2UiTransformation(esmModel, "desktop", 12,true, uiModel);
+		executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+				.esmModel(esmModel)
+				.uiModel(uiModel)
+				.applicationType("desktop")
+				.allRowActions(true)
+				.applicationColumns(12)
+				.build());
+
 		transformationContext = new TransformationContext(TEST);
 		transformationContext.put(uiModel);
 

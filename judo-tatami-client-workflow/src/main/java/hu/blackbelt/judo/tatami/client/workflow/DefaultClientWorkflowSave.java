@@ -39,8 +39,8 @@ public class DefaultClientWorkflowSave {
 		transformationContext.getByClass(UiModel.class).ifPresent(executeWrapper(catchError, (m) ->
 				m.saveUiModel(uiSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-ui.model"))))));
 
-		transformationContext.get(Map.class, Ui2FlutterClientWork.CLIENT_OUTPUT).ifPresent(executeWrapper(catchError, (m) -> {
-			for (Map.Entry<String, InputStream> e : ((Map<String, InputStream> ) m).entrySet()) {
+		transformationContext.getByClass(Ui2FlutterClientWork.Ui2FlutterClientOutput.class).ifPresent(executeWrapper(catchError, (m) -> {
+			for (Map.Entry<String, InputStream> e : m.getUi2flutterZipsStreams().entrySet()) {
 				if (actors == null || actors.size() == 0 || actors.contains(e.getKey())) {
 					Files.copy(e.getValue(), deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-" + e.getKey().replaceAll("::", "__")  + "-flutter-client.zip")).toPath());
 				}

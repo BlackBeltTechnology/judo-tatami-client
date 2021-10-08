@@ -4,9 +4,12 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.util.builder.UiBuilders;
 import hu.blackbelt.judo.tatami.client.workflow.*;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.Esm2UiWorkParameterBuilder;
+import hu.blackbelt.judo.tatami.esm2ui.LayoutTypeResolver;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient;
-import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
+import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.Ui2FlutterClientWorkParameterBuilder;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
@@ -41,7 +44,6 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -52,6 +54,8 @@ import java.util.stream.StreamSupport;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
+import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter;
+import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.ui2FlutterClientWorkParameter;
 import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
@@ -114,6 +118,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
     @Parameter(property = "additionalFiles")
 	private List<AdditionalFile> additionalFiles = new ArrayList<>();
+
+	@Parameter(property = "layoutDefinitions")
+	private List<LayoutDefinition> layoutDefinitions = new ArrayList<>();
 
 	@Parameter(property = "saveModels", defaultValue = "false")
 	private Boolean saveModels;
@@ -351,21 +358,22 @@ public class DefaultWorkflowMojo extends AbstractMojo {
             actorNames = actors.stream().map(a -> a.getFlutterClient()).collect(Collectors.toList());
         }
 
+		Ui2FlutterClientWorkParameterBuilder ui2clientParameters = ui2FlutterClientWorkParameter();
+
         List<String> finalActorNames = actorNames;
         Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.size() == 0 ||
 				finalActorNames.contains(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a));
-        defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_FIlTER, applicationPredicate);
+		ui2clientParameters.applicationPredicate(applicationPredicate);
 
         if (!generateZip) {
-			defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.OUTPUT_DIRECTORY, destination);
+			ui2clientParameters.outputDirectory(destination);
 
             if (actorNames.size() == 1) {
-                defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
-						(Function<Application, File>) a  -> destination);
+				ui2clientParameters.targetDirectoryByApplicationResolver(
+						a  -> destination);
             } else {
-                defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.APPLICATION_DIRECTORY_RESOLVER,
-						(Function<Application, File>) a  -> new File(destination, FlutterHelper.dart(a.getName())) );
-
+				ui2clientParameters.targetDirectoryByApplicationResolver(
+						a  -> new File(destination, FlutterHelper.dart(a.getName())));
             }
 		}
 
@@ -375,7 +383,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                 overridedUris.add(getArtifact(overridePath).toURI());
             }
 		}
-        defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.OVERRDED_URIS, overridedUris);
+		ui2clientParameters.overridedURIS(overridedUris);
 
 		if (additionalFiles != null) {
             Function<Application, Map<String, InputStream>> additionalFileResolver = a ->
@@ -389,8 +397,27 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                                 throw new RuntimeException("Could not resolve URI not found: " + af.getSource());
                             }
                         }));
-            defaultWorkflow.getTransformationContext().put(Ui2FlutterClientWork.ADDITIONAL_FILES_RESOLVER, additionalFileResolver);
+			ui2clientParameters.additionalFileResolver(additionalFileResolver);
         }
+
+		Esm2UiWorkParameterBuilder esm2uiParameterBuuilder = esm2UiWorkParameter();
+		// TODO: Other parameters
+		if (layoutDefinitions != null && layoutDefinitions.size() > 0) {
+			LayoutTypeResolver layoutTypeResolver = application -> layoutDefinitions.stream().map(lt -> UiBuilders.newLayoutTypeBuilder()
+					.withName(lt.getName())
+					.withRowHeight(lt.getRowHeight())
+					.withDefault_(lt.getDefaultLayout())
+					.withCols(lt.getColumns())
+					.withMenuCollapsed(lt.getMenuCollapsed())
+					.withMinimumResolution(lt.getMinimumResolution())
+					.withMaximumResolution(lt.getMaximumResolution())
+					.build()
+			).collect(Collectors.toList());
+			esm2uiParameterBuuilder.layoutTypeResolver(layoutTypeResolver);
+		}
+
+		defaultWorkflow.getTransformationContext().put(esm2uiParameterBuuilder.build());
+		defaultWorkflow.getTransformationContext().put(ui2clientParameters.build());
 
 		Exception error = null;
 		try {

@@ -93,11 +93,11 @@ public class WorkflowHelper {
         if (flutterClient == null && flutterClientSourceURI == null) {
             return;
         }
-        Optional<HashMap> clientApps = transformationContext.get(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
+        Optional<Map<String, InputStream>> clientApps = Ui2FlutterClientWork.getOutputStreams(transformationContext);
         if (!clientApps.isPresent()) {
             clientApps = Optional.of(new HashMap());
         }
-        transformationContext.put(Ui2FlutterClientWork.CLIENT_OUTPUT, clientApps.get());
+        Ui2FlutterClientWork.putOutputStreams(transformationContext, clientApps.get());
 
         clientApps.get().put(application, ofNullable(flutterClient).orElseGet(() ->
                 sneakyThrows(() -> of(flutterClientSourceURI).orElseThrow(() ->
@@ -139,11 +139,11 @@ public class WorkflowHelper {
     }
 
     public Supplier<Boolean> ui2FlutterClientPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyKeyPresent(HashMap.class, Ui2FlutterClientWork.CLIENT_OUTPUT);
+        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(Ui2FlutterClientWork.Ui2FlutterClientOutput.class);
     }
 
     public Supplier<Boolean> ui2FlutterClientPredicateOutputDirectoryDefined() {
-        return () -> transformationContext.get(File.class, Ui2FlutterClientWork.OUTPUT_DIRECTORY).isPresent();
+        return () -> Ui2FlutterClientWork.getOutputDirectory(transformationContext).isPresent();
     }
 
     public Work createUi2FlutterClientWork() {
