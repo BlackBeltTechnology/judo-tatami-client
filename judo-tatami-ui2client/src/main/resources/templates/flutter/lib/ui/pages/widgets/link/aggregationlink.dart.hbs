@@ -1,6 +1,6 @@
 {{~ log 'Link generation for' (variable application.name) '-' (fqClass page.name) (variable dataElement.name) level='debug' ~}}
 {{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" aggregationlink.dart.hbs-----{{ dataElement.name }}----------------------------------------------------------------------------------{{/ if }}
-{{# with dataElement as |relation| }}
+{{# with link.dataElement as |relation| }}
 Observer(builder: (_) {
     return JudoLink(
         {{# unless (isViewTypePage page) }}
@@ -15,28 +15,22 @@ Observer(builder: (_) {
             icon: Icon(getIconByString('{{ link.icon.name }}')),
         {{/ if }}
 
-        {{# if isInCard }}
+        {{# if link.isInCard }}
             inCard: true,
         {{/ if }}
 
-        {{# if disabled }}
+        {{# if link.disabled }}
             disabled: true,
         {{ else }}
-            disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+            disabled: pageStore.pageState.disabledByLoading{{# if link.enabledBy }} || !((targetStore?.{{ variable link.enabledBy.name }}) ?? false){{/ if }},
         {{/if}}
 
-        {{# if page.isPageTypeView }}
-            readOnly: true,
-        {{ else }}
-            {{# if attributeType.isReadOnly }}
-                readOnly: true,
-            {{ else }}
-                readOnly: false,
-            {{/ if }}
-        {{/ if }}
+        {{# if link.isReadOnly }}readOnly: true,{{/ if }}
 
-        col: {{ col }},
-        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# unless relation.isOptional }}mandatory: true,{{/ unless }}
+
+        col: {{ link.col }},
+        {{# neq row 1.0 }}row: {{ link.row }},{{/ neq }}
         formatter: (element) {
             if (element == null) return '';
             var ret = '';
@@ -87,4 +81,4 @@ Observer(builder: (_) {
     );
 }),
 {{/ with }}
-{{# if addDebugToTemplate }}//END aggregationlink.dart.hbs-----{{ dataElement.name }}------------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END aggregationlink.dart.hbs-----{{ link.dataElement.name }}------------------------------------------------------------------------------------{{/ if }}

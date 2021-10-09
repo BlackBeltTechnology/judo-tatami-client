@@ -13,6 +13,7 @@ Observer(
         {{ else if enabledBy }}
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
         initialDate: targetStore.{{ variable attributeType.name }},
         {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
@@ -21,7 +22,6 @@ Observer(
         {{# if this.isIconVisible }}
         icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
-        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) {
@@ -32,8 +32,6 @@ Observer(
                 }
             {{/ unless }}
         },
-        firstDate: DateTime(DateTime.now().year - 5), // TODO: revisit this line
-        lastDate: DateTime(DateTime.now().year + 5), // TODO: revisit this line
         {{/ unless }}
     ),
 ),

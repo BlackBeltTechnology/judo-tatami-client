@@ -38,7 +38,7 @@ abstract class _NavigationState with Store {
     final List<PageActions> actionStack = [];
 
     @observable
-    ObservableList<BreadCrumbItem> breadcumbItems = [ BreadCrumbItem(content: Icon(Icons.home, color: Color(0xffdcdcdc), size: 20,))].asObservable();
+    ObservableList<BreadCrumbItem> breadcrumbItems = [ BreadCrumbItem(content: Icon(Icons.home))].asObservable();
 
     @observable
     String currentTitle = '';
@@ -70,14 +70,8 @@ abstract class _NavigationState with Store {
             currentRoute = route;
             currentPageNavigation = navigationRegistry.getPageNavigationByRoute(currentRoute);
 
-            breadcumbItems.clear();
-            breadcumbItems.add(BreadCrumbItem(content:
-            Padding(
-                padding: EdgeInsets.fromLTRB(0, 0, 16, 0),
-                child:
-                  Icon(Icons.home, color: Color(0xffdcdcdc), size: 20,)
-                )
-              )
+            breadcrumbItems.clear();
+            breadcrumbItems.add(BreadCrumbItem(content: Icon(Icons.home))
             );
 
             stack.clear();
@@ -107,16 +101,9 @@ abstract class _NavigationState with Store {
 
         currentRoute = routeName;
 
-        breadcumbItems.add(
+        breadcrumbItems.add(
             BreadCrumbItem(
-                content:
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child:
-                      Text(currentTitle,
-                        style: JudoComponentCustomizer.get().getBreadcumbTextStyle(),
-                      ),
-                    )
+                content: Text(currentTitle,),
             )
         );
 
@@ -140,7 +127,7 @@ abstract class _NavigationState with Store {
 
         if (navigatorKey.currentState.canPop()) {
             currentTitle = stack.removeLast();
-            breadcumbItems.removeLast();
+            breadcrumbItems.removeLast();
             currentPageActions = actionStack.removeLast();
             navigatorKey.currentState.pop<T>(result);
         }

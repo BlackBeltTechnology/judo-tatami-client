@@ -48,7 +48,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
         page.addRelationToMask(table);
     }
 
-    table.setVisualProperties(self, application, page);
+    table.setVisualProperties(self, application, page, dataElement);
     
     if (relation.upper == 1) {
         table.row = 1.0d;
@@ -75,13 +75,12 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     var button : UI!ui::Button = new UI!ui::Button();
     button.disabled = (page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT);
     
-    button.setVisualProperties(self, application, page);
-    button.name = self.name.anchor("TabularReferenceButton");
-    
-    button.sourceId = self.getID();
-    
     var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
     button.dataElement = dataElement;
+    
+    button.setVisualProperties(self, application, page, dataElement);
+    button.name = self.name.anchor("TabularReferenceButton");
+    button.sourceId = self.getID();
     
     button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, button.showLabel, button.showIcon, UI!ui::ActionType#BUTTON);
     if (button.showIcon and button.icon.isUndefined()) {
