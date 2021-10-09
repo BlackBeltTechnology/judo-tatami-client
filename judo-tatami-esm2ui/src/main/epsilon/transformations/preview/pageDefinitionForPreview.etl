@@ -20,7 +20,7 @@ rule CreatePageDefinitionForPreview
         var flex = new UI!ui::Flex();
         
         flex.name = s.name;
-        flex.label = s.name;    
+        flex.label = s.name;
         flex.col = applicationColumns.asReal();
         flex.stretch = UI!ui::Stretch#BOTH;
         flex.sourceId = s.getID();
@@ -60,6 +60,16 @@ rule CreatePageDefinitionForPreview
         if (s.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and s.components.forAll(c | c.isHorizontalGrow())) {
             flex.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
         }
+        
+        t.name = s.getName().anchor("Preview");
+        t.label = s.getUiLabel();
+        
+        if (s.isKindOf(ESM!esm::ui::TransferObjectView)) {
+            t.pageType = UI!ui::PageType#VIEW;
+        }
+        if (s.isKindOf(ESM!esm::ui::TransferObjectForm)) {
+            t.pageType = UI!ui::PageType#CREATE;
+        }
     
         for (component in s.components) {
             flex.children.add(component.map(application, t));
@@ -67,18 +77,15 @@ rule CreatePageDefinitionForPreview
         
         pageContainer.children.add(flex);
         application.pages.add(t);
+        
+        previewPage.add(t);
 }
 
 rule CreatePageDefinitionForPreviewFromView
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::PageDefinition 
         extends CreatePageDefinitionForPreview {
-
-    t.name = s.getName().anchor("Preview");
-    t.pageType = UI!ui::PageType#VIEW;
-    t.label = s.getUiLabel();
     
-    previewPage.add(t);
     log.debug("Created view to preview: " + s.getFQName());
 }
 
@@ -86,12 +93,7 @@ rule CreatePageDefinitionForPreviewFromForm
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::PageDefinition
         extends CreatePageDefinitionForPreview {
-    
-    t.name = s.getName().anchor("Preview");
-    t.pageType = UI!ui::PageType#CREATE;
-    t.label = s.getUiLabel();
-    
-    previewPage.add(t);
+
     log.debug("Created form to preview: " + s.getFQName());
 }
 
