@@ -20,7 +20,6 @@ rule CreatePageDefinitionForPreview
         var flex = new UI!ui::Flex();
         
         flex.name = s.name;
-        flex.label = s.name;
         flex.col = applicationColumns.asReal();
         flex.stretch = UI!ui::Stretch#BOTH;
         flex.sourceId = s.getID();
@@ -119,7 +118,6 @@ rule CreatePageDefinitionForPreviewFromTable
 
     var flex = new UI!ui::Flex();
     flex.name = s.name;
-    flex.label = s.name;
     flex.direction = UI!Axis#VERTICAL;
     flex.col = applicationColumns.asReal();
 
