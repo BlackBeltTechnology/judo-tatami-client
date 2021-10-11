@@ -13,11 +13,11 @@ Observer(
         {{ else if enabledBy }}
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
         items: {{ className attributeType.dataType.name }}.values,
         getLabel: (element) => AppLocalizations.of(context).lookUpValue(context, element.toString().split('.').last),
         getValue: (element) => element,
         groupValue: targetStore.{{ variable attributeType.name }},
-        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
         {{# unless (isViewTypePage page) }}
         onChanged: (value) {
             targetStore.set{{ className attributeType.name }}(value);

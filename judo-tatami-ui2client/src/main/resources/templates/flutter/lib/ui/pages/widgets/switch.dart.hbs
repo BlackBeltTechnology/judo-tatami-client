@@ -19,7 +19,7 @@ Observer(
         icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
         initialValue: targetStore.{{ variable attributeType.name }},
-        {{# if attributeType.isReadOnly }}readOnly: true,{{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
         onChanged: (value) {

@@ -24,9 +24,7 @@ import static hu.blackbelt.judo.tatami.ui2client.Ui2Client.*;
 
 public class Ui2FlutterClient {
 
-    public static final String CLIENT_NAME = "clientName";
     public static final String NAME = "name";
-    public static final String ACTOR_FQ_NAME = "actorFqName";
 
     public static final Log log = new Slf4jLog(LoggerFactory.getLogger(Ui2FlutterClient.class));
     public static final String FLUTTER_YAML = "flutter.yaml";
@@ -74,10 +72,9 @@ public class Ui2FlutterClient {
     ) throws Exception {
 
         Map<Application, Collection<GeneratedFile>> generatedApps =
-                executeUi2ClientGenerationByApplication(
-                        getFlutterClientGenerator(uiModel, overridedUris),
-                        applicationPredicate,
-                        log);
+                executeUi2ClientGenerationByApplication(Ui2ClientParameter.ui2ClientParameter()
+                                        .clientGenerator(getFlutterClientGenerator(uiModel, overridedUris))
+                                .applicationPredicate(applicationPredicate));
 
         generatedApps.entrySet().stream()
                 .filter(e -> applicationPredicate.test(e.getKey()))

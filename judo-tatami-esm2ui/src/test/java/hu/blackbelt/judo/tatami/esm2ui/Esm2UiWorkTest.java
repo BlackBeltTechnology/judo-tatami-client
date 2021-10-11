@@ -42,6 +42,7 @@ class Esm2UiWorkTest {
         EsmModel esmModel = NorthwindEsmModel.fullDemo();
         transformationContext = new TransformationContext(NORTHWIND);
         transformationContext.put(esmModel);
+        transformationContext.put(Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter().build());
 
         esm2UiWork = new Esm2UiWork(transformationContext, calculateEsm2UiTransformationScriptURI());
     }

@@ -8,6 +8,7 @@ import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NamedElement;
 import hu.blackbelt.judo.tatami.ui2client.GeneratorTemplate.TemplateEvaulator;
+import lombok.Builder;
 import lombok.SneakyThrows;
 import org.eclipse.emf.common.util.ECollections;
 import org.slf4j.LoggerFactory;
@@ -54,30 +55,42 @@ public class Ui2Client {
 
     }
 
-    public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(ClientGenerator clientGenerator) throws Exception {
-        return executeUi2ClientGenerationByApplication(clientGenerator, (Application a) -> true, log);
+    @Builder(builderMethodName = "ui2ClientParameter")
+    public static final class Ui2ClientParameter {
+        ClientGenerator clientGenerator;
+
+        @Builder.Default
+        Predicate<Application> applicationPredicate = a -> true;
+
+        Function<Application, File> applicationTargetDirectoryResolver;
+
+        @Builder.Default
+        Log log = Ui2Client.log;
     }
 
-    public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(ClientGenerator clientGenerator, Log log) throws Exception {
-        return executeUi2ClientGenerationByApplication(clientGenerator, (Application a) -> true, log);
+    public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(Ui2ClientParameter.Ui2ClientParameterBuilder builder) throws Exception {
+        return executeUi2ClientGenerationByApplication(builder.build());
     }
 
-    public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(ClientGenerator clientGenerator, Predicate<Application> applicationPredicate, Log log) throws Exception {
+    public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(Ui2ClientParameter parameter) throws Exception {
 
-        sortRelations(clientGenerator);
+        sortRelations(parameter.clientGenerator);
         Map<Application, Collection<GeneratedFile>> sourcesByApplication = new ConcurrentHashMap<>();
-        clientGenerator.getModelResourceSupport().getStreamOfUiApplication().forEach(app -> { sourcesByApplication.put(app, ConcurrentHashMap.newKeySet()); });
+        parameter.clientGenerator.getModelResourceSupport().getStreamOfUiApplication().forEach(
+                app -> { sourcesByApplication.put(app, ConcurrentHashMap.newKeySet()); });
 
-        Set<Application> applications = clientGenerator.getModelResourceSupport().getStreamOfUiApplication().filter(applicationPredicate).collect(Collectors.toSet());
+        Set<Application> applications = parameter.clientGenerator.getModelResourceSupport().getStreamOfUiApplication()
+                .filter(parameter.applicationPredicate).collect(Collectors.toSet());
 
         List<CompletableFuture<GeneratedFile>> tasks = new ArrayList<>();
-        clientGenerator.getGeneratorTemplates().stream().forEach(generatorTemplate -> {
+        parameter.clientGenerator.getGeneratorTemplates().stream().forEach(generatorTemplate -> {
 
-            StandardEvaluationContext evaulationContext = clientGenerator.createSpringEvaulationContext();
+            StandardEvaluationContext evaulationContext = parameter.clientGenerator.createSpringEvaulationContext();
             if (generatorTemplate.getFactoryExpression() != null) {
                 final TemplateEvaulator templateEvaulator;
                 try {
-                    templateEvaulator = generatorTemplate.getTemplateEvalulator(clientGenerator, evaulationContext);
+                    templateEvaulator = generatorTemplate.getTemplateEvalulator(
+                            parameter.clientGenerator, evaulationContext);
                 } catch (IOException e) {
                     throw new RuntimeException("Could not evaulate template", e);
                 }
@@ -89,7 +102,7 @@ public class Ui2Client {
                         evaulationContext.setVariable("application", application);
                         templateEvaulator.getFactoryExpressionResult(application, Collection.class).stream().forEach(element -> {
                             tasks.add(CompletableFuture.supplyAsync(() -> {
-                                StandardEvaluationContext templateContext = clientGenerator.createSpringEvaulationContext();
+                                StandardEvaluationContext templateContext = parameter.clientGenerator.createSpringEvaulationContext();
                                 templateContext.setVariable("addDebugToTemplate", CLIENT_TEMPLATE_DEBUG);
                                 templateContext.setVariable("applications", applications);
                                 templateContext.setVariable("application", application);
@@ -105,7 +118,7 @@ public class Ui2Client {
                                         .combine("self", element);
 
                                 generatorTemplate.evalToContextBuilder(templateEvaulator, contextBuilder, templateContext);
-                                GeneratedFile generatedFile = generateFile(clientGenerator, templateContext, templateEvaulator, generatorTemplate, contextBuilder, log);
+                                GeneratedFile generatedFile = generateFile(parameter.clientGenerator, templateContext, templateEvaulator, generatorTemplate, contextBuilder, log);
                                 sourcesByApplication.get(application).add(generatedFile);
                                 return generatedFile;
                             }));
@@ -223,7 +236,8 @@ public class Ui2Client {
     }
 
     public static Map<String, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator, Predicate<Application> applicationPredicate, Log log) throws Exception {
-        return executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
+        return executeUi2ClientGenerationByApplication(Ui2ClientParameter.ui2ClientParameter().clientGenerator(clientGenerator))
+                .entrySet()
                 .stream().filter(e -> applicationPredicate.test(e.getKey()))
                 .collect(Collectors.toMap(e -> e.getKey().getActor().getName(), e -> getGeneratedFilesAsZip(e.getValue())));
     }
@@ -245,20 +259,19 @@ public class Ui2Client {
             });
         };
     }
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Predicate<Application> applicationPredicate) throws Exception {
-        executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
-                .stream()
-                .filter(e -> applicationPredicate.test(e.getKey()))
-                .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
+
+    public static void executeUi2ClientGenerationToDirectory(Ui2ClientParameter.Ui2ClientParameterBuilder builder) throws Exception {
+        executeUi2ClientGenerationToDirectory(builder.build());
     }
 
-    public static void executeUi2ClientGenerationToDirectory(ClientGenerator clientGenerator, Function<Application, File> applicationTargetDirectoryResolver, Predicate<Application> applicationPredicate, Log log) throws Exception {
-        executeUi2ClientGenerationByApplication(clientGenerator, log).entrySet()
+    public static void executeUi2ClientGenerationToDirectory(Ui2ClientParameter parameter) throws Exception {
+        executeUi2ClientGenerationByApplication(parameter)
+                .entrySet()
                 .stream()
-                .filter(e -> applicationPredicate.test(e.getKey()))
-                .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log));
-
+                .filter(e -> parameter.applicationPredicate.test(e.getKey()))
+                .forEach(getDirectoryWriter(parameter.applicationTargetDirectoryResolver, log));
     }
+
 
     @SneakyThrows(URISyntaxException.class)
     public static URI calculateUi2ClientTemplateScriptURI() {
