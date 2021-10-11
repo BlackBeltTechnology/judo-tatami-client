@@ -46,10 +46,10 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
         if (targetClass.getIsRefreshable()) {
             type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
         }
-        if (self.output.target.updateable) {
+        if (self.output.isUpdateAllowed) {
             type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#UPDATE);
         }
-        if (self.output.target.deleteable) {
+        if (self.output.isDeleteAllowed) {
             type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
         }
     }

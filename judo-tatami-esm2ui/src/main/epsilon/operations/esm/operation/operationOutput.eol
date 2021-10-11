@@ -99,7 +99,7 @@ operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(app
     page.~application = application;
     page.~originalOperation = self;
 
-    page.name = (clazz.name + "." + self.name).anchor("Edit");
+    page.name = (clazz.name + "." + self.name).anchor("OperationOutputEdit");
     page.pageType = UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
     page.dataElement = self.mapOperationOutputType(application, clazz);
 

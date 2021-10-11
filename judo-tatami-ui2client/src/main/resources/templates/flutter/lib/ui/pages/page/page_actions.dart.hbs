@@ -31,7 +31,7 @@ class {{ pageActionsClassName page }} extends PageActions {
     {{/ if }}
     {{# if page.isPageTypeOperationOutput }}
         {{# if page.dataElement.target.isMapped }}
-            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/viewpagefragment.dart.hbs }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/mappedoutputpagefragment.dart.hbs }}
         {{ else }}
             {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
         {{/ if }}

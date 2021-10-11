@@ -34,7 +34,7 @@ part of {{ pageLibraryName page }};
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
     {{# if page.dataElement.target.isMapped }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/viewpagestore.dart.hbs }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/mappedoutputpagestore.dart.hbs }}
     {{ else }}
         {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore.dart.hbs }}
     {{/ if }}
@@ -68,7 +68,7 @@ class {{ pageClassName page }} extends StatefulWidget {
 {{/ if }}
 {{# if page.isPageTypeOperationOutput }}
     {{# if page.dataElement.target.isMapped }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/viewpagefragment.dart.hbs }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/mappedoutputpagefragment.dart.hbs }}
     {{ else }}
         {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagefragment.dart.hbs }}
     {{/ if }}

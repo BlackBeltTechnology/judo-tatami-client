@@ -35,7 +35,7 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
             if (origOp.output.target.view.isDefined()) {
                 callAction.outputParameterPage = origOp.mapViewPageForOperationOutput(application, clazz);
 
-                if (origOp.output.target.updateable and origOp.output.target.isMapped) {
+                if (origOp.output.isUpdateAllowed and origOp.output.target.isMapped) {
                     application.pages.add(origOp.mapUpdatePageForOperationOutput(application, clazz));
                 }
             }
