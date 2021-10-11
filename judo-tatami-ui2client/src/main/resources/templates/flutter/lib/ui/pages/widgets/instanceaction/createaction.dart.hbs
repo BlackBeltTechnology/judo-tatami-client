@@ -2,7 +2,11 @@
     var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless page.dataElement.isAccess }},
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ unless }});
     if (created != null) {
-        pageStore.create{{ fqClass page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore ,{{/ unless }}created)
-            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{# if page.dataElement.isAccess }}
+            pageStore.get{{ fqClass page.relationType.name }}().catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{ else }}
+            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created)
+                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{/if}}
     }
 }
