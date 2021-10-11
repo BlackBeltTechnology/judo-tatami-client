@@ -43,9 +43,6 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                                 Padding(
                                       padding: EdgeInsets.fromLTRB(customizer.getContentMargin(context), 16, 0, 10),
                                       child: AppBar(
-                                            iconTheme: Theme.of(context).iconTheme.copyWith(
-                                                color: Theme.of(context).primaryColor,
-                                            ),
                                             automaticallyImplyLeading: drawer != null,
                                             toolbarHeight: 62,
                                             title: getTitle(context, navigation),
@@ -107,15 +104,15 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Observer(
-                          builder: (_) => BreadCrumb(
-                              items: navigation.breadcumbItems,
-                              divider: Icon(Icons.chevron_right,
-                                  size: 20,
-                                  color: Theme.of(context).dividerColor),
-                              overflow: ScrollableOverflow(
-                                keepLastDivider: false,
-                                direction: Axis.horizontal,
-                              )),
+                            builder: (_) => Theme(
+                                data: JudoComponentCustomizer.get().getBreadcrumbThemeCustomizer(Theme.of(context)),
+                                child: BreadCrumb(
+                                    items: getStyledBreadCrumbItems(navigation.breadcrumbItems, Theme.of(context)),
+                                    divider: Icon(Icons.chevron_right),
+                                    overflow: ScrollableOverflow(
+                                        keepLastDivider: false,
+                                        direction: Axis.horizontal,
+                            ))),
                         ),
                         new Container(
                           child: Observer(
@@ -125,7 +122,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                                 navigation.currentTitle,
                                 overflow: TextOverflow.ellipsis,
                                 style: JudoComponentCustomizer.get()
-                                    .getBreadcumbTitleTextStyle(
+                                    .getBreadcrumbTitleTextStyle(
                                         Theme.of(context)),
                               ),
                             ),
@@ -135,7 +132,31 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                 ),
               ])),
       data: JudoComponentCustomizer.get()
-          .getBreadcumbThemeCustomizer(Theme.of(context)),
+          .getBreadcrumbThemeCustomizer(Theme.of(context)),
     );
   }
+    List<BreadCrumbItem> getStyledBreadCrumbItems(List<BreadCrumbItem> items, ThemeData theme) {
+        return items.map((item) {
+            if (item.content is Icon) {
+                Icon icon = item.content as Icon;
+                return BreadCrumbItem(
+                    content: Padding(
+                        padding: items.indexOf(item) == 0 ? EdgeInsets.fromLTRB(0, 0, 16, 0) : EdgeInsets.symmetric(horizontal: 16),
+                        child: Icon(
+                            icon.icon,
+                )));
+            }
+            if (item.content is Text) {
+                Text text = item.content as Text;
+                return BreadCrumbItem(
+                    content: Padding(
+                    padding: items.indexOf(item) == 0 ? EdgeInsets.fromLTRB(0, 0, 16, 0) : EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                        text.data,
+                        style: JudoComponentCustomizer.get().getBreadcrumbItemTextStyle(theme),
+                )));
+            }
+            return item;
+        }).toList();
+    }
 }

@@ -1,5 +1,14 @@
 package hu.blackbelt.judo.tatami.client.workflow.maven.plugin;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class AdditionalFile {
 
     private String flutterClient;
@@ -8,27 +17,4 @@ public class AdditionalFile {
 
     private String source;
 
-    public String getDest() {
-        return dest;
-    }
-
-    public void setDest(String dest) {
-        this.dest = dest;
-    }
-
-    public String getFlutterClient() {
-        return flutterClient;
-    }
-
-    public void setFlutterClient(String flutterClient) {
-        this.flutterClient = flutterClient;
-    }
-
-    public String getSource() {
-        return source;
-    }
-
-    public void setSource(String source) {
-        this.source = source;
-    }
 }

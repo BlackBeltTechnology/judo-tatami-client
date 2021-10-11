@@ -13,6 +13,7 @@ Observer(
         {{ else if enabledBy }}
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
+        {{# if isReadOnly }}readOnly: true,{{/ if }}
         use24HourFormat: true,
         initialDate: targetStore.{{ variable attributeType.name }},
         {{# if this.isLabelVisible }}
@@ -32,10 +33,7 @@ Observer(
                 }
             {{/ unless }}
         },
-        firstDate: DateTime(DateTime.now().year - 5), // TODO: revisit this line
-        lastDate: DateTime(DateTime.now().year + 5), // TODO: revisit this line
         {{/ unless }}
-        readOnly: {{# if (isViewTypePage page) }}true{{ else }}{{ attributeType.isReadOnly }}{{/ if }},
     ),
 ),
 {{# if addDebugToTemplate }}//END datetimeinput.dart.hbs-----{{ page.dataElement.target.name }}--------------------------------------------------------------------------{{/ if }}
