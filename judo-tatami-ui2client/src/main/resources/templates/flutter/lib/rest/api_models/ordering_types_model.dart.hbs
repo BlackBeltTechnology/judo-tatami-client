@@ -87,12 +87,12 @@ enum {{ ownClassName }}AttributeEnum {
 extension {{ ownClassName }}AttributeEnumExtension on {{ ownClassName }}AttributeEnum {
     static Map<String, {{ ownClassName }}AttributeEnum> fromMap = {
         {{# each class.attributes as |attribute| }}
-            '{{ variable attribute.name }}': {{ ownClassName }}AttributeEnum.{{ variable attribute.name }},
+            '{{ attribute.name }}': {{ ownClassName }}AttributeEnum.{{ variable attribute.name }},
         {{/ each }}
     };
     static Map<{{ ownClassName }}AttributeEnum, String> toMap = {
         {{# each class.attributes as |attribute| }}
-            {{ ownClassName }}AttributeEnum.{{ variable attribute.name }}: '{{ variable attribute.name }}',
+            {{ ownClassName }}AttributeEnum.{{ variable attribute.name }}: '{{ attribute.name }}',
         {{/ each }}
     };
 

@@ -33,7 +33,7 @@ class {{ ownClassName }} extends RestSerializable {
         {{/ eq }}
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                {{ variable attribute.name }} = json[r'{{ variable attribute.name }}'] == null ? null : {{ restFilterName ap attribute.dataType }}.listFromJson(json[r'{{ variable attribute.name }}']);
+                {{ variable attribute.name }} = json[r'{{ attribute.name }}'] == null ? null : {{ restFilterName ap attribute.dataType }}.listFromJson(json[r'{{ attribute.name }}']);
             {{/ if }}
         {{/ each }}
     }
@@ -53,7 +53,7 @@ class {{ ownClassName }} extends RestSerializable {
         {{/ eq }}
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                json[r'{{ variable attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}.map((v) => v.toJson()).toList() : null;
+                json[r'{{ attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}.map((v) => v.toJson()).toList() : null;
             {{/ if }}
         {{/ each }}
 
