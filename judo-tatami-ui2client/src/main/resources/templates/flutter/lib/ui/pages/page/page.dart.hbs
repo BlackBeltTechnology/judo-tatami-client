@@ -74,7 +74,7 @@ class {{ pageClassName page }} extends StatefulWidget {
     {{/ if }}
 {{/ if }}
 
-    {{# if (isInputWidgetMapNeed page) }}
+    {{# if (isInputWidgetMapNeeded page) }}
     var inputWidgetKeyMap = {
     {{# each (getInputWidgets page.containers.[0]) as |input| }}
         '{{ variable input.name }}' : GlobalKey(),
@@ -144,7 +144,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                     , pageConfig
                     {{~/ if ~}}
 
-                    {{~# if (isInputWidgetMapNeed page) ~}}
+                    {{~# if (isInputWidgetMapNeeded page) ~}}
                     , inputWidgetKeyMap
                     {{~/ if ~}}
                 );
@@ -203,7 +203,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                 , pageConfig
                 {{~/ if ~}}
 
-                {{~# if (isInputWidgetMapNeed page) ~}}
+                {{~# if (isInputWidgetMapNeeded page) ~}}
                 , inputWidgetKeyMap
                 {{~/ if ~}}
             );

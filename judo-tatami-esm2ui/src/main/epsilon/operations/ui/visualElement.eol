@@ -81,7 +81,8 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     self.isReadOnly = page.pageType <> UI!ui::PageType#CREATE and
         page.pageType <> UI!ui::PageType#UPDATE and
-        page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+        page.pageType <> UI!ui::PageType#OPERATION_INPUT and
+        page.pageType <> UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
     
     if (component.enabledBy.isDefined()) {
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));

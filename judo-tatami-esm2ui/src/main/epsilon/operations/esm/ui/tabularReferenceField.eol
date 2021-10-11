@@ -57,8 +57,11 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     }
     
     table.sourceId = self.getID();
-    table.disabled = (page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT) and
-                        not (table.dataElement.memberType == UI!ui::data::MemberType#STORED and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
+    table.disabled = (page.pageType == UI!ui::PageType#CREATE or
+        page.pageType == UI!ui::PageType#UPDATE or
+        page.pageType == UI!ui::PageType#OPERATION_INPUT or
+        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) and
+        not (table.dataElement.memberType == UI!ui::data::MemberType#STORED and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
     
     if (table.isKindOf(UI!ui::Table)) {
         return table.wrapAndLabelTable(page.isTablePage());
@@ -73,7 +76,10 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     log.debug("Create button for association: " + relation.name);
     
     var button : UI!ui::Button = new UI!ui::Button();
-    button.disabled = (page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT);
+    button.disabled = (page.pageType == UI!ui::PageType#CREATE or
+        page.pageType == UI!ui::PageType#UPDATE or
+        page.pageType == UI!ui::PageType#OPERATION_INPUT or
+        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE);
     
     var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
     button.dataElement = dataElement;

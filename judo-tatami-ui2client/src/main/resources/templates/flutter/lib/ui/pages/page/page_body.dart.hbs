@@ -66,7 +66,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
         , {{ pageConfigClassName page }} pageConfig
         {{~/ if ~}}
 
-        {{~# if (isInputWidgetMapNeed page) ~}}
+        {{~# if (isInputWidgetMapNeeded page) ~}}
         , Map inputWidgetKeyMap
         {{~/ if ~}}
     ) {
