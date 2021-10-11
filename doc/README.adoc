@@ -376,7 +376,7 @@ Available options include:
 ==== I would like to define what should happen after a successful Create Operation Call
 > Currently only supported on ACCESS Create operations!
 
-Available in `[...]/operation_output/page__config.dart` file's `createCallSuccess` method.
+Available in `[...]/create/page__config.dart` file's `createCallSuccess` method.
 
 *Example:*
 
