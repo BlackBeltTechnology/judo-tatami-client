@@ -30,10 +30,7 @@ import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
 import java.util.Iterator;
@@ -351,6 +348,7 @@ public class Esm2UiVisualElementTest {
                 .withFit(Fit.LOOSE)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group2 = newGroupBuilder().withName("group2").withLabel("G2").withCol(8).withRow(2)
@@ -359,6 +357,7 @@ public class Esm2UiVisualElementTest {
                 .withFit(Fit.LOOSE)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group3 = newGroupBuilder().withName("group3").withLabel("G3").withCol(4).withRow(6)
@@ -367,6 +366,7 @@ public class Esm2UiVisualElementTest {
                 .withFit(Fit.TIGHT)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group4 = newGroupBuilder().withName("group4").withLabel("G4").withCol(8).withRow(2)
@@ -375,6 +375,7 @@ public class Esm2UiVisualElementTest {
                 .withFit(Fit.TIGHT)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         //direction HORIZONTAL / VERTICAL / DEFAULT (gets the root's direction, which is horizontal if default)
@@ -383,18 +384,21 @@ public class Esm2UiVisualElementTest {
                 .withFrame(true)
                 .withLayout(Layout.HORIZONTAL)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group6 = newGroupBuilder().withName("group6").withLabel("G6").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group7 = newGroupBuilder().withName("group7").withLabel("G7").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.DEFAULT)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group8 = newGroupBuilder().withName("group8").withLabel("G8").withCol(8).withRow(2)
@@ -402,6 +406,7 @@ public class Esm2UiVisualElementTest {
                 .withLayout(Layout.VERTICAL)
                 .withComponents(newGroupBuilder().withName("group").withLayout(Layout.DEFAULT).build())
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         TransferObjectView view2 = newTransferObjectViewBuilder().withName("VIEW").withLabel(e2.getName())
@@ -420,6 +425,7 @@ public class Esm2UiVisualElementTest {
                 .withHorizontal(Horizontal.LEFT)
                 .withVertical(Vertical.TOP)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group10 = newGroupBuilder().withName("group10").withLabel("G 10").withCol(8).withRow(2)
@@ -428,6 +434,7 @@ public class Esm2UiVisualElementTest {
                 .withHorizontal(Horizontal.RIGHT)
                 .withVertical(Vertical.BOTTOM)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group11 = newGroupBuilder().withName("group11").withLabel("G 11").withCol(8).withRow(2)
@@ -436,6 +443,7 @@ public class Esm2UiVisualElementTest {
                 .withHorizontal(Horizontal.CENTER)
                 .withVertical(Vertical.CENTER)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group12 = newGroupBuilder().withName("group12").withLabel("G 12").withCol(8).withRow(2)
@@ -445,6 +453,7 @@ public class Esm2UiVisualElementTest {
                 .withVertical(Vertical.CENTER)
                 .withComponents(dataField1, dataField2, dataField3)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group13 = newGroupBuilder().withName("group13").withLabel("G 13").withCol(8).withRow(2)
@@ -453,6 +462,7 @@ public class Esm2UiVisualElementTest {
                 .withHorizontal(Horizontal.SPACE_AROUND)
                 .withVertical(Vertical.SPACE_AROUND)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         Group group14 = newGroupBuilder().withName("group14").withLabel("G 14").withCol(8).withRow(2)
@@ -461,6 +471,7 @@ public class Esm2UiVisualElementTest {
                 .withHorizontal(Horizontal.SPACE_BETWEEN)
                 .withVertical(Vertical.SPACE_BETWEEN)
                 .withShowLabel(false)
+                .withShowIcon(false)
                 .build();
         
         TransferObjectView view1 = newTransferObjectViewBuilder().withName("VIEW").withLabel(e1.getName())
@@ -1340,12 +1351,14 @@ public class Esm2UiVisualElementTest {
         final Optional<Flex> tab2 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab2")).findAny();
         assertTrue(tab2.isPresent());
-        assertNull(tab2.get().getIcon());
+        assertFalse(tab2.get().isShowIcon());
+        assertEquals("texture", tab2.get().getIcon().getName());
         assertEquals(3, tab2.get().getChildren().size());
         final Optional<Flex> tab3 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab3")).findAny();
         assertTrue(tab3.isPresent());
-        assertNull(tab3.get().getIcon());
+        assertFalse(tab3.get().isShowIcon());
+        assertEquals("texture", tab3.get().getIcon().getName());
         assertEquals(3, tab3.get().getChildren().size());
     }
 

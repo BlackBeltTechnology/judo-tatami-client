@@ -208,7 +208,7 @@ operation mapCallOperationAction(dataElement : UI!ui::data::DataElement, owner :
 
 operation createCallOperationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CallOperationAction {
        var ret = new UI!ui::CallOperationAction();
-       ret.setActionData(dataElement, label, icon, "", showLabel, showIcon, type);
+       ret.setActionData(dataElement, label, icon, "texture", showLabel, showIcon, type);
        return ret;
 }
 
