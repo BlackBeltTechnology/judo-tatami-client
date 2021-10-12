@@ -487,17 +487,17 @@ public class Esm2UiPageDefinitionTest {
                 .build();
 
         Operation mappedOperation = newOperationBuilder().withName("op1")
-                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).build())
+                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op1")
                 .build();
         Operation mappedDeletableUpdatableOperation = newOperationBuilder().withName("op2")
-                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withLower(0).withUpper(1).build())
+                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op2")
                 .build();
         Operation unmappedOperation = newOperationBuilder().withName("op3")
-                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).build())
+                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op3")
                 .build();
