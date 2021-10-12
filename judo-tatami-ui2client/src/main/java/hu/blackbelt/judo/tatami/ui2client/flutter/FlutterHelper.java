@@ -250,6 +250,7 @@ public class FlutterHelper {
         context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
         context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyClassName", FlutterHelper.class.getDeclaredMethod("pageBodyClassName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageClassName", FlutterHelper.class.getDeclaredMethod("pageClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageClassVariableName", FlutterHelper.class.getDeclaredMethod("pageClassVariableName", new Class[]{PageDefinition.class}));
@@ -1299,6 +1300,10 @@ public class FlutterHelper {
 
     public static String operationCallSuccessClassName(PageDefinition page) {
         return getPageClassName(page).concat("OperationCallSuccess");
+    }
+
+    public static String createCallSuccessClassName(PageDefinition page) {
+        return getPageClassName(page).concat("CreateCallSuccess");
     }
 
     public static String pageClassName(PageDefinition page) {

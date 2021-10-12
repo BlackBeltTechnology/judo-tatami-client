@@ -373,6 +373,32 @@ Available options include:
 * Available Filter the user can choose (e.g., if you want to limit them)
 * etc...
 
+==== I would like to define what should happen after a successful Create Operation Call
+> Currently only supported on ACCESS Create operations!
+
+Available in `[...]/create/page__config.dart` file's `createCallSuccess` method.
+
+*Example:*
+
+If you would like to navigate to the created TO's View Page instead of going back to the Table Page.
+
+```dart
+part of test_actor.ui.pages.test.test_actor.tests.create;
+
+class TestTestActorTestsCreateConfig {
+  /// ...
+  TestTestActorTestsCreateCreateCallSuccess createCallSuccess = ({
+    NavigationState navigation,
+    TestTestActorTestsCreatePageStore pageStore,
+    TestTestFormTOStore targetStore,
+  }) async {
+    navigation.navigateTo(Routes.testTestActorTestsViewPage(id: targetStore.internal__signedIdentifier));
+  };
+  /// ...
+}
+
+```
+
 ==== I would like to implement the Action triggered by an Operation call
 Whenever the user clicks a Button triggering the operation call.
 

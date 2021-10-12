@@ -1,11 +1,26 @@
 () async {
-    var res = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
+    var validationResult = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
         .catchError((error) => ErrorHandler.showErrorSnack(
             context,
             error.message,
             validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
         ));
-    if (res != null) {
-        navigation.close(targetStore);
+    if (validationResult != null) {
+        {{# if page.dataElement.isAccess }}
+            var created = await pageStore.create{{ fqClass page.relationType.name }}(targetStore);
+            if (created != null) {
+                if (pageConfig.createCallSuccess != null) {
+                    await pageConfig.createCallSuccess(
+                        navigation: navigation,
+                        targetStore: created,
+                        pageStore:pageStore,
+                    );
+                } else {
+                    navigation.close(created);
+                }
+            }
+        {{ else }}
+            navigation.close(targetStore);
+        {{/ if }}
     }
 }

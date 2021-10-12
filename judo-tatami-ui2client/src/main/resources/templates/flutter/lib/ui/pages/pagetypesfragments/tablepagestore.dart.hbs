@@ -147,7 +147,9 @@ abstract class _{{ pageStoreClassName page }} with Store {
     ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
 
     {{# if relation.isRelationBehaviourTypeCreatable }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/create_action.dart.hbs page=page relation=relation }}
+        {{# unless page.dataElement.isAccess }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/create_action.dart.hbs page=page relation=relation }}
+        {{/ unless }}
     {{/ if }}
 
     {{# if relation.isRelationBehaviourTypeAddable }}

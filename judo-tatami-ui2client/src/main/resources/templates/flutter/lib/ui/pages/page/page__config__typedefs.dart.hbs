@@ -54,3 +54,11 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
 
     {{/ each }}
 {{/ or }}
+
+{{# and page.isPageTypeCreate page.dataElement.isAccess }}
+    typedef {{ createCallSuccessClassName page }} = Future<void> Function({
+        NavigationState navigation,
+        {{ pageStoreClassName page }} pageStore,
+        {{ storeClassName page.dataElement.target }} targetStore,
+    });
+{{/ and }}
