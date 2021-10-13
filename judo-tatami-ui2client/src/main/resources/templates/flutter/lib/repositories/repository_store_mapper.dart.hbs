@@ -84,7 +84,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     /// Attributes
     {{# each attributes as |attribute| }}
-        if ({{ attribute.isRequired }} || store.changedFields.contains(r'{{ variable attribute.name }}')) {
+        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
             {{# if (isEnumType attribute.dataType) }}
                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
             {{ else if (isDateType attribute.dataType) }}
@@ -130,7 +130,7 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{# each attributes as |attribute| }}
                 {{# unless isMemberTypeTransient }}
                     {{# unless isReadOnly }}
-                        if ({{ attribute.isRequired }} || store.changedFields.contains(r'{{ variable attribute.name }}')) {
+                        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
                             {{~# if (isEnumType attribute.dataType) }}
                                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
                             {{ else if (isDateType attribute.dataType) }}
@@ -202,7 +202,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
-        if ({{ attribute.isRequired }} || store.changedFields.contains(r'{{ variable attribute.name }}')) {
+        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
             {{# if (isEnumType attribute.dataType) }}
                 optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
             {{ else if (isDateType attribute.dataType) }}
