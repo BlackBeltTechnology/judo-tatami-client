@@ -7,6 +7,8 @@ Observer(builder: (_) {
             errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'].message,
         {{/ unless }}
 
+        order: {{ order }},
+
         {{# if link.isLabelVisible }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ link.label }}'),
         {{/ if }}
