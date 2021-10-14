@@ -1352,13 +1352,11 @@ public class Esm2UiVisualElementTest {
                 .filter(t -> t.getName().equals("Tab2")).findAny();
         assertTrue(tab2.isPresent());
         assertFalse(tab2.get().isShowIcon());
-        assertEquals("texture", tab2.get().getIcon().getName());
         assertEquals(3, tab2.get().getChildren().size());
         final Optional<Flex> tab3 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab3")).findAny();
         assertTrue(tab3.isPresent());
         assertFalse(tab3.get().isShowIcon());
-        assertEquals("texture", tab3.get().getIcon().getName());
         assertEquals(3, tab3.get().getChildren().size());
     }
 

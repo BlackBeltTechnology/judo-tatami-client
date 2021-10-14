@@ -1,9 +1,7 @@
 operation UI!ui::LabeledElement createIconForLabeledElement(iconName : String) {
-    var icon = new UI!ui::Icon();
-    self.icon = icon;
     if (iconName.isDefined() and iconName.trim().length() > 0) {
+        var icon = new UI!ui::Icon();
         icon.name = iconName;
-    } else {
-        icon.name = "texture";
+        self.icon = icon;
     }
 }
