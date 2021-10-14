@@ -108,7 +108,8 @@ public class WorkflowHelper {
     public Work createEsmValidateWork() {
         return aNewConditionalFlow()
                 .named("Conditional when Esm model exists then Execute EsmValidation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class),
+                        "Check ESM model in EsmValidate"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         new EsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
@@ -123,14 +124,15 @@ public class WorkflowHelper {
     public Work createEsm2UiWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Esm model exists then Execute Esm2Ui")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class),
+                        "Check ESM model in Esm2Ui"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Esm2Ui")
                                 .execute(
                                         new Esm2UiWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(esm2UiOutputPredicate())
+                                        new CheckWork(esm2UiOutputPredicate(), "Check UI model after Esm2Ui")
                                 )
                                 .build()
                 )
@@ -149,14 +151,16 @@ public class WorkflowHelper {
     public Work createUi2FlutterClientWork() {
         return 	aNewConditionalFlow()
                 .named("Conditional when Ui model exists then Execute Ui2FlutterClient")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class)))
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class),
+                        "Check UI model in TransformationContext"))
                 .when(WorkReportPredicate.COMPLETED)
                 .then(
                         aNewSequentialFlow()
                                 .named("Execute Ui2FlutterClient")
                                 .execute(
                                         new Ui2FlutterClientWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(() -> ui2FlutterClientPredicate().get() || ui2FlutterClientPredicateOutputDirectoryDefined().get())
+                                        new CheckWork(() -> ui2FlutterClientPredicate().get() || ui2FlutterClientPredicateOutputDirectoryDefined().get(),
+                                                "Check existence of  flutter generated client code")
                                 )
                                 .build()
                 )
