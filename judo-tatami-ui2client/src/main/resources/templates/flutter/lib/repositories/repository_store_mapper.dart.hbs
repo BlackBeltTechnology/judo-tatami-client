@@ -82,29 +82,25 @@ class {{ repositoryStoreMapperClassName ap }} {
         {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
-    // Attributes
+    /// Attributes
     {{# each attributes as |attribute| }}
-        {{# if (isEnumType attribute.dataType) }}
-            if (store.{{ variable attribute.name }} != null) {
-                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toString().split('.').last;
-            }
-        {{ else if (isDateType attribute.dataType) }}
-            if (store.{{ variable attribute.name }} != null) {
-                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String().substring(0, 10);
-            }
-        {{ else if (isTimestampType attribute.dataType) }}
-            if (store.{{ variable attribute.name }} != null) {
-                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String();
-            }
-        {{ else }}
-            {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
-        {{/ if }}
+        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
+            {{# if (isEnumType attribute.dataType) }}
+                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
+            {{ else if (isDateType attribute.dataType) }}
+                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
+            {{ else if (isTimestampType attribute.dataType) }}
+                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
+            {{ else }}
+                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
+            {{/ if }}
+        }
     {{/ each }}
-    // Relations
+    /// Relations
     {{# each relations as |relation| }}
         {{# if isRelationEmbedded }}
             {{# unless isReadOnly }}
-                if (store.{{ variable relation.name }} != null) {
+                if (store.changedFields.contains(r'{{ variable relation.name }}')) {
                     {{# if isCollection }}
                           {{ variable class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>(create{{ fqClass target.name }}From{{ storeClassName target }}).toList();
                     {{ else }}
@@ -134,21 +130,17 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{# each attributes as |attribute| }}
                 {{# unless isMemberTypeTransient }}
                     {{# unless isReadOnly }}
-                        {{~# if (isEnumType attribute.dataType) }}
-                            if (store.{{ variable attribute.name }} != null) {
-                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toString().split('.').last;
-                            }
-                        {{ else if (isDateType attribute.dataType) }}
-                            if (store.{{ variable attribute.name }} != null) {
-                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String().substring(0, 10);
-                            }
-                        {{ else if (isTimestampType attribute.dataType) }}
-                            if (store.{{ variable attribute.name }} != null) {
-                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String();
-                            }
-                        {{ else }}
-                            {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
-                        {{/ if }}
+                        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
+                            {{~# if (isEnumType attribute.dataType) }}
+                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
+                            {{ else if (isDateType attribute.dataType) }}
+                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
+                            {{ else if (isTimestampType attribute.dataType) }}
+                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
+                            {{ else }}
+                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
+                            {{/ if }}
+                        }
                     {{/ unless }}
                 {{/ unless }}
             {{/ each }}
@@ -157,15 +149,15 @@ class {{ repositoryStoreMapperClassName ap }} {
                 {{# if isRelationEmbedded }}
                     {{# unless isReadOnly }}
                         {{# unless isMemberTypeTransient }}
-            if (store.{{ variable relation.name }} != null) {
-                            {{# if isCollection }}
-              {{ variable class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>((store) {
-                  return {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store);
-              }).toList();
-                            {{ else }}
-              {{ variable class.name }}['{{ relation.name }}'] = {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store.{{ variable relation.name }});
-                            {{/ if }}
-            }
+                            if (store.changedFields.contains(r'{{ variable relation.name }}')) {
+                                {{# if isCollection }}
+                                  {{ variable class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>((store) {
+                                      return {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store);
+                                  }).toList();
+                                {{ else }}
+                                    {{ variable class.name }}['{{ relation.name }}'] = {{# if (isOptionalAggregationRelation relation) }}create{{ modelName application.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}{{ else }}create{{ fqClass target.name }}ForCreateAndUpdateFrom{{ storeClassName target }}{{/ if }}(store.{{ variable relation.name }});
+                                {{/ if }}
+                            }
                         {{/ unless }}
                     {{/ unless }}
                 {{/ if }}
@@ -210,28 +202,24 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
+        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
             {{# if (isEnumType attribute.dataType) }}
-                if (store.{{ variable attribute.name }} != null) {
-                    optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toString().split('.').last;
-                }
+                optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
             {{ else if (isDateType attribute.dataType) }}
-                if (store.{{ variable attribute.name }} != null) {
-                    optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String().substring(0, 10);
-                }
+                optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
             {{ else if (isTimestampType attribute.dataType) }}
-                if (store.{{ variable attribute.name }} != null) {
-                    optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }}.toIso8601String();
-                }
+                optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
             {{ else }}
                 optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
             {{/ if }}
+        }
     {{/ each }}
 
     // Relations
     {{# each relations as |relation| }}
         {{# if isRelationEmbedded }}
             {{# unless isReadOnly }}
-                if (store.{{ variable relation.name }} != null) {
+                if (store.changedFields.contains(r'{{ variable relation.name }}')) {
                     {{# if isCollection }}
                         optional{{ className class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>(create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName target.name }}{{ className target.name }}).toList();
                     {{ else }}
