@@ -32,7 +32,7 @@ abstract class _NavigationState with Store {
     final navigatorKey = GlobalKey<NavigatorState>();
     final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
 
-    String currentRoute = Routes.{{ pageClassVariableName application.dashboard }};
+    String currentRoute = {{ pageClassVariableName application.dashboard }}Route().path;
     PageNavigation? currentPageNavigation;
     final List<String> stack = [];
     final List<PageActions> actionStack = [];
@@ -80,24 +80,22 @@ abstract class _NavigationState with Store {
             var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!);
             if(targetPageNavigation != null) {
                 currentRoute = targetPageNavigation.route;
-                navigatorKey.currentState.pushAndRemoveUntil(targetPageNavigation.route, (route) => false, arguments: targetPageNavigation.getPageArgumentObject());
+                navigatorKey.currentState!.pushAndRemoveUntil(targetPageNavigation.route, (route) => false);
                 return;
             } else if(targetPageNavigation == null && currentPageNavigation?.pageType == PageType.View) { // if create page is not existing, but we need to go to the empty view page
-                currentRoute = Routes.{{ fqVariable application.name }}BlankPage;
+                currentRoute = {{ fqVariable application.name }}BlankPageRoute().path;
                 currentTitle = 'Empty';
-                navigatorKey.currentState.pushAndRemoveUntil(Routes.{{ fqVariable application.name }}BlankPage, (route) => false);
+                navigatorKey.currentState!.pushAndRemoveUntil(Routes.{{ fqVariable application.name }}BlankPage, (route) => false);
                 return;
             }
 
-            navigatorKey.currentState.pushAndRemoveUntil(route, (route) => false);
+            navigatorKey.currentState!.pushAndRemoveUntil(route, (route) => false);
         }
     }
 
     @optionalTypeArgs
     Future<T> open<T extends Object>(String routeName, {
       Object? arguments,
-      Map<String, String>? queryParams,
-      OnNavigationRejected? onReject
     }) async {
 
         currentRoute = routeName;
@@ -110,10 +108,7 @@ abstract class _NavigationState with Store {
 
         stack.add(currentTitle);
         actionStack.add(currentPageActions);
-        return await navigatorKey.currentState.push(routeName,
-            arguments : arguments,
-            queryParams : queryParams,
-            onReject : onReject);
+        return await navigatorKey.currentState!.pushNamed<dynamic>(routeName, arguments: arguments);
     }
 
     @optionalTypeArgs
@@ -126,11 +121,11 @@ abstract class _NavigationState with Store {
             navigateTo(targetPageNavigation.route);
         }
 
-        if (navigatorKey.currentState.canPop()) {
+        if (navigatorKey.currentState != null && navigatorKey.currentState!.canPop()) {
             currentTitle = stack.removeLast();
             breadcrumbItems.removeLast();
             currentPageActions = actionStack.removeLast();
-            navigatorKey.currentState.pop<T>(result);
+            navigatorKey.currentState!.pop<T>(result);
         }
     }
 }

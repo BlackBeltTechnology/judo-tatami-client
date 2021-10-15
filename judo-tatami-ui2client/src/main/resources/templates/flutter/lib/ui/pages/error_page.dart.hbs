@@ -30,7 +30,7 @@ class _ErrorPageState extends State<{{ fqClass application.name }}ErrorPage> {
 
     _ErrorPageState() {
         final navigation = locator<NavigationState>();
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, widget.title ?? 'Error'));
         });
     }
