@@ -35,7 +35,7 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.
     {{/ if }}
 
     if (reverse != null && lastItem != null) {
-        seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName relation.target.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}(lastItem);
+        seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName relation.target.name }}OptionalTransferobjecttypes{{ packageName relation.target.name }}{{ className relation.target.name }}(lastItem, keepAllFields: true);
         seek.reverse = reverse;
     }
 
