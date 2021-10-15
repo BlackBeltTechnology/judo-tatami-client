@@ -44,7 +44,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
         final navigation = locator<NavigationState>();
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, {{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }} pageStore, pageConfig);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
             navigation.setCurrentPageActions(pageActions);});
     }

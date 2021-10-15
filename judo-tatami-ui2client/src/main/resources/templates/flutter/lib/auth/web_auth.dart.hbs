@@ -78,7 +78,7 @@ class WebAuth implements Auth {
       await _loadClientMetaData();
       Info.serverDown = false;
     } on ApiException catch (error) {
-      if (error.code == 500 && error.message.contains('Connection')) {
+      if (error.code == 500 && error.message != null && error.message!.contains('Connection')) {
         Info.serverDown = true;
       }
     }
@@ -94,7 +94,7 @@ class WebAuth implements Auth {
 
       // Add the token refresh interceptor for the rest of the api calls
       _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: url));
-      _apiClient.getDio().interceptors.add(InterceptorsWrapper(onRequest: (options) async {
+      _apiClient.getDio().interceptors.add(InterceptorsWrapper(onRequest: (options, handler) async {
         if (!options.path.endsWith('/~meta')) {
           await _refreshToken();
           var accessToken = html.window.sessionStorage[AUTH_ACCESS_TOKEN_KEY];
@@ -122,7 +122,7 @@ class WebAuth implements Auth {
   logout() {
     getAuthInfo().setAuthenticated(false);
     html.window.sessionStorage.clear();
-    html.window.location.assign(_securitySettings.logoutEndpoint + "?redirect_uri=${Uri.encodeQueryComponent(_calculateRedirectUri())}");
+    html.window.location.assign(_securitySettings.logoutEndpoint ?? '' + "?redirect_uri=${Uri.encodeQueryComponent(_calculateRedirectUri())}");
     _securitySettings = JudoMetaDataSecurity();
   }
 
@@ -130,10 +130,10 @@ class WebAuth implements Auth {
     if (html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY] == null || html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY]!.isEmpty) {
       var auth = AppAuthWebPlugin();
       var request = AuthorizationTokenRequest(
-          _securitySettings.clientId,
+          _securitySettings.clientId!,
           _calculateRedirectUri(),
           issuer: _securitySettings.issuer,
-          scopes: [_securitySettings.defaultScopes]);
+          scopes: [_securitySettings.defaultScopes!]);
       await auth.authorizeAndExchangeCode(request);
     }
   }
@@ -152,9 +152,9 @@ class WebAuth implements Auth {
   _loadClientMetaData() async {
     JudoApiClient apiClient = locator<JudoApiClient>();
     try {
-      JudoMetaData meta = await apiClient.{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
-      if (meta.security.isNotEmpty) {
-        _securitySettings = meta.security.first;
+      JudoMetaData? meta = await apiClient.{{ modelNameVariable application.name }}{{ packageName application.name }}{{ className application.name }}Metadata();
+      if (meta != null && meta.security != null && meta.security!.isNotEmpty) {
+        _securitySettings = meta.security!.first;
       }
       print("Security settings: $_securitySettings");
 
@@ -167,9 +167,9 @@ class WebAuth implements Auth {
   Future<String?> _requestToken(String grantType) async {
     // print("authResponse: ${authResponse.authorizationCode}");
     var tokenRequest = TokenRequest(
-        _securitySettings.clientId,
+        _securitySettings.clientId!,
         _calculateRedirectUri(),
-        scopes: [_securitySettings.defaultScopes],
+        scopes: [_securitySettings.defaultScopes!],
         grantType: grantType,
         authorizationCode: html.window.sessionStorage[AUTH_CODE_KEY],
         codeVerifier: html.window.sessionStorage[AUTH_CODE_VERIFIER_KEY],
@@ -232,7 +232,7 @@ class WebAuth implements Auth {
 
     try {
       _principal = await _actorRepository.getPrincipal();
-      _authInfo.setIsPrincipalAllowed(_principal.email.isNotEmpty);
+      _authInfo.setIsPrincipalAllowed(_principal != null && _principal!.email != null && _principal!.email!.isNotEmpty);
     } catch (error) {
       _authInfo.setIsPrincipalAllowed(false);
     }

@@ -19,16 +19,16 @@ class AuthGuard extends AutoRouteGuard {
   @override
   Future<bool> onNavigation(NavigationResolver resolver, StackRouter router) async {
     var auth = locator<Auth>();
-    if (auth.getAuthInfo().isPrincipalAllowed) {
+    if (auth.getAuthInfo().isPrincipalAllowed ?? false) {
       resolver.next(true);
     }
 
-    _navigateToErrorPage(router, routeName);
+    _navigateToErrorPage(router, router.current.name);
     return false;
   }
 
-  void _navigateToErrorPage(StackRouter router, String routeName) {
-    router.push(router.Routes.{{ fqVariable application.name }}ErrorPage,
+  void _navigateToErrorPage(StackRouter stackRouter, String routeName) {
+    stackRouter.push(router.Routes.{{ fqVariable application.name }}ErrorPage,
       arguments: router.{{ fqClass application.name }}ErrorPageArguments(
         icon: Icon(Icons.error_outline),
         title: 'Unauthorized',

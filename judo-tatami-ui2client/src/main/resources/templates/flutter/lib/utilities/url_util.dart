@@ -13,7 +13,7 @@ class UrlUtil {
     //    with --dart-define=USE_REQUEST_BASE_URL_FOR_API=true
     if (UniversalPlatform.isWeb) {
       if (USE_REQUEST_BASE_URL_FOR_API) {
-        var protocol = window.location.protocol ?? "http";
+        var protocol = window.location.protocol;
         String? port = window.location.port;
         if (port == '') {
           port = null;

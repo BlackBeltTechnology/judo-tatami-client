@@ -66,7 +66,7 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
 
     _{{ fqClass application.name }}SettingsPageState()  {
         final navigation = locator<NavigationState>();
-        SchedulerBinding.instance!.addPostFrameCallback((_) {
+        SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ fqClass application.name }}SettingsPage.title));
         });
         store.loadApiUrl();
@@ -83,7 +83,7 @@ class _{{ fqClass application.name }}SettingsPageState extends State<{{ fqClass 
                                 children: [
                                     JudoButton(
                                         col: 1,
-                                        onPressed: () => navigation.close(),
+                                        onPressed: () async => navigation.close(),
                                         label: AppLocalizations.of(context).lookUpValue(context, 'Back'),
                                         icon: Icon(Icons.arrow_back_ios),
                                     ),
