@@ -189,7 +189,7 @@ class {{ repositoryStoreMapperClassName ap }} {
 {{/ if }}
 
 {{# if class.isOptional }}
-  static dynamic create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }}({{ storeClassName class }} store) {
+  static dynamic create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }}({{ storeClassName class }} store, {keepAllFields = false}) {
     if (store == null) {
       return null;
     }
@@ -202,7 +202,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ if }}
     // Attributes
     {{# each attributes as |attribute| }}
-        if (store.changedFields.contains(r'{{ variable attribute.name }}')) {
+        if (keepAllFields || store.changedFields.contains(r'{{ variable attribute.name }}')) {
             {{# if (isEnumType attribute.dataType) }}
                 optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toString().split('.').last : null;
             {{ else if (isDateType attribute.dataType) }}
@@ -219,7 +219,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{# each relations as |relation| }}
         {{# if isRelationEmbedded }}
             {{# unless isReadOnly }}
-                if (store.changedFields.contains(r'{{ variable relation.name }}')) {
+                if (keepAllFields || store.changedFields.contains(r'{{ variable relation.name }}')) {
                     {{# if isCollection }}
                         optional{{ className class.name }}['{{ relation.name }}'] = store.{{ variable relation.name }}.map<dynamic>(create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName target.name }}{{ className target.name }}).toList();
                     {{ else }}
