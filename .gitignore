@@ -62,3 +62,5 @@ wercker.env
 /build.log
 
 .flutter
+**/.flattened-pom.xml
+
