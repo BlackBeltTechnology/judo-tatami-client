@@ -270,7 +270,8 @@ public class FlutterHelper {
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
-
+        context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
+        
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
 
@@ -1472,11 +1473,21 @@ public class FlutterHelper {
     }
 
     public static int getNumberOfExtraColumns(Table table) {
-        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
-                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
-                .count());
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
         int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
         return n < 1 ? 0 : n;
+    }
+
+    public static int getNumberOfExtraCells(Table table) {
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
+        int n = table.getActions().isEmpty() ? 0 : 1;
+        return numberOfRowActionColumns < n ? n : 0;
+    }
+
+    private static int getNumberOfRowActionColumns(Table table) {
+        return (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
     }
 
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
