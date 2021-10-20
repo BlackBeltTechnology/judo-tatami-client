@@ -40,9 +40,6 @@ post {
         if (page.dataElement.target.representation.isDefined()) {
             page.addAttributeToMask(page.dataElement.target.representation);
         }
-        if (page.getIsPageTypeCreate() or page.getIsPageTypeUpdate() or page.getIsPageTypeOperationInput() or page.getIsPageTypeOperationOutputUpdate()) {
-            uiUtils.setOrderForVisualElementOfPage(page);
-        }
     }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
@@ -58,6 +55,10 @@ post {
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.removeUnexposedElements();
+    }
+
+    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined())) {
+        uiUtils.setOrderForVisualElementOfPage(page);
     }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
