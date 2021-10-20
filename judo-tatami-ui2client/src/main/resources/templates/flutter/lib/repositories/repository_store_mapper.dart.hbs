@@ -13,7 +13,7 @@ class {{ repositoryStoreMapperClassName ap }} {
 
 {{# each classes as |class| }}
   // MAPPERS FOR {{ className name }}
-  static {{ storeClassName class }} create{{ storeClassName class }}From{{ fqClass name }}(dynamic {{ variable name }}) {
+  static {{ storeClassName class }}? create{{ storeClassName class }}From{{ fqClass name }}(dynamic {{ variable name }}) {
     if ({{ variable name }} == null) {
       return null;
     }
@@ -66,7 +66,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{/ each }}
   }
 
-  static dynamic create{{ fqClass name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
+  static dynamic create{{ fqClass name }}From{{ storeClassName class }}({{ storeClassName class }}? store) {
     if (store == null) {
       return null;
     }
@@ -170,7 +170,7 @@ class {{ repositoryStoreMapperClassName ap }} {
 {{# if isOptional }}
   {{# each relations as |relation| }}
       {{# if relation.isRelationBehaviourTypeRangeable }}
-          static dynamic create{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
+          static dynamic create{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}From{{ storeClassName class }}({{ storeClassName class }}? store) {
             if (store == null) {
               return null;
             }
@@ -189,7 +189,7 @@ class {{ repositoryStoreMapperClassName ap }} {
 {{/ if }}
 
 {{# if class.isOptional }}
-  static dynamic create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }}({{ storeClassName class }} store, {keepAllFields = false}) {
+  static dynamic create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName name }}{{ className name }}({{ storeClassName class }}? store, {keepAllFields = false}) {
     if (store == null) {
       return null;
     }
