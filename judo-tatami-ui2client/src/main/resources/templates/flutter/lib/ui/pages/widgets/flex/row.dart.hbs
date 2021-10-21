@@ -1,0 +1,25 @@
+JudoRow(
+    {{# neq (mainAxisAlignment flex) 'center' }}mainAxisAlignment: MainAxisAlignment.{{ mainAxisAlignment flex }},{{/ neq }}
+    {{# neq (crossAxisAlignment flex) 'start' }}crossAxisAlignment: CrossAxisAlignment.{{ crossAxisAlignment flex }},{{/ neq }}
+    {{# neq (mainAxisSize flex) 'min' }}mainAxisSize: MainAxisSize.{{ mainAxisSize flex }},{{/ neq }}
+    {{# if hiddenBy }}
+        hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+    {{/ if }}
+    col: {{ col }},
+    row: {{ row }},
+    {{# if card }}card: true,{{/ if }}
+    {{# if frame }}
+        {{# neq frame.elevation 4.0 }}elevation: {{ frame.elevation }},{{/ neq }}
+        {{# neq frame.radius 10.0 }}radius: {{ frame.radius }},{{/ neq }}
+        {{# if frame.margin }}
+            frameMargin: EdgeInsets.only(top: {{ frame.margin.top }}, bottom: {{ frame.margin.bottom }}, left: {{ frame.margin.left }}, right: {{ frame.margin.right }}),
+        {{/ if }}
+    {{/ if }}
+    children: [
+        {{# each children as |child| }}
+            {{# if child }}
+                {{> (getWidgetTemplate child) }}
+            {{/ if }}
+        {{/ each }}
+    ],
+),
