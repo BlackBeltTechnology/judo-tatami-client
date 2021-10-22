@@ -5,13 +5,13 @@
     {{# if hiddenBy }}
         Observer(
             builder: (_) =>
-    {{/if}}
+    {{/ if }}
 
     {{> flutter/lib/ui/pages/widgets/flex/row.dart.hbs flex=this page=page }}
 
     {{# if hiddenBy }}
         ),
-    {{/if}}
+    {{/ if }}
 {{ else }}
     {{# or hiddenBy (isRefreshTableTypePage page) }}
         Observer(
