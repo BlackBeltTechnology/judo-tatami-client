@@ -24,11 +24,11 @@ Observer(
         {{/ each }}
         ],
     {{/ if }}
-    {{# if (isHideByExistsInTabs this) }}
+    {{# if (isHiddenByExistsInTabs this) }}
         hiddenTabs: [
         {{# each tabs as |tab| }}
-            {{# if tab.element.hideBy}}
-                targetStore?.{{ variable tab.element.hideBy.name }} ?? false,
+            {{# if tab.element.hiddenBy}}
+                targetStore?.{{ variable tab.element.hiddenBy.name }} ?? false,
             {{ else }}
                 false,
             {{/ if }}

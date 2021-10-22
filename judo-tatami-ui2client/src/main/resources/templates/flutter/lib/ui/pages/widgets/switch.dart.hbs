@@ -7,6 +7,9 @@ Observer(
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}

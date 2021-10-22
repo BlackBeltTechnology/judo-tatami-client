@@ -19,6 +19,10 @@ Observer(builder: (_) {
             inCard: true,
         {{/ if }}
 
+        {{# if link.hiddenBy }}
+            hidden: (targetStore?.{{ variable link.hiddenBy.name }}) ?? false,
+        {{/if}}
+
         {{# if link.enabledBy }}
             disabled: !((targetStore?.{{ variable link.enabledBy.name }}) ?? false),
         {{/ if }}
