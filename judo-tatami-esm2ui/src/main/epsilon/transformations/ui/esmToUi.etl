@@ -56,6 +56,10 @@ post {
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.removeUnexposedElements();
     }
+
+    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined())) {
+        uiUtils.setOrderForVisualElementOfPage(page);
+    }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.setIsOptionalFlag();
