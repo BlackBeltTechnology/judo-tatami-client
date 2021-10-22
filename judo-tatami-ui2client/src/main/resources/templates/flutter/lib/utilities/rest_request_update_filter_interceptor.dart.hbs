@@ -2,6 +2,7 @@ import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/utilities/intercep
 import 'package:dio/dio.dart';
 
 InterceptorsWrapper restRequestUpdateFilterInterceptor = InterceptorsWrapper(onRequest: (options) async {
+    {{!--
     {{# each (excludedRestMethods application) as |excludedMethod| }}
         removeFieldsFromPayload(options, '{{ excludedMethod.uri }}', [
             {{# each excludedMethod.fieldNames as |fieldName| }}
@@ -9,4 +10,5 @@ InterceptorsWrapper restRequestUpdateFilterInterceptor = InterceptorsWrapper(onR
             {{/each}}
         ]);
     {{/each}}
+    --}}
 });

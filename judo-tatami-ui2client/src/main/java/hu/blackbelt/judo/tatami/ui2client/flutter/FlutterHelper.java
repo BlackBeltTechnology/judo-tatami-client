@@ -208,7 +208,7 @@ public class FlutterHelper {
         context.registerFunction("getDefaultSortColumnForLink", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumnForLink", new Class[]{Link.class}));
 
         //rest
-        context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+        // context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
         context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
         context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
         context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
@@ -270,7 +270,8 @@ public class FlutterHelper {
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
-
+        context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
+        
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
 
@@ -1114,6 +1115,7 @@ public class FlutterHelper {
                 .collect(Collectors.toList());
     }
 
+    /*
     public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
         List<ExcludedRestMethod> methods = new ArrayList<>();
         String baseUrl = baseUrl(application.getName());
@@ -1168,7 +1170,7 @@ public class FlutterHelper {
         });
 
         return methods;
-    }
+    }*/
 
     //repository naming
     public static String repositoryTemplateRequestMethodName(ClassType classType) {
@@ -1471,11 +1473,21 @@ public class FlutterHelper {
     }
 
     public static int getNumberOfExtraColumns(Table table) {
-        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
-                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
-                .count());
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
         int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
         return n < 1 ? 0 : n;
+    }
+
+    public static int getNumberOfExtraCells(Table table) {
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
+        int n = table.getActions().isEmpty() ? 0 : 1;
+        return numberOfRowActionColumns < n ? n : 0;
+    }
+
+    private static int getNumberOfRowActionColumns(Table table) {
+        return (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
     }
 
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
