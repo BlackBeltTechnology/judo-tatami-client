@@ -21,7 +21,7 @@ Observer(builder: (_) {
 
         {{# if link.hiddenBy }}
             hidden: (targetStore?.{{ variable link.hiddenBy.name }}) ?? false,
-        {{/if}}
+        {{/ if }}
 
         {{# if link.enabledBy }}
             disabled: !((targetStore?.{{ variable link.enabledBy.name }}) ?? false),
