@@ -88,7 +88,6 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         page.addAttributeToMask(self.enabledBy);
     }
     
-    // TODO: implement here component.hiddenBy like enabledBy if it will exist in ESM
     if (component.hiddenBy.isDefined()) {
         self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
         page.addAttributeToMask(self.hiddenBy);
