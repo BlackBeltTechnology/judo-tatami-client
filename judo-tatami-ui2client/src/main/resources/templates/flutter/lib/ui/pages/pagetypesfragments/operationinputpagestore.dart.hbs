@@ -82,5 +82,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
             {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
         {{/ if }}
     {{/ each }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/upload_action.dart.hbs }}
+
 }
 {{# if addDebugToTemplate }}//END operationinputpagestore.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------{{/ if }}
