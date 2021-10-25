@@ -42,7 +42,7 @@ Future<bool> hasActorMenuAccess() async {
 
     try {
         var principal = await _actorRepository.getPrincipal();
-        if (principal.email != null && principal.email!.isNotEmpty) {
+        if (principal?.email != null && principal!.email!.isNotEmpty) {
             return true;
         } else {
             return false;

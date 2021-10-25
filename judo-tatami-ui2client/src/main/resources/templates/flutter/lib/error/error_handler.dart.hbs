@@ -187,19 +187,19 @@ class ErrorHandler {
     static void navigateToErrorPage(dynamic error) {
         if (error is ApiException) {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorCode: error.code,
-                    errorMessage: error.message,
+                    errorMessage: error.message!,
                     stackTrace: error.stackTrace.toString(),
                 )
             );
         } else {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-            arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorMessage: error.toString(),
@@ -212,11 +212,11 @@ class ErrorHandler {
         var auth = locator<Auth>();
         NavigationState navigation = locator<NavigationState>();
         if (isNavigateToSettingsPage) {
-            navigation.open(router.Routes.{{ fqVariable application.name }}SettingsPage);
+            navigation.open(router.{{ fqClass application.name }}SettingsPageRoute.name);
         } else {
             if(Info.serverDown) {
-                navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                    arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+                navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                    arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                         icon: Icon(Icons.error_outline),
                         title: 'Server offline',
                         errorMessage: 'Server is unavailable.',
@@ -225,8 +225,8 @@ class ErrorHandler {
             } else {
                 if(auth.isAuthenticationRequired()) {
                     if (!auth.isAccessTokenSet()) {
-                        navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                            arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+                        navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                                 icon: Icon(Icons.login),
                                 title: 'Login required',
                                 errorMessage: 'Please login to continue.',

@@ -1313,8 +1313,7 @@ public class FlutterHelper {
     }
 
     public static String pageClassVariableName(PageDefinition page) {
-        String className = getPageClassName(page).concat("Page");
-        return className.substring(0, 1).toLowerCase() + className.substring(1);
+        return getPageClassName(page).concat("Page");
     }
 
     public static String pageStateClassName(PageDefinition page) {

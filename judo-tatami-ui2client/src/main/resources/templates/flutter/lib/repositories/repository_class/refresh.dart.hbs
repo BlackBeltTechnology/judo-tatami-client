@@ -1,5 +1,5 @@
 /// REFRESH (Reload with Signed ID)
-Future<{{ storeClassName class }}> {{ fqVariable class.name }}GetByIdentifier({{ storeClassName class }} target, {String? mask}) async {
+Future<{{ storeClassName class }}?> {{ fqVariable class.name }}GetByIdentifier({{ storeClassName class }} target, {String? mask}) async {
     var queryCustomizer = {{ restParamName class "QueryCustomizer" }}();
     if (mask != null) {
         queryCustomizer.mask = mask;

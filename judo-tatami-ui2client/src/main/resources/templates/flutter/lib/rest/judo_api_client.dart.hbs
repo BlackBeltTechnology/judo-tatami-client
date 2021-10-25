@@ -46,7 +46,7 @@ class JudoApiClient {
         return response;
     }
 
-    Future<Response<dynamic>> dioCommand(String path, String xJudoSignedIdentifier, dynamic input, Options? options) async {
+    Future<Response<dynamic>> dioCommand(String path, String? xJudoSignedIdentifier, dynamic input, Options? options) async {
         final opt = _createOptions('POST', options, xJudoSignedIdentifier);
         return _runRequest(path, input, opt);
     }

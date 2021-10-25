@@ -121,7 +121,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String", "xJudoSignedIdentifier");
+            restMethod.addParam("String?", "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic", "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -138,7 +138,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String", "xJudoSignedIdentifier");
+            restMethod.addParam("String?", "xJudoSignedIdentifier");
             restMethod.addNamedParam("Options?", "options");
 
             methods.add(restMethod);
@@ -154,7 +154,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String", "xJudoSignedIdentifier");
+            restMethod.addParam("String?", "xJudoSignedIdentifier");
             restMethod.addParam("dynamic", "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -171,7 +171,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String", "xJudoSignedIdentifier");
+            restMethod.addParam("String?", "xJudoSignedIdentifier");
             restMethod.addParam("dynamic", "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -191,7 +191,7 @@ public class RestMethodGenerator {
                 "POST",
                 null
         );
-        restMethod.addParam("String",  "xJudoSignedIdentifier");
+        restMethod.addParam("String?",  "xJudoSignedIdentifier");
         restMethod.addParam("dynamic",  "input");
         restMethod.addNamedParam("Options?", "options");
 
@@ -228,7 +228,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -248,7 +248,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
@@ -267,7 +267,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -287,7 +287,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -309,7 +309,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -329,7 +329,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -350,7 +350,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -371,7 +371,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -412,7 +412,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -432,7 +432,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addNamedParam("Options?", "options");
 
             // prevent insertion of duplicates
@@ -451,7 +451,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 
@@ -471,7 +471,7 @@ public class RestMethodGenerator {
                     "POST",
                     null
             );
-            restMethod.addParam("String",  "xJudoSignedIdentifier");
+            restMethod.addParam("String?",  "xJudoSignedIdentifier");
             restMethod.addParam("dynamic",  "input");
             restMethod.addNamedParam("Options?", "options");
 

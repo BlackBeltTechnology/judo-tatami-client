@@ -32,7 +32,7 @@ abstract class _NavigationState with Store {
     final navigatorKey = GlobalKey<NavigatorState>();
     final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
 
-    String currentRoute = {{ pageClassVariableName application.dashboard }}Route().path;
+    String currentRoute = {{ pageClassVariableName application.dashboard }}Route.name;
     PageNavigation? currentPageNavigation;
     final List<String> stack = [];
     final List<PageActions> actionStack = [];
@@ -80,16 +80,16 @@ abstract class _NavigationState with Store {
             var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!);
             if(targetPageNavigation != null) {
                 currentRoute = targetPageNavigation.route;
-                navigatorKey.currentState!.pushAndRemoveUntil(targetPageNavigation.route, (route) => false);
+                navigatorKey.currentState!.pushNamedAndRemoveUntil(targetPageNavigation.route, (route) => false);
                 return;
             } else if(targetPageNavigation == null && currentPageNavigation?.pageType == PageType.View) { // if create page is not existing, but we need to go to the empty view page
-                currentRoute = {{ fqVariable application.name }}BlankPageRoute().path;
+                currentRoute = {{ fqClass application.name }}BlankPageRoute.name;
                 currentTitle = 'Empty';
-                navigatorKey.currentState!.pushAndRemoveUntil(Routes.{{ fqVariable application.name }}BlankPage, (route) => false);
+                navigatorKey.currentState!.context.router.pushAndPopUntil({{ fqClass application.name }}BlankPageRoute(), predicate: (route) => false);
                 return;
             }
 
-            navigatorKey.currentState!.pushAndRemoveUntil(route, (route) => false);
+            navigatorKey.currentState!.pushNamedAndRemoveUntil(route, (route) => false);
         }
     }
 
