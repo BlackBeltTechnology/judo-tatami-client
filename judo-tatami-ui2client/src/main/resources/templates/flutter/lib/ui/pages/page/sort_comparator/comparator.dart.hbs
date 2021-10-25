@@ -1,4 +1,4 @@
-static Comparator get{{ className table.dataElement.name }}SortComparator(int columnIndex, bool asc) {
+static Comparator? get{{ className table.dataElement.name }}SortComparator(int columnIndex, bool asc) {
     {{# each table.filters as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
             if (columnIndex == {{@index}}) {

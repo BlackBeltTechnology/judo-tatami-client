@@ -1,4 +1,4 @@
-(targetStore.internal__updatable && targetStore.{{ variable relation.name }} != null) ?
+(targetStore.internal__updatable! && targetStore.{{ variable relation.name }} != null) ?
     IconButton(
         icon: Icon(
             Icons.{{ action.icon.name }},

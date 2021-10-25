@@ -4,16 +4,16 @@
 {{# if relation.isRelationBehaviourTypeRangeable }}
 
 @observable
-ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
+late ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
 
 @observable
-int {{ fqVariable relation.name }}SortColumnIndexRange;
+int? {{ fqVariable relation.name }}SortColumnIndexRange;
 
 @observable
-String {{ fqVariable relation.name }}SortColumnNameRange;
+String? {{ fqVariable relation.name }}SortColumnNameRange;
 
 @observable
-bool {{ fqVariable relation.name }}SortAscRange;
+bool? {{ fqVariable relation.name }}SortAscRange;
 
 @observable
 List<{{ storeClassName relation.target }}> {{ fqVariable relation.name }}StoreRangeList = ObservableList<{{ storeClassName relation.target }}>();
@@ -37,27 +37,27 @@ bool get previousButtonEnableFor{{ fqClass relation.name }}Range => nextPageCoun
 bool nextPageIsEmptyFor{{ fqClass relation.name }}Range = false;
 
 @action
-void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore> filterStoreList, String mask}) {
+void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore>? filterStoreList, String? mask}) {
     if ({{ fqVariable relation.name }}SortColumnIndexRange != sortColumnIndex) {
         {{ fqVariable relation.name }}SortAscRange = true;
     } else {
-        {{ fqVariable relation.name }}SortAscRange = !{{ fqVariable relation.name }}SortAscRange;
+        {{ fqVariable relation.name }}SortAscRange = {{ fqVariable relation.name }}SortAscRange == null ? false : !{{ fqVariable relation.name }}SortAscRange!;
     }
 
     {{ fqVariable relation.name }}SortColumnIndexRange = sortColumnIndex;
     {{ fqVariable relation.name }}SortColumnNameRange = sortColumnName;
 
     tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}Range',
-        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndexRange,
-        sortColumnName: {{ fqVariable relation.name }}SortColumnNameRange,
-        sortAsc: {{ fqVariable relation.name }}SortAscRange,
+        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndexRange!,
+        sortColumnName: {{ fqVariable relation.name }}SortColumnNameRange!,
+        sortAsc: {{ fqVariable relation.name }}SortAscRange!,
     );
 
     getRangeFor{{ fqClass relation.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
 }
 
 @action
-Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {List<FilterStore> filterStoreList, int queryLimit, String mask, bool isNext}) async {
+Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {List<FilterStore>? filterStoreList, int? queryLimit, String? mask, bool? isNext}) async {
     try {
         errorMessage = null;
 

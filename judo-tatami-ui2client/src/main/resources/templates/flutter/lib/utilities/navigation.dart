@@ -3,14 +3,14 @@ part of judo.utility;
 class NavigationItem {
   const NavigationItem({
     required this.route,
-    required this.leading,
+    this.leading,
     this.title = '',
     this.items = const [],
     this.isGroup = false,
   });
 
   final String route;
-  final Widget leading;
+  final Widget? leading;
   final String title;
   final List<NavigationItem> items;
   final bool isGroup;

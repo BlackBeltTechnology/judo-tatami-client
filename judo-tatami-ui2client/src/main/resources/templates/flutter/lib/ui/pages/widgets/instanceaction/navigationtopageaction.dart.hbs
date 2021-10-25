@@ -2,7 +2,7 @@
 {{# with action.dataElement as |relation| }}
     {{# unless relation.isCollection }}
         {{# with (getViewActionFromTablePage action.target) as |action| }}
-            var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+            var response = await navigation.open({{ pageClassVariableName action.target }}.name,
             arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
             {{# if (isRefreshablePage page) }}
                 if (response != null) {
@@ -12,7 +12,7 @@
             {{/ if }}
         {{/with}}
     {{ else }}
-        await navigation.open(Routes.{{ pageClassVariableName action.target }},
+        await navigation.open({{ pageClassVariableName action.target }}.name,
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
     {{/ unless }}
 {{/with}}

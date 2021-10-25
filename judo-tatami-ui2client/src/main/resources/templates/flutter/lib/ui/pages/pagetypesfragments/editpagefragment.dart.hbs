@@ -1,7 +1,7 @@
 {{# if addDebugToTemplate }}//START editpagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
     final {{ storeClassName page.dataElement.target }} targetStore;
 
-    const {{ pageClassName page }}({Key key, @required this.targetStore }) : super(key: key);
+    const {{ pageClassName page }}({Key? key, required this.targetStore }) : super(key: key);
 
     @override
     State<StatefulWidget> createState() =>
@@ -17,7 +17,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
     late {{ pageActionsClassName page }} pageActions;
 
-    _{{ pageStateClassName page }}({@required this.targetStore}) {
+    _{{ pageStateClassName page }}({required this.targetStore}) {
         pageStore.targetStore = targetStore;
 
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}

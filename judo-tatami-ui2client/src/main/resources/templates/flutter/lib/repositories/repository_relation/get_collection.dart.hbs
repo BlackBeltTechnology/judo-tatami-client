@@ -1,5 +1,5 @@
 /// GET Collection
-Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}List({{ storeClassName relation.owner }} owner, { String sortColumn, bool sortAscending, List<FilterStore> filterStoreList, int queryLimit, String mask, {{ storeClassName relation.target }} lastItem, bool reverse }) async {
+Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}List({{ storeClassName relation.owner }} owner, { String? sortColumn, bool? sortAscending, List<FilterStore>? filterStoreList, int? queryLimit, String? mask, {{ storeClassName relation.target }}? lastItem, bool? reverse }) async {
     var queryCustomizer = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}QueryCustomizer{{ className relation.target.name }}();
     var seek = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}Seek{{ className relation.target.name }}();
 
@@ -8,7 +8,7 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.
 
         // Sort Attributes
         if (sortColumn != null) {
-            orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null);
+            orderBy.attribute = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}OrderingType{{ className relation.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null as dynamic);
 
             if (orderBy.attribute != null) {
                 orderBy.descending = sortAscending == null ? false : !sortAscending;
@@ -25,8 +25,8 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.
                 {{# each relation.target.attributes as |attribute| }}
                     {{# if attribute.isFilterable }}
                         if (element.attributeName.uncapitalize() == '{{ variable attribute.name }}') {
-                            var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}](element);
-                            queryCustomizer.{{ variable attribute.name }}.add(filter);
+                            var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}]!(element);
+                            queryCustomizer.{{ variable attribute.name }}!.add(filter);
                         }
                     {{/ if }}
                 {{/ each }}
@@ -46,8 +46,8 @@ Future<List<{{ storeClassName relation.target }}>> {{ fqVariable relation.owner.
         queryCustomizer.mask = mask;
     }
 
-    List<dynamic> {{ variable relation.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable owner.name }}List{{ className relation.name }}(owner.internal__signedIdentifier, input : queryCustomizer.toJson());
+    List<dynamic> {{ variable relation.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable owner.name }}List{{ className relation.name }}(owner.internal__signedIdentifier, input : queryCustomizer.toJson()) ?? [];
     return {{ variable relation.target.name }}ListResponse
-        .map<{{ storeClassName relation.target }}>({{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }})
+        .map<{{ storeClassName relation.target }}>((e) => {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }}(e)!)
         .toList();
 }

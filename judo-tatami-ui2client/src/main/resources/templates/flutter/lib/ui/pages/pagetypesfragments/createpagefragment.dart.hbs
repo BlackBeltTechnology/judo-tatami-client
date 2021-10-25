@@ -3,7 +3,7 @@
     final {{ storeClassName page.dataElement.owner }} ownerStore;
     {{/ unless }}
 
-    const {{ pageClassName page }}({ Key key{{# unless page.dataElement.isAccess }}, @required this.ownerStore{{/ unless }} }) : super(key: key);
+    const {{ pageClassName page }}({ Key? key{{# unless page.dataElement.isAccess }}, required this.ownerStore{{/ unless }} }) : super(key: key);
 
     {{# unless page.dataElement.isAccess }}
     @override
@@ -27,7 +27,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     late {{ pageActionsClassName page }} pageActions;
 
     {{# if (isPageTemplatable page) }}
-        Future<{{ getPageTemplatableReturnType page }}> futureTemplate;
+        late Future<{{ getPageTemplatableReturnType page }}?> futureTemplate;
 
         @override
         void initState() {
@@ -37,7 +37,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{/ if }}
 
 
-    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{ @required this.ownerStore }{{/ unless }}) {
+    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{ required this.ownerStore }{{/ unless }}) {
         pageStore.targetStore = targetStore;
 
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}

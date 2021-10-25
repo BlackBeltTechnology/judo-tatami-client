@@ -1313,7 +1313,7 @@ public class FlutterHelper {
     }
 
     public static String pageClassVariableName(PageDefinition page) {
-        return getPageClassName(page).concat("Page");
+        return getPageClassName(page).concat("PageRoute");
     }
 
     public static String pageStateClassName(PageDefinition page) {
@@ -1321,7 +1321,7 @@ public class FlutterHelper {
     }
 
     public static String pageArgumentsClassName(PageDefinition page) {
-        return getPageClassName(page).concat("PageArguments");
+        return getPageClassName(page).concat("PageRouteArgs");
     }
 
     public static String pageLibraryName(PageDefinition page) {

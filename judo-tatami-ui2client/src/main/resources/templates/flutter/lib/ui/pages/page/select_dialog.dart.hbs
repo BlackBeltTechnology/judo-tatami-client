@@ -59,7 +59,7 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
     }
 }
 
-Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
+Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}?> judoSelect{{ dialogClassName page relation.name }}({required BuildContext context, required {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, required {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false, required {{ pageConfigClassName page }} pageConfig }) async {
 {{# if relation.isRelationBehaviourTypeRangeable }}
     {{# unless (isAccessTablePage page) }}
         {{# unless relation.isMemberTypeTransient }}
@@ -170,7 +170,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                   children: [
                     // ignore: missing_return
                     Observer(builder: (_) {
-                      switch(pageStore.{{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture.status){
+                      switch(pageStore.{{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture!.status){
                         case FutureStatus.pending:
                           return JudoLoadingProgress();
                         case FutureStatus.rejected:
@@ -186,12 +186,12 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                             row: {{ table.row }}-1 >= 6 ? {{ table.row }}-1 : 6,
                             dataInfo: dataInfo,
                             sortAscending: pageStore.{{ fqVariable relation.name }}SortAscRange,
-                            sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndexRange,
+                            sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndexRange!,
                             onSort: (int columnIndex, bool asc) {
                                 pageStore.{{ fqVariable relation.name }}SetSortRange(
                                   ownerStore,
                                   context,
-                                  dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                                  dataInfo.getColumnFieldByIndex(columnIndex, asc)!,
                                   columnIndex,
                                   asc,
                                   filterStoreList: dialogHelperStore.availableFilterList,
@@ -201,11 +201,11 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                             rowList: pageStore.{{ fqVariable relation.name }}StoreRangeList,
                             dialogTypeAdder: dialogTypeAdder,
                             {{# if relation.isCollection }}
-                            alreadyAddedItemsComparator: ({{ storeClassName relation.target }} element) => alreadyAddedItems.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null) != null,
+                            alreadyAddedItemsComparator: ({{ storeClassName relation.target }} element) => alreadyAddedItems.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null as dynamic) != null,
                             {{/ if }}
                             multiSelectAction: ({{ storeClassName relation.target }} element) => tableHelperStore.selectRow(element),
                             singleSelectAction: ({{ storeClassName relation.target }} element) => tableHelperStore.singleSelectRow(element),
-                            multiSelectedComparator: ({{ storeClassName relation.target }} element) => tableHelperStore.selected.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null) != null,
+                            multiSelectedComparator: ({{ storeClassName relation.target }} element) => tableHelperStore.selected.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null as dynamic) != null,
                             singleSelectedComparator: ({{ storeClassName relation.target }} element) => tableHelperStore.getId(tableHelperStore.singleSelected) == tableHelperStore.getId(element),
                           );
                       }
@@ -279,7 +279,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                 {{# if relation.isCollection }}
                   if (dialogTypeAdder) {
                     result = selected
-                        .where((element) => alreadyAddedItems.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null) == null)
+                        .where((element) => alreadyAddedItems.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null as dynamic) == null)
                         .toList();
                   } else {
                 {{/ if }}

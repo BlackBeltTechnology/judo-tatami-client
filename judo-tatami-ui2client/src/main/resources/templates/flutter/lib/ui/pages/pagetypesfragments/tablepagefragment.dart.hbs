@@ -5,7 +5,7 @@
     {{/ unless }}
 
     {{# unless page.dataElement.isAccess }}
-        const {{ pageClassName page }}({Key key, @required this.ownerStore}) : super(key: key);
+        const {{ pageClassName page }}({Key? key, required this.ownerStore}) : super(key: key);
     {{/ unless }}
 
     @override
@@ -22,7 +22,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
     late {{ pageActionsClassName page }} pageActions;
 
-    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
+    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{required this.ownerStore}{{/ unless }}){
         if (pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters.isNotEmpty) {
             pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters);
         }

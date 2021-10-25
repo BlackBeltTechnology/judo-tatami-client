@@ -201,7 +201,7 @@ public class RestMethodGenerator {
     private static void addMethodsForClassTypeRelationshipType(ClassType classType, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
         if (relationType.getIsRelationBehaviourTypeRangeable()) {
             RestMethod restMethod = new RestMethod(
-                    "List<dynamic>",
+                    "List<dynamic>?",
                     relationPrefix + "GetRangeReference" + fqClass(relationType.getName()),
                     classType,
                     "RELATION_RANGE",
@@ -321,7 +321,7 @@ public class RestMethodGenerator {
 
         if (relationType.getIsRelationBehaviourTypeListable() && relationType.isIsCollection()) {
             RestMethod restMethod = new RestMethod(
-                    "List<dynamic>",
+                    "List<dynamic>?",
                     relationPrefix + "List" + fqClass(relationType.getName()),
                     relationType.getTarget(),
                     "RELATION_GET_COLLECTION",
@@ -385,7 +385,7 @@ public class RestMethodGenerator {
     private static void addMethodsForRelationTypeTargetRelationType(RelationType relationType, RelationType targetRelationType, String relationTargetPrefix, List<RestMethod> methods) {
         if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
             RestMethod restMethod = new RestMethod(
-                    "List<dynamic>",
+                    "List<dynamic>?",
                     relationTargetPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
                     relationType.getTarget(),
                     "RELATION_RANGE",

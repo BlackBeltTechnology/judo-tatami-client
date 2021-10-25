@@ -9,11 +9,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        late LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
-        LoadingState {{ getActionLoadingStateName action }};
+        late LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
@@ -23,10 +23,10 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/init_sort_aggregated_list.dart.hbs container=page.containers.[0] page=page }}
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
     @observable
-    {{ storeClassName relation.target }} targetStore;
+    late {{ storeClassName relation.target }} targetStore;
 
     @observable
     ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap = {
@@ -43,7 +43,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            targetStore.updateWith(await _actorRepository.{{ fqVariable relation.target.name }}GetByIdentifier(targetStore));
+            targetStore.updateWith((await _actorRepository.{{ fqVariable relation.target.name }}GetByIdentifier(targetStore))!);
         } on ApiException catch (error) {
             errorMessage = "Could not refresh {{ relation.target.name }}";
             throw error;
@@ -53,7 +53,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ if }}
     {{# if relation.isRelationBehaviourTypeUpdateValidatable }}
     @action
-    Future<{{ storeClassName relation.target }}> validate({{ storeClassName relation.target }} targetStore) async {
+    Future<{{ storeClassName relation.target }}?> validate({{ storeClassName relation.target }} targetStore) async {
             try {
             errorMessage = null;
             return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);

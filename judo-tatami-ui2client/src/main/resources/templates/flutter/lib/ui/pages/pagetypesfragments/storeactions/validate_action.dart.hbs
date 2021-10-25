@@ -1,5 +1,5 @@
 @action
-Future<{{ storeClassName relation.target }}> validate({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
+Future<{{ storeClassName relation.target }}?> validate({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
     try {
         errorMessage = null;
         return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);

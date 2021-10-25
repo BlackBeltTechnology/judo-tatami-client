@@ -38,7 +38,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                             navigation.setCurrentPageActions(pageActions);
                         });
                     } else {
-                        var currentPageNavigation = navigationRegistry.getPageNavigationByRoute(Routes.{{ pageClassVariableName application.dashboard }});
+                        var currentPageNavigation = navigationRegistry.getPageNavigationByRoute({{ pageClassVariableName application.dashboard }}.name);
                         if (currentPageNavigation.createPage != null) {
                             navigation.navigateTo(currentPageNavigation.createPage.route);
                         } else {

@@ -5,7 +5,7 @@ void initSortAggregatedLists() {
             targetStore.{{ variable table.dataElement.name }}.sort(
                 {{ pageStoreClassName page }}SortComparator.get{{ className table.dataElement.name }}SortComparator(
                     {{ variable table.dataElement.name }}SortColumnIndex, {{ variable table.dataElement.name }}SortAsc
-                )
+                )!
             );
     {{/ each }}
 }

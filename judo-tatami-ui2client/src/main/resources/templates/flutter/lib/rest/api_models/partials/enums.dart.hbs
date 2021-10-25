@@ -16,7 +16,7 @@ extension {{ className attribute.dataType.name }}RestEnumExtension on {{ classNa
         {{/ each }}
     };
 
-    String toJson() => toMap[this];
+    String toJson() => toMap[this]!;
 
     static {{ className attribute.dataType.name }}RestEnum fromJson(String key) => key == null ? null : fromMap[key];
 

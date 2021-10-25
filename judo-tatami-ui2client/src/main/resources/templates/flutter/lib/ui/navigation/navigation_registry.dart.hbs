@@ -22,7 +22,7 @@ class NavigationRegistry {
         {{# if page.dataElement.isAccess }}
             {{# unless page.dataElement.isCollection }}
     PageNavigation {{ pageClassVariableName page }} = PageNavigation(
-        route: Routes.{{ pageClassVariableName page }},
+        route: {{ pageClassVariableName page }}.name,
         isAccess: true,
         pageType:
             {{~# if page.isPageTypeDashboard ~}}
@@ -68,19 +68,19 @@ class NavigationRegistry {
         {{# each (getPagesByRelation application.pages page.dataElement) as |relationPage| }}
                 {{# if relationPage.isPageTypeView }}
                     {{# if page.isPageTypeDashboard }}
-        viewPage: {{ pageClassVariableName page }},
+        viewPage: {{ pageClassVariableName page }}.name,
                     {{ else }}
-        viewPage: {{ pageClassVariableName relationPage }},
+        viewPage: {{ pageClassVariableName relationPage }}.name,
                     {{/ if }}
                 {{/ if }}
                 {{# if relationPage.isPageTypeCreate }}
-        createPage: {{ pageClassVariableName relationPage }},
+        createPage: {{ pageClassVariableName relationPage }}.name,
                 {{/ if }}
                 {{# if relationPage.isPageTypeUpdate }}
-        editPage: {{ pageClassVariableName relationPage }},
+        editPage: {{ pageClassVariableName relationPage }}.name,
                 {{/ if }}
                 {{# if relationPage.isPageTypeTable }}
-        tablePage: {{ pageClassVariableName relationPage }},
+        tablePage: {{ pageClassVariableName relationPage }}.name,
                 {{/ if }}
         {{/ each }}
     );
@@ -98,8 +98,8 @@ class NavigationRegistry {
             {{# with page.relationType as |relation| }}
                 {{# if page.dataElement.isAccess }}
                     {{# unless page.dataElement.isCollection }}
-        case Routes.{{ pageClassVariableName page }}:
-            return {{ pageClassVariableName page }};
+        case {{ pageClassVariableName page }}.name:
+            return {{ pageClassVariableName page }}();
                     {{/ unless }}
                 {{/ if }}
             {{/ with }}
@@ -118,7 +118,7 @@ class NavigationRegistry {
                 {{# if page.dataElement.isAccess }}
                     {{# unless page.dataElement.isCollection }}
                         {{# if page.isPageTypeView }}
-        case Routes.{{ pageClassVariableName page }}:
+        case {{ pageClassVariableName page }}.name:
             return {{ pageArgumentsClassName page }}(targetStore: target);
                         {{/ if }}
                     {{/ unless }}

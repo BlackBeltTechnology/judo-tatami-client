@@ -78,7 +78,7 @@ class ErrorHandler {
           bool fieldErrorsExist = false;
 
           validationAttributeErrorMessageMap?.forEach((attribute, errorMessage) {
-            ErrorHandler? selectedError = errorList.firstWhere((error) => error.location == attribute, orElse: () => null);
+            ErrorHandler? selectedError = errorList.firstWhere((error) => error.location == attribute, orElse: () => null as dynamic);
             if (selectedError != null) {
               errorList.removeWhere((error) => error.location == selectedError.location);
               errorMessage.setMessage(AppLocalizations.of(context).lookUpValue(context, selectedError.message!));

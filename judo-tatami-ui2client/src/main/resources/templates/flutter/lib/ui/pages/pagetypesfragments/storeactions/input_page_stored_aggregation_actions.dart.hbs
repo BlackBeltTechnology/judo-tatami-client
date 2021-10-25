@@ -3,7 +3,7 @@
 // {{ className relation.name }} stored aggregation in-memory actions
 
 @observable
-ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
+ObservableFuture? {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
 
 {{# if relation.isCollection }}
 @action

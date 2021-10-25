@@ -8,11 +8,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        late LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
-        LoadingState {{ getActionLoadingStateName action }};
+        late LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
@@ -22,10 +22,10 @@ abstract class _{{ pageStoreClassName page }} with Store {
     Function operationCall;
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
     @observable
-    {{ storeClassName page.dataElement.target }} targetStore;
+    late {{ storeClassName page.dataElement.target }} targetStore;
 
     @observable
     ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap = {
@@ -39,7 +39,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{# if page.dataElement.target.isClassBehaviourTypeTemplateable }}
         @action
-        Future<{{ storeClassName page.dataElement.target }}> getDefaults() async {
+        Future<{{ storeClassName page.dataElement.target }}?> getDefaults() async {
             try {
                 return await _actorRepository.{{ fqVariable page.dataElement.target.name }}Default();
             } on ApiException catch (error) {

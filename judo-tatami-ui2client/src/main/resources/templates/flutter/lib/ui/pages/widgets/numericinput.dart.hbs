@@ -4,7 +4,7 @@ Observer(
     builder: (_) => JudoNumericInput(
         key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
         {{# if (isPageValidatable page) }}
-        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
+        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}']!.message,
         {{/ if }}
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
@@ -28,7 +28,7 @@ Observer(
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                    pageConfig.post{{ className attributeType.name }}Changed!(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }
             },
         {{/ unless }}

@@ -32,7 +32,7 @@ abstract class _NavigationState with Store {
     final navigatorKey = GlobalKey<NavigatorState>();
     final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
 
-    String currentRoute = {{ pageClassVariableName application.dashboard }}Route.name;
+    String currentRoute = {{ pageClassVariableName application.dashboard }}.name;
     PageNavigation? currentPageNavigation;
     final List<String> stack = [];
     final List<PageActions> actionStack = [];
@@ -94,7 +94,7 @@ abstract class _NavigationState with Store {
     }
 
     @optionalTypeArgs
-    Future<T> open<T extends Object>(String routeName, {
+    Future<T?> open<T extends Object>(String routeName, {
       Object? arguments,
     }) async {
 

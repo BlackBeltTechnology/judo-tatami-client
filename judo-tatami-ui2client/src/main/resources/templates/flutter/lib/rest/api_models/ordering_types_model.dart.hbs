@@ -96,11 +96,11 @@ extension {{ ownClassName }}AttributeEnumExtension on {{ ownClassName }}Attribut
         {{/ each }}
     };
 
-    String toJson() => toMap[this];
+    String toJson() => toMap[this]!;
 
     static {{ ownClassName }}AttributeEnum? fromJson(String? key) => key == null ? null : fromMap[key];
 
-    static List<{{ ownClassName }}AttributeEnum> listFromJson(List<dynamic>? json) => json == null ? <{{ ownClassName }}AttributeEnum>[] : json!.map((value) => fromJson(value)!).toList();
+    static List<{{ ownClassName }}AttributeEnum> listFromJson(List<dynamic>? json) => json == null ? <{{ ownClassName }}AttributeEnum>[] : json.map((value) => fromJson(value)!).toList();
 
     static {{ ownClassName }}AttributeEnum copyWith({{ ownClassName }}AttributeEnum instance) => instance;
 }

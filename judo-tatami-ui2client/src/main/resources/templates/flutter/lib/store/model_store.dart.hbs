@@ -45,7 +45,7 @@ abstract class _{{ storeClassName self }} with Store {
     }
       {{ else }}
     if (storeToClone.{{ variable name }} != null) {
-      {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }});
+      {{ variable name }} = {{ storeClassName target }}.clone(storeToClone.{{ variable name }}!);
     } else {
       {{ variable name }} = null;
     }
@@ -90,7 +90,7 @@ abstract class _{{ storeClassName self }} with Store {
     {{ else }}
 
   @observable
-  {{ storeClassName target }} {{ variable name }};
+  {{ storeClassName target }}? {{ variable name }};
     {{/ if }}
   {{/ each }}
 
@@ -132,7 +132,7 @@ abstract class _{{ storeClassName self }} with Store {
       }
     {{ else }}
       @action
-      void set{{ className name }}({{ storeClassName target }} {{ variable name }}) {
+      void set{{ className name }}({{ storeClassName target }}? {{ variable name }}) {
         this.{{ variable name }} = {{ variable name }};
         {{# unless isRelationKindAssociation }}
             changedFields.add('{{ variable name }}');

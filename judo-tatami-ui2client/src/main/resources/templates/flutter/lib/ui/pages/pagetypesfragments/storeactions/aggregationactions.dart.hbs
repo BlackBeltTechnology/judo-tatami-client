@@ -3,7 +3,7 @@
 // {{ className relation.name }} aggregation actions
 
 @observable
-ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
+ObservableFuture? {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
 
 {{# if relation.isRelationBehaviourTypeCreatable }}
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions/create_action.dart.hbs page=page relation=relation }}

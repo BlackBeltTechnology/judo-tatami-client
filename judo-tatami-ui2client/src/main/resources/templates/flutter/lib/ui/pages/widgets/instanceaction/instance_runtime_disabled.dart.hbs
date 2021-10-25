@@ -4,17 +4,17 @@
     {{/ unless }}
     {{# unless page.dataElement.isAccess }}
         {{# unless page.dataElement.isRelationKindStatic }}
-            || ownerStore.internal__updatable
+            || ownerStore.internal__updatable!
         {{/ unless }}
     {{/ unless }}
 {{/ if }}
 
 {{# if action.isDeleteAction }}
-    || !targetStore.internal__deletable
+    || !targetStore.internal__deletable!
 {{/ if }}
 
 {{# if action.isEditAction }}
-    || !targetStore.internal__updatable
+    || !targetStore.internal__updatable!
 {{/ if }}
 
 {{# or action.isAddAction action.isSetAction }}

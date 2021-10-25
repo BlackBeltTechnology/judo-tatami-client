@@ -1,6 +1,6 @@
 navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.rowClickNavigate ? (element) async {
     if (element != null) {
-        await navigation.open(Routes.{{ pageClassVariableName rowAction.target }}{{# if (tableNavigateToViewHasIdParam page) }}(id: element.internal__signedIdentifier){{/ if}},
+        await navigation.open({{ pageClassVariableName rowAction.target }}.name{{# if (tableNavigateToViewHasIdParam page) }}(id: element.internal__signedIdentifier){{/ if}},
             arguments: {{ pageArgumentsClassName rowAction.target }}({{# unless relation.isAccess}}ownerStore: targetStore, targetStore: element{{/ unless}}));
         {{# if (isRefreshablePage page) }}
             pageStore.refresh{{ className relation.owner.name }}(targetStore)
