@@ -34,4 +34,13 @@ part of {{ variable name }}.rest;
 
 /// Extra
 {{> flutter/lib/rest/api_models/single_reference.dart.hbs name="SingleReference" }}
+
+{{> flutter/lib/rest/api_models/judo_token.dart.hbs }}
+
+{{> flutter/lib/rest/api_models/judo_upload_file.dart.hbs }}
+
+{{> flutter/lib/rest/api_models/judo_upload_data.dart.hbs }}
+
+{{> flutter/lib/rest/api_models/judo_download_file.dart.hbs }}
+
 class {{ modelName classes.[0].fQName }}Identifier {}
