@@ -1,0 +1,50 @@
+{{~ log 'Upload / Download button generation for' (variable application.name) '-' (fqClass page.name)'page'(variable page.dataElement.target.name) attributeType.name level='debug' ~}}
+{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" binarytypeinput.dart.hbs-----{{ page.dataElement.target.name }}----------------------------------------------------------------------------{{/ if }}
+Observer(
+    builder: (_) => JudoButton(
+        loadingState: pageStore.{{ variable this.name }}LoadingState,
+        col: {{ col }},
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# if disabled }}
+            disabled: true,
+        {{ else }}
+            disabled: pageStore.pageState.disabledByLoading
+            {{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }}
+            {{> flutter/lib/ui/pages/widgets/aggregationaction/aggregation_runtime_disabled.dart.hbs action=action relation=relation }},
+        {{/ if}}
+        {{# if this.isLabelVisible }}
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+        {{/ if }}
+
+        {{# if this.isIconVisible }}
+            icon: Icon(getIconByString('{{ this.icon.name }}')),
+        {{/ if }}
+        {{# unless disabled }}
+            onPressed:
+            {{# if (isBinaryInputUploadPage page) }}
+             () async {
+                    var picked = await FilePicker.platform.pickFiles(
+                        {{# if (isCustomFileTypesAllowed attributeType.dataType) }}
+                            type: FileType.custom,
+                            allowedExtensions: [
+                            {{# each (getAllowedExtensions attributeType.dataType) as |type| }}
+                                '{{ type }}',
+                            {{/ each }}
+                            ]
+                        {{/ if }});
+                    if (picked != null) {
+                        targetStore.set{{ className attributeType.name }}(null);
+                        await pageStore.uploadFile('{{ attributePath attributeType }}', picked.files.first).then((token) => targetStore.set{{ className attributeType.name }}(token));
+                    }
+                },
+            {{ else if (isBinaryInputDownloadPage page) }}
+                targetStore.{{ variable attributeType.name }} != null ? () async {
+                    await pageStore.downloadFile(targetStore.{{ variable attributeType.name }});
+                } : null,
+            {{ else }}
+                null,
+            {{/ if }}
+        {{/ unless }}
+    ),
+),
+{{# if addDebugToTemplate }}//END binarytypeinput.dart.hbs-----{{ page.dataElement.target.name }}------------------------------------------------------------------------------{{/ if }}
