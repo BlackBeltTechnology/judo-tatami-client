@@ -91,5 +91,11 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xs
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-ui2client</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.bundles.throwing-function</groupId>
+            <artifactId>com.pivovarit.throwing-function</artifactId>
+        </dependency>
+
     </dependencies>
 </project>

@@ -306,6 +306,12 @@
                 <version>3.0.0</version>
             </dependency>
 
+            <dependency>
+                <groupId>hu.blackbelt.bundles.throwing-function</groupId>
+                <artifactId>com.pivovarit.throwing-function</artifactId>
+                <version>1.5.1_1</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
     <build>
