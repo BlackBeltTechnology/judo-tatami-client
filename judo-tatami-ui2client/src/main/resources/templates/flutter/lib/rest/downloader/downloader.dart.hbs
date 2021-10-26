@@ -1,9 +1,9 @@
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'downloader_stub.dart'
 // ignore: uri_does_not_exist
-if (dart.library.io) 'mobile_download.dart'
+if (dart.library.io) 'mobile_downloader.dart'
 // ignore: uri_does_not_exist
-if (dart.library.html) 'web_download.dart';
+if (dart.library.html) 'web_downloader.dart';
 
 abstract class Downloader {
 

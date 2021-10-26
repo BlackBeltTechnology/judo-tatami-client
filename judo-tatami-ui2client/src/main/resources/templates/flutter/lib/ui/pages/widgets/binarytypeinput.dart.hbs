@@ -2,6 +2,7 @@
 {{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" binarytypeinput.dart.hbs-----{{ page.dataElement.target.name }}----------------------------------------------------------------------------{{/ if }}
 Observer(
     builder: (_) => JudoButton(
+        loadingState: pageStore.{{ variable this.name }}LoadingState,
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if disabled }}

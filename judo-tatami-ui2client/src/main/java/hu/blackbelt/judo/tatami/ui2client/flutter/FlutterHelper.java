@@ -753,7 +753,7 @@ public class FlutterHelper {
     }
 
     public static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
-        List<VisualElement> children = new ArrayList<VisualElement>();
+        List<VisualElement> children;
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
         } else {
@@ -771,6 +771,8 @@ public class FlutterHelper {
                 if (isActionNotNavigateToPage(((Button) element).getAction())) {
                     buttonList.add(element);
                 }
+            } else if (element instanceof BinaryTypeInput) {
+                buttonList.add(element);
             }
         }
     }
