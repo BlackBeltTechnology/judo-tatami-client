@@ -53,7 +53,7 @@ import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
+import static hu.blackbelt.judo.tatami.client.workflow.ThrowingCosumerWrapper.executeWrapper;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter;
 import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.ui2FlutterClientWorkParameter;
 import static java.util.Optional.of;

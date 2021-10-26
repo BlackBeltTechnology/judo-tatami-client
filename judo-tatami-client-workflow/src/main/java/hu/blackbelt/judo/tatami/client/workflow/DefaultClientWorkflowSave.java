@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.tatami.client.workflow;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
@@ -14,7 +13,7 @@ import java.util.Map;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.core.ThrowingConsumer.executeWrapper;
+import static hu.blackbelt.judo.tatami.client.workflow.ThrowingCosumerWrapper.executeWrapper;
 
 public class DefaultClientWorkflowSave {
 
