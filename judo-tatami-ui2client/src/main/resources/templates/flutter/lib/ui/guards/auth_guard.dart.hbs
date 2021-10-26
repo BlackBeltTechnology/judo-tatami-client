@@ -29,7 +29,7 @@ class AuthGuard extends AutoRouteGuard {
 
   void _navigateToErrorPage(StackRouter stackRouter, String routeName) {
     stackRouter.push(
-      router.NorthwindAdminErrorPageRoute(
+      router.{{ fqClass application.name }}ErrorPageRoute(
         icon: Icon(Icons.error_outline),
         title: 'Unauthorized',
         errorMessage: 'You don\'t have permission to access Page: $routeName!',
