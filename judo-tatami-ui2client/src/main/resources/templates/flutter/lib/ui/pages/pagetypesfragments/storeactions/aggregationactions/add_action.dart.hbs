@@ -2,7 +2,7 @@
     @action
     Future<List<{{ storeClassName relation.target }}>> add{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, List<{{ storeClassName relation.target }}> selectedStore) async {
         try {
-            ownerStore.{{ variable relation.name }}.addAll(selectedStore);
+            ownerStore.addAll{{ fqClass relation.name }}(selectedStore);
             return ownerStore.{{ variable relation.name }};
         } on ApiException catch (error) {
             errorMessage = "Could not add {{ relation.name }}";
