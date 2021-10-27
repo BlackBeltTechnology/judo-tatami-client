@@ -9,8 +9,8 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         tab.name = t.name;
         tab.element = t.createFlexFromContainer(application, page);
         tab.element.sourceId = self.getID();
-        tab.element.hideBy = tab.element.enabledBy; // logic has to be inverted temporarly inside templates
-        tab.element.enabledBy = null;
+        tab.element.hiddenBy = tab.element.hiddenBy;
+        tab.element.enabledBy = tab.element.enabledBy;
         if (not tab.element.showLabel and not tab.element.showIcon) {
             tab.element.showLabel = true;
         }
