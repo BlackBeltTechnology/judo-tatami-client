@@ -271,6 +271,7 @@ public class FlutterHelper {
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
+        context.registerFunction("getLoadingStateName", FlutterHelper.class.getDeclaredMethod("getLoadingStateName", new Class[]{VisualElement.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
         context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
@@ -706,6 +707,10 @@ public class FlutterHelper {
         return type instanceof NumericType;
     }
 
+    public static boolean isBinaryType (DataType type)  {
+        return type instanceof BinaryType;
+    }
+
     public static boolean isInputWidgetMapNeed (PageDefinition page) {
         return page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeCustom() || page.getIsPageTypeOperationInput() ;
     }
@@ -773,6 +778,18 @@ public class FlutterHelper {
                 }
             } else if (element instanceof BinaryTypeInput) {
                 buttonList.add(element);
+            } else if (element instanceof Table) {
+                for (VisualElement column : ((Table) element).getColumns()) {
+                    if (column instanceof Formatted && ((Formatted) column).getAttributeType().getDataType() instanceof BinaryType) {
+                        buttonList.add(column);
+                    }
+                }
+            }  else if (element instanceof Link) {
+                for (VisualElement part : ((Link) element).getParts()) {
+                    if (part instanceof Formatted && ((Formatted) part).getAttributeType().getDataType() instanceof BinaryType) {
+                        buttonList.add(part);
+                    }
+                }
             }
         }
     }
@@ -1483,6 +1500,11 @@ public class FlutterHelper {
     public static String getActionLoadingStateName(Action action) {
         String name = action.eClass().getInstanceClass().getSimpleName() + "LoadingState";
         return name.substring(0, 1).toLowerCase() + name.substring(1);
+    }
+
+    public static String getLoadingStateName(VisualElement element) {
+        String name = element.eClass().getInstanceClass().getSimpleName() + "LoadingState";
+        return element.getName().substring(0, 1).toLowerCase() + element.getName().substring(1) + name;
     }
 
     public static int getItemValue(List<Action> items, Action item) {
