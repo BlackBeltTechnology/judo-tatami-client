@@ -3,5 +3,6 @@ Center(
         data:  JudoComponentCustomizer.get().getBooleanColorTheme(Theme.of(context), target{{ dataName }}?.{{ variable column.attributeType.name }}),
         child: Icon(
             target{{ dataName }}?.{{ variable column.attributeType.name }} != null ? (target{{ dataName }}?.{{ variable column.attributeType.name }} ? Icons.check_circle : Icons.cancel) : Icons.block,
-        ))
+        )
+    )
 ),
