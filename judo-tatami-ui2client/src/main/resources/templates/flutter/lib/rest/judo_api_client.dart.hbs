@@ -1,10 +1,10 @@
 part of {{ variable name }}.rest;
 
 class JudoApiClient {
-    BaseOptions _baseOptions;
-    Dio _dio;
+    late BaseOptions _baseOptions;
+    late Dio _dio;
 
-    JudoApiClient({BaseOptions baseOptions}) {
+    JudoApiClient({required BaseOptions baseOptions}) {
         _baseOptions = baseOptions;
         _dio = Dio(_baseOptions);
     }
@@ -13,7 +13,7 @@ class JudoApiClient {
         return _dio;
     }
 
-    Options _createOptions(String method, Options options, String xJudoSignedIdentifier) {
+    Options _createOptions(String method, Options? options, String? xJudoSignedIdentifier) {
         final headerParams = <String, String>{}..addAll(options?.headers?.cast<String, String>() ?? {});
         headerParams['Accept'] = 'application/json';
 
@@ -30,15 +30,15 @@ class JudoApiClient {
         return opt;
     }
 
-    Future<Response<dynamic>> _runRequest(String path, dynamic input, Options opt) async {
+    Future<Response<dynamic>> _runRequest(String path, dynamic input, Options? opt) async {
         var response;
 
         try {
             response = await getDio().request<String>(path, data: input, options: opt);
         } catch (error) {
-            DioError errorTyped = error;
+            DioError errorTyped = error as DioError;
             if (errorTyped.response != null) {
-                throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
+                throw ApiException(errorTyped.response!.statusCode, errorTyped.response!.data);
             }
             throw ApiException(418, errorTyped.error.cause);
         }
@@ -46,12 +46,12 @@ class JudoApiClient {
         return response;
     }
 
-    Future<Response<dynamic>> dioCommand(String path, String xJudoSignedIdentifier, dynamic input, Options options) async {
+    Future<Response<dynamic>> dioCommand(String path, String? xJudoSignedIdentifier, dynamic input, Options? options) async {
         final opt = _createOptions('POST', options, xJudoSignedIdentifier);
         return _runRequest(path, input, opt);
     }
 
-    Future<Response<dynamic>> dioQuery(String path, Options options) async {
+    Future<Response<dynamic>> dioQuery(String path, Options? options) async {
         final opt = _createOptions('GET', options, null);
         return _runRequest(path, null, opt);
     }

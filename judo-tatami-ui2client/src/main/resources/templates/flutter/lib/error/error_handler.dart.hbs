@@ -25,22 +25,25 @@ enum ErrorLevel {error, warning, info, complete}
 
 class ErrorHandler {
 
-    String message;
-    ErrorLevel level;
-    String location;
-    Map<String, dynamic> _details;
-    Map<String, String> get getDetails => _details.map((key, value) {
+    String? message;
+    ErrorLevel? level;
+    String? location;
+    Map<String, dynamic>? _details;
+    Map<String, String>? get getDetails => _details?.map((key, value) {
       return MapEntry(key, value as String);
     });
 
 
-    List<String> get getErrorParameters {
-      var copyList = List.of(getDetails.values);
-      copyList.removeLast();
-      return copyList;
+    List<String>? get getErrorParameters {
+      if (getDetails?.values != null) {
+        var copyList = List.of(getDetails!.values);
+        copyList.removeLast();
+        return copyList;
+      }
+      return null;
     }
 
-    static ErrorHandler fromJson(Map<String, dynamic> json) {
+    static ErrorHandler? fromJson(Map<String, dynamic>? json) {
       if (json == null) return null;
       try{
         var errorHandler = ErrorHandler();
@@ -57,28 +60,28 @@ class ErrorHandler {
       }
     }
 
-    static void showCompleteSnack(BuildContext context, String message) {
+    static void showCompleteSnack(BuildContext? context, String? message) {
       if (context == null || message == null) return;
       _showJudoSnack(context, message, ErrorLevel.complete);
     }
 
-    static void showErrorSnack(BuildContext context, String jsonMessage, { ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap }) {
+    static void showErrorSnack(BuildContext? context, String? jsonMessage, { ObservableMap<String, ErrorMessage>? validationAttributeErrorMessageMap }) {
       if (context == null || jsonMessage == null) return;
 
       try {
         var decodedErrorJson = json.decode(jsonMessage);
         if (decodedErrorJson is List) {
           List errorList = (decodedErrorJson).map<ErrorHandler>((e) {
-            return fromJson(e);
+            return fromJson(e)!;
           }).toList();
 
           bool fieldErrorsExist = false;
 
           validationAttributeErrorMessageMap?.forEach((attribute, errorMessage) {
-            ErrorHandler selectedError = errorList.firstWhere((error) => error.location == attribute, orElse: () => null);
+            ErrorHandler? selectedError = errorList.firstWhere((error) => error.location == attribute, orElse: () => null as dynamic);
             if (selectedError != null) {
               errorList.removeWhere((error) => error.location == selectedError.location);
-              errorMessage.setMessage(AppLocalizations.of(context).lookUpValue(context, selectedError.message));
+              errorMessage.setMessage(AppLocalizations.of(context).lookUpValue(context, selectedError.message!));
               fieldErrorsExist = true;
             } else {
               errorMessage.clearMessage();
@@ -91,8 +94,8 @@ class ErrorHandler {
           
           errorList.forEach((element) => _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, element.message), element.level));
         } else {
-          ErrorHandler errorHandler = fromJson(decodedErrorJson);
-          _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, errorHandler.message), errorHandler.level);
+          ErrorHandler errorHandler = fromJson(decodedErrorJson)!;
+          _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, errorHandler.message!), errorHandler.level!);
         }
       } catch(error) {
         print(error);
@@ -100,11 +103,11 @@ class ErrorHandler {
       }
     }
 
-    static void _showJudoSnack(BuildContext context, String message, ErrorLevel errorLevel, {Duration customSnackDuration}) {
+    static void _showJudoSnack(BuildContext? context, String? message, ErrorLevel? errorLevel, {Duration? customSnackDuration}) {
       if (context == null || message == null) return;
       final navigation = locator<NavigationState>();
 
-      ScaffoldMessenger.of(navigation.scaffoldKey.currentContext).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(navigation.scaffoldKey.currentContext!).showSnackBar(SnackBar(
         content: Row(
           children: [
             Padding(
@@ -116,7 +119,7 @@ class ErrorHandler {
             ),
           ],
         ),
-        duration: customSnackDuration ?? _getDurationByErrorLevel(errorLevel),
+        duration: customSnackDuration ?? _getDurationByErrorLevel(errorLevel) ?? Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10.0),
@@ -127,13 +130,13 @@ class ErrorHandler {
           textColor: Colors.white,
           label: "Ok",
           onPressed: () {
-            ScaffoldMessenger.of(navigation.scaffoldKey.currentContext).hideCurrentSnackBar();
+            ScaffoldMessenger.of(navigation.scaffoldKey.currentContext!).hideCurrentSnackBar();
           },
         ),
       ));
     }
 
-    static Duration _getDurationByErrorLevel(ErrorLevel errorLevel) {
+    static Duration? _getDurationByErrorLevel(ErrorLevel? errorLevel) {
       if (errorLevel == null) return null;
       switch(errorLevel){
         case ErrorLevel.error:
@@ -149,7 +152,7 @@ class ErrorHandler {
       }
     }
 
-    static Color _getBackgroundColorByErrorLevel(ErrorLevel errorLevel) {
+    static Color? _getBackgroundColorByErrorLevel(ErrorLevel? errorLevel) {
       if (errorLevel == null) return null;
       switch(errorLevel){
         case ErrorLevel.error:
@@ -165,7 +168,7 @@ class ErrorHandler {
       }
     }
 
-    static Icon _getIconByErrorLevel(ErrorLevel errorLevel) {
+    static Icon? _getIconByErrorLevel(ErrorLevel? errorLevel) {
       if (errorLevel == null) return null;
       switch(errorLevel){
         case ErrorLevel.error:
@@ -184,19 +187,19 @@ class ErrorHandler {
     static void navigateToErrorPage(dynamic error) {
         if (error is ApiException) {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorCode: error.code,
-                    errorMessage: error.message,
+                    errorMessage: error.message!,
                     stackTrace: error.stackTrace.toString(),
                 )
             );
         } else {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-            arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorMessage: error.toString(),
@@ -209,11 +212,11 @@ class ErrorHandler {
         var auth = locator<Auth>();
         NavigationState navigation = locator<NavigationState>();
         if (isNavigateToSettingsPage) {
-            navigation.open(router.Routes.{{ fqVariable application.name }}SettingsPage);
+            navigation.open(router.{{ fqClass application.name }}SettingsPageRoute.name);
         } else {
             if(Info.serverDown) {
-                navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                    arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+                navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                    arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                         icon: Icon(Icons.error_outline),
                         title: 'Server offline',
                         errorMessage: 'Server is unavailable.',
@@ -222,8 +225,8 @@ class ErrorHandler {
             } else {
                 if(auth.isAuthenticationRequired()) {
                     if (!auth.isAccessTokenSet()) {
-                        navigation.open(router.Routes.{{ fqVariable application.name }}ErrorPage,
-                            arguments: router.{{ fqClass application.name }}ErrorPageArguments(
+                        navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
+                            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
                                 icon: Icon(Icons.login),
                                 title: 'Login required',
                                 errorMessage: 'Please login to continue.',

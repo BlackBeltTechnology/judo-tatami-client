@@ -13,8 +13,8 @@ class UrlUtil {
     //    with --dart-define=USE_REQUEST_BASE_URL_FOR_API=true
     if (UniversalPlatform.isWeb) {
       if (USE_REQUEST_BASE_URL_FOR_API) {
-        var protocol = window.location.protocol ?? "http";
-        var port = window.location.port;
+        var protocol = window.location.protocol;
+        String? port = window.location.port;
         if (port == '') {
           port = null;
         }
@@ -44,7 +44,7 @@ class UrlUtil {
         print("Preference not found, save apiUrl: " + url);
         prefs.setString('apiUrl', urlPref);
       } else {
-        url = prefs.getString('apiUrl');
+        url = prefs.getString('apiUrl')!;
         print("Preference URL found: " + url);
       }
     }

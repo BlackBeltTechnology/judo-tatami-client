@@ -1,4 +1,4 @@
-(targetStore.{{ variable relation.name }} != null && targetStore.{{ variable relation.name }}.internal__deletable) ?
+(targetStore.{{ variable relation.name }} != null && targetStore.{{ variable relation.name }}!.internal__deletable != null && targetStore.{{ variable relation.name }}!.internal__deletable!) ?
     IconButton(
         icon: Icon(
             Icons.{{ action.icon.name }},
@@ -6,7 +6,7 @@
         onPressed: {{# if disabled }}null,{{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
             () async {
-                    pageStore.delete{{ className relation.name }}{{ className relation.target.name }}(targetStore.{{ variable relation.name }}{{# unless relation.isAccess }}, targetStore{{/ unless }})
+                    pageStore.delete{{ className relation.name }}{{ className relation.target.name }}(targetStore.{{ variable relation.name }}!{{# unless relation.isAccess }}, targetStore{{/ unless }})
                         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
                 },
             {{/if}}

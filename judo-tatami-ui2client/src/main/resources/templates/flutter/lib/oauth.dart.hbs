@@ -21,20 +21,20 @@ class AuthInfoStore extends _AuthInfoStore with _$AuthInfoStore {
 abstract class _AuthInfoStore with Store {
 
   @observable
-  bool authenticated ;
+  bool? authenticated;
 
   @observable
-  String userName;
+  String? userName;
 
   @observable
-  String email;
+  String? email;
 
   @observable
-  bool isPrincipalAllowed;
+  bool? isPrincipalAllowed;
 
   @computed
   bool get loggedIn {
-    return authenticated != null && authenticated;
+    return authenticated != null && authenticated!;
   }
 
   @action
@@ -43,12 +43,12 @@ abstract class _AuthInfoStore with Store {
   }
 
   @action
-  void setUserName(String userName) {
+  void setUserName(String? userName) {
     this.userName = userName;
   }
 
   @action
-  void setEmail(String email) {
+  void setEmail(String? email) {
     this.email = email;
   }
 

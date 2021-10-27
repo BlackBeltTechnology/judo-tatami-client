@@ -1,5 +1,5 @@
 /// OPERATION {{ variable operation.name }}
-{{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName class }} ownerStore{{/ if }}) async {
+{{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}?>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName class }} ownerStore{{/ if }}) async {
     {{# if operation.input }}final {{ fqVariable operation.input.target.name }}Input = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass operation.input.target.name }}From{{ storeClassName operation.input.target }}(targetStore);{{/ if }}
     {{# if operation.output }}
         {{# if operation.output.isCollection }}

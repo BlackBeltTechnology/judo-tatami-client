@@ -4,32 +4,32 @@
 {{# if relation.isCollection }}
 
 @observable
-int {{ fqVariable relation.name }}SortColumnIndex;
+int? {{ fqVariable relation.name }}SortColumnIndex;
 
 @observable
-String {{ fqVariable relation.name }}SortColumnName;
+String? {{ fqVariable relation.name }}SortColumnName;
 
 @observable
-bool {{ fqVariable relation.name }}SortAsc;
+bool? {{ fqVariable relation.name }}SortAsc;
 
 @observable
-Comparator {{ fqVariable relation.name }}SortCompare;
+Comparator? {{ fqVariable relation.name }}SortCompare;
 
 @action
 void {{ fqVariable relation.name }}SetSort(BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, Comparator sortCompare, {{ storeClassName relation.owner }} store) {
     if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
         {{ fqVariable relation.name }}SortAsc = true;
     } else {
-        {{ fqVariable relation.name }}SortAsc = !{{ fqVariable relation.name }}SortAsc;
+        {{ fqVariable relation.name }}SortAsc = {{ fqVariable relation.name }}SortAsc == null ? false : !{{ fqVariable relation.name }}SortAsc!;
     }
     {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
     {{ fqVariable relation.name }}SortColumnName = sortColumnName;
     {{ fqVariable relation.name }}SortCompare = sortCompare;
 
     tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}',
-        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex,
-        sortColumnName: {{ fqVariable relation.name }}SortColumnName,
-        sortAsc: {{ fqVariable relation.name }}SortAsc,
+        sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex!,
+        sortColumnName: {{ fqVariable relation.name }}SortColumnName!,
+        sortAsc: {{ fqVariable relation.name }}SortAsc!,
     );
 
     store.{{ variable relation.name }}.sort(sortCompare);

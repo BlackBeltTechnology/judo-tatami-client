@@ -1,6 +1,6 @@
 /// VALIDATE UPDATE
-Future<{{ storeClassName class }}> {{ fqVariable class.name }}ValidateForUpdate({{ storeClassName class }} target) async {
+Future<{{ storeClassName class }}?> {{ fqVariable class.name }}ValidateForUpdate({{ storeClassName class }} target) async {
     final {{ variable class.name }}Request = {{ repositoryStoreMapperClassName ap }}.create{{ fqClass class.name }}ForCreateAndUpdateFrom{{ storeClassName class }}(target);
-    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}ValidateUpdateInstance{{ fqClass name }}(target.internal__signedIdentifier, {{ variable class.name }}Request);
+    final {{ variable class.name }}Response = await locator<JudoApiClient>().{{ fqVariable class.transferObjectTypeName }}ValidateUpdateInstance{{ fqClass name }}(target.internal__signedIdentifier!, {{ variable class.name }}Request);
     return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}({{ variable class.name }}Response);
 }

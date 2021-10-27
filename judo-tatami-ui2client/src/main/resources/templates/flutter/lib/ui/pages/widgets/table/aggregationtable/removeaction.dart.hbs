@@ -1,4 +1,4 @@
-removeAction: targetStore.internal__updatable ? (element) {
+removeAction: targetStore.internal__updatable! ? (element) {
     {{# if relation.isRelationBehaviourTypeRemovable }}
         pageStore.remove{{ fqClass relation.name }}(targetStore, element);
     {{ else }}

@@ -1,4 +1,4 @@
-(targetStore.{{ variable relation.name }} != null && targetStore.{{ variable relation.name }}.internal__updatable) ?
+(targetStore.{{ variable relation.name }} != null && targetStore.{{ variable relation.name }}!.internal__updatable != null && targetStore.{{ variable relation.name }}!.internal__updatable!) ?
     IconButton(
         icon: Icon(
             Icons.{{ action.icon.name }},
@@ -7,8 +7,8 @@
         pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
             () async {
                     pageStore.pageState.disabledByLoading = true;
-                    {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}.clone(targetStore.{{ variable relation.name }});
-                    var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+                    {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}.clone(targetStore.{{ variable relation.name }}!);
+                    var res = await navigation.open({{ pageClassVariableName action.target }}.name,
                         arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
                     if (res != null) {
                         await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)

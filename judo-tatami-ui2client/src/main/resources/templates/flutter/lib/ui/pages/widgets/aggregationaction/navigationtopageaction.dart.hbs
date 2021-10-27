@@ -1,4 +1,4 @@
 () async {
-    await navigation.open(Routes.{{ pageClassVariableName action.target }},
+    await navigation.open({{ pageClassVariableName action.target }}.name,
     arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
 }

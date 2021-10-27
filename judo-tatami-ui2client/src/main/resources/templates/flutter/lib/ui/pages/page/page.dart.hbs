@@ -202,13 +202,13 @@ class {{ pageClassName page }} extends StatefulWidget {
         });
 
         {{# if (isPageTemplatable page) }}
-            return FutureBuilder<{{ getPageTemplatableReturnType page }}>(
+            return FutureBuilder<{{ getPageTemplatableReturnType page }}?>(
                 future: futureTemplate,
                 builder: (context, snapshot) {
                     if (snapshot.hasError) {
                         return Text("${snapshot.error}");
                     } else if (snapshot.hasData) {
-                        targetStore.initWithDefaults(snapshot.data);
+                        targetStore.initWithDefaults(snapshot.data!);
                         return layout;
                     }
                 return Column(

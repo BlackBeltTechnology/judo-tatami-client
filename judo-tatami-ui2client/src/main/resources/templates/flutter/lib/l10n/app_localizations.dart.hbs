@@ -34,7 +34,7 @@ class AppLocalizations {
     ];
 
     static Future<AppLocalizations> load(Locale locale) {
-        final String name = locale.countryCode.isEmpty ? locale.languageCode : locale.toString();
+        final String name = locale.countryCode!.isEmpty ? locale.languageCode : locale.toString();
         final String localeName = Intl.canonicalizedLocale(name);
 
         return initializeMessages(localeName).then((_) {
@@ -43,10 +43,10 @@ class AppLocalizations {
     }
 
     static AppLocalizations of(BuildContext context) {
-        return Localizations.of<AppLocalizations>(context, AppLocalizations);
+        return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
     }
 
-    String lookUpValue(BuildContext context, String value, {List<String> args}) {
+    String lookUpValue(BuildContext context, String value, {List<String> args = const[]}) {
         switch (value) {
       {{# each (getMessages application) as |l10n| }}
           case '{{ l10n.name }}':

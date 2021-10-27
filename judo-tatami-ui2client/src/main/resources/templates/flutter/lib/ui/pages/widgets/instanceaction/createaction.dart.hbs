@@ -1,11 +1,11 @@
 () async {
-    var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless page.dataElement.isAccess }},
+    var created = await navigation.open({{ pageClassVariableName action.target }}.name{{# unless page.dataElement.isAccess }},
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ unless }});
     if (created != null) {
         {{# if page.dataElement.isAccess }}
             pageStore.get{{ fqClass page.relationType.name }}().catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{ else }}
-            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created)
+            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created as dynamic)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{/if}}
     }

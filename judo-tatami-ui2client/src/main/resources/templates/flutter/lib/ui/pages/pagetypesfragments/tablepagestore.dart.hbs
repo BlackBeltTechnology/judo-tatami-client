@@ -9,11 +9,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        late LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
-        LoadingState {{ getActionLoadingStateName action }};
+        late LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
@@ -21,10 +21,10 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
     @observable
-    {{ storeClassName relation.target }} targetStore;
+    late {{ storeClassName relation.target }} targetStore;
 
     {{# each page.containers.[0].tables as |table| }}
         {{# if table.pageDefinition.relationType.isFilterable }}
@@ -108,13 +108,13 @@ abstract class _{{ pageStoreClassName page }} with Store {
         bool nextPageIsEmpty = false;
 
         @observable
-        int {{ fqVariable relation.name }}SortColumnIndex;
+        int? {{ fqVariable relation.name }}SortColumnIndex;
 
         @observable
-        String {{ fqVariable relation.name }}SortColumnName;
+        String? {{ fqVariable relation.name }}SortColumnName;
 
         @observable
-        bool {{ fqVariable relation.name }}SortAsc;
+        bool? {{ fqVariable relation.name }}SortAsc;
 
         @action
         void {{ fqVariable relation.name }}SetSort({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
@@ -122,15 +122,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
             if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
               {{ fqVariable relation.name }}SortAsc = true;
             } else {
-              {{ fqVariable relation.name }}SortAsc = !{{ fqVariable relation.name }}SortAsc;
+              {{ fqVariable relation.name }}SortAsc = {{ fqVariable relation.name }}SortAsc == null ? false : !{{ fqVariable relation.name }}SortAsc!;
             }
 
             {{ fqVariable relation.name }}SortColumnIndex = sortColumnIndex;
             {{ fqVariable relation.name }}SortColumnName = sortColumnName;
             tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.name }}',
-                sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex,
-                sortColumnName: {{ fqVariable relation.name }}SortColumnName,
-                sortAsc: {{ fqVariable relation.name }}SortAsc,
+                sortColumnIndex: {{ fqVariable relation.name }}SortColumnIndex!,
+                sortColumnName: {{ fqVariable relation.name }}SortColumnName!,
+                sortAsc: {{ fqVariable relation.name }}SortAsc!,
             );
             {{# if relation.isOrderable }}
                 get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
@@ -144,7 +144,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ if }}
 
     @observable
-    ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
+    ObservableFuture? {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
 
     {{# if relation.isRelationBehaviourTypeCreatable }}
         {{# unless page.dataElement.isAccess }}

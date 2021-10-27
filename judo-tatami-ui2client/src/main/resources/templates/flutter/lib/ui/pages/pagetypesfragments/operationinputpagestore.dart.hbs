@@ -8,24 +8,24 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        late LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
-        LoadingState {{ getActionLoadingStateName action }};
+        late LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0]  page=page }}
     }
 
-    Function operationCall;
+    late Function operationCall;
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
     @observable
-    {{ storeClassName page.dataElement.target }} targetStore;
+    late {{ storeClassName page.dataElement.target }} targetStore;
 
     @observable
     ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap = {
@@ -39,7 +39,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{# if page.dataElement.target.isClassBehaviourTypeTemplateable }}
         @action
-        Future<{{ storeClassName page.dataElement.target }}> getDefaults() async {
+        Future<{{ storeClassName page.dataElement.target }}?> getDefaults() async {
             try {
                 return await _actorRepository.{{ fqVariable page.dataElement.target.name }}Default();
             } on ApiException catch (error) {

@@ -2,7 +2,7 @@
 
     final Function operationCall;
 
-    const {{ pageClassName page }}({Key key, @required this.operationCall}) : super(key: key);
+    const {{ pageClassName page }}({Key? key, required this.operationCall}) : super(key: key);
 
     @override
     _{{ pageStateClassName page }} createState() => _{{ pageStateClassName page }}(operationCall: operationCall);
@@ -15,12 +15,12 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final tableService = locator<TableService>();
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
-    {{ pageActionsClassName page }} pageActions;
+    late {{ pageActionsClassName page }} pageActions;
 
     final Function operationCall;
 
     {{# if (isPageTemplatable page) }}
-        Future<{{ getPageTemplatableReturnType page }}> futureTemplate;
+        late Future<{{ getPageTemplatableReturnType page }}?> futureTemplate;
 
         @override
         void initState() {
@@ -29,7 +29,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         }
     {{/ if }}
 
-    _{{ pageStateClassName page }}({@required this.operationCall}){
+    _{{ pageStateClassName page }}({required this.operationCall}){
         pageStore.targetStore = targetStore;
         pageStore.operationCall = operationCall;
 
@@ -38,7 +38,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         final navigation = locator<NavigationState>();
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
 
-    SchedulerBinding.instance.addPostFrameCallback((_) {
+    SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
             navigation.setCurrentPageActions(pageActions);
         });

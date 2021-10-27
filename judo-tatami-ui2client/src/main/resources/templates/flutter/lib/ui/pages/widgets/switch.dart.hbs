@@ -5,7 +5,7 @@ Observer(
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if (isPageValidatable page) }}
-        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
+        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}']!.message,
         {{/ if }}
         {{# if disabled }}
             disabled: true,
@@ -26,7 +26,7 @@ Observer(
             targetStore.set{{ className attributeType.name }}(value);
             {{# unless attributeType.isReadOnly }}
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                    pageConfig.post{{ className attributeType.name }}Changed!(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }
             {{/ unless }}
         },

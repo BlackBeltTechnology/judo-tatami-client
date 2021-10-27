@@ -2,7 +2,7 @@
     var selected =
         {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=page.dataElement addDialog=true }}
     if (selected != null) {
-        pageStore.add{{ fqClass page.relationType.name }}(ownerStore, selected)
+        pageStore.add{{ fqClass page.relationType.name }}(ownerStore, selected!)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     }
 }

@@ -31,7 +31,7 @@ abstract class _TableHelperStore with Store {
 
     @action
     void selectRow(dynamic value) {
-      if (selected.firstWhere((element) => getId(element) == getId(value), orElse: () => null) != null) {
+      if (selected.firstWhere((element) => getId(element) == getId(value), orElse: () => null as dynamic) != null) {
         selected.removeAt(selected.indexWhere((element) => getId(element) == getId(value)));
       } else {
         selected.add(value);

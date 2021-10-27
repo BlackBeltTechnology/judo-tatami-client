@@ -10,8 +10,8 @@
     {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}targetStore{{/ if }})
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         if (store != null) {
-            await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
-                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+            await navigation.open({{ pageClassVariableName action.outputParameterPage }}.name,
+                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store!));
         }
     {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
         await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

@@ -1,12 +1,12 @@
 class {{ ownClassName }} extends RestSerializable {
-    String mask;
-    {{ restParamName class "Seek" }} seek;
+    String? mask;
+    {{ restParamName class "Seek" }}? seek;
     {{# eq isOrderable "yes" }}
-        List<{{ restParamName class "OrderingType" }}> orderBy = [];
+        List<{{ restParamName class "OrderingType" }}>? orderBy = [];
     {{/ eq }}
     {{# each class.attributes as |attribute| }}
         {{# if attribute.isFilterable }}
-            List<{{ restFilterName ap attribute.dataType }}> {{ variable attribute.name }} = [];
+            List<{{ restFilterName ap attribute.dataType }}>? {{ variable attribute.name }} = [];
         {{/ if }}
     {{/ each }}
 
@@ -47,20 +47,20 @@ class {{ ownClassName }} extends RestSerializable {
         final json = <String, dynamic>{};
 
         json[r'_mask'] = mask;
-        json[r'_seek'] = seek != null ? seek.toJson() : null;
+        json[r'_seek'] = seek != null ? seek!.toJson() : null;
         {{# eq isOrderable "yes" }}
-            json[r'_orderBy'] = orderBy != null ? orderBy.map((v) => v.toJson()).toList() : null;
+            json[r'_orderBy'] = orderBy != null ? orderBy!.map((v) => v.toJson()).toList() : null;
         {{/ eq }}
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                json[r'{{ attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}.map((v) => v.toJson()).toList() : null;
+                json[r'{{ attribute.name }}'] = {{ variable attribute.name }} != null ? {{ variable attribute.name }}!.map((v) => v.toJson()).toList() : null;
             {{/ if }}
         {{/ each }}
 
         return json;
     }
 
-    static List<{{ ownClassName }}> listFromJson(List<dynamic> json) {
+    static List<{{ ownClassName }}> listFromJson(List<dynamic>? json) {
         return json == null
             ? <{{ ownClassName }}>[]
             : json.map((value) => {{ ownClassName }}.fromJson(value)).toList();
@@ -112,14 +112,14 @@ class {{ ownClassName }} extends RestSerializable {
     }
 
     {{ ownClassName }} copyWith({
-        String mask,
-        {{ restParamName class "Seek" }} seek,
+        String? mask,
+        {{ restParamName class "Seek" }}? seek,
         {{# eq isOrderable "yes" }}
-            List<{{ restParamName class "OrderingType" }}> orderBy,
+            List<{{ restParamName class "OrderingType" }}>? orderBy,
         {{/ eq }}
         {{# each class.attributes as |attribute| }}
             {{# if attribute.isFilterable }}
-                List<{{ restFilterName ap attribute.dataType }}> {{ variable attribute.name }},
+                List<{{ restFilterName ap attribute.dataType }}>? {{ variable attribute.name }},
             {{/ if }}
         {{/ each }}
     }) {

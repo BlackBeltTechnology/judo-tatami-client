@@ -1,5 +1,5 @@
 class JudoMetaData {
-    List<JudoMetaDataSecurity> security = [];
+    List<JudoMetaDataSecurity>? security = [];
     JudoMetaData();
 
     @override
@@ -7,7 +7,7 @@ class JudoMetaData {
         return 'JudoMetaData[security=$security]';
     }
 
-    fromJson(Map<String, dynamic> json) {
+    fromJson(Map<String, dynamic>? json) {
         if (json == null) return;
 
         {
@@ -20,21 +20,21 @@ class JudoMetaData {
         }
     }
 
-    JudoMetaData.fromJson(Map<String, dynamic> json) {
+    JudoMetaData.fromJson(Map<String, dynamic>? json) {
         fromJson(json);
     }
 
     Map<String, dynamic> toJson() {
         final json = <String, dynamic>{};
         if (security != null) {
-            json[r'security'] = security.map((v) => v.toJson()).toList();
+            json[r'security'] = security!.map((v) => v.toJson()).toList();
         } else {
             json[r'security'] = null;
         }
         return json;
     }
 
-    static List<JudoMetaData> listFromJson(List<dynamic> json) {
+    static List<JudoMetaData> listFromJson(List<dynamic>? json) {
         return json == null ? <JudoMetaData>[] : json.map((value) => JudoMetaData.fromJson(value)).toList();
     }
 
@@ -62,7 +62,7 @@ class JudoMetaData {
         return hashCode;
     }
 
-    JudoMetaData copyWith({ List<JudoMetaDataSecurity> security }) {
+    JudoMetaData copyWith({ List<JudoMetaDataSecurity>? security }) {
         JudoMetaData copy = JudoMetaData();
         security ??= this.security;
 

@@ -18,7 +18,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     final bool disabled;
 
     @override
-    List<DataColumn> getColumns(Function onAdd, Function onSort) {
+    List<DataColumn> getColumns(Function? onAdd, DataColumnSortCallback? onSort) {
         return [
             {{# each columns as |column| }}
             DataColumn(
@@ -31,8 +31,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
         ];
     }
 
-    @override
-    String getColumnFieldByIndex(int columnIndex, bool asc) {
+    String? getColumnFieldByIndex(int columnIndex, bool asc) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
         if (columnIndex == {{@index}}) {
@@ -43,13 +42,13 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     }
 
     @override
-    Function getRow({BuildContext context,
-            Function navigateToEditPageAction,
-            Function navigateToViewPageAction,
-            Function navigateToCreatePageAction,
-            Function removeAction,
-            Function unsetAction,
-            Function deleteAction}) {
+    DataRow Function(dynamic) getRow({required BuildContext context,
+            Function? navigateToEditPageAction,
+            Function? navigateToViewPageAction,
+            Function? navigateToCreatePageAction,
+            Function? removeAction,
+            Function? unsetAction,
+            Function? deleteAction}) {
 
         ThemeData theme =  Theme.of(context);
         return (target{{ className table.dataElement.target.name }}) => DataRow(

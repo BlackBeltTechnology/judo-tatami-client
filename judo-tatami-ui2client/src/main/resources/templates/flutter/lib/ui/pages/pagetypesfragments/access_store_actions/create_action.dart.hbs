@@ -1,5 +1,5 @@
 @action
-Future<{{ storeClassName relation.target }}> create{{ fqClass relation.name }}({{ storeClassName relation.target }} targetStore) async {
+Future<{{ storeClassName relation.target }}?> create{{ fqClass relation.name }}({{ storeClassName relation.target }} targetStore) async {
     try {
         errorMessage = null;
         return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create(targetStore);

@@ -1,6 +1,6 @@
 () async {
     if (pageConfig.operationCall != null) {
-            await pageConfig.operationCall(
+            await pageConfig.operationCall!(
                 navigation: navigation,
                 targetStore: targetStore,
                 pageStore:pageStore,
@@ -9,7 +9,7 @@
         bool success = await pageStore.operationCall(targetStore, pageStore);
         if (success) {
             if (pageConfig.operationCallSuccess != null) {
-                await pageConfig.operationCallSuccess(
+                await pageConfig.operationCallSuccess!(
                     navigation: navigation,
                     targetStore: targetStore,
                     pageStore:pageStore,

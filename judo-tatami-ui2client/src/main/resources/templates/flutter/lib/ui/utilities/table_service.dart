@@ -12,14 +12,14 @@ class SortSettings {
 class TableService {
   Map<String, SortSettings> stored = {};
 
-  SortSettings loadSortingUsingFallback(String key, {int sortColumnIndex, String sortColumnName, bool sortAsc}) {
+  SortSettings loadSortingUsingFallback(String key, {required int sortColumnIndex, required String sortColumnName, required bool sortAsc}) {
     stored.putIfAbsent(key, () {
       return SortSettings(sortColumnIndex, sortColumnName, sortAsc);
     });
-    return stored[key];
+    return stored[key]!;
   }
 
-  void storeSorting(String key, {int sortColumnIndex, String sortColumnName, bool sortAsc}) {
+  void storeSorting(String key, {required int sortColumnIndex, required String sortColumnName, required bool sortAsc}) {
     stored[key] = SortSettings(sortColumnIndex, sortColumnName, sortAsc);
   }
 }

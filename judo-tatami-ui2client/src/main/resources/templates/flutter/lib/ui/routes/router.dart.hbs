@@ -9,9 +9,11 @@
 // Application: {{ application.name }}
 
 import 'package:auto_route/auto_route.dart';
-import 'package:auto_route/auto_route_annotations.dart';
+import 'package:auto_route/annotations.dart';
 import '../guards/auth_guard.dart';
 import '../pages/package.dart';
+
+import './router.gr.dart';
 
 const List<AutoRoute> bookmarkableRoutes = [
     {{# each application.pages as |page| }}
@@ -70,3 +72,9 @@ const List<AutoRoute> allRoutes = [...bookmarkableRoutes, ...otherRoutes, ...gen
 
 @MaterialAutoRouter(preferRelativeImports: true, routes: allRoutes)
 class $Router {}
+
+class AppRouter extends Router {
+    AppRouter() : super (
+        authGuard: AuthGuard(),
+    );
+}

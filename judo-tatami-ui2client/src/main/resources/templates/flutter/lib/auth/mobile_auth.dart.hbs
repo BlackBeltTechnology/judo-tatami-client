@@ -10,7 +10,7 @@ class MobileAuth implements Auth {
 
   {{# if application.principal }}
     {{ principalStoreClassName application.principal }} getPrincipal() {
-      return null;
+      throw Exception('getPrincipal() not implemented');
     }
   {{/ if }}
 
@@ -40,7 +40,7 @@ class MobileAuth implements Auth {
   Future<void> login() async {}
 
   AuthInfoStore getAuthInfo() {
-    return null;
+    throw Exception('getAuthInfo() not implemented');
   }
 }
 

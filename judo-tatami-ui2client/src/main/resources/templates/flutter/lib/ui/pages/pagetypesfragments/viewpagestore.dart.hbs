@@ -9,11 +9,11 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        late LoadingState {{ variable button.name }}LoadingState;
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
-        LoadingState {{ getActionLoadingStateName action }};
+        late LoadingState {{ getActionLoadingStateName action }};
     {{/ each }}
 
     _{{ pageStoreClassName page }}(){
@@ -23,15 +23,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/init_sort_aggregated_list.dart.hbs container=page.containers.[0] page=page }}
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
     @observable
-    {{ storeClassName relation.target }} targetStore;
+    late {{ storeClassName relation.target }} targetStore;
 
     {{# if page.isPageTypeDashboard }}
         {{# if relation.isRelationBehaviourTypeListable }}
             @observable
-            ObservableFuture {{ fqVariable relation.name }}StoreFuture;
+            ObservableFuture? {{ fqVariable relation.name }}StoreFuture;
 
             @observable
             FutureStatus getterStatus = FutureStatus.pending;
@@ -116,7 +116,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 //OPERATIONS
 {{# each page.dataElement.target.operations as |operation| }}
     @action
-    {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
+    {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}?>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
         try {
             errorMessage = null;
             {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});

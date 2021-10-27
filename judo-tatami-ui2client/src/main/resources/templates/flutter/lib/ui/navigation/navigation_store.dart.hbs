@@ -23,7 +23,7 @@ abstract class _NavigationStore with Store {
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
 
     @observable
-    String errorMessage;
+    String? errorMessage;
 
 {{# each layout.pageContainers as |container| }}
     {{# with container.owner as |page| }}

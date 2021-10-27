@@ -1,5 +1,5 @@
 /// TEMPLATE (Default)
-Future<{{ storeClassName class }}> {{ fqVariable class.name }}Default() async {
+Future<{{ storeClassName class }}?> {{ fqVariable class.name }}Default() async {
     final response = await locator<JudoApiClient>().{{ repositoryTemplateRequestMethodName class }}();
     return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName class }}From{{ fqClass class.name }}(response);
 }

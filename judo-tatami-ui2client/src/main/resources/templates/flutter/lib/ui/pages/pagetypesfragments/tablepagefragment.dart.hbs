@@ -5,7 +5,7 @@
     {{/ unless }}
 
     {{# unless page.dataElement.isAccess }}
-        const {{ pageClassName page }}({Key key, @required this.ownerStore}) : super(key: key);
+        const {{ pageClassName page }}({Key? key, required this.ownerStore}) : super(key: key);
     {{/ unless }}
 
     @override
@@ -20,9 +20,9 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final tableService = locator<TableService>();
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
-    {{ pageActionsClassName page }} pageActions;
+    late {{ pageActionsClassName page }} pageActions;
 
-    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{@required this.ownerStore}{{/ unless }}){
+    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{required this.ownerStore}{{/ unless }}){
         if (pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters.isNotEmpty) {
             pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters);
         }
@@ -38,7 +38,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
         final navigation = locator<NavigationState>();
         pageActions = {{ pageActionsClassName page }}(navigation, {{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }} pageStore, pageConfig);
-        SchedulerBinding.instance.addPostFrameCallback((_) {
+        SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
             navigation.setCurrentPageActions(pageActions);
             setFiltersLocalizedLabel(context, pageStore.availableFilterList);

@@ -18,7 +18,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     final bool disabled;
 
     @override
-    List<DataColumn> getColumns(Function onAdd, Function onSort) {
+    List<DataColumn> getColumns(Function? onAdd, DataColumnSortCallback? onSort) {
         return [
             {{# each columns as |column| }}
             DataColumn(
@@ -40,7 +40,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     }
 
     @override
-    Comparator getSortComparator(int columnIndex, bool asc) {
+    Comparator? getSortComparator(int columnIndex, bool asc) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
             if (columnIndex == {{@index}}) {
@@ -54,8 +54,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     {{/ each }}
     }
 
-    @override
-    String getColumnFieldByIndex(int columnIndex, bool asc) {
+    String? getColumnFieldByIndex(int columnIndex, bool asc) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
         if (columnIndex == {{@index}}) {
@@ -66,13 +65,13 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     }
 
     @override
-    Function getRow({BuildContext context,
-            Function navigateToEditPageAction,
-            Function navigateToViewPageAction,
-            Function navigateToCreatePageAction,
-            Function removeAction,
-            Function unsetAction,
-            Function deleteAction}) {
+    DataRow Function(dynamic) getRow({required BuildContext context,
+            Function? navigateToEditPageAction,
+            Function? navigateToViewPageAction,
+            Function? navigateToCreatePageAction,
+            Function? removeAction,
+            Function? unsetAction,
+            Function? deleteAction}) {
 
         ThemeData theme =  Theme.of(context);
         return (target{{ className table.dataElement.target.name }}) => DataRow(

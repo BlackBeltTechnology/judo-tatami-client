@@ -23,7 +23,7 @@ class {{ fqClass application.name }}NavigationItems {
                     isGroup: true,
                 {{/ if }}
                 {{# unless (isNavItemAGroup item) }}
-                    route: Routes.{{ pageClassVariableName item.target }},
+                    route: {{ pageClassVariableName item.target }}.name,
                 {{/ unless }}
                 {{# if item.isIconVisible }}
                     leading: Icon(getIconByString('{{ item.icon.name }}')),
@@ -35,7 +35,7 @@ class {{ fqClass application.name }}NavigationItems {
                     {{# each item.items as |subItem| }}
                         NavigationItem(
                             {{# unless (isNavItemAGroup subItem) }}
-                                route: Routes.{{ pageClassVariableName subItem.target }},
+                                route: {{ pageClassVariableName subItem.target }}.name,
                             {{/ unless }}
                             {{# if subItem.isIconVisible }}
                                 leading: Icon(getIconByString('{{ subItem.icon.name }}')),

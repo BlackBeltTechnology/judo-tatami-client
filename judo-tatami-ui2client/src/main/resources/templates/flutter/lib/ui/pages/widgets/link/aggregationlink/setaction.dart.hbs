@@ -1,6 +1,6 @@
 {{# unless page.isPageTypeView }}
     {{# unless attributeType.isReadOnly }}
-        setAction: targetStore.internal__updatable ? () async {
+        setAction: targetStore.internal__updatable! ? () async {
             var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
             if (selected != null) {
                 {{# if relation.isRelationBehaviourTypeSetable }}

@@ -7,7 +7,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     final tableService = locator<TableService>();
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
     final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
-    {{ pageActionsClassName page }} pageActions;
+    late {{ pageActionsClassName page }} pageActions;
 
     {{# if page.dataElement }}
         {{ storeClassName page.dataElement.target }} targetStore;
@@ -33,12 +33,12 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
                         pageStore.initSortAggregatedLists();
 
-                        SchedulerBinding.instance.addPostFrameCallback((_) {
+                        SchedulerBinding.instance?.addPostFrameCallback((_) {
                             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore?.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
                             navigation.setCurrentPageActions(pageActions);
                         });
                     } else {
-                        var currentPageNavigation = navigationRegistry.getPageNavigationByRoute(Routes.{{ pageClassVariableName application.dashboard }});
+                        var currentPageNavigation = navigationRegistry.getPageNavigationByRoute({{ pageClassVariableName application.dashboard }}.name);
                         if (currentPageNavigation.createPage != null) {
                             navigation.navigateTo(currentPageNavigation.createPage.route);
                         } else {

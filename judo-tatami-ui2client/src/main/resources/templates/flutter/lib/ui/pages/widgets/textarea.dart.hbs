@@ -4,13 +4,13 @@ Observer(
     builder: (_) => JudoInputText(
         key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
         {{# if (isPageValidatable page) }}
-        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
+        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}']!.message,
         {{/ if }}
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         multiline: true,
         {{# if isInCard }}inCard: true,{{/ if }}
-        maxLength: {{ attributeType.dataType.maxLength }} ?? 250,
+        maxLength: {{# eq attributeType.dataType.maxLength null }} 250 {{ else }} {{ attributeType.dataType.maxLength }} {{/ eq }},
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}
@@ -30,7 +30,7 @@ Observer(
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                    pageConfig.post{{ className attributeType.name }}Changed!(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }
             },
         {{/ unless }}

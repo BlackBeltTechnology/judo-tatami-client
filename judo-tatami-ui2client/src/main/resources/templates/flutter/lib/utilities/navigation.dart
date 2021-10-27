@@ -2,7 +2,7 @@ part of judo.utility;
 
 class NavigationItem {
   const NavigationItem({
-    this.route,
+    required this.route,
     this.leading,
     this.title = '',
     this.items = const [],
@@ -10,7 +10,7 @@ class NavigationItem {
   });
 
   final String route;
-  final Widget leading;
+  final Widget? leading;
   final String title;
   final List<NavigationItem> items;
   final bool isGroup;

@@ -4,7 +4,7 @@
 Observer(builder: (_) {
     return JudoLink(
         {{# unless (isViewTypePage page) }}
-            errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'].message,
+            errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}']!.message,
         {{/ unless }}
 
         {{# if link.isLabelVisible }}

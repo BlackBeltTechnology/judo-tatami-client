@@ -10,7 +10,7 @@
             var created = await pageStore.create{{ fqClass page.relationType.name }}(targetStore);
             if (created != null) {
                 if (pageConfig.createCallSuccess != null) {
-                    await pageConfig.createCallSuccess(
+                    await pageConfig.createCallSuccess!(
                         navigation: navigation,
                         targetStore: created,
                         pageStore:pageStore,
