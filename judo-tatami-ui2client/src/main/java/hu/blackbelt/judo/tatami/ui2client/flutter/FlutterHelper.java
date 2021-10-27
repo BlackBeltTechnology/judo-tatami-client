@@ -21,6 +21,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.twelvemonkeys.net.MIMEUtil.getExtensions;
 import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterL10NHelper.*;
 import static java.util.Arrays.stream;
 import static java.util.Optional.ofNullable;
@@ -176,6 +177,8 @@ public class FlutterHelper {
         context.registerFunction("isViewTypePage", FlutterHelper.class.getDeclaredMethod("isViewTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCreateTypePage", FlutterHelper.class.getDeclaredMethod("isCreateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isUpdateTypePage", FlutterHelper.class.getDeclaredMethod("isUpdateTypePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isBinaryInputUploadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputUploadPage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isBinaryInputDownloadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputDownloadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
         context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
@@ -275,6 +278,10 @@ public class FlutterHelper {
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
 
+        //binary type input
+        context.registerFunction("isCustomFileTypesAllowed", FlutterHelper.class.getDeclaredMethod("isCustomFileTypesAllowed", new Class[]{BinaryType.class}));
+        context.registerFunction("getAllowedExtensions", FlutterHelper.class.getDeclaredMethod("getAllowedExtensions", new Class[]{BinaryType.class}));
+        context.registerFunction("attributePath", FlutterHelper.class.getDeclaredMethod("attributePath", new Class[]{AttributeType.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -746,7 +753,7 @@ public class FlutterHelper {
     }
 
     public static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
-        List<VisualElement> children = new ArrayList<VisualElement>();
+        List<VisualElement> children;
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
         } else {
@@ -764,6 +771,8 @@ public class FlutterHelper {
                 if (isActionNotNavigateToPage(((Button) element).getAction())) {
                     buttonList.add(element);
                 }
+            } else if (element instanceof BinaryTypeInput) {
+                buttonList.add(element);
             }
         }
     }
@@ -835,6 +844,14 @@ public class FlutterHelper {
 
     public static boolean isUpdateTypePage(PageDefinition page) {
         return page.getIsPageTypeUpdate();
+    }
+
+    public static boolean isBinaryInputUploadPage(PageDefinition page) {
+        return isCreateTypePage(page) || page.getIsPageTypeUpdate();
+    }
+
+    public static boolean isBinaryInputDownloadPage(PageDefinition page) {
+        return isViewTypePage(page) || isRefreshTableTypePage(page);
     }
 
     public static List<PageDefinition> getPagesByRelation(EList<PageDefinition> pages, DataElement relation){
@@ -1498,5 +1515,21 @@ public class FlutterHelper {
                 )
                 .distinct().sorted(Comparator.comparing(FlutterL10NHelper.L10N::getName))
                 .collect(Collectors.toList());
+    }
+
+    public static boolean isCustomFileTypesAllowed(BinaryType binaryType) {
+        return binaryType.getMimeTypes().stream().noneMatch(b -> b.getType().equals("*") && b.getSubType().equals("*"));
+    }
+
+    public static List<String> getAllowedExtensions(BinaryType binaryType) {
+        List<String> extensions = new ArrayList<>();
+        binaryType.getMimeTypes().stream().forEach(m -> extensions.addAll(getExtensions(m.getType() + "/" + m.getSubType())));
+        return extensions;
+    }
+
+    public static String attributePath(AttributeType attributeType) {
+        return "/".concat(attributeType.getOwnerPackageNameTokens().stream().collect(Collectors.joining("/"))
+                        .concat(attributeType.getOwnerSimpleName())
+                .concat("/")).concat(attributeType.getName());
     }
 }
