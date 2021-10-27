@@ -12,8 +12,9 @@ part of {{ pageLibraryName page }};
 
 class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table implements JudoTableDataInfo {
 
-    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, {this.disabled = false});
+    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, this.pageStore, {this.disabled = false});
 
+    final {{ pageStoreClassName page }} pageStore;
     final BuildContext context;
     final bool disabled;
 

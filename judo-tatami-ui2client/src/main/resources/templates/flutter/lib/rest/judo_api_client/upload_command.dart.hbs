@@ -1,0 +1,26 @@
+Future<dynamic> uploadFile(String attributePath, PlatformFile file) async {
+
+    final responseToken = await dioCommand(attributePath + '/~upload-token', null, null, null);
+    JudoToken token = JudoToken.fromJson(json.decode(responseToken.data));
+    if (token == null) {
+        return null;
+    }
+    final Map headerParams = <String, String>{};
+    headerParams['X-Token'] = token.token;
+
+    final opt = Options();
+    opt.headers = headerParams;
+
+    final contentType = mimeFromExtension(file.extension);
+    FormData formData = FormData.fromMap({
+        "data": await MultipartFile.fromBytes(file.bytes, contentType: MediaType.parse(contentType), filename: file.name)
+    });
+
+    String url = await UrlUtil.getUrlForBinary();
+    if (url != null) {
+        final response = await dioCommand(url + '/upload', null, formData, opt);
+        if (response.data != null && response.data != '') {
+            return json.decode(response.data);
+        }
+    }
+}

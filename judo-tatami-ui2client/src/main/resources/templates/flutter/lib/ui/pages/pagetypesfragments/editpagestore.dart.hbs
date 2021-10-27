@@ -3,13 +3,13 @@
 class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with _${{ pageStoreClassName page }} {}
 
 abstract class _{{ pageStoreClassName page }} with Store {
-    {{# with page.relationType as |relation| }}
+{{# with page.relationType as |relation| }}
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
     final tableService = locator<TableService>();
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        LoadingState {{ getLoadingStateName button }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
@@ -64,7 +64,10 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
 
     {{/ if }}
-    {{/ with }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/upload_action.dart.hbs }}
+
+{{/ with }}
 
 {{# each page.containers.[0].tables as |table| }}
     @observable
