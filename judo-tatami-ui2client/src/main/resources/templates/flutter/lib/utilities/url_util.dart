@@ -51,10 +51,10 @@ class UrlUtil {
     return url;
   }
 
-static getUrlForBinary() async {
+static Future<String> getUrlForBinary() async {
   // 1. Base URL is the generated default URL or defined in compile time
   //    with --dart-define=API_DEFAULT_BASE_URL=http://some.nice.url/
-  var url = API_DEFAULT_BASE_URL + MODEL_RELATIVE_PATH;
+  String url = API_DEFAULT_BASE_URL + MODEL_RELATIVE_PATH;
   print("Default Model URL: " + url);
 
   // 2. When USE_REQUEST_BASE_URL_FOR_API is defined, uses the window location. It can be used

@@ -33,16 +33,14 @@ Observer(
                             ]
                         {{/ if }});
                     if (result != null) {
-                         targetStore.set{{ className attributeType.name }}(null);
-                         await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first).then(
-                                (token) {
-                                    targetStore.set{{ className attributeType.name }}(token);
-                                },
-                                onError: (error) {
-                                     print(error);
-                                     ErrorHandler.showErrorSnackForBinaryInput(context, "An error occurred while uploading the file.");
-                                }
-                         );
+                        String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first)
+                                        .catchError( (error) {
+                                             print(error);
+                                             ErrorHandler.showErrorSnackForBinaryInput(context, "An error occurred while uploading the file.");
+                                        });
+                        if (token != null) {
+                             targetStore.set{{ className attributeType.name }}(token);
+                        }
                     }
                 },
             {{ else if (isBinaryInputDownloadPage page) }}

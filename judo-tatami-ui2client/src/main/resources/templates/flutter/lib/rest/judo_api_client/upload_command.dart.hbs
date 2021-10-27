@@ -16,13 +16,11 @@ Future<dynamic> uploadFile(String attributePath, PlatformFile file) async {
         "data": await MultipartFile.fromBytes(file.bytes, contentType: MediaType.parse(contentType), filename: file.name)
     });
 
-    var url = await UrlUtil.getUrlForBinary().then((url) {
-        return url + '/upload';
-    });
-
-    final response = await dioCommand(url, null, formData, opt);
-
-    if (response.data != null && response.data != '') {
-        return json.decode(response.data);
+    String url = await UrlUtil.getUrlForBinary();
+    if (url != null) {
+        final response = await dioCommand(url + '/upload', null, formData, opt);
+        if (response.data != null && response.data != '') {
+            return json.decode(response.data);
+        }
     }
 }
