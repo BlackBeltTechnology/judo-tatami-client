@@ -40,6 +40,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.judo.meta.ui.*;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -89,32 +90,6 @@ import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.esm.ui.Vertical;
-import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.BackAction;
-import hu.blackbelt.judo.meta.ui.Button;
-import hu.blackbelt.judo.meta.ui.CallOperationAction;
-import hu.blackbelt.judo.meta.ui.DateInput;
-import hu.blackbelt.judo.meta.ui.DateTimeInput;
-import hu.blackbelt.judo.meta.ui.EnumerationCombo;
-import hu.blackbelt.judo.meta.ui.EnumerationRadio;
-import hu.blackbelt.judo.meta.ui.Flex;
-import hu.blackbelt.judo.meta.ui.Formatted;
-import hu.blackbelt.judo.meta.ui.IconImage;
-import hu.blackbelt.judo.meta.ui.Label;
-import hu.blackbelt.judo.meta.ui.NumericInput;
-import hu.blackbelt.judo.meta.ui.PageContainer;
-import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.PageType;
-import hu.blackbelt.judo.meta.ui.PasswordInput;
-import hu.blackbelt.judo.meta.ui.SaveAction;
-import hu.blackbelt.judo.meta.ui.Spacer;
-import hu.blackbelt.judo.meta.ui.Switch;
-import hu.blackbelt.judo.meta.ui.TabController;
-import hu.blackbelt.judo.meta.ui.Table;
-import hu.blackbelt.judo.meta.ui.Text;
-import hu.blackbelt.judo.meta.ui.TextArea;
-import hu.blackbelt.judo.meta.ui.TextInput;
-import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import lombok.extern.slf4j.Slf4j;
@@ -862,13 +837,13 @@ public class Esm2UiVisualElementTest {
         
         assertTrue(uiTable1.getChildren().get(0) instanceof Label);
         assertTrue(uiTable1.getChildren().get(1) instanceof Table);
-        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(idE4.getName())));
-        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(nameE4.getName())));
+        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
+        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
         
         assertTrue(uiTable2.getChildren().get(0) instanceof Label);
         assertTrue(uiTable2.getChildren().get(1) instanceof Table);
-        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(idE4.getName())));
-        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(nameE4.getName())));
+        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
+        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
     }
     
     @Test 
