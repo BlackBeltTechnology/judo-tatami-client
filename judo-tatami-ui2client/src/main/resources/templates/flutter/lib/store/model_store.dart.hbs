@@ -97,7 +97,7 @@ abstract class _{{ storeClassName self }} with Store {
   // Attributes
   {{# each attributes }}
     @action
-    void set{{ className name }}({{ dartType dataType }} {{ variable name }}) {
+    void set{{ className name }}({{ dartType dataType }}? {{ variable name }}) {
       this.{{ variable name }} = {{ variable name }};
       changedFields.add('{{ variable name }}');
     }
@@ -175,7 +175,7 @@ abstract class _{{ storeClassName self }} with Store {
     /// Attributes
     {{# each attributes }}
       if (storeToClone.{{ variable name }} != null) {
-        set{{ className name }}(storeToClone.{{ variable name }});
+        set{{ className name }}(storeToClone.{{ variable name }}!);
       }
     {{/ each }}
 
@@ -183,13 +183,13 @@ abstract class _{{ storeClassName self }} with Store {
     {{# each relations }}
       {{# if isCollection }}
         if (storeToClone.{{ variable name }} != null) {
-          set{{ className name }}(ObservableList.of(storeToClone.{{ variable name }}));
+          set{{ className name }}(ObservableList.of(storeToClone.{{ variable name }}!));
         } else {
           set{{ className name }}(ObservableList.of([])); /// Ensure List is initialized even if there is no source.
         }
       {{ else }}
         if (storeToClone.{{ variable name }} != null) {
-          set{{ className name }}({{ storeClassName target }}.clone(storeToClone.{{ variable name }}));
+          set{{ className name }}({{ storeClassName target }}.clone(storeToClone.{{ variable name }}!));
         }
       {{/ if }}
     {{/ each }}

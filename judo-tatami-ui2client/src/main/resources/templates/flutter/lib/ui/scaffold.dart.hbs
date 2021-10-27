@@ -152,7 +152,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                     content: Padding(
                     padding: items.indexOf(item) == 0 ? EdgeInsets.fromLTRB(0, 0, 16, 0) : EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                        text.data,
+                        text.data!,
                         style: JudoComponentCustomizer.get().getBreadcrumbItemTextStyle(theme),
                 )));
             }

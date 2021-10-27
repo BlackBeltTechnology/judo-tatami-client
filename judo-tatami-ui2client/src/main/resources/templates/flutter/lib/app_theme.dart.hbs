@@ -89,16 +89,16 @@ class AppTheme {
             headline1: Theme.of(context)
                 .textTheme
                 .headline1
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
             headline2: Theme.of(context)
                 .textTheme
                 .headline2
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
             headline3: Theme.of(context)
                 .textTheme
                 .headline3
-                .copyWith(fontFamily: fontFamily),
-            headline4: Theme.of(context).textTheme.headline4.copyWith(
+                ?.copyWith(fontFamily: fontFamily),
+            headline4: Theme.of(context).textTheme.headline4?.copyWith(
                 fontFamily: fontFamily,
                 fontSize: 30.0,
                 fontWeight: FontWeight.bold,
@@ -106,37 +106,37 @@ class AppTheme {
             headline5: Theme.of(context)
                 .textTheme
                 .headline5
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
             headline6: Theme.of(context)
                 .textTheme
                 .headline6
-                .copyWith(fontFamily: fontFamily, color: bodyColor),
-            subtitle1: Theme.of(context).textTheme.subtitle1.copyWith(
+                ?.copyWith(fontFamily: fontFamily, color: bodyColor),
+            subtitle1: Theme.of(context).textTheme.subtitle1?.copyWith(
                 fontFamily: fontFamily,
                 fontWeight: FontWeight.w600,
                 color: bodyColor),
-            subtitle2: Theme.of(context).textTheme.subtitle2.copyWith(
+            subtitle2: Theme.of(context).textTheme.subtitle2?.copyWith(
                 fontFamily: fontFamily,
                 fontWeight: FontWeight.w300,
                 color: inputUnderlineColor),
             bodyText1: Theme.of(context)
                 .textTheme
                 .bodyText1
-                .copyWith(fontFamily: fontFamily),
-            bodyText2: Theme.of(context).textTheme.bodyText2.copyWith(
+                ?.copyWith(fontFamily: fontFamily),
+            bodyText2: Theme.of(context).textTheme.bodyText2?.copyWith(
                 fontFamily: fontFamily, fontSize: 16.0, color: displayColor),
             button: Theme.of(context)
                 .textTheme
                 .button
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
             caption: Theme.of(context)
                 .textTheme
                 .caption
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
             overline: Theme.of(context)
                 .textTheme
                 .caption
-                .copyWith(fontFamily: fontFamily),
+                ?.copyWith(fontFamily: fontFamily),
           ),
       textSelectionTheme: Theme.of(context).textSelectionTheme.copyWith(
             selectionColor: shadowColor,
@@ -217,7 +217,7 @@ class AppTheme {
           ),
       tabBarTheme: Theme.of(context).tabBarTheme.copyWith(
             labelColor: secondaryColor,
-            labelStyle: Theme.of(context).textTheme.subtitle1.copyWith(
+            labelStyle: Theme.of(context).textTheme.subtitle1?.copyWith(
                 fontFamily: fontFamily,
                 fontWeight: FontWeight.w700,
                 color: secondaryColor),
@@ -225,7 +225,7 @@ class AppTheme {
             unselectedLabelStyle: Theme.of(context)
                 .textTheme
                 .subtitle1
-                .copyWith(
+                ?.copyWith(
                     fontFamily: fontFamily,
                     fontWeight: FontWeight.w600,
                     color: inputLabelColor),
@@ -264,13 +264,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
 
   @override
   ThemeData getInputThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     if (errorMessage != null) {
       return theme.copyWith(
           colorScheme:
               theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
           textTheme: theme.textTheme.copyWith(
-            subtitle1: theme.textTheme.subtitle1.copyWith(
+            subtitle1: theme.textTheme.subtitle1?.copyWith(
                 fontWeight: FontWeight.w600,
                 fontSize: 16.0,
                 color: theme.errorColor),
@@ -287,14 +287,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
             theme.colorScheme.copyWith(primary: theme.colorScheme.secondary),
         textTheme: disabled
             ? theme.textTheme.copyWith(
-                subtitle1: theme.textTheme.subtitle1.copyWith(
+                subtitle1: theme.textTheme.subtitle1?.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 16.0,
                     color: theme.disabledColor),
               )
             : theme.textTheme.copyWith(
                 subtitle1: theme.textTheme.subtitle1
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 16.0),
+                    ?.copyWith(fontWeight: FontWeight.w600, fontSize: 16.0),
               ),
         inputDecorationTheme: (disabled || readOnly)
             ? theme.inputDecorationTheme.copyWith(filled: false)
@@ -308,28 +308,28 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
 
   @override
   ThemeData getInputTextThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return getInputThemeCustomizer(
         theme, disabled, readOnly, inCard, errorMessage);
   }
 
   @override
   ThemeData getInputDateThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return getInputThemeCustomizer(
         theme, disabled, readOnly, inCard, errorMessage);
   }
 
   @override
   ThemeData getInputDateTimeThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return getInputThemeCustomizer(
         theme, disabled, readOnly, inCard, errorMessage);
   }
 
   @override
   ThemeData getInputLinkThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return getInputThemeCustomizer(
             theme, disabled, readOnly, inCard, errorMessage)
         .copyWith(
@@ -339,14 +339,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
 
   @override
   ThemeData getInputNumericTimeThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return getInputThemeCustomizer(
         theme, disabled, readOnly, inCard, errorMessage);
   }
 
   @override
   ThemeData getInputComboboxThemeCustomizer(ThemeData theme, bool disabled,
-      bool readOnly, bool inCard, String errorMessage) {
+      bool readOnly, bool inCard, String? errorMessage) {
     return readOnly
         ? getInputThemeCustomizer(
                 theme, disabled, readOnly, inCard, errorMessage)
@@ -359,7 +359,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
 
   @override
   ThemeData getSwitchThemeData(
-      ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
+      ThemeData theme, bool disabled, bool readOnly, String? errorMessage) {
     if (errorMessage != null) {
         return theme.copyWith(
             checkboxTheme: theme.checkboxTheme.copyWith(
@@ -381,7 +381,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
 
   @override
   ThemeData getRadioThemeData(ThemeData theme, bool disabled, bool readOnly,
-      bool selected, String errorMessage) {
+      bool selected, String? errorMessage) {
     if (errorMessage != null) {
       return theme.copyWith(
         radioTheme: theme.radioTheme.copyWith(
@@ -440,7 +440,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  ThemeData getBooleanColorTheme(ThemeData theme, bool value) {
+  ThemeData getBooleanColorTheme(ThemeData theme, bool? value) {
     return theme.copyWith(
         iconTheme: theme.iconTheme.copyWith(
             color: value == null
@@ -451,7 +451,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  Decoration getInputBoxCustomizer(
+  Decoration? getInputBoxCustomizer(
       ThemeData theme, bool disabled, bool readOnly) {
     return (disabled || readOnly)
         ? null
@@ -466,13 +466,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     if (errorMessage != null) {
       return InputDecoration(
           labelText: label != null ? (mandatory ? label + ' *' : label) : null,
@@ -492,7 +492,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
           counterText: '',
           errorText: errorMessage,
           fillColor: theme.errorColor.withOpacity(0.1),
-          labelStyle: theme.inputDecorationTheme.labelStyle.copyWith(
+          labelStyle: theme.inputDecorationTheme.labelStyle?.copyWith(
             color: theme.errorColor,
           ));
     }
@@ -502,7 +502,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
       suffixIcon: suffixIcon,
       counterText: '',
       labelStyle: disabled
-          ? theme.inputDecorationTheme.labelStyle.copyWith(
+          ? theme.inputDecorationTheme.labelStyle?.copyWith(
               color: theme.disabledColor,
             )
           : null,
@@ -512,14 +512,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputTextDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
       bool multiline,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
             disabled, readOnly, errorMessage)
         .copyWith(
@@ -530,13 +530,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputDateDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
         disabled, readOnly, errorMessage);
   }
@@ -544,13 +544,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputDateTimeDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
         disabled, readOnly, errorMessage);
   }
@@ -558,13 +558,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputLinkDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
         disabled, readOnly, errorMessage);
   }
@@ -572,13 +572,13 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputNumericDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
         disabled, readOnly, errorMessage);
   }
@@ -586,37 +586,37 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   InputDecoration getInputComboboxDecoration(
       ThemeData theme,
-      String label,
-      Icon prefixIcon,
-      Widget suffixIcon,
+      String? label,
+      Icon? prefixIcon,
+      Widget? suffixIcon,
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
+      String? errorMessage) {
     return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
         disabled, readOnly, errorMessage);
   }
 
   @override
-  TextStyle getBreadcrumbItemTextStyle(ThemeData theme) {
-    return theme.textTheme.headline6.copyWith(fontSize: 16.0);
+  TextStyle? getBreadcrumbItemTextStyle(ThemeData theme) {
+    return theme.textTheme.headline6?.copyWith(fontSize: 16.0);
   }
 
   @override
-  TextStyle getBreadcrumbTitleTextStyle(ThemeData theme) {
+  TextStyle? getBreadcrumbTitleTextStyle(ThemeData theme) {
     return theme.textTheme.headline4;
   }
 
   @override
-  TextStyle getTableHeaderTextStyle(ThemeData theme) {
+  TextStyle? getTableHeaderTextStyle(ThemeData theme) {
     return theme.textTheme.headline4
-        .copyWith(fontSize: 16.0, fontWeight: FontWeight.w600);
+        ?.copyWith(fontSize: 16.0, fontWeight: FontWeight.w600);
   }
 
   @override
-  TextStyle getSwitchTextStyle(
-      ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
-    return theme.textTheme.subtitle1.copyWith(
+  TextStyle? getSwitchTextStyle(
+      ThemeData theme, bool disabled, bool readOnly, String? errorMessage) {
+    return theme.textTheme.subtitle1?.copyWith(
       fontWeight: errorMessage != null ? FontWeight.w600 : FontWeight.w600,
       fontSize: 16.0,
       color: errorMessage != null
@@ -628,9 +628,9 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  TextStyle getRadioTextStyle(
-      ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
-    return theme.textTheme.subtitle1.copyWith(
+  TextStyle? getRadioTextStyle(
+      ThemeData theme, bool disabled, bool readOnly, String? errorMessage) {
+    return theme.textTheme.subtitle1?.copyWith(
       fontWeight: FontWeight.w600,
       fontSize: 16.0,
       color: errorMessage != null
@@ -642,50 +642,50 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
-  TextStyle getAppNameTextStyle(ThemeData theme) {
-    return theme.textTheme.headline6.copyWith(fontWeight: FontWeight.w900);
+  TextStyle? getAppNameTextStyle(ThemeData theme) {
+    return theme.textTheme.headline6?.copyWith(fontWeight: FontWeight.w900);
   }
 
   @override
-  TextStyle getSloganTextStyle(ThemeData theme) {
-    return theme.textTheme.bodyText1.copyWith(
+  TextStyle? getSloganTextStyle(ThemeData theme) {
+    return theme.textTheme.bodyText1?.copyWith(
       fontWeight: FontWeight.w300,
     );
   }
 
   @override
-  TextStyle getActorNameTextStyle(ThemeData theme) {
-    return theme.textTheme.subtitle1.copyWith(
+  TextStyle? getActorNameTextStyle(ThemeData theme) {
+    return theme.textTheme.subtitle1?.copyWith(
       fontWeight: FontWeight.w900,
       color: theme.colorScheme.secondary,
     );
   }
 
   @override
-  TextStyle getUserNameTextStyle(ThemeData theme) {
-    return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w900);
+  TextStyle? getUserNameTextStyle(ThemeData theme) {
+    return theme.textTheme.subtitle1?.copyWith(fontWeight: FontWeight.w900);
   }
 
   @override
-  TextStyle getEmailTextStyle(ThemeData theme) {
-    return theme.textTheme.subtitle1.copyWith(fontWeight: FontWeight.w100);
+  TextStyle? getEmailTextStyle(ThemeData theme) {
+    return theme.textTheme.subtitle1?.copyWith(fontWeight: FontWeight.w100);
   }
 
   @override
-  TextStyle getLabelTextStyle(ThemeData theme) {
+  TextStyle? getLabelTextStyle(ThemeData theme) {
     return theme.textTheme.subtitle1
-        .copyWith(fontWeight: FontWeight.w700, fontSize: 25);
+        ?.copyWith(fontWeight: FontWeight.w700, fontSize: 25);
   }
 
   @override
-  TextStyle getTitleTextStyle(ThemeData theme) {
+  TextStyle? getTitleTextStyle(ThemeData theme) {
     return theme.textTheme.headline1;
   }
 
   @override
-  TextStyle getRowCounterTextStyle(ThemeData theme) {
+  TextStyle? getRowCounterTextStyle(ThemeData theme) {
     return theme.textTheme.caption
-        .copyWith(color: theme.colorScheme.primaryVariant);
+        ?.copyWith(color: theme.colorScheme.primaryVariant);
   }
 
   @override

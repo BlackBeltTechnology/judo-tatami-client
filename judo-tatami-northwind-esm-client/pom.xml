@@ -270,7 +270,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:extract_to_arb --output-dir=lib/admin/l10n/arb lib/admin/l10n/app_localizations.dart</arguments>
+                                    <arguments>pub run intl_generator:extract_to_arb --output-dir=lib/admin/l10n/arb lib/admin/l10n/app_localizations.dart</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__admin</workingDirectory>
                                 </configuration>
                             </execution>
@@ -280,7 +280,7 @@
                                 <phase>compile</phase>
                                 <goals><goal>flutter</goal></goals>
                                 <configuration>
-                                    <arguments>pub run intl_translation:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb</arguments>
+                                    <arguments>pub run intl_generator:generate_from_arb --output-dir=lib/admin/l10n/dart/ --no-use-deferred-loading lib/admin/l10n/app_localizations.dart lib/admin/l10n/arb/intl_messages.arb</arguments>
                                     <workingDirectory>${basedir}/target/classes/model/client/northwind__admin</workingDirectory>
                                 </configuration>
                             </execution>
