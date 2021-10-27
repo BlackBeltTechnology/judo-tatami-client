@@ -19,7 +19,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0]  page=page }}
     }
 
-    Function operationCall;
+    late Function operationCall;
 
     @observable
     String? errorMessage;

@@ -11,7 +11,7 @@
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         if (store != null) {
             await navigation.open({{ pageClassVariableName action.outputParameterPage }}.name,
-                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store!));
         }
     {{# if page.relationType.isRelationBehaviourTypeRefreshable }}
         await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
