@@ -9,7 +9,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        LoadingState {{ getLoadingStateName button }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
