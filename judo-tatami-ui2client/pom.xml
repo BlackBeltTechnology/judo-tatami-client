@@ -141,11 +141,17 @@
             <scope>test</scope>
         </dependency>
 
-		<dependency>
-			<groupId>com.github.jknack</groupId>
-			<artifactId>handlebars</artifactId>
-			<version>4.1.2</version>
-		</dependency>
+        <dependency>
+            <groupId>com.github.jknack</groupId>
+            <artifactId>handlebars</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.twelvemonkeys.common</groupId>
+            <artifactId>common-io</artifactId>
+            <version>3.7.0</version>
+        </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.springframework/spring-expression -->
         <dependency>

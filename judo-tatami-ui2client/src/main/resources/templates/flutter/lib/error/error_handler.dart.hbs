@@ -133,6 +133,16 @@ class ErrorHandler {
       ));
     }
 
+    static void showErrorSnackForBinaryInput(BuildContext context, String errorMessage) {
+        if (context == null || errorMessage == null) return;
+        try {
+            _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, errorMessage), ErrorLevel.error);
+        } catch (error) {
+            _showJudoSnack(
+                context, AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), ErrorLevel.error);
+        }
+    }
+
     static Duration _getDurationByErrorLevel(ErrorLevel errorLevel) {
       if (errorLevel == null) return null;
       switch(errorLevel){

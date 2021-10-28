@@ -1,8 +1,8 @@
-{{log 'Embedded table paging actions generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug'}}
-{{# if addDebugToTemplate }}//START embedded_table_paging_actions.dart.hbs-----{{relaltion.name}}---------------------------------------------------------------------------------{{/ if }}
+{{ log 'Embedded table paging actions generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
+{{# if addDebugToTemplate }}//START embedded_table_paging_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} embedded table paging
 
-{{# if relation.isCollection}}
+{{# if relation.isCollection }}
 @computed
 int get {{ variable relation.name }}TableItemsRangeStart => {{ variable relation.name }}TablePageNumber * {{ fqVariable relation.name }}QueryLimit + 1;
 
@@ -47,4 +47,4 @@ List<{{ storeClassName relation.target }}> get {{ variable relation.name }}Table
 {{/ if }}
 
 
-{{# if addDebugToTemplate }}//END embedded_table_paging_actions.dart.hbs-----{{relaltion.name}}-----------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END embedded_table_paging_actions.dart.hbs-----{{ relaltion.name }}-----------------------------------------------------------------------------------{{/ if }}

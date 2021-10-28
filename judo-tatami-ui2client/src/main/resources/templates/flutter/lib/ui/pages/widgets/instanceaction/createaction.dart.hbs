@@ -7,6 +7,6 @@
         {{ else }}
             pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        {{/if}}
+        {{/ if }}
     }
 }

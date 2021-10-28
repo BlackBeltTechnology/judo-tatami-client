@@ -12,8 +12,9 @@ part of {{ pageLibraryName page }};
 
 class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table implements JudoTableDataInfo {
 
-    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, {this.disabled = false});
+    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, this.pageStore, {this.disabled = false});
 
+    final {{ pageStoreClassName page }} pageStore;
     final BuildContext context;
     final bool disabled;
 
@@ -43,7 +44,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     Comparator getSortComparator(int columnIndex, bool asc) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
-            if (columnIndex == {{@index}}) {
+            if (columnIndex == {{ @index }}) {
                 if (asc) {
                     return (a, b) => a.{{ variable column.attributeType.name }}.compareTo(b.{{ variable column.attributeType.name }});
                 } else {
@@ -58,7 +59,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     String getColumnFieldByIndex(int columnIndex, bool asc) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
-        if (columnIndex == {{@index}}) {
+        if (columnIndex == {{ @index }}) {
             return '{{ variable column.attributeType.name }}';
         }
         {{/ if }}
