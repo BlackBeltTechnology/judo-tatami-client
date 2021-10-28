@@ -779,14 +779,14 @@ public class FlutterHelper {
             } else if (element instanceof BinaryTypeInput) {
                 buttonList.add(element);
             } else if (element instanceof Table) {
-                for (VisualElement column : ((Table) element).getColumns()) {
-                    if (column instanceof Formatted && ((Formatted) column).getAttributeType().getDataType() instanceof BinaryType) {
+                for (Column column : ((Table) element).getColumns()) {
+                    if (column.getAttributeType().getDataType() instanceof BinaryType) {
                         buttonList.add(column);
                     }
                 }
             }  else if (element instanceof Link) {
-                for (VisualElement part : ((Link) element).getParts()) {
-                    if (part instanceof Formatted && ((Formatted) part).getAttributeType().getDataType() instanceof BinaryType) {
+                for (Column part : ((Link) element).getParts()) {
+                    if (part.getAttributeType().getDataType() instanceof BinaryType) {
                         buttonList.add(part);
                     }
                 }
