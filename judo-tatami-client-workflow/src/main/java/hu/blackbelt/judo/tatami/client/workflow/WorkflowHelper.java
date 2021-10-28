@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.client.workflow;
 
+import com.pivovarit.function.ThrowingSupplier;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -11,21 +12,15 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
 import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
-import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 
-import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.*;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.LoadArguments.uiLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.loadUi;
-import static hu.blackbelt.judo.tatami.core.ThrowingSupplier.sneakyThrows;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.ConditionalFlow.Builder.aNewConditionalFlow;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
 import static java.util.Optional.of;
@@ -52,8 +47,7 @@ public class WorkflowHelper {
         if (esmModel == null && esmModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(esmModel).orElseGet(() ->
-                sneakyThrows(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(esmModel).orElseGet(ThrowingSupplier.sneaky(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
@@ -69,8 +63,8 @@ public class WorkflowHelper {
         if (uiModel == null && uiModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(uiModel).orElseGet(() ->
-                sneakyThrows(() -> UiModel.loadUiModel(uiLoadArgumentsBuilder()
+        transformationContext.put(ofNullable(uiModel).orElseGet(ThrowingSupplier.sneaky(
+                () -> UiModel.loadUiModel(uiLoadArgumentsBuilder()
                         .inputStream(
                                 of(uiModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("uiModel or uiModelSourceURI have to be defined"))
@@ -99,8 +93,8 @@ public class WorkflowHelper {
         }
         Ui2FlutterClientWork.putOutputStreams(transformationContext, clientApps.get());
 
-        clientApps.get().put(application, ofNullable(flutterClient).orElseGet(() ->
-                sneakyThrows(() -> of(flutterClientSourceURI).orElseThrow(() ->
+        clientApps.get().put(application, ofNullable(flutterClient).orElseGet(ThrowingSupplier.sneaky(
+                () -> of(flutterClientSourceURI).orElseThrow(() ->
                         new IllegalArgumentException("flutterClient or flutterClientSourceURI have to be defined"))
                         .toURL().openStream())));
     }

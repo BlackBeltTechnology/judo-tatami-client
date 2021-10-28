@@ -12,6 +12,9 @@ Observer(
         multiline: true,
         {{# if isInCard }}inCard: true,{{/ if }}
         maxLength: {{ attributeType.dataType.maxLength }} ?? 250,
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}
