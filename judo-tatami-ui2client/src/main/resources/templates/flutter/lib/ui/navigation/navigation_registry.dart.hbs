@@ -42,10 +42,10 @@ class NavigationRegistry {
             {{~/ if ~}},
         page: {{ pageClassName page }},
         crudFunctions: {
-            Crud.Read: {{# if relation.isRelationBehaviourTypeListable }}NavigationStore().get{{ fqClass relation.name }}{{ else }}null{{/ if }},
-            Crud.Create: {{# if relation.isRelationBehaviourTypeCreatable }}NavigationStore().create{{ fqClass relation.name }}{{ else }}null{{/ if }},
-            Crud.Delete: {{# if relation.isRelationBehaviourTypeDeletable }}NavigationStore().delete{{ fqClass relation.target.name }}{{ else }}null{{/ if }},
-            Crud.Update: {{# if relation.isRelationBehaviourTypeUpdatable }}NavigationStore().update{{ fqClass relation.target.name }}{{ else }}null{{/ if }},
+            Crud.Read: {{# if relation.isListable }}NavigationStore().get{{ fqClass relation.name }}{{ else }}null{{/ if }},
+            Crud.Create: {{# if relation.isCreatable }}NavigationStore().create{{ fqClass relation.name }}{{ else }}null{{/ if }},
+            Crud.Delete: {{# if relation.isDeletable }}NavigationStore().delete{{ fqClass relation.target.name }}{{ else }}null{{/ if }},
+            Crud.Update: {{# if relation.isUpdatable }}NavigationStore().update{{ fqClass relation.target.name }}{{ else }}null{{/ if }},
         }
     );
             {{/ unless }}

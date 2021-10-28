@@ -117,7 +117,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
         bool {{ fqVariable relation.name }}SortAsc;
 
         @action
-        void {{ fqVariable relation.name }}SetSort({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
+        void {{ fqVariable relation.name }}SetSort({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}BuildContext context, String sortColumnName, int sortColumnIndex, bool asc) {
 
             if ({{ fqVariable relation.name }}SortColumnIndex != sortColumnIndex) {
               {{ fqVariable relation.name }}SortAsc = true;
@@ -133,7 +133,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
                 sortAsc: {{ fqVariable relation.name }}SortAsc,
             );
             {{# if relation.isOrderable }}
-                get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
             {{/ if }}
         }
     {{ else }}
@@ -146,39 +146,39 @@ abstract class _{{ pageStoreClassName page }} with Store {
     @observable
     ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreFuture;
 
-    {{# if relation.isRelationBehaviourTypeCreatable }}
-        {{# unless page.dataElement.isAccess }}
+    {{# if relation.isCreatable }}
+        {{# if (isOwnerRequired page) }}
             {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/create_action.dart.hbs page=page relation=relation }}
-        {{/ unless }}
+        {{/ if }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeAddable }}
+    {{# if relation.isAddable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/add_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeRemovable }}
+    {{# if relation.isRemovable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/remove_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeListable }}
+    {{# if relation.isListable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/list_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=relation table=page.containers.[0].tables.[0] }}
 
-    {{# if relation.isRelationBehaviourTypeSetable }}
+    {{# if relation.isSetable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/set_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeUnsetable }}
+    {{# if relation.isUnsetable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/unset_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeDeletable }}
+    {{# if relation.isDeletable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/delete_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
-    {{# if relation.isRelationBehaviourTypeUpdatable }}
+    {{# if relation.isUpdatable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/update_action.dart.hbs page=page relation=relation }}
     {{/ if }}
     {{/ with }}

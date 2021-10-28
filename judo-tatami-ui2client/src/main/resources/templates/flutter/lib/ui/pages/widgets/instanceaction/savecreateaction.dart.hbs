@@ -1,12 +1,12 @@
 () async {
-    var validationResult = await pageStore.validate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore)
+    var validationResult = await pageStore.validate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore)
         .catchError((error) => ErrorHandler.showErrorSnack(
             context,
             error.message,
             validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
         ));
     if (validationResult != null) {
-        {{# if page.dataElement.isAccess }}
+        {{# unless (isOwnerRequired page) }}
             var created = await pageStore.create{{ fqClass page.relationType.name }}(targetStore);
             if (created != null) {
                 if (pageConfig.createCallSuccess != null) {
@@ -21,6 +21,6 @@
             }
         {{ else }}
             navigation.close(targetStore);
-        {{/ if }}
+        {{/ unless }}
     }
 }

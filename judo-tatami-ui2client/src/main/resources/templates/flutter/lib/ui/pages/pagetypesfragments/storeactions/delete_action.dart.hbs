@@ -4,7 +4,7 @@ Future<void> delete{{ className relation.target.name }}({{ storeClassName relati
         errorMessage = null;
         await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
     } on ApiException catch (error) {
-        errorMessage = "Could not delete {{ relation.name }}";
+        errorMessage = "Could not delete {{ relation.target.name }}";
         throw error;
     }
 }

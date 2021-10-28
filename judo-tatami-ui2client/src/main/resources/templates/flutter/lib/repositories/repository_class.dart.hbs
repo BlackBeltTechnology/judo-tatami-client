@@ -12,7 +12,7 @@
 part of {{ variable ap.name }}.repository;
 
 class {{ repositoryClassName class }} {
-  {{# if class.isClassBehaviourTypeTemplateable }}
+  {{# if class.isTemplateable }}
     {{> flutter/lib/repositories/repository_class/template.dart.hbs application=application ap=ap class=class name=name }}
   {{/ if }}
 
@@ -20,25 +20,25 @@ class {{ repositoryClassName class }} {
     {{> flutter/lib/repositories/repository_class/refresh.dart.hbs application=application ap=ap class=class name=name }}
   {{/ if }}
 
-  {{# if class.isClassBehaviourTypeUpdateValidatable }}
+  {{# if class.isUpdateValidatable }}
     {{> flutter/lib/repositories/repository_class/validate_update.dart.hbs application=application ap=ap class=class name=name }}
   {{/ if }}
 
-  {{# if class.isClassBehaviourTypeDeletable }}
+  {{# if class.isDeletable }}
     {{> flutter/lib/repositories/repository_class/delete.dart.hbs application=application ap=ap class=class name=name }}
   {{/ if }}
 
-  {{# if class.isClassBehaviourTypeUpdatable }}
+  {{# if class.isUpdatable }}
     {{> flutter/lib/repositories/repository_class/update.dart.hbs application=application ap=ap class=class name=name }}
   {{/ if }}
 
   {{# each class.relations as |relation| }}
-      {{# if relation.isRelationBehaviourTypeRangeable }}
+      {{# if relation.isRangeable }}
           {{> flutter/lib/repositories/repository_class/relation/get_create_range.dart.hbs relation=relation class=class name=name }}
           {{> flutter/lib/repositories/repository_class/relation/get_update_range.dart.hbs relation=relation class=class name=name }}
       {{/ if }}
 
-      {{# if relation.isRelationBehaviourTypeSetable }}
+      {{# if relation.isSetable }}
         {{# if relation.isCollection }}
             {{> flutter/lib/repositories/repository_class/relation/set_collection.dart.hbs relation=relation class=class name=name }}
         {{ else }}
@@ -46,15 +46,15 @@ class {{ repositoryClassName class }} {
         {{/ if }}
       {{/ if }}
 
-      {{# if relation.isRelationBehaviourTypeUnsetable }}
+      {{# if relation.isUnsetable }}
           {{> flutter/lib/repositories/repository_class/relation/unset.dart.hbs relation=relation class=class name=name }}
       {{/ if }}
 
-      {{# if relation.isRelationBehaviourTypeAddable }}
+      {{# if relation.isAddable }}
           {{> flutter/lib/repositories/repository_class/relation/add.dart.hbs relation=relation class=class name=name }}
       {{/ if }}
 
-      {{# if relation.isRelationBehaviourTypeRemovable }}
+      {{# if relation.isRemovable }}
           {{> flutter/lib/repositories/repository_class/relation/remove.dart.hbs relation=relation class=class name=name }}
 
       {{/ if }}
