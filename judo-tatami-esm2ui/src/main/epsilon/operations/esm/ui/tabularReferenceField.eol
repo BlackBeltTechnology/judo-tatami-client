@@ -25,7 +25,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
             table = new UI!ui::Link();
             for (column in self.columns) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
-                var part = column.createFormattedFromDataColumn(application, attributeType);
+                var part = column.createColumnFromDataColumn(application, attributeType);
                 table.parts.add(part);
                 if (part.attributeType.isFilterable) {
                     table.filters.add(part.createFilter());
@@ -35,7 +35,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
             table = new UI!ui::Table();
             for (column in self.columns) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
-                var col = column.createFormattedFromDataColumn(application, attributeType);
+                var col = column.createColumnFromDataColumn(application, attributeType);
                 table.columns.add(col);
                 if (col.attributeType.isFilterable) {
                     table.filters.add(col.createFilter());
