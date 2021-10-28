@@ -1,10 +1,7 @@
 {{# if action.isCreateAction }}
-    {{# unless page.dataElement.isCollection }}
-        || ownerStore.{{ variable page.dataElement.name }} != null
-    {{/ unless }}
     {{# unless page.dataElement.isAccess }}
         {{# unless page.dataElement.isRelationKindStatic }}
-            || ownerStore.internal__updatable
+            || !ownerStore.internal__updatable
         {{/ unless }}
     {{/ unless }}
 {{/ if }}
@@ -22,9 +19,6 @@
 {{/ or }}
 
 {{# if action.isUnsetAction }}
-     {{# unless page.dataElement.isCollection }}
-         || ownerStore.{{ variable page.dataElement.name }} == null
-    {{/ unless }}
     {{# unless page.relationType.isAccess }}
         {{# unless page.relationType.isRelationKindStatic }}
             || !ownerStore.internal__updatable
