@@ -62,7 +62,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{/ if }}
 
-    {{# and relation.isRelationBehaviourTypeCreatable page.dataElement.isAccess }}
+    {{# and relation.isCreatable page.dataElement.isAccess }}
         {{> flutter/lib/ui/pages/pagetypesfragments/access_store_actions/create_action.dart.hbs page=page relation=relation }}
     {{/ and }}
 

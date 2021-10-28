@@ -786,7 +786,7 @@ public class FlutterHelper {
     }
 
     public static boolean isPageValidatable(PageDefinition page){
-        return page.getIsPageTypeCreate() || page.getIsPageTypeUpdate() || page.getIsPageTypeOperationInput();
+        return page.getIsPageTypeCreate() || page.getIsPageTypeUpdate() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutputUpdate();
     }
 
     public static boolean isActionNotNavigateToPage(Action action) {
