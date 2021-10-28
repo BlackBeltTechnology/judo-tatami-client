@@ -2,13 +2,17 @@
 {{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" numericinput.dart.hbs-----{{ page.dataElement.target.name }}-------------------------------------------------------------------------{{/ if }}
 Observer(
     builder: (_) => JudoNumericInput(
-        key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ name }}']{{/ if }},
+        key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
+        order: {{ order }},
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if isInCard }}inCard: true,{{/ if }}
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}
@@ -24,11 +28,11 @@ Observer(
         initialValue: targetStore.{{ variable attributeType.name }}?.toString(),
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
-        onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.parse(value)),
+        onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.tryParse(value)),
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }
             },
         {{/ unless }}

@@ -19,20 +19,20 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         }
         
         if (pageType == UI!ui::PageType#CREATE) {
-            if (not self.disabled) {
+            if (not self.isReadOnly) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
         }
         
         if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
-            if (not self.disabled) {
+            if (not self.isReadOnly) {
                 self.createSetUnsetActions(relationType, pageDefinition);
             }
         }
         
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
-            if (not self.disabled and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
+            if (not self.isReadOnly and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }

@@ -7,14 +7,16 @@ import java.util.function.Supplier;
 public class CheckWork implements Work {
 
     final Supplier<Boolean> check;
+    final String name;
 
-    CheckWork(Supplier<Boolean> check) {
+    CheckWork(Supplier<Boolean> check, String name) {
         this.check = check;
+        this.name = name;
     }
 
     @Override
     public String getName() {
-        return "Check TransformationContext";
+        return name;
     }
 
     @Override
@@ -23,7 +25,7 @@ public class CheckWork implements Work {
             if (check.get()) {
                 return new DefaultWorkReport(WorkStatus.COMPLETED);
             } else {
-                return new DefaultWorkReport(WorkStatus.FAILED);
+                return new DefaultWorkReport(WorkStatus.FAILED, new IllegalStateException("Failed to run: " + getName()));
             }
         } catch (Exception e) {
             return new DefaultWorkReport(WorkStatus.FAILED, e);

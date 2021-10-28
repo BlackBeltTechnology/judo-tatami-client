@@ -360,21 +360,23 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   @override
   ThemeData getSwitchThemeData(
       ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
-    return disabled
-        ? theme.copyWith(
+    if (errorMessage != null) {
+        return theme.copyWith(
             checkboxTheme: theme.checkboxTheme.copyWith(
-              fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
-              side: BorderSide(width: 2.0, color: theme.disabledColor),
+            fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
+                side: BorderSide(width: 2.0, color: theme.errorColor),
             ),
-          )
-        : errorMessage != null
-            ? theme.copyWith(
-                checkboxTheme: theme.checkboxTheme.copyWith(
-                  fillColor: MaterialStateProperty.all<Color>(theme.errorColor),
-                  side: BorderSide(width: 2.0, color: theme.errorColor),
-                ),
-              )
-            : theme;
+        );
+    }
+    if (disabled || readOnly) {
+        return theme.copyWith(
+            checkboxTheme: theme.checkboxTheme.copyWith(
+                fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
+                side: BorderSide(width: 2.0, color: theme.disabledColor),
+            ),
+        );
+    }
+    return theme;
   }
 
   @override
@@ -387,7 +389,7 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
         ),
       );
     }
-    if (disabled) {
+    if (disabled || readOnly) {
       return theme.copyWith(
         radioTheme: theme.radioTheme.copyWith(
           fillColor: MaterialStateProperty.all<Color>(theme.disabledColor),
@@ -562,9 +564,22 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
       bool mandatory,
       bool disabled,
       bool readOnly,
-      String errorMessage) {
-    return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory,
-        disabled, readOnly, errorMessage);
+      String errorMessage,
+      bool hasFocus) {
+    if (hasFocus) {
+      return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage)
+          .copyWith(
+        disabledBorder: UnderlineInputBorder(
+            borderRadius: BorderRadius.only(topLeft: Radius.circular(10.0), topRight: Radius.circular(10.0)),
+            borderSide: BorderSide(color: theme.colorScheme.secondary, width: 2)
+        ),
+        prefixIcon: prefixIcon != null ? Icon(
+          prefixIcon.icon,
+          color: theme.colorScheme.secondary,
+        ) : prefixIcon,
+      );
+    }
+    return getInputDecoration(theme, label, prefixIcon, suffixIcon, mandatory, disabled, readOnly, errorMessage);
   }
 
   @override

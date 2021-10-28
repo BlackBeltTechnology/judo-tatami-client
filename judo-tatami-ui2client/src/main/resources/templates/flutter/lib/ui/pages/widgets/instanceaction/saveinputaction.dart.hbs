@@ -10,10 +10,10 @@
         if (success) {
             if (pageConfig.operationCallSuccess != null) {
                 await pageConfig.operationCallSuccess(
-                navigation: navigation,
-                targetStore: targetStore,
-                pageStore:pageStore,
-            );
+                    navigation: navigation,
+                    targetStore: targetStore,
+                    pageStore:pageStore,
+                );
             } else {
                 navigation.close(true); // must send back true to view page to trigger refresh if the operation call is successful
             }

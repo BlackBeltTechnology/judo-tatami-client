@@ -147,7 +147,7 @@ public class FlutterHelper {
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
-        context.registerFunction("isHideByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isHideByExistsInTabs", new Class[]{TabController.class}));
+        context.registerFunction("isHiddenByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isHiddenByExistsInTabs", new Class[]{TabController.class}));
         context.registerFunction("isEnabledByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isEnabledByExistsInTabs", new Class[]{TabController.class}));
         context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
@@ -209,7 +209,7 @@ public class FlutterHelper {
         context.registerFunction("getDefaultSortColumnForLink", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumnForLink", new Class[]{Link.class}));
 
         //rest
-        context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
+        // context.registerFunction("excludedRestMethods", FlutterHelper.class.getDeclaredMethod("excludedRestMethods", new Class[]{Application.class}));
         context.registerFunction("restParamName", FlutterHelper.class.getDeclaredMethod("restParamName", new Class[]{ClassType.class, String.class}));
         context.registerFunction("restFilterName", FlutterHelper.class.getDeclaredMethod("restFilterName", new Class[]{ClassType.class, DataType.class}));
         context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
@@ -251,6 +251,7 @@ public class FlutterHelper {
         context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
         context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyClassName", FlutterHelper.class.getDeclaredMethod("pageBodyClassName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageClassName", FlutterHelper.class.getDeclaredMethod("pageClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageClassVariableName", FlutterHelper.class.getDeclaredMethod("pageClassVariableName", new Class[]{PageDefinition.class}));
@@ -270,7 +271,8 @@ public class FlutterHelper {
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
-
+        context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
+        
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
 
@@ -327,8 +329,8 @@ public class FlutterHelper {
         return !name.startsWith("_") && !name.endsWith("Operation");
     }
 
-    public static boolean isHideByExistsInTabs(TabController tabController) {
-        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getHideBy() != null);
+    public static boolean isHiddenByExistsInTabs(TabController tabController) {
+        return tabController.getTabs().stream().anyMatch(tab -> tab.getElement().getHiddenBy() != null);
     }
 
     public static boolean isEnabledByExistsInTabs(TabController tabController) {
@@ -1130,6 +1132,7 @@ public class FlutterHelper {
                 .collect(Collectors.toList());
     }
 
+    /*
     public static List<ExcludedRestMethod> excludedRestMethods(Application application) {
         List<ExcludedRestMethod> methods = new ArrayList<>();
         String baseUrl = baseUrl(application.getName());
@@ -1184,7 +1187,7 @@ public class FlutterHelper {
         });
 
         return methods;
-    }
+    }*/
 
     //repository naming
     public static String repositoryTemplateRequestMethodName(ClassType classType) {
@@ -1316,6 +1319,10 @@ public class FlutterHelper {
 
     public static String operationCallSuccessClassName(PageDefinition page) {
         return getPageClassName(page).concat("OperationCallSuccess");
+    }
+
+    public static String createCallSuccessClassName(PageDefinition page) {
+        return getPageClassName(page).concat("CreateCallSuccess");
     }
 
     public static String pageClassName(PageDefinition page) {
@@ -1483,11 +1490,21 @@ public class FlutterHelper {
     }
 
     public static int getNumberOfExtraColumns(Table table) {
-        int numberOfRowActionColumns = (int) (table.getRowActions().stream()
-                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
-                .count());
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
         int n = table.getActions().isEmpty() ? numberOfRowActionColumns : numberOfRowActionColumns - 1;
         return n < 1 ? 0 : n;
+    }
+
+    public static int getNumberOfExtraCells(Table table) {
+        int numberOfRowActionColumns = getNumberOfRowActionColumns(table);
+        int n = table.getActions().isEmpty() ? 0 : 1;
+        return numberOfRowActionColumns < n ? n : 0;
+    }
+
+    private static int getNumberOfRowActionColumns(Table table) {
+        return (int) (table.getRowActions().stream()
+                .filter(a -> !(a instanceof ViewAction) && !(a instanceof EditAction && table.getPageDefinition().getIsPageTypeOperationInput()))
+                .count());
     }
 
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {

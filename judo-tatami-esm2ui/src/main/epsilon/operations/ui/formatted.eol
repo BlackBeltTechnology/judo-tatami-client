@@ -13,6 +13,7 @@ operation UI!ui::Formatted createFilter() : UI!ui::Filter {
     filter.disabled = self.disabled;
     filter.stretch = self.stretch;
     filter.enabledBy = self.enabledBy;
+
     
     if (self.icon.isDefined()) {
         filter.createIconForLabeledElement(self.icon.name);

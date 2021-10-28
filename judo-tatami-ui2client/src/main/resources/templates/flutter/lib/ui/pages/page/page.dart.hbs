@@ -216,7 +216,7 @@ class {{ pageClassName page }} extends StatefulWidget {
                     if (snapshot.hasError) {
                         return Text("${snapshot.error}");
                     } else if (snapshot.hasData) {
-                        targetStore.updateWith(snapshot.data);
+                        targetStore.initWithDefaults(snapshot.data);
                         return layout;
                     }
                 return Column(

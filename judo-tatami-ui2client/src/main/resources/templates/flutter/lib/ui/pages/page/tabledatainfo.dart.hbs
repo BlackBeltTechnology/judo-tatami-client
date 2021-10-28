@@ -84,6 +84,11 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                     {{/ if }}
                 ),
                 {{/ each }}
+                {{# times (getNumberOfExtraCells table) }}
+                    DataCell(
+                        Text(''),
+                    ),
+                {{/ times }}
                 {{# each table.rowActions as |action| }}
                 {{# if action.isRemoveAction }}
                 DataCell(

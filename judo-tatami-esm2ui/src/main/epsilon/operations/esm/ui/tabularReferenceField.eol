@@ -57,13 +57,10 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     }
     
     table.sourceId = self.getID();
-    table.disabled = (page.pageType == UI!ui::PageType#CREATE or
-        page.pageType == UI!ui::PageType#UPDATE or
-        page.pageType == UI!ui::PageType#OPERATION_INPUT or
-        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) and
-        not (table.dataElement.memberType == UI!ui::data::MemberType#STORED and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
     
     if (table.isKindOf(UI!ui::Table)) {
+        table.disabled = (page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT) and
+              not (table.dataElement.memberType == UI!ui::data::MemberType#STORED and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
         return table.wrapAndLabelTable(page.isTablePage());
     }
     

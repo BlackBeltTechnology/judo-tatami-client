@@ -89,7 +89,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         page.addAttributeToMask(self.enabledBy);
     }
     
-    // TODO: implement here component.hideBy like enabledBy if it will exist in ESM
+    if (component.hiddenBy.isDefined()) {
+        self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
+        page.addAttributeToMask(self.hiddenBy);
+    }
 }
 
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, attributeType : UI!ui::data::AttributeType) {
@@ -99,7 +102,8 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
     self.setVisualProperties(component, application, page);
-    self.isReadOnly = self.isReadOnly or not relationType.getIsSetable();
+    self.isReadOnly = (page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) implies
+        not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION);
 }
 
 operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
