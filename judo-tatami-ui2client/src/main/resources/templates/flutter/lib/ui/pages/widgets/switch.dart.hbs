@@ -3,6 +3,7 @@
 Observer(
     builder: (_) => JudoSwitch(
         col: {{ col }},
+        order: {{ order }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
