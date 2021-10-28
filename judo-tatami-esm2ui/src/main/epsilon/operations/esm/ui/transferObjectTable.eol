@@ -4,7 +4,7 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     self.setPropertiesOfLinkAndTable(t, dataElement);
     for (column in self.columns) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
-        var col = column.createFormattedFromDataColumn(application, attributeType);
+        var col = column.createColumnFromDataColumn(application, attributeType);
         t.columns.add(col);
         if (col.attributeType.isFilterable) {
             t.filters.add(col.createFilter());
@@ -27,7 +27,7 @@ operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(app
     self.setPropertiesOfLinkAndTable(t, dataElement);
     for (column in self.columns) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
-        var part = column.createFormattedFromDataColumn(application, attributeType);
+        var part = column.createColumnFromDataColumn(application, attributeType);
         t.parts.add(part);
         if (part.attributeType.isFilterable) {
             t.filters.add(part.createFilter());
