@@ -23,7 +23,7 @@ Observer(builder: (_) {
                     disabled: true,
                 {{ else }}
                     disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-                {{/if}}
+                {{/ if }}
                 col: {{ col }},
                 {{# neq row 2.0 }}row: {{ row }} - 1,{{/ neq }}
                 {{# if isInCard }}inCard: true,{{/ if }}
@@ -74,7 +74,7 @@ Observer(builder: (_) {
                         {{# if action.isUnsetAction }}
                             {{> flutter/lib/ui/pages/widgets/instanceaction/unsetaction.dart.hbs navigation=navigation action=action page=page }}
                         {{/ if }}
-                    {{/each}}
+                    {{/ each }}
                     },
                 {{/ unless }}
                 {{# each table.rowActions as |action| }}
@@ -149,5 +149,5 @@ Padding(
     ),
 ),
 {{/ if }}
-{{/with}}
+{{/ with }}
 {{# if addDebugToTemplate }}//END associationtable.dart.hbs-----{{ dataElement.name }}---------------------------------------------------------------------------------{{/ if }}

@@ -6,5 +6,5 @@
         onPressed: {{# if disabled }}null,{{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
             () async => pageStore.remove{{ fqClass relation.name }}(targetStore, targetStore.{{ variable relation.name }}),
-        {{/if}}
+        {{/ if }}
     ) : null,

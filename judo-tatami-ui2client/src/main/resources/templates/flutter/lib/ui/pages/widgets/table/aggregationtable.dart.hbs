@@ -13,7 +13,7 @@ Observer(builder: (_) {
             disabled: true,
         {{ else }}
             disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-        {{/if}}
+        {{/ if }}
         col: {{ col }},
         {{# neq row 2.0 }}row: {{ row }} - 1,{{/ neq }}
         {{# if isInCard }}inCard: true,{{/ if }}
@@ -33,7 +33,7 @@ Observer(builder: (_) {
                 targetStore
               );
             },
-        {{/if}}
+        {{/ if }}
         {{# unless (isEmptyList table.actions) }}
             tableActions: {
                 {{# each table.actions as |action| }}
@@ -65,11 +65,11 @@ Observer(builder: (_) {
                         {{> flutter/lib/ui/pages/widgets/aggregationaction/unsetaction.dart.hbs action=action page=page relation=relation }}
                     {{/ if }}
                 ),
-                {{/each}}
+                {{/ each }}
             },
         {{/ unless }}
-        {{#each table.rowActions as |rowAction|}}
-            {{#if rowAction.isViewAction}}
+        {{# each table.rowActions as |rowAction| }}
+            {{# if rowAction.isViewAction }}
                 {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page rowAction=rowAction }}
             {{/ if }}
 

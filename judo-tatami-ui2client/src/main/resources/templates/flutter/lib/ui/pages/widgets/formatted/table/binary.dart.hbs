@@ -5,7 +5,7 @@ JudoButtonWidget(
     {{ else }}
     disabled: pageStore.pageState.disabledByLoading
         {{# if enabledBy }} || !((target{{ dataName }}?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-    {{/ if}}
+    {{/ if }}
     {{# if this.isLabelVisible }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
     {{/ if }}

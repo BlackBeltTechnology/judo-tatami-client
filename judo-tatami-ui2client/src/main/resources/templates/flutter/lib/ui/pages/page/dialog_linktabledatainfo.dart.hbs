@@ -36,7 +36,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     String getColumnFieldByIndex(int columnIndex, bool asc) {
     {{# each parts as |part| }}
         {{# if (isSortableDataType part.attributeType.dataType) }}
-        if (columnIndex == {{@index}}) {
+        if (columnIndex == {{ @index }}) {
             return '{{ variable part.attributeType.name }}';
         }
         {{/ if }}

@@ -39,10 +39,10 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
         {{~# unless page.dataElement.isAccess ~}}
             {{ storeClassName page.dataElement.owner }} ownerStore,
         {{/ unless }}
-    {{/or}}
+    {{/ or }}
     {{# or page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput }}
         {{ storeClassName page.dataElement.target }} targetStore,
-    {{/or}}
+    {{/ or }}
 });
 
 {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput }}

@@ -13,7 +13,7 @@ Observer(
             disabled: pageStore.pageState.disabledByLoading
             {{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }}
             {{> flutter/lib/ui/pages/widgets/aggregationaction/aggregation_runtime_disabled.dart.hbs action=action relation=relation }},
-        {{/ if}}
+        {{/ if }}
         {{# unless disabled }}
             onPressed:
             {{# if action.isBackAction }}
