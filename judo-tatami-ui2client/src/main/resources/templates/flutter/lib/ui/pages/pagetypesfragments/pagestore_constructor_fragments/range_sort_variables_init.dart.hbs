@@ -1,6 +1,6 @@
 {{# each container.links as |table| }}
     {{# with table.dataElement as |targetRelation| }}
-        {{# if targetRelation.isRelationBehaviourTypeRangeable }}
+        {{# if targetRelation.isRangeable }}
             {{# if (getDefaultSortColumnForLink table) }}
                 /// Rangeable (link) sorting variables init with default values
                 SortSettings {{ variable table.dataElement.name }}LinkRangeSortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass targetRelation.name }}Range',
@@ -18,7 +18,7 @@
 {{/ each }}
 {{# each container.tables as |table| }}
     {{# with table.dataElement as |targetRelation| }}
-        {{# if targetRelation.isRelationBehaviourTypeRangeable }}
+        {{# if targetRelation.isRangeable }}
             {{# if (getDefaultSortColumn table) }}
                 /// Rangeable (table) sorting variables init with default values
                 SortSettings {{ variable table.dataElement.name }}TableRangeSortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass targetRelation.name }}Range',

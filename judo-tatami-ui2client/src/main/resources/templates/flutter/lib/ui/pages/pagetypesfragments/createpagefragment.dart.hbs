@@ -1,25 +1,25 @@
 {{# if addDebugToTemplate }}//START createpagefragment.dart.hbs-----{{ page.name }}--------------------------------------------------------------------------------------{{/ if }}
-    {{# unless page.dataElement.isAccess }}
+    {{# if (isOwnerRequired page) }}
     final {{ storeClassName page.dataElement.owner }} ownerStore;
-    {{/ unless }}
+    {{/ if }}
 
-    const {{ pageClassName page }}({ Key key{{# unless page.dataElement.isAccess }}, @required this.ownerStore{{/ unless }} }) : super(key: key);
+    const {{ pageClassName page }}({ Key key{{# if (isOwnerRequired page) }}, @required this.ownerStore{{/ if }} }) : super(key: key);
 
-    {{# unless page.dataElement.isAccess }}
+    {{# if (isOwnerRequired page) }}
     @override
     _{{ pageStateClassName page }} createState() => _{{ pageStateClassName page }}(ownerStore: ownerStore);
     {{ else }}
     @override
     _{{ pageStateClassName page }} createState() => _{{ pageStateClassName page }}();
-    {{/ unless }}
+    {{/ if }}
 }
 
 class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
     final {{ storeClassName page.dataElement.target }} targetStore = {{ storeClassName page.dataElement.target }}();
-    {{# unless page.dataElement.isAccess }}
+    {{# if (isOwnerRequired page) }}
     final {{ storeClassName page.dataElement.owner }} ownerStore;
-    {{/ unless }}
+    {{/ if }}
 
     final tableService = locator<TableService>();
     final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
@@ -37,13 +37,13 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{/ if }}
 
 
-    _{{ pageStateClassName page }}({{# unless page.dataElement.isAccess }}{ @required this.ownerStore }{{/ unless }}) {
+    _{{ pageStateClassName page }}({{# if (isOwnerRequired page) }}{ @required this.ownerStore }{{/ if }}) {
         pageStore.targetStore = targetStore;
 
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
         final navigation = locator<NavigationState>();
-        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, {{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }} pageStore, pageConfig);
+        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, {{# if (isOwnerRequired page) }}ownerStore, {{/ if }} pageStore, pageConfig);
         SchedulerBinding.instance.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
             navigation.setCurrentPageActions(pageActions);});

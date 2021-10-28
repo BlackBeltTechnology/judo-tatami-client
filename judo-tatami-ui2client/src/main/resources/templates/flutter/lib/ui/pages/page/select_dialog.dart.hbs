@@ -60,7 +60,7 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 }
 
 Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}> judoSelect{{ dialogClassName page relation.name }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore{{# unless (isAccessTablePage page) }}, {{ storeClassName relation.owner }} ownerStore{{/ unless }}, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
-{{# if relation.isRelationBehaviourTypeRangeable }}
+{{# if relation.isRangeable }}
     {{# unless (isAccessTablePage page) }}
         {{# unless relation.isMemberTypeTransient }}
 

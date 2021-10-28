@@ -1,9 +1,9 @@
 @action
-Future<{{ storeClassName relation.target }}> create{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
+Future<{{ storeClassName relation.target }}> create{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
     try {
         errorMessage = null;
-        var created = await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore);
-        get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }});
+        var created = await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
+        get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
         return created;
     } on ApiException catch (error) {
         errorMessage = "Could not create {{ relation.name }}";

@@ -13,6 +13,7 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newGeneralizationBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useEntityType;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
+import java.lang.Class;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +44,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import hu.blackbelt.judo.meta.ui.Table;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.ui.*;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -57,15 +60,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
-import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.PageType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationParameterType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -392,6 +387,219 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(e3op3OutputPage.isPresent());
         assertTrue(e3op3OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op3OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
+    }
+
+    @Test
+    void testMappedOperationPage() throws Exception {
+        testName = "testMappedOperationPage";
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        DataMember outputID1 = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType mappedOutputType = newEntityTypeBuilder()
+                .withName("mappedOutputType")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(outputID1)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID1).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID1).build()).build()))
+                .build();
+        useEntityType(mappedOutputType).withMappedEntity(mappedOutputType).build();
+
+        DataMember outputID2 = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType mappedDeletableUpdatableOutputType = newEntityTypeBuilder()
+                .withName("mappedDeletableUpdatableOutputType")
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(outputID2)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID2).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID2).build()).build()))
+                .build();
+        useEntityType(mappedDeletableUpdatableOutputType).withMappedEntity(mappedDeletableUpdatableOutputType).build();
+
+        DataMember outputID3 = newDataMemberBuilder().withName("id").withDataType(str).withMemberType(MemberType.TRANSIENT).build();
+        final TransferObjectType unmappedOutputType = newTransferObjectTypeBuilder()
+                .withName("unmappedOutputType")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(outputID3)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID3).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID3).build()).build()))
+                .build();
+
+        Operation mappedOperation = newOperationBuilder().withName("op1")
+                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op1")
+                .build();
+        Operation mappedDeletableUpdatableOperation = newOperationBuilder().withName("op2")
+                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op2")
+                .build();
+        Operation unmappedOperation = newOperationBuilder().withName("op3")
+                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op3")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(true)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("e1View")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newOperationFormBuilder()
+                                                                .withName("op1")
+                                                                .withOperation("op1")
+                                                                .withShowLabel(true)
+                                                                .withLabel("op1")
+                                                                .build(),
+                                                        newOperationFormBuilder()
+                                                                .withName("op2")
+                                                                .withOperation("op2")
+                                                                .withShowLabel(true)
+                                                                .withLabel("op2")
+                                                                .build(),
+                                                        newOperationFormBuilder()
+                                                                .withName("op3")
+                                                                .withOperation("op3")
+                                                                .withShowLabel(true)
+                                                                .withLabel("op3")
+                                                                .build())
+                                                .build()))
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+        useEntityType(e1).withOperations(mappedOperation, mappedDeletableUpdatableOperation, unmappedOperation).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .withTargetDefinedCRUD(true)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, mappedOutputType, mappedDeletableUpdatableOutputType, unmappedOutputType, str).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
+        assertTrue(uiE1.isPresent());
+
+        final Optional<PageDefinition> e1op1OutputPage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(mappedOperation.getName())).findAny();
+        assertTrue(e1op1OutputPage.isPresent());
+        assertTrue(e1op1OutputPage.get().getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op1OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
+        assertTrue(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
+        assertFalse(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
+        assertFalse(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
+
+        final Optional<PageDefinition> e1op1OutputUpdatePage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(mappedOperation.getName())).findAny();
+        assertFalse(e1op1OutputUpdatePage.isPresent());
+
+        final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny();
+        assertTrue(e1op2OutputPage.isPresent());
+        assertTrue(e1op2OutputPage.get().getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
+        assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
+        assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
+        assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
+
+        final Optional<PageDefinition> e1op2OutputUpdatePage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny();
+        assertTrue(e1op2OutputUpdatePage.isPresent());
+        assertTrue(e1op2OutputUpdatePage.get().getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op2OutputUpdatePage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
+
+        final Optional<PageDefinition> e1op3OutputPage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny();
+        assertTrue(e1op3OutputPage.isPresent());
+        assertTrue(e1op3OutputPage.get().getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op3OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
+        assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
+        assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
+        assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
+
+        final Optional<PageDefinition> e1op3OutputUpdatePage = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny();
+        assertFalse(e1op3OutputUpdatePage.isPresent());
     }
     
     @Test

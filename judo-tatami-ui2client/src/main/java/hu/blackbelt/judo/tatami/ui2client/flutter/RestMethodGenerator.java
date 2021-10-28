@@ -95,7 +95,7 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodsForClassType(ClassType classType, String prefix, List<RestMethod> methods) {
-        if (classType.getIsClassBehaviourTypeTemplateable()) {
+        if (classType.getIsTemplateable()) {
             RestMethod restMethod = new RestMethod(
                     "dynamic",
                     prefix + "GetTemplate" + className(classType.getName()),
@@ -110,7 +110,7 @@ public class RestMethodGenerator {
             methods.add(restMethod);
         }
 
-        if (classType.getIsClassBehaviourTypeRefreshable()) {
+        if (classType.getIsRefreshable()) {
             // {{ fqVariable class.transferObjectTypeName }}RefreshInstance{{ fqClass name }}
             RestMethod restMethod = new RestMethod(
                     "dynamic",
@@ -128,7 +128,7 @@ public class RestMethodGenerator {
             methods.add(restMethod);
         }
 
-        if (classType.getIsClassBehaviourTypeDeletable()) {
+        if (classType.getIsDeletable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     fqVariable(classType.getTransferObjectTypeName()) + "DeleteInstance" + fqClass(classType.getName()),
@@ -144,7 +144,7 @@ public class RestMethodGenerator {
             methods.add(restMethod);
         }
 
-        if (classType.getIsClassBehaviourTypeUpdateValidatable()) {
+        if (classType.getIsUpdateValidatable()) {
             RestMethod restMethod = new RestMethod(
                     "dynamic",
                     fqVariable(classType.getTransferObjectTypeName()) + "ValidateUpdateInstance" + fqClass(classType.getName()),
@@ -161,7 +161,7 @@ public class RestMethodGenerator {
             methods.add(restMethod);
         }
 
-        if (classType.getIsClassBehaviourTypeUpdatable()) {
+        if (classType.getIsUpdatable()) {
             RestMethod restMethod = new RestMethod(
                     "dynamic",
                     fqVariable(classType.getTransferObjectTypeName()) + "UpdateInstance" + fqClass(classType.getName()),
@@ -199,7 +199,7 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodsForClassTypeRelationshipType(ClassType classType, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
-        if (relationType.getIsRelationBehaviourTypeRangeable()) {
+        if (relationType.getIsRangeable()) {
             RestMethod restMethod = new RestMethod(
                     "List<dynamic>",
                     relationPrefix + "GetRangeReference" + fqClass(relationType.getName()),
@@ -218,7 +218,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeSetable()) {
+        if (relationType.getIsSetable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationPrefix + "SetReference" + fqClass(relationType.getName()),
@@ -238,7 +238,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+        if (relationType.getIsUnsetable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationPrefix + "UnsetReference" + fqClass(relationType.getName()),
@@ -257,7 +257,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeAddable()) {
+        if (relationType.getIsAddable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationPrefix + "AddReference" + fqClass(relationType.getName()),
@@ -277,7 +277,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeRemovable()) {
+        if (relationType.getIsRemovable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationPrefix + "RemoveReference" + fqClass(relationType.getName()),
@@ -299,7 +299,7 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodsForRelationType(ClassType owner, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
-        if (relationType.getIsRelationBehaviourTypeListable() && !relationType.isIsCollection()) {
+        if (relationType.getIsListable() && !relationType.isIsCollection()) {
             RestMethod restMethod = new RestMethod(
                     "dynamic",
                     relationPrefix + "List" + fqClass(relationType.getName()),
@@ -319,7 +319,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeListable() && relationType.isIsCollection()) {
+        if (relationType.getIsListable() && relationType.isIsCollection()) {
             RestMethod restMethod = new RestMethod(
                     "List<dynamic>",
                     relationPrefix + "List" + fqClass(relationType.getName()),
@@ -339,7 +339,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeCreatable()) {
+        if (relationType.getIsCreatable()) {
             String pathFiller = owner.isIsActor() ? "/" : "/~update/";
             RestMethod restMethod = new RestMethod(
                     "dynamic",
@@ -360,7 +360,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (relationType.getIsRelationBehaviourTypeCreateValidatable()) {
+        if (relationType.getIsCreateValidatable()) {
             String pathFiller = owner.isIsActor() ? "/" : "/~update/";
             RestMethod restMethod = new RestMethod(
                     "dynamic",
@@ -383,7 +383,7 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodsForRelationTypeTargetRelationType(RelationType relationType, RelationType targetRelationType, String relationTargetPrefix, List<RestMethod> methods) {
-        if (targetRelationType.getIsRelationBehaviourTypeRangeable()) {
+        if (targetRelationType.getIsRangeable()) {
             RestMethod restMethod = new RestMethod(
                     "List<dynamic>",
                     relationTargetPrefix + "GetRangeReference" + fqClass(targetRelationType.getName()),
@@ -402,7 +402,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (targetRelationType.getIsRelationBehaviourTypeSetable()) {
+        if (targetRelationType.getIsSetable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationTargetPrefix + "SetReference" + fqClass(targetRelationType.getName()),
@@ -422,7 +422,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (targetRelationType.getIsRelationBehaviourTypeUnsetable()) {
+        if (targetRelationType.getIsUnsetable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationTargetPrefix + "UnsetReference" + fqClass(targetRelationType.getName()),
@@ -441,7 +441,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (targetRelationType.getIsRelationBehaviourTypeAddable()) {
+        if (targetRelationType.getIsAddable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationTargetPrefix + "AddReference" + fqClass(targetRelationType.getName()),
@@ -461,7 +461,7 @@ public class RestMethodGenerator {
             }
         }
 
-        if (targetRelationType.getIsRelationBehaviourTypeRemovable()) {
+        if (targetRelationType.getIsRemovable()) {
             RestMethod restMethod = new RestMethod(
                     "void",
                     relationTargetPrefix + "RemoveReference" + fqClass(targetRelationType.getName()),

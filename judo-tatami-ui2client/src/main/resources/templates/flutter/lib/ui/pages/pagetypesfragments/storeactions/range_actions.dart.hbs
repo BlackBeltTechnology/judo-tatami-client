@@ -1,7 +1,7 @@
 {{ log 'Range action generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
 {{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
-{{# if relation.isRelationBehaviourTypeRangeable }}
+{{# if relation.isRangeable }}
 
 @observable
 ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;

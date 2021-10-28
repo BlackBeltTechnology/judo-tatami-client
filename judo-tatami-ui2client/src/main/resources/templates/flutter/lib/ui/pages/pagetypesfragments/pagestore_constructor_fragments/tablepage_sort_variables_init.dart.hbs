@@ -13,7 +13,7 @@
             pageStore.{{ fqVariable relation.name }}SortAsc = {{ variable table.dataElement.name }}SortSettings.sortAsc; // TODO: JNG-2716
         {{/ if }}
 
-        {{# if relation.isRelationBehaviourTypeRangeable }}
+        {{# if relation.isRangeable }}
             // Rangeable sorting variables init with default values
             SortSettings {{ variable table.dataElement.name }}SortRangeSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass relation.name }}Range',
                 sortColumnIndex: pageConfig.{{ fqVariable relation.name }}TableConfig.sortColumnIndex,

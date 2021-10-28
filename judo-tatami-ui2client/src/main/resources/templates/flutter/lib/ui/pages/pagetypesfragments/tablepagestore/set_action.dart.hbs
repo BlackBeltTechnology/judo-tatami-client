@@ -3,7 +3,7 @@ Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} 
     try {
         errorMessage = null;
         await _actorRepository.{{ fqVariable relation.owner.name }}Set{{ fqClass relation.name }}(ownerStore, selectedStore);
-        get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }});
+        get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
     } on ApiException catch (error) {
         errorMessage = "Could not set {{ relation.name }}";
         throw error;
