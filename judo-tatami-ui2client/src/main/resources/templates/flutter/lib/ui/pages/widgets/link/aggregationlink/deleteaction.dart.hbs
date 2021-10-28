@@ -9,5 +9,5 @@
                     pageStore.delete{{ className relation.name }}{{ className relation.target.name }}(targetStore.{{ variable relation.name }}{{# unless relation.isAccess }}, targetStore{{/ unless }})
                         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
                 },
-            {{/if}}
+            {{/ if }}
     ) : null,

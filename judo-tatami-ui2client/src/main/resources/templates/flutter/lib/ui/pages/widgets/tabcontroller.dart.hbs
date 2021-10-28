@@ -17,7 +17,7 @@ Observer(
     {{# if (isEnabledByExistsInTabs this) }}
         disabledTabs: [
         {{# each tabs as |tab| }}
-            {{# if tab.element.enabledBy}}
+            {{# if tab.element.enabledBy }}
                 !((targetStore?.{{ variable tab.element.enabledBy.name }}) ?? false),
             {{ else }}
                 false,
@@ -28,7 +28,7 @@ Observer(
     {{# if (isHiddenByExistsInTabs this) }}
         hiddenTabs: [
         {{# each tabs as |tab| }}
-            {{# if tab.element.hiddenBy}}
+            {{# if tab.element.hiddenBy }}
                 targetStore?.{{ variable tab.element.hiddenBy.name }} ?? false,
             {{ else }}
                 false,
