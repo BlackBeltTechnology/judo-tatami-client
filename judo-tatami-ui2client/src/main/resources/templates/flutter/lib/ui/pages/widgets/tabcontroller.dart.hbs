@@ -4,6 +4,7 @@ Observer(
     builder: (_) => JudoTab(
         col: {{ col }},
         row: {{ row }},
+        order: {{ order }},
     {{# if (isEditOrViewPage page) }}
         tabIndex: tabService.getOrCreateTabStore('{{ getTabID this }}').tabIndex,
         setTabIndex: tabService.getOrCreateTabStore('{{ getTabID this }}').setTabIndex,
