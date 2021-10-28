@@ -15,15 +15,11 @@ JudoButtonWidget(
     {{/ if }}
     {{# unless disabled }}
         onPressed:
-        {{# if (isBinaryInputDownloadPage page) }}
             target{{ dataName }}.{{ variable attributeType.name }} != null ? () async {
                 await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }}).catchError((error) {
                 print(error);
                 ErrorHandler.showErrorSnackForBinaryInput(context, "An error occurred while downloading the file.");
             });
             } : null,
-        {{ else }}
-            null,
-        {{/ if }}
     {{/ unless }}
 ),
