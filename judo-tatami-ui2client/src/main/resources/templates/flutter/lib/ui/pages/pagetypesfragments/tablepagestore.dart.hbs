@@ -9,7 +9,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        LoadingState {{ getLoadingStateName button }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
@@ -181,6 +181,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{# if relation.isRelationBehaviourTypeUpdatable }}
         {{> flutter/lib/ui/pages/pagetypesfragments/tablepagestore/update_action.dart.hbs page=page relation=relation }}
     {{/ if }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/download_action.dart.hbs }}
     {{/ with }}
 }
 {{# if addDebugToTemplate }}//END tablepagestore.dart.hbs-----{{ page.name }}--------------------------------------------------------------------------------------------{{/ if }}
