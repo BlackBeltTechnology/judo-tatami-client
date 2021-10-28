@@ -5,7 +5,7 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     self.showIcon = showIcon;
     self.type = resolveActionType(type) ?: UI!ui::ActionType#PAGE;
     self.dataElement = dataElement;
-    self.name = dataElement.getFQName().anchor(self.resolveActionNameAnchor());
+    self.name = dataElement.getFQName().anchor(self.resolveActionNameAnchor(type));
 }
 
 operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, label: String, icon : String, fallBackIcon : String, showLabel : Boolean, showIcon : Boolean, type : Any) {
@@ -21,7 +21,7 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
 
 //save input
 operation mapSaveInputAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveInputAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveInputAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveInputAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createSaveInputAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -33,7 +33,7 @@ operation createSaveInputAction(dataElement : UI!ui::data::DataElement, label: S
 
 //save create
 operation mapSaveCreateAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveCreateAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveCreateAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveCreateAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createSaveCreateAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -45,7 +45,7 @@ operation createSaveCreateAction(dataElement : UI!ui::data::DataElement, label: 
 
 //save edit
 operation mapSaveEditAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveEditAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveEditAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveEditAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createSaveEditAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -57,7 +57,7 @@ operation createSaveEditAction(dataElement : UI!ui::data::DataElement, label: St
 
 //back
 operation mapBackAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::BackAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::BackAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::BackAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createBackAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -69,7 +69,7 @@ operation createBackAction(dataElement : UI!ui::data::DataElement, label: String
 
 //navigate to page
 operation mapNavigationToPageAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::NavigationToPageAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::NavigationToPageAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::NavigationToPageAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createNavigationToPageAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -81,7 +81,7 @@ operation createNavigationToPageAction(dataElement : UI!ui::data::DataElement, l
 
 //create
 operation mapCreateAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CreateAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CreateAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CreateAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createCreateAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -93,7 +93,7 @@ operation createCreateAction(dataElement : UI!ui::data::DataElement, label: Stri
 
 //edit
 operation mapEditAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::EditAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::EditAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::EditAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createEditAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -105,7 +105,7 @@ operation createEditAction(dataElement : UI!ui::data::DataElement, label: String
 
 //edit
 operation mapViewAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::ViewAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::ViewAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::ViewAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createViewAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -117,7 +117,7 @@ operation createViewAction(dataElement : UI!ui::data::DataElement, label: String
 
 //add
 operation mapAddAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::AddAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::AddAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::AddAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createAddAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -130,7 +130,7 @@ operation createAddAction(dataElement : UI!ui::data::DataElement, label: String,
 
 //remove
 operation mapRemoveAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::RemoveAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RemoveAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RemoveAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createRemoveAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -142,7 +142,7 @@ operation createRemoveAction(dataElement : UI!ui::data::DataElement, label: Stri
 
 //delete
 operation mapDeleteAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::DeleteAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::DeleteAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::DeleteAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createDeleteAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -154,7 +154,7 @@ operation createDeleteAction(dataElement : UI!ui::data::DataElement, label: Stri
 
 //set
 operation mapSetAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SetAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SetAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SetAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createSetAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -166,7 +166,7 @@ operation createSetAction(dataElement : UI!ui::data::DataElement, label: String,
 
 //unset
 operation mapUnsetAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::UnsetAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::UnsetAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::UnsetAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createUnsetAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -178,7 +178,7 @@ operation createUnsetAction(dataElement : UI!ui::data::DataElement, label: Strin
 
 //refresh
 operation mapRefreshAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::RefreshAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RefreshAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RefreshAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createRefreshAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -190,7 +190,7 @@ operation createRefreshAction(dataElement : UI!ui::data::DataElement, label: Str
 
 //filter
 operation mapFilterAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::FilterAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createFilterAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -202,7 +202,7 @@ operation createFilterAction(dataElement : UI!ui::data::DataElement, label: Stri
 
 //Call operation
 operation mapCallOperationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CallOperationAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CallOperationAction) and a.dataElement == dataElement);
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CallOperationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createCallOperationAction(dataElement, label, icon, showLabel, showIcon, type);
 }
 
@@ -232,55 +232,77 @@ operation resolveActionType(type : Any) {
     }
 }
 
-operation UI!ui::Action resolveActionNameAnchor() : String {
-
+operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
+    var typeName : String = resolveActionTypeName(type);
+    var actionName : String = "Action";
     if (self.isKindOf(UI!ui::SaveCreateAction)) {
-        return "SaveCreate";
+        actionName = "SaveCreate";
     }
     if (self.isKindOf(UI!ui::SaveEditAction)) {
-        return "SaveEdit";
+        actionName = "SaveEdit";
     }
     if (self.isKindOf(UI!ui::SaveInputAction)) {
-        return "SaveInput";
+        actionName = "SaveInput";
     }
     if (self.isKindOf(UI!ui::BackAction)) {
-        return "Back";
+        actionName = "Back";
     }
     if (self.isKindOf(UI!ui::NavigationToPageAction)) {
-        return "Navigate";
+        actionName = "Navigate";
     }
     if (self.isKindOf(UI!ui::CreateAction)) {
-        return "Create";
+        actionName = "Create";
     }
     if (self.isKindOf(UI!ui::EditAction)) {
-        return "Edit";
+        actionName = "Edit";
     }
     if (self.isKindOf(UI!ui::ViewAction)) {
-        return "View";
+        actionName = "View";
     }
     if (self.isKindOf(UI!ui::AddAction)) {
-        return "Add";
+        actionName = "Add";
     }
     if (self.isKindOf(UI!ui::RemoveAction)) {
-        return "Remove";
+        actionName = "Remove";
     }
     if (self.isKindOf(UI!ui::DeleteAction)) {
-        return "Delete";
+        actionName = "Delete";
     }
     if (self.isKindOf(UI!ui::SetAction)) {
-        return "Set";
+        actionName = "Set";
     }
     if (self.isKindOf(UI!ui::UnsetAction)) {
-        return "Unset";
+        actionName = "Unset";
     }
     if (self.isKindOf(UI!ui::RefreshAction)) {
-        return "Refresh";
+        actionName = "Refresh";
     }
     if (self.isKindOf(UI!ui::FilterAction)) {
-        return "Filter";
+        actionName = "Filter";
     }
     if (self.isKindOf(UI!ui::CallOperationAction)) {
-        return "CallOperation";
+        actionName = "CallOperation";
     }
-    return "Action";
+    return typeName + actionName;
+}
+
+operation resolveActionTypeName(type : Any) : String  {
+    if (type.isDefined()) {
+        if (type == UI!ui::ActionType#PAGE) {
+            return "Page";
+        }
+        if (type == UI!ui::ActionType#TABLE) {
+            return "Table";
+        }
+        if (type == UI!ui::ActionType#ROW) {
+            return "Row";
+        }
+        if (type == UI!ui::ActionType#LINK) {
+            return "Link";
+        }
+        if (type == UI!ui::ActionType#BUTTON) {
+            return "Button";
+        }
+    }
+    return "";
 }

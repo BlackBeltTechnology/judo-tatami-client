@@ -13,7 +13,7 @@ Observer(
 {{/ if}}
         (
         {{# if (isActionNotNavigateToPage action) }}
-            loadingState: pageStore.{{ variable button.name }}LoadingState,
+            loadingState: pageStore.{{ getLoadingStateName button }},
         {{/ if }}
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         order: {{ order }},
