@@ -32,7 +32,7 @@ return Observer(builder: (_) {
                             , pageStore
                             , pageConfig
 
-                            {{~# if (isInputWidgetMapNeed page) ~}}
+                            {{~# if (isInputWidgetMapNeeded page) ~}}
                             , inputWidgetKeyMap
                             {{~/ if ~}}
                         );
@@ -48,7 +48,7 @@ return Observer(builder: (_) {
                             , pageStore
                             , pageConfig
 
-                            {{~# if (isInputWidgetMapNeed page) ~}}
+                            {{~# if (isInputWidgetMapNeeded page) ~}}
                             , inputWidgetKeyMap
                             {{~/ if ~}}
                     );

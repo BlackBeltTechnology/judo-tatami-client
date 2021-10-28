@@ -37,7 +37,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
         {{/ each }}
     }.asObservable();
 
-    {{# if page.dataElement.target.isClassBehaviourTypeTemplateable }}
+    {{# if page.dataElement.target.isTemplateable }}
         @action
         Future<{{ storeClassName page.dataElement.target }}> getDefaults() async {
             try {

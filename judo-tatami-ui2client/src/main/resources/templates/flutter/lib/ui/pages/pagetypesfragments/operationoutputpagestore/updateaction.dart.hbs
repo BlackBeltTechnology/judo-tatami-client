@@ -1,13 +1,13 @@
 @action
-Future<void> update{{ className relation.target.name }}({{ storeClassName relation.target }} newTargetStore, {{ storeClassName relation.target }} oldTargetStore) async {
+Future<void> update{{ className operation.target.name }}({{ storeClassName operation.target }} newTargetStore, {{ storeClassName operation.target }} oldTargetStore) async {
     try {
         errorMessage = null;
-        await _actorRepository.{{ fqVariable relation.target.name }}Update(newTargetStore);
+        await _actorRepository.{{ fqVariable operation.target.name }}Update(newTargetStore);
     {{# if (isRefreshablePage page) }}
-        await refresh{{ className relation.target.name }}(oldTargetStore);
+        await refresh{{ className operation.target.name }}(oldTargetStore);
     {{/ if }}
     } on ApiException catch (error) {
-        errorMessage = "Could not update {{ variable relation.target.name }}";
+        errorMessage = "Could not update {{ variable operation.target.name }}";
         throw error;
     }
 }

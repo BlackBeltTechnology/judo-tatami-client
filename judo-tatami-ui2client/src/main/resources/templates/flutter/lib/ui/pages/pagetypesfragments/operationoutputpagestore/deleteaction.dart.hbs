@@ -1,10 +1,10 @@
 @action
-Future<void> delete{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
+Future<void> delete{{ className operation.target.name }}({{ storeClassName operation.target }} targetStore) async {
     try {
         errorMessage = null;
-        await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
+        await _actorRepository.{{ fqVariable operation.target.name }}Delete(targetStore);
     } on ApiException catch (error) {
-        errorMessage = "Could not delete {{ variable relation.name }}";
+        errorMessage = "Could not delete {{ variable operation.target.name }}";
         throw error;
     }
 }

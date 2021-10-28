@@ -1,10 +1,10 @@
 @action
-Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
+Future<void> refresh{{ className operation.target.name }}({{ storeClassName operation.target }} targetStore) async {
     try {
         errorMessage = null;
-        targetStore.updateWith(await _actorRepository.{{ fqVariable relation.target.name }}GetByIdentifier(targetStore));
+        targetStore.updateWith(await _actorRepository.{{ fqVariable operation.target.name }}GetByIdentifier(targetStore));
     } on ApiException catch (error) {
-        errorMessage = "Could not refresh {{ variable relation.target.name }}";
+        errorMessage = "Could not refresh {{ variable operation.target.name }}";
         throw error;
     }
 }

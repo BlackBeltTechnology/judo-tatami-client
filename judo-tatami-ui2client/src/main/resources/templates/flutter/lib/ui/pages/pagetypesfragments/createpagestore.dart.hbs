@@ -36,7 +36,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ each }}
     }.asObservable();
 
-    {{# if relation.target.isClassBehaviourTypeTemplateable }}
+    {{# if relation.target.isTemplateable }}
     @action
     Future<{{ storeClassName relation.target }}> getDefaults() async {
         try {
@@ -48,12 +48,12 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
     {{/if}}
 
-    {{# if relation.isRelationBehaviourTypeCreateValidatable }}
+    {{# if relation.isCreateValidatable }}
     @action
-    Future<{{ storeClassName relation.target }}> validate({{# unless page.dataElement.isAccess }}{{ storeClassName relation.owner }} ownerStore, {{/ unless }}{{ storeClassName relation.target }} targetStore) async {
+    Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
         try {
             errorMessage = null;
-            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# unless page.dataElement.isAccess }}ownerStore, {{/ unless }}targetStore);
+            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
         } on ApiException catch (error) {
             errorMessage = "Could not validate {{ relation.name }}";
             throw error;
@@ -62,7 +62,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{/ if }}
 
-    {{# and relation.isRelationBehaviourTypeCreatable page.dataElement.isAccess }}
+    {{# and relation.isCreatable page.dataElement.isAccess }}
         {{> flutter/lib/ui/pages/pagetypesfragments/access_store_actions/create_action.dart.hbs page=page relation=relation }}
     {{/ and }}
 

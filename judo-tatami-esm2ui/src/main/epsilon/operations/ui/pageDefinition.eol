@@ -1,6 +1,7 @@
 operation UI!ui::PageDefinition calculateActions(application : UI!ui::Application, preview : Boolean) {
     var relationType = self.getRelationType();
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
+    var isMappedOperationTarget = self.getOperationParameterType().isDefined() and self.getOperationParameterType().target.isMapped;
 
     if (self.pageType == UI!ui::PageType#CREATE) {
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
@@ -11,6 +12,49 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
         self.actions.add(mapSaveEditAction(relationType, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
     }
+
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
+        var operationParameter = self.getOperationParameterType();
+
+        self.actions.add(mapBackAction(operationParameter, self, "Back", "arrow_back", true, true, UI!ui::ActionType#PAGE));
+        self.actions.add(mapSaveEditAction(operationParameter, self, "Save", "save", true, true, UI!ui::ActionType#PAGE));
+    }
+
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget) {
+        var operationParameter = self.getOperationParameterType();
+
+        self.actions.add(mapRefreshAction(operationParameter, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
+
+        if (operationParameter.getIsDeletable()) {
+            self.actions.add(mapDeleteAction(operationParameter, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
+        }
+
+        if (operationParameter.getIsUpdatable()) {
+            var action = mapEditAction(operationParameter, self, "Edit", "edit", true, true, UI!ui::ActionType#PAGE);
+
+            if (preview) {
+                action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
+                self.actions.add(action);
+            } else {
+                var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#OPERATION_OUTPUT_UPDATE and p.dataElement == operationParameter);
+                if (page.isDefined()) {
+                    action.target = page;
+                    self.actions.add(action);
+                } else {
+                    delete action;
+                    log.warn("No update page defined for: " + self.name + " - " + operationParameter.eContainer.name + ".");
+                }
+            }
+
+        }
+
+        for (container in self.containers) {
+            var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
+            var action = mapBackAction(operationParameter, self, "Ok", "check", true, true, UI!ui::ActionType#PAGE);
+            buttonGroup.children.add(createGeneratedActionButton("ok", "Ok", "check", action));
+            self.actions.add(action);
+        }
+    }
     
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
         
@@ -19,11 +63,11 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", true, true, UI!ui::ActionType#PAGE));
 
-        if (relationType.getIsRelationBehaviourTypeDeletable()) {
+        if (relationType.getIsDeletable()) {
             self.actions.add(mapDeleteAction(relationType, self, "Delete", "delete_forever", true, true, UI!ui::ActionType#PAGE));
         }
         
-        if (relationType.getIsRelationBehaviourTypeUpdatable()) {
+        if (relationType.getIsUpdatable()) {
             var action = mapEditAction(relationType, self, "Edit", "edit", true, true, UI!ui::ActionType#PAGE);
             
             if (preview) {
@@ -40,7 +84,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
                 }
             }
             
-            }
+        }
     }
     
     if (self.pageType == UI!ui::PageType#TABLE or (dashboard and relationType.isCollection)) {
@@ -58,7 +102,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(mapFilterAction(relationType, self, "Add Filter", "filter_alt", true, true, UI!ui::ActionType#PAGE));
         }
         
-        if (relationType.getIsRelationBehaviourTypeCreatable()) {
+        if (relationType.getIsCreatable()) {
             var action = mapCreateAction(relationType, self, "Create", "note_add", true, true, UI!ui::ActionType#PAGE);
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
@@ -75,20 +119,20 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             }
         }
         
-        if (relationType.getIsRelationBehaviourTypeSetable()) {
+        if (relationType.getIsSetable()) {
             self.actions.add(mapSetAction(relationType, self, "Select", "link", true, true, UI!ui::ActionType#PAGE));
         }
-        if (relationType.getIsRelationBehaviourTypeUnsetable()) {
+        if (relationType.getIsUnsetable()) {
             self.actions.add(mapUnsetAction(relationType, self, "Unselect", "link_off", true, true, UI!ui::ActionType#PAGE));
         }
-        if (relationType.getIsRelationBehaviourTypeAddable()) {
+        if (relationType.getIsAddable()) {
             self.actions.add(mapAddAction(relationType, self, "Add", "add_link", true, true, UI!ui::ActionType#PAGE));
         }
         
         //TODO: if data element of table is not relation type, data element is parameter type - review this case
     }
     
-    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT) {
+    if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
         for (container in self.containers) {
             var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
             var action = mapBackAction(self.getOperationParameterType(), self, "Ok", "check", true, true, UI!ui::ActionType#PAGE);
@@ -159,10 +203,10 @@ operation UI!ui::PageDefinition updateRelationPageContent() {
 operation UI!ui::PageDefinition hasInstanceActions() : Boolean {
     var relationType = self.getRelationType();
     return not relationType.isAccess or
-        relationType.getIsRelationBehaviourTypeCreatable() or
-        relationType.getIsRelationBehaviourTypeSetable() or
-        relationType.getIsRelationBehaviourTypeUnsetable() or
-        relationType.getIsRelationBehaviourTypeAddable();
+        relationType.getIsCreatable() or
+        relationType.getIsSetable() or
+        relationType.getIsUnsetable() or
+        relationType.getIsAddable();
 }
 
 operation UI!ui::PageDefinition isTablePage() : Boolean {

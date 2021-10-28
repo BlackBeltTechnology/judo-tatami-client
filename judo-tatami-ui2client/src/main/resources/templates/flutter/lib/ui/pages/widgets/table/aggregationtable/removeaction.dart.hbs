@@ -1,5 +1,5 @@
 removeAction: targetStore.internal__updatable ? (element) {
-    {{# if relation.isRelationBehaviourTypeRemovable }}
+    {{# if relation.isRemovable }}
         pageStore.remove{{ fqClass relation.name }}(targetStore, element);
     {{ else }}
         var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})

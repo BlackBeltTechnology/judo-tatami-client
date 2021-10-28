@@ -1,0 +1,53 @@
+{{# if addDebugToTemplate }}//START mappedoutputpagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
+    {{# if (isPageWithIdParam page application) }}
+        final String idParam;
+    {{ else }}
+        final {{ storeClassName page.dataElement.target }} targetStore;
+    {{/ if }}
+    {{# if (isOwnerRequired page) }}
+        final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+    
+    const {{ pageClassName page }}({Key key{{# if (isPageWithIdParam page application) }}, @PathParam('id') this.idParam{{ else }}, @required this.targetStore{{/ if }}{{# if (isOwnerRequired page) }}, @required this.ownerStore{{/ if }} }) : super(key: key);
+    
+    @override
+    State<StatefulWidget> createState() => _{{ pageStateClassName page }}({{# if (isPageWithIdParam page application) }}idParam: idParam{{ else  }}targetStore: targetStore{{/ if }}{{# if (isOwnerRequired page) }}, ownerStore: ownerStore{{/ if }});
+}
+
+class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
+    {{# if (isPageWithIdParam page application) }}
+        final String idParam;
+    {{/ if }}
+        {{ storeClassName page.dataElement.target }} targetStore;
+    {{# if (isOwnerRequired page) }}
+        final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+
+    final tableService = locator<TableService>();
+    final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
+    
+    _{{ pageStateClassName page }}({ {{# if (isPageWithIdParam page application) }}this.idParam{{ else }}@required this.targetStore{{/ if }}{{# if (isOwnerRequired page) }}, @required this.ownerStore{{/ if }} }){
+        final navigation = locator<NavigationState>();
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
+        {{# if page.dataElement.target.isRefreshable }}
+            {{# if (isPageWithIdParam page application) }}
+                targetStore = {{ storeClassName page.dataElement.target }}();
+                targetStore.internal__signedIdentifier = idParam;
+            {{/ if }}
+            pageStore.targetStore = targetStore;
+            pageActions = {{ pageActionsClassName page }}(navigation, targetStore, {{# if (isOwnerRequired page) }}ownerStore, {{/ if }} pageStore, pageConfig);
+            pageStore
+                .refresh{{ className page.dataElement.target.name }}(targetStore)
+                    .then((_) {
+                        navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
+                        navigation.setCurrentPageActions(pageActions);
+                        pageStore.initSortAggregatedLists();
+                    })
+                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{/ if }}
+    }
+        {{# if addDebugToTemplate }}//END mappedoutputpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}
