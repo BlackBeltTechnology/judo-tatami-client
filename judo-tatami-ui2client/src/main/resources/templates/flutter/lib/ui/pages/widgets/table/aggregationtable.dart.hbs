@@ -5,6 +5,10 @@ Observer(builder: (_) {
     var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
     return JudoTable(
         key: UniqueKey(),
+        order: {{ order }},
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else }}

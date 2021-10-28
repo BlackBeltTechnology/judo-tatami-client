@@ -3,11 +3,15 @@
 Observer(
     builder: (_) => JudoRadio<{{ className attributeType.dataType.name }}>(
         key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
+        order: {{ order }},
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}

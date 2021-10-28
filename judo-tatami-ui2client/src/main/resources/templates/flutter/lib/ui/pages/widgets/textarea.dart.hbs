@@ -3,6 +3,7 @@
 Observer(
     builder: (_) => JudoInputText(
         key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
+        order: {{ order }},
         {{# if (isPageValidatable page) }}
         errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
@@ -11,6 +12,9 @@ Observer(
         multiline: true,
         {{# if isInCard }}inCard: true,{{/ if }}
         maxLength: {{ attributeType.dataType.maxLength }} ?? 250,
+        {{# if hiddenBy }}
+            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else if enabledBy }}
