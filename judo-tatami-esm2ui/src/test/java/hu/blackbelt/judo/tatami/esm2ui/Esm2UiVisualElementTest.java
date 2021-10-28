@@ -862,13 +862,13 @@ public class Esm2UiVisualElementTest {
         
         assertTrue(uiTable1.getChildren().get(0) instanceof Label);
         assertTrue(uiTable1.getChildren().get(1) instanceof Table);
-        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(idE4.getName())));
-        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(nameE4.getName())));
+        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
+        assertTrue(((Table)uiTable1.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
         
         assertTrue(uiTable2.getChildren().get(0) instanceof Label);
         assertTrue(uiTable2.getChildren().get(1) instanceof Table);
-        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(idE4.getName())));
-        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c instanceof Formatted && ((Formatted) c).getAttributeType().getName().equals(nameE4.getName())));
+        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
+        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
     }
     
     @Test 

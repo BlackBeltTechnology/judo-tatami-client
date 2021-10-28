@@ -1088,13 +1088,20 @@ public class FlutterHelper {
     }
 
     public static DefaultSortColumn getDefaultSortColumn(Table table) {
-        EList<VisualElement> columns = table.getColumns();
+        Column sortColumn = table.getDefaultSortColumn();
+        if (sortColumn != null) {
+            return new DefaultSortColumn(
+                    table.getColumns().indexOf(sortColumn),
+                    variable(sortColumn.getAttributeType().getName()),
+                    sortColumn.getSort() == Sort.ASC
+            );
+        }
+
+        EList<Column> columns = table.getColumns();
         for (int idx = 0; idx < columns.size(); idx++) {
-            if (columns.get(idx) instanceof Formatted) {
-                AttributeType type = ((Formatted) columns.get(idx)).getAttributeType();
-                if (isSortableDataType(type.getDataType())) {
-                    return new DefaultSortColumn(idx, variable(type.getName()), false);
-                }
+            AttributeType type = columns.get(idx).getAttributeType();
+            if (isSortableDataType(type.getDataType())) {
+                return new DefaultSortColumn(idx, variable(type.getName()), false);
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
@@ -1102,13 +1109,20 @@ public class FlutterHelper {
     }
 
     public static DefaultSortColumn getDefaultSortColumnForLink(Link link) {
-        EList<VisualElement> parts = link.getParts();
+        Column sortColumn = link.getDefaultSortColumn();
+        if (sortColumn != null) {
+            return new DefaultSortColumn(
+                    link.getColumns().indexOf(sortColumn),
+                    variable(sortColumn.getAttributeType().getName()),
+                    sortColumn.getSort() == Sort.ASC
+            );
+        }
+
+        EList<Column> parts = link.getParts();
         for (int idx = 0; idx < parts.size(); idx++) {
-            if (parts.get(idx) instanceof Formatted) {
-                AttributeType type = ((Formatted) parts.get(idx)).getAttributeType();
-                if (isSortableDataType(type.getDataType())) {
-                    return new DefaultSortColumn(idx, variable(type.getName()), false);
-                }
+            AttributeType type = parts.get(idx).getAttributeType();
+            if (isSortableDataType(type.getDataType())) {
+                return new DefaultSortColumn(idx, variable(type.getName()), false);
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
