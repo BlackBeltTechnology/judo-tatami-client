@@ -1,9 +1,9 @@
 {{# if action.isCreateAction }}
-    {{# unless page.dataElement.isAccess }}
+    {{# if (isOwnerRequired page) }}
         {{# unless page.dataElement.isRelationKindStatic }}
             || !ownerStore.internal__updatable
         {{/ unless }}
-    {{/ unless }}
+    {{/ if }}
 {{/ if }}
 
 {{# if action.isDeleteAction }}
@@ -15,13 +15,13 @@
 {{/ if }}
 
 {{# or action.isAddAction action.isSetAction }}
-    {{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }}|| !ownerStore.internal__updatable{{/ unless }}{{/ unless }}
+    {{# if (isOwnerRequired page) }}{{# unless page.dataElement.isRelationKindStatic }}|| !ownerStore.internal__updatable{{/ unless }}{{/ if }}
 {{/ or }}
 
 {{# if action.isUnsetAction }}
-    {{# unless page.relationType.isAccess }}
-        {{# unless page.relationType.isRelationKindStatic }}
+    {{# if (isOwnerRequired page) }}
+        {{# unless page.dataElement.isRelationKindStatic }}
             || !ownerStore.internal__updatable
         {{/ unless }}
-    {{/ unless }}
+    {{/ if }}
 {{/ if }}

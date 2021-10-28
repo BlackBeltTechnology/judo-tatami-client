@@ -23,14 +23,18 @@ class {{ pageActionsClassName page }} extends PageActions {
     {{# if page.isPageTypeCreate }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/createpagefragment.dart.hbs }}
     {{/ if }}
-    {{# if page.isPageTypeUpdate }}
+    {{~# or page.isPageTypeUpdate page.isPageTypeOperationOutputUpdate ~}}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/editpagefragment.dart.hbs }}
-    {{/ if }}
+    {{/ or }}
     {{# if page.isPageTypeOperationInput }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationinputpagefragment.dart.hbs }}
     {{/ if }}
     {{# if page.isPageTypeOperationOutput }}
-        {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
+        {{# if page.dataElement.target.isMapped }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/mappedoutputpagefragment.dart.hbs }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/operationoutputpagefragment.dart.hbs }}
+        {{/ if }}
     {{/ if }}
     {{# if page.isPageTypeDashboard }}
         {{# if page.relationType.isCollection }}

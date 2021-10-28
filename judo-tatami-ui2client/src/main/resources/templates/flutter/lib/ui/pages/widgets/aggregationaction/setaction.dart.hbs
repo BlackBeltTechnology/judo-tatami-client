@@ -1,7 +1,7 @@
 () async {
     var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
     if (selected != null) {
-        {{# if relation.isRelationBehaviourTypeSetable }}
+        {{# if relation.isSetable }}
             pageStore.set{{ fqClass relation.name }}(targetStore, selected)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         {{ else }}

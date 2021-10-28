@@ -47,6 +47,14 @@ Observer(builder: (_) {
                     {{# if action.isIconVisible }}
                         icon: Icon(getIconByString('{{ action.icon.name }}')),
                     {{/ if }}
+
+                    {{# if action.disabled }}
+                        disabled: true,
+                    {{ else }}
+                        disabled: pageStore.pageState.disabledByLoading
+                        {{# if action.enabledBy }} || !((targetStore?.{{ variable action.enabledBy.name }}) ?? false){{/ if }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/aggregation_runtime_disabled.dart.hbs action=action relation=relation }},
+                    {{/ if }}
                     
                         onSelected:
                     {{# if action.isCreateAction }}

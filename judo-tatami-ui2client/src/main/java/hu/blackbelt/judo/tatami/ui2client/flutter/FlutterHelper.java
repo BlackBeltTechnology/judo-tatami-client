@@ -163,7 +163,7 @@ public class FlutterHelper {
         context.registerFunction("isStringType", FlutterHelper.class.getDeclaredMethod("isStringType", new Class[]{DataType.class}));
         context.registerFunction("isBooleanType", FlutterHelper.class.getDeclaredMethod("isBooleanType", new Class[]{DataType.class}));
         context.registerFunction("isNumericType", FlutterHelper.class.getDeclaredMethod("isNumericType", new Class[]{DataType.class}));
-        context.registerFunction("isInputWidgetMapNeed", FlutterHelper.class.getDeclaredMethod("isInputWidgetMapNeed", new Class[]{PageDefinition.class}));
+        context.registerFunction("isInputWidgetMapNeeded", FlutterHelper.class.getDeclaredMethod("isInputWidgetMapNeeded", new Class[]{PageDefinition.class}));
         context.registerFunction("isSingleRelationDashboardPage", FlutterHelper.class.getDeclaredMethod("isSingleRelationDashboardPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCollectionRelationDashboardPage", FlutterHelper.class.getDeclaredMethod("isCollectionRelationDashboardPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isBookmarkablePage", FlutterHelper.class.getDeclaredMethod("isBookmarkablePage", new Class[]{PageDefinition.class, Application.class}));
@@ -194,6 +194,7 @@ public class FlutterHelper {
         context.registerFunction("getViewActionFromTablePage", FlutterHelper.class.getDeclaredMethod("getViewActionFromTablePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isNavigateToSingleAssociationPage", FlutterHelper.class.getDeclaredMethod("isNavigateToSingleAssociationPage", new Class[]{Action.class}));
         context.registerFunction("isRefreshablePage", FlutterHelper.class.getDeclaredMethod("isRefreshablePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isOwnerRequired", FlutterHelper.class.getDeclaredMethod("isOwnerRequired", new Class[]{PageDefinition.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -286,10 +287,10 @@ public class FlutterHelper {
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
-        if (page.getIsPageTypeCreate() && page.getRelationType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+        if (page.getIsPageTypeCreate() && page.getRelationType().getTarget().getIsTemplateable()) {
             return true;
         }
-        if (page.getIsPageTypeOperationInput() && page.getOperationParameterType().getTarget().getIsClassBehaviourTypeTemplateable()) {
+        if (page.getIsPageTypeOperationInput() && page.getOperationParameterType().getTarget().getIsTemplateable()) {
             return true;
         }
         return false;
@@ -384,9 +385,25 @@ public class FlutterHelper {
     }
 
     public static boolean isRefreshablePage(PageDefinition page) {
-        return page.getDataElement() instanceof RelationType &&
-                ((RelationType) page.getDataElement()).getIsRelationBehaviourTypeRefreshable() &&
+        if (page.getDataElement() instanceof RelationType) {
+            return ((RelationType) page.getDataElement()).getIsRefreshable() &&
                 ((RelationType) page.getDataElement()).getTarget().isIsMapped();
+        }
+
+        if (page.getDataElement() instanceof OperationParameterType) {
+            return page.getOperationParameterType().getIsRefreshable() &&
+                page.getOperationParameterType().getTarget().isIsMapped();
+        }
+
+        return false;
+    }
+
+    public static boolean isOwnerRequired(PageDefinition page) {
+        if (page.getDataElement() instanceof RelationType) {
+            return !((RelationType) page.getDataElement()).isIsAccess(); // TODO: static relation?
+        } else {
+            return false;
+        }
     }
 
     public static String crossAxisAlignment(Flex flex) {
@@ -711,8 +728,8 @@ public class FlutterHelper {
         return type instanceof BinaryType;
     }
 
-    public static boolean isInputWidgetMapNeed (PageDefinition page) {
-        return page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeCustom() || page.getIsPageTypeOperationInput() ;
+    public static boolean isInputWidgetMapNeeded(PageDefinition page) {
+        return page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeCustom() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutputUpdate();
     }
 
     public static String multiplyCol(Double col) {
@@ -795,7 +812,7 @@ public class FlutterHelper {
     }
 
     public static boolean isPageValidatable(PageDefinition page){
-        return page.getIsPageTypeCreate() || page.getIsPageTypeUpdate() || page.getIsPageTypeOperationInput();
+        return page.getIsPageTypeCreate() || page.getIsPageTypeUpdate() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutputUpdate();
     }
 
     public static boolean isActionNotNavigateToPage(Action action) {
@@ -848,7 +865,7 @@ public class FlutterHelper {
     }
 
     public static boolean isRefreshViewTypePage(PageDefinition page) {
-        return page.getIsPageTypeView() || isSingleRelationDashboardPage(page);
+        return page.getIsPageTypeView() || isSingleRelationDashboardPage(page) || (page.getIsPageTypeOperationOutput() && page.getOperationParameterType().getTarget().isIsMapped());
     }
 
     public static boolean isRefreshTableTypePage(PageDefinition page) {
@@ -1013,10 +1030,10 @@ public class FlutterHelper {
     }
 
     public static String getPageTypePath(PageDefinition page) {
-        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT))) {
+        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
             return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
-        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT)){
+        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE)){
             OperationType dataElement = (OperationType) (page.getDataElement().eContainer());
             return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
         }
@@ -1073,7 +1090,7 @@ public class FlutterHelper {
         for (ClassType classType: classes) {
             for (RelationType relationType: classType.getRelations()) {
                 String targetFqName = relationType.getTarget().getFQName();
-                if (relationType.getIsRelationBehaviourTypeRangeable() && !storedFQNames.contains(targetFqName)) {
+                if (relationType.getIsRangeable() && !storedFQNames.contains(targetFqName)) {
                     ownerAndRelationships.add(new OwnerAndRelationship(classType, relationType));
                     storedFQNames.add(targetFqName);
                 }
@@ -1302,10 +1319,10 @@ public class FlutterHelper {
     //page store naming
 
     private static String getPageClassName(PageDefinition page) {
-        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT))) {
+        if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
             return getClassName(dataElement).concat(getCamelCaseVersion(page.getPageType().toString().toLowerCase()));
-        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT)){
+        } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE)) {
             OperationType dataElement = (OperationType) (page.getDataElement().eContainer());
             return getClassName(dataElement).concat(getCamelCaseVersion(page.getPageType().toString().toLowerCase()));
         }
@@ -1470,7 +1487,7 @@ public class FlutterHelper {
             if (tables.get(0) instanceof Table) {
                 return ((List<Table>) tables).stream()
                         .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
-                        .filter(table -> ((RelationType) table.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .filter(table -> ((RelationType) table.getDataElement()).getIsRangeable())
                         .collect(Collectors.toList());
             }
         }
@@ -1482,7 +1499,7 @@ public class FlutterHelper {
             if (links.get(0) instanceof Link) {
                 return ((List<Link>) links).stream()
                         .filter(link -> !isViewTypePage(link.getPageDefinition()) && link.getPageContainer().getLayoutType().isDefault())
-                        .filter(link -> ((RelationType) link.getDataElement()).getIsRelationBehaviourTypeRangeable())
+                        .filter(link -> ((RelationType) link.getDataElement()).getIsRangeable())
                         .collect(Collectors.toList());
             }
         }

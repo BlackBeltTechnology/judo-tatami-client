@@ -1,14 +1,15 @@
-{{# if page.dataElement.isRelationBehaviourTypeRefreshable }}
-    {{# if (isRefreshViewTypePage page) }}
-        () async {
-            await pageStore.refresh{{ className page.relationType.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        }
-    {{/ if }}
-    {{# if (isRefreshTableTypePage page) }}
-        () async {
-            await pageStore.get{{ className page.relationType.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        }
-    {{/ if }}
+{{# and page.dataElement.target.isRefreshable (isRefreshViewTypePage page) }}
+    () async {
+        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    }
 {{ else }}
-    null
-{{/ if }}
+    {{# and page.dataElement.isRefreshable (isRefreshTableTypePage page) }}
+        () async {
+        await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        }
+    {{ else }}
+        null
+    {{/ and }}
+{{/ and }}
+
+

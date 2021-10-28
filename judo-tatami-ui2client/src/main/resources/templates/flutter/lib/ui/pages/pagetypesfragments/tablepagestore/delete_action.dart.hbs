@@ -3,7 +3,7 @@ Future<void> delete{{ className relation.target.name }}({{ storeClassName relati
     try {
         errorMessage = null;
         await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
-        get{{ fqClass relation.name }}({{# unless page.dataElement.isAccess }}ownerStore{{/ unless }});
+        get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
     } on ApiException catch (error) {
         errorMessage = "Could not delete {{ relation.target.name }}";
         throw error;
