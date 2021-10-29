@@ -18,7 +18,7 @@
 {{/ if }}
 
 {{# or action.isAddAction action.isSetAction }}
-    {{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }}|| !ownerStore.internal__updatable{{/ unless }}{{/ unless }}
+    {{# unless page.dataElement.isAccess }}{{# unless page.dataElement.isRelationKindStatic }}|| !ownerStore.internal__updatable!{{/ unless }}{{/ unless }}
 {{/ or }}
 
 {{# if action.isUnsetAction }}
@@ -27,7 +27,7 @@
     {{/ unless }}
     {{# unless page.relationType.isAccess }}
         {{# unless page.relationType.isRelationKindStatic }}
-            || !ownerStore.internal__updatable
+            || !ownerStore.internal__updatable!
         {{/ unless }}
     {{/ unless }}
 {{/ if }}

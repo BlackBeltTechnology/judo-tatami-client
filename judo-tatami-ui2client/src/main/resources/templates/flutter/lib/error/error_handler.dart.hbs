@@ -8,6 +8,7 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
+import 'package:auto_route/auto_route.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_message.dart';
@@ -81,7 +82,7 @@ class ErrorHandler {
             ErrorHandler? selectedError = errorList.firstWhere((error) => error.location == attribute, orElse: () => null as dynamic);
             if (selectedError != null) {
               errorList.removeWhere((error) => error.location == selectedError.location);
-              errorMessage.setMessage(AppLocalizations.of(context).lookUpValue(context, selectedError.message!));
+              errorMessage.setMessage(AppLocalizations.of(context)!.lookUpValue(context, selectedError.message!));
               fieldErrorsExist = true;
             } else {
               errorMessage.clearMessage();
@@ -89,25 +90,24 @@ class ErrorHandler {
           });
 
           if (fieldErrorsExist) {
-            _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Please make sure all fields are filled in correctly.'), ErrorLevel.error, customSnackDuration: Duration(seconds: 2));
+            _showJudoSnack(context, AppLocalizations.of(context)!.lookUpValue(context, 'Please make sure all fields are filled in correctly.'), ErrorLevel.error, customSnackDuration: Duration(seconds: 2));
           }
           
-          errorList.forEach((element) => _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, element.message), element.level));
+          errorList.forEach((element) => _showJudoSnack(context, AppLocalizations.of(context)!.lookUpValue(context, element.message), element.level));
         } else {
           ErrorHandler errorHandler = fromJson(decodedErrorJson)!;
-          _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, errorHandler.message!), errorHandler.level!);
+          _showJudoSnack(context, AppLocalizations.of(context)!.lookUpValue(context, errorHandler.message!), errorHandler.level!);
         }
       } catch(error) {
         print(error);
-        _showJudoSnack(context, AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), ErrorLevel.error);
+        _showJudoSnack(context, AppLocalizations.of(context)!.lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), ErrorLevel.error);
       }
     }
 
     static void _showJudoSnack(BuildContext? context, String? message, ErrorLevel? errorLevel, {Duration? customSnackDuration}) {
       if (context == null || message == null) return;
-      final navigation = locator<NavigationState>();
 
-      ScaffoldMessenger.of(navigation.scaffoldKey.currentContext!).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Row(
           children: [
             Padding(
@@ -130,7 +130,7 @@ class ErrorHandler {
           textColor: Colors.white,
           label: "Ok",
           onPressed: () {
-            ScaffoldMessenger.of(navigation.scaffoldKey.currentContext!).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
           },
         ),
       ));
@@ -187,8 +187,7 @@ class ErrorHandler {
     static void navigateToErrorPage(dynamic error) {
         if (error is ApiException) {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
-                arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorCode: error.code,
@@ -198,8 +197,7 @@ class ErrorHandler {
             );
         } else {
             NavigationState navigation = locator<NavigationState>();
-            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
-            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
+            navigation.open(router.{{ fqClass application.name }}ErrorPageRoute(
                     icon: Icon(Icons.error_outline),
                     title: 'Error',
                     errorMessage: error.toString(),
@@ -212,11 +210,10 @@ class ErrorHandler {
         var auth = locator<Auth>();
         NavigationState navigation = locator<NavigationState>();
         if (isNavigateToSettingsPage) {
-            navigation.open(router.{{ fqClass application.name }}SettingsPageRoute.name);
+            navigation.open(router.{{ fqClass application.name }}SettingsPageRoute());
         } else {
             if(Info.serverDown) {
-                navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
-                    arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
+                navigation.open(router.{{ fqClass application.name }}ErrorPageRoute(
                         icon: Icon(Icons.error_outline),
                         title: 'Server offline',
                         errorMessage: 'Server is unavailable.',
@@ -225,8 +222,7 @@ class ErrorHandler {
             } else {
                 if(auth.isAuthenticationRequired()) {
                     if (!auth.isAccessTokenSet()) {
-                        navigation.open(router.{{ fqClass application.name }}ErrorPageRoute.name,
-                            arguments: router.{{ fqClass application.name }}ErrorPageRouteArgs(
+                        navigation.open(router.{{ fqClass application.name }}ErrorPageRoute(
                                 icon: Icon(Icons.login),
                                 title: 'Login required',
                                 errorMessage: 'Please login to continue.',

@@ -40,7 +40,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
     SchedulerBinding.instance?.addPostFrameCallback((_) {
             navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
-            navigation.setCurrentPageActions(pageActions);
+            navigation.setCurrentPageActions(pageActions!);
         });
     }
     {{# if addDebugToTemplate }}//END operationinputpagefragment.dart.hbs-----{{ page.name }}--------------------------------------------------------------------------------{{/ if }}

@@ -1,8 +1,7 @@
 {{# if action.operation.output }}
     {{ storeClassName action.operation.output.target }}? store;
 {{/ if }}
-var ret = await navigation.open({{ pageClassVariableName action.inputParameterPage }}.name,
-    arguments: {{ pageArgumentsClassName action.inputParameterPage }}(
+var ret = await navigation.open({{ pageClassVariableName action.inputParameterPage }}(
         operationCall: ({{ storeClassName action.operation.input.target }} input, {{ pageStoreClassName action.inputParameterPage }} inputPageStore) async {
             bool callSuccessful = true;
 
@@ -26,8 +25,7 @@ var ret = await navigation.open({{ pageClassVariableName action.inputParameterPa
 
 {{# if action.operation.output }}
     if (store != null) {
-        await navigation.open({{ pageClassVariableName action.outputParameterPage }}.name,
-            arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store!));
+        await navigation.open({{ pageClassVariableName action.outputParameterPage }}(targetStore: store!));
     }
 {{/ if }}
 

@@ -2,8 +2,7 @@
 {{# with action.dataElement as |relation| }}
     {{# unless relation.isCollection }}
         {{# with (getViewActionFromTablePage action.target) as |action| }}
-            var response = await navigation.open({{ pageClassVariableName action.target }}.name,
-            arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}!));
+            var response = await navigation.open({{ pageClassVariableName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}!));
             {{# if (isRefreshablePage page) }}
                 if (response != null) {
                     pageStore.refresh{{ className relation.owner.name }}(targetStore)
@@ -12,8 +11,7 @@
             {{/ if }}
         {{/with}}
     {{ else }}
-        await navigation.open({{ pageClassVariableName action.target }}.name,
-        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
+        await navigation.open({{ pageClassVariableName action.target }}(ownerStore: targetStore));
     {{/ unless }}
 {{/with}}
 }

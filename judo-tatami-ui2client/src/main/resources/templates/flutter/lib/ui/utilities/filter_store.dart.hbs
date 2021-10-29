@@ -14,80 +14,68 @@ enum FilterType {
     boolean, numeric, string, enumeration, date, dateTime
 }
 
-class FilterStore extends _FilterStore with _$FilterStore {
-  late String attributeLabel;
+class FilterStore with Store {
+    String attributeLabel;
 
-  late String attributeName;
+    String attributeName;
 
-  late FilterType filterType;
+    FilterType filterType;
 
-  /// Just for Enumerations
-  List? enumValues;
+    List? enumValues;
 
-  FilterStore({required this.attributeLabel, required this.attributeName, required this.filterType, this.enumValues})
-      : super(attributeLabel, attributeName, filterType, enumValues: enumValues);
+    @observable
+    String filterOperation = '';
 
-  FilterStore.clone(FilterStore filterStore) : super.clone(filterStore);
-}
+    @observable
+    dynamic filterValue;
 
-abstract class _FilterStore with Store {
-  _FilterStore(this.attributeLabel, this.attributeName, this.filterType, {this.enumValues}) {
-    filterOperation = defaultFilterOperation[filterType.toString().split('.').last]!;
-  }
+    @observable
+    String widgetLabel = '';
 
-  _FilterStore.clone(FilterStore filterStore) {
-    this.attributeLabel = filterStore.attributeLabel;
-    this.attributeName = filterStore.attributeName;
-    this.filterType = filterStore.filterType;
-    if (filterStore.enumValues != null) {
-        this.enumValues = List.of(filterStore.enumValues!);
+    @action
+    void setWidgetLabelRaw(String label) => widgetLabel = label;
+
+    @action
+    void setWidgetLabel(BuildContext context) => widgetLabel =
+        AppLocalizations.of(context)!.lookUpValue(context, attributeLabel) + ' ' + AppLocalizations.of(context)!.lookUpValue(context, filterOperation);
+
+    @action
+    void setFilterOperation(String filterOperation) => this.filterOperation = filterOperation;
+
+    @action
+    void setFilterValue(dynamic newValue) {
+        filterValue = newValue;
     }
-    this.filterOperation = filterStore.filterOperation;
-    this.filterValue = filterStore.filterValue;
-    this.widgetLabel = filterStore.widgetLabel;
-  }
 
-  late String attributeLabel;
+    @computed
+    Icon get getOperationIcon {
+        return Icon(getIconByString(filterOperationIcons[filterOperation]!));
+    }
 
-  late String attributeName;
+    FilterStore({required this.attributeLabel, required this.attributeName, required this.filterType, this.enumValues});
 
-  late FilterType filterType;
+    static clone(FilterStore filterStore) {
+        final store = FilterStore(
+            attributeLabel: filterStore.attributeLabel,
+            attributeName: filterStore.attributeName,
+            filterType: filterStore.filterType,
+            enumValues: filterStore.enumValues
+        );
+        store.filterOperation = filterStore.filterOperation;
+        store.filterValue = filterStore.filterValue;
+        store.widgetLabel = filterStore.widgetLabel;
+        return store;
+    }
 
-  List? enumValues;
+    @override
+    bool operator ==(Object other) =>
+        identical(this, other) ||
+        other is FilterStore &&
+            runtimeType == other.runtimeType &&
+            attributeName == other.attributeName &&
+            filterValue == other.filterValue &&
+            filterOperation == other.filterOperation;
 
-  @observable
-  late String filterOperation;
-
-  @observable
-  late dynamic filterValue;
-
-  @observable
-  String widgetLabel = '';
-
-  @action
-  void setWidgetLabelRaw(String label) => widgetLabel = label;
-
-  @action
-  void setWidgetLabel(BuildContext context) => widgetLabel = AppLocalizations.of(context).lookUpValue(context, attributeLabel) + ' ' + AppLocalizations.of(context).lookUpValue(context, filterOperation);
-
-  @action
-  void setFilterOperation(String filterOperation) => this.filterOperation = filterOperation;
-
-  @action
-  void setFilterValue(dynamic newValue) {
-    filterValue = newValue;
-  }
-
-  @computed
-  Icon get getOperationIcon {
-    return Icon(getIconByString(filterOperationIcons[filterOperation]!));
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-          other is _FilterStore && runtimeType == other.runtimeType && attributeName == other.attributeName  && filterValue == other.filterValue && filterOperation == other.filterOperation;
-
-  @override
-  int get hashCode => attributeName.hashCode;
+    @override
+    int get hashCode => attributeName.hashCode;
 }

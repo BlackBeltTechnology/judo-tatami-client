@@ -31,7 +31,6 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/scaffold.dart';
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_service.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/user.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/widgets/app_name_and_slogan.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/drawer_items__config.dart';
@@ -59,7 +58,6 @@ Future<bool> hasActorMenuAccess() async {
 
 class {{ fqClass application.name }}Application extends StatelessWidget {
     AppConfigType appConfig = AppConfig();
-    late final _appRouter = AppRouter();
 
     @override
     Widget build(BuildContext context) {
@@ -94,8 +92,6 @@ class {{ fqClass application.name }}ApplicationPageState extends State<{{ fqClas
     @override
     Widget build(BuildContext context) {
         final navigation = locator<NavigationState>();
-        AutoRouter.of(context);
-
         final menu = Container(
             child: SafeArea(
                 child: {{ fqClass application.name }}Drawer(),
@@ -105,11 +101,14 @@ class {{ fqClass application.name }}ApplicationPageState extends State<{{ fqClas
 
         final screen = Row(
             children: <Widget>[
-                if (!navigation.isMenuCollapsed(context)) menu,
+                menu,
                 Expanded(
                     child: {{ fqClass application.name }}Scaffold(
-                        key: navigation.scaffoldKey,
-                        body: AutoRouter(),
+                        body: MaterialApp.router(
+                            routeInformationProvider: navigation.getRouter().routeInfoProvider(),
+                            routerDelegate: navigation.getRouter().delegate(),
+                            routeInformationParser: navigation.getRouter().defaultRouteParser(),
+                        ),
                     ),
                 ),
             ],
@@ -127,8 +126,8 @@ class {{ fqClass application.name }}Drawer extends StatefulWidget {
 }
 
 class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass application.name }}Drawer> {
-    late Future<bool> _hasActorMenuAccess;
-    late Auth _auth;
+    Future<bool>? _hasActorMenuAccess;
+    Auth? _auth;
 
     @override
     void initState() {
@@ -142,7 +141,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
         NavigationState navigationState = locator<NavigationState>();
         ThemeData theme = Theme.of(context);
 
-        String _selected = navigationState.currentRoute; //widget.navigationState.currentRoute;
+        String _selected = navigationState.getRouter().current.name;
         return Container(
         width: JudoComponentCustomizer.get().getMenuWidth(),
         child: Drawer(
@@ -168,7 +167,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                                     children: [
                                                                         AppNameAndSlogan(),
                                                                         Container(height: 13.3*3,),
-                                                                        User(auth: _auth),
+                                                                        User(auth: _auth!),
                                                                         Container(height: 13.3*2,),
                                                                         const Divider(),
                                                                     ],
@@ -194,22 +193,22 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                         leading: Icon(Icons.settings),
                                                         title: Text(AppLocalizations.of(context).lookUpValue(context, 'Settings')),
                                                         onTap: () {
-                                                            navigationState.open(router.{{ fqClass application.name }}SettingsPageRoute.name);
+                                                            navigationState.open(router.{{ fqClass application.name }}SettingsPageRoute());
                                                         },
                                                     ) : Container(),
-                                                    _auth.isAuthenticationRequired() ? Observer(
+                                                    _auth!.isAuthenticationRequired() ? Observer(
                                                         builder: (_) =>
-                                                            _auth.isLoggedIn() ? ListTile(
+                                                            _auth!.isLoggedIn() ? ListTile(
                                                                 leading: Icon(Icons.logout),
                                                                 title: Text(AppLocalizations.of(context).lookUpValue(context, 'Logout')),
                                                                 onTap: () {
-                                                                    _auth.logout();
+                                                                    _auth!.logout();
                                                                 },
                                                             ) : ListTile(
                                                                 leading: Icon(Icons.login),
                                                                 title: Text(AppLocalizations.of(context).lookUpValue(context, 'Login')),
                                                                 onTap: () {
-                                                                    _auth.login();
+                                                                    _auth!.login();
                                                                 },
                                                             )
                                                     ) : Container(),
@@ -227,9 +226,9 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
     }
 
     Widget actorMenuEntries(BuildContext context, NavigationState navigationState, String _selected) {
-        return !_auth.isAuthenticationRequired() || (_auth.isLoggedIn() && _auth.getAuthInfo().isPrincipalAllowed!) ? Column(
-            children: DrawerItemsConfig.getFilteredNavigationItems({{ fqClass application.name }}NavigationItems.navigationItems, _auth)
-                                .map((e) => navigationItemToTheme(e, context, _auth, navigationState, _selected, setState))
+        return !_auth!.isAuthenticationRequired() || (_auth!.isLoggedIn() && _auth!.getAuthInfo().isPrincipalAllowed!) ? Column(
+            children: DrawerItemsConfig.getFilteredNavigationItems({{ fqClass application.name }}NavigationItems.navigationItems, _auth!)
+                                .map((e) => navigationItemToTheme(e, context, _auth!, navigationState, _selected, setState))
                                 .toList(),
         ) : Container();
     }

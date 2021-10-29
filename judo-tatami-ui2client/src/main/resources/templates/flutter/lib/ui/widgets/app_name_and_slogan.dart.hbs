@@ -12,7 +12,7 @@ class AppNameAndSlogan extends StatelessWidget {
         Image(fit: BoxFit.fill, image: AssetImage('assets/judo-color-logo.png')),
         Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-            AppLocalizations.of(context).lookUpValue(context, '{{ modelPackage application.name }}'),
+            AppLocalizations.of(context)!.lookUpValue(context, '{{ modelPackage application.name }}'),
             style: JudoComponentCustomizer.get().getAppNameTextStyle(theme),
           ),
         ]),

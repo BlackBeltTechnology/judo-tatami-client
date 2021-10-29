@@ -14,13 +14,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_breadcrumb/flutter_breadcrumb.dart';
 import 'package:injectable/injectable.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/utilities/package.dart';
-import 'navigation_registry.dart';
-import 'navigation_service.dart';
-import 'page_navigation.dart';
 import 'package:mobx/mobx.dart';
 
 part 'navigation_state.g.dart';
@@ -29,16 +27,9 @@ part 'navigation_state.g.dart';
 class NavigationState extends _NavigationState with _$NavigationState {}
 
 abstract class _NavigationState with Store {
-    final navigatorKey = GlobalKey<NavigatorState>();
-    final scaffoldKey = GlobalKey<ScaffoldState>(); // rethink this key place
-
-    String currentRoute = {{ pageClassVariableName application.dashboard }}.name;
-    PageNavigation? currentPageNavigation;
-    final List<String> stack = [];
+    final _appRouter = AppRouter();
+    final List<PageRouteInfo> stack = [];
     final List<PageActions> actionStack = [];
-
-    @observable
-    ObservableList<BreadCrumbItem> breadcrumbItems = [ BreadCrumbItem(content: Icon(Icons.home))].asObservable();
 
     @observable
     String currentTitle = '';
@@ -52,80 +43,26 @@ abstract class _NavigationState with Store {
     @action
     void setCurrentPageActions(PageActions pageActions) => currentPageActions = pageActions;
 
-   bool isMenuCollapsed(BuildContext context) {
-        {{# each application.layoutTypes as |layoutType| }}
-        {{# unless layoutType.original }}
-         if (MediaQuery.of(context).size.width >= {{ layoutType.minimumResolution }} && MediaQuery.of(context).size.width <={{ layoutType.maximumResolution }}) {
-            return {{ layoutType.menuCollapsed }};
-         }
-        {{/ unless }}
-        {{/ each }}
-        return false;
-    }
-    
-
-    void navigateTo(String route) async {
-        NavigationRegistry navigationRegistry = locator<NavigationRegistry>();
-        if (currentRoute != route) {
-            currentRoute = route;
-            currentPageNavigation = navigationRegistry.getPageNavigationByRoute(currentRoute);
-
-            breadcrumbItems.clear();
-            breadcrumbItems.add(BreadCrumbItem(content: Icon(Icons.home))
-            );
-
-            stack.clear();
-            actionStack.clear();
-
-            var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!);
-            if(targetPageNavigation != null) {
-                currentRoute = targetPageNavigation.route;
-                navigatorKey.currentState!.pushNamedAndRemoveUntil(targetPageNavigation.route, (route) => false);
-                return;
-            } else if(targetPageNavigation == null && currentPageNavigation?.pageType == PageType.View) { // if create page is not existing, but we need to go to the empty view page
-                currentRoute = {{ fqClass application.name }}BlankPageRoute.name;
-                currentTitle = 'Empty';
-                navigatorKey.currentState!.context.router.pushAndPopUntil({{ fqClass application.name }}BlankPageRoute(), predicate: (route) => false);
-                return;
-            }
-
-            navigatorKey.currentState!.pushNamedAndRemoveUntil(route, (route) => false);
-        }
+    AppRouter getRouter() {
+        return _appRouter;
     }
 
-    @optionalTypeArgs
-    Future<T?> open<T extends Object>(String routeName, {
-      Object? arguments,
-    }) async {
+    void navigateTo(PageRouteInfo route) {
+        stack.clear();
+        actionStack.clear();
+        _appRouter.pushAndPopUntil(route, predicate: (route) => false);
+    }
 
-        currentRoute = routeName;
-
-        breadcrumbItems.add(
-            BreadCrumbItem(
-                content: Text(currentTitle,),
-            )
-        );
-
-        stack.add(currentTitle);
+    Future<PageRouteInfo?> open(PageRouteInfo route) async {
+        stack.add(route);
         actionStack.add(currentPageActions);
-        return await navigatorKey.currentState!.pushNamed<dynamic>(routeName, arguments: arguments);
+        return await _appRouter.push(route);
     }
 
-    @optionalTypeArgs
     void close<T extends Object>([T? result, bool access = false]) async {
-        NavigationRegistry navigationRegistry = locator<NavigationRegistry>();
-        currentPageNavigation = navigationRegistry.getPageNavigationByRoute(currentRoute);
-
-        var targetPageNavigation = await NavigationService.whereToGo(currentPageNavigation!, result!);
-        if(targetPageNavigation != null) {
-            navigateTo(targetPageNavigation.route);
-        }
-
-        if (navigatorKey.currentState != null && navigatorKey.currentState!.canPop()) {
-            currentTitle = stack.removeLast();
-            breadcrumbItems.removeLast();
+        if (_appRouter.canPopSelfOrChildren) {
             currentPageActions = actionStack.removeLast();
-            navigatorKey.currentState!.pop<T>(result);
+            _appRouter.pop();
         }
     }
 }

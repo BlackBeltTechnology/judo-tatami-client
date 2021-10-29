@@ -71,7 +71,7 @@ class {{ repositoryStoreMapperClassName ap }} {
       return null;
     }
     var {{ variable name }} = {};
-    map{{ storeClassName class }}To{{ fqClass name }}(store, {{ variable name }});
+    map{{ storeClassName class }}To{{ fqClass name }}(store!, {{ variable name }});
     return {{ variable name }};
   }
 
@@ -115,9 +115,9 @@ class {{ repositoryStoreMapperClassName ap }} {
 
   {{# if isMapped }}
       {{# if isForCreateOrUpdateType }}
-          static dynamic create{{ fqClass name }}ForCreateAndUpdateFrom{{ storeClassName class }}({{ storeClassName class }} store) {
+          static dynamic create{{ fqClass name }}ForCreateAndUpdateFrom{{ storeClassName class }}({{ storeClassName class }}? store) {
             var {{ variable name }} = {};
-            map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate(store, {{ variable name }});
+            map{{ storeClassName class }}To{{ fqClass name }}ForCreateAndUpdate(store!, {{ variable name }});
             return {{ variable name }};
           }
 
@@ -175,7 +175,7 @@ class {{ repositoryStoreMapperClassName ap }} {
               return null;
             }
             var {{ variable ../../name }} = {};
-            map{{ storeClassName class }}To{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}({{ variable ../../name }}, store);
+            map{{ storeClassName class }}To{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className relation.name }}({{ variable ../../name }}, store!);
             return {{ variable ../../name }};
           }
 

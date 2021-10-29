@@ -675,56 +675,6 @@
       expression: "#self"
 
 # ========================================
-# navigation registry
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_registry.dart'
-  templateName: flutter/lib/ui/navigation/navigation_registry.dart.hbs
-  templateContext:
-    - name: layout
-      expression: "#self"
-
-# ========================================
-# navigation store
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_store.dart'
-  templateName: flutter/lib/ui/navigation/navigation_store.dart.hbs
-  templateContext:
-    - name: layout
-      expression: "#self"
-
-# ========================================
-# navigation service
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_service.dart'
-  templateName: flutter/lib/ui/navigation/navigation_service.dart.hbs
-
-# ========================================
-# page navigation
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/page_navigation.dart'
-  templateName: flutter/lib/ui/navigation/page_navigation.dart.hbs
-
-# ========================================
 # navigation state
 # ========================================
 - overwriteExpression: true

@@ -95,7 +95,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                         Icons.{{ action.icon.name }},
                         color: disabled ? theme.disabledColor : theme.colorScheme.secondary,
                     ),
-                    onTap: disabled ? null : () => removeAction(target{{ className table.dataElement.target.name }}),
+                    onTap: disabled ? null : () => removeAction!(target{{ className table.dataElement.target.name }}),
                 ),
                 {{/ if }}
                 {{# if action.isDeleteAction }}

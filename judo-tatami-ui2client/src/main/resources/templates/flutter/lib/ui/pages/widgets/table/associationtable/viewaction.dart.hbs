@@ -1,7 +1,6 @@
 navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.rowClickNavigate ? (element) async {
     if (element != null) {
-        await navigation.open({{ pageClassVariableName action.target }}.name,
-            arguments: {{ pageArgumentsClassName action.target }}({{# if (tableNavigateToViewHasIdParam page) }}idParam: element.internal__signedIdentifier, {{/ if }}{{# unless relation.isAccess}}ownerStore: ownerStore, targetStore: element{{/ unless}}));
+        await navigation.open({{ pageClassVariableName action.target }}({{# if (tableNavigateToViewHasIdParam page) }}idParam: element.internal__signedIdentifier, {{/ if }}{{# unless relation.isAccess}}ownerStore: ownerStore, targetStore: element{{/ unless}}));
         {{# unless relation.isMemberTypeTransient }}
             pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore{{/ unless }})
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

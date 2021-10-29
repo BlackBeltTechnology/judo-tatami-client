@@ -8,8 +8,7 @@
             () async {
                     pageStore.pageState.disabledByLoading = true;
                     {{ storeClassName relationType.target }} cloned = {{ storeClassName relationType.target }}.clone(targetStore.{{ variable relation.name }}!);
-                    var res = await navigation.open({{ pageClassVariableName action.target }}.name,
-                        arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
+                    var res = await navigation.open({{ pageClassVariableName action.target }}(targetStore: cloned));
                     if (res != null) {
                         await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)
                             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

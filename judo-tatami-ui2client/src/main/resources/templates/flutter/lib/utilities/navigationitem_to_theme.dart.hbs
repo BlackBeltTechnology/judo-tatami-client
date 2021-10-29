@@ -27,7 +27,7 @@ Theme _navigationGroupToTheme(NavigationItem navigationItem, BuildContext contex
     children: [
       ListTile(
         title: Text(
-            AppLocalizations.of(context).lookUpValue(context, navigationItem.title),
+            AppLocalizations.of(context)!.lookUpValue(context, navigationItem.title),
             style: TextStyle(color: Theme.of(context).disabledColor),
         ),
         selected: false,
@@ -45,8 +45,8 @@ Theme _navigationItemToTheme(NavigationItem navigationItem, BuildContext context
       data: JudoComponentCustomizer.get().getMenuTheme(Theme.of(context)),
       child: ListTile(
         leading: navigationItem.leading,
-        title: Text(AppLocalizations.of(context).lookUpValue(context, navigationItem.title)),
-        onTap: () {
+        title: Text(AppLocalizations.of(context)!.lookUpValue(context, navigationItem.title)),
+        onTap: () async {
           if (Info.serverDown) {
             ErrorHandler.navigateToBuiltInPage();
           } else {

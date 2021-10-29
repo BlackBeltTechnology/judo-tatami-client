@@ -1,6 +1,5 @@
 () async {
-    var created = await navigation.open({{ pageClassVariableName action.target }}.name{{# unless page.dataElement.isAccess }},
-        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ unless }});
+    var created = await navigation.open({{ pageClassVariableName action.target }}({{# unless page.dataElement.isAccess }}ownerStore: ownerStore{{~/ unless }}));
     if (created != null) {
         {{# if page.dataElement.isAccess }}
             pageStore.get{{ fqClass page.relationType.name }}().catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

@@ -9,7 +9,7 @@ class NavigationItem {
     this.isGroup = false,
   });
 
-  final String route;
+  final PageRouteInfo route;
   final Widget? leading;
   final String title;
   final List<NavigationItem> items;

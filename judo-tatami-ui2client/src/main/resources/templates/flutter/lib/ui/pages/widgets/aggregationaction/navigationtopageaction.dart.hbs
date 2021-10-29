@@ -1,4 +1,3 @@
 () async {
-    await navigation.open({{ pageClassVariableName action.target }}.name,
-    arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
+    await navigation.open({{ pageClassVariableName action.target }}(ownerStore: targetStore));
 }

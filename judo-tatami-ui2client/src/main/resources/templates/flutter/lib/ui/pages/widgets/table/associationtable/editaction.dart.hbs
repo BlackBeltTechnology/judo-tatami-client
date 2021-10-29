@@ -1,7 +1,6 @@
 navigateToEditPageAction: (element) async {
     {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
-    var res = await navigation.open({{ pageClassVariableName action.target }}.name,
-        arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
+    var res = await navigation.open({{ pageClassVariableName action.target }}(targetStore: cloned));
     if (res != null) {
         await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

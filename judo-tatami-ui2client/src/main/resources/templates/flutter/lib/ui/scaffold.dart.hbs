@@ -29,7 +29,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
     @override
     Widget build(BuildContext context) {
         final navigation = locator<NavigationState>();
-        final drawer = navigation.isMenuCollapsed(context) ? {{ fqClass application.name }}Drawer() : null;
+        final drawer = {{ fqClass application.name }}Drawer();
         var customizer = new AppDesignCustomizer();
 
         return SafeArea(
@@ -45,14 +45,14 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                                       child: AppBar(
                                             automaticallyImplyLeading: drawer != null,
                                             toolbarHeight: 62,
-                                            title: getTitle(context, navigation),
+                                            title: Text('TEST'), /// FIXME!
                                             actions: <Widget>[
                                                 Padding(
                                                     padding: EdgeInsets.only(
                                                         right: customizer.getContentMargin(context)),
                                                         child: Observer(
                                                             builder: (_) => Row(
-                                                                children: navigation.currentPageActions != null ? navigation.currentPageActions.getActions(context) : [],
+                                                                children: [], /// FIXME!
                                                             ),
                                                         )
                                                     )
@@ -107,7 +107,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                             builder: (_) => Theme(
                                 data: JudoComponentCustomizer.get().getBreadcrumbThemeCustomizer(Theme.of(context)),
                                 child: BreadCrumb(
-                                    items: getStyledBreadCrumbItems(navigation.breadcrumbItems, Theme.of(context)),
+                                    items: [],
                                     divider: Icon(Icons.chevron_right),
                                     overflow: ScrollableOverflow(
                                         keepLastDivider: false,

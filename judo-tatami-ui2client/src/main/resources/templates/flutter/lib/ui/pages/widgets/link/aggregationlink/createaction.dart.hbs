@@ -6,8 +6,7 @@ targetStore.internal__updatable! && targetStore.{{ variable relation.name }} == 
         onPressed: {{# if disabled }}null,{{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
                 () async {
-                    var created = await navigation.open({{ pageClassVariableName action.target }}.name{{# unless relation.isAccess }},
-                    arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore){{~/ unless }});
+                    var created = await navigation.open({{ pageClassVariableName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore{{~/ unless }}));
                     if (created != null) {
                         pageStore.create{{ fqClass relation.name }}({{# unless relation.isAccess }}targetStore ,{{/ unless }}created as dynamic)
                             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));

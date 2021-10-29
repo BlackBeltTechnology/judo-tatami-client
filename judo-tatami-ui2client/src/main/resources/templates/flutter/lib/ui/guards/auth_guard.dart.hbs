@@ -17,14 +17,13 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 class AuthGuard extends AutoRouteGuard {
 
   @override
-  Future<bool> onNavigation(NavigationResolver resolver, StackRouter router) async {
+  void onNavigation(NavigationResolver resolver, StackRouter router) async {
     var auth = locator<Auth>();
     if (auth.getAuthInfo().isPrincipalAllowed ?? false) {
-      resolver.next(true);
+        resolver.next(true);
+    } else {
+        _navigateToErrorPage(router, router.current.name);
     }
-
-    _navigateToErrorPage(router, router.current.name);
-    return false;
   }
 
   void _navigateToErrorPage(StackRouter stackRouter, String routeName) {
