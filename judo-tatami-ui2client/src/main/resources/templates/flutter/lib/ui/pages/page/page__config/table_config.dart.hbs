@@ -1,4 +1,4 @@
-TableConfig {{ variable table.dataElement.name ~}}TableConfig = TableConfig(
+{{ getTableConfigClassName page table.dataElement }} {{ variable table.dataElement.name ~}}TableConfig = {{ getTableConfigClassName page table.dataElement }}(
   {{# neq sortColumn null }}
       sortColumnIndex: {{ sortColumn.index }},
       sortColumnName: '{{ sortColumn.name }}',

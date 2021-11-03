@@ -79,7 +79,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
         return (target{{ className table.dataElement.target.name }}) => DataRow(
             cells: [
                 {{# each columns as |column| }}
-                    pageConfig.{{ tableDataCellConfigVariable table column }} != null ? pageConfig.{{ tableDataCellConfigVariable table column }}(target{{ className table.dataElement.target.name }}, context) : DataCell(
+                    pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellConfigVariable column }} != null ? pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellConfigVariable column }}(target{{ className table.dataElement.target.name }}, context) : DataCell(
                         {{# if column }}
                             {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
                         {{/ if }}

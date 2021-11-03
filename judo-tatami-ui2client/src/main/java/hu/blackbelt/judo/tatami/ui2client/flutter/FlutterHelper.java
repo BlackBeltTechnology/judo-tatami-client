@@ -229,20 +229,21 @@ public class FlutterHelper {
         context.registerFunction("repositoryStoreMapperClassName", FlutterHelper.class.getDeclaredMethod("repositoryStoreMapperClassName", new Class[]{ClassType.class}));
         context.registerFunction("repositoryRelationName", FlutterHelper.class.getDeclaredMethod("repositoryRelationName", new Class[]{RelationType.class}));
         context.registerFunction("repositoryTemplateRequestMethodName", FlutterHelper.class.getDeclaredMethod("repositoryTemplateRequestMethodName", new Class[]{ClassType.class}));
+
         //page config naming
         context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
         context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
-        context.registerFunction("linkDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("linkDataCellConfigClassName", new Class[]{PageDefinition.class, Link.class}));
-        context.registerFunction("tableDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("tableDataCellConfigClassName", new Class[]{PageDefinition.class, Table.class}));
-        context.registerFunction("linkDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("linkDataCellConfigVariable", new Class[]{Link.class, Column.class}));
-        context.registerFunction("tableDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("tableDataCellConfigVariable", new Class[]{Table.class, Column.class}));
+        context.registerFunction("getDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("getDataCellConfigClassName", new Class[]{PageDefinition.class, DataElement.class}));
+        context.registerFunction("getDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("getDataCellConfigVariable", new Class[]{Column.class}));
+        context.registerFunction("getTableConfigClassName", FlutterHelper.class.getDeclaredMethod("getTableConfigClassName", new Class[]{PageDefinition.class, DataElement.class}));
 
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("pageStorePath", FlutterHelper.class.getDeclaredMethod("pageStorePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigPath", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageStoreTableConfigPath", FlutterHelper.class.getDeclaredMethod("pageStoreTableConfigPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageStoreConfigTypeDefPath", FlutterHelper.class.getDeclaredMethod("pageStoreConfigTypeDefPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageSortComparatorPath", FlutterHelper.class.getDeclaredMethod("pageSortComparatorPath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyPath", FlutterHelper.class.getDeclaredMethod("pageBodyPath", new Class[]{PageDefinition.class, String.class}));
@@ -1320,26 +1321,17 @@ public class FlutterHelper {
         return "";
     }
 
-    public static String linkDataCellConfigClassName(PageDefinition page, Link link) {
-        return pageClassName(page).concat(getDataElementClassName(link.getDataElement())).concat("TableDataCell");
+    public static String getDataCellConfigClassName(PageDefinition page, DataElement dataElement) {
+        return pageClassName(page).concat(getDataElementClassName(dataElement)).concat("TableDataCell");
     }
 
-    public static String tableDataCellConfigClassName(PageDefinition page, Table table) {
-        return pageClassName(page).concat(getDataElementClassName(table.getDataElement())).concat("TableDataCell");
-    }
-
-    public static String linkDataCellConfigVariable(Link link, Column column) {
+    public static String getDataCellConfigVariable(Column column) {
         return variable(column.getAttributeType().getFQName())
-                .concat("DataCellOf")
-                .concat(getDataElementClassName(link.getDataElement()))
-                .concat("Table");
+                .concat("DataCell");
     }
 
-    public static String tableDataCellConfigVariable(Table table, Column column) {
-        return variable(column.getAttributeType().getFQName())
-                .concat("DataCellOf")
-                .concat(getDataElementClassName(table.getDataElement()))
-                .concat("Table");
+    public static String getTableConfigClassName(PageDefinition page, DataElement dataElement) {
+        return getPageClassName(page).concat(getDataElementClassName(dataElement)).concat("TableConfig");
     }
 
     //page store naming
@@ -1434,6 +1426,10 @@ public class FlutterHelper {
 
     public static String pageStoreConfigPath(PageDefinition page) {
         return pageStorePath(page).replace("page.dart", "page__config.dart");
+    }
+
+    public static String pageStoreTableConfigPath(PageDefinition page) {
+        return pageStorePath(page).replace("page.dart", "table__config.dart");
     }
 
     public static String pageStoreConfigTypeDefPath(PageDefinition page) {

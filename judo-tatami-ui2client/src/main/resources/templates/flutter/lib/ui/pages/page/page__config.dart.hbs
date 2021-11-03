@@ -14,20 +14,6 @@ class {{ pageConfigClassName page }} {
         {{/ each }}
     {{/ with }}
 
-{{# with page.containers.[0] as |container| }}
-    {{# each container.tables as |table| }}
-        {{# each table.columns as |column| }}
-            {{ tableDataCellConfigClassName page table }} {{ tableDataCellConfigVariable table column }};
-        {{/ each }}
-    {{/ each }}
-
-    {{# each container.links as |link| }}
-        {{# each link.parts as |column| }}
-            {{ linkDataCellConfigClassName page link }} {{ linkDataCellConfigVariable link column }};
-        {{/ each }}
-    {{/ each }}
-{{/ with }}
-
     {{# if page.isPageTypeOperationInput }}
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;

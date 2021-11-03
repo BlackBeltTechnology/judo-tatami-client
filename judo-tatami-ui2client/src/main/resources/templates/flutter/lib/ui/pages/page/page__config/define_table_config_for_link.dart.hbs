@@ -1,0 +1,28 @@
+class {{ getTableConfigClassName page link.dataElement }} extends TableConfig {
+    {{# each link.parts as |column| }}
+        {{ getDataCellConfigClassName page link.dataElement }} {{ getDataCellConfigVariable column }};
+    {{/ each }}
+
+    {{ getTableConfigClassName page link.dataElement }}({
+        {{# each link.parts as |column| }}
+            this.{{ getDataCellConfigVariable column }},
+        {{/ each }}
+        bool rowClickNavigate = true,
+        List<FilterStore> defaultOpenedFilters = const [],
+        List<FilterStore> selectableFilters = const [],
+        bool sortAsc = false,
+        int sortColumnIndex = 0,
+        String sortColumnName = '',
+        bool filtersHorizontalOrientation = true,
+        int numberOfColumnsAfterFilterHorizontalInDialog = 4,
+    }) : super(
+        rowClickNavigate: rowClickNavigate,
+        defaultOpenedFilters: defaultOpenedFilters,
+        selectableFilters: selectableFilters,
+        sortAsc: sortAsc,
+        sortColumnIndex: sortColumnIndex,
+        sortColumnName: sortColumnName,
+        filtersHorizontalOrientation: filtersHorizontalOrientation,
+        numberOfColumnsAfterFilterHorizontalInDialog: numberOfColumnsAfterFilterHorizontalInDialog,
+    );
+}
