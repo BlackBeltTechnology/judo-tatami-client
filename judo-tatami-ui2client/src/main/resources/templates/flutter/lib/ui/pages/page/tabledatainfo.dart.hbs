@@ -12,10 +12,11 @@ part of {{ pageLibraryName page }};
 
 class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table implements JudoTableDataInfo {
 
-    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, {this.disabled = false});
+    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, this.pageConfig, {this.disabled = false});
 
     final BuildContext context;
     final bool disabled;
+    final {{ pageConfigClassName page }} pageConfig;
 
     @override
     List<DataColumn> getColumns(Function onAdd, Function onSort) {
@@ -78,11 +79,11 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
         return (target{{ className table.dataElement.target.name }}) => DataRow(
             cells: [
                 {{# each columns as |column| }}
-                DataCell(
-                    {{# if column }}
-                    {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
-                    {{/ if }}
-                ),
+                    pageConfig.{{ variable column.label }}DataCellFor{{ fqClass table.dataElement.name}}Table != null ? pageConfig.{{ variable column.label }}DataCellFor{{ fqClass table.dataElement.name}}Table(target{{ className table.dataElement.target.name }}, context) : DataCell(
+                        {{# if column }}
+                            {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
+                        {{/ if }}
+                    ),
                 {{/ each }}
                 {{# times (getNumberOfExtraCells table) }}
                     DataCell(

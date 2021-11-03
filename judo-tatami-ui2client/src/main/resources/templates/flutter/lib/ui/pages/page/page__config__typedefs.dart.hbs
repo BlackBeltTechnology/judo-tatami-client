@@ -62,3 +62,19 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
         {{ storeClassName page.dataElement.target }} targetStore,
     });
 {{/ and }}
+
+{{# with page.containers.[0] as |container| }}
+    {{# each container.tables as |table| }}
+        typedef {{ fqClass page.name}}{{ fqClass table.dataElement.name}}TableDataCell = DataCell Function(
+            {{ storeClassName table.dataElement.target }} targetStore,
+            BuildContext context,
+        );
+    {{/ each }}
+
+    {{# each container.links as |link| }}
+        typedef {{ fqClass page.name}}{{ fqClass link.dataElement.name}}TableDataCell = DataCell Function(
+        {{ storeClassName link.dataElement.target }} targetStore,
+        BuildContext context,
+        );
+    {{/ each }}
+{{/ with }}

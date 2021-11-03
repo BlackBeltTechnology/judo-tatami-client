@@ -13,6 +13,21 @@ class {{ pageConfigClassName page }} {
             {{/ with }}
         {{/ each }}
     {{/ with }}
+
+{{# with page.containers.[0] as |container| }}
+    {{# each container.tables as |table| }}
+        {{# each table.columns as |column| }}
+            {{ fqClass page.name}}{{ fqClass table.dataElement.name}}TableDataCell {{ variable column.label }}DataCellFor{{ fqClass table.dataElement.name}}Table;
+        {{/ each }}
+    {{/ each }}
+
+    {{# each container.links as |link| }}
+        {{# each link.parts as |column| }}
+            {{ fqClass page.name}}{{ fqClass link.dataElement.name}}TableDataCell {{ variable column.label }}DataCellFor{{ fqClass link.dataElement.name}}Table;
+        {{/ each }}
+    {{/ each }}
+{{/ with }}
+
     {{# if page.isPageTypeOperationInput }}
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;
