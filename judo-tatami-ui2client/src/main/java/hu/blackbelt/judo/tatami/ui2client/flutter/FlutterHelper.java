@@ -229,6 +229,15 @@ public class FlutterHelper {
         context.registerFunction("repositoryStoreMapperClassName", FlutterHelper.class.getDeclaredMethod("repositoryStoreMapperClassName", new Class[]{ClassType.class}));
         context.registerFunction("repositoryRelationName", FlutterHelper.class.getDeclaredMethod("repositoryRelationName", new Class[]{RelationType.class}));
         context.registerFunction("repositoryTemplateRequestMethodName", FlutterHelper.class.getDeclaredMethod("repositoryTemplateRequestMethodName", new Class[]{ClassType.class}));
+        //page config naming
+        context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
+        context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("linkDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("linkDataCellConfigClassName", new Class[]{PageDefinition.class, Link.class}));
+        context.registerFunction("tableDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("tableDataCellConfigClassName", new Class[]{PageDefinition.class, Table.class}));
+        context.registerFunction("linkDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("linkDataCellConfigVariable", new Class[]{Link.class, Column.class}));
+        context.registerFunction("tableDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("tableDataCellConfigVariable", new Class[]{Table.class, Column.class}));
 
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
@@ -248,10 +257,6 @@ public class FlutterHelper {
         context.registerFunction("pageBodyFileName", FlutterHelper.class.getDeclaredMethod("pageBodyFileName", new Class[]{String.class}));
         context.registerFunction("tableFileName", FlutterHelper.class.getDeclaredMethod("tableFileName", new Class[]{String.class, String.class}));
         context.registerFunction("pageStoreClassName", FlutterHelper.class.getDeclaredMethod("pageStoreClassName", new Class[]{PageDefinition.class}));
-        context.registerFunction("operationCallClassName", FlutterHelper.class.getDeclaredMethod("operationCallClassName", new Class[]{PageDefinition.class}));
-        context.registerFunction("postInputChangeTypeName", FlutterHelper.class.getDeclaredMethod("postInputChangeTypeName", new Class[]{PageDefinition.class, Input.class}));
-        context.registerFunction("operationCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("operationCallSuccessClassName", new Class[]{PageDefinition.class}));
-        context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageBodyClassName", FlutterHelper.class.getDeclaredMethod("pageBodyClassName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("pageClassName", FlutterHelper.class.getDeclaredMethod("pageClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageClassVariableName", FlutterHelper.class.getDeclaredMethod("pageClassVariableName", new Class[]{PageDefinition.class}));
@@ -1282,6 +1287,61 @@ public class FlutterHelper {
         return RestMethodGenerator.restMethods(application);
     }
 
+    //page config naming
+
+    public static String operationCallClassName(PageDefinition page) {
+        return getPageClassName(page).concat("OperationCall");
+    }
+
+    public static String postInputChangeTypeName(PageDefinition page, Input input) {
+        String suffix = "Post" + className(input.getAttributeType().getName()) + "Changed";
+        return getPageClassName(page).concat(suffix);
+    }
+
+    public static String operationCallSuccessClassName(PageDefinition page) {
+        return getPageClassName(page).concat("OperationCallSuccess");
+    }
+
+    public static String createCallSuccessClassName(PageDefinition page) {
+        return getPageClassName(page).concat("CreateCallSuccess");
+    }
+
+    public static String getDataElementClassName(DataElement dataElement) {
+        if (dataElement instanceof OperationParameterType) {
+            return getClassName((OperationType) dataElement.eContainer());
+        }
+        if (dataElement instanceof ClassType) {
+            return getClassName((ClassType) dataElement);
+        }
+        if (dataElement instanceof RelationType) {
+            return getClassName((RelationType) dataElement);
+        }
+
+        return "";
+    }
+
+    public static String linkDataCellConfigClassName(PageDefinition page, Link link) {
+        return pageClassName(page).concat(getDataElementClassName(link.getDataElement())).concat("TableDataCell");
+    }
+
+    public static String tableDataCellConfigClassName(PageDefinition page, Table table) {
+        return pageClassName(page).concat(getDataElementClassName(table.getDataElement())).concat("TableDataCell");
+    }
+
+    public static String linkDataCellConfigVariable(Link link, Column column) {
+        return variable(column.getAttributeType().getFQName())
+                .concat("DataCellOf")
+                .concat(getDataElementClassName(link.getDataElement()))
+                .concat("Table");
+    }
+
+    public static String tableDataCellConfigVariable(Table table, Column column) {
+        return variable(column.getAttributeType().getFQName())
+                .concat("DataCellOf")
+                .concat(getDataElementClassName(table.getDataElement()))
+                .concat("Table");
+    }
+
     //page store naming
 
     private static String getPageClassName(PageDefinition page) {
@@ -1320,23 +1380,6 @@ public class FlutterHelper {
 
     public static String pageStoreClassName(PageDefinition page) {
         return getPageClassName(page).concat("PageStore");
-    }
-
-    public static String operationCallClassName(PageDefinition page) {
-        return getPageClassName(page).concat("OperationCall");
-    }
-
-    public static String postInputChangeTypeName(PageDefinition page, Input input) {
-        String suffix = "Post" + className(input.getAttributeType().getName()) + "Changed";
-        return getPageClassName(page).concat(suffix);
-    }
-
-    public static String operationCallSuccessClassName(PageDefinition page) {
-        return getPageClassName(page).concat("OperationCallSuccess");
-    }
-
-    public static String createCallSuccessClassName(PageDefinition page) {
-        return getPageClassName(page).concat("CreateCallSuccess");
     }
 
     public static String pageClassName(PageDefinition page) {

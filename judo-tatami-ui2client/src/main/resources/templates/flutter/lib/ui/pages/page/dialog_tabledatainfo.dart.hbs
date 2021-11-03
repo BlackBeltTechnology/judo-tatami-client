@@ -56,7 +56,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
         return (target{{ className table.dataElement.target.name }}) => DataRow(
             cells: [
                 {{# each columns as |column| }}
-                    pageConfig.{{ variable column.label }}DataCellFor{{ fqClass table.dataElement.name}}Table != null ? pageConfig.{{ variable column.label }}DataCellFor{{ fqClass table.dataElement.name}}Table(target{{ className table.dataElement.target.name }}, context) : DataCell(
+                    pageConfig.{{ tableDataCellConfigVariable table column }} != null ? pageConfig.{{ tableDataCellConfigVariable table column }}(target{{ className table.dataElement.target.name }}, context) : DataCell(
                         {{# if column }}
                             {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
                         {{/ if }}
