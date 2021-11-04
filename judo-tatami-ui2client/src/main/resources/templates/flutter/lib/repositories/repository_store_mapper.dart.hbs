@@ -39,7 +39,7 @@ class {{ repositoryStoreMapperClassName ap }} {
                 store.{{ variable attribute.name }} = enumFromString<{{ className attribute.dataType.name }}>({{ className attribute.dataType.name }}.values, {{ variable class.name }}['{{ attribute.name }}']);
             }
         {{ else if (isTimestampType attribute.dataType) }}
-            store.{{ variable attribute.name }} = {{ variable class.name }}['{{ attribute.name }}'] != null ? DateTime.tryParse({{ variable class.name }}['{{ attribute.name }}']) : null;
+            store.{{ variable attribute.name }} = {{ variable class.name }}['{{ attribute.name }}'] != null ? DateTime.tryParse({{ variable class.name }}['{{ attribute.name }}']).toLocal() : null;
         {{ else if (isDateType attribute.dataType) }}
             store.{{ variable attribute.name }} = {{ variable class.name }}['{{ attribute.name }}'] != null ? DateTime.tryParse({{ variable class.name }}['{{ attribute.name }}']) : null;
         {{ else }}
@@ -90,7 +90,7 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{ else if (isDateType attribute.dataType) }}
                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
             {{ else if (isTimestampType attribute.dataType) }}
-                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
+                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toUtc().toIso8601String() : null;
             {{ else }}
                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
             {{/ if }}
@@ -136,7 +136,7 @@ class {{ repositoryStoreMapperClassName ap }} {
                             {{ else if (isDateType attribute.dataType) }}
                                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
                             {{ else if (isTimestampType attribute.dataType) }}
-                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
+                                {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toUtc().toIso8601String() : null;
                             {{ else }}
                                 {{ variable class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
                             {{/ if }}
@@ -208,7 +208,7 @@ class {{ repositoryStoreMapperClassName ap }} {
             {{ else if (isDateType attribute.dataType) }}
                 optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String().substring(0, 10) : null;
             {{ else if (isTimestampType attribute.dataType) }}
-                optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toIso8601String() : null;
+                optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }} != null ? store.{{ variable attribute.name }}.toUtc().toIso8601String() : null;
             {{ else }}
                 optional{{ className class.name }}['{{ attribute.name }}'] = store.{{ variable attribute.name }};
             {{/ if }}
