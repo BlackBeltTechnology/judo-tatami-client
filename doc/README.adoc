@@ -521,7 +521,7 @@ Color disabledColor = Color(0xffbdbdbd);
 
 You can change the appearance of all table cells. Each table has a configuration instance in the corresponding page `page__config.dart` file. (See more: <<configuration>>)
 
-In these table instance there are data cell properties named by column's attribute.  You need to define a function for there which has two parameter (property type helps you about these) and returns https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget type.
+In these table instances there are data cell properties named by column's attribute.  You need to define a function there which has two input parameters (property type helps you about these) and returns https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget type.
 
 *Example:*
 
