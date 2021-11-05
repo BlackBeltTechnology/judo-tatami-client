@@ -176,7 +176,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         case FutureStatus.rejected:
                           return Container();
                         case FutureStatus.fulfilled:
-                          var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, disabled: false);
+                          var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, pageConfig, disabled: false);
                           return JudoSelectorTable(
                             key: UniqueKey(),
                             alignment: Alignment.center,

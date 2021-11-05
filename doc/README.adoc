@@ -326,6 +326,7 @@ Create the following two files:
 
 ```
 
+[#configuration]
 === Configuration
 As you could see in the previous sections, every page has a `page__config.dart` where you have the option to configure
 behavior.
@@ -514,6 +515,28 @@ Specifying a different shade of grey for disabled input fields.
 Change the following color in your template override.
 ```dart
 Color disabledColor = Color(0xffbdbdbd);
+```
+
+==== I would like to change the appearance of table's cells
+
+You can change the appearance of all table cells. Each table has a configuration instance in the corresponding page `page__config.dart` file. (See more: <<configuration>>)
+
+In these table instances there are data cell properties named by column's attribute.  You need to define a function there which has two input parameters (property type helps you about these) and returns https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget type.
+
+*Example:*
+
+Change orderDate column cells which is timestamp type to display just the date without hours and minutes.
+
+```dart
+ActorOrdersTableActorOrdersTableConfig ordersTableConfig = ActorOrdersTableActorOrdersTableConfig(
+    orderDateDataCell: (targetStore, context) {
+      return DataCell(
+          Text(
+            DateFormat('yyyy-MM-dd').format(targetStore.orderDate),
+          )
+      );
+    },
+  );
 ```
 
 == Speeding up build times in development
