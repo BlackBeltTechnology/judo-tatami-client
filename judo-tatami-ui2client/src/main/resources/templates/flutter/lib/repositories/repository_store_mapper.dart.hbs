@@ -250,27 +250,27 @@ static String getDownloadTokenFromUploadResponse(dynamic response) {
 }
 
 // Download
-static JudoDownloadFile getDownloadedFileFromDownloadResponse(Response<List<int>> response) {
-    if (response.statusCode == 200 && response.data != null && response.data.isNotEmpty) {
-        final extension = extensionFromMime("");
-        var filename;
-        final contentDisposition = response.headers.map['content-disposition'][0];
-        if (contentDisposition != null) {
-            final disposition = HeaderValue.parse(contentDisposition, preserveBackslash: true);
-            final String headerFilename = disposition.parameters['filename'];
-            if (headerFilename != null) {
-                filename = headerFilename;
+static JudoDownloadFile getDownloadedFileFromDownloadResponse(String downloadToken, Response<List<int>> response) {
+        if (response.statusCode == 200 && response.data != null && response.data.isNotEmpty) {
+            final contentType = response.headers['content-type'][0];
+            final extension = extensionFromMime(contentType);
+            var filename = downloadToken;
+            final contentDisposition = response.headers.map['content-disposition'][0];
+            if (contentDisposition != null) {
+                final disposition = HeaderValue.parse(contentDisposition, preserveBackslash: true);
+                final String headerFilename = disposition.parameters['filename'];
+                if (headerFilename != null) {
+                    filename = headerFilename;
+                } else {
+                    filename = filename + '.' + extension;
+                }
             } else {
                 filename = filename + '.' + extension;
             }
-        } else {
-            filename = filename + '.' + extension;
+
+            final blob = Blob([response.data]);
+            return JudoDownloadFile(blob, filename);
         }
-
-        final blob = Blob([response.data]);
-        return JudoDownloadFile(blob, filename);
+        return null;
     }
-    return null;
-}
-
 }

@@ -1,28 +1,26 @@
 Future<Response<List<int>>> downloadFile(String downloadToken) async {
     String url = await UrlUtil.getUrlForBinary();
-    if (url != null) {
-        final headers = <String, String>{};
-        headers['X-Token'] = downloadToken;
+    final headers = <String, String>{};
+    headers['X-Token'] = downloadToken;
 
-        Dio dio = getDio();
-        final opt = Options();
-        opt.headers = headers;
-        opt.method = 'GET';
-        opt.responseType = ResponseType.bytes;
-        opt.receiveDataWhenStatusError = true;
+    Dio dio = getDio();
+    final opt = Options();
+    opt.headers = headers;
+    opt.method = 'GET';
+    opt.responseType = ResponseType.bytes;
+    opt.receiveDataWhenStatusError = true;
 
-        Response<List<int>> response;
+    Response<List<int>> response;
 
-        try {
-            response = await dio.request(url + '/download', options: opt);
-        } catch (error) {
-            print(error);
-            DioError errorTyped = error;
-            if (errorTyped.response != null) {
-                throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
-            }
-            throw ApiException(418, errorTyped.error.cause);
+    try {
+        response = await dio.request(url + '/download', options: opt);
+    } catch (error) {
+        print(error);
+        DioError errorTyped = error;
+        if (errorTyped.response != null) {
+            throw ApiException(errorTyped.response.statusCode, errorTyped.response.data);
         }
-        return response;
+        throw ApiException(418, errorTyped.error.cause);
     }
+    return response;
 }

@@ -35,7 +35,7 @@ Future<String> uploadFile(String attributePath, PlatformFile file) async {
 /// DOWNLOAD
 Future<JudoDownloadFile> downloadFile(String downloadToken) async {
     final Response<List<int>> downloadResponse = await locator<JudoApiClient>().downloadFile(downloadToken);
-        return {{ repositoryStoreMapperClassName ap }}.getDownloadedFileFromDownloadResponse(downloadResponse);
+        return {{ repositoryStoreMapperClassName ap }}.getDownloadedFileFromDownloadResponse(downloadToken, downloadResponse);
 }
 
 }

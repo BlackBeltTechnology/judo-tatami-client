@@ -17,7 +17,7 @@ class JudoUploadFile extends RestSerializable {
 
   @override
   String toString() {
-    return 'JudoUploadFile[cType=$cType, field=$field, id=$id, name=$name, size=$size, name=$name, token=$token, url=$url, ]';
+    return 'JudoUploadFile[cType=$cType, field=$field, id=$id, name=$name, size=$size, token=$token, url=$url,]';
   }
 
   fromJson(dynamic json) async {
@@ -27,7 +27,6 @@ class JudoUploadFile extends RestSerializable {
     id = (json[r'id'] == null) ? null : (json[r'id'] as String);
     name = (json[r'name'] == null) ? null : (json[r'name'] as String);
     size = (json[r'size'] == null) ? null : (json[r'size'] as int);
-    name = (json[r'name'] == null) ? null : (json[r'name'] as String);
     token = (json[r'token'] == null) ? null : (json[r'token'] as String);
     url = (json[r'url'] == null) ? null : (json[r'url'] as String);
   }
@@ -38,14 +37,13 @@ class JudoUploadFile extends RestSerializable {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'cType'] = cType;
-    json[r'field'] = field;
-    json[r'id'] = id;
-    json[r'name'] = name;
-    json[r'size'] = size;
-    json[r'name'] = name;
-    json[r'token'] = token;
-    json[r'url'] = url;
+    json[r'cType'] = cType != null ? cType : null;
+    json[r'field'] = field != null ? field : null;
+    json[r'id'] = id != null ? id : null;
+    json[r'name'] = name != null ? name : null;
+    json[r'size'] = size != null ? size : null;
+    json[r'token'] = token != null ? token : null;
+    json[r'url'] = url != null ? url : null;
     return json;
   }
 
@@ -67,7 +65,6 @@ class JudoUploadFile extends RestSerializable {
           id == other.id &&
           name == other.name &&
           size == other.size &&
-          name == other.name &&
           token == other.token &&
           url == other.url;
     }
@@ -99,10 +96,6 @@ class JudoUploadFile extends RestSerializable {
       hashCode = hashCode * 31 + size.hashCode;
     }
 
-    if (name != null) {
-      hashCode = hashCode * 31 + name.hashCode;
-    }
-
     if (token != null) {
       hashCode = hashCode * 31 + token.hashCode;
     }
@@ -127,8 +120,8 @@ class JudoUploadFile extends RestSerializable {
     cType ??= this.cType;
     field ??= this.field;
     id ??= this.id;
-    size ??= this.size;
     name ??= this.name;
+    size ??= this.size;
     token ??= this.token;
     url ??= this.url;
 

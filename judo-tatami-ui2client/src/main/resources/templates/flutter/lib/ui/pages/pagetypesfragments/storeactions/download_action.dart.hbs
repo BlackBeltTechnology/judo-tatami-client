@@ -3,7 +3,7 @@ Future<void> downloadFile(String downloadToken) async {
     try {
         errorMessage = null;
         final file = await _actorRepository.downloadFile(downloadToken);
-        return await Downloader().downloadFile(file);
+        await Downloader().downloadFile(file);
     } on ApiException catch (error) {
         errorMessage = "Could not download file";
         throw error;
