@@ -1,0 +1,97 @@
+class JudoUploadData extends RestSerializable {
+  List<JudoUploadFile> files = [];
+  String finished;
+
+  JudoUploadData();
+
+  @override
+  String toString() {
+    return 'JudoUploadData[files=$files, finished=$finished, ]';
+  }
+
+  fromJson(dynamic json) {
+    if (json == null) return;
+
+    {
+      finished =
+      (json[r'finished'] == null) ? null : (json[r'finished'] as String);
+      final _jsonData = json[r'files'];
+      files = (_jsonData == null)
+          ? null
+          : ((dynamic data) {
+        return JudoUploadFile.listFromJson(data);
+      }(_jsonData));
+    }
+  }
+
+  JudoUploadData.fromJson(Map<String, dynamic> json) {
+    fromJson(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    if (files != null) {
+      json[r'files'] = files.map((v) => v.toJson()).toList();
+    } else {
+      json[r'files'] = null;
+    }
+    if (finished != null) {
+      json[r'finished'] = finished;
+    } else {
+      json[r'finished'] = null;
+    }
+    return json;
+  }
+
+  static List<JudoUploadData> listFromJson(List<dynamic> json) {
+    return json == null
+        ? <JudoUploadData>[]
+        : json.map((value) => JudoUploadData.fromJson(value)).toList();
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    if (other is JudoUploadData && runtimeType == other.runtimeType) {
+      return const ListEquality().equals(files, other.files) &&
+          finished == other.finished;
+    }
+
+    return false;
+  }
+
+  @override
+  int get hashCode {
+    var hashCode = runtimeType.hashCode;
+
+    if (files != null) {
+      hashCode = hashCode * 31 + const ListEquality().hash(files);
+    }
+
+    if (finished != null) {
+      hashCode = hashCode * 31 + finished.hashCode;
+    }
+
+    return hashCode;
+  }
+
+  JudoUploadData copyWith({String finished, List<JudoUploadFile> files}) {
+    JudoUploadData copy = JudoUploadData();
+    files ??= this.files;
+    finished ??= this.finished;
+
+    copy.files = (files == null)
+        ? null
+        : ((data) {
+      return (data as List<JudoUploadFile>)
+          .map((data) => data.copyWith())
+          .toList();
+    }(files));
+    copy.finished = finished;
+
+    return copy;
+  }
+}
