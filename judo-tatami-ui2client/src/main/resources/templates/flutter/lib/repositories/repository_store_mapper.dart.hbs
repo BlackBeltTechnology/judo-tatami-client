@@ -235,4 +235,42 @@ class {{ repositoryStoreMapperClassName ap }} {
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 {{/ each }}
+
+// Upload
+static String getDownloadTokenFromUploadResponse(dynamic response) {
+    JudoUploadData uploadData = JudoUploadData.fromJson(response);
+    if (uploadData == null) {
+        return null;
+    }
+    if (uploadData.files != null && uploadData.files.isNotEmpty) {
+        return uploadData.files[0].token;
+    } else {
+        return null;
+    }
+}
+
+// Download
+static JudoDownloadFile getDownloadedFileFromDownloadResponse(Response<List<int>> response) {
+    if (response.statusCode == 200 && response.data != null && response.data.isNotEmpty) {
+        final extension = extensionFromMime("");
+        var filename;
+        final contentDisposition = response.headers.map['content-disposition'][0];
+        if (contentDisposition != null) {
+            final disposition = HeaderValue.parse(contentDisposition, preserveBackslash: true);
+            final String headerFilename = disposition.parameters['filename'];
+            if (headerFilename != null) {
+                filename = headerFilename;
+            } else {
+                filename = filename + '.' + extension;
+            }
+        } else {
+            filename = filename + '.' + extension;
+        }
+
+        final blob = Blob([response.data]);
+        return JudoDownloadFile(blob, filename);
+    }
+    return null;
+}
+
 }
