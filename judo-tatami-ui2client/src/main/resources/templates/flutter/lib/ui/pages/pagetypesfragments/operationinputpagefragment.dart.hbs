@@ -39,7 +39,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
 
     SchedulerBinding.instance.addPostFrameCallback((_) {
-            navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title));
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs page=page }}
             navigation.setCurrentPageActions(pageActions);
         });
     }
