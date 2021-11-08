@@ -17,10 +17,8 @@ Future<dynamic> uploadFile(String attributePath, PlatformFile file) async {
     });
 
     String url = await UrlUtil.getUrlForBinary();
-    if (url != null) {
-        final response = await dioCommand(url + '/upload', null, formData, opt);
-        if (response.data != null && response.data != '') {
-            return json.decode(response.data);
-        }
+    final response = await dioCommand(url + '/upload', null, formData, opt);
+    if (response.data != null && response.data != '') {
+        return json.decode(response.data);
     }
 }
