@@ -21,6 +21,7 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
             var condition = clazz.attributes.selectOne(a | a.name == origOpForm.confirmationCondition.name);
             if (condition.isDefined()) {
                 callAction.confirmationCondition = condition;
+                callAction.eContainer().addAttributeToMask(condition);
             }
         }
         
