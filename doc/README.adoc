@@ -347,7 +347,6 @@ necessary!
 > Make sure you don't forget to add the customized configuration file to the `.generator-ignore` file, otherwise your
 changes will be lost!
 
-
 ==== I would like to define custom Table behavior
 Open up the `page__config.dart` file under a Table Page's folder and search for "TableConfig ${ATTRIBUTE_NAME}TableConfig".
 
