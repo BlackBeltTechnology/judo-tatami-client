@@ -1,0 +1,138 @@
+class JudoUploadFile extends RestSerializable {
+  String cType;
+
+  String field;
+
+  String id;
+
+  String name;
+
+  int size;
+
+  String token;
+
+  String url;
+
+  JudoUploadFile();
+
+  @override
+  String toString() {
+    return 'JudoUploadFile[cType=$cType, field=$field, id=$id, name=$name, size=$size, token=$token, url=$url,]';
+  }
+
+  fromJson(dynamic json) async {
+    if (json == null) return;
+    cType = (json[r'cType'] == null) ? null : (json[r'cType'] as String);
+    field = (json[r'field'] == null) ? null : (json[r'field'] as String);
+    id = (json[r'id'] == null) ? null : (json[r'id'] as String);
+    name = (json[r'name'] == null) ? null : (json[r'name'] as String);
+    size = (json[r'size'] == null) ? null : (json[r'size'] as int);
+    token = (json[r'token'] == null) ? null : (json[r'token'] as String);
+    url = (json[r'url'] == null) ? null : (json[r'url'] as String);
+  }
+
+  JudoUploadFile.fromJson(Map<String, dynamic> json) {
+    fromJson(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    json[r'cType'] = cType != null ? cType : null;
+    json[r'field'] = field != null ? field : null;
+    json[r'id'] = id != null ? id : null;
+    json[r'name'] = name != null ? name : null;
+    json[r'size'] = size != null ? size : null;
+    json[r'token'] = token != null ? token : null;
+    json[r'url'] = url != null ? url : null;
+    return json;
+  }
+
+  static List<JudoUploadFile> listFromJson(List<dynamic> json) {
+    return json == null
+        ? <JudoUploadFile>[]
+        : json.map((value) => JudoUploadFile.fromJson(value)).toList();
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    if (other is JudoUploadFile && runtimeType == other.runtimeType) {
+      return cType == other.cType &&
+          field == other.field &&
+          id == other.id &&
+          name == other.name &&
+          size == other.size &&
+          token == other.token &&
+          url == other.url;
+    }
+
+    return false;
+  }
+
+  @override
+  int get hashCode {
+    var hashCode = runtimeType.hashCode;
+
+    if (cType != null) {
+      hashCode = hashCode * 31 + cType.hashCode;
+    }
+
+    if (field != null) {
+      hashCode = hashCode * 31 + field.hashCode;
+    }
+
+    if (id != null) {
+      hashCode = hashCode * 31 + id.hashCode;
+    }
+
+    if (name != null) {
+      hashCode = hashCode * 31 + name.hashCode;
+    }
+
+    if (size != null) {
+      hashCode = hashCode * 31 + size.hashCode;
+    }
+
+    if (token != null) {
+      hashCode = hashCode * 31 + token.hashCode;
+    }
+
+    if (url != null) {
+      hashCode = hashCode * 31 + url.hashCode;
+    }
+
+    return hashCode;
+  }
+
+  JudoUploadFile copyWith({
+    String cType,
+    String field,
+    String id,
+    String name,
+    int size,
+    String token,
+    String url,
+  }) {
+    JudoUploadFile copy = JudoUploadFile();
+    cType ??= this.cType;
+    field ??= this.field;
+    id ??= this.id;
+    name ??= this.name;
+    size ??= this.size;
+    token ??= this.token;
+    url ??= this.url;
+
+    copy.cType = cType;
+    copy.field = field;
+    copy.id = id;
+    copy.name = name;
+    copy.size = size;
+    copy.token = token;
+    copy.url = url;
+
+    return copy;
+  }
+}
