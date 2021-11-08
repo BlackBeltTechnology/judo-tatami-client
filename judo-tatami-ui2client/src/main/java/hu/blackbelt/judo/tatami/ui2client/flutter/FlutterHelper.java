@@ -216,8 +216,9 @@ public class FlutterHelper {
         context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
         context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
 
-        // store naming
+        // store
         context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
+        context.registerFunction("pageHasTargetStore", FlutterHelper.class.getDeclaredMethod("pageHasTargetStore", new Class[]{PageDefinition.class}));
 
         //repository naming
         context.registerFunction("repositoryFolderPath", FlutterHelper.class.getDeclaredMethod("repositoryFolderPath", new Class[]{ClassType.class}));
@@ -1238,6 +1239,10 @@ public class FlutterHelper {
 
     public static String principalStoreClassName(ClassType type) {
         return getClassName(type).concat("Store");
+    }
+
+    public static Boolean pageHasTargetStore(PageDefinition page) {
+        return page.getIsPageTypeView() || page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutput() || page.getIsPageTypeOperationOutputUpdate();
     }
 
     public static String repositoryStoreMapperClassName(ClassType type) {
