@@ -67,7 +67,9 @@ const List<AutoRoute> genericRoutes = [
     ),
 ];
 
-const List<AutoRoute> allRoutes = [...bookmarkableRoutes, ...otherRoutes, ...genericRoutes, ...AppConfig.additionalRoutes];
+const List<AutoRoute> additionalRoutes = AppConfig.additionalRoutes;
+
+const List<AutoRoute> allRoutes = [...bookmarkableRoutes, ...otherRoutes, ...genericRoutes, ...additionalRoutes];
 
 @MaterialAutoRouter(preferRelativeImports: true, routes: allRoutes)
 class $Router {}
