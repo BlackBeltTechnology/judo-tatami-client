@@ -15,7 +15,7 @@ as it's package management system.
 Every Judo Frontend Project relies on https://maven.apache.org/[Maven] as a "wrapper" / orchestrator to manage the
 development / build / publishing of project artifacts.
 
-== Project setup
+== Project layout
 Key folders / files:
 ```
 /actor_1_client/
@@ -347,6 +347,79 @@ necessary!
 > Make sure you don't forget to add the customized configuration file to the `.generator-ignore` file, otherwise your
 changes will be lost!
 
+==== I would like to add a not modelled / custom page
+Create your new Page in any folder, e.g.: `ui/pages/custom/custom.dart`
+
+```dart
+/// imports
+
+class CustomPage extends StatefulWidget {
+  final String idParam;
+
+  const CustomPage({Key key, @PathParam('id') this.idParam}) : super(key: key);
+
+  @override
+  State<StatefulWidget> createState() => _CustomPageState(idParam: idParam);
+}
+
+class _CustomPageState extends State<CustomPage> {
+  final String idParam;
+
+  _CustomPageState({this.idParam});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text('Received ID Param: $idParam');
+  }
+}
+```
+
+Then define a Route for it in the `app__config.dart` file.
+
+E.g.:
+```dart
+class AppConfig extends AppConfigType {
+  static const List<AutoRoute> additionalRoutes = [
+    CustomRoute(
+      path: '/custom/:id',
+      page: CustomPage,
+      transitionsBuilder: TransitionsBuilders.slideLeftWithFade,
+      guards: [AuthGuard],
+    )
+  ];
+
+  /// ...
+}
+```
+
+- The `transitionsBuilder` can be anything, in this case we are using the same builder as what
+we have for other routes.
+- The `AuthGuard` in the `guards` section is also optional. If you don't want to restrict anonymous
+access to your page, then you don't need it.
+
+==== I would like to configure / add a new entry to the menu items
+For this, you need to edit the `/ui/drawer_items__config.dart` file.
+
+Here, you can utilize the generated Menu Item hierarchy.
+
+E.g.:
+```dart
+/// imports
+
+class DrawerItemsConfig {
+  static List<NavigationItem> getFilteredNavigationItems(List<NavigationItem> originalList, Auth auth) {
+    return [
+      ...originalList,
+      NavigationItem(
+        route: Routes.customPage(someParam: 'hello'),
+        title: 'Custom Page',
+        items: [],
+      ),
+    ];
+  }
+}
+```
+
 ==== I would like to define custom Table behavior
 Open up the `page__config.dart` file under a Table Page's folder and search for "TableConfig ${ATTRIBUTE_NAME}TableConfig".
 
@@ -515,6 +588,55 @@ Change the following color in your template override.
 ```dart
 Color disabledColor = Color(0xffbdbdbd);
 ```
+
+==== Configuring Page Titles
+
+There are 2 ways in which you can customize page titles:
+
+*1) Via Templates*
+
+This is recommended when you want to apply the same pattern across multiple pages.
+
+The `generator-overrides/templates/flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs`
+is used for Pages which have an instance represented
+
+The `generator-overrides/templates/flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs`
+is for ones  which are not tied to any instance.
+
+E.g.:
+
+```dart
+navigation.setCurrentTitle(
+    pageConfig.titleGenerator != null
+    ? pageConfig.titleGenerator(context, pageStore{{# if (pageHasTargetStore page) }}, targetStore{{/if}})
+    : 'Helllooo! ' + AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title)
+);
+
+```
+
+*2) Page specific title overrides via configuration API*
+
+This method is the most precise, and is the closes to actual Dart API-s.
+
+Configuration can be added to `page__config.dart` files.
+
+Method name is fixed to: `extendActions`. The parameters of this method vary based on screen type!
+
+E.g.:
+
+```dart
+class TestTestActorTestsViewConfig {
+  /// ...
+  TestTestActorTestsViewPageTitleGenerator titleGenerator = (
+    BuildContext context,
+    TestTestActorTestsViewPageStore pageStore,
+    TestTestFormTOStore targetStore,
+  ) {
+    return AppLocalizations.of(context).lookUpValue(context, TestTestActorTestsViewPage.title) + ' ... ${targetStore.integerAttribute}';
+  };
+}
+```
+
 
 == Speeding up build times in development
 
