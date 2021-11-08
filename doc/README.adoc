@@ -589,6 +589,55 @@ Change the following color in your template override.
 Color disabledColor = Color(0xffbdbdbd);
 ```
 
+==== Configuring Page Titles
+
+There are 2 ways in which you can customize page titles:
+
+*1) Via Templates*
+
+This is recommended when you want to apply the same pattern across multiple pages.
+
+The `generator-overrides/templates/flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs`
+is used for Pages which have an instance represented
+
+The `generator-overrides/templates/flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs`
+is for ones  which are not tied to any instance.
+
+E.g.:
+
+```dart
+navigation.setCurrentTitle(
+    pageConfig.titleGenerator != null
+    ? pageConfig.titleGenerator(context, pageStore{{# if (pageHasTargetStore page) }}, targetStore{{/if}})
+    : 'Helllooo! ' + AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title)
+);
+
+```
+
+*2) Page specific title overrides via configuration API*
+
+This method is the most precise, and is the closes to actual Dart API-s.
+
+Configuration can be added to `page__config.dart` files.
+
+Method name is fixed to: `extendActions`. The parameters of this method vary based on screen type!
+
+E.g.:
+
+```dart
+class TestTestActorTestsViewConfig {
+  /// ...
+  TestTestActorTestsViewPageTitleGenerator titleGenerator = (
+    BuildContext context,
+    TestTestActorTestsViewPageStore pageStore,
+    TestTestFormTOStore targetStore,
+  ) {
+    return AppLocalizations.of(context).lookUpValue(context, TestTestActorTestsViewPage.title) + ' ... ${targetStore.integerAttribute}';
+  };
+}
+```
+
+
 == Speeding up build times in development
 
 By default a `mvn clean install` command produces a production artifact. This means that it does all the optimizations
