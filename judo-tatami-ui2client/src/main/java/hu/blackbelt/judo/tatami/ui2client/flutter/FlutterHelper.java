@@ -1242,8 +1242,6 @@ public class FlutterHelper {
     }
 
     public static Boolean pageHasTargetStore(PageDefinition page) {
-        // page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput page.isPageTypeOperationOutputUpdate
-        // page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput page.isPageTypeOperationOutputUpdate
         return page.getIsPageTypeView() || page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutput() || page.getIsPageTypeOperationOutputUpdate();
     }
 
