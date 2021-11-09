@@ -376,7 +376,7 @@ class _CustomPageState extends State<CustomPage> {
 
 Then define a Route for it in the `app__config.dart` file.
 
-E.g.:
+*Example:*
 ```dart
 class AppConfig extends AppConfigType {
   static const List<AutoRoute> additionalRoutes = [
@@ -402,7 +402,7 @@ For this, you need to edit the `/ui/drawer_items__config.dart` file.
 
 Here, you can utilize the generated Menu Item hierarchy.
 
-E.g.:
+*Example:*
 ```dart
 /// imports
 
