@@ -5,20 +5,31 @@ Future<dynamic> uploadFile(String attributePath, PlatformFile file) async {
     if (token == null) {
         return null;
     }
-    final Map headerParams = <String, String>{};
-    headerParams['X-Token'] = token.token;
 
-    final opt = Options();
-    opt.headers = headerParams;
+    final String url = await UrlUtil.getUrlForBinary();
+    http.MultipartRequest request;
+    http.StreamedResponse stream;
+    String response;
 
-    final contentType = mimeFromExtension(file.extension);
-    FormData formData = FormData.fromMap({
-        "data": await MultipartFile.fromBytes(file.bytes, contentType: MediaType.parse(contentType), filename: file.name)
-    });
+    try {
+        request = new http.MultipartRequest('POST', Uri.parse(url + '/upload'));
 
-    String url = await UrlUtil.getUrlForBinary();
-    final response = await dioCommand(url + '/upload', null, formData, opt);
-    if (response.data != null && response.data != '') {
-        return json.decode(response.data);
+        final String contentType = mimeFromExtension(file.extension);
+        request.files.add(http.MultipartFile.fromBytes('file', file.bytes,
+            contentType: MediaType.parse(contentType), filename: file.name));
+        request.headers['X-Token'] = token.token;
+
+        stream = await request.send();
+        response = await stream.stream.bytesToString();
+
+    } catch (error) {
+        print(error);
+        throw ApiException(418, error);
+    }
+
+    if (stream.statusCode == 200) {
+        return json.decode(response);
+    } else {
+        throw ApiException(stream.statusCode, response);
     }
 }
