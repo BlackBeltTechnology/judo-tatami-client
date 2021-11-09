@@ -347,7 +347,7 @@ necessary!
 > Make sure you don't forget to add the customized configuration file to the `.generator-ignore` file, otherwise your
 changes will be lost!
 
-==== I would like to add a not modelled / custom page
+==== I would like to add a not modeled / custom page
 Create your new Page in any folder, e.g.: `ui/pages/custom/custom.dart`
 
 ```dart
