@@ -12,11 +12,12 @@ part of {{ pageLibraryName page }};
 
 class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table implements JudoTableDataInfo {
 
-    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, this.pageStore, {this.disabled = false});
+    const {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass table.pageContainer.layoutType.name }}Table(this.context, this.pageStore, this.pageConfig, {this.disabled = false});
 
-    final {{ pageStoreClassName page }} pageStore;
     final BuildContext context;
     final bool disabled;
+    final {{ pageStoreClassName page }} pageStore;
+    final {{ pageConfigClassName page }} pageConfig;
 
     @override
     List<DataColumn> getColumns(Function onAdd, Function onSort) {
@@ -41,22 +42,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     }
 
     @override
-    Comparator getSortComparator(int columnIndex, bool asc) {
-    {{# each columns as |column| }}
-        {{# if (isSortableDataType column.attributeType.dataType) }}
-            if (columnIndex == {{ @index }}) {
-                if (asc) {
-                    return (a, b) => a.{{ variable column.attributeType.name }}.compareTo(b.{{ variable column.attributeType.name }});
-                } else {
-                    return (a, b) => b.{{ variable column.attributeType.name }}.compareTo(a.{{ variable column.attributeType.name }});
-                }
-            }
-        {{/ if }}
-    {{/ each }}
-    }
-
-    @override
-    String getColumnFieldByIndex(int columnIndex, bool asc) {
+    String getColumnFieldByIndex(int columnIndex) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
         if (columnIndex == {{ @index }}) {
@@ -79,11 +65,11 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
         return (target{{ className table.dataElement.target.name }}) => DataRow(
             cells: [
                 {{# each columns as |column| }}
-                DataCell(
-                    {{# if column }}
-                    {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
-                    {{/ if }}
-                ),
+                    pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellConfigVariable column }} != null ? pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellConfigVariable column }}(target{{ className table.dataElement.target.name }}, context) : DataCell(
+                        {{# if column }}
+                            {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
+                        {{/ if }}
+                    ),
                 {{/ each }}
                 {{# times (getNumberOfExtraCells table) }}
                     DataCell(

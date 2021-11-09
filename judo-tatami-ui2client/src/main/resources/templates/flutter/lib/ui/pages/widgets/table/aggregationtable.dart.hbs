@@ -2,7 +2,7 @@
 {{# if addDebugToTemplate }}//START aggregationtable.dart.hbs-----{{ dataElement.name }}---------------------------------------------------------------------------------{{/ if }}
 {{# with dataElement as |relation| }}
 Observer(builder: (_) {
-    var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, pageStore, disabled: {{ disabled }});
+    var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, pageStore, pageConfig, disabled: {{ disabled }});
     return JudoTable(
         key: UniqueKey(),
         order: {{ order }},
@@ -26,10 +26,10 @@ Observer(builder: (_) {
             onSort: (int columnIndex, bool asc) {
               pageStore.{{ fqVariable relation.name }}SetSort(
                 context,
-                dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                dataInfo.getColumnFieldByIndex(columnIndex),
                 columnIndex,
                 asc,
-                {{ pageStoreClassName page }}SortComparator.get{{ className relation.name }}SortComparator(columnIndex, asc),
+                TableUtility.getSortComparator(columnIndex, asc, dataInfo),
                 targetStore
               );
             },

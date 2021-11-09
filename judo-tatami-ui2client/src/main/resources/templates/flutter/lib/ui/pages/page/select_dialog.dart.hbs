@@ -176,7 +176,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         case FutureStatus.rejected:
                           return Container();
                         case FutureStatus.fulfilled:
-                          var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, pageStore, disabled: false);
+                          var dataInfo = {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(context, pageStore, pageConfig, disabled: false);
                           return JudoSelectorTable(
                             key: UniqueKey(),
                             alignment: Alignment.center,
@@ -191,7 +191,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                 pageStore.{{ fqVariable relation.name }}SetSortRange(
                                   ownerStore,
                                   context,
-                                  dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                                  dataInfo.getColumnFieldByIndex(columnIndex),
                                   columnIndex,
                                   asc,
                                   filterStoreList: dialogHelperStore.availableFilterList,

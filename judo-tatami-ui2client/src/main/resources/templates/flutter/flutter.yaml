@@ -518,6 +518,19 @@
 - overwriteExpression: true
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
+    #pageStoreTableConfigPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/table__config_class.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
     #pageStoreConfigTypeDefPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page__config__typedefs.dart.hbs
   templateContext:
@@ -533,19 +546,6 @@
   pathExpression: >
     #pageActionsPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page_actions.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageSortComparatorPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/sort_comparator.dart.hbs
   templateContext:
     - name: container
       expression: "#self"
@@ -912,3 +912,8 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_service.dart'"
   templateName: flutter/lib/ui/utilities/table_service.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_utility.dart'"
+  templateName: flutter/lib/ui/utilities/table_utility.dart.hbs
