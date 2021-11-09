@@ -49,7 +49,6 @@ part 'page__config.dart';
 part 'page__config__typedefs.dart';
 part 'table__config.dart';
 part 'page_actions.dart';
-part 'sort_comparator.dart';
 {{# each containers as |container| }}
   {{# each (dialogFactoryExpressionForTables container.tables) as |table| }}
       part '{{ dialogFileName table.dataElement.name }}';

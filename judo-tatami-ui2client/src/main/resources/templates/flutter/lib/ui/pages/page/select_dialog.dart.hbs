@@ -191,7 +191,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                 pageStore.{{ fqVariable relation.name }}SetSortRange(
                                   ownerStore,
                                   context,
-                                  dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                                  dataInfo.getColumnFieldByIndex(columnIndex),
                                   columnIndex,
                                   asc,
                                   filterStoreList: dialogHelperStore.availableFilterList,

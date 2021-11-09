@@ -39,10 +39,10 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
         {{~# unless page.dataElement.isAccess ~}}
             {{ storeClassName page.dataElement.owner }} ownerStore,
         {{/ unless }}
-    {{/or}}
-    {{# or page.isPageTypeView page.isPageTypeUpdate page.isPageTypeCreate page.isPageTypeOperationInput page.isPageTypeOperationOutput page.isPageTypeOperationOutputUpdate }}
+    {{/ or }}
+    {{# if (pageHasTargetStore page) }}
         {{ storeClassName page.dataElement.target }} targetStore,
-    {{/or}}
+    {{/ if }}
 });
 
 {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput page.isPageTypeOperationOutputUpdate }}
@@ -78,3 +78,11 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
         );
     {{/ each }}
 {{/ with }}
+
+typedef {{ pageClassName page }}TitleGenerator = String Function(
+    BuildContext context,
+    {{ pageStoreClassName page }} pageStore,
+    {{# if (pageHasTargetStore page) }}
+        {{ storeClassName page.dataElement.target }} targetStore,
+    {{/ if }}
+);

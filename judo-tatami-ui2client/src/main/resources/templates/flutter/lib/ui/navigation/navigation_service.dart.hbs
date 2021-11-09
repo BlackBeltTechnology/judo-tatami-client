@@ -17,6 +17,10 @@ import 'page_navigation.dart';
 import 'navigation_state.dart';
 
 class NavigationService {
+  /// This is a custom workaround for a not yet understood behavour of the
+  /// auto_router / Flutter navigation library where it cannot match routes
+  /// after page refresh. Once that issues is fixed/gone, this code should
+  /// be removed.
   static String getInitialRoute() {
     if (!kIsWeb) {
       return '/';
@@ -28,7 +32,7 @@ class NavigationService {
       return fragment;
     }
 
-    bool bookmarkablePageMatched = bookmarkableRoutes.any((element) {
+    bool bookmarkablePageMatched = [...bookmarkableRoutes, ...additionalRoutes].any((element) {
       var regExp = pathToRegExp(element.path);
       return regExp.hasMatch(fragment);
     });

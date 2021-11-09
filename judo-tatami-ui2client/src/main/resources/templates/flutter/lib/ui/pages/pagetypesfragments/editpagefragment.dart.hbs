@@ -27,10 +27,10 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         final navigation = locator<NavigationState>();
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
 
-        pageStore.initSortAggregatedLists();
+        pageStore.initSortAggregatedLists(context);
 
         SchedulerBinding.instance.addPostFrameCallback((_) {
-            navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
             navigation.setCurrentPageActions(pageActions);
         });
     }

@@ -1,0 +1,40 @@
+{{ log 'Table utility generation for' (variable application.name) level='debug' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+part of judo.ui.pages.utility;
+
+class TableUtility {
+    static Comparator getSortComparator(int columnIndex, bool asc, JudoTableDataInfo dataInfo) {
+        switch(dataInfo.getColumnFieldByIndex(columnIndex)) {
+            {{# each (getTablesAndLinksAttributeTypes application) as |attributeType| }}
+                {{# if (isSortableDataType attributeType.dataType) }}
+                    case '{{ variable attributeType.name }}':
+                        return (a, b) => _getSortComparatorResult(a.{{ variable attributeType.name }}, b.{{ variable attributeType.name }}, asc);
+                {{/ if }}
+            {{/ each }}
+            default:
+                print('Could not find column to sort by: $columnIndex');
+                return (a, b) => 0;
+        }
+    }
+
+    static int _getSortComparatorResult(dynamic a, dynamic b, bool asc) {
+        if (a == null && b == null) return 0;
+
+        if (a == null) {
+            return asc ? 1 : -1;
+        } else if (b == null) {
+            return asc ? -1 : 1;
+        } else {
+            return asc ? a.compareTo(b) : b.compareTo(a);
+        }
+    }
+
+}

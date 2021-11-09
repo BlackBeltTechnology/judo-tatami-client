@@ -534,19 +534,6 @@
     - name: ap
       expression: "#application.actor"
 
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageSortComparatorPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/sort_comparator.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
 # ========================================
 # page body
 # ========================================
@@ -905,3 +892,8 @@
   pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_service.dart'"
   templateName: flutter/lib/ui/utilities/table_service.dart
   copy: true
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_utility.dart'"
+  templateName: flutter/lib/ui/utilities/table_utility.dart.hbs

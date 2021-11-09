@@ -26,10 +26,10 @@ Observer(builder: (_) {
             onSort: (int columnIndex, bool asc) {
               pageStore.{{ fqVariable relation.name }}SetSort(
                 context,
-                dataInfo.getColumnFieldByIndex(columnIndex, asc),
+                dataInfo.getColumnFieldByIndex(columnIndex),
                 columnIndex,
                 asc,
-                {{ pageStoreClassName page }}SortComparator.get{{ className relation.name }}SortComparator(columnIndex, asc),
+                TableUtility.getSortComparator(columnIndex, asc, dataInfo),
                 targetStore
               );
             },
