@@ -32,7 +32,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     }
 
     @override
-    String getColumnFieldByIndex(int columnIndex, bool asc) {
+    String getColumnFieldByIndex(int columnIndex) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
         if (columnIndex == {{@index}}) {
