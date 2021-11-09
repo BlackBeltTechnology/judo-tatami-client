@@ -43,7 +43,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
             pageStore
                 .refresh{{ className page.dataElement.target.name }}(targetStore)
                     .then((_) {
-                        navigation.setCurrentTitle(AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title){{# if page.dataElement.target.representation }} + ' - ${targetStore.{{ variable page.dataElement.target.representation.name }} }'{{/ if }});
+                        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
                         navigation.setCurrentPageActions(pageActions);
                         pageStore.initSortAggregatedLists(context);
                     })
