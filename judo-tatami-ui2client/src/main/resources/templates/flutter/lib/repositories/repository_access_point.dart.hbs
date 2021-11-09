@@ -25,4 +25,17 @@ class {{ repositoryClassName application.actor }}{{# if application.relationType
 {{# if application.principal }}
     {{> flutter/lib/repositories/repository_access_point/get_principal.dart.hbs application=application }}
 {{/ if }}
+
+/// UPLOAD
+Future<String> uploadFile(String attributePath, PlatformFile file) async {
+    final uploadResponse = await locator<JudoApiClient>().uploadFile(attributePath, file);
+        return {{ repositoryStoreMapperClassName ap }}.getDownloadTokenFromUploadResponse(uploadResponse);
+}
+
+/// DOWNLOAD
+Future<JudoDownloadFile> downloadFile(String downloadToken) async {
+    final http.Response downloadResponse = await locator<JudoApiClient>().downloadFile(downloadToken);
+        return {{ repositoryStoreMapperClassName ap }}.getDownloadedFileFromDownloadResponse(downloadResponse);
+}
+
 }

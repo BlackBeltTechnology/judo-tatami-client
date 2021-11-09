@@ -12,10 +12,11 @@ part of {{ pageLibraryName page }};
 
 class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} implements JudoTableDataInfo {
 
-    const {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(this.context, this.pageConfig, {this.disabled = false});
+    const {{ dialogTableClassName table.pageDefinition table.dataElement.name }}(this.context, this.pageStore, this.pageConfig, {this.disabled = false});
 
     final BuildContext context;
     final bool disabled;
+	final {{ pageStoreClassName page }} pageStore;
     final {{ pageConfigClassName page }} pageConfig;
 
     @override
@@ -36,7 +37,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     String getColumnFieldByIndex(int columnIndex) {
     {{# each columns as |column| }}
         {{# if (isSortableDataType column.attributeType.dataType) }}
-        if (columnIndex == {{@index}}) {
+        if (columnIndex == {{ @index }}) {
             return '{{ variable column.attributeType.name }}';
         }
         {{/ if }}

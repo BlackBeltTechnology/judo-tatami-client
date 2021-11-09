@@ -21,6 +21,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.twelvemonkeys.net.MIMEUtil.getExtensions;
 import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterL10NHelper.*;
 import static java.util.Arrays.stream;
 import static java.util.Optional.ofNullable;
@@ -177,6 +178,8 @@ public class FlutterHelper {
         context.registerFunction("isViewTypePage", FlutterHelper.class.getDeclaredMethod("isViewTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isCreateTypePage", FlutterHelper.class.getDeclaredMethod("isCreateTypePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isUpdateTypePage", FlutterHelper.class.getDeclaredMethod("isUpdateTypePage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isBinaryInputUploadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputUploadPage", new Class[]{PageDefinition.class}));
+        context.registerFunction("isBinaryInputDownloadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputDownloadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
         context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
@@ -277,6 +280,7 @@ public class FlutterHelper {
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
+        context.registerFunction("getLoadingStateName", FlutterHelper.class.getDeclaredMethod("getLoadingStateName", new Class[]{VisualElement.class}));
         context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
         context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
@@ -284,6 +288,10 @@ public class FlutterHelper {
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
 
+        //binary type input
+        context.registerFunction("isCustomFileTypesAllowed", FlutterHelper.class.getDeclaredMethod("isCustomFileTypesAllowed", new Class[]{BinaryType.class}));
+        context.registerFunction("getAllowedExtensions", FlutterHelper.class.getDeclaredMethod("getAllowedExtensions", new Class[]{BinaryType.class}));
+        context.registerFunction("attributePath", FlutterHelper.class.getDeclaredMethod("attributePath", new Class[]{AttributeType.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -746,6 +754,10 @@ public class FlutterHelper {
         return type instanceof NumericType;
     }
 
+    public static boolean isBinaryType (DataType type)  {
+        return type instanceof BinaryType;
+    }
+
     public static boolean isInputWidgetMapNeeded(PageDefinition page) {
         return page.getIsPageTypeUpdate() || page.getIsPageTypeCreate() || page.getIsPageTypeCustom() || page.getIsPageTypeOperationInput() || page.getIsPageTypeOperationOutputUpdate();
     }
@@ -793,7 +805,7 @@ public class FlutterHelper {
     }
 
     public static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
-        List<VisualElement> children = new ArrayList<VisualElement>();
+        List<VisualElement> children;
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
         } else {
@@ -810,6 +822,20 @@ public class FlutterHelper {
             } else if (element instanceof Button) {
                 if (isActionNotNavigateToPage(((Button) element).getAction())) {
                     buttonList.add(element);
+                }
+            } else if (element instanceof BinaryTypeInput) {
+                buttonList.add(element);
+            } else if (element instanceof Table) {
+                for (Column column : ((Table) element).getColumns()) {
+                    if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                        buttonList.add(column);
+                    }
+                }
+            }  else if (element instanceof Link) {
+                for (Column part : ((Link) element).getParts()) {
+                    if (part.getAttributeType().getDataType() instanceof BinaryType) {
+                        buttonList.add(part);
+                    }
                 }
             }
         }
@@ -882,6 +908,14 @@ public class FlutterHelper {
 
     public static boolean isUpdateTypePage(PageDefinition page) {
         return page.getIsPageTypeUpdate();
+    }
+
+    public static boolean isBinaryInputUploadPage(PageDefinition page) {
+        return isCreateTypePage(page) || page.getIsPageTypeUpdate();
+    }
+
+    public static boolean isBinaryInputDownloadPage(PageDefinition page) {
+        return isViewTypePage(page) || isRefreshTableTypePage(page);
     }
 
     public static List<PageDefinition> getPagesByRelation(EList<PageDefinition> pages, DataElement relation){
@@ -1566,6 +1600,11 @@ public class FlutterHelper {
         return name.substring(0, 1).toLowerCase() + name.substring(1);
     }
 
+    public static String getLoadingStateName(VisualElement element) {
+        String name = element.eClass().getInstanceClass().getSimpleName() + "LoadingState";
+        return element.getName().substring(0, 1).toLowerCase() + element.getName().substring(1) + name;
+    }
+
     public static int getItemValue(List<Action> items, Action item) {
         return items.indexOf(item);
     }
@@ -1596,5 +1635,21 @@ public class FlutterHelper {
                 )
                 .distinct().sorted(Comparator.comparing(FlutterL10NHelper.L10N::getName))
                 .collect(Collectors.toList());
+    }
+
+    public static boolean isCustomFileTypesAllowed(BinaryType binaryType) {
+        return binaryType.getMimeTypes().stream().noneMatch(b -> b.getType().equals("*") && b.getSubType().equals("*"));
+    }
+
+    public static List<String> getAllowedExtensions(BinaryType binaryType) {
+        List<String> extensions = new ArrayList<>();
+        binaryType.getMimeTypes().stream().forEach(m -> extensions.addAll(getExtensions(m.getType() + "/" + m.getSubType())));
+        return extensions;
+    }
+
+    public static String attributePath(AttributeType attributeType) {
+        return "/".concat(attributeType.getOwnerPackageNameTokens().stream().collect(Collectors.joining("/"))
+                        .concat(attributeType.getOwnerSimpleName())
+                .concat("/")).concat(attributeType.getName());
     }
 }
