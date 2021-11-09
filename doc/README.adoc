@@ -517,11 +517,11 @@ Change the following color in your template override.
 Color disabledColor = Color(0xffbdbdbd);
 ```
 
-==== I would like to change the appearance of table's cells
+==== I would like to change the appearance of table cells
 
-You can change the appearance of all table cells. Each table has a configuration instance in the corresponding page `page__config.dart` file. (See more: <<configuration>>)
+You can change the appearance of all table cells. Each table has a configuration instance in the corresponding `page__config.dart` file. (See more: <<configuration>>)
 
-Data cell properties are addressed with the corresponding column's attribute name in the table instance definition. The definition itself is a function with two input parameters (property type helps you about these) and returns with https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget instance.
+Data cell properties are referenced by the corresponding column's attribute name in the table configuration instance definition. The definition of the Data Cell property is a function with two input parameters (property type helps you with these) and returns with https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget instance.
 
 *Example:*
 
