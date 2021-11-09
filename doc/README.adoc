@@ -326,6 +326,7 @@ Create the following two files:
 
 ```
 
+[#configuration]
 === Configuration
 As you could see in the previous sections, every page has a `page__config.dart` where you have the option to configure
 behavior.
@@ -589,6 +590,28 @@ Change the following color in your template override.
 Color disabledColor = Color(0xffbdbdbd);
 ```
 
+==== I would like to change the appearance of table cells
+
+You can change the appearance of all table cells. Each table has a configuration instance in the corresponding `page__config.dart` file. (See more: <<configuration>>)
+
+Data cell properties are referenced by the corresponding column's attribute name in the table configuration instance definition. The definition of the Data Cell property is a function with two input parameters (property type helps you with these) and returns with https://api.flutter.dev/flutter/material/DataCell-class.html[DataCell] widget instance.
+
+*Example:*
+
+Change orderDate column cells which is timestamp type to display just the date without hours and minutes.
+
+```dart
+ActorOrdersTableActorOrdersTableConfig ordersTableConfig = ActorOrdersTableActorOrdersTableConfig(
+    orderDateDataCell: (targetStore, context) {
+      return DataCell(
+          Text(
+            DateFormat('yyyy-MM-dd').format(targetStore.orderDate),
+          )
+      );
+    },
+  );
+```
+
 ==== Configuring Page Titles
 
 There are 2 ways in which you can customize page titles:
@@ -636,7 +659,6 @@ class TestTestActorTestsViewConfig {
   };
 }
 ```
-
 
 == Speeding up build times in development
 
