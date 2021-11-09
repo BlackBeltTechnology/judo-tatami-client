@@ -13,6 +13,7 @@ class {{ pageConfigClassName page }} {
             {{/ with }}
         {{/ each }}
     {{/ with }}
+
     {{# if page.isPageTypeOperationInput }}
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;

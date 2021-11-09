@@ -2,7 +2,7 @@
 {{# if addDebugToTemplate }}//START aggregationtable.dart.hbs-----{{ dataElement.name }}---------------------------------------------------------------------------------{{/ if }}
 {{# with dataElement as |relation| }}
 Observer(builder: (_) {
-    var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, disabled: {{ disabled }});
+    var dataInfo = {{ fqClass pageDefinition.name }}{{ fqClass table.name }}{{ fqClass pageContainer.layoutType.name }}Table(context, pageConfig, disabled: {{ disabled }});
     return JudoTable(
         key: UniqueKey(),
         order: {{ order }},

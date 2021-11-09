@@ -498,6 +498,19 @@
 - overwriteExpression: true
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
+    #pageStoreTableConfigPath(#self.owner)
+  templateName: flutter/lib/ui/pages/page/table__config_class.dart.hbs
+  templateContext:
+    - name: container
+      expression: "#self"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
+  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  pathExpression: >
     #pageStoreConfigTypeDefPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page__config__typedefs.dart.hbs
   templateContext:

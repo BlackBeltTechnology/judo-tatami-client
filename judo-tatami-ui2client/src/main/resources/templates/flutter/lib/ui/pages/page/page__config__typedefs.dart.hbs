@@ -63,6 +63,22 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
     });
 {{/ and }}
 
+{{# with page.containers.[0] as |container| }}
+    {{# each container.tables as |table| }}
+        typedef {{ getDataCellConfigClassName page table.dataElement }} = DataCell Function(
+            {{ storeClassName table.dataElement.target }} targetStore,
+            BuildContext context,
+        );
+    {{/ each }}
+
+    {{# each container.links as |link| }}
+        typedef {{ getDataCellConfigClassName page link.dataElement }} = DataCell Function(
+        {{ storeClassName link.dataElement.target }} targetStore,
+        BuildContext context,
+        );
+    {{/ each }}
+{{/ with }}
+
 typedef {{ pageClassName page }}TitleGenerator = String Function(
     BuildContext context,
     {{ pageStoreClassName page }} pageStore,
