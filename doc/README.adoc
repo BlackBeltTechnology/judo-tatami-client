@@ -530,7 +530,7 @@ is used for Pages which have an instance represented
 The `generator-overrides/templates/flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs`
 is for ones  which are not tied to any instance.
 
-E.g.:
+*Example:*
 
 ```dart
 navigation.setCurrentTitle(
@@ -549,7 +549,7 @@ Configuration can be added to `page__config.dart` files.
 
 Method name is fixed to: `extendActions`. The parameters of this method vary based on screen type!
 
-E.g.:
+*Example:*
 
 ```dart
 class TestTestActorTestsViewConfig {
