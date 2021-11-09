@@ -151,6 +151,7 @@ public class FlutterHelper {
         context.registerFunction("isEnabledByExistsInTabs", FlutterHelper.class.getDeclaredMethod("isEnabledByExistsInTabs", new Class[]{TabController.class}));
         context.registerFunction("hasFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("hasFilterableDataTypes", new Class[]{Application.class}));
         context.registerFunction("getFilterableDataTypes", FlutterHelper.class.getDeclaredMethod("getFilterableDataTypes", new Class[]{Application.class}));
+        context.registerFunction("getTablesAndLinksAttributeTypes", FlutterHelper.class.getDeclaredMethod("getTablesAndLinksAttributeTypes", new Class[]{Application.class}));
         context.registerFunction("isTransientAttribute", FlutterHelper.class.getDeclaredMethod("isTransientAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("multiplyCol", FlutterHelper.class.getDeclaredMethod("multiplyCol", new Class[]{Double.class}));
         context.registerFunction("tableNavigateToViewHasIdParam", FlutterHelper.class.getDeclaredMethod("tableNavigateToViewHasIdParam", new Class[]{PageDefinition.class}));
@@ -353,6 +354,28 @@ public class FlutterHelper {
                 .map(attributeType -> attributeType.getDataType())
                 .filter(distinctByKey(dataType -> getXMIID(dataType)))
                 .collect(Collectors.toList());
+    }
+
+    public static List<AttributeType> getTablesAndLinksAttributeTypes(Application app) {
+        List<AttributeType> attributeTypeList = new ArrayList<>();
+
+        ((List<Table>) app.getTables()).forEach(
+            table -> attributeTypeList.addAll(
+                        table.getColumns().stream()
+                            .map(Column::getAttributeType)
+                            .collect(Collectors.toList())
+            )
+        );
+
+        ((List<Link>) app.getLinks()).forEach(
+            link -> attributeTypeList.addAll(
+                        link.getParts().stream()
+                            .map(Column::getAttributeType)
+                            .collect(Collectors.toList())
+            )
+        );
+
+        return attributeTypeList.stream().filter(distinctByKey(NamedElement::getName)).collect(Collectors.toList());
     }
 
     public static Boolean hasFilterableDataTypes(Application app) {
