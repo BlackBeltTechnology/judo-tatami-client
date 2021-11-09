@@ -348,7 +348,7 @@ necessary!
 changes will be lost!
 
 ==== I would like to add a not modeled / custom page
-Create your new Page in any folder, e.g.: `ui/pages/custom/custom.dart`
+Create your new Page in any folder, e.g., `ui/pages/custom/custom.dart`
 
 ```dart
 /// imports
