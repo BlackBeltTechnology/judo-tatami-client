@@ -333,7 +333,7 @@ public class FlutterHelper {
     }
 
     public static boolean isSortableDataType (DataType dataType) {
-        return !isBooleanDataType(dataType) && !isEnumType(dataType);
+        return !isBooleanDataType(dataType) && !isEnumType(dataType) && !isBinaryType(dataType);
     }
 
     public static String mainAxisSize(Flex flex) {
