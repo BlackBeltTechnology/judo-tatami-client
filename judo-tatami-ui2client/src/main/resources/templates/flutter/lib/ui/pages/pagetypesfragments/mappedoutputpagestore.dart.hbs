@@ -9,7 +9,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     PageState pageState = PageState();
     {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ variable button.name }}LoadingState;
+        LoadingState {{ getLoadingStateName button }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
@@ -88,6 +88,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
         {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/delete_action.dart.hbs page=page relation=relation }}
     {{/ if }}
 
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/download_action.dart.hbs }}
+        
     {{/ with }}
 
 {{# each page.containers.[0].tables as |table| }}
@@ -100,7 +102,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 {{# each page.dataElement.target.relations as |relation| }}
     {{# unless isRelationKindStatic }}
         {{# unless isRelationKindAssociation }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation}}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
         {{/ unless }}
     {{/ unless }}
     {{# unless isMemberTypeTransient }}
