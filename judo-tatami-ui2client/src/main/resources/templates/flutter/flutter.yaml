@@ -189,6 +189,26 @@
     - name: classes
       expression: "#application.dataElements.?[!isActor]"
 
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/downloader.dart'"
+  templateName: flutter/lib/rest/downloader/downloader.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/downloader_stub.dart'"
+  templateName: flutter/lib/rest/downloader/downloader_stub.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/mobile_downloader.dart'"
+  templateName: flutter/lib/rest/downloader/mobile_downloader.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/web_downloader.dart'"
+  templateName: flutter/lib/rest/downloader/web_downloader.dart.hbs
+
 # ========================================
 # repositories
 # ========================================

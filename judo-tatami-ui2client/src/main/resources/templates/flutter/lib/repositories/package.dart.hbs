@@ -12,7 +12,12 @@ library {{ variable ap.name }}.repository;
 {{> flutter/lib/repositories/package_extra.dart.hbs ap=ap application=application }}
 
 import 'dart:async';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:mime_type/mime_type.dart';
+import 'package:universal_html/html.dart';
 import 'package:injectable/injectable.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/injector/injector.dart';
 import 'package:{{ modelPackage ap.name }}/{{ path ap.name }}/rest/package.dart';
@@ -29,4 +34,3 @@ part '{{ repositoryRelationRelativePath relation }}';
 {{# each classes as |class| ~}}
     part '{{ repositoryClassRelativePath class }}';
 {{/ each }}
-

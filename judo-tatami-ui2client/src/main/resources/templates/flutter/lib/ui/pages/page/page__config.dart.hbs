@@ -3,14 +3,10 @@ part of {{ pageLibraryName page }};
 class {{ pageConfigClassName page }} {
     {{# with page.containers.[0] as |container| }}
         {{# each container.tables as |table| }}
-            {{# with (getDefaultSortColumn table) as |sortColumn| }}
-                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
-            {{/ with }}
+            {{> flutter/lib/ui/pages/page/page__config/table_config_for_table.dart.hbs page=page table=table }}
         {{/ each }}
         {{# each container.links as |table| }}
-            {{# with (getDefaultSortColumnForLink table) as |sortColumn| }}
-                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
-            {{/ with }}
+            {{> flutter/lib/ui/pages/page/page__config/table_config_for_link.dart.hbs page=page table=table }}
         {{/ each }}
     {{/ with }}
 
@@ -18,7 +14,7 @@ class {{ pageConfigClassName page }} {
         {{ operationCallClassName page }} operationCall;
         {{ operationCallSuccessClassName page }} operationCallSuccess;
     {{/ if }}
-	{{# and page.isPageTypeCreate page.dataElement.isAccess }}
+    {{# and page.isPageTypeCreate page.dataElement.isAccess }}
         {{ createCallSuccessClassName page }} createCallSuccess;
     {{/ and }}
     {{# or page.isPageTypeCreate page.isPageTypeUpdate page.isPageTypeOperationInput page.isPageTypeOperationOutputUpdate }}
