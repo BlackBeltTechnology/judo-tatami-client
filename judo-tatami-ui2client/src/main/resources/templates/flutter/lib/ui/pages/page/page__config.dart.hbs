@@ -5,11 +5,15 @@ class {{ pageConfigClassName page }} {
         {{# each container.tables as |table| }}
             {{# with (getDefaultSortColumn table) as |sortColumn| }}
                 {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
+            {{ else }}
+                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=null }}
             {{/ with }}
         {{/ each }}
         {{# each container.links as |table| }}
             {{# with (getDefaultSortColumnForLink table) as |sortColumn| }}
                 {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
+            {{ else }}
+                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=null }}
             {{/ with }}
         {{/ each }}
     {{/ with }}
