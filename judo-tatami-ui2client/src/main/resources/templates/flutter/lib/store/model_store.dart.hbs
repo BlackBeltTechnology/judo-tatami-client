@@ -29,6 +29,7 @@ abstract class _{{ storeClassName self }} with Store {
     internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
     internal__updatable = storeToClone.internal__updatable ?? true;
     internal__deletable = storeToClone.internal__deletable ?? true;
+    internal__selected = storeToClone.internal__selected ?? false;
 
     //Attributes
     {{# each attributes }}
@@ -69,6 +70,10 @@ abstract class _{{ storeClassName self }} with Store {
   // ignore: non_constant_identifier_names
   @observable
   bool internal__deletable = true;
+
+  // ignore: non_constant_identifier_names
+  @observable
+  bool internal__selected = false;
 
   // Attributes
   {{# each attributes }}
@@ -202,6 +207,7 @@ abstract class _{{ storeClassName self }} with Store {
     internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
     internal__updatable = storeToClone.internal__updatable ?? true;
     internal__deletable = storeToClone.internal__deletable ?? true;
+    internal__selected = storeToClone.internal__selected ?? false;
 
     /// Attributes
     {{# each attributes }}
