@@ -74,13 +74,9 @@ abstract class _{{ pageStoreClassName page }} with Store {
             void addNewFilter(FilterStore newFilterStore) => availableFilterList.add(FilterStore.clone(newFilterStore));
 
         {{/ if }}
-        @observable
+
         int {{ fqVariable table.pageDefinition.relationType.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-        @action
-        void set{{ fqClass table.pageDefinition.relationType.name }}QueryLimit(double queryLimit) {
-            {{ fqVariable table.pageDefinition.relationType.name }}QueryLimit = queryLimit.round();
-        }
     {{/ each }}
 
     {{# if relation.isCollection }}
@@ -88,8 +84,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
             @observable
             List<{{ storeClassName relation.target }}> {{ fqVariable relation.name }}StoreList = ObservableList<{{ storeClassName relation.target }}>();
 
-            @computed
-            bool get nextButtonEnable => {{ fqVariable relation.name }}StoreList.length == {{ fqVariable relation.name }}QueryLimit && !nextPageIsEmpty;
+            @observable
+            bool nextButtonEnable = false;
         {{ else }}
             @observable
             bool nextButtonEnable = true;
@@ -103,9 +99,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
         @computed
         bool get previousButtonEnable => nextPageCounter > 0;
-
-        @observable
-        bool nextPageIsEmpty = false;
 
         @observable
         int {{ fqVariable relation.name }}SortColumnIndex;
