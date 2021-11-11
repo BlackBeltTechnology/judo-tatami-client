@@ -30,6 +30,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     store.internal__referenceIdentifier = {{ variable name }}['__referenceId'];
     store.internal__updatable = {{ variable name }}['__updateable'];
     store.internal__deletable = {{ variable name }}['__deleteable'];
+    store.internal__selected = {{ variable name }}['__selected'] ?? false;
 
     {{/ if }}
     // Attributes
