@@ -20,6 +20,7 @@ import 'package:mobx/mobx.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:intl/intl.dart';
 import 'package:auto_route/auto_route_annotations.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:judo_flutter_components/judo_flutter_components.dart';
 import 'package:judo_icon_helper/icons_helper.dart';
@@ -41,7 +42,9 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 
 {{# if page.isPageTypeView }}
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
-{{/if}}
+{{/ if }}
+
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/downloader/downloader.dart';
 
 part 'package.g.dart';
 part 'page.dart';
