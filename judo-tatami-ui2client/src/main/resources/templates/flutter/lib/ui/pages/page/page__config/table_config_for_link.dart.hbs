@@ -1,9 +1,0 @@
-{{ getTableConfigClassName page table.dataElement }} {{ variable table.dataElement.name ~}}TableConfig = {{ getTableConfigClassName page table.dataElement }}(
-{{# with (getDefaultSortColumnForLink table) as |sortColumn| }}
-    sortColumnIndex: {{ sortColumn.index }},
-    sortColumnName: '{{ sortColumn.name }}',
-    sortAsc: {{ sortColumn.asc }},
-{{ else }}
-    /// Link has no sortable Columns, falling back to defaults in parent Class...
-{{/ with }}
-);
