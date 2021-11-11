@@ -1,0 +1,71 @@
+class JudoToken extends RestSerializable {
+  String token;
+
+  JudoToken();
+
+  @override
+  String toString() {
+    return 'JudoToken[token=$token, ]';
+  }
+
+  fromJson(dynamic json) {
+    if (json == null) return;
+
+    token = (json[r'token'] == null) ? null : (json[r'token'] as String);
+  }
+
+  JudoToken.fromJson(dynamic json) {
+    fromJson(json);
+  }
+
+  dynamic toJson() {
+    final json = <String, dynamic>{};
+    if (token != null) {
+      json[r'token'] = token;
+    } else {
+      json[r'token'] = null;
+    }
+    return json;
+  }
+
+  static List<JudoToken> listFromJson(List<dynamic> json) {
+    return json == null
+        ? <JudoToken>[]
+        : json.map((value) => JudoToken.fromJson(value)).toList();
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+
+    if (other is JudoToken && runtimeType == other.runtimeType) {
+      return token == other.token;
+    }
+
+    return false;
+  }
+
+  @override
+  int get hashCode {
+    var hashCode = runtimeType.hashCode;
+
+    if (token != null) {
+      hashCode = hashCode * 31 + token.hashCode;
+    }
+
+    return hashCode;
+  }
+
+  JudoToken copyWith({
+    String token,
+  }) {
+    JudoToken copy = JudoToken();
+    token ??= this.token;
+
+    copy.token = token;
+
+    return copy;
+  }
+}

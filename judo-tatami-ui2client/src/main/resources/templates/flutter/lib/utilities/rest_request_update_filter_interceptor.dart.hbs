@@ -7,8 +7,8 @@ InterceptorsWrapper restRequestUpdateFilterInterceptor = InterceptorsWrapper(onR
         removeFieldsFromPayload(options, '{{ excludedMethod.uri }}', [
             {{# each excludedMethod.fieldNames as |fieldName| }}
                 '{{ fieldName }}',
-            {{/each}}
+            {{/ each }}
         ]);
-    {{/each}}
+    {{/ each }}
     --}}
 });
