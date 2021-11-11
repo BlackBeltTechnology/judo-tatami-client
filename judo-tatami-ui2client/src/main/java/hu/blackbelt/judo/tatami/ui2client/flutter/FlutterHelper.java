@@ -907,11 +907,11 @@ public class FlutterHelper {
     }
 
     public static boolean isUpdateTypePage(PageDefinition page) {
-        return page.getIsPageTypeUpdate();
+        return page.getIsPageTypeUpdate() || page.getIsPageTypeOperationOutputUpdate();
     }
 
     public static boolean isBinaryInputUploadPage(PageDefinition page) {
-        return isCreateTypePage(page) || page.getIsPageTypeUpdate();
+        return isCreateTypePage(page) || isUpdateTypePage(page);
     }
 
     public static boolean isBinaryInputDownloadPage(PageDefinition page) {
