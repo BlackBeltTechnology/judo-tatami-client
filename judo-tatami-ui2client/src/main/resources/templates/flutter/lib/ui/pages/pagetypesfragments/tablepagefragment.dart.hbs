@@ -30,6 +30,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
             pageStore.selectableFilters.clear();
             pageStore.selectableFilters.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.selectableFilters);
         }
+        pageStore.tableService.updateAvailableFiltersIfStoredPresent('{{ fqClass page.name }}{{ fqClass relation.name }}', pageStore.availableFilterList);
         pageStore.setFiltersHorizontalOrientation(pageConfig.{{ tablePageTableConfigVariableName page }}.filtersHorizontalOrientation);
 
         {{# with page.relationType as |relation| }}
