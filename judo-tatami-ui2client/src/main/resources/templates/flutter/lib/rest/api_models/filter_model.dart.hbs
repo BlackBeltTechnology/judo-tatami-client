@@ -29,7 +29,7 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'value'] = value?.toJson();
+        json[r'value'] = value{{# if (isEnumType dataType) }}?.toJson(){{/ if }};
         json[r'operator'] = operator_?.toJson();
         return json;
     }
