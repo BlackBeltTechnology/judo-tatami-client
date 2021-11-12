@@ -32,7 +32,9 @@ class AuthGuard extends RouteGuard {
       arguments: router.{{ fqClass application.name }}ErrorPageArguments(
         icon: Icon(Icons.error_outline),
         title: 'Unauthorized',
-        errorMessage: 'You don\'t have permission to access Page: $routeName!',
+        errorCode: 401,
+        errorMessage: 'You don\'t have permission to access Page below! Please contact the administrator for support!',
+        errorDescription: routeName,
       )
     );
   }
