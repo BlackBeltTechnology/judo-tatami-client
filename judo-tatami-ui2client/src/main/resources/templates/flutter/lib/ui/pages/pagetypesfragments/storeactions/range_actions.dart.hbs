@@ -24,17 +24,14 @@ int get {{ variable relation.name }}TableForRangeItemsRangeStart => nextPageCoun
 @computed
 int get {{ variable relation.name }}TableForRangeItemsRangeEnd => {{ variable relation.name }}TableForRangeItemsRangeStart - 1 + {{ fqVariable relation.name }}StoreRangeList.length;
 
-@computed
-bool get nextButtonEnableFor{{ fqClass relation.name }}Range => {{ fqVariable relation.name }}StoreRangeList.length == {{ fqVariable relation.name }}QueryLimit && !nextPageIsEmptyFor{{ fqClass relation.name }}Range;
+@observable
+bool nextButtonEnableFor{{ fqClass relation.name }}Range = false;
 
 @observable
 int nextPageCounterFor{{ fqClass relation.name }}Range = 0;
 
 @computed
 bool get previousButtonEnableFor{{ fqClass relation.name }}Range => nextPageCounterFor{{ fqClass relation.name }}Range > 0;
-
-@observable
-bool nextPageIsEmptyFor{{ fqClass relation.name }}Range = false;
 
 @action
 void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore> filterStoreList, String mask}) {
@@ -60,6 +57,8 @@ void {{ fqVariable relation.name }}SetSortRange({{ storeClassName relation.owner
 Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {List<FilterStore> filterStoreList, int queryLimit, String mask, bool isNext}) async {
     try {
         errorMessage = null;
+        /// Get +1 element to determine if we open initial page, or navigate forward
+        int effectiveQueryLimit = (queryLimit ?? {{ fqVariable relation.name }}QueryLimit) + (isNext == null || isNext ? 1 : 0);
 
         if(isNext == null) {
             nextPageCounterFor{{ fqClass relation.name }}Range = 0;
@@ -69,7 +68,7 @@ Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relatio
             ownerStore,
             sortColumn: {{ fqVariable relation.name }}SortColumnNameRange,
             sortAscending: {{ fqVariable relation.name }}SortAscRange,
-            queryLimit: queryLimit ?? {{ fqVariable relation.name }}QueryLimit,
+            queryLimit: effectiveQueryLimit,
             filterStoreList: filterStoreList,
             mask: mask,
             lastItem: isNext != null ?
@@ -81,12 +80,12 @@ Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relatio
         ));
 
         List<{{ storeClassName relation.target }}> nextItemsList = await {{ variable relation.owner.name }}{{ fqClass relation.name }}StoreRangeFuture;
-        if (nextItemsList.isEmpty && isNext != null) {
-            nextPageIsEmptyFor{{ fqClass relation.name }}Range = true;
-            return {{ fqVariable relation.name }}StoreRangeList;
+        nextButtonEnableFor{{ fqClass relation.name }}Range = nextItemsList.length == effectiveQueryLimit;
+
+        if (nextButtonEnableFor{{ fqClass relation.name }}Range && (isNext == null || isNext)) {
+            nextItemsList.removeLast();
         }
 
-        nextPageIsEmptyFor{{ fqClass relation.name }}Range = false;
         if(isNext != null) {
             if (isNext) {
                 nextPageCounterFor{{ fqClass relation.name }}Range++;

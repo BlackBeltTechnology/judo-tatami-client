@@ -48,7 +48,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
 {{/ with }}
 
 {{# each page.containers.[0].tables as |table| }}
-    @observable
     int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
@@ -56,7 +55,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
 {{/ each }}
 {{# each page.containers.[0].links as |link| }}
-    @observable
     int {{ fqVariable link.dataElement.name }}QueryLimit = 5; // For judo link setter dialog
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=link.dataElement table=link }}
