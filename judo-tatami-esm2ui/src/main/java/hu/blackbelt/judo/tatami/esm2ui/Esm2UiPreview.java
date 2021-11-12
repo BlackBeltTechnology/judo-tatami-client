@@ -183,10 +183,9 @@ public class Esm2UiPreview {
                   List<String> superTypeNames = v.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
                   if (superTypeNames.contains("DataElement")) {
                       if (v.eClass().getName().equals("AttributeType")) {
-                          Map<String, String> map  = new HashMap<String, String>() {{
-                              put("name",((AttributeType)v).getName());
-                              put("dataType", EcoreUtil.getURI(((AttributeType)v).getDataType().eClass()).toString());
-                          }};
+                          Map<String, String> map  = new HashMap<String, String>();
+                          map.put("name",((AttributeType)v).getName());
+                          map.put("dataType", EcoreUtil.getURI(((AttributeType)v).getDataType().eClass()).toString());
                           mapper.writeValue(g, map);
                       } else {
                           mapper.writeValue(g, ((DataElement)v).getName());
