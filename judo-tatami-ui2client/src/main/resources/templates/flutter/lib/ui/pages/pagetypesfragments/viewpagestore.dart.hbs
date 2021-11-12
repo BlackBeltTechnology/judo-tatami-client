@@ -93,7 +93,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ with }}
 
 {{# each page.containers.[0].tables as |table| }}
-    @observable
     int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
