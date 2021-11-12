@@ -178,22 +178,22 @@ public class Esm2UiPreview {
         module.configure(EMFModule.Feature.OPTION_USE_ID, true);
         module.setReferenceSerializer(new JsonSerializer<EObject>() {
               @Override
-              public void serialize(EObject v, JsonGenerator g, SerializerProvider s)
+              public void serialize(EObject value, JsonGenerator gen, SerializerProvider serializers)
               throws IOException {
-                  List<String> superTypeNames = v.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
+                  List<String> superTypeNames = value.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
                   if (superTypeNames.contains("DataElement")) {
-                      if (v.eClass().getName().equals("AttributeType")) {
+                      if (value.eClass().getName().equals("AttributeType")) {
                           Map<String, String> map  = new HashMap<>();
-                          map.put("name",((AttributeType)v).getName());
-                          map.put("dataType", EcoreUtil.getURI(((AttributeType)v).getDataType().eClass()).toString());
-                          mapper.writeValue(g, map);
+                          map.put("name",((AttributeType)value).getName());
+                          map.put("dataType", EcoreUtil.getURI(((AttributeType)value).getDataType().eClass()).toString());
+                          mapper.writeValue(gen, map);
                       } else {
-                          mapper.writeValue(g, ((DataElement)v).getName());
+                          mapper.writeValue(gen, ((DataElement)value).getName());
                       }
-                  } else if (v.eClass().getName().equals("PageDefinition")) {
-                      mapper.writeValue(g, ((PageDefinition)v).getName());
+                  } else if (value.eClass().getName().equals("PageDefinition")) {
+                      mapper.writeValue(gen, ((PageDefinition)value).getName());
                   } else {
-                      mapper.writeValue(g, v);
+                      mapper.writeValue(gen, value);
                   }
               }
             });
