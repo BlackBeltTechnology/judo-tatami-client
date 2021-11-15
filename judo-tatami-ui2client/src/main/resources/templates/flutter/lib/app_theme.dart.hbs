@@ -706,17 +706,14 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
       ThemeData theme, int index, bool inCard) {
     return MaterialStateProperty.resolveWith<Color>(
         (Set<MaterialState> states) {
-      /// All rows will have the same selected color.
-      if (states.contains(MaterialState.selected)) {
-        return theme.colorScheme.primary.withOpacity(0.08);
-      }
+            /// All rows will have the same selected color.
+            if (states.contains(MaterialState.selected)) {
+            return theme.colorScheme.primary.withOpacity(0.08);
+            }
 
-      /// Even rows will have a grey color.
-      if (index % 2 == 0) {
-        return inCard ? theme.backgroundColor : theme.cardColor;
-      }
-      return inCard ? theme.cardColor : theme.backgroundColor;
-    });
+            return null; // Use the default value.
+        }
+    );
   }
 
   double getContentMargin(BuildContext context) {
