@@ -84,12 +84,12 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         page.pageType <> UI!ui::PageType#OPERATION_INPUT and
         page.pageType <> UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
     
-    if (component.enabledBy.isDefined()) {
+    if (component.enabledBy.isDefined() and not component.enabledBy.isQuery) {
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
         page.addAttributeToMask(self.enabledBy);
     }
     
-    if (component.hiddenBy.isDefined()) {
+    if (component.hiddenBy.isDefined() and not component.hiddenBy.isQuery) {
         self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
         page.addAttributeToMask(self.hiddenBy);
     }
