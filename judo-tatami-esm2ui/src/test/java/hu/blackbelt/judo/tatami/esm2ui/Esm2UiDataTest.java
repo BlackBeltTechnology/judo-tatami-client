@@ -1437,8 +1437,17 @@ public class Esm2UiDataTest {
                 .withCreateable(true)
                 .withTargetDefinedCRUD(false)
                 .build();
+        Access access3 = newAccessBuilder().withName("query_e1s")
+                .withTarget(e1child)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .withIsQuery(true)
+                .withInput(e1child)
+                .build();
 
-        useActorType(actor).withAccesses(access1, access2).build();
+        useActorType(actor).withAccesses(access1, access2, access3).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, t1, t2, e1, e2, str, number, queryInput, e1child).build();
@@ -1467,6 +1476,9 @@ public class Esm2UiDataTest {
         final Optional<RelationType> uiRel = application.get().getDataElements().stream().filter(e -> e instanceof RelationType)
                 .map(e -> (RelationType) e).filter(c -> c.getName().equals(QUERY_RELATION_1)).findAny();
         assertFalse(uiRel.isPresent());
+        final Optional<RelationType> uiAccess = application.get().getDataElements().stream().filter(e -> e instanceof RelationType)
+                .map(e -> (RelationType) e).filter(c -> c.getName().equals(access3.getName())).findAny();
+        assertFalse(uiAccess.isPresent());
 
     }
 
