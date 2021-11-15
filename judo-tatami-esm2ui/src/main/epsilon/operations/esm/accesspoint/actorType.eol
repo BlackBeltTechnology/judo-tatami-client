@@ -5,14 +5,14 @@ operation ESM!esm::accesspoint::ActorType fqName() {
 
 @cached
 operation ESM!esm::accesspoint::ActorType getExposedRelations() : Set {
-    return self.collectExposedRelations(new Set()).includingAll(self.accesses);
+    return self.collectExposedRelations(new Set()).includingAll(self.accesses.select(a | not a.isQuery));
 }
 
 operation ESM!esm::accesspoint::ActorType collectExposedRelations(collected : Set) : Set {
     if (self.principal.isDefined()) {
         self.principal.collectExposedRelations(collected);
     }
-    for (access in self.accesses) {
+    for (access in self.accesses.select(a | not a.isQuery)) {
         access.target.collectExposedRelations(collected);
     }
     return collected;
@@ -27,7 +27,7 @@ operation ESM!esm::accesspoint::ActorType getExposedTransferObjects() : Set {
 operation ESM!esm::accesspoint::ActorType getExposedOperations() : Set {
     var ret = new Set();
     for (cl in self.getExposedTransferObjects()) {
-        ret.addAll(cl.operations);
+        ret.addAll(cl.operations.select(op | not op.hasQueryParameters()));
     }
     return ret;
 }
@@ -46,7 +46,7 @@ operation ESM!esm::accesspoint::ActorType createClassType(application : UI!ui::A
     application.dataElements.add(clazz);
     clazz.isActor = true;
     
-    for (access in self.accesses) {
+    for (access in self.accesses.select(a | not a.isQuery)) {
         access.createRelationTypeForClass(application, clazz);
     }
 

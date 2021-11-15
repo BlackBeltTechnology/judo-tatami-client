@@ -69,3 +69,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
     log.debug("Create operation " + operationType.name + " in class type: " + clazz.name);
     return operationType;
 }
+
+operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
+    return (self.input.isDefined() and self.input.isQuery) or (self.output.isDefined() and self.output.isQuery);
+}
