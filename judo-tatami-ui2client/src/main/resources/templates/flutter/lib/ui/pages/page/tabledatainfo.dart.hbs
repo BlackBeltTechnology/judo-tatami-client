@@ -69,6 +69,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                         {{# if column }}
                             {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
                         {{/ if }}
+                        onTap: !disabled ? () => _customOnClickOrNavigateToView(pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellOnTapVariable column }}, navigateToViewPageAction, target{{ className table.dataElement.target.name }}) : null,
                     ),
                 {{/ each }}
                 {{# times (getNumberOfExtraCells table) }}
@@ -117,5 +118,14 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 {{/ each }}
             ],
         );
+    }
+
+    void _customOnClickOrNavigateToView(Function customOnClick, Function navigateToView, dynamic targetStore) {
+        if (customOnClick != null) {
+            customOnClick(context, targetStore, pageStore);
+        } else if (navigateToView != null) {
+            navigateToView(targetStore);
+        }
+        return;
     }
 }
