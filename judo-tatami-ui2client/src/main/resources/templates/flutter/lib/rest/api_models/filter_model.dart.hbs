@@ -29,8 +29,8 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'value'] = value;
-        json[r'operator'] = operator_ != null ? operator_.toJson() : null;
+        json[r'value'] = value{{# if (isEnumType dataType) }}?.toJson(){{/ if }};
+        json[r'operator'] = operator_?.toJson();
         return json;
     }
 
