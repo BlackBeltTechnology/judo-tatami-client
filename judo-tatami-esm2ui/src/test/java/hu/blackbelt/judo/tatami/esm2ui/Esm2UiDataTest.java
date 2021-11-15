@@ -5,8 +5,7 @@ import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBui
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.useActorType;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newMimeTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
-import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newParameterBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
@@ -45,9 +44,21 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.judo.meta.esm.operation.OperationReference;
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.type.BinaryType;
+import hu.blackbelt.judo.meta.esm.type.BooleanType;
+import hu.blackbelt.judo.meta.esm.type.DateType;
+import hu.blackbelt.judo.meta.esm.type.EnumerationType;
+import hu.blackbelt.judo.meta.esm.type.NumericType;
+import hu.blackbelt.judo.meta.esm.type.PasswordType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.TimestampType;
+import hu.blackbelt.judo.meta.esm.ui.OperationForm;
 import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
 
+import hu.blackbelt.judo.meta.ui.data.*;
+import hu.blackbelt.judo.meta.ui.data.DataType;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -73,11 +84,6 @@ import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
 import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.data.ClassType;
-import hu.blackbelt.judo.meta.ui.data.DataType;
-import hu.blackbelt.judo.meta.ui.data.OperationType;
-import hu.blackbelt.judo.meta.ui.data.RelationBehaviourType;
-import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import lombok.extern.slf4j.Slf4j;
 
@@ -1216,6 +1222,252 @@ public class Esm2UiDataTest {
         Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType4 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
         assertTrue(uiMimeType4.isPresent());
         assertEquals(application2.get(), uiMimeType4.get().eContainer());
+    }
+
+    @Test
+    void testQueryTypeFeatureFiltering() throws Exception {
+        testName = "QueryTypeFeatureFiltering";
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+        NumericType number = newNumericTypeBuilder().withName("number").withPrecision(2).withScale(1).build();
+        final String MODEL_NAME = "Model";
+        final String TRANSFER_OBJECT_TYPE_NAME_1 = "T1";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_1_CHILD = "E1_Child";
+        final String TRANSFER_OBJECT_TYPE_NAME_2 = "T2";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ACTOR_TYPE_NAME = "Actor";
+        final String QUERY_ATTRIBUTE_1 = "queryAttribute1";
+        final String QUERY_ATTRIBUTE_2 = "queryAttribute2";
+        final String QUERY_PARAM_1 = "output_q";
+        final String QUERY_PARAM_2 = "input_q";
+        final String QUERY_RELATION_1 = "queryRelation";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        EntityType queryInput = newEntityTypeBuilder().withName("QueryInput")
+                .withAttributes(
+                        newDataMemberBuilder().withName("attribute").withDataType(str).build()
+                )
+                .build();
+        queryInput.setMappedEntity(queryInput);
+
+        DataMember attribute1E2 = newDataMemberBuilder().withName(QUERY_ATTRIBUTE_1).withDataType(str).withMemberType(MemberType.STORED)
+                .withInput(queryInput)
+                .withIsQuery(true).build();
+        DataMember attribute2E2 = newDataMemberBuilder().withName("attribute2").withDataType(str).withMemberType(MemberType.STORED).build();
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(attribute1E2, attribute2E2)
+                .build();
+        useEntityType(e2).withMappedEntity(e2).build();
+        DataMember queryAttr1 = newDataMemberBuilder().withName(QUERY_ATTRIBUTE_1).withDataType(str).withMemberType(MemberType.STORED)
+                .withInput(queryInput)
+                .withIsQuery(true).build();
+        DataMember queryAttr2 = newDataMemberBuilder().withName(QUERY_ATTRIBUTE_2).withDataType(number).withGetterExpression("1+1")
+                .withIsQuery(true).withInput(queryInput).withMemberType(MemberType.DERIVED).build();
+        DataMember attribute3 = newDataMemberBuilder().withName("attribute3").withDataType(str).withMemberType(MemberType.STORED).build();
+        DataMember attribute4 = newDataMemberBuilder().withName("attribute4").withDataType(number).withGetterExpression("1+1").withMemberType(MemberType.DERIVED).build();
+        OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
+                .withName("entities1")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e2)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+        OneWayRelationMember relation2 = newOneWayRelationMemberBuilder()
+                .withName("entities2")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e2)
+                .withMemberType(MemberType.DERIVED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withGetterExpression("//TODO")
+                .build();
+
+        Operation operation1 = newOperationBuilder().withName("op1")
+                .withOutput(newParameterBuilder().withName(QUERY_PARAM_1).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withBinding("op1")
+                .withBody("//TODO")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        Operation operation2 = newOperationBuilder().withName("op2")
+                .withInput(newParameterBuilder().withName(QUERY_PARAM_2).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(e2).withUpper(-1).build())
+                .withBinding("op3")
+                .withBody("//TODO")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        Operation operation3 = newOperationBuilder().withName("op3")
+                .withInput(newParameterBuilder().withName(QUERY_PARAM_2).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(e2).withUpper(-1).build())
+                .withBinding("op3")
+                .withBody("//TODO")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(queryAttr1, queryAttr2, attribute3, attribute4)
+                .withRelations(relation1, relation2)
+                .withOperations(operation1, operation2, operation3)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        final EntityType e1child = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1_CHILD)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
+                .build();
+        useEntityType(e1child).withMappedEntity(e1child).build();
+
+        final TransferObjectType t2 = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_OBJECT_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName(QUERY_ATTRIBUTE_1).withDataType(str).withMemberType(MemberType.MAPPED).withBinding(attribute1E2)
+                                .withInput(queryInput)
+                                .withIsQuery(true).build(),
+                        newDataMemberBuilder().withName("attribute2").withDataType(str).withMemberType(MemberType.MAPPED).withBinding(attribute2E2).build()
+                )
+                .build();
+        useTransferObjectType(t2).withMappedEntity(e2).build();
+        DataMember queryAttr1mapping = newDataMemberBuilder().withName(QUERY_ATTRIBUTE_1).withDataType(str)
+                .withInput(queryInput)
+                .withIsQuery(true).withMemberType(MemberType.MAPPED)
+                .withBinding(queryAttr1).build();
+        DataMember queryAttr2mapping = newDataMemberBuilder().withName(QUERY_ATTRIBUTE_2).withDataType(number)
+                .withInput(queryInput)
+                .withIsQuery(true).withMemberType(MemberType.MAPPED)
+                .withBinding(queryAttr2).build();
+        DataMember attribute3mapping = newDataMemberBuilder().withName("attribute3").withDataType(str).withMemberType(MemberType.MAPPED)
+                .withBinding(attribute3).build();
+        DataMember attribute4mapping = newDataMemberBuilder().withName("attribute4").withDataType(number).withMemberType(MemberType.MAPPED)
+                .withBinding(attribute4).build();
+        OneWayRelationMember relation1Mapping = newOneWayRelationMemberBuilder()
+                .withName("entities1")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(t2)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withBinding(relation1)
+                .build();
+
+        Operation operation1Mapping = newOperationBuilder().withName("op1")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED)
+                .withOutput(newParameterBuilder().withName(QUERY_PARAM_1).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withBinding("op1")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        Operation operation2Mapping = newOperationBuilder().withName("op2")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED)
+                .withInput(newParameterBuilder().withName(QUERY_PARAM_2).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(e2).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op3")
+                .build();
+        Operation operation3Mapping = newOperationBuilder().withName("op3")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED)
+                .withInput(newParameterBuilder().withName(QUERY_PARAM_2).withTarget(e2).withUpper(-1)
+                        .withInput(queryInput)
+                        .withIsQuery(true).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(e2).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op3")
+                .build();
+
+        OneWayRelationMember queryRelation = newOneWayRelationMemberBuilder()
+                .withName(QUERY_RELATION_1)
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(t2)
+                .withMemberType(MemberType.DERIVED)
+                .withGetterExpression("//TODO")
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withBinding(relation2)
+                .withIsQuery(true)
+                .withInput(queryInput)
+                .build();
+        final TransferObjectType t1 = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_OBJECT_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withMappedEntity(e1)
+                .withAttributes(queryAttr1mapping, queryAttr2mapping, attribute3mapping, attribute4mapping)
+                .withRelations(relation1Mapping, queryRelation)
+                .withOperations(operation1Mapping, operation2Mapping, operation3Mapping)
+                .build();
+
+        Access access1 = newAccessBuilder().withName("t1s")
+                .withTarget(t1)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .build();
+        Access access2 = newAccessBuilder().withName("e1s")
+                .withTarget(e1child)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .build();
+
+        useActorType(actor).withAccesses(access1, access2).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, t1, t2, e1, e2, str, number, queryInput, e1child).build();
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<AttributeType> uiAttr1 = application.get().getDataElements().stream().filter(e -> e instanceof AttributeType)
+                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_1)).findAny();
+        assertFalse(uiAttr1.isPresent());
+        final Optional<AttributeType> uiAttr2 = application.get().getDataElements().stream().filter(e -> e instanceof AttributeType)
+                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_2)).findAny();
+        assertFalse(uiAttr2.isPresent());
+        final Optional<OperationParameterType> uiParam1 = application.get().getDataElements().stream().filter(e -> e instanceof OperationParameterType)
+                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_1)).findAny();
+        assertFalse(uiParam1.isPresent());
+        final Optional<OperationParameterType> uiParam2 = application.get().getDataElements().stream().filter(e -> e instanceof OperationParameterType)
+                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_2)).findAny();
+        assertFalse(uiParam2.isPresent());
+        final Optional<RelationType> uiRel = application.get().getDataElements().stream().filter(e -> e instanceof RelationType)
+                .map(e -> (RelationType) e).filter(c -> c.getName().equals(QUERY_RELATION_1)).findAny();
+        assertFalse(uiRel.isPresent());
+
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

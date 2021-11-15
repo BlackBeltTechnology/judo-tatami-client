@@ -2,7 +2,7 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
     var t : UI!ui::Table = new UI!ui::Table();
     self.setPropertiesOfLinkAndTable(t, dataElement);
-    for (column in self.columns) {
+    for (column in self.columns.select(c | not c.isQueryComponent())) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
         var col = column.createColumnFromDataColumn(application, attributeType);
         t.columns.add(col);
@@ -25,7 +25,7 @@ operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(app
     var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
     var t : UI!ui::Link = new UI!ui::Link();
     self.setPropertiesOfLinkAndTable(t, dataElement);
-    for (column in self.columns) {
+    for (column in self.columns.select(c | not c.isQueryComponent())) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
         var part = column.createColumnFromDataColumn(application, attributeType);
         t.parts.add(part);

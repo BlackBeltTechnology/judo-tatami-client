@@ -23,7 +23,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
 
         if (relation.upper == 1) {
             table = new UI!ui::Link();
-            for (column in self.columns) {
+            for (column in self.columns.select(c | not c.isQueryComponent())) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
                 var part = column.createColumnFromDataColumn(application, attributeType);
                 table.parts.add(part);
@@ -33,7 +33,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
             }
         } else {
             table = new UI!ui::Table();
-            for (column in self.columns) {
+            for (column in self.columns.select(c | not c.isQueryComponent())) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
                 var col = column.createColumnFromDataColumn(application, attributeType);
                 table.columns.add(col);
@@ -106,7 +106,7 @@ operation ESM!esm::ui::TabularReferenceField map(application : UI!ui::Applicatio
     
     } else if (not self.isNavigation() and
                ((self.targetDefinedTabular and relation.target.isTableDefined()) or
-               (not self.targetDefinedTabular and self.columns.size() > 0))) {
+               (not self.targetDefinedTabular and self.columns.select(c | not c.isQueryComponent()).size() > 0))) {
                        
         return self.createTableFromTabularReferenceField(application, page);
     
@@ -121,4 +121,8 @@ operation ESM!esm::ui::TabularReferenceField map(application : UI!ui::Applicatio
         }
         return text;
     }
+}
+
+operation ESM!esm::ui::TabularReferenceField isQueryComponent() : Boolean {
+    return self.relationFeature.getMember().isQuery;
 }
