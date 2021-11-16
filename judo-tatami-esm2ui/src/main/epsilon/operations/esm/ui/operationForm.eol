@@ -27,3 +27,8 @@ operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application :
 operation ESM!esm::ui::OperationForm map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     return self.createButtonFromOperationForm(application, page);
 }
+
+operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
+    var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
+    return op.hasQueryParameters();
+}

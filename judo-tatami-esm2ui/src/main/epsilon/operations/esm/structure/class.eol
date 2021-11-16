@@ -13,9 +13,16 @@ operation ESM!esm::structure::Class getExposedRelations() : Set {
 }
 
 operation ESM!esm::structure::Class collectExposedRelations(collected : Set) : Set {
-    var relations = self.getAllRelations();
-    relations.addAll(self.getAllOperations().select(o | o.input.isDefined()).collect(o | o.input.target).collect(i | i.getAllRelations()).flatten());
-    relations.addAll(self.getAllOperations().select(o | o.output.isDefined()).collect(o | o.output.target).collect(o | o.getAllRelations()).flatten());
+    var relations = self.getAllRelations().select(r | not r.isQuery);
+    var operations = self.getAllOperations().select(op | not op.hasQueryParameters());
+    relations.addAll(operations
+        .select(o | o.input.isDefined())
+        .collect(o | o.input.target)
+        .collect(i | i.getAllRelations().select(r | not r.isQuery)).flatten());
+    relations.addAll(operations
+        .select(o | o.output.isDefined())
+        .collect(o | o.output.target)
+        .collect(o | o.getAllRelations().select(r | not r.isQuery)).flatten());
 
     for (relation in relations) {
         if (not collected.includes(relation)) {
@@ -30,7 +37,7 @@ operation ESM!esm::structure::Class collectExposedRelations(collected : Set) : S
 operation ESM!esm::structure::Class getExposedOperations() : Set {
     var ret = new Set();
     for (cl in self.getExposedTransferObjects()) {
-        ret.addAll(cl.operations);
+        ret.addAll(cl.operations.select(op | not op.hasQueryParameters()));
     }
     return ret;
 }
@@ -74,15 +81,21 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
     clazz.isPrincipal = self.actorType.isDefined() and self.actorType == application.~originalActorType;
 
     for (attribute in self.getAllAttributes()) {
-        attribute.mapAttributeType(application, clazz);
+        if (not attribute.isQuery) {
+            attribute.mapAttributeType(application, clazz);
+        }
     }
     
     for (relation in self.getAllRelations()) {
-        relation.createRelationTypeForClass(application, clazz);
+        if (not relation.isQuery) {
+            relation.createRelationTypeForClass(application, clazz);
+        }
     }
     
     for (op in esmUtils.getAllOperations(self)) {
-        op.createOperationTypeForClass(application, clazz);
+        if (not op.hasQueryParameters()) {
+            op.createOperationTypeForClass(application, clazz);
+        }
     }
 
     log.debug("Create class type: " + clazz.name);
@@ -110,8 +123,11 @@ operation ESM!esm::structure::Class transferObjectTypeName() : String {
 
 operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
     
-    var references : Set = ESM!esm::structure::RelationFeature.all().select(r | r.target == self).asSet()
-        .includingAll(ESM!esm::accesspoint::Access.all().select(a | a.target == self).asSet());
+    var references : Set = ESM!esm::structure::RelationFeature.all()
+    	.select(r | r.target == self).asSet()
+        .includingAll(ESM!esm::accesspoint::Access.all()
+        	.select(a | a.target == self).asSet())
+        .select(r | not r.isQuery);
     var behaviours : Set = new Set;
     for (ref in references) {
         if (esmUtils.isListSupported(ref)) {
@@ -153,7 +169,7 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
 }
 
 operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {
-    return self.table.isDefined() and self.table.columns.size() > 0;
+    return self.table.isDefined() and self.table.columns.select(c | not c.isQueryComponent()).size() > 0;
 }
 
 operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structure::TransferObjectType) {

@@ -60,15 +60,17 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
     }
     
     for (component in self.components) {
-        component.~isInCard = self.frame or (self.~isInCard.isDefined() and self.~isInCard);
-        var child = component.map(application, page);
-        child.isInCard = component.~isInCard;
-        if (child.~wrapper.isDefined()) {
-            for (ch in child.children) {
-                ch.isInCard = child.isInCard;
+        if(not component.isQueryComponent()) {
+            component.~isInCard = self.frame or (self.~isInCard.isDefined() and self.~isInCard);
+            var child = component.map(application, page);
+            child.isInCard = component.~isInCard;
+            if (child.~wrapper.isDefined()) {
+                for (ch in child.children) {
+                    ch.isInCard = child.isInCard;
+                }
             }
+            ret.children.add(child);
         }
-        ret.children.add(child);
     }
     
     return ret;
@@ -76,4 +78,8 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
 
 operation ESM!esm::ui::Container map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     return self.createFlexFromContainer(application, page);
+}
+
+operation ESM!esm::ui::Component isQueryComponent() : Boolean {
+    return false;
 }
