@@ -18,6 +18,7 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         String sortColumnName = '',
         bool filtersHorizontalOrientation = true,
         int numberOfColumnsAfterFilterHorizontalInDialog = 4,
+        int shownActions = 1,
     }) : super(
         rowClickNavigate: rowClickNavigate,
         defaultOpenedFilters: defaultOpenedFilters,
@@ -27,5 +28,6 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         sortColumnName: sortColumnName,
         filtersHorizontalOrientation: filtersHorizontalOrientation,
         numberOfColumnsAfterFilterHorizontalInDialog: numberOfColumnsAfterFilterHorizontalInDialog,
+        shownActions: shownActions,
     );
 }

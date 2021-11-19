@@ -76,27 +76,28 @@ Observer(builder: (_) {
                 {{/ each }}
             },
         {{/ unless }}
-        {{# each table.rowActions as |rowAction| }}
-            {{# if rowAction.isViewAction }}
-                {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page rowAction=rowAction }}
-            {{/ if }}
+        {{# with (getViewAction table) as |rowAction| }}
+            {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+        {{/ with }}
+        rowActionList: [
+            {{# each table.rowActions as |rowAction| }}
+                {{# if rowAction.isEditAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/editaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                {{/ if }}
 
-            {{# if rowAction.isEditAction }}
-                {{> flutter/lib/ui/pages/widgets/table/aggregationtable/editaction.dart.hbs relation=relation page=page rowAction=rowAction }}
-            {{/ if }}
+                {{# if rowAction.isRemoveAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/removeaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                {{/ if }}
 
-            {{# if rowAction.isRemoveAction }}
-                {{> flutter/lib/ui/pages/widgets/table/aggregationtable/removeaction.dart.hbs relation=relation page=page rowAction=rowAction }}
-            {{/ if }}
+                {{# if rowAction.isUnsetAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/unsetaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                {{/ if }}
 
-            {{# if rowAction.isUnsetAction }}
-                {{> flutter/lib/ui/pages/widgets/table/aggregationtable/unsetaction.dart.hbs relation=relation page=page rowAction=rowAction }}
-            {{/ if }}
-
-            {{# if rowAction.isDeleteAction }}
-                {{> flutter/lib/ui/pages/widgets/table/aggregationtable/deleteaction.dart.hbs relation=relation page=page rowAction=rowAction }}
-            {{/ if }}
-        {{/ each }}
+                {{# if rowAction.isDeleteAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/deleteaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                {{/ if }}
+            {{/ each }}
+        ],
     );
 }),
 Padding(

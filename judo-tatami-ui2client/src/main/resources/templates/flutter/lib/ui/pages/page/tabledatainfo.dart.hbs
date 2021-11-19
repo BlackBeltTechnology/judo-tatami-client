@@ -33,11 +33,11 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 {{/ if }}
             ),
             {{/ each }}
-            {{# times (getNumberOfExtraColumns table) }}
+            {{# if (isEmptyList table.actions) }}
                 DataColumn(
                     label: Text("")
                 ),
-            {{/ times }}
+            {{/ if }}
         ];
     }
 
@@ -54,12 +54,8 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
 
     @override
     Function getRow({BuildContext context,
-            Function navigateToEditPageAction,
-            Function navigateToViewPageAction,
-            Function navigateToCreatePageAction,
-            Function removeAction,
-            Function unsetAction,
-            Function deleteAction}) {
+            List<TableRowAction> rowActionList,
+            Function navigateToViewPageAction}) {
 
         ThemeData theme =  Theme.of(context);
         return (target{{ className table.dataElement.target.name }}) => DataRow(
@@ -72,50 +68,9 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                         onTap: !disabled ? () => _customOnTapOrNavigateToView(pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellOnTapVariable column }}, navigateToViewPageAction, target{{ className table.dataElement.target.name }}) : null,
                     ),
                 {{/ each }}
-                {{# times (getNumberOfExtraCells table) }}
-                    DataCell(
-                        Text(''),
-                    ),
-                {{/ times }}
-                {{# each table.rowActions as |action| }}
-                {{# if action.isRemoveAction }}
                 DataCell(
-                    Icon(
-                        Icons.{{ action.icon.name }},
-                        color: disabled ? theme.disabledColor : theme.colorScheme.secondary,
-                    ),
-                    onTap: disabled ? null : () => removeAction(target{{ className table.dataElement.target.name }}),
+                    TableUtility.getRowActionsWidget(pageConfig.{{ variable table.dataElement.name }}TableConfig.shownActions, rowActionList, target{{ className table.dataElement.target.name }}, pageStore.pageState)
                 ),
-                {{/ if }}
-                {{# if action.isDeleteAction }}
-                target{{ className table.dataElement.target.name }}?.internal__deletable == true && deleteAction != null
-                ? DataCell(
-                    Icon(
-                        Icons.{{ action.icon.name }},
-                        color: disabled ? theme.disabledColor : theme.colorScheme.secondary,
-                    ),
-                    onTap: disabled ? null : () => deleteAction(target{{ className table.dataElement.target.name }}),
-                  )
-                : DataCell(
-                    Text(''),
-                  ),
-                {{/ if }}
-                {{# if action.isEditAction }}
-                    {{# unless table.pageDefinition.isPageTypeOperationInput }}
-                SHOW_TABLE_ROW_ACTIONS ? (target{{ className table.dataElement.target.name }}?.internal__updatable == true && navigateToEditPageAction != null
-                ? DataCell(
-                    Icon(
-                        Icons.{{ action.icon.name }},
-                        color: disabled ? theme.disabledColor : theme.colorScheme.secondary,
-                    ),
-                    onTap: disabled ? null : () => navigateToEditPageAction(target{{ className table.dataElement.target.name }}),
-                  )
-                : DataCell(
-                    Text(''),
-                  )) : DataCell(Text('')),
-                    {{/ unless }}
-                {{/ if }}
-                {{/ each }}
             ],
         );
     }
