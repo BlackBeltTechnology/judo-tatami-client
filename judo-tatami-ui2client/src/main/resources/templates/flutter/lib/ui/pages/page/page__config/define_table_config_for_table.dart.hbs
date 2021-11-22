@@ -19,6 +19,7 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         bool filtersHorizontalOrientation = true,
         int numberOfColumnsAfterFilterHorizontalInDialog = 4,
         int shownActions = 1,
+        bool shownActionsLabelShow = true,
     }) : super(
         rowClickNavigate: rowClickNavigate,
         defaultOpenedFilters: defaultOpenedFilters,
@@ -29,5 +30,6 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         filtersHorizontalOrientation: filtersHorizontalOrientation,
         numberOfColumnsAfterFilterHorizontalInDialog: numberOfColumnsAfterFilterHorizontalInDialog,
         shownActions: shownActions,
+        shownActionsLabelShow: shownActionsLabelShow,
     );
 }
