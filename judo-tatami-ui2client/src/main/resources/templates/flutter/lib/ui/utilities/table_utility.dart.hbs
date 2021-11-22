@@ -75,7 +75,7 @@ class TableUtility {
                 child: JudoButtonWidget(
                     label: rowAction.label,
                     icon: rowAction.icon,
-                    disabled: pageState.disabledByLoading,
+                    disabled: rowAction.action == null || rowAction.disabled(element),
                     outlined: false,
                     onPressed: () async {
                         await rowAction.action(element);
@@ -92,6 +92,7 @@ class TableUtility {
             items[i] = JudoMenuItemData(
                 icon: rowActions[i].icon,
                 label: rowActions[i].label,
+                disabled: rowActions[i].action == null || rowActions[i].disabled(element),
                 onSelected: () async => await rowActions[i].action(element),
                 value: i,
             );
