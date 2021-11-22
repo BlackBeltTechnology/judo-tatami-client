@@ -1,4 +1,5 @@
 TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__updatable ?? true,
     label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
     icon: Icon(getIconByString('{{ this.icon.name }}')),
     action: (element) async {
