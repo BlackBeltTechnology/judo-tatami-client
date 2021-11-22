@@ -69,6 +69,12 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
             {{ storeClassName table.dataElement.target }} targetStore,
             BuildContext context,
         );
+
+        typedef {{ getDataCellOnTapClassName page table.dataElement }} = Future<void> Function(
+            BuildContext context,
+            {{ storeClassName table.dataElement.target }} targetStore,
+            {{ pageStoreClassName page }} pageStore,
+        );
     {{/ each }}
 
     {{# each container.links as |link| }}

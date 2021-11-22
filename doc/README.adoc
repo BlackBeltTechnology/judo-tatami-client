@@ -612,6 +612,30 @@ ActorOrdersTableActorOrdersTableConfig ordersTableConfig = ActorOrdersTableActor
   );
 ```
 
+==== I would like to change the onTap event of table cells
+
+You can change the onTap event of all table cells. Each table has a configuration instance in the corresponding `page__config.dart` file. (See more: <<configuration>>)
+
+Data cell onTap properties are referenced by the corresponding column's attribute name in the table configuration instance definition.
+
+*Example:*
+
+Change onTap event for the "name" data cells to navigate to the element update page.
+
+```dart
+ActorGardenersTableActorGardenersTableConfig gardenersTableConfig = ActorGardenersTableActorGardenersTableConfig(
+    nameDataCellOnTap: (context, targetStore, pageStore) async {
+      final navigation = locator<NavigationState>();
+      GardenerInfoStore cloned = GardenerInfoStore.clone(targetStore);
+      var res =
+        await navigation.open(Routes.actorGardenersUpdatePage, arguments: ActorGardenersUpdatePageArguments(targetStore: cloned));
+      if (res != null) {
+        await pageStore.updateGardenerInfo(cloned).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+      }
+    },
+);
+```
+
 ==== Configuring Page Titles
 
 There are 2 ways in which you can customize page titles:

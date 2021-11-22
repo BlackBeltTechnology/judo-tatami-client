@@ -65,6 +65,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                         {{# if column }}
                             {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
                         {{/ if }}
+                        onTap: !disabled ? () => _customOnTapOrNavigateToView(pageConfig.{{ variable table.dataElement.name }}TableConfig.{{ getDataCellOnTapVariable column }}, navigateToViewPageAction, target{{ className table.dataElement.target.name }}) : null,
                     ),
                 {{/ each }}
                 DataCell(
@@ -72,5 +73,14 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 ),
             ],
         );
+    }
+
+    void _customOnTapOrNavigateToView(Function customOnTap, Function navigateToView, dynamic targetStore) {
+        if (customOnTap != null) {
+            customOnTap(context, targetStore, pageStore);
+        } else if (navigateToView != null) {
+            navigateToView(targetStore);
+        }
+        return;
     }
 }

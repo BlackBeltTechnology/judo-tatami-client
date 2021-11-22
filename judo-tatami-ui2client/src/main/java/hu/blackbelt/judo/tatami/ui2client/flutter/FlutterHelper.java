@@ -242,6 +242,8 @@ public class FlutterHelper {
         context.registerFunction("createCallSuccessClassName", FlutterHelper.class.getDeclaredMethod("createCallSuccessClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("getDataCellConfigClassName", FlutterHelper.class.getDeclaredMethod("getDataCellConfigClassName", new Class[]{PageDefinition.class, DataElement.class}));
         context.registerFunction("getDataCellConfigVariable", FlutterHelper.class.getDeclaredMethod("getDataCellConfigVariable", new Class[]{Column.class}));
+        context.registerFunction("getDataCellOnTapClassName", FlutterHelper.class.getDeclaredMethod("getDataCellOnTapClassName", new Class[]{PageDefinition.class, DataElement.class}));
+        context.registerFunction("getDataCellOnTapVariable", FlutterHelper.class.getDeclaredMethod("getDataCellOnTapVariable", new Class[]{Column.class}));
         context.registerFunction("getTableConfigClassName", FlutterHelper.class.getDeclaredMethod("getTableConfigClassName", new Class[]{PageDefinition.class, DataElement.class}));
 
         //page naming
@@ -1391,6 +1393,15 @@ public class FlutterHelper {
     public static String getDataCellConfigVariable(Column column) {
         return variable(column.getAttributeType().getFQName())
                 .concat("DataCell");
+    }
+
+    public static String getDataCellOnTapClassName(PageDefinition page, DataElement dataElement) {
+        return pageClassName(page).concat(getDataElementClassName(dataElement)).concat("TableDataCellOnTap");
+    }
+
+    public static String getDataCellOnTapVariable(Column column) {
+        return variable(column.getAttributeType().getFQName())
+                .concat("DataCellOnTap");
     }
 
     public static String getTableConfigClassName(PageDefinition page, DataElement dataElement) {
