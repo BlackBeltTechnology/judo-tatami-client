@@ -37,4 +37,73 @@ class TableUtility {
         }
     }
 
+    static Widget getRowActionsWidget(TableConfig tableConfig, List<TableRowAction> rowActions, dynamic element, PageState pageState) {
+        if (tableConfig == null || tableConfig.shownActions == 0 || rowActions.isEmpty || rowActions == null) {
+            return Text('');
+        }
+
+        if (tableConfig.shownActions < 0) {
+            return Row(
+                children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
+            );
+        }
+
+        if (tableConfig.shownActions == 1) {
+            return _getRowActionsPopUpButton(rowActions, element, pageState);
+        }
+
+        if (tableConfig.shownActions > 1) {
+            if (tableConfig.shownActions > rowActions.length) {
+                return Row(
+                    children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
+                );
+            } else {
+                return Row(
+                    children: [
+                        ..._getRowActionButtons(rowActions.sublist(0, tableConfig.shownActions - 1), element, pageState, tableConfig),
+                        _getRowActionsPopUpButton(rowActions.sublist(tableConfig.shownActions - 1), element, pageState)
+                    ],
+                );
+            }
+        }
+    }
+
+    static List<Widget> _getRowActionButtons(List<TableRowAction> rowActions, dynamic element, PageState pageState, TableConfig tableConfig) {
+        return rowActions.map<Widget>((rowAction) {
+            return Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: JudoButtonWidget(
+                    label: tableConfig.shownActionsLabelShow ? rowAction.label : null,
+                    icon: rowAction.icon,
+                    disabled: rowAction.action == null || rowAction.disabled(element),
+                    outlined: false,
+                    onPressed: () async {
+                        await rowAction.action(element);
+                    }
+                ),
+            );
+        }).toList();
+    }
+
+    static Widget _getRowActionsPopUpButton(List<TableRowAction> rowActions, dynamic element, PageState pageState) {
+        Map<int, JudoMenuItemData> items = {};
+
+        for (int i = 0; i < rowActions.length; i++) {
+            items[i] = JudoMenuItemData(
+                icon: rowActions[i].icon,
+                label: rowActions[i].label,
+                disabled: rowActions[i].action == null || rowActions[i].disabled(element),
+                onSelected: () async => await rowActions[i].action(element),
+                value: i,
+            );
+        }
+
+        return JudoPopupButtonWidget<int>(
+            icon: Icon(Icons.more_horiz),
+            disabled: pageState.disabledByLoading,
+            items: items,
+            outlined: true,
+        );
+    }
+
 }
