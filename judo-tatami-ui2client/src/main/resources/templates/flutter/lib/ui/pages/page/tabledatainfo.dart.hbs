@@ -69,7 +69,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                     ),
                 {{/ each }}
                 DataCell(
-                    TableUtility.getRowActionsWidget(pageConfig.{{ variable table.dataElement.name }}TableConfig.shownActions, rowActionList, target{{ className table.dataElement.target.name }}, pageStore.pageState)
+                    TableUtility.getRowActionsWidget(pageConfig.{{ variable table.dataElement.name }}TableConfig, rowActionList, target{{ className table.dataElement.target.name }}, pageStore.pageState)
                 ),
             ],
         );

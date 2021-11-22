@@ -37,43 +37,43 @@ class TableUtility {
         }
     }
 
-    static Widget getRowActionsWidget(int shownActions, List<TableRowAction> rowActions, dynamic element, PageState pageState) {
-        if (shownActions == 0 || rowActions.isEmpty || rowActions == null) {
+    static Widget getRowActionsWidget(TableConfig tableConfig, List<TableRowAction> rowActions, dynamic element, PageState pageState) {
+        if (tableConfig == null || tableConfig.shownActions == 0 || rowActions.isEmpty || rowActions == null) {
             return Text('');
         }
 
-        if (shownActions < 0) {
+        if (tableConfig.shownActions < 0) {
             return Row(
-                children: _getRowActionButtons(rowActions, element, pageState),
+                children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
             );
         }
 
-        if (shownActions == 1) {
+        if (tableConfig.shownActions == 1) {
             return _getRowActionsPopUpButton(rowActions, element, pageState);
         }
 
-        if (shownActions > 1) {
-            if (shownActions > rowActions.length) {
+        if (tableConfig.shownActions > 1) {
+            if (tableConfig.shownActions > rowActions.length) {
                 return Row(
-                    children: _getRowActionButtons(rowActions, element, pageState),
+                    children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
                 );
             } else {
                 return Row(
                     children: [
-                        ..._getRowActionButtons(rowActions.sublist(0, shownActions - 1), element, pageState),
-                        _getRowActionsPopUpButton(rowActions.sublist(shownActions - 1), element, pageState)
+                        ..._getRowActionButtons(rowActions.sublist(0, tableConfig.shownActions - 1), element, pageState, tableConfig),
+                        _getRowActionsPopUpButton(rowActions.sublist(tableConfig.shownActions - 1), element, pageState)
                     ],
                 );
             }
         }
     }
 
-    static List<Widget> _getRowActionButtons(List<TableRowAction> rowActions, dynamic element, PageState pageState) {
+    static List<Widget> _getRowActionButtons(List<TableRowAction> rowActions, dynamic element, PageState pageState, TableConfig tableConfig) {
         return rowActions.map<Widget>((rowAction) {
             return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: JudoButtonWidget(
-                    label: rowAction.label,
+                    label: tableConfig.shownActionsLabelShow ? rowAction.label : null,
                     icon: rowAction.icon,
                     disabled: rowAction.action == null || rowAction.disabled(element),
                     outlined: false,
