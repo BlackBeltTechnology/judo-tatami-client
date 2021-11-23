@@ -653,7 +653,7 @@ The following rules of the number are:
 
 *Example:*
 
-Change the Box Many Relations table _shownActions_ and _shownActionsLabelShow_ to show all icons without label:
+Change the "Box Many Relations" table _shownActions_ and _shownActionsLabelShow_ to show all icons without label:
 
 ```dart
 ActorsActorBoxManyRelationsTableActorsActorBoxManyRelationsTableConfig boxManyRelationsTableConfig =
