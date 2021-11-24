@@ -38,30 +38,30 @@ class TableUtility {
     }
 
     static Widget getRowActionsWidget(TableConfig tableConfig, List<TableRowAction> rowActions, dynamic element, PageState pageState) {
-        if (tableConfig == null || tableConfig.shownActions == 0 || rowActions.isEmpty || rowActions == null) {
+        if (tableConfig == null || tableConfig.shownRowActions == 0 || rowActions.isEmpty) {
             return Text('');
         }
 
-        if (tableConfig.shownActions < 0) {
+        if (tableConfig.shownRowActions < 0) {
             return Row(
                 children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
             );
         }
 
-        if (tableConfig.shownActions == 1) {
+        if (tableConfig.shownRowActions == 1) {
             return _getRowActionsPopUpButton(rowActions, element, pageState);
         }
 
-        if (tableConfig.shownActions > 1) {
-            if (tableConfig.shownActions > rowActions.length) {
+        if (tableConfig.shownRowActions > 1) {
+            if (tableConfig.shownRowActions > rowActions.length) {
                 return Row(
                     children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
                 );
             } else {
                 return Row(
                     children: [
-                        ..._getRowActionButtons(rowActions.sublist(0, tableConfig.shownActions - 1), element, pageState, tableConfig),
-                        _getRowActionsPopUpButton(rowActions.sublist(tableConfig.shownActions - 1), element, pageState)
+                        ..._getRowActionButtons(rowActions.sublist(0, tableConfig.shownRowActions - 1), element, pageState, tableConfig),
+                        _getRowActionsPopUpButton(rowActions.sublist(tableConfig.shownRowActions - 1), element, pageState)
                     ],
                 );
             }
@@ -73,7 +73,7 @@ class TableUtility {
             return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: JudoButtonWidget(
-                    label: tableConfig.shownActionsLabelShow ? rowAction.label : null,
+                    label: tableConfig.showRowActionsLabel ? rowAction.label : null,
                     icon: rowAction.icon,
                     disabled: rowAction.action == null || rowAction.disabled(element),
                     outlined: false,

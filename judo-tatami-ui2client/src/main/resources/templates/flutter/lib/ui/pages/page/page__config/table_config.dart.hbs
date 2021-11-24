@@ -1,6 +1,6 @@
 {{ getTableConfigClassName page table.dataElement }} {{ variable table.dataElement.name ~}}TableConfig = {{ getTableConfigClassName page table.dataElement }}(
-    {{# if table.shownActions }}
-        shownActions: {{ table.shownActions }},
+    {{# if table.shownRowActions }}
+        shownRowActions: {{ table.shownRowActions }},
     {{/if}}
     {{# if sortColumn }}
         sortColumnIndex: {{ sortColumn.index }},

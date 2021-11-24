@@ -639,27 +639,27 @@ ActorGardenersTableActorGardenersTableConfig gardenersTableConfig = ActorGardene
 
 ==== I would like to change the number of displayed table rows actions
 
-You can change the number of displayed action icons on the rows. Change the number or add _shownActions_ attribute with number in the corresponding `page__config.dart` file. (See more: <<configuration>>)
+You can change the number of displayed action icons on the rows. Change the number or add _shownRowActions_ attribute with number in the corresponding `page__config.dart` file. (See more: <<configuration>>)
 
-The following rules of the number are:
+The following rules apply:
 
-* When this number is Zero → No actions displayed
+* When this number is Zero → No actions are displayed
 
-* When this number is -1 → All actions are displayed as icons with label, or without label (set _shownActionsLabelShow_ to *false*)
+* When this number is -1 → All actions are displayed as icons with label, or without label (set _showRowActionsLabel_ to *false*)
 
 * When this number is 1 → All actions are in an ellipsis menu (icon:ellipsis-h[]) with icon and label.
 
-* When this number is larger than 1 → Number of actions displayed (including the ellipsis menu).
+* When this number is larger than 1 → The provided number of actions are displayed (including the ellipsis menu).
 
 *Example:*
 
-Change the "Box Many Relations" table _shownActions_ and _shownActionsLabelShow_ to show all icons without label:
+Change the "Box Many Relations" table _shownRowActions_ and _showRowActionsLabel_ to show all icons without label:
 
 ```dart
 ActorsActorBoxManyRelationsTableActorsActorBoxManyRelationsTableConfig boxManyRelationsTableConfig =
       ActorsActorBoxManyRelationsTableActorsActorBoxManyRelationsTableConfig(
-    shownActions: -1,
-    shownActionsLabelShow: false,
+    shownRowActions: -1,
+    showRowActionsLabel: false,
 );
 ```
 
