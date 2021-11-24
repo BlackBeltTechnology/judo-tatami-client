@@ -1,0 +1,33 @@
+operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::ActionGroup {
+    var ret : UI!ui::ActionGroup = new UI!ui::ActionGroup();
+    ret.setVisualProperties(self, application, page);
+    
+    if (not ret.showLabel) {
+        ret.showIcon = true;
+        if (ret.icon.isUndefined()) {
+            ret.createIconForLabeledElement("chevron_down");
+        }
+    }
+    
+    ret.sourceId = self.getID();
+    
+    var classType : UI!ui::data::ClassType = self.getRoot().eContainer.mapClassType(application);
+    ret.shownActions = self.shownActions;
+    
+    for (opForm in self.actions) {
+        var button : UI!ui::Button = opForm.map(application, page);
+        ret.actions.add(button);
+    }
+    
+    ret.disabled = (page.pageType == UI!ui::PageType#UPDATE or
+        page.pageType == UI!ui::PageType#OPERATION_INPUT or
+        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE or
+        (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and op.isStateful));
+
+    return ret;
+}
+
+operation ESM!esm::ui::ActionGroup map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::ActionGroup {
+    return self.createActionGroup(application, page);
+}
+
