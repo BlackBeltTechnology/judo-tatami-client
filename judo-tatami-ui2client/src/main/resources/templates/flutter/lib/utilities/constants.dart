@@ -20,8 +20,6 @@ const API_DEFAULT_BASE_URL = String.fromEnvironment('API_DEFAULT_BASE_URL', defa
 const API_RELATIVE_PATH = String.fromEnvironment('API_RELATIVE_PATH', defaultValue: '/api/{{ baseUrl application.name }}');
 const MODEL_RELATIVE_PATH = String.fromEnvironment('MODEL_RELATIVE_PATH', defaultValue: '/{{ modelName application.name }}');
 
-const SHOW_TABLE_ROW_ACTIONS = bool.fromEnvironment('SHOW_TABLE_ROW_ACTIONS', defaultValue: false);
-
 const Map<String, String> filterOperationIcons = {
   'equal' : 'equal',
   'equals' : 'equal',
