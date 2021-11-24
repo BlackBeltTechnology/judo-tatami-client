@@ -86,31 +86,24 @@ Observer(builder: (_) {
                     {{/ each }}
                     },
                 {{/ unless }}
-                {{# each table.rowActions as |action| }}
-                    {{# if action.isViewAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/viewaction.dart.hbs relation=relation page=page action=action }}
-                    {{/ if }}
+                {{# with (getViewAction table) as |rowAction| }}
+                    {{> flutter/lib/ui/pages/widgets/table/associationtable/viewaction.dart.hbs relation=relation page=page action=rowAction }}
+                {{/ with }}
+                rowActionList: [
+                    {{# each table.rowActions as |rowAction| }}
+                        {{# if rowAction.isEditAction }}
+                            {{> flutter/lib/ui/pages/widgets/table/associationtable/editaction.dart.hbs relation=relation page=page action=rowAction relationType=relationType }}
+                        {{/ if }}
 
-                    {{# if action.isCreateAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/createaction.dart.hbs relation=relation page=page action=action }}
-                    {{/ if }}
+                        {{# if rowAction.isRemoveAction }}
+                            {{> flutter/lib/ui/pages/widgets/table/associationtable/removeaction.dart.hbs relation=relation page=page action=rowAction }}
+                        {{/ if }}
 
-                    {{# if action.isEditAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/editaction.dart.hbs relation=relation page=page action=action relationType=relationType }}
-                    {{/ if }}
-
-                    {{# if action.isRemoveAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/removeaction.dart.hbs relation=relation page=page action=action }}
-                    {{/ if }}
-
-                    {{# if relationAction.isUnsetAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/unsetaction.dart.hbs relation=relation page=page action=action }}
-                    {{/ if }}
-
-                    {{# if action.isDeleteAction }}
-                        {{> flutter/lib/ui/pages/widgets/table/associationtable/deleteaction.dart.hbs relation=relation page=page action=action }}
-                    {{/ if }}
-                {{/ each }}
+                        {{# if rowAction.isDeleteAction }}
+                            {{> flutter/lib/ui/pages/widgets/table/associationtable/deleteaction.dart.hbs relation=relation page=page action=rowAction }}
+                        {{/ if }}
+                    {{/ each }}
+                ],
             );
     }
 }),
