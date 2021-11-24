@@ -10,6 +10,8 @@ class TableConfig {
   String sortColumnName; // not used yet
   bool filtersHorizontalOrientation;
   int numberOfColumnsAfterFilterHorizontalInDialog;
+  int shownRowActions;
+  bool showRowActionsLabel;
 
   TableConfig({
     this.rowClickNavigate = true,
@@ -20,5 +22,7 @@ class TableConfig {
     this.sortColumnName = '',
     this.filtersHorizontalOrientation = true,
     this.numberOfColumnsAfterFilterHorizontalInDialog = 4,
+    this.shownRowActions = 1,
+    this.showRowActionsLabel = true,
   });
 }
