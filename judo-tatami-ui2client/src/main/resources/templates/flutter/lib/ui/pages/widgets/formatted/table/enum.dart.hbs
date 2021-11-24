@@ -4,7 +4,7 @@ target{{ dataName }}?.{{ variable column.attributeType.name }} != null
     )
     : Center(
         child: Icon(
-            Icons.block,
+            JudoComponentCustomizer.get().getEmptyCellIcon(),
             color: Theme.of(context).dividerColor,
         )
     ),

@@ -1,9 +1,14 @@
-removeAction: targetStore.internal__updatable ? (element) {
-    {{# if relation.isRemovable }}
-        pageStore.remove{{ fqClass relation.name }}(targetStore, element);
-    {{ else }}
-        var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
-            ..remove(element);
-        targetStore.set{{ fqClass relation.name }}(temporaryList);
-    {{/ if }}
-} : null,
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading || !targetStore?.internal__updatable ?? true,
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    action: (element) {
+        {{# if relation.isRemovable }}
+            pageStore.remove{{ fqClass relation.name }}(targetStore, element);
+        {{ else }}
+            var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
+                ..remove(element);
+            targetStore.set{{ fqClass relation.name }}(temporaryList);
+        {{/ if }}
+    },
+),
