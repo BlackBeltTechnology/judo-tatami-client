@@ -1,24 +1,24 @@
 Map<int, JudoMenuItemData>.fromIterable(
     [
-    {{# each action.items as |item| }}
+    {{# each actions as |button| }}
         JudoMenuItemData(
-            value: {{ getItemValue action.items item }},
-        {{# if item.isLabelVisible }}
-            label: AppLocalizations.of(context).lookUpValue(context, '{{ item.label }}'),
+            value: {{ getItemValue actions button }},
+        {{# if button.isLabelVisible }}
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ button.label }}'),
         {{/ if }}
-        {{# if item.isIconVisible }}
-            icon: Icon(getIconByString('{{ item.icon.name }}')),
+        {{# if button.isIconVisible }}
+            icon: Icon(getIconByString('{{ button.icon.name }}')),
         {{/ if }}
-        {{# if item.isCallOperationAction }}
+        {{# if button.action.isCallOperationAction }}
             onSelected: () async {
-            {{# if item.operation.input }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/inputaction.dart.hbs navigation=navigation action=item page=page }}
+            {{# if button.action.operation.input }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/inputaction.dart.hbs navigation=navigation action=button.action page=page }}
             {{ else }}
-                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/otheraction.dart.hbs navigation=navigation action=item page=page }}
+                {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/otheraction.dart.hbs navigation=navigation action=button.action page=page }}
             {{/ if }}
             }
         {{/ if }}
-        )
+        ),
     {{/ each }}
     ],
     key: (item) => item.value,
