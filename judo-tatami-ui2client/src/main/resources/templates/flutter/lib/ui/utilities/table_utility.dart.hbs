@@ -73,7 +73,7 @@ class TableUtility {
             return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: JudoButtonWidget(
-                    label: tableConfig.showRowActionsLabel ? rowAction.label : null,
+                    label: tableConfig.showRowActionsLabel || rowAction.icon == null ? rowAction.label : null,
                     icon: rowAction.icon,
                     disabled: rowAction.action == null || rowAction.disabled(element),
                     outlined: false,

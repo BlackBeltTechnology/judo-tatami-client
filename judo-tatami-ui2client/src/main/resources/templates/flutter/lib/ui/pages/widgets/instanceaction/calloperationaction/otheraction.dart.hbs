@@ -1,9 +1,9 @@
 {{# if action.isConfirmationTypeMandatory }}
-    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs }}
+    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore="targetStore" }}
 {{/ if }}
 
 {{# if action.isConfirmationTypeConditional }}
-    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs }}
+    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore="targetStore" }}
 {{/ if }}
 
 {{# if action.operation.output }}
