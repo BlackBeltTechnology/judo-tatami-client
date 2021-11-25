@@ -92,40 +92,40 @@ abstract class _{{ pageStoreClassName page }} with Store {
 
     {{/ with }}
 
-{{# each page.containers.[0].tables as |table| }}
-    int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
+    {{# each page.containers.[0].tables as |table| }}
+        int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
-{{/ each }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
+    {{/ each }}
 
-{{# each page.dataElement.target.relations as |relation| }}
-    {{# unless isRelationKindStatic }}
-        {{# unless isRelationKindAssociation }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
+    {{# each page.dataElement.target.relations as |relation| }}
+        {{# unless isRelationKindStatic }}
+            {{# unless isRelationKindAssociation }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
+            {{/ unless }}
         {{/ unless }}
-    {{/ unless }}
-    {{# unless isMemberTypeTransient }}
-        {{# if isRelationKindAggregation }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
-        {{/ if }}
-        {{# if isRelationKindComposition }}
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
-        {{/ if }}
-    {{/ unless }}
-{{/ each }}
+        {{# unless isMemberTypeTransient }}
+            {{# if isRelationKindAggregation }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+            {{/ if }}
+            {{# if isRelationKindComposition }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+            {{/ if }}
+        {{/ unless }}
+    {{/ each }}
 
-//OPERATIONS
-{{# each page.dataElement.target.operations as |operation| }}
-    @action
-    {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
-        try {
-            errorMessage = null;
-            {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
-        } on ApiException catch (error) {
-            errorMessage = "Could not call operation {{ operation.name }}";
-            throw error;
+    //OPERATIONS
+    {{# each (getPageCallOperations page) as |operation| }}
+        @action
+        {{# if operation.output }}Future<{{ storeClassName operation.output.target }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
+            try {
+                errorMessage = null;
+                {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
+            } on ApiException catch (error) {
+                errorMessage = "Could not call operation {{ operation.name }}";
+                throw error;
+            }
         }
-    }
-{{/ each }}
+    {{/ each }}
 }
 {{# if addDebugToTemplate }}//END viewpagestore.dart.hbs-----{{ page.name }}---------------------------------------------------------------------------------------------{{/ if }}

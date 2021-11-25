@@ -526,13 +526,23 @@ public class Esm2UiOperationsTest {
                 .build();
         useEntityType(e1).withMappedEntity(e1).build();
         useEntityType(e1).withOperations(operation1,operation2).build();
-        
+
+        DataMember e2ID = newDataMemberBuilder().withName("id").withDataType(str).build();
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
+                .withAttributes(e2ID)
                 .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("e2Table")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(e2ID).build()))
                 .withView(
                         newTransferObjectViewBuilder()
                         .withName("e2View")
@@ -555,12 +565,23 @@ public class Esm2UiOperationsTest {
                                 .build()))
                 .build();
         useEntityType(e2).withMappedEntity(e2).build();
+
+        DataMember e3ID = newDataMemberBuilder().withName("name").withDataType(str).build();
         final EntityType e3 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_3)
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
+                .withAttributes(e3ID)
                 .withGeneralizations(newGeneralizationBuilder().withTarget(e2).build())
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("e3Table")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("name")
+                                                .withLabel("name")
+                                                .withDataFeature(e3ID).build()))
                 .withView(
                         newTransferObjectViewBuilder()
                         .withName("e3View")
@@ -643,6 +664,16 @@ public class Esm2UiOperationsTest {
         final Optional<OperationType> uiE3Op3 = uiE3.get().getOperations().stream()
                 .filter(c -> c.getName().equals(operation3.getName())).findAny();
         assertTrue(uiE3Op3.isPresent());
+
+        final Optional<PageDefinition> access2PageTable = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().contains(actor.getName()) && c.getName().contains(access2.getName())).findAny();
+        assertTrue(access2PageTable.isPresent());
+        assertEquals(2, (int) access2PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
+
+        final Optional<PageDefinition> access3PageTable = application.get().getPages().stream()
+                .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().contains(actor.getName()) && c.getName().contains(access3.getName())).findAny();
+        assertTrue(access3PageTable.isPresent());
+        assertEquals(3, (int) access3PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
         
         final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName())).findAny();

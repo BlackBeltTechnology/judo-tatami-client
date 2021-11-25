@@ -1,0 +1,16 @@
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading,
+    {{# if this.isLabelVisible }}
+        label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    {{/ if }}
+    {{# if this.isIconVisible }}
+        icon: Icon(getIconByString('{{ this.icon.name }}')),
+    {{/ if }}
+    action: (element) async {
+        {{# if action.operation.input }}
+            {{> flutter/lib/ui/pages/widgets/table/operation/calloperationaction/inputaction.dart.hbs action=action page=page table=table }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/widgets/table/operation/calloperationaction/otheraction.dart.hbs action=action page=page table=table }}
+        {{/ if }}
+    },
+),
