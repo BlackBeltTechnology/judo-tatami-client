@@ -1,0 +1,3 @@
+# Judo Tatami Client Docs
+
+This folder is cloned into the judo-documentation project as an "Antora Module"!

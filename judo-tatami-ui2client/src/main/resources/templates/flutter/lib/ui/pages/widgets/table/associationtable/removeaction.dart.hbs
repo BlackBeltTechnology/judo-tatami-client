@@ -1,1 +1,9 @@
-removeAction:{{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} ownerStore.internal__updatable ?{{/ unless }}{{/ unless }} (element) => pageStore.remove{{ fqClass relation.name }}(ownerStore, element){{# unless relation.isAccess }}{{# unless relation.isRelationKindStatic }} : null{{/ unless }}{{/ unless }},
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading
+    {{# unless relation.isAccess }}
+        || !ownerStore?.internal__updatable ?? true
+    {{/ unless }},
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    action: (element) => pageStore.remove{{ fqClass relation.name }}(ownerStore, element),
+),

@@ -1,9 +1,14 @@
-navigateToEditPageAction: (element) async {
-    {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
-    var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
-        arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
-    if (res != null) {
-        await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned)
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__updatable ?? true,
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    action: (element) async {
+        {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
+        var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+            arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
+        if (res != null) {
+            await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned)
             .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-    }
-},
+        }
+    },
+),

@@ -46,12 +46,8 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
 
     @override
     Function getRow({BuildContext context,
-            Function navigateToEditPageAction,
-            Function navigateToViewPageAction,
-            Function navigateToCreatePageAction,
-            Function removeAction,
-            Function unsetAction,
-            Function deleteAction}) {
+            List<TableRowAction> rowActionList,
+            Function navigateToViewPageAction}) {
 
         ThemeData theme =  Theme.of(context);
         return (target{{ className table.dataElement.target.name }}) => DataRow(

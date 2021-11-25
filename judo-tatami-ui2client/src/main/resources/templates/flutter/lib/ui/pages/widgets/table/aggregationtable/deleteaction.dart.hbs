@@ -1,4 +1,9 @@
-deleteAction: (element) async {
-    pageStore.delete{{ className relation.name }}{{ className relation.target.name }}(element{{# unless relation.isAccess }}, targetStore{{/ unless }})
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-},
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__deletable ?? true,
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    action: (element) async {
+        pageStore.delete{{ className relation.name }}{{ className relation.target.name }}(element{{# unless relation.isAccess }}, targetStore{{/ unless }})
+            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    },
+),
