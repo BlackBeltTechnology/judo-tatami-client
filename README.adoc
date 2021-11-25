@@ -8,6 +8,3 @@ client tempaltes for frontend generation.
 For usage in project check
 xref:judo-tatami-client-workflow-maven-plugin/README.adoc [judo-tatatmi-client-workflow-maven plugin documentation]
 for more information.
-
-## Framework User Guide
-For the detailed user guide, please consult the xref:doc/README.adoc [Framework User Guide section]
