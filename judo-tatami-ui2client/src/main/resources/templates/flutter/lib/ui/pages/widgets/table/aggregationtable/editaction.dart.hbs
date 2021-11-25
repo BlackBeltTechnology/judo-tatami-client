@@ -1,11 +1,16 @@
-navigateToEditPageAction: (element) async {
-    pageStore.pageState.disabledByLoading = true;
-    {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
-    var res = await navigation.open(Routes.{{ pageClassVariableName rowAction.target }},
-        arguments: {{ pageArgumentsClassName rowAction.target }}(targetStore: cloned));
-    if (res != null) {
-        await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)
-            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-    }
-    pageStore.pageState.disabledByLoading = false;
-},
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__updatable ?? true,
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    action: (element) async {
+        pageStore.pageState.disabledByLoading = true;
+        {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
+        var res = await navigation.open(Routes.{{ pageClassVariableName rowAction.target }},
+            arguments: {{ pageArgumentsClassName rowAction.target }}(targetStore: cloned));
+        if (res != null) {
+            await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)
+                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        }
+        pageStore.pageState.disabledByLoading = false;
+    },
+),
