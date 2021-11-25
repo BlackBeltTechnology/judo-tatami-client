@@ -1,6 +1,6 @@
 # judo-tatami-client
 
-image::https://app.wercker.com/status/79a341fbcf929bc3115fbaa02fbf0b0c/m/develop[link="https://app.wercker.com/project/byKey/79a341fbcf929bc3115fbaa02fbf0b0c" float="center"]
+image::https://github.com/BlackBeltTechnology/judo-tatami-client/actions/workflows/build.yml/badge.svg?branch=develop[link="https://github.com/BlackBeltTechnology/judo-tatami-client/actions/workflows/build.yml" float="center"]
 
 JUDO Tatami client project contains the transformation and
 client tempaltes for frontend generation.
