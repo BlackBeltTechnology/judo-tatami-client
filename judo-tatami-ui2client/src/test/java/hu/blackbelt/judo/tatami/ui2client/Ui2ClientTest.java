@@ -71,43 +71,6 @@ public class Ui2ClientTest {
         generateClient();
     }
 
-    //TODO create proper test in esm model, when esm ui has the source visual element for the pop up button
-    @Test
-    public void testExecuteUi2FlutterGenerationActionGroup() throws Exception {
-        testName = "testExecuteUi2FlutterGenerationActionGroup";
-
-        allUi(PageDefinition.class).filter(p -> p.getIsPageTypeView()).flatMap(p -> p.getContainers().stream()).map(c -> (PageContainer) c)
-                .forEach(c -> {
-                            EList<CallOperationAction> actions = ECollections.newBasicEList(c.getChildren().stream()
-                                    .flatMap(ch -> StreamSupport.stream(Spliterators.spliteratorUnknownSize(ch.eAllContents(), Spliterator.ORDERED), false)
-                                            .filter(o -> CallOperationAction.class.equals(o.eClass().getInstanceClass()) && o.eContainer() instanceof Button))
-                                    .map(o -> (CallOperationAction) o)
-                                    .collect(Collectors.toList())
-                            );
-
-                            if (!actions.isEmpty()) {
-                                List<Button> buttons = actions.stream().map(a -> (Button) a.eContainer()).skip(1).collect(Collectors.toList());
-
-                                Button button = (Button) actions.get(0).eContainer();
-                                PopupAction popupAction = newPopupActionBuilder().withLabel(button.getLabel())
-                                        .withIcon(button.getIcon()).build();
-                                usePopupAction(popupAction).withItems(actions).build();
-                                useButton(button).withAction(popupAction).build();
-
-                                buttons.stream().forEach(b -> {
-                                            Spacer spacer = newSpacerBuilder().withName(b.getName() + "Spacer").withRow(b.getRow()).withCol(b.getCol()).build();
-                                            Container container = (Container) b.eContainer();
-                                            useContainer(container).withChildren(spacer).build();
-                                            EcoreUtil.delete(b);
-                                        }
-                                );
-                            }
-                        }
-                );
-
-        generateClient();
-    }
-
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);
