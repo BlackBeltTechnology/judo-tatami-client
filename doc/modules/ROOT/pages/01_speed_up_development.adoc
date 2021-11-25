@@ -1,0 +1,47 @@
+= Speeding up the development time
+ifndef::env-site,env-github[]
+include::_attributes.adoc[]
+endif::[]
+// Settings
+:idprefix:
+:idseparator: -
+
+By default a `mvn clean install` command produces a production artifact. This means that it does all the optimizations
+necessary to produce the leanest output.
+
+== Only build specific actor
+
+You can optimize build times by only compiling a specific actor.
+
+This still produces a production build.
+
+```
+cd actor_N_client
+mvn clean install
+```
+
+== Build Clients when there were no model changes
+
+If you haven't made any model changes just want to do a rebuild to (e.g., to test the outcome of changes, you can skip the model transformation step).
+
+```
+mvn clean install -DskipModels
+```
+
+== Using the dev server
+
+If there are no model changes, and you are only working with the frontend code, you can run it in a "devServer" mode.
+
+*This only works in Actor folders!*
+
+```
+mvn -DskipDist -DrunServer
+```
+
+Running the following command
+
+* starts a constantly running Dev Server, which watches file system changes and does an
+almost immediate reload of content
+* skips the production bundling process
+
+Whenever you change any sources, you need to press the `R` button and press `Enter` in the terminal.
