@@ -729,4 +729,9 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
             (max_margin - min_margin) +
         min_margin;
   }
+
+  @override
+  IconData getEmptyTableCellIcon() {
+    return Icons.remove;
+  }
 }
