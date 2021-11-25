@@ -1,5 +1,6 @@
 name: judo-tatami-client
 title: JUDO Tatami Client Docs
 version: master
+start_page: ROOT:index.adoc
 nav:
 - modules/ROOT/nav.adoc
