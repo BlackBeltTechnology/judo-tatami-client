@@ -12,7 +12,15 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
     ret.sourceId = self.getID();
     
     var classType : UI!ui::data::ClassType = self.getRoot().eContainer.mapClassType(application);
-    ret.shownActions = self.shownActions;
+    
+    if (self.shownActions > self.actions.size()) {
+        ret.shownActions = self.actions.size();
+    } else if (self.shownActions < 0) {
+        ret.shownActions = 0;
+    } else {
+        ret.shownActions = self.shownActions;
+    }
+    
     
     for (opForm in self.actions) {
         var button : UI!ui::Button = opForm.map(application, page);
