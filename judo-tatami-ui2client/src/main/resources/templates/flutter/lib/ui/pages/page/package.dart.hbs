@@ -40,9 +40,9 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/error_message.dart';
 
-{{# if page.isPageTypeView }}
-import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
-{{/ if }}
+{{# or (isRefreshViewTypePage page) page.isPageTypeTable }}
+    import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/pages/package.dart';
+{{/ or }}
 
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/downloader/downloader.dart';
 

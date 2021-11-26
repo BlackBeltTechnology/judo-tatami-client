@@ -7,14 +7,14 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
             bool callSuccessful = true;
 
             {{# if action.isConfirmationTypeMandatory }}
-                {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs }}
+                {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
             {{/ if }}
 
             {{# if action.isConfirmationTypeConditional }}
-                {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs }}
+                {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
             {{/ if }}
 
-            {{# if action.operation.output }}store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(input, {{# if action.operation.isMapped }}targetStore{{/ if }})
+            {{# if action.operation.output }}store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(input, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
                 .catchError((error) {
                     ErrorHandler.showErrorSnack(context, error.message, validationAttributeErrorMessageMap: inputPageStore.validationAttributeErrorMessageMap);
                     callSuccessful = false;
@@ -33,6 +33,10 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
 
 {{# if page.dataElement.isRefreshable }}
     if (ret != null) {
-        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
+            await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{ else }}
+            await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{/ or }}
     }
 {{/ if }}

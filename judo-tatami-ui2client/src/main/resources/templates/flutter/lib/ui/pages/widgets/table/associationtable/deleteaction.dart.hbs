@@ -4,6 +4,6 @@ TableRowAction(
     icon: Icon(getIconByString('{{ this.icon.name }}')),
     action: (element) async {
         pageStore.delete{{ className relation.target.name }}(element{{# unless relation.isAccess }}, ownerStore{{/ unless }})
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     },
 ),
