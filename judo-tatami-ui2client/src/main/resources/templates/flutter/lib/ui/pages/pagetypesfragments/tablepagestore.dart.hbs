@@ -179,7 +179,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{/ with }}
 
     //OPERATIONS
-    {{# each (getPageCallOperations page) as |operation| }}
+    {{# each (getPageOperations page) as |operation| }}
         @action
         {{# if operation.output }}Future<{{ storeClassName operation.output.target }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
             try {

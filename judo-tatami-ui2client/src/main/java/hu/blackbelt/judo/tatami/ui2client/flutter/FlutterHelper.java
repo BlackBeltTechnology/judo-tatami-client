@@ -196,7 +196,7 @@ public class FlutterHelper {
         context.registerFunction("isNavigateToSingleAssociationPage", FlutterHelper.class.getDeclaredMethod("isNavigateToSingleAssociationPage", new Class[]{Action.class}));
         context.registerFunction("isRefreshablePage", FlutterHelper.class.getDeclaredMethod("isRefreshablePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isOwnerRequired", FlutterHelper.class.getDeclaredMethod("isOwnerRequired", new Class[]{PageDefinition.class}));
-        context.registerFunction("getPageCallOperations", FlutterHelper.class.getDeclaredMethod("getPageCallOperations", new Class[]{PageDefinition.class}));
+        context.registerFunction("getPageOperations", FlutterHelper.class.getDeclaredMethod("getPageOperations", new Class[]{PageDefinition.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -440,7 +440,7 @@ public class FlutterHelper {
         }
     }
 
-    public static List<OperationType> getPageCallOperations(PageDefinition page) {
+    public static List<OperationType> getPageOperations(PageDefinition page) {
         return page.getActions().stream()
                 .filter(Action::getIsCallOperationAction)
                 .map(action -> ((CallOperationAction) action).getOperation())

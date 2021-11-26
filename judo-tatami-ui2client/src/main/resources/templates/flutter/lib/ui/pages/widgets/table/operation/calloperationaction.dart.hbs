@@ -8,9 +8,9 @@ TableRowAction(
     {{/ if }}
     action: (element) async {
         {{# if action.operation.input }}
-            {{> flutter/lib/ui/pages/widgets/table/operation/calloperationaction/inputaction.dart.hbs action=action page=page table=table }}
+            {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=action page=page table=table targetStore="element" }}
         {{ else }}
-            {{> flutter/lib/ui/pages/widgets/table/operation/calloperationaction/otheraction.dart.hbs action=action page=page table=table }}
+            {{> flutter/lib/ui/pages/widgets/calloperationaction/otheraction.dart.hbs action=action page=page table=table targetStore="element" }}
         {{/ if }}
     },
 ),

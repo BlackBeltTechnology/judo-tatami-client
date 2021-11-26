@@ -1,13 +1,9 @@
-{{# if action.isConfirmationTypeMandatory }}
-    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore="element" }}
-{{/ if }}
-
-{{# if action.isConfirmationTypeConditional }}
-    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore="element" }}
-{{/ if }}
+{{# or action.isConfirmationTypeConditional action.isConfirmationTypeMandatory }}
+    {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
+{{/ or }}
 
 {{# if action.operation.output }}
-    {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}element{{/ if }})
+    {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
         .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
         if (store != null) {
             await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
@@ -21,7 +17,7 @@
         {{/ or }}
     {{/ if }}
 {{ else }}
-    {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}element{{/ if }})
+    {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
         .whenComplete(() => judoAlert(
             context: context,
             title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),

@@ -1,7 +1,7 @@
 () async {
     {{# if action.operation.input }}
-        {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/inputaction.dart.hbs navigation=navigation action=action page=page }}
+        {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=action page=page targetStore="targetStore" }}
     {{ else }}
-        {{> flutter/lib/ui/pages/widgets/instanceaction/calloperationaction/otheraction.dart.hbs navigation=navigation action=action page=page }}
+        {{> flutter/lib/ui/pages/widgets/calloperationaction/otheraction.dart.hbs action=action page=page targetStore="targetStore" }}
     {{/ if }}
 }
