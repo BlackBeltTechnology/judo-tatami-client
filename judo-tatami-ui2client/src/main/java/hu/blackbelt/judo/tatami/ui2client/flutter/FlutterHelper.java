@@ -196,6 +196,7 @@ public class FlutterHelper {
         context.registerFunction("isNavigateToSingleAssociationPage", FlutterHelper.class.getDeclaredMethod("isNavigateToSingleAssociationPage", new Class[]{Action.class}));
         context.registerFunction("isRefreshablePage", FlutterHelper.class.getDeclaredMethod("isRefreshablePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isOwnerRequired", FlutterHelper.class.getDeclaredMethod("isOwnerRequired", new Class[]{PageDefinition.class}));
+        context.registerFunction("getPageOperations", FlutterHelper.class.getDeclaredMethod("getPageOperations", new Class[]{PageDefinition.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -442,6 +443,13 @@ public class FlutterHelper {
         } else {
             return false;
         }
+    }
+
+    public static List<OperationType> getPageOperations(PageDefinition page) {
+        return page.getActions().stream()
+                .filter(Action::getIsCallOperationAction)
+                .map(action -> ((CallOperationAction) action).getOperation())
+                .collect(Collectors.toList());
     }
 
     public static String crossAxisAlignment(Flex flex) {

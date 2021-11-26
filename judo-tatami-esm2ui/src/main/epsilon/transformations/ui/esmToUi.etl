@@ -17,13 +17,19 @@ post {
     }
 
     for (application : UI!ui::Application in UI!ui::Application.all()) {
-            log.debug("==============================================================");
-            log.debug("APP ================== : " + application.name);
-            log.debug("==============================================================");
+        log.debug("==============================================================");
+        log.debug("APP ================== : " + application.name + " resolve custom operation pages");
+        log.debug("==============================================================");
         application.resolveActionPageDefinitions(); //resolve custom operation pages
+    }
+
+    for (application : UI!ui::Application in UI!ui::Application.all()) {
+        log.debug("==============================================================");
+        log.debug("APP ================== : " + application.name + " resolve generated actions");
+        log.debug("==============================================================");
         application.calculatePageActions(false); //resolve generated actions
     }
-    
+
     for (navigation : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
         navigation.addMissingIcons();
     }

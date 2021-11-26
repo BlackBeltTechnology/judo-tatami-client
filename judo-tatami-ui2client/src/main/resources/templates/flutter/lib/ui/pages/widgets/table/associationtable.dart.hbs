@@ -102,6 +102,10 @@ Observer(builder: (_) {
                         {{# if rowAction.isDeleteAction }}
                             {{> flutter/lib/ui/pages/widgets/table/associationtable/deleteaction.dart.hbs relation=relation page=page action=rowAction }}
                         {{/ if }}
+
+                        {{# if rowAction.isCallOperationAction }}
+                            {{> flutter/lib/ui/pages/widgets/table/operation/calloperationaction.dart.hbs relation=relation page=page action=rowAction table=table }}
+                        {{/ if }}
                     {{/ each }}
                 ],
             );
