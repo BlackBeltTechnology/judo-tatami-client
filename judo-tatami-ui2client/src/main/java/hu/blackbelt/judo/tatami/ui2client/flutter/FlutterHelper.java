@@ -283,7 +283,7 @@ public class FlutterHelper {
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
         context.registerFunction("getLoadingStateName", FlutterHelper.class.getDeclaredMethod("getLoadingStateName", new Class[]{VisualElement.class}));
-        context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Action.class}));
+        context.registerFunction("getItemValue", FlutterHelper.class.getDeclaredMethod("getItemValue", new Class[]{List.class, Object.class}));
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
         context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
         context.registerFunction("getViewAction", FlutterHelper.class.getDeclaredMethod("getViewAction", new Class[]{Table.class}));
@@ -295,6 +295,11 @@ public class FlutterHelper {
         context.registerFunction("isCustomFileTypesAllowed", FlutterHelper.class.getDeclaredMethod("isCustomFileTypesAllowed", new Class[]{BinaryType.class}));
         context.registerFunction("getAllowedExtensions", FlutterHelper.class.getDeclaredMethod("getAllowedExtensions", new Class[]{BinaryType.class}));
         context.registerFunction("attributePath", FlutterHelper.class.getDeclaredMethod("attributePath", new Class[]{AttributeType.class}));
+
+        //action group
+        context.registerFunction("getFeaturedActionsOfActionGroup", FlutterHelper.class.getDeclaredMethod("getFeaturedActionsOfActionGroup", new Class[]{ActionGroup.class}));
+        context.registerFunction("getHiddenActionsOfActionGroup", FlutterHelper.class.getDeclaredMethod("getHiddenActionsOfActionGroup", new Class[]{ActionGroup.class}));
+        context.registerFunction("hasHiddenActions", FlutterHelper.class.getDeclaredMethod("hasHiddenActions", new Class[]{ActionGroup.class}));
     }
 
     public static boolean isPageTemplatable (PageDefinition page) {
@@ -834,11 +839,18 @@ public class FlutterHelper {
                         buttonList.add(column);
                     }
                 }
-            }  else if (element instanceof Link) {
+            } else if (element instanceof Link) {
                 for (Column part : ((Link) element).getParts()) {
                     if (part.getAttributeType().getDataType() instanceof BinaryType) {
                         buttonList.add(part);
                     }
+                }
+            } else if (element instanceof ActionGroup) {
+                for (Button button : ((ActionGroup) element).getActions()) {
+                    buttonList.add(button);
+                }
+                if (((ActionGroup) element).getFeaturedActions() < ((ActionGroup) element).getActions().size()) {
+                    buttonList.add(element);
                 }
             }
         }
@@ -1617,7 +1629,7 @@ public class FlutterHelper {
         return element.getName().substring(0, 1).toLowerCase() + element.getName().substring(1) + name;
     }
 
-    public static int getItemValue(List<Action> items, Action item) {
+    public static <T> int getItemValue(List<T> items, T item) {
         return items.indexOf(item);
     }
 
@@ -1667,5 +1679,17 @@ public class FlutterHelper {
         return "/".concat(attributeType.getOwnerPackageNameTokens().stream().collect(Collectors.joining("/"))
                         .concat(attributeType.getOwnerSimpleName())
                 .concat("/")).concat(attributeType.getName());
+    }
+
+    public static List<Button> getFeaturedActionsOfActionGroup(ActionGroup actionGroup) {
+        return  actionGroup.getActions().subList(0, actionGroup.getFeaturedActions());
+    }
+
+    public static List<Button> getHiddenActionsOfActionGroup(ActionGroup actionGroup) {
+        return  actionGroup.getActions().subList(actionGroup.getFeaturedActions(), actionGroup.getActions().size());
+    }
+
+    public static boolean hasHiddenActions(ActionGroup actionGroup) {
+        return actionGroup.getActions().size() > actionGroup.getFeaturedActions();
     }
 }
