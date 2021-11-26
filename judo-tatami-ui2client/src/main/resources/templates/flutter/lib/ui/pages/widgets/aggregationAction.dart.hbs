@@ -1,9 +1,5 @@
 {{ log 'Aggregation action button generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' ~}}
 {{# if addDebugToTemplate }}//START aggregationAction.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}
-Observer(
-    builder: (_) => JudoButton(
-        col: {{ col }},
-        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if hiddenBy }}
             hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
         {{/ if }}
@@ -40,13 +36,5 @@ Observer(
                 {{> flutter/lib/ui/pages/widgets/aggregationaction/navigationtopageaction.dart.hbs action=action page=page relation=relation }},
             {{/ if }}
         {{/ unless }}
-        {{# if this.isLabelVisible }}
-            label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
-        {{/ if }}
-
-        {{# if this.isIconVisible }}
-            icon: Icon(getIconByString('{{ this.icon.name }}')),
-        {{/ if }}
     )
-),
 {{# if addDebugToTemplate }}//END aggregationAction.dart.hbs-----{{ relation.name }}-------------------------------------------------------------------------------------{{/ if }}
