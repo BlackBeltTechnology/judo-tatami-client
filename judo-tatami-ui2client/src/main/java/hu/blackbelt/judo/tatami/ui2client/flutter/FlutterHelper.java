@@ -297,7 +297,7 @@ public class FlutterHelper {
         context.registerFunction("attributePath", FlutterHelper.class.getDeclaredMethod("attributePath", new Class[]{AttributeType.class}));
 
         //action group
-        context.registerFunction("getShownActionsOfActionGroup", FlutterHelper.class.getDeclaredMethod("getShownActionsOfActionGroup", new Class[]{ActionGroup.class}));
+        context.registerFunction("getFeaturedActionsOfActionGroup", FlutterHelper.class.getDeclaredMethod("getFeaturedActionsOfActionGroup", new Class[]{ActionGroup.class}));
         context.registerFunction("getHiddenActionsOfActionGroup", FlutterHelper.class.getDeclaredMethod("getHiddenActionsOfActionGroup", new Class[]{ActionGroup.class}));
         context.registerFunction("hasHiddenActions", FlutterHelper.class.getDeclaredMethod("hasHiddenActions", new Class[]{ActionGroup.class}));
     }
@@ -849,7 +849,7 @@ public class FlutterHelper {
                 for (Button button : ((ActionGroup) element).getActions()) {
                     buttonList.add(button);
                 }
-                if (((ActionGroup) element).getShownActions() < ((ActionGroup) element).getActions().size()) {
+                if (((ActionGroup) element).getFeaturedActions() < ((ActionGroup) element).getActions().size()) {
                     buttonList.add(element);
                 }
             }
@@ -1681,15 +1681,15 @@ public class FlutterHelper {
                 .concat("/")).concat(attributeType.getName());
     }
 
-    public static List<Button> getShownActionsOfActionGroup(ActionGroup actionGroup) {
-        return  actionGroup.getActions().subList(0, actionGroup.getShownActions());
+    public static List<Button> getFeaturedActionsOfActionGroup(ActionGroup actionGroup) {
+        return  actionGroup.getActions().subList(0, actionGroup.getFeaturedActions());
     }
 
     public static List<Button> getHiddenActionsOfActionGroup(ActionGroup actionGroup) {
-        return  actionGroup.getActions().subList(actionGroup.getShownActions(), actionGroup.getActions().size());
+        return  actionGroup.getActions().subList(actionGroup.getFeaturedActions(), actionGroup.getActions().size());
     }
 
     public static boolean hasHiddenActions(ActionGroup actionGroup) {
-        return actionGroup.getActions().size() > actionGroup.getShownActions();
+        return actionGroup.getActions().size() > actionGroup.getFeaturedActions();
     }
 }

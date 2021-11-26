@@ -7,7 +7,7 @@ JudoRow(
     row: {{ this.row }},
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-{{# each (getShownActionsOfActionGroup this) as |button| }}
+{{# each (getFeaturedActionsOfActionGroup this) as |button| }}
     Observer(
     builder: (_) => JudoAppBarButton(
             {{# if button.isLabelVisible }}

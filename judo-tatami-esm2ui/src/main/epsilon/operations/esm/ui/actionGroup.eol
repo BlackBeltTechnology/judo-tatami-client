@@ -13,12 +13,12 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
     
     var classType : UI!ui::data::ClassType = self.getRoot().eContainer.mapClassType(application);
     
-    if (self.shownActions > self.actions.size()) {
-        ret.shownActions = self.actions.size();
-    } else if (self.shownActions < 0) {
-        ret.shownActions = 0;
+    if (self.featuredActions > self.actions.size()) {
+        ret.featuredActions = self.actions.size();
+    } else if (self.featuredActions < 0) {
+        ret.featuredActions = 0;
     } else {
-        ret.shownActions = self.shownActions;
+        ret.featuredActions = self.featuredActions;
     }
     
     
