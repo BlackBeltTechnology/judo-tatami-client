@@ -6,7 +6,7 @@ operation ESM!esm::ui::TextField createTextFromTextField(application : UI!ui::Ap
     
     ret.text = self.text;
     
-    if (ret.getIsLabelVisible() or ret.getIsIconVisible()) {
+    if (ret.isLabeled() or ret.hasIcon()) {
         return ret.wrapAndLabelVisualElement();
     }
     

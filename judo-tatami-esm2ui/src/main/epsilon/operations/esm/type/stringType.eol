@@ -9,11 +9,6 @@ operation ESM!esm::type::StringType input(dataField : ESM!esm::ui::DataField, at
     }
 }
 
-operation ESM!esm::type::BooleanType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
-    var input = new UI!ui::Switch();
-    return input.fillInput(dataField, attributeType, application, page);
-}
-
 operation ESM!esm::type::StringType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
     return createFormatted(dataField, attributeType, application, page);
 }

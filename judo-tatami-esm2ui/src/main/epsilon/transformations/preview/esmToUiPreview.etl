@@ -11,10 +11,6 @@ post {
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.calculatePageActions(true);
     }
-
-    for (input : UI!ui::Input in UI!ui::Input.all()) {
-        input.setIcon();
-    }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         uiUtils.organizeApplication(application, "mobile", 4, 56);

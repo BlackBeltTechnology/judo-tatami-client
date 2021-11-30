@@ -5,6 +5,10 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     for (column in self.columns.select(c | not c.isQueryComponent())) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
         var col = column.createColumnFromDataColumn(application, attributeType);
+        //column of table must always have a label
+        if (not col.isLabeled()) {
+            col.label = column.getUiLabel();
+        }
         t.columns.add(col);
         if (col.attributeType.isFilterable) {
             t.filters.add(col.createFilter());
@@ -43,10 +47,8 @@ operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(app
 operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element : UI!ui::VisualElement, dataElement : UI!ui::data::ReferenceType) {
     element.name = self.name;
     element.col = applicationColumns.asReal();
-    element.label = self.getUiLabel();
-    element.showLabel = self.showLabel;
+    element.label = self.label;
     element.createIconForLabeledElement(self.iconName);
-    element.showIcon = self.showIcon;
     element.sourceId = self.getID();
     if (dataElement.isKindOf(UI!ui::data::RelationType)) {
         element.~originalRelation = dataElement.~originalRelation;

@@ -1,12 +1,11 @@
 operation UI!ui::NavigationController addMissingIcons() {
-    if (self.items.exists(i | i.getIsIconVisible()) and self.items.exists(i | not i.getIsIconVisible())) {
+    if (self.items.exists(i | i.hasIcon()) and self.items.exists(i | not i.hasIcon())) {
         for (item in self.items) {
-            if (not item.getIsIconVisible() and item.icon.isUndefined()) {
+            if (not item.hasIcon()) {
                 var icon = new UI!ui::Icon();
                 icon.name = "texture";
                 item.icon = icon;
             }
-            item.showIcon = true;
             item.addMissingIcons();
         }
     } else {
@@ -17,14 +16,13 @@ operation UI!ui::NavigationController addMissingIcons() {
 }
 
 operation UI!ui::NavigationItem addMissingIcons() {
-    if (self.items.exists(i | i.getIsIconVisible()) and self.items.exists(i | not i.getIsIconVisible())) {
+    if (self.items.exists(i | i.hasIcon()) and self.items.exists(i | not i.hasIcon())) {
         for (item in self.items) {
-            if (not item.getIsIconVisible() and item.icon.isUndefined()) {
+            if (not item.hasIcon()) {
                 var icon = new UI!ui::Icon();
                 icon.name = "texture";
                 item.icon = icon;
             }
-            item.showIcon = true;
             item.addMissingIcons();
         }
     } else {
