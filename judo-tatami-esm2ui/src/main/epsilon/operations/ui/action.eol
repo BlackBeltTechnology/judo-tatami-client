@@ -19,6 +19,16 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     }
 }
 
+operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, label: String, icon : String, fallBackIcon : String, showLabel : Boolean, showIcon : Boolean, type : Any, enabledBy : UI!ui::data::AttributeType, hiddenBy : UI!ui::data::AttributeType) {
+    self.setActionData(dataElement, label, icon, fallBackIcon, showLabel, showIcon, type);
+    if (enabledBy.isDefined()) {
+        self.enabledBy = enabledBy;
+    }
+    if (hiddenBy.isDefined()) {
+        self.hiddenBy = hiddenBy;
+    }
+}
+
 //save input
 operation mapSaveInputAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::SaveInputAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveInputAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -201,14 +211,14 @@ operation createFilterAction(dataElement : UI!ui::data::DataElement, label: Stri
 }
 
 //Call operation
-operation mapCallOperationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CallOperationAction {
+operation mapCallOperationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any, enabledBy : UI!ui::data::AttributeType, hiddenBy : UI!ui::data::AttributeType) : UI!ui::CallOperationAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CallOperationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createCallOperationAction(dataElement, label, icon, showLabel, showIcon, type);
+       return action.isDefined() ? action : createCallOperationAction(dataElement, label, icon, showLabel, showIcon, type, enabledBy, hiddenBy);
 }
 
-operation createCallOperationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any) : UI!ui::CallOperationAction {
+operation createCallOperationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, showLabel : Boolean, showIcon : Boolean, type : Any, enabledBy : UI!ui::data::AttributeType, hiddenBy : UI!ui::data::AttributeType) : UI!ui::CallOperationAction {
        var ret = new UI!ui::CallOperationAction();
-       ret.setActionData(dataElement, label, icon, "texture", showLabel, showIcon, type);
+       ret.setActionData(dataElement, label, icon, "texture", showLabel, showIcon, type, enabledBy, hiddenBy);
        return ret;
 }
 

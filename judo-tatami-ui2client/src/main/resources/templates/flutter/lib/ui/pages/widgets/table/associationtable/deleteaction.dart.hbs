@@ -1,5 +1,8 @@
 TableRowAction(
-    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__deletable ?? true,
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__deletable ?? true {{# if enabledBy }}|| !((element?.{{ variable enabledBy.name }}) ?? false){{/ if }},
+    {{# if hiddenBy }}
+        hidden: (element) => (element?.{{ variable hiddenBy.name }}) ?? false,
+    {{/ if }}
     label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
     icon: Icon(getIconByString('{{ this.icon.name }}')),
     action: (element) async {

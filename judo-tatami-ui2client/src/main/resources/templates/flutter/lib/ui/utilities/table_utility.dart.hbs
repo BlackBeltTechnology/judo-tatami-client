@@ -42,26 +42,28 @@ class TableUtility {
             return Text('');
         }
 
+        final List<TableRowAction> visibleRowActions = rowActions.where((rowAction) => rowAction.hidden == null  && !rowAction.hidden(element)).toList();
+
         if (tableConfig.shownRowActions < 0) {
             return Row(
-                children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
+                children: _getRowActionButtons(visibleRowActions, element, pageState, tableConfig),
             );
         }
 
         if (tableConfig.shownRowActions == 1) {
-            return _getRowActionsPopUpButton(rowActions, element, pageState);
+            return _getRowActionsPopUpButton(visibleRowActions, element, pageState);
         }
 
         if (tableConfig.shownRowActions > 1) {
-            if (tableConfig.shownRowActions > rowActions.length) {
+            if (tableConfig.shownRowActions > visibleRowActions.length) {
                 return Row(
-                    children: _getRowActionButtons(rowActions, element, pageState, tableConfig),
+                    children: _getRowActionButtons(visibleRowActions, element, pageState, tableConfig),
                 );
             } else {
                 return Row(
                     children: [
-                        ..._getRowActionButtons(rowActions.sublist(0, tableConfig.shownRowActions - 1), element, pageState, tableConfig),
-                        _getRowActionsPopUpButton(rowActions.sublist(tableConfig.shownRowActions - 1), element, pageState)
+                        ..._getRowActionButtons(visibleRowActions.sublist(0, tableConfig.shownRowActions - 1), element, pageState, tableConfig),
+                        _getRowActionsPopUpButton(visibleRowActions.sublist(tableConfig.shownRowActions - 1), element, pageState)
                     ],
                 );
             }

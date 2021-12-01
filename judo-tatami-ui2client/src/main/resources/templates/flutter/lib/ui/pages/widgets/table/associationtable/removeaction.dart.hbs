@@ -1,8 +1,11 @@
 TableRowAction(
-    disabled: (element) => pageStore.pageState.disabledByLoading
+    disabled: (element) => pageStore.pageState.disabledByLoading {{# if enabledBy }}|| !((element?.{{ variable enabledBy.name }}) ?? false){{/ if }}
     {{# unless relation.isAccess }}
         || !ownerStore?.internal__updatable ?? true
     {{/ unless }},
+    {{# if hiddenBy }}
+        hidden: (element) => (element?.{{ variable hiddenBy.name }}) ?? false,
+    {{/ if }}
     label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
     icon: Icon(getIconByString('{{ this.icon.name }}')),
     action: (element) => pageStore.remove{{ fqClass relation.name }}(ownerStore, element),
