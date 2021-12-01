@@ -221,7 +221,7 @@ operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex 
     self.stretch = UI!ui::Stretch#BOTH;
     wrapper.~wrapper = true;
     
-    if (not isInTablePage and (self.getIsLabelVisible() or self.getIsIconVisible())) {
+    if (not isInTablePage and (self.isLabeled() or self.hasIcon())) {
         var label : UI!ui::Label = new UI!ui::Label();
         label.row = 1d;
         label.col = self.col;
