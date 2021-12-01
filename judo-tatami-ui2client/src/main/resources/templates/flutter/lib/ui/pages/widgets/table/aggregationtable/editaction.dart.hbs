@@ -1,15 +1,15 @@
 TableRowAction(
-    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__updatable ?? true {{# if enabledBy }}|| !((element?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-    {{# if hiddenBy }}
-        hidden: (element) => (element?.{{ variable hiddenBy.name }}) ?? false,
+    disabled: (element) => pageStore.pageState.disabledByLoading || !element?.internal__updatable ?? true {{# if action.enabledBy }}|| !((element?.{{ variable action.enabledBy.name }}) ?? false){{/ if }},
+    {{# if action.hiddenBy }}
+        hidden: (element) => (element?.{{ variable action.hiddenBy.name }}) ?? false,
     {{/ if }}
-    label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
-    icon: Icon(getIconByString('{{ this.icon.name }}')),
+    label: AppLocalizations.of(context).lookUpValue(context, '{{ action.label }}'),
+    icon: Icon(getIconByString('{{ action.icon.name }}')),
     action: (element) async {
         pageStore.pageState.disabledByLoading = true;
         {{ storeClassName relation.target }} cloned = {{ storeClassName relation.target }}.clone(element);
-        var res = await navigation.open(Routes.{{ pageClassVariableName rowAction.target }},
-            arguments: {{ pageArgumentsClassName rowAction.target }}(targetStore: cloned));
+        var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+            arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
         if (res != null) {
             await pageStore.update{{ className relation.name }}{{ className relation.target.name }}(cloned, targetStore)
                 .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
