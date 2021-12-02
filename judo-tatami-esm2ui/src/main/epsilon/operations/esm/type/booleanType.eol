@@ -1,12 +1,6 @@
 operation ESM!esm::type::BooleanType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::Switch();
     input.fillInput(dataField, attributeType, application, page);
-    
-    //switch component must have a label
-    if (not input.isLabeled()) {
-        input.label = dataField.getUiLabel();
-    }
-    
     return input;
 }
 

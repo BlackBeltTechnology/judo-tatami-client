@@ -18,6 +18,10 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         ret.tabs.add(tab);
     }
     
+    if (ret.isLabeled() or ret.hasIcon()) {
+        return ret.wrapAndLabelVisualElement();
+    }
+    
     return ret;
 }
 

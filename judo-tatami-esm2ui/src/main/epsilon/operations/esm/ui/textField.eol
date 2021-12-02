@@ -6,10 +6,6 @@ operation ESM!esm::ui::TextField createTextFromTextField(application : UI!ui::Ap
     
     ret.text = self.text;
     
-    if (ret.isLabeled() or ret.hasIcon()) {
-        return ret.wrapAndLabelVisualElement();
-    }
-    
     return ret;
 }
 
