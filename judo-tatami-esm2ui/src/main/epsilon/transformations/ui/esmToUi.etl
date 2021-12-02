@@ -47,6 +47,10 @@ post {
             page.addAttributeToMask(page.dataElement.target.representation);
         }
     }
+
+    for (table : UI!ui::Table in UI!ui::Table.all().select(table | table.dataElement.isDefined() and table.pageDefinition.isDefined() and table.pageDefinition.mask.isDefined())) {
+        table.addEnabledByAndHiddenByToMaskRelation();
+    }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         for (layout in layoutPrameterResolver.getLayoutsForApplication(application)) {

@@ -43,3 +43,9 @@ operation createMaskRelation(table : UI!ui::Table) : UI!ui::MaskRelation {
 
     return maskRelation;
 }
+
+operation UI!ui::MaskRelation addAttirbuteToMaskRelation(attribute : UI!ui::data::AttributeType) {
+    if (not self.attributeTypes.contains(attribute)) {
+        self.attributeTypes.add(attribute);
+    }
+}
