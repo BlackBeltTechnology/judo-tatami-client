@@ -19,10 +19,10 @@ Observer(
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
         {{# if isReadOnly }}readOnly: true,{{/ if }}
-        {{# if this.isLabelVisible }}
+        {{# if this.label }}
         label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
         {{/ if }}
-        {{# if this.isIconVisible }}
+        {{# if this.icon }}
         icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
         {{# if isInCard }}inCard: true,{{/ if }}

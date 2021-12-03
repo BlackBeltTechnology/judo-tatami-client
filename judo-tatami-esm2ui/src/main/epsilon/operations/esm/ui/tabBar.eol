@@ -1,4 +1,4 @@
-operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::TabController {
+operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::TabController = new UI!ui::TabController();
     
     ret.setVisualProperties(self, application, page);
@@ -11,15 +11,20 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         tab.element.sourceId = self.getID();
         tab.element.hiddenBy = tab.element.hiddenBy;
         tab.element.enabledBy = tab.element.enabledBy;
-        if (not tab.element.showLabel and not tab.element.showIcon) {
-            tab.element.showLabel = true;
+        //tab must have a label or an icon
+        if (not tab.element.isLabeled() and not tab.element.hasIcon()) {
+            tab.element.label = t.getUiLabel();
         }
         ret.tabs.add(tab);
+    }
+    
+    if (ret.isLabeled() or ret.hasIcon()) {
+        return ret.wrapAndLabelVisualElement();
     }
     
     return ret;
 }
 
-operation ESM!esm::ui::TabBar map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::TabController {
+operation ESM!esm::ui::TabBar map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     return self.createTabController(application, page);
 }

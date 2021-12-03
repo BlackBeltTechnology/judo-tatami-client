@@ -1,6 +1,13 @@
 operation ESM!esm::type::BinaryType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::BinaryTypeInput();
-    return input.fillInput(dataField, attributeType, application, page);
+    input.fillInput(dataField, attributeType, application, page);
+   
+    //binary type input must have a label or an icon because it is transformed to a button
+    if (not input.isLabeled() and not input.hasIcon()) {
+        input.label = dataField.getUiLabel();
+    }
+    
+    return input;
 }
 
 operation ESM!esm::type::BinaryType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
