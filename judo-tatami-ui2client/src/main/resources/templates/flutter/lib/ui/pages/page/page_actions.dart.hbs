@@ -53,10 +53,10 @@ class {{ pageActionsClassName page }} extends PageActions {
         {{# if (isActionNotNavigateToPage action) }}
             loadingState: pageStore.{{ getActionLoadingStateName action }},
         {{/ if }}
-        {{# if isLabelVisible }}
+        {{# if label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
         {{/ if }}
-        {{# if isIconVisible }}
+        {{# if icon }}
             icon: Icon(getIconByString('{{ icon.name }}')),
         {{/ if }}
             disabled: pageStore.pageState.disabledByLoading || {{ disabled }}{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }}

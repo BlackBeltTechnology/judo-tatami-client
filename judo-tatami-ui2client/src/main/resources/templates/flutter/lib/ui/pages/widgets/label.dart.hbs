@@ -3,11 +3,11 @@
 JudoLabel(
     col: {{ col }},
     {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
-  {{# if isLabelVisible }}
+  {{# if label }}
     label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
     {{# neq labelMargin.left 4.0 }}labelMargin: {{ labelMargin.left }},{{/ neq }}
   {{/ if }}
-  {{# if isIconVisible }}
+  {{# if icon }}
     icon: Icon(getIconByString('{{ icon.name }}')),
     iconMargin: {{ iconMargin.right }},
   {{/ if }}

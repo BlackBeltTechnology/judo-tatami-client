@@ -56,10 +56,8 @@ operation UI!ui::VisualElement updateInheritedReferences(pageDef : UI!ui::PageDe
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition) {
 
     self.name = component.name;
-    self.label = component.getUiLabel();
+    self.label = component.label;
     self.createIconForLabeledElement(component.iconName);
-    self.showLabel = component.showLabel;
-    self.showIcon = component.showIcon;
     self.col = component.col.asReal();
     self.row = component.row.asReal();
     
@@ -122,19 +120,15 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     label.stretch = UI!ui::Stretch#HORIZONTAL;
     label.name = self.name.anchor("Label");
     
-    if (self.getIsLabelVisible()) {
+    if (self.isLabeled()) {
         label.label = self.label;
-        label.showLabel = true;
-        self.showLabel = false;
         label.labelMargin = new UI!ui::Margin();
     }
     
-    if (self.getIsIconVisible()) {
+    if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
         icon.name = self.icon.name;
         label.icon = icon;
-        label.showIcon = true;
-        self.showIcon = false;
         label.iconMargin = new UI!ui::Margin();
     }
     
