@@ -1,4 +1,4 @@
-operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::TabController {
+operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::TabController = new UI!ui::TabController();
     
     ret.setVisualProperties(self, application, page);
@@ -25,6 +25,6 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
     return ret;
 }
 
-operation ESM!esm::ui::TabBar map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::TabController {
+operation ESM!esm::ui::TabBar map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     return self.createTabController(application, page);
 }
