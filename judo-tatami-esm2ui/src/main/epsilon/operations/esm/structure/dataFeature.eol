@@ -27,7 +27,8 @@ operation ESM!esm::structure::DataFeature createAttributeTypeForClass(applicatio
                         self.dataType.isKindOf(ESM!BooleanType) or
                         self.dataType.isKindOf(ESM!DateType) or
                         self.dataType.isKindOf(ESM!EnumerationType) or
-                        self.dataType.isKindOf(ESM!TimestampType));
+                        self.dataType.isKindOf(ESM!TimestampType) or
+                        self.dataType.isKindOf(ESM!TimeType));
 
     attribute.dataType = self.dataType.mapDataType(application);
 

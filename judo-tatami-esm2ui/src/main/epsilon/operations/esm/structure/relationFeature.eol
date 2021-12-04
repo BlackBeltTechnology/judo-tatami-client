@@ -98,7 +98,8 @@ operation ESM!esm::structure::RelationFeature createRelationTypeForClass(applica
                     (a.dataType.isKindOf(ESM!StringType) or
                         a.dataType.isKindOf(ESM!NumericType) or
                         a.dataType.isKindOf(ESM!DateType) or
-                        a.dataType.isKindOf(ESM!TimestampType)));
+                        a.dataType.isKindOf(ESM!TimestampType) or
+                        a.dataType.isKindOf(ESM!TimeType)));
 
     relation.isFilterable = self.target.mapping.isDefined() and
                 self.target.getAllAttributes().exists(a |
@@ -110,7 +111,8 @@ operation ESM!esm::structure::RelationFeature createRelationTypeForClass(applica
                         a.dataType.isKindOf(ESM!BooleanType) or
                         a.dataType.isKindOf(ESM!DateType) or
                         a.dataType.isKindOf(ESM!EnumerationType) or
-                        a.dataType.isKindOf(ESM!TimestampType)));
+                        a.dataType.isKindOf(ESM!TimestampType) or
+                        a.dataType.isKindOf(ESM!TimeType)));
 
     clazz.relations.add(relation);
     

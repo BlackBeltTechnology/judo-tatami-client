@@ -50,7 +50,8 @@ operation ESM!esm::accesspoint::Access createRelationTypeForClass(application : 
                     (a.dataType.isKindOf(ESM!StringType) or
                         a.dataType.isKindOf(ESM!NumericType) or
                         a.dataType.isKindOf(ESM!DateType) or
-                        a.dataType.isKindOf(ESM!TimestampType)));
+                        a.dataType.isKindOf(ESM!TimestampType) or
+                        a.dataType.isKindOf(ESM!TimeType)));
 
     relation.isFilterable = self.target.mapping.isDefined();
 
