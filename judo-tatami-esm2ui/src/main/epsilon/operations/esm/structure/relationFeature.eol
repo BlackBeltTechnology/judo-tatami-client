@@ -101,6 +101,7 @@ operation ESM!esm::structure::RelationFeature createRelationTypeForClass(applica
                         a.dataType.isKindOf(ESM!TimestampType) or
                         a.dataType.isKindOf(ESM!TimeType)));
 
+    // JNG-3320 Add filter for time type
     relation.isFilterable = self.target.mapping.isDefined() and
                 self.target.getAllAttributes().exists(a |
                     a.memberType <> ESM!MemberType#TRANSIENT and
@@ -111,8 +112,7 @@ operation ESM!esm::structure::RelationFeature createRelationTypeForClass(applica
                         a.dataType.isKindOf(ESM!BooleanType) or
                         a.dataType.isKindOf(ESM!DateType) or
                         a.dataType.isKindOf(ESM!EnumerationType) or
-                        a.dataType.isKindOf(ESM!TimestampType) or
-                        a.dataType.isKindOf(ESM!TimeType)));
+                        a.dataType.isKindOf(ESM!TimestampType)));
 
     clazz.relations.add(relation);
     

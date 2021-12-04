@@ -1,5 +1,6 @@
+// TODO: JNG-3320 Add TimeInput to UI model
 operation ESM!esm::type::TimeType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
-    var input = new UI!ui::DateTimeInput();
+    var input = new UI!ui::TextInput();
     return input.fillInput(dataField, attributeType, application, page);
 }
 
