@@ -285,9 +285,15 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                 {{/ if }}
                     result = {{# if relation.isCollection }}selected{{ else }}tableHelperStore.singleSelected{{/ if }};
                 {{# if relation.isCollection }}
-                  }
+                    }
+                    if (result == null || result.isEmpty) {
+                        Navigator.of(context).pop();
+                    } else {
+                        Navigator.of(context).pop(result);
+                    }
+                {{ else }}
+                    Navigator.of(context).pop(result);
                 {{/ if }}
-                  Navigator.of(context).pop(result);
                 } : null,
               ),
             ),

@@ -9,11 +9,11 @@ Observer(builder: (_) {
 
         order: {{ order }},
 
-        {{# if link.isLabelVisible }}
+        {{# if link.label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ link.label }}'),
         {{/ if }}
 
-        {{# if link.isIconVisible }}
+        {{# if link.icon }}
             icon: Icon(getIconByString('{{ link.icon.name }}')),
         {{/ if }}
 

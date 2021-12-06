@@ -34,10 +34,6 @@ post {
         navigation.addMissingIcons();
     }
 
-    for (input : UI!ui::Input in UI!ui::Input.all()) {
-        input.setIcon();
-    }
-
     for (classType : UI!ui::data::ClassType in UI!ui::data::ClassType.all()) {
         classType.calculateRepresentation();
     }
@@ -46,6 +42,10 @@ post {
         if (page.dataElement.target.representation.isDefined()) {
             page.addAttributeToMask(page.dataElement.target.representation);
         }
+    }
+
+    for (table : UI!ui::Table in UI!ui::Table.all().select(table | table.dataElement.isDefined() and table.pageDefinition.isDefined() and table.pageDefinition.mask.isDefined())) {
+        table.addEnabledByAndHiddenByToMaskRelation();
     }
     
     for (application : UI!ui::Application in UI!ui::Application.all()) {

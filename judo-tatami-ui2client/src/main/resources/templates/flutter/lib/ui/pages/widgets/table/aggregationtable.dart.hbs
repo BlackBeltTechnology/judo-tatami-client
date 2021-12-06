@@ -40,11 +40,11 @@ Observer(builder: (_) {
                 {{ getItemValue table.actions action }}: JudoMenuItemData(
                         value: {{ getItemValue table.actions action }},
                         
-                    {{# if action.isLabelVisible }}
+                    {{# if action.label }}
                         label: AppLocalizations.of(context).lookUpValue(context, '{{ action.label }}'),
                     {{/ if }}
 
-                    {{# if action.isIconVisible }}
+                    {{# if action.icon }}
                         icon: Icon(getIconByString('{{ action.icon.name }}')),
                     {{/ if }}
 
@@ -77,24 +77,24 @@ Observer(builder: (_) {
             },
         {{/ unless }}
         {{# with (getViewAction table) as |rowAction| }}
-            {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+            {{> flutter/lib/ui/pages/widgets/table/aggregationtable/viewaction.dart.hbs relation=relation page=page action=rowAction }}
         {{/ with }}
         rowActionList: [
             {{# each table.rowActions as |rowAction| }}
                 {{# if rowAction.isEditAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/editaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/editaction.dart.hbs relation=relation page=page action=rowAction }}
                 {{/ if }}
 
                 {{# if rowAction.isRemoveAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/removeaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/removeaction.dart.hbs relation=relation page=page action=rowAction }}
                 {{/ if }}
 
                 {{# if rowAction.isUnsetAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/unsetaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/unsetaction.dart.hbs relation=relation page=page action=rowAction }}
                 {{/ if }}
 
                 {{# if rowAction.isDeleteAction }}
-                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/deleteaction.dart.hbs relation=relation page=page rowAction=rowAction }}
+                    {{> flutter/lib/ui/pages/widgets/table/aggregationtable/deleteaction.dart.hbs relation=relation page=page action=rowAction }}
                 {{/ if }}
 
                 {{# if rowAction.isCallOperationAction }}

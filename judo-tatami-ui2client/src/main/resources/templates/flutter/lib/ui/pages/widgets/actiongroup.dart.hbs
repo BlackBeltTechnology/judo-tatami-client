@@ -10,11 +10,14 @@ JudoRow(
 {{# each (getFeaturedActionsOfActionGroup this) as |button| }}
     Observer(
     builder: (_) => JudoAppBarButton(
-            {{# if button.isLabelVisible }}
+            {{# if button.label }}
                 label: AppLocalizations.of(context).lookUpValue(context, '{{ button.label }}'),
             {{/ if }}
-            {{# if button.isIconVisible }}
+            {{# if button.icon }}
                 icon: Icon(getIconByString('{{ button.icon.name }}')),
+            {{/ if }}
+            {{# if this.hiddenBy }}
+                hidden: (targetStore?.{{ variable this.hiddenBy.name }}) ?? false,
             {{/ if }}
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
             {{# if button.dataElement.isRelationKindComposition }}
@@ -22,7 +25,7 @@ JudoRow(
             {{ else if this.action.dataElement.isRelationKindAggregation }}
                 {{> flutter/lib/ui/pages/widgets/aggregationAction.dart.hbs button=button action=button.action relation=button.action.dataElement }}
             {{ else }}
-                {{> flutter/lib/ui/pages/widgets/instanceAction.dart.hbs  button=button action=button.action }}
+                {{> flutter/lib/ui/pages/widgets/instanceAction.dart.hbs button=button action=button.action }}
             {{/ if }}
         ),
 {{/ each }}
@@ -30,10 +33,10 @@ JudoRow(
     Observer(
     builder: (_) => JudoAppBarPopupButton(
             padding: EdgeInsets.symmetric(horizontal: 8.0),
-        {{# if this.isLabelVisible }}
+        {{# if this.label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
         {{/ if }}
-        {{# if this.isIconVisible }}
+        {{# if this.icon }}
             icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
             disabled: pageStore.pageState.disabledByLoading || {{ this.disabled }}

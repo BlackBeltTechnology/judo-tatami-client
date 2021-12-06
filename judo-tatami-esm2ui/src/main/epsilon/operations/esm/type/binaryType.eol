@@ -1,6 +1,8 @@
 operation ESM!esm::type::BinaryType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::BinaryTypeInput();
-    return input.fillInput(dataField, attributeType, application, page);
+    input.fillInput(dataField, attributeType, application, page);
+    
+    return input;
 }
 
 operation ESM!esm::type::BinaryType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {

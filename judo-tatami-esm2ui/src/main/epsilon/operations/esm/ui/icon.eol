@@ -1,6 +1,5 @@
 operation ESM!esm::ui::Icon createIconImageFromIcon(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::IconImage {
     var ret : UI!ui::IconImage = new UI!ui::IconImage();
-    
     ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
     
