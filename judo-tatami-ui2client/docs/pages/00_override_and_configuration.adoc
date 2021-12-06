@@ -163,10 +163,10 @@ Create the following two files:
                 stretch: false,
                 alignment: Alignment.centerLeft,
                 child: Observer(builder: (_) => ElevatedButton.icon(
-                    {{#if this.isIconVisible }}
+                    {{#if this.icon }}
                     icon: Icon(getIconByString('{{ this.icon.name }}')),
                     {{/if}}
-                    {{#if this.isLabelVisible }}
+                    {{#if this.label }}
                     label: Text(AppLocalizations.of(context).lookUpValue(context, 'Szerződés letöltése')),
                     {{/if}}
                     onPressed: targetStore.{{ variable attributeType.name }} != null ? () async {

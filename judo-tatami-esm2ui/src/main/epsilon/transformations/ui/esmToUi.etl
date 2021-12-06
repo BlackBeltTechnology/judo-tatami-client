@@ -34,10 +34,6 @@ post {
         navigation.addMissingIcons();
     }
 
-    for (input : UI!ui::Input in UI!ui::Input.all()) {
-        input.setIcon();
-    }
-
     for (classType : UI!ui::data::ClassType in UI!ui::data::ClassType.all()) {
         classType.calculateRepresentation();
     }

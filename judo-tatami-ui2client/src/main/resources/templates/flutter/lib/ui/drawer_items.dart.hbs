@@ -25,10 +25,10 @@ class {{ fqClass application.name }}NavigationItems {
                 {{# unless (isNavItemAGroup item) }}
                     route: Routes.{{ pageClassVariableName item.target }},
                 {{/ unless }}
-                {{# if item.isIconVisible }}
+                {{# if item.icon }}
                     leading: Icon(getIconByString('{{ item.icon.name }}')),
                 {{/ if }}
-                {{# if item.isLabelVisible }}
+                {{# if item.label }}
                     title: '{{ item.label }}',
                 {{/ if }}
                 items: [
@@ -37,10 +37,10 @@ class {{ fqClass application.name }}NavigationItems {
                             {{# unless (isNavItemAGroup subItem) }}
                                 route: Routes.{{ pageClassVariableName subItem.target }},
                             {{/ unless }}
-                            {{# if subItem.isIconVisible }}
+                            {{# if subItem.icon }}
                                 leading: Icon(getIconByString('{{ subItem.icon.name }}')),
                             {{/ if }}
-                            {{# if subItem.isLabelVisible }}
+                            {{# if subItem.label }}
                                 title: '{{ subItem.label }}',
                             {{/ if }}
                         ),

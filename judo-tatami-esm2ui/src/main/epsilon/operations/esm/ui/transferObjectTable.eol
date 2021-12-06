@@ -43,10 +43,8 @@ operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(app
 operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element : UI!ui::VisualElement, dataElement : UI!ui::data::ReferenceType) {
     element.name = self.name;
     element.col = applicationColumns.asReal();
-    element.label = self.getUiLabel();
-    element.showLabel = self.showLabel;
+    element.label = self.label;
     element.createIconForLabeledElement(self.iconName);
-    element.showIcon = self.showIcon;
     element.sourceId = self.getID();
     if (dataElement.isKindOf(UI!ui::data::RelationType)) {
         element.~originalRelation = dataElement.~originalRelation;

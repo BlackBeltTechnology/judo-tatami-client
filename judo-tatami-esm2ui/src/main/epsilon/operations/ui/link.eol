@@ -127,7 +127,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
 
 //create delete action
 operation UI!ui::Link createDeleteAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", true, true, UI!ui::ActionType#LINK);
+    var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", UI!ui::ActionType#LINK);
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
     self.actions.add(action);
     pageDefinition.actions.add(action);
@@ -166,14 +166,14 @@ operation UI!ui::Link createSetUnsetActions(relationType : UI!ui::data::Relation
 
 //create unset action
 operation UI!ui::Link createUnsetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = mapUnsetAction(relationType, pageDefinition, "Unselect", "link_off", true, true, UI!ui::ActionType#LINK);
+    var action = mapUnsetAction(relationType, pageDefinition, "Unselect", "link_off", UI!ui::ActionType#LINK);
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
 
 //create set action
 operation UI!ui::Link createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = mapSetAction(relationType, pageDefinition, "Select", "link", true, true, UI!ui::ActionType#LINK);
+    var action = mapSetAction(relationType, pageDefinition, "Select", "link", UI!ui::ActionType#LINK);
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
