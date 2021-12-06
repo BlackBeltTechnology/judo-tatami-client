@@ -11,10 +11,6 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         tab.element.sourceId = self.getID();
         tab.element.hiddenBy = tab.element.hiddenBy;
         tab.element.enabledBy = tab.element.enabledBy;
-        //tab must have a label or an icon
-        if (not tab.element.isLabeled() and not tab.element.hasIcon()) {
-            tab.element.label = t.getUiLabel();
-        }
         ret.tabs.add(tab);
     }
     

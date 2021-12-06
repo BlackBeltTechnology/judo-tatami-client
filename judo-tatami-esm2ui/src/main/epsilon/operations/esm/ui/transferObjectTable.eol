@@ -5,10 +5,6 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     for (column in self.columns.select(c | not c.isQueryComponent())) {
         var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
         var col = column.createColumnFromDataColumn(application, attributeType);
-        //column of table must always have a label
-        if (not col.isLabeled()) {
-            col.label = column.getUiLabel();
-        }
         t.columns.add(col);
         if (col.attributeType.isFilterable) {
             t.filters.add(col.createFilter());

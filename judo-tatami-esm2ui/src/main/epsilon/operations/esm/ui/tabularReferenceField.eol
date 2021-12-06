@@ -36,10 +36,6 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
             for (column in self.columns.select(c | not c.isQueryComponent())) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
                 var col = column.createColumnFromDataColumn(application, attributeType);
-                //column of table must always have a label
-                if (not col.isLabeled()) {
-                    col.label = column.getUiLabel();
-                }
                 table.columns.add(col);
                 if (col.attributeType.isFilterable) {
                     table.filters.add(col.createFilter());
@@ -87,10 +83,6 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     
     button.setVisualProperties(self, application, page, dataElement);
     button.name = self.name.anchor("TabularReferenceButton");
-    //button must have a label or an icon
-    if (not button.isLabeled() and not button.hasIcon()) {
-        button.label = self.getUiLabel();
-    }
     button.sourceId = self.getID();
     
     button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, UI!ui::ActionType#BUTTON);

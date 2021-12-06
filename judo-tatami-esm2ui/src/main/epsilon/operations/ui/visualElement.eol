@@ -58,6 +58,21 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     self.name = component.name;
     self.label = component.label;
     self.createIconForLabeledElement(component.iconName);
+    
+    if ((self.isKindOf(UI!ui::Button) or
+            self.isKindOf(UI!ui::BinaryTypeInput) or
+            self.isKindOf(UI!ui::ActionGroup) or
+            component.eContainer().isKindOf(ESM!esm::ui::TabBar)) and 
+        (not self.isLabeled() and not self.hasIcon())) {
+        
+            self.label = component.getUiLabel();
+        
+    }
+    
+    if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
+        self.createIconForLabeledElement("texture");
+    }
+    
     self.col = component.col.asReal();
     self.row = component.row.asReal();
     

@@ -4,7 +4,7 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
     column.col = 2d;
     column.row = 1d;
     column.format = "%s";
-    column.label = self.label;
+    column.label = self.getUiLabel();
     column.createIconForLabeledElement(self.iconName);
     column.attributeType = attributeType;
 

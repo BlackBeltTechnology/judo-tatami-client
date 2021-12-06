@@ -14,11 +14,6 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
         ret.featuredActions = self.featuredActions;
     }
     
-    //action group must have a label or an icon when it has hidden (not featured) actions
-    if (not ret.isLabeled() and not ret.hasIcon() and self.featuredActions < self.actions.size()) {
-        ret.label = self.getUiLabel();
-    }
-    
     for (opForm in self.actions) {
         var button : UI!ui::Button = opForm.map(application, page);
         ret.actions.add(button);
