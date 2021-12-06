@@ -342,71 +342,55 @@ public class Esm2UiVisualElementTest {
         
         //stretch NONE, HORIZONTAL, VERTICAL, BOTH
         //fit LOOSE, TIGHT
-        Group group1 = newGroupBuilder().withName("group1").withLabel("G1").withCol(4).withRow(6)
+        Group group1 = newGroupBuilder().withName("group1").withCol(4).withRow(6)
                 .withFrame(true)
                 .withStretch(Stretch.NONE)
                 .withFit(Fit.LOOSE)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group2 = newGroupBuilder().withName("group2").withLabel("G2").withCol(8).withRow(2)
+        Group group2 = newGroupBuilder().withName("group2").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.HORIZONTAL)
                 .withFit(Fit.LOOSE)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group3 = newGroupBuilder().withName("group3").withLabel("G3").withCol(4).withRow(6)
+        Group group3 = newGroupBuilder().withName("group3").withCol(4).withRow(6)
                 .withFrame(true)
                 .withStretch(Stretch.VERTICAL)
                 .withFit(Fit.TIGHT)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group4 = newGroupBuilder().withName("group4").withLabel("G4").withCol(8).withRow(2)
+        Group group4 = newGroupBuilder().withName("group4").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.BOTH)
                 .withFit(Fit.TIGHT)
                 .withComponents(newPlaceholderBuilder().withName("ph").build())
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
         //direction HORIZONTAL / VERTICAL / DEFAULT (gets the root's direction, which is horizontal if default)
         
-        Group group5 = newGroupBuilder().withName("group5").withLabel("G5").withCol(4).withRow(6)
+        Group group5 = newGroupBuilder().withName("group5").withCol(4).withRow(6)
                 .withFrame(true)
                 .withLayout(Layout.HORIZONTAL)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group6 = newGroupBuilder().withName("group6").withLabel("G6").withCol(8).withRow(2)
+        Group group6 = newGroupBuilder().withName("group6").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group7 = newGroupBuilder().withName("group7").withLabel("G7").withCol(8).withRow(2)
+        Group group7 = newGroupBuilder().withName("group7").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.DEFAULT)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group8 = newGroupBuilder().withName("group8").withLabel("G8").withCol(8).withRow(2)
+        Group group8 = newGroupBuilder().withName("group8").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withComponents(newGroupBuilder().withName("group").withLayout(Layout.DEFAULT).build())
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
         TransferObjectView view2 = newTransferObjectViewBuilder().withName("VIEW").withLabel(e2.getName())
@@ -419,59 +403,47 @@ public class Esm2UiVisualElementTest {
         //justify  START, END, SPACE_A, SPACE-B, CENTER
         //align  START, END, STRETCH, CENTER
         
-        Group group9 = newGroupBuilder().withName("group9").withLabel("G 9").withCol(4).withRow(6)
+        Group group9 = newGroupBuilder().withName("group9").withCol(4).withRow(6)
                 .withFrame(true)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.LEFT)
                 .withVertical(Vertical.TOP)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group10 = newGroupBuilder().withName("group10").withLabel("G 10").withCol(8).withRow(2)
+        Group group10 = newGroupBuilder().withName("group10").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.RIGHT)
                 .withVertical(Vertical.BOTTOM)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group11 = newGroupBuilder().withName("group11").withLabel("G 11").withCol(8).withRow(2)
+        Group group11 = newGroupBuilder().withName("group11").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.DEFAULT)
                 .withHorizontal(Horizontal.CENTER)
                 .withVertical(Vertical.CENTER)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group12 = newGroupBuilder().withName("group12").withLabel("G 12").withCol(8).withRow(2)
+        Group group12 = newGroupBuilder().withName("group12").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.CENTER)
                 .withVertical(Vertical.CENTER)
                 .withComponents(dataField1, dataField2, dataField3)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group13 = newGroupBuilder().withName("group13").withLabel("G 13").withCol(8).withRow(2)
+        Group group13 = newGroupBuilder().withName("group13").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.VERTICAL)
                 .withHorizontal(Horizontal.SPACE_AROUND)
                 .withVertical(Vertical.SPACE_AROUND)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
-        Group group14 = newGroupBuilder().withName("group14").withLabel("G 14").withCol(8).withRow(2)
+        Group group14 = newGroupBuilder().withName("group14").withCol(8).withRow(2)
                 .withFrame(false)
                 .withLayout(Layout.HORIZONTAL)
                 .withHorizontal(Horizontal.SPACE_BETWEEN)
                 .withVertical(Vertical.SPACE_BETWEEN)
-                .withShowLabel(false)
-                .withShowIcon(false)
                 .build();
         
         TransferObjectView view1 = newTransferObjectViewBuilder().withName("VIEW").withLabel(e1.getName())
@@ -500,7 +472,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiGroup9.get().getChildren().isEmpty());
         assertEquals(4d, uiGroup9.get().getCol());
         assertEquals(6d, uiGroup9.get().getRow());
-        assertEquals("G 9", uiGroup9.get().getLabel());
+        assertNull(uiGroup9.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup9.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL, uiGroup9.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START, uiGroup9.get().getMainAxisAlignment());
@@ -511,7 +483,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiGroup10.get().getChildren().isEmpty());
         assertEquals(8d, uiGroup10.get().getCol());
         assertEquals(2d, uiGroup10.get().getRow());
-        assertEquals("G 10", uiGroup10.get().getLabel());
+        assertNull(uiGroup10.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup10.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.VERTICAL, uiGroup10.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.END, uiGroup10.get().getMainAxisAlignment());
@@ -522,7 +494,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiGroup11.get().getChildren().isEmpty());
         assertEquals(8d, uiGroup11.get().getCol());
         assertEquals(2d, uiGroup11.get().getRow());
-        assertEquals("G 11", uiGroup11.get().getLabel());
+        assertNull(uiGroup11.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup11.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL, uiGroup11.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.CENTER, uiGroup11.get().getMainAxisAlignment());
@@ -533,7 +505,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(3, uiGroup12.get().getChildren().size());
         assertEquals(8d, uiGroup12.get().getCol());
         assertEquals(2d, uiGroup12.get().getRow());
-        assertEquals("G 12", uiGroup12.get().getLabel());
+        assertNull(uiGroup12.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup12.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.VERTICAL, uiGroup12.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.CENTER, uiGroup12.get().getMainAxisAlignment());
@@ -544,7 +516,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiGroup13.get().getChildren().isEmpty());
         assertEquals(8d, uiGroup13.get().getCol());
         assertEquals(2d, uiGroup13.get().getRow());
-        assertEquals("G 13", uiGroup13.get().getLabel());
+        assertNull(uiGroup13.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup13.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.VERTICAL, uiGroup13.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEAROUND, uiGroup13.get().getMainAxisAlignment());
@@ -555,7 +527,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiGroup14.get().getChildren().isEmpty());
         assertEquals(8d, uiGroup14.get().getCol());
         assertEquals(2d, uiGroup14.get().getRow());
-        assertEquals("G 14", uiGroup14.get().getLabel());
+        assertNull(uiGroup14.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup14.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL, uiGroup14.get().getDirection());
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN, uiGroup14.get().getMainAxisAlignment());
@@ -799,14 +771,12 @@ public class Esm2UiVisualElementTest {
         TabularReferenceField tabular7 = newTabularReferenceFieldBuilder().withName(compositionNotTargetDefined.getName())
                 .withLabel(compositionNotTargetDefined.getName().toUpperCase()).withRelationFeature(compositionNotTargetDefined).withCol(12)
                 .withTargetDefinedTabular(false)
-                .withShowLabel(true)
                 .withColumns(newDataColumnBuilder().withName(idE4.getName()).withDataFeature(idE4).build(),
                         newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).build())
                 .build();
         TabularReferenceField tabular8 = newTabularReferenceFieldBuilder().withName(compositionTargetDefined.getName())
                 .withLabel(compositionTargetDefined.getName().toUpperCase()).withRelationFeature(compositionTargetDefined).withCol(12)
                 .withTargetDefinedTabular(true)
-                .withShowLabel(true)
                 .build();
         
         useEntityType(e4).withTable(
@@ -992,7 +962,6 @@ public class Esm2UiVisualElementTest {
                 .withStretch(Stretch.BOTH).withFit(Fit.LOOSE).build();
         DataField dataFieldRadio = newDataFieldBuilder().withName("radio").withLabel(enumerationAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(enumerationAttribute1)).withDataFeature(enumerationAttribute1).withEnumWidget(EnumWidget.RADIO).withCol(3)
-                .withShowIcon(false).withShowLabel(false)
                 .withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         DataField dataFieldCombo = newDataFieldBuilder().withName("combo").withLabel(enumerationAttribute2.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(enumerationAttribute2)).withDataFeature(enumerationAttribute2).withEnumWidget(EnumWidget.COMBO).withCol(3)
@@ -1001,17 +970,14 @@ public class Esm2UiVisualElementTest {
                  .withIconName(SimpleOrderModel.getIconName(passwordAttribute)).withDataFeature(passwordAttribute).withCol(3)
                  .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         OperationForm operationForm = newOperationFormBuilder().withName("operation").withOperation("operation")
-                .withShowLabel(true).withLabel("operation")
+                .withLabel("operation")
                 .withRow(1).withCol(2).withFit(Fit.LOOSE).withStretch(Stretch.NONE)
                 .build();
         
-        Divider divider = newDividerBuilder().withName("divider").withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).withLabel("label")
-                .withShowIcon(false).withShowLabel(false).build();
+        Divider divider = newDividerBuilder().withName("divider").withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         Icon icon = newIconBuilder().withName("icon").withCol(2).withRow(2).withIconName("basket").withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
-        Placeholder placeholder = newPlaceholderBuilder().withName("placeholder").withCol(4).withRow(2).withStretch(Stretch.BOTH).withFit(Fit.TIGHT)
-                .withShowIcon(false).withShowLabel(false).build();
-        TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE)
-                .withShowIcon(false).withShowLabel(false).build();
+        Placeholder placeholder = newPlaceholderBuilder().withName("placeholder").withCol(4).withRow(2).withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
+        TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
         
         useEntityType(e1).withView(
                     newTransferObjectViewBuilder().withName("View")
@@ -1133,7 +1099,10 @@ public class Esm2UiVisualElementTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateTimeInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiDateTimeInput.get().getStretch());
         
-        final Optional<EnumerationRadio> uiEnumerationRadio = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationRadio)
+        final Optional<Flex> uiEnumerationRadioWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
+                .map(f -> (Flex) f).filter(f -> f.getName().endsWith("#LabelWrapper")).findAny();
+        assertTrue(uiEnumerationRadioWrapper.isPresent());
+        final Optional<EnumerationRadio> uiEnumerationRadio = uiEnumerationRadioWrapper.get().getChildren().stream().filter(c -> c instanceof EnumerationRadio)
                 .map(f -> (EnumerationRadio) f).filter(f -> f.getName().equals(dataFieldRadio.getName())).findAny();
         assertTrue(uiEnumerationRadio.isPresent());
         assertEquals(3d, uiEnumerationRadio.get().getCol());
@@ -1142,7 +1111,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(enumerationAttribute1.getName(), uiEnumerationRadio.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiEnumerationRadio.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiEnumerationRadio.get().getFit());
-        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiEnumerationRadio.get().getStretch());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiEnumerationRadio.get().getStretch());
         
         final Optional<EnumerationCombo> uiEnumerationCombo = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationCombo)
                 .map(f -> (EnumerationCombo) f).filter(f -> f.getName().equals(dataFieldCombo.getName())).findAny();
@@ -1296,11 +1265,11 @@ public class Esm2UiVisualElementTest {
         Placeholder placeholder = newPlaceholderBuilder().withName("placeholder").withCol(4).withRow(2).withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
         
-        Group group1 = newGroupBuilder().withName("Tab1").withLabel("Tab1").withIconName("gesture").withShowLabel(false).withShowIcon(false)
+        Group group1 = newGroupBuilder().withName("Tab1").withLabel("Tab1").withIconName("gesture")
             .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput, dataFieldTextArea).build();
-        Group group2 = newGroupBuilder().withName("Tab2").withLabel("Tab2").withIconName(" ").withShowLabel(false).withShowIcon(false)
+        Group group2 = newGroupBuilder().withName("Tab2").withLabel("Tab2").withIconName(" ")
             .withComponents(dataFieldNumeric, dataFieldPassword, divider).build();
-        Group group3 = newGroupBuilder().withName("Tab3").withLabel("Tab3").withShowLabel(false).withShowIcon(false)
+        Group group3 = newGroupBuilder().withName("Tab3").withLabel("Tab3")
             .withComponents(icon, placeholder, textField).build();
         
         TabBar tabBar = newTabBarBuilder().withName("tabbar").withCol(8).withRow(10)
@@ -1351,12 +1320,10 @@ public class Esm2UiVisualElementTest {
         final Optional<Flex> tab2 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab2")).findAny();
         assertTrue(tab2.isPresent());
-        assertFalse(tab2.get().isShowIcon());
         assertEquals(3, tab2.get().getChildren().size());
         final Optional<Flex> tab3 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab3")).findAny();
         assertTrue(tab3.isPresent());
-        assertFalse(tab3.get().isShowIcon());
         assertEquals(3, tab3.get().getChildren().size());
     }
 
@@ -1408,17 +1375,18 @@ public class Esm2UiVisualElementTest {
 
         useActorType(actor).withAccesses(access1).build();
 
-        TransferObjectForm form1 = newTransferObjectFormBuilder().withName("formE1").withComponents(newGroupBuilder().withName("empty").build()).build();
+        TransferObjectForm form1 = newTransferObjectFormBuilder().withName("formE1").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
         TransferObjectView view1 = newTransferObjectViewBuilder().withName("viewE1").withComponents(
                 newGroupBuilder().withName("empty")
+                        .withLabel("empty")
                         .withComponents(
-                                newTabularReferenceFieldBuilder().withName("tableWithNoColumns").withRelationFeature(relation).withShowLabel(false).withShowIcon(false).build()
+                                newTabularReferenceFieldBuilder().withName("tableWithNoColumns").withRelationFeature(relation).build()
                         )
                         .build()).build();
         TransferObjectTable table1 = newTransferObjectTableBuilder().withName("table1").build();
 
-        TransferObjectForm form2 = newTransferObjectFormBuilder().withName("formE2").withComponents(newGroupBuilder().withName("empty").build()).build();
-        TransferObjectView view2 = newTransferObjectViewBuilder().withName("viewE2").withComponents(newGroupBuilder().withName("empty").build()).build();
+        TransferObjectForm form2 = newTransferObjectFormBuilder().withName("formE2").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
+        TransferObjectView view2 = newTransferObjectViewBuilder().withName("viewE2").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
         TransferObjectTable table2 = newTransferObjectTableBuilder().withName("table2").build();
 
         useEntityType(e1).withView(view1).withForm(form1).withTable(table1).build();

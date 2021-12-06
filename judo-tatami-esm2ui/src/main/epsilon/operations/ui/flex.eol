@@ -17,17 +17,15 @@ operation UI!ui::Flex wrapAndLabelFlex() : UI!ui::Flex {
     label.stretch = UI!ui::Stretch#HORIZONTAL;
     label.name = self.name.anchor("Label");
     
-    if (self.getIsLabelVisible()) {
+    if (self.isLabeled()) {
         label.label = self.label;
-        label.showLabel = true;
         label.labelMargin = new UI!ui::Margin();
     }
     
-    if (self.getIsIconVisible()) {
+    if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
         icon.name = self.icon.name;
         label.icon = icon;
-        label.showIcon = true;
         label.iconMargin = new UI!ui::Margin();
     }
     
