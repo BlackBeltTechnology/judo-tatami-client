@@ -648,7 +648,7 @@ Given:
 - you have at least 1 descendant of a Parent Class/Transfer Object
 - and you'd like to navigate to the Child's View Page from the Parent's Table Page
 
-You can override the navigation for in the corresponding Table Page's `page__config.dart` file.
+You can override the navigation in the corresponding Table Page's `page__config.dart` file.
 
 (More specifically, in each table cell's `onTap` handler)
 
