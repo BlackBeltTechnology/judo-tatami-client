@@ -2,13 +2,6 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
     var ret : UI!ui::ActionGroup = new UI!ui::ActionGroup();
     ret.setVisualProperties(self, application, page);
     
-    if (not ret.showLabel) {
-        ret.showIcon = true;
-        if (ret.icon.isUndefined()) {
-            ret.createIconForLabeledElement("chevron_down");
-        }
-    }
-    
     ret.sourceId = self.getID();
     
     var classType : UI!ui::data::ClassType = self.getRoot().eContainer.mapClassType(application);
@@ -20,7 +13,6 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
     } else {
         ret.featuredActions = self.featuredActions;
     }
-    
     
     for (opForm in self.actions) {
         var button : UI!ui::Button = opForm.map(application, page);

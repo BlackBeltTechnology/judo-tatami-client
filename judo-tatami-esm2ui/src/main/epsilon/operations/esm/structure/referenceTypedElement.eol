@@ -26,10 +26,12 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.pageType = UI!ui::PageType#VIEW;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.view.getUiLabel();
+    page.label = target.view.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
+         "(?<=[A-Z])(?=[A-Z][a-z])|" +
+         "(?<=[^A-Z])(?=[A-Z])|" +
+         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+      " ");
     page.createIconForLabeledElement(target.view.iconName);
-    page.showLabel = target.view.showLabel;
-    page.showIcon = target.view.showIcon;
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -73,9 +75,7 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
          "(?<=[^A-Z])(?=[A-Z])|" +
          "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
       " ");
-    page.icon = page.createIconForLabeledElement(target.form.iconName);
-    page.showLabel = target.form.showLabel;
-    page.showIcon = target.form.showIcon;
+    page.createIconForLabeledElement(target.form.iconName);
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -113,10 +113,12 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.pageType = UI!ui::PageType#UPDATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.view.getUiLabel();
+    page.label = target.view.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
+         "(?<=[A-Z])(?=[A-Z][a-z])|" +
+         "(?<=[^A-Z])(?=[A-Z])|" +
+         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+      " ");
     page.createIconForLabeledElement(target.view.iconName);
-    page.showLabel = target.view.showLabel;
-    page.showIcon = target.view.showIcon;
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -157,8 +159,6 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
          "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
       " ");
     page.createIconForLabeledElement(target.table.iconName);
-    page.showLabel = target.table.showLabel;
-    page.showIcon = target.table.showIcon;
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;

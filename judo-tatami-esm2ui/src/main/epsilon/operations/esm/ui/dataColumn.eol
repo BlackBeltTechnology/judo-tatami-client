@@ -6,8 +6,6 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
     column.format = "%s";
     column.label = self.getUiLabel();
     column.createIconForLabeledElement(self.iconName);
-    column.showLabel = self.showLabel;
-    column.showIcon = self.showIcon;
     column.attributeType = attributeType;
 
     if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BooleanType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
