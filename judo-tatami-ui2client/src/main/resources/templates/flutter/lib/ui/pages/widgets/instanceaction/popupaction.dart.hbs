@@ -3,6 +3,8 @@ Map<int, JudoMenuItemData>.fromIterable(
     {{# each actions as |button| }}
         JudoMenuItemData(
             value: {{ getItemValue actions button }},
+            disabled: pageStore.pageState.disabledByLoading {{# if button.enabledBy }}|| !((targetStore?.{{ variable button.enabledBy.name }}) ?? false){{/ if }}
+                {{# if (isNavigateToSingleAssociationPage button.action) }} || targetStore.{{ variable button.dataElement.name }} == null{{/ if }},
         {{# if button.label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ button.label }}'),
         {{/ if }}

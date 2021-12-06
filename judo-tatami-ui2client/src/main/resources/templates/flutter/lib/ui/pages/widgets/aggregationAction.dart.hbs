@@ -1,8 +1,5 @@
 {{ log 'Aggregation action button generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' ~}}
 {{# if addDebugToTemplate }}//START aggregationAction.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}
-        {{# if hiddenBy }}
-            hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
-        {{/ if }}
         {{# if disabled }}
             disabled: true,
         {{ else }}

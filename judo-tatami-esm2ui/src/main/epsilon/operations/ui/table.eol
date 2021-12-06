@@ -248,3 +248,16 @@ operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex 
     
     return wrapper;
 }
+
+operation UI!ui::Table addEnabledByAndHiddenByToMaskRelation() {
+    var maskRelation = self.pageDefinition.mask.mapMaskRelation(self);
+
+    for (rowAction : UI!ui::Action in self.rowActions.select(rAction | rAction.enabledBy.isDefined() or rAction.hiddenBy.isDefined())) {
+        if (rowAction.enabledBy.isDefined()) {
+            maskRelation.addAttirbuteToMaskRelation(rowAction.enabledBy);
+        }
+        if (rowAction.hiddenBy.isDefined()) {
+            maskRelation.addAttirbuteToMaskRelation(rowAction.hiddenBy);
+        }
+    }
+}

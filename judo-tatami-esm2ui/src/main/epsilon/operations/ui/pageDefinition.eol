@@ -241,15 +241,3 @@ operation UI!ui::PageDefinition addAttributeToMask(attribute : UI!ui::data::Attr
     }
 
 }
-
-operation UI!ui::PageDefinition addRelationToMask(table : UI!ui::Table) {
-    var mask = self.mapMask();
-
-    mask.maskRelations.add(createMaskRelation(table));
-}
-
-operation UI!ui::PageDefinition addRelationToMask(link : UI!ui::Link) {
-    var mask = self.mapMask();
-
-    mask.maskRelations.add(createMaskRelation(link));
-}

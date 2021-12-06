@@ -45,7 +45,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
         
         table.dataElement = dataElement;
 
-        page.addRelationToMask(table);
+        page.mapMask().mapMaskRelation(table);
     }
 
     table.setVisualProperties(self, application, page, dataElement);

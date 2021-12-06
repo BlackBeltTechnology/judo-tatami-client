@@ -18,8 +18,7 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useEntityType;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useTransferObjectType;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataColumnBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataFieldBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newGroupBuilder;
@@ -47,6 +46,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.ui.data.OperationParameterType;
 import hu.blackbelt.judo.meta.ui.data.impl.OperationParameterTypeImpl;
 
@@ -414,6 +414,7 @@ public class Esm2UiOperationsTest {
         testName = "CallOperationActions";
         
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+        BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -526,12 +527,14 @@ public class Esm2UiOperationsTest {
         useEntityType(e1).withOperations(operation1,operation2).build();
 
         DataMember e2ID = newDataMemberBuilder().withName("id").withDataType(str).build();
+        DataMember e2Enabled = newDataMemberBuilder().withName("enabled").withDataType(bool).withMemberType(MemberType.STORED).build();
+        DataMember e2Hidden = newDataMemberBuilder().withName("hidden").withDataType(bool).withMemberType(MemberType.STORED).build();
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withAttributes(e2ID)
+                .withAttributes(e2ID, e2Enabled, e2Hidden)
                 .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
                 .withTable(
                         newTransferObjectTableBuilder()
@@ -552,11 +555,13 @@ public class Esm2UiOperationsTest {
                                         .withName("op1")
                                         .withOperation("op1")
                                         .withLabel("op1")
+                                        .withEnabledBy(e2Enabled)
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
                                         .withLabel("op2")
+                                        .withHiddenBy(e2Hidden)
                                         .build())
                                 .build()))
                 .build();
@@ -623,7 +628,7 @@ public class Esm2UiOperationsTest {
         useActorType(actor).withAccesses(access2, access3).build();
         
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(actor, e1, e2, e3, inputType, outputType, str).build();
+                .withElements(actor, e1, e2, e3, inputType, outputType, str, bool).build();
 
         esmModel.addContent(model);
 
@@ -662,6 +667,7 @@ public class Esm2UiOperationsTest {
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().contains(actor.getName()) && c.getName().contains(access2.getName())).findAny();
         assertTrue(access2PageTable.isPresent());
         assertEquals(2, (int) access2PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
+        assertEquals("{id,enabled,hidden}", ((Table) access2PageTable.get().getContainers().get(0).getTables().get(0)).getFormattedMask());
 
         final Optional<PageDefinition> access3PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().contains(actor.getName()) && c.getName().contains(access3.getName())).findAny();
