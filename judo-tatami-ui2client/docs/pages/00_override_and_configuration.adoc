@@ -637,3 +637,71 @@ class TestTestActorTestsViewConfig {
   };
 }
 ```
+
+=== Navigating to Child View Page
+
+``
+I would like to navigate to a Child's View Page from a Parent Table Page
+``
+
+Given:
+- you have at least 1 descendant of a Parent Class/Transfer Object
+- and you'd like to navigate to the Child's View Page from the Parent's Table Page
+
+You can override the navigation in the corresponding Table Page's `page__config.dart` file.
+
+(More specifically, in each table cell's `onTap` handler)
+
+*Example:*
+
+```dart
+class InheritedUserParentsTableConfig {
+  InheritedUserParentsTableInheritedUserParentsTableConfig parentsTableConfig = InheritedUserParentsTableInheritedUserParentsTableConfig(
+    /// ...
+    nameDataCellOnTap: (
+      BuildContext context,
+      InheritedParentTOStore targetStore,
+      InheritedUserParentsTablePageStore pageStore,
+    ) async {
+      /// obtain necessary service references
+      final navigation = locator<NavigationState>();
+      final InheritedUserRepository actorRepository = locator<InheritedUserRepository>();
+
+      /// create Filter
+      var filter = FilterStore(attributeName: 'internal__signedIdentifier', filterType: FilterType.string);
+      filter.setFilterValue(targetStore.internal__signedIdentifier);
+
+      if (targetStore.internal__entityType == 'FormsTest.inherited.ChildA') {
+        /// If we'd like to navigate to "ChildA" from "Parent"
+
+        /// Obtain a "navigable" Signed ID for the child view relation
+        final res = await actorRepository.formsTestInheritedUserChildAsList(
+          filterStoreList: [
+            filter,
+          ],
+          queryLimit: 1,
+          mask: '{}',
+        );
+
+        /// Navigate to "inheritedUserChildAsViewPage" instead of the default "inheritedUserParentsViewPage"
+        await navigation.open(
+          Routes.inheritedUserChildAsViewPage(id: res[0].internal__signedIdentifier),
+          arguments: InheritedUserChildAsViewPageArguments(),
+        );
+      } else {
+        /// In every other scenario, fall back to the default "Parent" View Page
+        await navigation.open(
+          Routes.inheritedUserParentsViewPage(id: targetStore.internal__signedIdentifier),
+          arguments: InheritedUserParentsViewPageArguments(),
+        );
+      }
+
+    }
+  );
+
+  /// ...
+}
+```
+
+> If the table has multiple cell's which need this onTap handler, you should consider
+extracting at least parts of this overrider to reduce code duplication.
