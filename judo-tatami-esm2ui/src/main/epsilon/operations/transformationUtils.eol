@@ -82,30 +82,28 @@ operation createGeneratedActionButton(name : String, label : String, icon : Stri
     ret.stretch = UI!ui::Stretch#NONE;
 
     ret.label = label;
-    ret.showLabel = true;
     ret.icon = new UI!ui::Icon();
     ret.icon.name = icon;
-    ret.showIcon = true;
 
     return ret;
 }
 
 operation createGeneratedCreateAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::CreateAction {
-    var action = mapCreateAction(dataElement, owner, "Create", "note_add", true, true, type);
+    var action = mapCreateAction(dataElement, owner, "Create", "note_add", type);
     action.target = target;
     action.isTransient = isTransient;
     return action;
 }
 
 operation createGeneratedEditAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::EditAction {
-    var action = mapEditAction(dataElement, owner, "Edit", "edit", true, true, type);
+    var action = mapEditAction(dataElement, owner, "Edit", "edit", type);
     action.target = target;
     action.isTransient = isTransient;
     return action;
 }
 
 operation createGeneratedViewAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::ViewAction {
-    var action = mapViewAction(dataElement, owner, "View", "visibility", true, true, type);
+    var action = mapViewAction(dataElement, owner, "View", "visibility", type);
     action.target = target;
     action.isTransient = isTransient;
     return action;

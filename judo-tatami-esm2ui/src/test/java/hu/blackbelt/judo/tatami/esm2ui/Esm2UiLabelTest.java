@@ -7,12 +7,10 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.ui.TextField;
+import hu.blackbelt.judo.meta.esm.ui.ActionButton;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
-import hu.blackbelt.judo.meta.esm.ui.impl.TextFieldImpl;
-import hu.blackbelt.judo.meta.esm.ui.util.builder.TextFieldBuilder;
-import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.Text;
+import hu.blackbelt.judo.meta.esm.ui.util.builder.ActionButtonBuilder;
+import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
@@ -36,13 +34,12 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTextFieldBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTransferObjectViewBuilder;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newActionButtonBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -107,27 +104,27 @@ public class Esm2UiLabelTest {
     @Test
     void testNoLabelOnlyAttribute() throws Exception {
         testName = "testNoLabelOnlyAttribute";
-        setUpEsmModel("Test1", "textFieldName", null);
+        setUpEsmModel("Test1", "buttonName", null);
 
         transform();
 
-        final Optional<Text> textField = allUi(Text.class).findAny();
+        final Optional<Button> button = allUi(Button.class).findAny();
 
-        assertTrue(textField.isPresent());
-        assertEquals("Text Field Name", textField.get().getLabel());
+        assertTrue(button.isPresent());
+        assertEquals("Button Name", button.get().getLabel());
     }
 
     @Test
     void testLabelAndAttribute() throws Exception {
         testName = "testLabelAndAttribute";
-        setUpEsmModel("Test2", "textFieldName", "Árvíztűrő, tükörfúrógép");
+        setUpEsmModel("Test2", "buttonName", "Árvíztűrő, tükörfúrógép");
 
         transform();
 
-        final Optional<Text> textField = allUi(Text.class).findAny();
+        final Optional<Button> button = allUi(Button.class).findAny();
 
-        assertTrue(textField.isPresent());
-        assertEquals("Árvíztűrő, tükörfúrógép", textField.get().getLabel());
+        assertTrue(button.isPresent());
+        assertEquals("Árvíztűrő, tükörfúrógép", button.get().getLabel());
     }
 
     @Test
@@ -137,10 +134,10 @@ public class Esm2UiLabelTest {
 
         transform();
 
-        final Optional<Text> textField = allUi(Text.class).findAny();
+        final Optional<Button> button = allUi(Button.class).findAny();
 
-        assertTrue(textField.isPresent());
-        assertEquals("Test some Field 1", textField.get().getLabel());
+        assertTrue(button.isPresent());
+        assertEquals("Test some Field 1", button.get().getLabel());
     }
 
     private void setUpEsmModel(String modelName, String name, String label) {
@@ -160,19 +157,19 @@ public class Esm2UiLabelTest {
         final Model model = newModelBuilder().withName(modelName)
                 .withElements(actor, e1).build();
 
-        TextFieldBuilder builder = newTextFieldBuilder();
+        ActionButtonBuilder builder = newActionButtonBuilder();
         builder.withName(name);
 
         if (label != null) {
             builder.withLabel(label);
         }
 
-        TextField textField = builder.build();
+        ActionButton button = builder.build();
 
         TransferObjectView view1 = newTransferObjectViewBuilder()
                 .withName("VIEW")
                 .withLabel(e1.getName())
-                .withComponents(textField)
+                .withComponents(button)
                 .build();
 
         useEntityType(e1).withView(view1).build();

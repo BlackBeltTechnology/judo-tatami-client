@@ -48,10 +48,10 @@ Observer(
         tabs: [
         {{# each tabs as |tab| }}
             Tab(
-            {{# if tab.element.isIconVisible }}
+            {{# if tab.element.icon }}
                 icon: Icon(getIconByString('{{ tab.element.icon.name }}')),
             {{/ if }}
-            {{# if tab.element.isLabelVisible }}
+            {{# if tab.element.label }}
                 text: AppLocalizations.of(context).lookUpValue(context, '{{ tab.element.label }}'),
             {{/ if }}
             ),

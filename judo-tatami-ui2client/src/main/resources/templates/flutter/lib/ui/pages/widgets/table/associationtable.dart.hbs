@@ -59,11 +59,11 @@ Observer(builder: (_) {
                         {{ getItemValue table.actions action }}: JudoMenuItemData(
                         	value: {{ getItemValue table.actions action }},
                         
-                        {{# if action.isLabelVisible }}
+                        {{# if action.label }}
                             label: AppLocalizations.of(context).lookUpValue(context, '{{ action.label }}'),
                         {{/ if }}
                         
-                        {{# if action.isIconVisible }}
+                        {{# if action.icon }}
                             icon: Icon(getIconByString('{{ action.icon.name }}')),
                         {{/ if }},
                         

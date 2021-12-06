@@ -85,10 +85,7 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
     button.name = self.name.anchor("TabularReferenceButton");
     button.sourceId = self.getID();
     
-    button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, button.showLabel, button.showIcon, UI!ui::ActionType#BUTTON);
-    if (button.showIcon and button.icon.isUndefined()) {
-        button.createIconForLabeledElement(button.action.icon.name);
-    }
+    button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, UI!ui::ActionType#BUTTON);
 
     button.action.target = relation.mapTablePage(application, relation.target);
     
@@ -116,7 +113,7 @@ operation ESM!esm::ui::TabularReferenceField map(application : UI!ui::Applicatio
         text.setVisualProperties(self, application, page);
         text.name = self.name.anchor("PlaceHolderForReferenceField");
         text.sourceId = self.getID();
-        if (text.getIsLabelVisible() or text.getIsIconVisible()) {
+        if (text.isLabeled() or text.hasIcon()) {
             return text.wrapAndLabelVisualElement();
         }
         return text;
