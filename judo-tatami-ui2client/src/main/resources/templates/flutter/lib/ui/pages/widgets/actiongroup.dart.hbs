@@ -16,13 +16,16 @@ JudoRow(
             {{# if button.isIconVisible }}
                 icon: Icon(getIconByString('{{ button.icon.name }}')),
             {{/ if }}
+            {{# if this.hiddenBy }}
+                hidden: (targetStore?.{{ variable this.hiddenBy.name }}) ?? false,
+            {{/ if }}
                 padding: EdgeInsets.symmetric(horizontal: 8.0),
             {{# if button.dataElement.isRelationKindComposition }}
                 {{> flutter/lib/ui/pages/widgets/aggregationAction.dart.hbs button=button action=button.action relation=button.action.dataElement }}
             {{ else if this.action.dataElement.isRelationKindAggregation }}
                 {{> flutter/lib/ui/pages/widgets/aggregationAction.dart.hbs button=button action=button.action relation=button.action.dataElement }}
             {{ else }}
-                {{> flutter/lib/ui/pages/widgets/instanceAction.dart.hbs  button=button action=button.action }}
+                {{> flutter/lib/ui/pages/widgets/instanceAction.dart.hbs button=button action=button.action }}
             {{/ if }}
         ),
 {{/ each }}
