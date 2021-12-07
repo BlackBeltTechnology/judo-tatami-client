@@ -703,5 +703,5 @@ class InheritedUserParentsTableConfig {
 }
 ```
 
-> If the table has multiple cell's which need this onTap handler, you should consider
-extracting at least parts of this overrider to reduce code duplication.
+> If the table has multiple cells which need this onTap handler, you should consider
+extracting at least parts of this override to reduce code duplication.
