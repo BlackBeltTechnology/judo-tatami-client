@@ -26,6 +26,7 @@ abstract class _{{ storeClassName self }} with Store {
   _{{ storeClassName self }}.clone({{ storeClassName self }} storeToClone) {
     internal__identifier = storeToClone.internal__identifier;
     internal__signedIdentifier = storeToClone.internal__signedIdentifier;
+    internal__entityType = storeToClone.internal__entityType;
     internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
     internal__updatable = storeToClone.internal__updatable ?? true;
     internal__deletable = storeToClone.internal__deletable ?? true;
@@ -55,6 +56,9 @@ abstract class _{{ storeClassName self }} with Store {
 
   // ignore: non_constant_identifier_names
   String internal__identifier;
+
+  // ignore: non_constant_identifier_names
+  String internal__entityType;
 
   // ignore: non_constant_identifier_names
   String internal__signedIdentifier;
@@ -150,6 +154,10 @@ abstract class _{{ storeClassName self }} with Store {
         runtimeType == other.runtimeType &&
         (
           (
+            internal__entityType == other.internal__entityType &&
+            internal__entityType != null &&
+            other.internal__entityType != null
+          ) || (
             internal__signedIdentifier == other.internal__signedIdentifier &&
             internal__signedIdentifier != null &&
             other.internal__signedIdentifier != null
@@ -165,7 +173,7 @@ abstract class _{{ storeClassName self }} with Store {
         );
 
   @override
-  int get hashCode => hash3(internal__signedIdentifier, internal__identifier, internal__referenceIdentifier);
+  int get hashCode => hash4(internal__signedIdentifier, internal__identifier, internal__referenceIdentifier, internal__entityType);
 
   @action
   void initWithDefaults({{ storeClassName self }} storeToClone) {
@@ -199,6 +207,7 @@ abstract class _{{ storeClassName self }} with Store {
   void updateWith({{ storeClassName self }} storeToClone) {
     internal__identifier = storeToClone.internal__identifier;
     internal__signedIdentifier = storeToClone.internal__signedIdentifier;
+    internal__entityType = storeToClone.internal__entityType;
     internal__referenceIdentifier = storeToClone.internal__referenceIdentifier;
     internal__updatable = storeToClone.internal__updatable ?? true;
     internal__deletable = storeToClone.internal__deletable ?? true;
