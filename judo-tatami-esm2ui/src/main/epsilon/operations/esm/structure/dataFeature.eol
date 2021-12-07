@@ -17,7 +17,8 @@ operation ESM!esm::structure::DataFeature createAttributeTypeForClass(applicatio
     }
     attribute.isReadOnly = self.isReadOnly();
     attribute.isRequired = self.required;
-                    
+
+    // JNG-3320 Add filter for time type
     attribute.isFilterable = self.eContainer.mapping.isDefined() and
                     self.memberType <> ESM!MemberType#TRANSIENT and
                     (self.memberType == ESM!MemberType#MAPPED implies self.binding?.memberType <> ESM!MemberType#TRANSIENT) and
