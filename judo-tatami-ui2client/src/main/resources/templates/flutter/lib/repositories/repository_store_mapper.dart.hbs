@@ -28,6 +28,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     store.internal__identifier = {{ variable name }}['__identifier'];
     store.internal__signedIdentifier = {{ variable name }}['__signedIdentifier'];
     store.internal__referenceIdentifier = {{ variable name }}['__referenceId'];
+    store.internal__entityType = {{ variable name }}['__entityType'];
     store.internal__updatable = {{ variable name }}['__updateable'];
     store.internal__deletable = {{ variable name }}['__deleteable'];
 
@@ -79,6 +80,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{# if isMapped }}
         {{ variable name }}['__identifier'] = store.internal__identifier;
         {{ variable name }}['__signedIdentifier'] = store.internal__signedIdentifier;
+        {{ variable name }}['__entityType'] = store.internal__entityType;
         {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
@@ -125,6 +127,7 @@ class {{ repositoryStoreMapperClassName ap }} {
             // Identifier
             {{ variable name }}['__referenceId'] = store.internal__referenceIdentifier;
             {{ variable name }}['__signedIdentifier'] = store.internal__signedIdentifier;
+            {{ variable name }}['__entityType'] = store.internal__entityType;
 
             // Attributes
             {{# each attributes as |attribute| }}
@@ -197,6 +200,7 @@ class {{ repositoryStoreMapperClassName ap }} {
     {{# if isMapped }}
     optional{{ className name }}['__identifier'] = store.internal__identifier;
     optional{{ className name }}['__signedIdentifier'] = store.internal__signedIdentifier;
+    optional{{ className name }}['__entityType'] = store.internal__entityType;
     optional{{ className name }}['__referenceId'] = store.internal__referenceIdentifier;
 
     {{/ if }}
