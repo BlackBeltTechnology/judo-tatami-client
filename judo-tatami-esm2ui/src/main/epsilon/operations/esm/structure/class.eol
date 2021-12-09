@@ -136,13 +136,22 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
         if (esmUtils.isCreateSupported(ref)) {
             behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
         }
-
-        if (ref.isKindOf(ESM!esm::accesspoint::Access)){
-            if (esmUtils.isValidateCreateSupported(ref)) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
-            }
+        if (esmUtils.isValidateCreateSupported(ref)) {
+            behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
         }
-        
+        if (ref.isRefreshSupported()) {
+            behaviours.add(UI!ui::data::RelationBehaviourType#REFRESH);
+        }
+        if (ref.isUpdateSupported()) {
+            behaviours.add(UI!ui::data::RelationBehaviourType#UPDATE);
+        }
+        if (ref.isValidateUpdateSupported()) {
+            behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_UPDATE);
+        }
+        if (ref.isDeleteSupported()) {
+            behaviours.add(UI!ui::data::RelationBehaviourType#DELETE);
+        }
+
         if (ref.isKindOf(ESM!esm::structure::RelationFeature)) {
             if (esmUtils.isSetReferenceSupported(ref)) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#SET);
@@ -158,9 +167,6 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
             }
             if (esmUtils.isGetRangeSupported(ref)) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
-            }
-            if (esmUtils.isValidateCreateSupported(ref)) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
             }
         }
     }
