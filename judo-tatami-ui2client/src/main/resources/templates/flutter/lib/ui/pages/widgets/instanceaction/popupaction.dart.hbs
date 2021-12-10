@@ -8,6 +8,9 @@ Map<int, JudoMenuItemData>.fromIterable(
         {{# if button.label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ button.label }}'),
         {{/ if }}
+        {{# if button.hiddenBy }}
+            hidden: (targetStore?.{{ variable button.hiddenBy.name }}) ?? false,
+        {{/ if }}
         {{# if button.icon }}
             icon: Icon(getIconByString('{{ button.icon.name }}')),
         {{/ if }}
