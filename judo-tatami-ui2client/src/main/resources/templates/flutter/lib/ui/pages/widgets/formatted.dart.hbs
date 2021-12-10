@@ -8,7 +8,7 @@ Observer(
         {{# if label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
         {{/ if }}
-        text: targetStore.{{ variable attributeType.name }}.toString(),
+        text: targetStore.{{ variable attributeType.name }}?.toString() ?? '',
     ),
 ),
 {{# if addDebugToTemplate }}//END formatted.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------------------{{/ if }}
