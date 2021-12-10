@@ -57,7 +57,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20211206_195025_44749029_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20211206_144600_f1bcca9b_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.0.0.20211209_190118_4be92582_bugfix_JNG_3369_add_multiline_for_formatted</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20211207_173939_36b7fddf_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20211202_151206_3f45234e_develop</judo-tatami-core-version>
 
