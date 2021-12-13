@@ -81,3 +81,24 @@ operation ESM!esm::ui::Container map(application : UI!ui::Application, page : UI
 operation ESM!esm::ui::Component isQueryComponent() : Boolean {
     return false;
 }
+
+operation ESM!esm::ui::Container getAllOperationForms() : Set {
+    var operationForms = new Set();
+
+    if (self.isKindOf(ESM!esm::ui::SwitchView)) {
+        for (tab in self.tabs) {
+            operationForms.addAll(tab.getAllOperationForms());
+        }
+    }
+
+    operationForms.addAll(self.components.selectByKind(ESM!esm::ui::OperationForm));
+    for (container in self.components.select(c | c.isKindOf(ESM!esm::ui::Container) or c.isKindOf(ESM!esm::ui::ActionGroup))) {
+        if (container.isKindOf(ESM!esm::ui::ActionGroup)) {
+            operationForms.addAll(container.actions);
+        } else {
+            operationForms.addAll(container.getAllOperationForms());
+        }
+    }
+
+    return operationForms;
+}

@@ -33,6 +33,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
             }
         } else {
             table = new UI!ui::Table();
+            table.~originalTransferObjectTpye = self.columnsOwner;
             for (column in self.columns.select(c | not c.isQueryComponent())) {
                 var attributeType = column.dataFeature.getMember().mapAttributeType(application, relation.target.mapClassType(application));
                 var col = column.createColumnFromDataColumn(application, attributeType);
