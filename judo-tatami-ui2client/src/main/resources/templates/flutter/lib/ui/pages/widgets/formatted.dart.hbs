@@ -1,11 +1,14 @@
 {{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" formatted.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------------------{{/ if }}
 {{ log 'Formatted text generation for' (variable application.name) '-' (fqClass page.name)'page'(variable page.dataElement.target.name) attributeType.name level='debug' ~}}
-JudoText(
-    col: {{ col }},
-    {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
-    {{# if label }}
-        label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
-    {{/ if }}
-    text: targetStore.{{ variable attributeType.name }}.toString(),
+Observer(
+    builder: (_) => JudoText(
+        col: {{ col }},
+        {{# if isMultiLine }}isMultiLine: true,{{/ if }}
+        {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
+        {{# if label }}
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
+        {{/ if }}
+        text: targetStore.{{ variable attributeType.name }}?.toString() ?? '',
+    ),
 ),
 {{# if addDebugToTemplate }}//END formatted.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------------------{{/ if }}

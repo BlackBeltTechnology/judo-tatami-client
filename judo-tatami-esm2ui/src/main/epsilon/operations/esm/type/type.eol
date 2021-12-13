@@ -4,6 +4,7 @@ operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI
     formatted.format = "%s";
     formatted.attributeType = attributeType;
     formatted.sourceId = dataField.getID();
+    formatted.isMultiLine = dataField.textMultiLine;
     return formatted;
 }
 
