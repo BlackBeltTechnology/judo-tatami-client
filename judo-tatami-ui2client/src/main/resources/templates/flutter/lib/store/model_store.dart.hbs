@@ -154,10 +154,6 @@ abstract class _{{ storeClassName self }} with Store {
         runtimeType == other.runtimeType &&
         (
           (
-            internal__entityType == other.internal__entityType &&
-            internal__entityType != null &&
-            other.internal__entityType != null
-          ) || (
             internal__signedIdentifier == other.internal__signedIdentifier &&
             internal__signedIdentifier != null &&
             other.internal__signedIdentifier != null
@@ -173,7 +169,7 @@ abstract class _{{ storeClassName self }} with Store {
         );
 
   @override
-  int get hashCode => hash4(internal__signedIdentifier, internal__identifier, internal__referenceIdentifier, internal__entityType);
+  int get hashCode => hash3(internal__signedIdentifier, internal__identifier, internal__referenceIdentifier);
 
   @action
   void initWithDefaults({{ storeClassName self }} storeToClone) {
