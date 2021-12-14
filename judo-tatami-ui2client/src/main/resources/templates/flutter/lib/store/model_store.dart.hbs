@@ -20,6 +20,7 @@ class {{ storeClassName self }} extends _{{ storeClassName self }}
 
 abstract class _{{ storeClassName self }} with Store {
   Set<String> changedFields = Set();
+  bool internal__isOriginEmpty;
 
   _{{ storeClassName self }}();
 
