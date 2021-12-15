@@ -33,6 +33,10 @@ class {{ repositoryStoreMapperClassName ap }} {
     store.internal__deletable = {{ variable name }}['__deleteable'];
 
     {{/ if }}
+    if ({{ variable name }} != null && {{ variable name }}.isEmpty) {
+      store.internal__isOriginEmpty = true;
+    }
+
     // Attributes
     {{# each attributes as |attribute| }}
         {{~# if (isEnumType attribute.dataType) }}

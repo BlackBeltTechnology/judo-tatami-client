@@ -26,8 +26,16 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
 
 {{# if action.operation.output }}
     if (store != null) {
-        await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
-            arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+        if (store.internal__isOriginEmpty == true) {
+            judoAlert(
+                context: context,
+                title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
+                text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
+            );
+        } else {
+            await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
+                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+        }
     }
 {{/ if }}
 
