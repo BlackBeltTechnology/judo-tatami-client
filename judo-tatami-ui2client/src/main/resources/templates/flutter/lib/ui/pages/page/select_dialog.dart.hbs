@@ -23,7 +23,7 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
     {{/ each }}
     ];
 
-    String mask = '{{ table.formattedMask }}';
+    String mask = '{{ table.formattedMaskForRange }}';
 
     int tableQueryLimit = ({{ table.row }}-2).round() < 5 ? 5 : ({{ table.row }}-2).round();
 
