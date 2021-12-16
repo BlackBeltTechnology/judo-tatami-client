@@ -17,6 +17,7 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newGeneralizationBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useEntityType;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useTransferObjectType;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataColumnBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataFieldBuilder;
@@ -46,6 +47,7 @@ import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.AfterEach;
@@ -985,6 +987,394 @@ public class Esm2UiPageDefinitionTest {
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e3) + "." + relation3.getName() + "#View")).findAny();
         assertTrue(rel3PageView.isPresent());
         assertEquals("{atr3,atr4,atr5}", rel3PageView.get().getFormattedMask());
+    }
+
+    @Test
+    void testRangeMask() throws Exception {
+        testName = "testRangeMask";
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "A";
+        final String ENTITY_TYPE_NAME_2 = "B";
+        final String ENTITY_TYPE_NAME_3 = "C";
+        final String ENTITY_TYPE_NAME_4 = "D";
+        final String ENTITY_TYPE_NAME_5 = "E";
+        final String ENTITY_TYPE_NAME_6 = "F";
+        final String ENTITY_TYPE_NAME_7 = "G";
+        final String TRANSFER_TYPE_NAME_1 = "transferA";
+        final String TRANSFER_TYPE_NAME_2 = "transferB";
+        final String TRANSFER_TYPE_NAME_3 = "transferC";
+        final String TRANSFER_TYPE_NAME_4 = "transferD";
+        final String TRANSFER_TYPE_NAME_5 = "transferE";
+        final String TRANSFER_TYPE_NAME_6 = "transferF";
+        final String TRANSFER_TYPE_NAME_7 = "transferG";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        DataMember storedA = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).build();
+        DataMember storedAmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED)
+                .withBinding(storedA).build();
+        final EntityType entityA = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedA)
+                .build();
+        useEntityType(entityA).withMappedEntity(entityA).build();
+
+        final TransferObjectType transferObjA = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_1)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjA).withMappedEntity(entityA)
+                .withAttributes(storedAmapping).build();
+
+        DataMember storedB = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).build();
+        DataMember storedBmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED)
+                .withBinding(storedB).build();
+        final EntityType entityB = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedB)
+                .build();
+        useEntityType(entityB).withMappedEntity(entityB).build();
+
+        final TransferObjectType transferObjB = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_2)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjB).withMappedEntity(entityB)
+                .withAttributes(storedBmapping).build();
+
+        DataMember storedC = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).build();
+        DataMember storedCmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED)
+                .withBinding(storedC).build();
+        final EntityType entityC = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_3)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedC)
+                .build();
+        useEntityType(entityC).withMappedEntity(entityC).build();
+
+        final TransferObjectType transferObjC = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_3)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjC).withMappedEntity(entityC)
+                .withAttributes(storedCmapping).build();
+
+        DataMember storedD = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).withRequired(true).build();
+        DataMember storedDmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED).withRequired(true)
+                .withBinding(storedD).build();
+        final EntityType entityD = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_4)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedD)
+                .build();
+        useEntityType(entityD).withMappedEntity(entityD).build();
+
+        final TransferObjectType transferObjD = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_4)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjD).withMappedEntity(entityD)
+                .withAttributes(storedDmapping).build();
+
+        DataMember storedE = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).withRequired(true).build();
+        DataMember storedEmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED).withRequired(true)
+                .withBinding(storedE).build();
+        final EntityType entityE = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_5)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedE)
+                .build();
+        useEntityType(entityE).withMappedEntity(entityE).build();
+
+        final TransferObjectType transferObjE = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_5)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjE).withMappedEntity(entityE)
+                .withAttributes(storedEmapping).build();
+
+        DataMember storedF = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).build();
+        DataMember storedFmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED)
+                .withBinding(storedF).build();
+        final EntityType entityF = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_6)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedF)
+                .build();
+        useEntityType(entityF).withMappedEntity(entityF).build();
+
+        final TransferObjectType transferObjF = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_6)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjF).withMappedEntity(entityF)
+                .withAttributes(storedFmapping).build();
+
+        DataMember storedG = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.STORED).withRequired(true).build();
+        DataMember storedGmapping = newDataMemberBuilder().withName("atr").withDataType(str).withMemberType(MemberType.MAPPED).withRequired(true)
+                .withBinding(storedG).build();
+        final EntityType entityG = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_7)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(storedG)
+                .build();
+        useEntityType(entityG).withMappedEntity(entityG).build();
+
+        final TransferObjectType transferObjG = newTransferObjectTypeBuilder()
+                .withName(TRANSFER_TYPE_NAME_7)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .build();
+        useTransferObjectType(transferObjG).withMappedEntity(entityG)
+                .withAttributes(storedGmapping).build();
+
+        Access access = newAccessBuilder()
+                .withName("relationA")
+                .withTarget(transferObjA)
+                .withLower(0)
+                .withUpper(-1)
+                .withTargetDefinedCRUD(true)
+                .build();
+
+        OneWayRelationMember relationB = newOneWayRelationMemberBuilder()
+                .withName("relationB")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityB)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationB = newOneWayRelationMemberBuilder()
+                .withName("transferRelationB")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjB)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationB)
+                .build();
+
+        OneWayRelationMember relationE = newOneWayRelationMemberBuilder()
+                .withName("relationE")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityE)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationE = newOneWayRelationMemberBuilder()
+                .withName("transferRelationE")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjE)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationE)
+                .build();
+        useEntityType(entityA).withRelations(relationB, relationE).build();
+        useTransferObjectType(transferObjA).withRelations(transferRelationB, transferRelationE).build();
+
+        OneWayRelationMember relationC = newOneWayRelationMemberBuilder()
+                .withName("relationC")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityC)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationC = newOneWayRelationMemberBuilder()
+                .withName("transferRelationC")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjC)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationC)
+                .build();
+        useEntityType(entityB).withRelations(relationC).build();
+        useTransferObjectType(transferObjB).withRelations(transferRelationC).build();
+
+        OneWayRelationMember relationD = newOneWayRelationMemberBuilder()
+                .withName("relationD")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityD)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationD = newOneWayRelationMemberBuilder()
+                .withName("transferRelationD")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjD)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationD)
+                .build();
+        useEntityType(entityC).withRelations(relationD).build();
+        useTransferObjectType(transferObjC).withRelations(transferRelationD).build();
+
+        OneWayRelationMember relationF = newOneWayRelationMemberBuilder()
+                .withName("relationF")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityF)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationF = newOneWayRelationMemberBuilder()
+                .withName("transferRelationF")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjF)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationF)
+                .build();
+        useEntityType(entityE).withRelations(relationF).build();
+        useTransferObjectType(transferObjE).withRelations(transferRelationF).build();
+
+        OneWayRelationMember relationG = newOneWayRelationMemberBuilder()
+                .withName("relationG")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(entityG)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withTargetDefinedCRUD(true)
+                .build();
+        OneWayRelationMember transferRelationG = newOneWayRelationMemberBuilder()
+                .withName("transferRelationG")
+                .withLower(1)
+                .withUpper(1)
+                .withTarget(transferObjG)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withTargetDefinedCRUD(true)
+                .withBinding(relationG)
+                .build();
+        useEntityType(entityF).withRelations(relationG).build();
+        useTransferObjectType(transferObjF).withRelations(transferRelationG).build();
+
+        useActorType(actor).withAccesses(access).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor,
+                        entityA, transferObjA, entityB, transferObjB,
+                        entityC, transferObjC, entityD, transferObjD,
+                        entityE, transferObjE, entityF, transferObjF,
+                        entityG, transferObjG,
+                        str
+                ).build();
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        // B relation
+        final Optional<RelationType> uiRelationB = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationB.getName())).findAny();
+        assertTrue(uiRelationB.isPresent());
+        final Optional<Link> uiLinkB = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationB.getName()) && a.getPageDefinition().getIsPageTypeCreate() && a.getRelationType().equals(uiRelationB.get()))
+                .findAny();
+        assertTrue(uiLinkB.isPresent());
+        assertEquals("{atr,transferRelationC{}}", uiLinkB.get().getFormattedMaskForRange());
+
+        // E relation
+        final Optional<RelationType> uiRelationE = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationE.getName())).findAny();
+        assertTrue(uiRelationE.isPresent());
+        final Optional<Link> uiLinkE = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationE.getName()) && a.getPageDefinition().getIsPageTypeCreate() && a.getRelationType().equals(uiRelationE.get()))
+                .findAny();
+        assertTrue(uiLinkE.isPresent());
+        assertEquals("{atr,transferRelationF{transferRelationG{atr}}}", uiLinkE.get().getFormattedMaskForRange());
+
+        // C relation
+        final Optional<RelationType> uiRelationC = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationC.getName())).findAny();
+        assertTrue(uiRelationC.isPresent());
+        final Optional<Link> uiLinkC = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationC.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationC.get()))
+                .findAny();
+        assertTrue(uiLinkC.isPresent());
+        assertEquals("{atr,transferRelationD{atr}}", uiLinkC.get().getFormattedMaskForRange());
+
+        // D relation
+        final Optional<RelationType> uiRelationD = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationD.getName())).findAny();
+        assertTrue(uiRelationD.isPresent());
+        final Optional<Link> uiLinkD = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationD.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationD.get()))
+                .findAny();
+        assertTrue(uiLinkD.isPresent());
+        assertEquals("{atr}", uiLinkD.get().getFormattedMaskForRange());
+
+        // F relation
+        final Optional<RelationType> uiRelationF = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationF.getName())).findAny();
+        assertTrue(uiRelationF.isPresent());
+        final Optional<Link> uiLinkF = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationF.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationF.get()))
+                .findAny();
+        assertTrue(uiLinkF.isPresent());
+        assertEquals("{atr,transferRelationG{atr}}", uiLinkF.get().getFormattedMaskForRange());
+
+        // G relation
+        final Optional<RelationType> uiRelationG = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationG.getName())).findAny();
+        assertTrue(uiRelationG.isPresent());
+        final Optional<Link> uiLinkG = allUi(Link.class)
+                .filter(a -> a.getName().equals(transferRelationG.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationG.get()))
+                .findAny();
+        assertTrue(uiLinkG.isPresent());
+        assertEquals("{atr}", uiLinkG.get().getFormattedMaskForRange());
     }
     
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
