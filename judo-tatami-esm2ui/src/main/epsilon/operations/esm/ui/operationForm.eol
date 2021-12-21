@@ -15,10 +15,10 @@ operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application :
     t.action = callAction;
     page.actions.add(callAction);
     
-    t.disabled = (page.pageType == UI!ui::PageType#UPDATE or
+    t.disabled = page.pageType == UI!ui::PageType#UPDATE or
         page.pageType == UI!ui::PageType#OPERATION_INPUT or
         page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE or
-        (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and op.isStateful));
+        (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and not page.dataElement.target.isMapped);
     
     return t;
 }
