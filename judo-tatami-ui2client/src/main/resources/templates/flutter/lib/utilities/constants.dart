@@ -40,5 +40,6 @@ const Map<String, String> defaultFilterOperation = {
   'string' : 'contain',
   'enumeration' : 'equals',
   'date' : 'greaterThan',
+  'time' : 'greaterThan',
   'dateTime' : 'greaterThan',
 };
