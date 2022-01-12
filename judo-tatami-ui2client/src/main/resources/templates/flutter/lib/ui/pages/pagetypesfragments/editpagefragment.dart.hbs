@@ -26,11 +26,15 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
         final navigation = locator<NavigationState>();
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
-
-        SchedulerBinding.instance.addPostFrameCallback((_) {
-            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
-            navigation.setCurrentPageActions(pageActions);
-            pageStore.initSortAggregatedLists(context, pageConfig);
-        });
+        {{# if page.dataElement.target.isRefreshable }}
+            pageStore
+                .refresh{{ className page.dataElement.target.name }}(targetStore)
+                    .then((_) {
+                        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
+                        navigation.setCurrentPageActions(pageActions);
+                        pageStore.initSortAggregatedLists(context, pageConfig);
+                    })
+                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{/ if }}
     }
 {{# if addDebugToTemplate }}//END editpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}
