@@ -161,6 +161,7 @@ public class FlutterHelper {
         context.registerFunction("isBooleanDataType", FlutterHelper.class.getDeclaredMethod("isBooleanDataType", new Class[]{DataType.class}));
         context.registerFunction("isSortableDataType", FlutterHelper.class.getDeclaredMethod("isSortableDataType", new Class[]{DataType.class}));
         context.registerFunction("isDateType", FlutterHelper.class.getDeclaredMethod("isDateType", new Class[]{DataType.class}));
+        context.registerFunction("isTimeType", FlutterHelper.class.getDeclaredMethod("isTimeType", new Class[]{DataType.class}));
         context.registerFunction("isStringType", FlutterHelper.class.getDeclaredMethod("isStringType", new Class[]{DataType.class}));
         context.registerFunction("isBooleanType", FlutterHelper.class.getDeclaredMethod("isBooleanType", new Class[]{DataType.class}));
         context.registerFunction("isNumericType", FlutterHelper.class.getDeclaredMethod("isNumericType", new Class[]{DataType.class}));
@@ -687,6 +688,8 @@ public class FlutterHelper {
             }
         } else if (dataType instanceof BooleanType) {
             return "bool";
+        } else if (dataType instanceof TimeType) {
+            return "String";
         } else if (dataType instanceof DateType) {
             return "DateTime";
         } else if (dataType instanceof TimestampType) {
@@ -705,6 +708,8 @@ public class FlutterHelper {
             return "numeric";
         } else if (dataType instanceof BooleanType) {
             return "boolean";
+        } else if (dataType instanceof TimeType) {
+            return "time";
         } else if (dataType instanceof DateType) {
             return "date";
         } else if (dataType instanceof TimestampType) {
@@ -726,6 +731,8 @@ public class FlutterHelper {
         } else if (dataType instanceof DateType) {
             return "NumericOperation";
         } else if (dataType instanceof TimestampType) {
+            return "NumericOperation";
+        } else if (dataType instanceof TimeType) {
             return "NumericOperation";
         } else if (dataType instanceof StringType) {
             return "StringOperation";
@@ -756,6 +763,10 @@ public class FlutterHelper {
 
     public static boolean isDateType (DataType type) {
         return type instanceof DateType;
+    }
+
+    public static boolean isTimeType (DataType type) {
+        return type instanceof TimeType;
     }
 
     public static boolean isBooleanType (DataType type) {
