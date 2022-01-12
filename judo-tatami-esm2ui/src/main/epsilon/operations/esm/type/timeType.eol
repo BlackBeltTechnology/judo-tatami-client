@@ -1,6 +1,5 @@
-// TODO: JNG-3320 Add TimeInput to UI model
 operation ESM!esm::type::TimeType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
-    var input = new UI!ui::TextInput();
+    var input = new UI!ui::TimeInput();
     return input.fillInput(dataField, attributeType, application, page);
 }
 
@@ -17,18 +16,15 @@ operation ESM!esm::type::TimeType fqName() {
     }
 }
 
-
-// TODO: JNG-3320 Add TimeType to UI model
-operation ESM!esm::type::TimeType createTimeType(application : UI!ui::Application) : UI!ui::data::StringType {
-    var type = new UI!ui::data::StringType();
+operation ESM!esm::type::TimeType createTimeType(application : UI!ui::Application) : UI!ui::data::TimeType {
+    var type = new UI!ui::data::TimeType();
     type.name = self.fqName();
     type.operator = self.mapTypeOperationEnumeration(application);
     application.dataTypes.add(type);
     return type;
 }
 
-// TODO: JNG-3320 Add TimeType to UI model
-operation ESM!esm::type::TimeType mapDataType(application : UI!ui::Application) : UI!ui::data::StringType {
+operation ESM!esm::type::TimeType mapDataType(application : UI!ui::Application) : UI!ui::data::TimeType {
     var type = application.dataTypes.selectOne(t | t.name = self.fqName());
     if (type.isUndefined()) {
         type = self.createTimeType(application);

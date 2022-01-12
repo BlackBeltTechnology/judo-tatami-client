@@ -177,6 +177,15 @@ Widget getFilterInputWidget({
           initialDate: filterStore.filterValue != null ? DateTime.tryParse(filterStore.filterValue).toLocal() : null,
         ),
       );
+    case FilterType.time:
+      return Observer(builder: (_) => JudoTimeInput(
+        col: col,
+        label: filterStore.widgetLabel,
+        onChanged: (value) => filterStore.setFilterValue(value),
+        onSubmitted: (_) => getAction(),
+        initialTime: filterStore.filterValue != null ? filterStore.filterValue : null,
+      ),
+    );
     case FilterType.boolean:
       return Observer(
           builder: (_) => JudoSwitch(
