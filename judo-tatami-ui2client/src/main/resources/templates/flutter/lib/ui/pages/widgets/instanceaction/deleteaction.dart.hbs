@@ -1,5 +1,0 @@
-() async {
-    await pageStore.delete{{ className page.dataElement.target.name }}(targetStore)
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-    navigation.close(targetStore);
-}

@@ -1,7 +1,0 @@
-{{# each (getButtonWidgets container) as |button| }}
-    {{ getLoadingStateName button }} = LoadingState(pageState.setDisabledByLoading);
-{{/ each }}
-
-{{# each page.pageActions as |action| }}
-    {{ getActionLoadingStateName action }} = LoadingState(pageState.setDisabledByLoading);
-{{/ each }}

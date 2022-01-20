@@ -1,0 +1,40 @@
+import 'package:flutter/cupertino.dart';
+
+import '../constants.dart';
+import 'header.dart';
+
+class Wrapper extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const Wrapper({Key? key, required this.title, required this.child})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(defaultPadding),
+        child: Column(
+          children: [
+            Header(title: title),
+            const SizedBox(height: defaultPadding),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  // flex: 5,
+                  child: Column(
+                    children: [
+                      child,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

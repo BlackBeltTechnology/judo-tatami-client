@@ -21,263 +21,58 @@
   factoryExpression: "{#application}"
   pathExpression: >
     'lib/main.dart'
-  templateName: flutter/main.dart.hbs
+  templateName: flutter/lib/main.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/' +
-    'app_theme.dart'
-  templateName: flutter/lib/app_theme.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'full-build.sh'"
-  templateName: flutter/full-build.sh
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/' +
-    'app.dart'
-  templateName: flutter/lib/app.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/' +
-    'app__config.dart'
-  templateName: flutter/lib/app__config.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/' +
-    'app__config__typedefs.dart'
-  templateName: flutter/lib/app__config__typedefs.dart
+  pathExpression: "'lib/constants.dart'"
+  templateName: flutter/lib/constants.dart.hbs
 
 # ========================================
-# Config
+# app
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/config/' +
-    'table_config.dart'
-  templateName: flutter/lib/config/table_config.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#self"
-    - name: ap
-      expression: "#application.actor"
-    - name: dataTypes
-      expression: "#application.dataTypes"
-
-# ========================================
-# error handler
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/error/' +
-    'error_handler.dart'
-  templateName: flutter/lib/error/error_handler.dart.hbs
-
-# ========================================
-# error message
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.dart'"
-  templateName: flutter/lib/error/error_message.dart
-
-# ========================================
-# authentication
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) + '/' +
-    'oauth.dart'
-  templateName: flutter/lib/oauth.dart.hbs
-
-# ========================================
-# stores
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #storeFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/store/package.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "#application.dataElements.?[!isActor]"
-  pathExpression: >
-    #storeClassPath(#self.owner.actor, #self)
-  templateName: flutter/lib/store/model_store.dart.hbs
+    'lib/app/app.dart'
+  templateName: flutter/lib/app/app.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
   pathExpression: >
-    #storeFolderPath(#application.actor) + 'enum_types.dart'
-  templateName: flutter/lib/store/enum_types.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: dataTypes
-      expression: "#application.dataTypes"
+    'lib/app/app_router.dart'
+  templateName: flutter/lib/app/app_router.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/app/header.dart'
+  templateName: flutter/lib/app/header.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/app/side_menu.dart'
+  templateName: flutter/lib/app/side_menu.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: >
+    'lib/app/wrapper.dart'
+  templateName: flutter/lib/app/wrapper.dart.hbs
 
 # ========================================
-# apis
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/package.dart'"
-  templateName: flutter/lib/rest/package.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#application"
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models.dart'"
-  templateName: flutter/lib/rest/api_models.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#application"
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_classes.dart'"
-  templateName: flutter/lib/rest/api_models/rest_classes.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/api_models/rest_serializable.dart'"
-  templateName: flutter/lib/rest/api_models/rest_serializable.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/judo_api_client.dart'"
-  templateName: flutter/lib/rest/judo_api_client.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#application"
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/downloader.dart'"
-  templateName: flutter/lib/rest/downloader/downloader.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/downloader_stub.dart'"
-  templateName: flutter/lib/rest/downloader/downloader_stub.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/mobile_downloader.dart'"
-  templateName: flutter/lib/rest/downloader/mobile_downloader.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/rest/downloader/web_downloader.dart'"
-  templateName: flutter/lib/rest/downloader/web_downloader.dart.hbs
-
-# ========================================
-# repositories
+# l10n
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: >
-    #repositoryFolderPath(#application.actor) + 'repository_filters.dart'
-  templateName: flutter/lib/repositories/repository_filters.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
+  pathExpression: "'lib/l10n/app_en.arb'"
+  templateName: flutter/lib/l10n/app_en.arb
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: >
-    #repositoryFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/repositories/package.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "#application.relationTypes"
-  pathExpression: >
-    #repositoryRelationPath(#application.actor, #self)
-  templateName: flutter/lib/repositories/repository_relation.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: relation
-      expression: "#self"
-
-- overwriteExpression: true
-  factoryExpression: "#application.dataElements.?[!isActor]"
-  pathExpression: >
-    #repositoryClassPath(#application.actor, #self)
-  templateName: flutter/lib/repositories/repository_class.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: class
-      expression: "#self"
-
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #repositoryClassPath(#application.actor, #application.actor)
-  templateName: flutter/lib/repositories/repository_access_point.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #repositoryFolderPath(#application.actor) + 'mapper.dart'
-  templateName: flutter/lib/repositories/repository_store_mapper.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-    - name: classes
-      expression: "#application.dataElements.?[!isActor]"
+  pathExpression: "'l10n.yaml'"
+  templateName: flutter/l10n.yaml.hbs
 
 # ========================================
 # assets
@@ -401,88 +196,13 @@
   copy: true
 
 # ========================================
-# dialogs
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#dialogFactoryExpressionForTables(#application.tables)"
-  pathExpression: >
-    #dialogPath(#self.pageDefinition, #self.dataElement.name)
-  templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
-  templateContext:
-    - name: table
-      expression: "#self"
-    - name: page
-      expression: "#self.pageDefinition"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#dialogFactoryExpressionForLinks(#application.links)"
-  pathExpression: >
-    #dialogPath(#self.pageDefinition, #self.dataElement.name)
-  templateName: flutter/lib/ui/pages/page/select_dialog.dart.hbs
-  templateContext:
-    - name: table
-      expression: "#self"
-    - name: page
-      expression: "#self.pageDefinition"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#dialogFactoryExpressionForTables(#application.tables)"
-  pathExpression: >
-    #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
-  templateName: flutter/lib/ui/pages/page/dialog_tabledatainfo.dart.hbs
-  templateContext:
-    - name: table
-      expression: "#self"
-    - name: page
-      expression: "#self.pageDefinition"
-
-- overwriteExpression: true
-  factoryExpression: "#dialogFactoryExpressionForLinks(#application.links)"
-  pathExpression: >
-    #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
-  templateName: flutter/lib/ui/pages/page/dialog_linktabledatainfo.dart.hbs
-  templateContext:
-    - name: table
-      expression: "#self"
-    - name: page
-      expression: "#self.pageDefinition"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'filter_helper.dart'
-  templateName: flutter/lib/ui/utilities/filter_helper.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'filter_store.dart'
-  templateName: flutter/lib/ui/utilities/filter_store.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'table_helper_store.dart'
-  templateName: flutter/lib/ui/utilities/table_helper_store.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/ui/utilities/package.dart.hbs
-
-# ========================================
 # pages
 # ========================================
 - overwriteExpression: true
   factoryExpression: "#application.pageContainers.?[layoutType.original]"
   pathExpression: >
     #pageStorePath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page.dart.hbs
+  templateName: flutter/lib/app/pages/page.dart.hbs
   templateContext:
     - name: container
       expression: "#self"
@@ -492,428 +212,19 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pages"
-  pathExpression: >
-    #pageStorePackagePath(#self)
-  templateName: flutter/lib/ui/pages/page/package.dart.hbs
-  templateContext:
-    - name: page
-      expression: "#self"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageStoreConfigPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page__config.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageStoreTableConfigPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/table__config_class.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageStoreConfigTypeDefPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page__config__typedefs.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
-  pathExpression: >
-    #pageActionsPath(#self.owner)
-  templateName: flutter/lib/ui/pages/page/page_actions.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-# ========================================
-# page body
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[!layoutType.original]"
-  pathExpression: >
-    #pageBodyPath(#self.owner, #self.layoutType.name)
-  templateName: flutter/lib/ui/pages/page/page_body.dart.hbs
-  templateContext:
-    - name: container
-      expression: "#self"
-    - name: page
-      expression: "#self.owner"
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "#application"
-  pathExpression: >
-    #pagesFolderPath(#application.actor) + 'package.dart'
-  templateName: flutter/lib/ui/pages/package.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#self"
-
-# ========================================
-# tables
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.tables.?[!pageContainer.layoutType.original]"
-  pathExpression: >
-    #tablePath(#self.pageDefinition, #self.pageContainer.layoutType.name, #self.dataElement.name)
-  templateName: flutter/lib/ui/pages/page/tabledatainfo.dart.hbs
-  templateContext:
-    - name: table
-      expression: "#self"
-    - name: page
-      expression: "#self.pageDefinition"
-
-# ========================================
-# routes
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/routes/router.dart'
-  templateName: flutter/lib/ui/routes/router.dart.hbs
-  templateContext:
-    - name: layout
-      expression: "#self"
-
-# ========================================
-# guards
-# ========================================
-- overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/guards/auth_guard.dart'
-  templateName: flutter/lib/ui/guards/auth_guard.dart.hbs
-
-# ========================================
-# auth
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/auth/auth.dart'
-  templateName: flutter/lib/auth/auth.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/auth/auth_stub.dart'
-  templateName: flutter/lib/auth/auth_stub.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/auth/mobile_auth.dart'
-  templateName: flutter/lib/auth/mobile_auth.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/auth/web_auth.dart'
-  templateName: flutter/lib/auth/web_auth.dart.hbs
-
-# ========================================
-# drawer
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/drawer_items.dart'
-  templateName: flutter/lib/ui/drawer_items.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/drawer_items__config.dart'
-  templateName: flutter/lib/ui/drawer_items__config.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "#application"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/widgets/user.dart'
-  templateName: flutter/lib/ui/widgets/user.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#self"
-
-- overwriteExpression: true
-  factoryExpression: "#application"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/widgets/app_name_and_slogan.dart'
-  templateName: flutter/lib/ui/widgets/app_name_and_slogan.dart.hbs
-  templateContext:
-    - name: application
-      expression: "#self"
-
-# ========================================
-# navigation registry
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_registry.dart'
-  templateName: flutter/lib/ui/navigation/navigation_registry.dart.hbs
-  templateContext:
-    - name: layout
-      expression: "#self"
-
-# ========================================
-# navigation store
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "#application.layoutTypes.?[original]"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_store.dart'
-  templateName: flutter/lib/ui/navigation/navigation_store.dart.hbs
-  templateContext:
-    - name: layout
-      expression: "#self"
-
-# ========================================
-# navigation service
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_service.dart'
-  templateName: flutter/lib/ui/navigation/navigation_service.dart.hbs
-
-# ========================================
-# page navigation
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/page_navigation.dart'
-  templateName: flutter/lib/ui/navigation/page_navigation.dart.hbs
-
-# ========================================
-# navigation state
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/navigation/navigation_state.dart'
-  templateName: flutter/lib/ui/navigation/navigation_state.dart.hbs
-
-# ========================================
-# scaffold
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/ui/scaffold.dart'
-  templateName: flutter/lib/ui/scaffold.dart.hbs
-
-# ========================================
-# settings
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #pagesFolderPath(#application.actor) + 'settings.dart'
-  templateName: flutter/lib/ui/pages/settings.dart.hbs
-
-# ========================================
-# error page
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #pagesFolderPath(#application.actor) + 'error_page.dart'
-  templateName: flutter/lib/ui/pages/error_page.dart.hbs
-
-# ========================================
-# blank page
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #pagesFolderPath(#application.actor) + 'blank_page.dart'
-  templateName: flutter/lib/ui/pages/blank_page.dart.hbs
-
-# ========================================
-# injector
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/injector/injector.dart'
-  templateName: flutter/lib/injector/injector.dart.hbs
-
-# ========================================
-# l10n
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'lib/' +
-    #path(#application.actor.name) +
-    '/l10n/app_localizations.dart'
-  templateName: flutter/lib/l10n/app_localizations.dart.hbs
-
-# ========================================
-# test
-# ========================================
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    'test/widget_test.dart'
-  templateName: flutter/test/widget_test.dart.hbs
+  pathExpression: "'lib/app/pages/dashboard/dashboard.dart'"
+  templateName: flutter/lib/app/pages/dashboard/dashboard.dart.hbs
 
 # ========================================
 # utilities
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/interceptor_utils.dart'"
-  templateName: flutter/lib/utilities/interceptor_utils.dart
+  pathExpression: "'lib/utils/menu_controller.dart'"
+  templateName: flutter/lib/utils/menu_controller.dart.hbs
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/rest_request_update_filter_interceptor.dart'"
-  templateName: flutter/lib/utilities/rest_request_update_filter_interceptor.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/constants.dart'"
-  templateName: flutter/lib/utilities/constants.dart
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/info.dart'"
-  templateName: flutter/lib/utilities/info.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/navigation.dart'"
-  templateName: flutter/lib/utilities/navigation.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/navigationitem_to_theme.dart'"
-  templateName: flutter/lib/utilities/navigationitem_to_theme.dart.hbs
-  templateContext:
-    - name: ap
-      expression: "#application.actor"
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/string_extension.dart'"
-  templateName: flutter/lib/utilities/string_extension.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/url_util.dart'"
-  templateName: flutter/lib/utilities/url_util.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/utilities/package.dart'"
-  templateName: flutter/lib/utilities/package.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/page_state.dart'"
-  templateName: flutter/lib/ui/utilities/page_state.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: >
-    #utilitiesFolderPath(#application.actor) + 'page_actions.dart'
-  templateName: flutter/lib/ui/utilities/page_actions.dart.hbs
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_store.dart'"
-  templateName: flutter/lib/ui/utilities/tab_store.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/tab_service.dart'"
-  templateName: flutter/lib/ui/utilities/tab_service.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_service.dart'"
-  templateName: flutter/lib/ui/utilities/table_service.dart
-  copy: true
-
-- overwriteExpression: true
-  factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/ui/utilities/table_utility.dart'"
-  templateName: flutter/lib/ui/utilities/table_utility.dart.hbs
+  pathExpression: "'lib/utils/responsive.dart'"
+  templateName: flutter/lib/utils/responsive.dart.hbs

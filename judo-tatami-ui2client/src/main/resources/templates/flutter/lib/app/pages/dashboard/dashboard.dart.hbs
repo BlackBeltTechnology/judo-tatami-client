@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+
+import '../../wrapper.dart';
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({Key? key}) : super(key: key);
+
+  final String title = 'List';
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  @override
+  Widget build(BuildContext context) {
+    return Wrapper(
+      title: 'Dashboard',
+      child: Column(
+        children: [
+          Title(title: 'Dashboard', color: Colors.black, child: Container()),
+          const Text('Dashboard!'),
+        ],
+      ),
+    );
+  }
+}
