@@ -120,7 +120,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (relationType.getIsSetable()) {
-            self.actions.add(mapSetAction(relationType, self, "Select", "link", UI!ui::ActionType#PAGE));
+            self.actions.add(mapSetAction(relationType, self, "Clear", "delete-outline", UI!ui::ActionType#PAGE));
         }
         if (relationType.getIsUnsetable()) {
             self.actions.add(mapUnsetAction(relationType, self, "Unselect", "link_off", UI!ui::ActionType#PAGE));
