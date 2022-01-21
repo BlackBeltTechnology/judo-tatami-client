@@ -31,6 +31,9 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                 {{# if (isSortableDataType column.attributeType.dataType) }}
                 onSort: onSort,
                 {{/ if }}
+                {{# if (isNumericType column.attributeType.dataType) }}
+                    numeric: true,
+                {{/if}}
             ),
             {{/ each }}
             {{# if (isEmptyList table.actions) }}

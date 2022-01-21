@@ -28,6 +28,9 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
                 {{# if (isSortableDataType part.attributeType.dataType) }}
                 onSort: onSort,
                 {{/ if }}
+                {{# if (isNumericType column.attributeType.dataType) }}
+                    numeric: true,
+                {{/if}}
             ),
             {{/ each }}
         ];
