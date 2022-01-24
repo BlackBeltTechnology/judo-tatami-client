@@ -76,8 +76,8 @@ Observer(builder: (_) {
                             {{> flutter/lib/ui/pages/widgets/instanceaction/addaction.dart.hbs navigation=navigation action=action page=page }}
                         {{/ if }}
                         
-                        {{# if action.isSetAction }}
-                            {{> flutter/lib/ui/pages/widgets/instanceaction/setaction.dart.hbs navigation=navigation action=action page=page }}
+                        {{# if action.isClearAction }}
+                            {{> flutter/lib/ui/pages/widgets/instanceaction/clearaction.dart.hbs navigation=navigation action=action page=page }}
                         {{/ if }}
                         
                         {{# if action.isUnsetAction }}

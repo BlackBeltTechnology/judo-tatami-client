@@ -68,6 +68,10 @@ Observer(builder: (_) {
                     {{# if action.isSetAction }}
                         {{> flutter/lib/ui/pages/widgets/aggregationaction/setaction.dart.hbs action=action page=page relation=relation }}
                     {{/ if }}
+
+                    {{# if action.isClearAction }}
+                        {{> flutter/lib/ui/pages/widgets/aggregationaction/clearaction.dart.hbs action=action page=page relation=relation }}
+                    {{/ if }}
                     
                     {{# if action.isUnsetAction }}
                         {{> flutter/lib/ui/pages/widgets/aggregationaction/unsetaction.dart.hbs action=action page=page relation=relation }}

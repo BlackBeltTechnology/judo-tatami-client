@@ -1,0 +1,8 @@
+() async {
+    {{# if relation.isSetable }}
+        pageStore.set{{ fqClass relation.name }}(targetStore, [])
+            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    {{ else }}
+        targetStore.set{{ fqClass relation.name }}([]);
+    {{/ if }}
+}

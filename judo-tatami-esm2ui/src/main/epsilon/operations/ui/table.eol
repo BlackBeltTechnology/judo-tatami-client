@@ -19,28 +19,28 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
             }
             
             if (allRowActions) {
-                self.createRemoveAddSetActions(relationType, pageDefinition);
+                self.createRemoveAddClearActions(relationType, pageDefinition);
             }
         }
         
         if (pageType == UI!ui::PageType#CREATE) {
             if (not self.disabled) {
                 self.createRemoveAction(relationType, pageDefinition);
-                self.createSetAction(relationType, pageDefinition);
+                self.createClearAction(relationType, pageDefinition);
                 self.createAddAction(relationType, pageDefinition);
             }
         }
         
         if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
             if (not self.disabled) {
-                self.createRemoveAddSetActions(relationType, pageDefinition);
+                self.createRemoveAddClearActions(relationType, pageDefinition);
             }
         }
         // **** INPUT PAGE:
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
             if (not self.disabled and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
                 self.createRemoveAction(relationType, pageDefinition);
-                self.createSetAction(relationType, pageDefinition);
+                self.createClearAction(relationType, pageDefinition);
                 self.createAddAction(relationType, pageDefinition);
             }
             //TODO: review behaviour of transient relations on input pages
@@ -73,13 +73,13 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
     }
 }
 
-//to many relations Set, Remove, Add actions are applicable (Unset is only applicable to single relation)
-operation UI!ui::Table createRemoveAddSetActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
+//to many relations Clear, Remove, Add actions are applicable (Unset is only applicable to single relation)
+operation UI!ui::Table createRemoveAddClearActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     if (relationType.getIsRemovable()) {
         self.createRemoveAction(relationType, pageDefinition);
     }
     if (relationType.getIsSetable()) {
-        self.createSetAction(relationType, pageDefinition);
+        self.createClearAction(relationType, pageDefinition);
     }
     if (relationType.getIsAddable()) {
         self.createAddAction(relationType, pageDefinition);
@@ -93,9 +93,9 @@ operation UI!ui::Table createRemoveAction(relationType : UI!ui::data::RelationTy
     pageDefinition.actions.add(action);
 }
 
-//adding set action to table
-operation UI!ui::Table createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
-    var action = mapSetAction(relationType, pageDefinition, "Select", "link", UI!ui::ActionType#TABLE);
+//adding clear action to table
+operation UI!ui::Table createClearAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
+    var action = mapClearAction(relationType, pageDefinition, "Remove All", "link_off", UI!ui::ActionType#TABLE);
     pageDefinition.actions.add(action);
     self.actions.add(action);
 }
