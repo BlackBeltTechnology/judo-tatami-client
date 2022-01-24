@@ -280,6 +280,9 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     if (self.isKindOf(UI!ui::SetAction)) {
         actionName = "Set";
     }
+    if (self.isKindOf(UI!ui::ClearAction)) {
+        actionName = "Remove All";
+    }
     if (self.isKindOf(UI!ui::UnsetAction)) {
         actionName = "Unset";
     }
