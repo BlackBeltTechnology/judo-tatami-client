@@ -10,6 +10,8 @@ Every Flutter project has a runtime dependency on critical assets, e.g.: `canvas
 etc. Without these no Flutter application is operational. Our/your problem is/could be that by design, the Flutter team
 didn't put these artifacts into the build process, and Flutter apps fetch such sources from the internet at runtime.
 
+https://github.com/flutter/flutter/issues/70101
+
 In highly secure environments this causes apps to crash.
 
 == Compile Flutter apps for Offline environments
