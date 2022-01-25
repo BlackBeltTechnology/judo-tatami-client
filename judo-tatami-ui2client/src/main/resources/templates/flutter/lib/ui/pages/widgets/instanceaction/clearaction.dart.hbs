@@ -1,0 +1,4 @@
+() async {
+    pageStore.set{{ fqClass page.dataElement.name }}(ownerStore, [])
+        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+}

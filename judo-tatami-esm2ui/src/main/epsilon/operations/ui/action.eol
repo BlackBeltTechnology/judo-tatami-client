@@ -161,6 +161,18 @@ operation createSetAction(dataElement : UI!ui::data::DataElement, label: String,
        return ret;
 }
 
+//clear
+operation mapClearAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::ClearAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::ClearAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       return action.isDefined() ? action : createClearAction(dataElement, label, icon, type);
+}
+
+operation createClearAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::ClearAction {
+       var ret = new UI!ui::ClearAction();
+       ret.setActionData(dataElement, label, icon, type);
+       return ret;
+}
+
 //unset
 operation mapUnsetAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::UnsetAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::UnsetAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -267,6 +279,9 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     }
     if (self.isKindOf(UI!ui::SetAction)) {
         actionName = "Set";
+    }
+    if (self.isKindOf(UI!ui::ClearAction)) {
+        actionName = "Remove All";
     }
     if (self.isKindOf(UI!ui::UnsetAction)) {
         actionName = "Unset";

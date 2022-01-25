@@ -49,6 +49,7 @@ class {{ pageActionsClassName page }} extends PageActions {
 
     {{# each page.pageActions as |action| }}
         {{# unless action.isBackAction }}
+        {{# unless action.isSetAction }}
         list.add({{# if action.isFilterAction }}JudoAppBarPopupButton{{ else }}JudoAppBarButton{{/ if }}(
         {{# if (isActionNotNavigateToPage action) }}
             loadingState: pageStore.{{ getActionLoadingStateName action }},
@@ -99,8 +100,8 @@ class {{ pageActionsClassName page }} extends PageActions {
                     {{> flutter/lib/ui/pages/widgets/instanceaction/addaction.dart.hbs navigation=navigation action=action page=page }},
                 {{/ if }}
 
-                {{# if action.isSetAction }}
-                    {{> flutter/lib/ui/pages/widgets/instanceaction/setaction.dart.hbs navigation=navigation action=action page=page }},
+                {{# if action.isClearAction }}
+                    {{> flutter/lib/ui/pages/widgets/instanceaction/clearaction.dart.hbs navigation=navigation action=action page=page }},
                 {{/ if }}
 
                 {{# if action.isUnsetAction }}
@@ -117,6 +118,7 @@ class {{ pageActionsClassName page }} extends PageActions {
             {{/ if }}
         {{/ unless }}            
         ));
+        {{/ unless }}
         {{/ unless }}
     {{/ each }}
         if (pageConfig.extendActions != null) {
