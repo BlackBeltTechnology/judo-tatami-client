@@ -15,6 +15,15 @@
   templateName: flutter/README.md.hbs
 
 # ========================================
+# offline support
+# ========================================
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'bundle-flutter-offline.py'"
+  templateName: flutter/bundle-flutter-offline.py
+
+# ========================================
 # main
 # ========================================
 - overwriteExpression: true
