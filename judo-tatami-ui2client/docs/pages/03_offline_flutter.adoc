@@ -1,0 +1,63 @@
+= Offline Flutter
+ifndef::env-site,env-github[]
+include::_attributes.adoc[]
+endif::[]
+// Settings
+:idprefix:
+:idseparator: -
+
+Every Flutter project has a runtime dependency on critical assets, e.g.: `canvaskit.js`, `canvaskit.wasm`,
+etc. Without these no Flutter application is operational. Our/your problem is/could be that by design, the Flutter team
+didn't put these artifacts into the build process, and Flutter apps fetch such sources from the internet at runtime.
+
+In highly secure environments this causes apps to crash.
+
+== Compile Flutter apps for Offline environments
+
+The JUDO pipeline generates a Python script (`bundle-flutter-offline.py`) under every Flutter app it generates (next to
+the `flutter.yaml` file).
+
+This script can be used to fetch the necessary sources, and replace references in the generated Flutter code.
+
+By default, running this script is **NOT PART** of the build process, but developers can add the necessary step in
+any/every application's `pom.xml` file. Ideally at the end of the `create-release-dist` profile.
+
+**Example:**
+
+```xml
+<profile>
+    <id>create-release-dist</id>
+    <activation>
+        <property>
+            <name>!skipDist</name>
+        </property>
+    </activation>
+    <build>
+        <plugins>
+        <!-- ... -->
+            <!-- Offline Flutter Support -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>offline-flutter</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>python3</executable>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <arguments>
+                                <argument>bundle-flutter-offline.py</argument>
+                            </arguments>
+
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</profile>
+```
