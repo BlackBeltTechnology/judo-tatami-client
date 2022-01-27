@@ -133,10 +133,13 @@ operation UI!ui::Table addCallOperationActions(relationType : UI!ui::data::Relat
         var targetViewPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#VIEW and p.getRelationType() == relationType);
         if (targetViewPage.isDefined()) {
             for (action in targetViewPage.actions.select(a | a.isKindOf(UI!ui::CallOperationAction) and a.type <> UI!ui::ActionType#ROW)) {
-                var clone = ecoreUtil.copy(action);
-                clone.type = UI!ui::ActionType#ROW;
-                self.rowActions.add(clone);
-                pageDefinition.actions.add(clone);
+                var rowAction = pageDefinition.actions.selectOne(a | a.isKindOf(UI!ui::CallOperationAction) and a.dataElement == action.dataElement and a.type == UI!ui::ActionType#ROW);
+                if (rowAction.isUndefined()) {
+                    rowAction = ecoreUtil.copy(action);
+                    rowAction.type = UI!ui::ActionType#ROW;
+                    pageDefinition.actions.add(rowAction);
+                }
+                self.rowActions.add(rowAction);
             }
         } else {
             log.warn("No view page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
