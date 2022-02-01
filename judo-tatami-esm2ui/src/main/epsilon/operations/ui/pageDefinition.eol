@@ -120,7 +120,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         }
         
         if (relationType.getIsClearable() and relationType.isCollection) {
-            self.actions.add(mapClearAction(relationType, self, "Remove All", "link_off", UI!ui::ActionType#PAGE));
+            self.actions.add(mapClearAction(relationType, self, "Clear", "link_off", UI!ui::ActionType#PAGE));
         }
         if (relationType.getIsSetable()) {
             self.actions.add(mapSetAction(relationType, self, "Select", "link", UI!ui::ActionType#PAGE));

@@ -304,6 +304,11 @@ public class FlutterL10NHelper {
                 L10N.builder()
                         .name("No results")
                         .message("No results")
+                        .build(),
+
+                L10N.builder()
+                        .name("Clear")
+                        .message("Clear")
                         .build()
         );
     }
