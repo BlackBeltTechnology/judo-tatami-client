@@ -145,6 +145,7 @@ public class FlutterHelper {
         context.registerFunction("mainAxisSize", FlutterHelper.class.getDeclaredMethod("mainAxisSize", new Class[]{Flex.class}));
         context.registerFunction("dartType", FlutterHelper.class.getDeclaredMethod("dartType", new Class[]{DataType.class}));
         context.registerFunction("filterDataType", FlutterHelper.class.getDeclaredMethod("filterDataType", new Class[]{DataType.class}));
+        context.registerFunction("filterDataTypeByAttribute", FlutterHelper.class.getDeclaredMethod("filterDataTypeByAttribute", new Class[]{AttributeType.class}));
         context.registerFunction("dataTypeToOperationType", FlutterHelper.class.getDeclaredMethod("dataTypeToOperationType", new Class[]{DataType.class}));
         context.registerFunction("getDistinctDataTypes", FlutterHelper.class.getDeclaredMethod("getDistinctDataTypes", new Class[]{EList.class}));
         context.registerFunction("isDataTypeFilterable", FlutterHelper.class.getDeclaredMethod("isDataTypeFilterable", new Class[]{DataType.class}));
@@ -717,6 +718,29 @@ public class FlutterHelper {
         } else if (dataType instanceof StringType) {
             return "string";
         } else if (dataType instanceof EnumerationType) {
+            return "enumeration";
+        } else {
+            return "string";
+        }
+    }
+
+    public static String filterDataTypeByAttribute(AttributeType attribute) {
+        if (attribute.getDataType() instanceof NumericType) {
+            return "numeric";
+        } else if (attribute.getDataType() instanceof BooleanType) {
+            if (attribute.isIsRequired()) {
+                return "boolean";
+            }
+            return "trinaryLogic";
+        } else if (attribute.getDataType() instanceof TimeType) {
+            return "time";
+        } else if (attribute.getDataType() instanceof DateType) {
+            return "date";
+        } else if (attribute.getDataType() instanceof TimestampType) {
+            return "dateTime";
+        } else if (attribute.getDataType() instanceof StringType) {
+            return "string";
+        } else if (attribute.getDataType() instanceof EnumerationType) {
             return "enumeration";
         } else {
             return "string";

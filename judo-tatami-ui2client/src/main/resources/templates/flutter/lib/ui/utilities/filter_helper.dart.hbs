@@ -99,8 +99,9 @@ Widget getOperationsIconButton(BuildContext context, FilterStore filterStore, Pa
 
   switch(filterStore.filterType){
     {{# each (getDistinctDataTypes application.dataTypes) as |dataType| }}
-    case FilterType.{{ filterDataType dataType }}:
-        return iconDropDownWidget<{{ dataTypeToOperationType dataType }}>(context, filterStore, {{ dataTypeToOperationType dataType }}.values, pageState);
+        {{# if (isBooleanType dataType) }}case FilterType.trinaryLogic:{{/ if }}
+        case FilterType.{{ filterDataType dataType }}:
+            return iconDropDownWidget<{{ dataTypeToOperationType dataType }}>(context, filterStore, {{ dataTypeToOperationType dataType }}.values, pageState);
     {{/ each }}
     default:
       return Container();
@@ -213,6 +214,24 @@ Widget getFilterInputWidget({
                   value: value,
                   child: Text(AppLocalizations.of(context).lookUpValue(context, value.toString().split('.').last))
               ),
+          )
+      );
+    case FilterType.trinaryLogic:
+      return Observer(
+          builder: (_) => JudoComboBox<bool>(
+            col: 1,
+            trinaryLogic: true,
+            label: filterStore.widgetLabel,
+            onChanged: (value) {
+              filterStore.setFilterValue(value);
+              getAction();
+            },
+            items: trinaryLogicMap.keys.toList(),
+            value: filterStore.filterValue,
+            dropdownMenuShow: (value) => new DropdownMenuItem<bool>(
+                value: value,
+                child: new Text(AppLocalizations.of(context).lookUpValue(context, trinaryLogicMap[value]))
+            ),
           )
       );
     default:

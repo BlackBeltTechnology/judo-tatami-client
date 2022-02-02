@@ -79,11 +79,11 @@ abstract class _{{ storeClassName self }} with Store {
   {{# each attributes }}
 
   @observable
-  {{# if (isBooleanDataType dataType) }}
-  {{ dartType dataType }} {{ variable name }} = false;
-  {{ else }}
-  {{ dartType dataType }} {{ variable name }};
-  {{/ if }}
+  {{# and (isBooleanDataType dataType) isRequired }}
+        {{ dartType dataType }} {{ variable name }} = false;
+      {{ else }}
+        {{ dartType dataType }} {{ variable name }};
+      {{/ and }}
   {{/ each }}
 
   // Relations
