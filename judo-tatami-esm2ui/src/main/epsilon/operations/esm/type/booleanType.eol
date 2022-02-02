@@ -1,5 +1,10 @@
 operation ESM!esm::type::BooleanType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
-    var input = new UI!ui::Switch();
+    var input;
+    if (attributeType.isRequired) {
+        input = new UI!ui::Switch();
+    } else {
+        input = new UI!ui::TrinaryLogicCombo();
+    }
     input.fillInput(dataField, attributeType, application, page);
     return input;
 }
