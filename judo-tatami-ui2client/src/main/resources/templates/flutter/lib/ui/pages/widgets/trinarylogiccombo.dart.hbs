@@ -1,5 +1,5 @@
-{{~ log 'Enumeration combo generation for' (variable application.name) '-' (fqClass page.name)'page' label level='debug' }}
-{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" enumerationcombo.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
+{{~ log 'Trinary logic combo generation for' (variable application.name) '-' (fqClass page.name)'page' label level='debug' }}
+{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" trinarylogiccombo.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
 Observer(
     builder: (_) => JudoComboBox<bool>(
         key: {{# if (isViewTypePage page) }}UniqueKey(){{ else }}inputWidgetKeyMap['{{ variable name }}']{{/ if }},
