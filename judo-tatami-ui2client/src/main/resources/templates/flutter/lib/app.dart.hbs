@@ -210,7 +210,7 @@ class _{{ fqClass application.name }}DrawerState extends State<{{ fqClass applic
                                                                 leading: Icon(Icons.login),
                                                                 title: Text(AppLocalizations.of(context).lookUpValue(context, 'Login')),
                                                                 onTap: () {
-                                                                    _auth.login();
+                                                                    _auth.manualLogin();
                                                                 },
                                                             )
                                                     ) : Container(),
