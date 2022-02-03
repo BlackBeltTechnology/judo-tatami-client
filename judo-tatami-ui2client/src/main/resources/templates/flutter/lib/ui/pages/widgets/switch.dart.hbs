@@ -6,7 +6,7 @@ Observer(
         order: {{ order }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if (isPageValidatable page) }}
-        errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
+            errorMessage: pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'].message,
         {{/ if }}
         {{# if hiddenBy }}
             hidden: (targetStore?.{{ variable hiddenBy.name }}) ?? false,
@@ -17,23 +17,22 @@ Observer(
             disabled: !((targetStore?.{{ variable enabledBy.name }}) ?? false),
         {{/ if }}
         {{# if this.label }}
-        label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
+            label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
         {{/ if }}
         {{# if this.icon }}
-        icon: Icon(getIconByString('{{ this.icon.name }}')),
+            icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
         initialValue: targetStore.{{ variable attributeType.name }},
         {{# if isReadOnly }}readOnly: true,{{/ if }}
         {{# unless (isViewTypePage page) }}
-        {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
-        onChanged: (value) {
-            targetStore.set{{ className attributeType.name }}(value);
-            {{# unless attributeType.isReadOnly }}
-                if (pageConfig.post{{ className attributeType.name }}Changed != null) {
-                    pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
-                }
-            {{/ unless }}
-        },
+            onChanged: (value) {
+                targetStore.set{{ className attributeType.name }}(value);
+                {{# unless attributeType.isReadOnly }}
+                    if (pageConfig.post{{ className attributeType.name }}Changed != null) {
+                        pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
+                    }
+                {{/ unless }}
+            },
         {{/ unless }}
     ),
 ),
