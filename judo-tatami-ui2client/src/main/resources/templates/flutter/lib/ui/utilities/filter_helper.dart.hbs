@@ -56,25 +56,23 @@ List<Widget> rowWrappedFilterWidgets = filterStoreList.map<Widget>((filterStore)
     return JudoRow(
       col: 1,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
-          child: getOperationsIconButton(context, filterStore, pageState),
-        ),
+        Center(child: getOperationsIconButton(context, filterStore, pageState)),
         getFilterInputWidget(context: context, filterStore: filterStore, getAction: getAction),
-        Padding(
-          padding: const EdgeInsets.only(top: 6), // it's necessary to be centered relative to the input
+        Center(
           child: Observer(
               builder: (_) => JudoButtonWidget(
-                                icon: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary,),
-                                disabled: pageState.disabledByLoading || false,
-                                outlined: true,
-                                onPressed: () async {
-                                    filterStoreList.remove(filterStore);
-                                    await getAction();
-                                }
-                    )        )
-                )
-            ],
+                  icon: Icon(
+                    Icons.close,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                  disabled: pageState.disabledByLoading || false,
+                  outlined: true,
+                  onPressed: () async {
+                    filterStoreList.remove(filterStore);
+                    await getAction();
+                  })),
+        ),
+      ],
     );
   }).toList();
 
