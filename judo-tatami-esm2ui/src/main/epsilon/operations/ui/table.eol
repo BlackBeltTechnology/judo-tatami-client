@@ -38,18 +38,11 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         }
         // **** INPUT PAGE:
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
-            if (not self.disabled and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
+            if (not self.disabled and relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
                 self.createRemoveAction(relationType, pageDefinition);
                 self.createClearAction(relationType, pageDefinition);
                 self.createAddAction(relationType, pageDefinition);
             }
-            //TODO: review behaviour of transient relations on input pages
-            /*if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
-                var buttonGroup : UI!ui::Flex = self.createActionButtonGroupForTable();
-                self.createCreateAction(relationType, application, preview, buttonGroup);
-                self.createViewActionForTransientInput(relationType, application);
-                self.createDeleteAction(relationType);
-            }*/
         }
         // **** OUTPUT PAGE:
         if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
