@@ -31,6 +31,9 @@ Observer(
         onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.tryParse(value)),
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
+                {{# if attributeType.isRequired }}
+                    validateMissingRequiredAttribute(context, pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'], targetStore.{{ variable attributeType.name }});
+                {{/ if }}
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
                     pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }
