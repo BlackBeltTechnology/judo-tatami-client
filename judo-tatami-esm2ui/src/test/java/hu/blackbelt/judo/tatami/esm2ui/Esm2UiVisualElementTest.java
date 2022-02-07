@@ -109,6 +109,7 @@ import hu.blackbelt.judo.meta.ui.PasswordInput;
 import hu.blackbelt.judo.meta.ui.SaveAction;
 import hu.blackbelt.judo.meta.ui.Spacer;
 import hu.blackbelt.judo.meta.ui.Switch;
+import hu.blackbelt.judo.meta.ui.TrinaryLogicCombo;
 import hu.blackbelt.judo.meta.ui.TabController;
 import hu.blackbelt.judo.meta.ui.Table;
 import hu.blackbelt.judo.meta.ui.Text;
@@ -883,6 +884,8 @@ public class Esm2UiVisualElementTest {
         DataMember numericAttribute = newDataMemberBuilder().withName("numeric").withDataType(numeric)
                 .withMemberType(MemberType.STORED).build();
         DataMember booleanAttribute = newDataMemberBuilder().withName("boolean").withDataType(booleanType)
+                .withMemberType(MemberType.STORED).withRequired(true).build();
+        DataMember trinaryLogicAttribute = newDataMemberBuilder().withName("trinaryLogic").withDataType(booleanType)
                 .withMemberType(MemberType.STORED).build();
         DataMember dateAttribute = newDataMemberBuilder().withName("date").withDataType(dateType)
                 .withMemberType(MemberType.STORED).build();
@@ -917,7 +920,7 @@ public class Esm2UiVisualElementTest {
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withAttributes(passwordAttribute, stringAttribute1, stringAttribute2, stringAttribute3, stringAttribute4, numericAttribute, booleanAttribute)
+                .withAttributes(passwordAttribute, stringAttribute1, stringAttribute2, stringAttribute3, stringAttribute4, numericAttribute, booleanAttribute, trinaryLogicAttribute)
                 .build();
         e1.setMappedEntity(e1);
         e1.addGeneralization(e0);
@@ -954,6 +957,9 @@ public class Esm2UiVisualElementTest {
         DataField dataFieldSwitch = newDataFieldBuilder().withName(booleanAttribute.getName()).withLabel(booleanAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(booleanAttribute)).withDataFeature(booleanAttribute).withCol(3)
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
+        DataField dataFieldTrinaryLogicCombo = newDataFieldBuilder().withName(trinaryLogicAttribute.getName()).withLabel(trinaryLogicAttribute.getName().toUpperCase())
+                .withIconName(SimpleOrderModel.getIconName(trinaryLogicAttribute)).withDataFeature(trinaryLogicAttribute).withCol(3)
+                .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldDate = newDataFieldBuilder().withName(dateAttribute.getName()).withLabel(dateAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(dateAttribute)).withDataFeature(dateAttribute).withCol(3)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -984,7 +990,7 @@ public class Esm2UiVisualElementTest {
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldSwitch, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
-                                divider, icon, placeholder, textField, operationForm)
+                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo)
                         .build()
                 ).build();
         
@@ -1076,6 +1082,17 @@ public class Esm2UiVisualElementTest {
         assertEquals(uiE1.get(), uiSwitch.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiSwitch.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiSwitch.get().getStretch());
+
+        final Optional<TrinaryLogicCombo> uiTrinaryLogicCombo = flexFromView.getChildren().stream().filter(c -> c instanceof TrinaryLogicCombo)
+                .map(f -> (TrinaryLogicCombo) f).filter(f -> f.getName().equals(dataFieldTrinaryLogicCombo.getName())).findAny();
+        assertTrue(uiTrinaryLogicCombo.isPresent());
+        assertEquals(3d, uiTrinaryLogicCombo.get().getCol());
+        assertEquals(1d, uiTrinaryLogicCombo.get().getRow());
+        assertEquals(model.getName() + "." + booleanType.getName(), uiTrinaryLogicCombo.get().getAttributeType().getDataType().getName());
+        assertEquals(trinaryLogicAttribute.getName(), uiTrinaryLogicCombo.get().getAttributeType().getName());
+        assertEquals(uiE1.get(), uiTrinaryLogicCombo.get().getAttributeType().eContainer());
+        assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiTrinaryLogicCombo.get().getFit());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiTrinaryLogicCombo.get().getStretch());
         
         final Optional<DateInput> uiDateInput = flexFromView.getChildren().stream().filter(c -> c instanceof DateInput)
                 .map(f -> (DateInput) f).filter(f -> f.getName().equals(dataFieldDate.getName())).findAny();

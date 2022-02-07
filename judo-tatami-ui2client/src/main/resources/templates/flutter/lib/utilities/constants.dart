@@ -42,4 +42,11 @@ const Map<String, String> defaultFilterOperation = {
   'date' : 'greaterThan',
   'time' : 'greaterThan',
   'dateTime' : 'greaterThan',
+  'trinaryLogic': 'equals',
+};
+
+const Map<bool, String> trinaryLogicMap = {
+  true: 'Yes',
+  false: 'No',
+  null: 'Unknown',
 };

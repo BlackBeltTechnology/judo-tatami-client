@@ -19,7 +19,7 @@ abstract class _{{ dialogStoreClassName page relation.name }} with Store {
 
     final List<FilterStore> selectableFilters = [
     {{# each table.filters as |filter| }}
-        FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
+        FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataTypeByAttribute filter.attributeType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
     {{/ each }}
     ];
 

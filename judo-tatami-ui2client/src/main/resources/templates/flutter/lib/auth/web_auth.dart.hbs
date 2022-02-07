@@ -138,6 +138,11 @@ class WebAuth implements Auth {
     }
   }
 
+  Future<void> manualLogin() async {
+    html.window.sessionStorage.clear();
+    await this.login();
+  }
+
   AuthInfoStore getAuthInfo() {
     return _authInfo;
   }
