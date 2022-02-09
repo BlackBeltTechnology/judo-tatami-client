@@ -1,0 +1,4 @@
+/// GET UPDATE RANGE FOR {{ variable operation.name }}
+Future<List<{{ storeClassName operation.input.target }}>> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}RangeOf{{ fqClass operation.name }}({{ storeClassName relation.target }} target, { String sortColumn, bool sortAscending, List<FilterStore> filterStoreList, int queryLimit, String mask, {{ storeClassName operation.input.target }} lastItem, bool reverse }) async {
+    return await locator<{{ repositoryClassName application.actor }}>().{{ fqVariable relation.target.name }}RangeOf{{ fqClass operation.name }}(target, sortColumn: sortColumn, sortAscending: sortAscending, filterStoreList: filterStoreList, queryLimit: queryLimit, mask: mask, lastItem: lastItem, reverse: reverse);
+}
