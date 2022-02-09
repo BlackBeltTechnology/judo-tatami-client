@@ -63,10 +63,15 @@ part 'page_actions.dart';
   {{/ each }}
 {{/ each }}
 
+{{# each (getMappedInputActions page) as |action| }}
+    part '{{ dialogFileNameForOperations action.operation }}';
+    part '{{ dialogTableFileNameForOperations action.operation }}';
+{{/ each }}
+
 {{# each containers as |container| }}
   {{# unless container.layoutType.original }}
 part '{{ pageBodyFileName container.layoutType.name }}';
-    {{# each tables as |table| }}
+    {{# each (relationTypeTables tables) as |table| }}
 part '{{ tableFileName container.layoutType.name table.dataElement.name }}';
     {{/ each }}
   {{/ unless }}
