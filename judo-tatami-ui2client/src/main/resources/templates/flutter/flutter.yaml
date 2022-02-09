@@ -439,6 +439,21 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
+  factoryExpression: "#dialogFactoryExpressionForOperations(#application)"
+  pathExpression: >
+    #dialogPathForOperations(#self.owner, #self.operation)
+  templateName: flutter/lib/ui/pages/page/operation_select_dialog.dart.hbs
+  templateContext:
+    - name: table
+      expression: "#getMappedInputTable(#self)"
+    - name: operation
+      expression: "#self.dataElement.owner"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
+
+- overwriteExpression: true
   factoryExpression: "#dialogFactoryExpressionForTables(#application.tables)"
   pathExpression: >
     #dialogTablePath(#self.pageDefinition, #self.dataElement.name)
@@ -459,6 +474,21 @@
       expression: "#self"
     - name: page
       expression: "#self.pageDefinition"
+
+- overwriteExpression: true
+  factoryExpression: "#dialogFactoryExpressionForOperations(#application)"
+  pathExpression: >
+    #dialogTablePathForOperations(#self.owner, #self.operation)
+  templateName: flutter/lib/ui/pages/page/operation_dialog_tabledatainfo.dart.hbs
+  templateContext:
+    - name: table
+      expression: "#getMappedInputTable(#self)"
+    - name: operation
+      expression: "#self.operation"
+    - name: page
+      expression: "#self.owner"
+    - name: ap
+      expression: "#application.actor"
 
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -488,7 +518,7 @@
 # pages
 # ========================================
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  factoryExpression: "#factoryExpressionForOriginalPageContainers(#application)"
   pathExpression: >
     #pageStorePath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page.dart.hbs
@@ -501,7 +531,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pages"
+  factoryExpression: "#getPagesForRouting(#application)"
   pathExpression: >
     #pageStorePackagePath(#self)
   templateName: flutter/lib/ui/pages/page/package.dart.hbs
@@ -512,7 +542,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  factoryExpression: "#factoryExpressionForOriginalPageContainers(#application)"
   pathExpression: >
     #pageStoreConfigPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page__config.dart.hbs
@@ -525,7 +555,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  factoryExpression: "#factoryExpressionForOriginalPageContainers(#application)"
   pathExpression: >
     #pageStoreTableConfigPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/table__config_class.dart.hbs
@@ -538,7 +568,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  factoryExpression: "#factoryExpressionForOriginalPageContainers(#application)"
   pathExpression: >
     #pageStoreConfigTypeDefPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page__config__typedefs.dart.hbs
@@ -551,7 +581,7 @@
       expression: "#application.actor"
 
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[layoutType.original]"
+  factoryExpression: "#factoryExpressionForOriginalPageContainers(#application)"
   pathExpression: >
     #pageActionsPath(#self.owner)
   templateName: flutter/lib/ui/pages/page/page_actions.dart.hbs
@@ -567,7 +597,7 @@
 # page body
 # ========================================
 - overwriteExpression: true
-  factoryExpression: "#application.pageContainers.?[!layoutType.original]"
+  factoryExpression: "#factoryExpressionForPageContainers(#application)"
   pathExpression: >
     #pageBodyPath(#self.owner, #self.layoutType.name)
   templateName: flutter/lib/ui/pages/page/page_body.dart.hbs
@@ -592,7 +622,7 @@
 # tables
 # ========================================
 - overwriteExpression: true
-  factoryExpression: "#application.tables.?[!pageContainer.layoutType.original]"
+  factoryExpression: "#tableFactoryExpression(#application)"
   pathExpression: >
     #tablePath(#self.pageDefinition, #self.pageContainer.layoutType.name, #self.dataElement.name)
   templateName: flutter/lib/ui/pages/page/tabledatainfo.dart.hbs
