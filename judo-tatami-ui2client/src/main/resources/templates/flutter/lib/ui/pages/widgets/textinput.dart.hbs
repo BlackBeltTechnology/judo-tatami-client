@@ -32,6 +32,13 @@ Observer(
         onChanged: (value) => targetStore.set{{ className attributeType.name }}(value.toString()),
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
+                {{# if attributeType.isRequired }}
+                    validateMissingRequiredAttribute(context, pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'], targetStore.{{ variable attributeType.name }});
+                {{/ if }}
+                {{# if attributeType.dataType.regExp }}
+                    /// TODO JNG-3519
+                    /// validateRegexp(context, pageStore.validationAttributeErrorMessageMap['{{ variable attributeType.name }}'], targetStore.{{ variable attributeType.name }}, r'{{ attributeType.dataType.regExp }}');
+                {{/ if }}
                 if (pageConfig.post{{ className attributeType.name }}Changed != null) {
                     pageConfig.post{{ className attributeType.name }}Changed(targetStore.{{ variable attributeType.name }}, pageStore: pageStore, targetStore: targetStore);
                 }

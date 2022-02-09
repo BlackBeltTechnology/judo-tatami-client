@@ -6,12 +6,15 @@
         onPressed: {{# if disabled }}null,{{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
             () async {
-                    {{# if relation.isUnsetable }}
-                        pageStore.unset{{ fqClass relation.name }}(targetStore)
-                            .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                    {{ else }}
-                        targetStore.set{{ fqClass relation.name }}(null);
-                    {{/ if }}
-                },
+                {{# unless relation.isOptional }}
+                    validateMissingRequiredRelation(context, pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'], null);
+                {{/ unless }}
+                {{# if relation.isUnsetable }}
+                    pageStore.unset{{ fqClass relation.name }}(targetStore)
+                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                {{ else }}
+                    targetStore.set{{ fqClass relation.name }}(null);
+                {{/ if }}
+            },
         {{/ if }}
     ) : null,
