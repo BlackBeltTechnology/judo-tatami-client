@@ -17,7 +17,7 @@
         {{/ or }}
     {{/ if }}
 {{ else }}
-    {{# if action.operation.output }}{{ storeClassName action.operation.output.target }} store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
+    await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
         .whenComplete(() => judoAlert(
             context: context,
             title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),

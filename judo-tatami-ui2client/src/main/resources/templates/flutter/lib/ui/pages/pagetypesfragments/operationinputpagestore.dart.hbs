@@ -49,37 +49,49 @@ abstract class _{{ pageStoreClassName page }} with Store {
         }
     {{/ if }}
 
-    {{# each page.containers.[0].tables as |table| }}
-        int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
+    {{# if page.dataElement.target.isMapped }}
+        {{# each page.containers.[0].tables as |table| }}
+            int {{ fqVariable table.dataElement.owner.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=table.dataElement.isCollection name=table.dataElement.owner.name target=table.dataElement.target }}
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
-    {{/ each }}
-    {{# each page.containers.[0].links as |link| }}
-        int {{ fqVariable link.dataElement.name }}QueryLimit = 5; // For judo link setter dialog
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/operation_range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+        {{/ each }}
+    {{ else }}
 
-        {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=link.dataElement table=link }}
-    {{/ each }}
+        {{# each page.containers.[0].tables as |table| }}
+            int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-    {{# each page.dataElement.target.relations as |relation| }}
-        {{# unless isRelationKindStatic }}
-            {{# unless isRelationKindAssociation }}
-                {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=table.dataElement.isCollection name=table.dataElement.name target=table.dataElement.target }}
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+        {{/ each }}
+        {{# each page.containers.[0].links as |link| }}
+            int {{ fqVariable link.dataElement.name }}QueryLimit = 5; // For judo link setter dialog
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=link.dataElement table=link }}
+        {{/ each }}
+
+        {{# each page.dataElement.target.relations as |relation| }}
+            {{# unless isRelationKindStatic }}
+                {{# unless isRelationKindAssociation }}
+                    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
+                {{/ unless }}
             {{/ unless }}
-        {{/ unless }}
-        {{# if isRelationKindAggregation }}
-            {{# if isMemberTypeTransient }}
-                {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/input_page_transient_actions.dart.hbs page=page relation=relation }}
+            {{# if isRelationKindAggregation }}
+                {{# if isMemberTypeTransient }}
+                    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/input_page_transient_actions.dart.hbs page=page relation=relation }}
+                {{/ if }}
+                {{# if isMemberTypeStored }}
+                    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/input_page_stored_aggregation_actions.dart.hbs page=page relation=relation }}
+                {{/ if }}
             {{/ if }}
-            {{# if isMemberTypeStored }}
-                {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/input_page_stored_aggregation_actions.dart.hbs page=page relation=relation }}
+            {{# if isRelationKindComposition }}
+                {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
             {{/ if }}
-        {{/ if }}
-        {{# if isRelationKindComposition }}
-            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
-        {{/ if }}
-    {{/ each }}
+        {{/ each }}
+
+    {{/ if }}
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/upload_action.dart.hbs }}
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/download_action.dart.hbs }}

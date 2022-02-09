@@ -1,0 +1,45 @@
+{{# if action.operation.output }}
+    {{ storeClassName action.operation.output.target }} store;
+{{/ if }}
+{{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}.clone({{# if page.isPageTypeTable }}element{{ else }}targetStore{{/ if }});
+var selected = {{> flutter/lib/ui/pages/widgets/mappedinputdialog.dart.hbs operation=action.operation }}
+
+    {{# if action.isConfirmationTypeMandatory }}
+        {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
+    {{/ if }}
+
+    {{# if action.isConfirmationTypeConditional }}
+        {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
+    {{/ if }}
+
+    {{# if action.operation.output }}store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(selected, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
+        .catchError((error) {
+            ErrorHandler.showErrorSnack(context, error.message);
+        });
+
+    {{# if action.operation.output }}
+        if (store != null) {
+            if (store.internal__isOriginEmpty == true) {
+                judoAlert(
+                    context: context,
+                    title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
+                    text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
+                );
+            } else {
+                await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
+                    arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+            }
+        }
+    {{ else }}
+        judoAlert(
+                context: context,
+                title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
+                text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
+        );
+    {{/ if }}
+
+    {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
+        await pageStore.refresh{{ className page.dataElement.target.name }}({{# if page.isPageTypeTable }}element{{ else }}targetStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    {{ else }}
+        await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    {{/ or }}

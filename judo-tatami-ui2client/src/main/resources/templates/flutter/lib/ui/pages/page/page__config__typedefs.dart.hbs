@@ -85,6 +85,21 @@ typedef {{ pageClassName page }}ExtendActions = List<Widget> Function(List<Widge
     {{/ each }}
 {{/ with }}
 
+{{# each (getMappedInputActions page) as |action| }}
+    {{# with (getMappedInputTable action) as |table| }}
+        typedef {{ getDataCellConfigClassName page table.dataElement }} = DataCell Function(
+        {{ storeClassName table.dataElement.target }} targetStore,
+        BuildContext context,
+        );
+
+        typedef {{ getDataCellOnTapClassName page table.dataElement }} = Future<void> Function(
+        BuildContext context,
+        {{ storeClassName table.dataElement.target }} targetStore,
+        {{ pageStoreClassName page }} pageStore,
+        );
+    {{/ with }}
+{{/ each }}
+
 typedef {{ pageClassName page }}TitleGenerator = String Function(
     BuildContext context,
     {{ pageStoreClassName page }} pageStore,
