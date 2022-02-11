@@ -11,14 +11,16 @@
 part of judo.ui.pages.utility;
 
 class TableHelperStore extends _TableHelperStore with _$TableHelperStore {
-  TableHelperStore(ObservableList selected, Function getId) : super(selected, getId);
+  TableHelperStore(ObservableList selected, Function getId, {bool singleOptional = false}) : super(selected, getId, singleOptional);
 }
 
 abstract class _TableHelperStore with Store {
 
-    _TableHelperStore(this.selected, this.getId);
+    _TableHelperStore(this.selected, this.getId, this.singleOptional);
 
     Function getId;
+
+    bool singleOptional;
 
     @observable
     ObservableList<dynamic> selected;
@@ -27,7 +29,7 @@ abstract class _TableHelperStore with Store {
     dynamic singleSelected;
 
     @computed
-    bool get selectButtonEnabled => selected.isNotEmpty || singleSelected != null;
+    bool get selectButtonEnabled => selected.isNotEmpty || singleSelected != null || singleOptional;
 
     @action
     void selectRow(dynamic value) {

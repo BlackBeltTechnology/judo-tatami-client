@@ -26,8 +26,11 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
         }
         
         if (origOp.input.isDefined()) {
-            if (origOp.input.target.form.isDefined()) {
+            if (not origOp.input.target.isMapped() and origOp.input.target.form.isDefined()) {
                 callAction.inputParameterPage = origOp.mapFormPageForOperationInput(application, clazz);
+            }
+            if (origOp.input.target.isMapped() and origOp.input.target.table.isDefined()) {
+                callAction.inputParameterPage = origOp.mapTablePageForOperationInput(application, clazz);
             }
             //to do: navigate to input table page if input is collection
         }

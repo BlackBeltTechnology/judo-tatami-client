@@ -113,4 +113,10 @@ class {{ repositoryRelationName relation }} {
           {{/ if }}
       {{/ if }}
   {{/ each }}
+
+    {{# each relation.target.operations as |operation| }}
+        {{# if operation.isInputRangeable }}
+            {{> flutter/lib/repositories/repository_relation/get_operation_range.dart.hbs ap=ap relation=relation application=application operation=operation }}
+        {{/ if }}
+    {{/ each }}
 }
