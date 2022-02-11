@@ -1,9 +1,10 @@
-{{# if action.operation.output }}
-    {{ storeClassName action.operation.output.target }} store;
-{{/ if }}
-{{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}.clone({{# if page.isPageTypeTable }}element{{ else }}targetStore{{/ if }});
+{{ storeClassName target }} cloned = {{ storeClassName target }}.clone({{ targetStore }});
 var selected = {{> flutter/lib/ui/pages/widgets/mappedinputdialog.dart.hbs operation=action.operation }}
 
+if (selected != null) {
+    {{# if action.operation.input.isOptional }}
+        selected = selected is bool ? null : selected; /// if input is optional and no input is selected 'true' is returned as a placeholder
+    {{/ if }}
     {{# if action.isConfirmationTypeMandatory }}
         {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
     {{/ if }}
@@ -12,34 +13,42 @@ var selected = {{> flutter/lib/ui/pages/widgets/mappedinputdialog.dart.hbs opera
         {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
     {{/ if }}
 
-    {{# if action.operation.output }}store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(selected, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
-        .catchError((error) {
-            ErrorHandler.showErrorSnack(context, error.message);
-        });
-
-    {{# if action.operation.output }}
-        if (store != null) {
-            if (store.internal__isOriginEmpty == true) {
+    await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(selected, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
+        {{# if action.operation.output }}
+            .then((store) async {
+                if (store != null) {
+            {{# if action.operation.output.isOptional }}
+                    if (store.internal__isOriginEmpty == true) {
+                        judoAlert(
+                            context: context,
+                            title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
+                            text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
+                        );
+                    } else {
+            {{/ if }}
+                        await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
+                        arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+            {{# if action.operation.output.isOptional }}
+                    }
+            {{/ if }}
+                }
+            })
+        {{ else }}
+            .whenComplete(() =>
                 judoAlert(
                     context: context,
                     title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
                     text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
-                );
-            } else {
-                await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
-                    arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
-            }
-        }
-    {{ else }}
-        judoAlert(
-                context: context,
-                title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
-                text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
-        );
-    {{/ if }}
+                )
+            )
+        {{/ if }}
+        .catchError((error) {
+            ErrorHandler.showErrorSnack(context, error.message);
+        });
 
     {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
         await pageStore.refresh{{ className page.dataElement.target.name }}({{# if page.isPageTypeTable }}element{{ else }}targetStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{ else }}
         await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
     {{/ or }}
+}

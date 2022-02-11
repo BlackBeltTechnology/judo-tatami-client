@@ -58,7 +58,7 @@ abstract class _{{ dialogStoreClassNameForOperations page operation }} with Stor
     }
 }
 
-Future<{{ storeClassName operation.input.target }}> judoSelect{{ dialogClassNameForOperations page operation }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore, {{ storeClassName operation.owner }} ownerStore, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
+Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName operation.input.target }}{{/ if }}> judoSelect{{ dialogClassNameForOperations page operation }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore, {{ storeClassName operation.owner }} ownerStore, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
 
     var dialogHelperStore = {{ dialogStoreClassNameForOperations page operation }}();
     dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
@@ -82,7 +82,7 @@ Future<{{ storeClassName operation.input.target }}> judoSelect{{ dialogClassName
 
     var tableHelperStore = TableHelperStore(selected, ({{ storeClassName operation.input.target }} value) => value?.internal__identifier{{# if operation.input.isOptional }}, singleOptional: true{{/ if }});
 
-  return await showDialog<{{ storeClassName operation.input.target }}>(
+  return await showDialog<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName operation.input.target }}{{/ if }}>(
     context: context,
     builder: (context) {
       return AlertDialog(
@@ -255,11 +255,25 @@ Future<{{ storeClassName operation.input.target }}> judoSelect{{ dialogClassName
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: Observer(
-              builder: (_) => ElevatedButton(
-                child: Text(AppLocalizations.of(context).lookUpValue(context, '{{ label }}')),
+              builder: (_) => JudoButtonWidget(
+                {{# if label }}
+                    label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
+                {{/ if }}
+                {{# if icon }}
+                    icon: Icon(getIconByString('{{ icon.name }}')),
+                {{/ if }}
                 onPressed: tableHelperStore.selectButtonEnabled ? () {
-                  {{ storeClassName operation.input.target }} result;
+                {{# if operation.input.isOptional }}
+                    dynamic result;
+                    if (tableHelperStore.singleSelected == null) {
+                        result = true;
+                    } else {
+                        result = tableHelperStore.singleSelected;
+                    }
+                {{ else }}
+                    {{ storeClassName operation.input.target }} result;
                     result = tableHelperStore.singleSelected;
+                {{/ if }}
                     Navigator.of(context).pop(result);
                 } : null,
               ),

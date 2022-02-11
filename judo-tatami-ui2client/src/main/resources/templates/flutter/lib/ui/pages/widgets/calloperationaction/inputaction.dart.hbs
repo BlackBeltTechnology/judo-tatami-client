@@ -1,6 +1,3 @@
-{{# if action.operation.output }}
-    {{ storeClassName action.operation.output.target }} store;
-{{/ if }}
 var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputParameterPage }},
     arguments: {{ pageArgumentsClassName action.inputParameterPage }}(
         operationCall: ({{ storeClassName action.operation.input.target }} input, {{ pageStoreClassName action.inputParameterPage }} inputPageStore) async {
@@ -14,7 +11,27 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
                 {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
             {{/ if }}
 
-            {{# if action.operation.output }}store = {{/ if }}await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(input, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
+            await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}(input, {{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
+                {{# if action.operation.output }}
+                    .then((store) async {
+                        if (store != null) {
+                    {{# if action.operation.output.isOptional }}
+                            if (store.internal__isOriginEmpty == true) {
+                                judoAlert(
+                                    context: context,
+                                    title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
+                                    text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
+                                );
+                            } else {
+                    {{/ if }}
+                                await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
+                                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
+                    {{# if action.operation.output.isOptional }}
+                        }
+                    {{/ if }}
+                    }
+                    })
+                {{/ if }}
                 .catchError((error) {
                     ErrorHandler.showErrorSnack(context, error.message, validationAttributeErrorMessageMap: inputPageStore.validationAttributeErrorMessageMap);
                     callSuccessful = false;
@@ -23,21 +40,6 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
         }
     )
 );
-
-{{# if action.operation.output }}
-    if (store != null) {
-        if (store.internal__isOriginEmpty == true) {
-            judoAlert(
-                context: context,
-                title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
-                text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
-            );
-        } else {
-            await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
-                arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
-        }
-    }
-{{/ if }}
 
 {{# if page.dataElement.isRefreshable }}
     if (ret != null) {

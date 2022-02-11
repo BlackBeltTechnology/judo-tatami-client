@@ -1,7 +1,7 @@
 () async {
     {{# if action.operation.input }}
         {{# if action.operation.input.target.isMapped }}
-            {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=action page=page targetStore="targetStore" }}
+            {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=action page=page target=page.dataElement.target targetStore="targetStore" }}
         {{ else }}
             {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=action page=page targetStore="targetStore" }}
         {{/ if }}

@@ -12,7 +12,7 @@ TableRowAction(
     action: (element) async {
         {{# if action.operation.input }}
             {{# if action.operation.input.target.isMapped }}
-                {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=action page=page table=table targetStore="element" }}
+                {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=action page=page table=table target=table.dataElement.target targetStore="element" }}
             {{ else }}
                 {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=action page=page table=table targetStore="element" }}
             {{/ if }}

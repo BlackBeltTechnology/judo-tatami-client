@@ -29,12 +29,7 @@ abstract class _TableHelperStore with Store {
     dynamic singleSelected;
 
     @computed
-    bool get selectButtonEnabled {
-        if (singleOptional) {
-            return true;
-        }
-        return selected.isNotEmpty || singleSelected != null;
-    }
+    bool get selectButtonEnabled => selected.isNotEmpty || singleSelected != null || singleOptional;
 
     @action
     void selectRow(dynamic value) {

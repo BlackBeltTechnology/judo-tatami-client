@@ -18,7 +18,7 @@ Map<int, JudoMenuItemData>.fromIterable(
             onSelected: () async {
             {{# if button.action.operation.input }}
                 {{# if button.action.operation.input.target.isMapped }}
-                    {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=button.action page=page targetStore="targetStore" }}
+                    {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=button.action page=page target=page.dataElement.target targetStore="targetStore" }}
                 {{ else }}
                     {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=button.action page=page targetStore="targetStore" }}
                 {{/ if }}
