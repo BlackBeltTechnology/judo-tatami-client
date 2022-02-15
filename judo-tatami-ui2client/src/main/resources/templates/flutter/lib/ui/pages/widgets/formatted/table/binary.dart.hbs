@@ -1,5 +1,7 @@
 JudoButtonWidget(
-    loadingState: pageStore.{{ getLoadingStateName this }},
+    {{# unless dialog }}
+        loadingState: pageStore.{{ getLoadingStateName this }},
+    {{/ unless }}
     {{# if disabled }}
         disabled: true,
     {{ else }}
