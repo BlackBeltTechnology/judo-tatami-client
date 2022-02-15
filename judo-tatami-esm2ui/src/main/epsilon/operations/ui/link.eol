@@ -32,7 +32,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         }
         
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
-            if (not self.isReadOnly and relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
+            if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
