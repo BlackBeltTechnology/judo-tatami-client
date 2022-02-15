@@ -115,7 +115,7 @@ public class FlutterHelper {
     public static void registerSpEL(StandardEvaluationContext context) {
         context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
-        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class, List.class}));
+        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
@@ -1169,9 +1169,15 @@ public class FlutterHelper {
             .concat("/store/");
     }
 
-    public static String isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
-        return relationTypes.stream()
-                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName())) ? "yes" : "no";
+    public static String isClassForOrderableRelation(ClassType classType) {
+        return classType.isIsMapped() && classType
+                    .getAttributes().stream()
+                    .anyMatch(a -> !a.getIsMemberTypeTransient() &&
+                            (a.getDataType() instanceof StringType ||
+                                a.getDataType() instanceof NumericType ||
+                                a.getDataType() instanceof DataType ||
+                                a.getDataType() instanceof TimestampType ||
+                                a.getDataType() instanceof TimeType)) ? "yes" : "no";
     }
 
     public static List<AttributeType> getUniqueEnums(List<RelationType> relationTypes) {

@@ -58,7 +58,7 @@ class {{ dialogTableClassNameForOperations page operation }} implements JudoTabl
                 {{# each table.columns as |column| }}
                     pageConfig.{{ variable operation.name }}TableConfig.{{ getDataCellConfigVariable column }} != null ? pageConfig.{{ variable operation.name }}TableConfig.{{ getDataCellConfigVariable column }}(target{{ className table.dataElement.target.name }}, context) : DataCell(
                         {{# if column }}
-                            {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) }}
+                            {{> (getWidgetTemplate column) column=column dataName=(className table.dataElement.target.name) dialog=true }}
                         {{/ if }}
                     ),
                 {{/ each }}

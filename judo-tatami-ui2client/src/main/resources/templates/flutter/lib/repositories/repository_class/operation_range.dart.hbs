@@ -1,4 +1,4 @@
-/// GET CREATE RANGE FOR {{ variable operation.name }}
+/// OPERATION INPUT RANGE FOR {{ variable operation.name }}
 Future<List<{{ storeClassName operation.input.target }}>> {{ fqVariable class.name }}RangeOf{{ fqClass operation.name }}({{ storeClassName class }} target, { String sortColumn, bool sortAscending, List<FilterStore> filterStoreList, int queryLimit, String mask, {{ storeClassName operation.input.target }} lastItem, bool reverse }) async {
     var {{ variable class.name }}Request = {{ repositoryStoreMapperClassName ap }}.create{{ modelName ap.name }}Extension{{ packageName class.name }}GetRangeInput{{ className class.name }}{{ className operation.name }}From{{ storeClassName class }}(target);
     var queryCustomizer = {{ modelName operation.input.target.name }}Extension{{ packageName operation.input.target.name }}QueryCustomizer{{ className operation.input.target.name }}();
