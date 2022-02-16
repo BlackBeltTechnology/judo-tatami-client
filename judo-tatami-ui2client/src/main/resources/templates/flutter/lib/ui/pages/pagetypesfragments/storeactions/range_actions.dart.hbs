@@ -1,5 +1,5 @@
 {{ log 'Range action generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
-{{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relation.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} range actions
 {{# if relation.isRangeable }}
 
@@ -103,4 +103,4 @@ Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relatio
     }
 }
 {{/ if }}
-{{# if addDebugToTemplate }}//END range_actions.dart.hbs-----{{ relaltion.name }}-----------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END range_actions.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}

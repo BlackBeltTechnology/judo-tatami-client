@@ -15,7 +15,7 @@ import '../guards/auth_guard.dart';
 import '../pages/package.dart';
 
 const List<AutoRoute> bookmarkableRoutes = [
-    {{# each application.pages as |page| }}
+    {{# each (getPagesForRouting application) as |page| }}
     {{# if (isBookmarkablePage page application) }}
     CustomRoute(
         {{# if page.isPageTypeDashboard }}
@@ -35,7 +35,7 @@ const List<AutoRoute> bookmarkableRoutes = [
 ];
 
 const List<AutoRoute> otherRoutes = [
-    {{# each application.pages as |page| }}
+    {{# each (getPagesForRouting application) as |page| }}
     {{# unless (isBookmarkablePage page application) }}
     CustomRoute(
         {{# if page.isPageTypeDashboard }}

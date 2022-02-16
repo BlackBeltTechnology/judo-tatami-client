@@ -18,3 +18,9 @@ part of {{ pageLibraryName page }};
 {{# each container.links as |link| }}
     {{> flutter/lib/ui/pages/page/page__config/define_table_config_for_link.dart.hbs page=page link=link }}
 {{/ each }}
+
+{{# each (getMappedInputActions page) as |action| }}
+    {{# with (getMappedInputTable action) as |table| }}
+        {{> flutter/lib/ui/pages/page/page__config/define_table_config_for_table.dart.hbs page=page table=table }}
+    {{/ with }}
+{{/ each }}
