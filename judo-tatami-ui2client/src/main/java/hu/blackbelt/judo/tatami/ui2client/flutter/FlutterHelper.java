@@ -1141,19 +1141,15 @@ public class FlutterHelper {
     }
 
     private static String getPageTypePath(PageDefinition page) {
-        return getPageDataElementPath(page).concat(page.getPageType().toString().toLowerCase()).concat("/");
-    }
-
-    private static String getPageDataElementPath(PageDefinition page) {
         if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
-            return getFeaturePath(dataElement);
+            return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
         } else if (page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE)){
             OperationType dataElement = (OperationType) (page.getDataElement().eContainer());
-            return getFeaturePath(dataElement);
+            return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
         }
         ClassType actor = ((Application)page.eContainer()).getActor();
-        return getTypeNamePath(actor);
+        return getTypeNamePath(actor).concat(page.getPageType().toString().toLowerCase()).concat("/");
     }
 
     //menu
