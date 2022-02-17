@@ -8,7 +8,7 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
     column.createIconForLabeledElement(self.iconName);
     column.attributeType = attributeType;
 
-    if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BooleanType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
+    if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
         column.sort = UI!ui::Sort#NONE;
     } else {
         if (self.sort == ESM!esm::ui::ColumnSort#ASC) {
