@@ -1,9 +1,9 @@
 {{ log 'Select dialog generation for' (variable application.name) '-' (fqClass page.name)'page' (fqClass container.layoutType.name) (variable operation.name) level='debug' ~}}
-{{# if addDebugToTemplate }}//START dialog.dart.hbs-----{{ operation.name }}----------------------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//START mappedinputdialog.dart.hbs-----{{ operation.name }}----------------------------------------------------------------------------------------------{{/ if }}
 await judoSelect{{ dialogClassNameForOperations page operation }}(
     context: context,
     ownerStore: cloned,
     pageStore: pageStore,
     pageConfig: pageConfig,
 );
-{{# if addDebugToTemplate }}//END dialog.dart.hbs-----{{ operation.name }}----------------------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END mappedinputdialog.dart.hbs-----{{ operation.name }}----------------------------------------------------------------------------------------------{{/ if }}

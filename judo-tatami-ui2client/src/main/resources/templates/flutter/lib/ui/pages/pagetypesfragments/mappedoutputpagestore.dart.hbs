@@ -8,8 +8,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
     final tableService = locator<TableService>();
 
     PageState pageState = PageState();
-    {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ getLoadingStateName button }};
+    {{# each (getLoadingStateNames page.containers.[0]) as |name| }}
+        LoadingState {{ name }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}

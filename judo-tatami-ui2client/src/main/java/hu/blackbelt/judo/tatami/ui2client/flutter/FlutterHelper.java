@@ -183,7 +183,7 @@ public class FlutterHelper {
         context.registerFunction("isBinaryInputUploadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputUploadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isBinaryInputDownloadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputDownloadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
-        context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
+        context.registerFunction("getLoadingStateNames", FlutterHelper.class.getDeclaredMethod("getLoadingStateNames", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
         context.registerFunction("safe", FlutterHelper.class.getDeclaredMethod("safe", new Class[]{String.class, String.class}));
         context.registerFunction("dart", FlutterHelper.class.getDeclaredMethod("dart", new Class[]{String.class}));
@@ -870,15 +870,13 @@ public class FlutterHelper {
         }
     }
 
-    public static List<VisualElement> getButtonWidgets(Container container) {
+    private static List<VisualElement> getButtonWidgets(Container container) {
         List<VisualElement> buttonList = new ArrayList<VisualElement>();
-
         addButtonWidgetsFromContainers(container, buttonList);
-
         return buttonList;
     }
 
-    public static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
+    private static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
         List<VisualElement> children;
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
@@ -894,8 +892,17 @@ public class FlutterHelper {
                     addButtonWidgetsFromContainers(tab.getElement(), buttonList);
                 }
             } else if (element instanceof Button) {
-                if (isActionNotNavigateToPage(((Button) element).getAction())) {
+                Action action = ((Button) element).getAction();
+                if (isActionNotNavigateToPage(action)) {
                     buttonList.add(element);
+                }
+                if (actionHasMappedInput(action)) {
+                    Table table = getMappedInputTable((CallOperationAction) action);
+                    for (Column column : table.getColumns()) {
+                        if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                            buttonList.add(column);
+                        }
+                    }
                 }
             } else if (element instanceof BinaryTypeInput) {
                 buttonList.add(element);
@@ -903,6 +910,15 @@ public class FlutterHelper {
                 for (Column column : ((Table) element).getColumns()) {
                     if (column.getAttributeType().getDataType() instanceof BinaryType) {
                         buttonList.add(column);
+                    }
+                }
+                List<Action> actions = ((Table) element).getRowActions().stream().filter(a -> actionHasMappedInput(a)).collect(Collectors.toList());
+                for (Action action : actions) {
+                    Table table = getMappedInputTable((CallOperationAction) action);
+                    for (Column column : table.getColumns()) {
+                        if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                            buttonList.add(column);
+                        }
                     }
                 }
             } else if (element instanceof Link) {
@@ -914,6 +930,14 @@ public class FlutterHelper {
             } else if (element instanceof ActionGroup) {
                 for (Button button : ((ActionGroup) element).getActions()) {
                     buttonList.add(button);
+                    if (actionHasMappedInput(button.getAction())) {
+                        Table table = getMappedInputTable((CallOperationAction) button.getAction());
+                        for (Column column : table.getColumns()) {
+                            if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                                buttonList.add(column);
+                            }
+                        }
+                    }
                 }
                 if (((ActionGroup) element).getFeaturedActions() < ((ActionGroup) element).getActions().size()) {
                     buttonList.add(element);
@@ -1164,7 +1188,8 @@ public class FlutterHelper {
             .concat(getFileNameVersion(actor.getSimpleName()))
             .concat("/store/");
     }
-
+    
+    // We are using a string return type instead of boolean because of a previous handlebars issue which might have been a misunderstanding. This could be refactored later.
     public static String isClassForOrderableRelation(ClassType classType) {
         return classType.isIsMapped() && classType
                     .getAttributes().stream()
@@ -1768,8 +1793,15 @@ public class FlutterHelper {
                 .filter(page -> !page.getPageType().equals(PageType.CREATE) && !page.getPageType().equals(PageType.UPDATE))
                 .flatMap(page -> page.getActions().stream().filter(a -> a instanceof CallOperationAction))
                 .map(action -> (CallOperationAction) action)
-                .filter(action -> action.getOperation().getInput() != null && action.getOperation().getInput().getTarget().isIsMapped())
+                .filter(action -> actionHasMappedInput(action))
                 .collect(Collectors.toList());
+    }
+
+    private static boolean actionHasMappedInput(Action action) {
+        if (action instanceof CallOperationAction) {
+            return ((CallOperationAction) action).getOperation().getInput() != null && ((CallOperationAction) action).getOperation().getInput().getTarget().isIsMapped();
+        }
+        return false;
     }
 
     public static List<CallOperationAction> getMappedInputActions(PageDefinition page) {
@@ -1777,9 +1809,8 @@ public class FlutterHelper {
             return new ArrayList<>();
         }
         return page.getActions().stream()
-                .filter(action -> action instanceof CallOperationAction)
+                .filter(action -> actionHasMappedInput(action))
                 .map(action -> (CallOperationAction) action)
-                .filter(action -> action.getOperation().getInput() != null && action.getOperation().getInput().getTarget().isIsMapped())
                 .collect(Collectors.toList());
     }
 
@@ -1811,8 +1842,26 @@ public class FlutterHelper {
     }
 
     public static String getLoadingStateName(VisualElement element) {
+        if (element instanceof Column) {
+            return getLoadingStateName((Column) element);
+        }
         String name = element.eClass().getInstanceClass().getSimpleName() + "LoadingState";
         return element.getName().substring(0, 1).toLowerCase() + element.getName().substring(1) + name;
+    }
+
+    private static String getLoadingStateName(Column column) {
+        String name = column.eClass().getInstanceClass().getSimpleName() + "LoadingState";
+        DataElement dataElement = column.eContainer() instanceof Table ? ((Table) column.eContainer()).getDataElement() : ((Link) column.eContainer()).getDataElement();
+        String dataElementName = dataElement.getName();
+        if (dataElement instanceof OperationParameterType) {
+            OperationType operationType = (OperationType) dataElement.eContainer();
+            dataElementName = operationType.getName();
+        }
+        return dataElementName.substring(0, 1).toLowerCase() + dataElementName.substring(1) + column.getName().substring(0, 1).toUpperCase() + column.getName().substring(1) + name;
+    }
+
+    public static List<String> getLoadingStateNames(Container container) {
+        return getButtonWidgets(container).stream().map(widget -> getLoadingStateName(widget)).distinct().collect(Collectors.toList());
     }
 
     public static <T> int getItemValue(List<T> items, T item) {
