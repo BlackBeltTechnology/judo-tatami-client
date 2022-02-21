@@ -21,7 +21,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
 
-{{# each pages as |page| }}
+{{# each (getPagesForRouting application) as |page| }}
 export '{{ pageStorePackageRelativePath page }}';
 {{/ each }}
 

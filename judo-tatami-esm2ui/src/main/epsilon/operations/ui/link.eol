@@ -32,16 +32,10 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         }
         
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
-            if (not self.isReadOnly and relationType.memberType <> UI!ui::data::MemberType#TRANSIENT) {
+            if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
-            //TODO: review behaviour of transient relations on input pages
-            /*if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
-                self.createCreateAction(relationType, pageDefinition, pageDefinition, application, preview);
-                self.createViewActionForTransientInput(relationType, pageDefinition, application);
-                self.createDeleteAction(relationType, pageDefinition);
-            }*/
         }
         
         if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {

@@ -17,6 +17,15 @@ class {{ pageConfigClassName page }} {
             {{/ with }}
         {{/ each }}
     {{/ with }}
+    {{# each (getMappedInputActions page) as |action| }}
+        {{# with (getMappedInputTable action) as |table| }}
+            {{# with (getDefaultSortColumn table) as |sortColumn| }}
+                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=sortColumn }}
+            {{ else }}
+                {{> flutter/lib/ui/pages/page/page__config/table_config.dart.hbs page=page table=table sortColumn=null }}
+            {{/ with }}
+        {{/ with }}
+    {{/ each }}
 
     {{# if page.isPageTypeOperationInput }}
         {{ operationCallClassName page }} operationCall;

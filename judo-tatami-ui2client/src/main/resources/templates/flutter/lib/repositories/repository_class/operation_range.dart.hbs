@@ -1,0 +1,57 @@
+/// OPERATION INPUT RANGE FOR {{ variable operation.name }}
+Future<List<{{ storeClassName operation.input.target }}>> {{ fqVariable class.name }}RangeOf{{ fqClass operation.name }}({{ storeClassName class }} target, { String sortColumn, bool sortAscending, List<FilterStore> filterStoreList, int queryLimit, String mask, {{ storeClassName operation.input.target }} lastItem, bool reverse }) async {
+    var {{ variable class.name }}Request = {{ repositoryStoreMapperClassName ap }}.create{{ modelName ap.name }}Extension{{ packageName class.name }}GetRangeInput{{ className class.name }}{{ className operation.name }}From{{ storeClassName class }}(target);
+    var queryCustomizer = {{ modelName operation.input.target.name }}Extension{{ packageName operation.input.target.name }}QueryCustomizer{{ className operation.input.target.name }}();
+    var seek = {{ modelName operation.input.target.name }}Extension{{ packageName operation.input.target.name }}Seek{{ className operation.input.target.name }}();
+
+    {{# if operation.input.isOrderable }}
+        var orderBy = {{ modelName operation.input.target.name }}Extension{{ packageName operation.input.target.name }}OrderingType{{ className operation.input.target.name }}();
+
+        // Sort Attributes
+        if (sortColumn != null) {
+            orderBy.attribute = {{ modelName operation.input.target.name }}Extension{{ packageName operation.input.target.name }}OrderingType{{ className operation.input.target.name }}AttributeEnum.values.firstWhere((element) => element.toString().split('.').last == sortColumn, orElse: () => null);
+
+            if (orderBy.attribute != null) {
+                orderBy.descending = sortAscending == null ? false : !sortAscending;
+                queryCustomizer.orderBy = [orderBy];
+            }
+        }
+    {{/ if }}
+
+    {{# if operation.input.isFilterable }}
+        if (filterStoreList != null && filterStoreList.isNotEmpty) {
+            filterStoreList.forEach((element) {
+
+            if (element.filterValue == null ) return;
+                {{# each operation.input.target.attributes as |attribute| }}
+                    {{# if attribute.isFilterable }}
+                        if (element.attributeName.uncapitalize() == '{{ variable attribute.name }}') {
+                            var filter = repository_filters[filter_key.{{ openApiDataType attribute.dataType.name }}](element);
+                            queryCustomizer.{{ variable attribute.name }}.add(filter);
+                        }
+                    {{/ if }}
+                {{/ each }}
+            });
+        }
+    {{/ if }}
+
+    if (reverse != null && lastItem != null) {
+        seek.lastItem = {{ repositoryStoreMapperClassName ap }}.create{{ modelName operation.input.target.name }}OptionalTransferobjecttypes{{ packageName operation.input.target.name }}{{ className operation.input.target.name }}(lastItem, keepAllFields: true);
+        seek.reverse = reverse;
+    }
+
+    seek.limit = queryLimit ?? 5;
+    queryCustomizer.seek = seek;
+
+    if (mask != null) {
+        queryCustomizer.mask = mask;
+    }
+
+    {{ variable class.name }}Request['queryCustomizer'] = queryCustomizer.toJson();
+
+    List<dynamic> {{ variable operation.input.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable class.name }}GetRangeInput{{ fqClass operation.name }}(input: {{ variable class.name }}Request);
+
+    return {{ variable operation.input.target.name }}ListResponse
+                .map<{{ storeClassName operation.input.target }}>({{ repositoryStoreMapperClassName ap }}.create{{ storeClassName operation.input.target }}From{{ fqClass operation.input.target.name }})
+                .toList();
+}

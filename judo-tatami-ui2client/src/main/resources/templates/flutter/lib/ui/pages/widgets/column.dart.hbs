@@ -11,7 +11,7 @@
 {{ else if (isBooleanDataType column.attributeType.dataType) }}
     {{> flutter/lib/ui/pages/widgets/formatted/table/boolean.dart.hbs column=column dataName=dataName page=page attributeType=attributeType }}
 {{ else if (isBinaryType column.attributeType.dataType) }}
-    {{> flutter/lib/ui/pages/widgets/formatted/table/binary.dart.hbs column=column dataName=dataName page=page attributeType=attributeType }}
+    {{> flutter/lib/ui/pages/widgets/formatted/table/binary.dart.hbs column=column dataName=dataName page=page attributeType=attributeType dialog=dialog }}
 {{ else }}
     {{> flutter/lib/ui/pages/widgets/formatted/table/other.dart.hbs column=column dataName=dataName page=page attributeType=attributeType }}
 {{/ if }}

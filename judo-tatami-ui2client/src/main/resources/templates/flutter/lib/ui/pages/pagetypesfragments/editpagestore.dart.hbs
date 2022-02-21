@@ -8,8 +8,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
     final tableService = locator<TableService>();
 
     PageState pageState = PageState();
-    {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ getLoadingStateName button }};
+    {{# each (getLoadingStateNames page.containers.[0]) as |name| }}
+        LoadingState {{ name }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
@@ -73,7 +73,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 {{# each page.containers.[0].tables as |table| }}
     int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=table.dataElement.isCollection name=table.dataElement.name target=table.dataElement.target }}
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
 {{/ each }}
