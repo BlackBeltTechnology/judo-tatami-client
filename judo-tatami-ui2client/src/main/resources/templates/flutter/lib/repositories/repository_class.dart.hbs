@@ -62,6 +62,8 @@ class {{ repositoryClassName class }} {
 
   {{# each class.operations as |operation| }}
       {{> flutter/lib/repositories/repository_class/operation.dart.hbs operation=operation class=class name=name }}
-
+      {{# if operation.isInputRangeable }}
+          {{> flutter/lib/repositories/repository_class/operation_range.dart.hbs operation=operation class=class name=name }}
+      {{/ if }}
   {{/ each }}
 }
