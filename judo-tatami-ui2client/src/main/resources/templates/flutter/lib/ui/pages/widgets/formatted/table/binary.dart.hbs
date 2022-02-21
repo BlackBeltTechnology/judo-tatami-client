@@ -1,9 +1,9 @@
 JudoButtonWidget(
-        loadingState: pageStore.{{ getLoadingStateName this }},
+    loadingState: pageStore.{{ getLoadingStateName this }},
     {{# if disabled }}
         disabled: true,
     {{ else }}
-        disabled: pageStore.pageState.disabledByLoading
+    disabled: pageStore.pageState.disabledByLoading
         {{# if enabledBy }} || !((target{{ dataName }}?.{{ variable enabledBy.name }}) ?? false){{/ if }},
     {{/ if }}
     {{# if this.label }}
