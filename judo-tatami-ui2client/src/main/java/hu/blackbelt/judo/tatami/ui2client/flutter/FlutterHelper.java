@@ -115,7 +115,7 @@ public class FlutterHelper {
     public static void registerSpEL(StandardEvaluationContext context) {
         context.registerFunction("getUniqueRangeInputs", FlutterHelper.class.getDeclaredMethod("getUniqueRangeInputs", new Class[]{List.class}));
         context.registerFunction("getUniqueEnums", FlutterHelper.class.getDeclaredMethod("getUniqueEnums", new Class[]{List.class}));
-        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class, List.class}));
+        context.registerFunction("isClassForOrderableRelation", FlutterHelper.class.getDeclaredMethod("isClassForOrderableRelation", new Class[]{ClassType.class}));
         context.registerFunction("isPageTemplatable", FlutterHelper.class.getDeclaredMethod("isPageTemplatable", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageTemplatableReturnType", FlutterHelper.class.getDeclaredMethod("getPageTemplatableReturnType", new Class[]{PageDefinition.class}));
         context.registerFunction("debugger", FlutterHelper.class.getDeclaredMethod("debugger", new Class[]{Object.class, String.class}));
@@ -183,7 +183,7 @@ public class FlutterHelper {
         context.registerFunction("isBinaryInputUploadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputUploadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("isBinaryInputDownloadPage", FlutterHelper.class.getDeclaredMethod("isBinaryInputDownloadPage", new Class[]{PageDefinition.class}));
         context.registerFunction("getInputWidgets", FlutterHelper.class.getDeclaredMethod("getInputWidgets", new Class[]{Container.class}));
-        context.registerFunction("getButtonWidgets", FlutterHelper.class.getDeclaredMethod("getButtonWidgets", new Class[]{Container.class}));
+        context.registerFunction("getLoadingStateNames", FlutterHelper.class.getDeclaredMethod("getLoadingStateNames", new Class[]{Container.class}));
         context.registerFunction("getPagesByRelation", FlutterHelper.class.getDeclaredMethod("getPagesByRelation", new Class[]{EList.class, DataElement.class}));
         context.registerFunction("safe", FlutterHelper.class.getDeclaredMethod("safe", new Class[]{String.class, String.class}));
         context.registerFunction("dart", FlutterHelper.class.getDeclaredMethod("dart", new Class[]{String.class}));
@@ -199,6 +199,7 @@ public class FlutterHelper {
         context.registerFunction("isRefreshablePage", FlutterHelper.class.getDeclaredMethod("isRefreshablePage", new Class[]{PageDefinition.class}));
         context.registerFunction("isOwnerRequired", FlutterHelper.class.getDeclaredMethod("isOwnerRequired", new Class[]{PageDefinition.class}));
         context.registerFunction("getPageOperations", FlutterHelper.class.getDeclaredMethod("getPageOperations", new Class[]{PageDefinition.class}));
+        context.registerFunction("getPagesForRouting", FlutterHelper.class.getDeclaredMethod("getPagesForRouting", new Class[]{Application.class}));
 
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
@@ -248,6 +249,7 @@ public class FlutterHelper {
         context.registerFunction("getDataCellOnTapClassName", FlutterHelper.class.getDeclaredMethod("getDataCellOnTapClassName", new Class[]{PageDefinition.class, DataElement.class}));
         context.registerFunction("getDataCellOnTapVariable", FlutterHelper.class.getDeclaredMethod("getDataCellOnTapVariable", new Class[]{Column.class}));
         context.registerFunction("getTableConfigClassName", FlutterHelper.class.getDeclaredMethod("getTableConfigClassName", new Class[]{PageDefinition.class, DataElement.class}));
+        context.registerFunction("getTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("getTableConfigVariableName", new Class[]{DataElement.class}));
 
         //page naming
         context.registerFunction("pagesFolderPath", FlutterHelper.class.getDeclaredMethod("pagesFolderPath", new Class[]{ClassType.class}));
@@ -261,9 +263,14 @@ public class FlutterHelper {
         context.registerFunction("pageStorePackageRelativePath", FlutterHelper.class.getDeclaredMethod("pageStorePackageRelativePath", new Class[]{PageDefinition.class}));
         context.registerFunction("pageLibraryName", FlutterHelper.class.getDeclaredMethod("pageLibraryName", new Class[]{PageDefinition.class}));
         context.registerFunction("tablePath", FlutterHelper.class.getDeclaredMethod("tablePath", new Class[]{PageDefinition.class, String.class, String.class}));
+        context.registerFunction("tableFactoryExpression", FlutterHelper.class.getDeclaredMethod("tableFactoryExpression", new Class[]{Application.class}));
+        context.registerFunction("relationTypeTables", FlutterHelper.class.getDeclaredMethod("relationTypeTables", new Class[]{List.class}));
         context.registerFunction("dialogPath", FlutterHelper.class.getDeclaredMethod("dialogPath", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("dialogTablePath", FlutterHelper.class.getDeclaredMethod("dialogTablePath", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("dialogPathForOperations", FlutterHelper.class.getDeclaredMethod("dialogPathForOperations", new Class[]{PageDefinition.class, OperationType.class}));
+        context.registerFunction("dialogTablePathForOperations", FlutterHelper.class.getDeclaredMethod("dialogTablePathForOperations", new Class[]{PageDefinition.class, OperationType.class}));
         context.registerFunction("dialogTableFileName", FlutterHelper.class.getDeclaredMethod("dialogTableFileName", new Class[]{String.class}));
+        context.registerFunction("dialogTableFileNameForOperations", FlutterHelper.class.getDeclaredMethod("dialogTableFileNameForOperations", new Class[]{OperationType.class}));
         context.registerFunction("dialogFileName", FlutterHelper.class.getDeclaredMethod("dialogFileName", new Class[]{String.class}));
         context.registerFunction("pageBodyFileName", FlutterHelper.class.getDeclaredMethod("pageBodyFileName", new Class[]{String.class}));
         context.registerFunction("tableFileName", FlutterHelper.class.getDeclaredMethod("tableFileName", new Class[]{String.class, String.class}));
@@ -274,14 +281,22 @@ public class FlutterHelper {
         context.registerFunction("pageStateClassName", FlutterHelper.class.getDeclaredMethod("pageStateClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageArgumentsClassName", FlutterHelper.class.getDeclaredMethod("pageArgumentsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("dialogClassName", FlutterHelper.class.getDeclaredMethod("dialogClassName", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("dialogClassNameForOperations", FlutterHelper.class.getDeclaredMethod("dialogClassNameForOperations", new Class[]{PageDefinition.class, OperationType.class}));
         context.registerFunction("dialogTableClassName", FlutterHelper.class.getDeclaredMethod("dialogTableClassName", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("dialogTableClassNameForOperations", FlutterHelper.class.getDeclaredMethod("dialogTableClassNameForOperations", new Class[]{PageDefinition.class, OperationType.class}));
         context.registerFunction("dialogStoreClassName", FlutterHelper.class.getDeclaredMethod("dialogStoreClassName", new Class[]{PageDefinition.class, String.class}));
+        context.registerFunction("dialogStoreClassNameForOperations", FlutterHelper.class.getDeclaredMethod("dialogStoreClassNameForOperations", new Class[]{PageDefinition.class, OperationType.class}));
+        context.registerFunction("factoryExpressionForPageContainers", FlutterHelper.class.getDeclaredMethod("factoryExpressionForPageContainers", new Class[]{Application.class}));
+        context.registerFunction("factoryExpressionForOriginalPageContainers", FlutterHelper.class.getDeclaredMethod("factoryExpressionForOriginalPageContainers", new Class[]{Application.class}));
+        context.registerFunction("getMappedInputTable", FlutterHelper.class.getDeclaredMethod("getMappedInputTable", new Class[]{CallOperationAction.class}));
 
         //utilities
         context.registerFunction("dialogFactoryExpressionForTables", FlutterHelper.class.getDeclaredMethod("dialogFactoryExpressionForTables", new Class[]{List.class}));
         context.registerFunction("dialogFactoryExpressionForLinks", FlutterHelper.class.getDeclaredMethod("dialogFactoryExpressionForLinks", new Class[]{List.class}));
+        context.registerFunction("dialogFactoryExpressionForOperations", FlutterHelper.class.getDeclaredMethod("dialogFactoryExpressionForOperations", new Class[]{Application.class}));
+        context.registerFunction("getMappedInputActions", FlutterHelper.class.getDeclaredMethod("getMappedInputActions", new Class[]{PageDefinition.class}));
         context.registerFunction("utilitiesFolderPath", FlutterHelper.class.getDeclaredMethod("utilitiesFolderPath", new Class[]{ClassType.class}));
-		context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
+        context.registerFunction("pageActionsClassName", FlutterHelper.class.getDeclaredMethod("pageActionsClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("pageActionsPath", FlutterHelper.class.getDeclaredMethod("pageActionsPath", new Class[]{PageDefinition.class}));
         context.registerFunction("getBackAction", FlutterHelper.class.getDeclaredMethod("getBackAction", new Class[]{PageDefinition.class}));
         context.registerFunction("getActionLoadingStateName", FlutterHelper.class.getDeclaredMethod("getActionLoadingStateName", new Class[]{Action.class}));
@@ -451,6 +466,14 @@ public class FlutterHelper {
         return page.getActions().stream()
                 .filter(Action::getIsCallOperationAction)
                 .map(action -> ((CallOperationAction) action).getOperation())
+                .collect(Collectors.toList());
+    }
+
+    public static List<PageDefinition> getPagesForRouting(Application application) {
+        return application.getPages().stream()
+                .filter(page -> !(page.getPageType().equals(PageType.OPERATION_INPUT) &&
+                    page.getDataElement() instanceof OperationParameterType &&
+                    ((OperationParameterType)page.getDataElement()).getTarget().isIsMapped()))
                 .collect(Collectors.toList());
     }
 
@@ -847,15 +870,13 @@ public class FlutterHelper {
         }
     }
 
-    public static List<VisualElement> getButtonWidgets(Container container) {
+    private static List<VisualElement> getButtonWidgets(Container container) {
         List<VisualElement> buttonList = new ArrayList<VisualElement>();
-
         addButtonWidgetsFromContainers(container, buttonList);
-
         return buttonList;
     }
 
-    public static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
+    private static void addButtonWidgetsFromContainers(VisualElement container, List<VisualElement> buttonList) {
         List<VisualElement> children;
         if (container instanceof Container) {
             children = ((Container) container).getChildren();
@@ -871,8 +892,17 @@ public class FlutterHelper {
                     addButtonWidgetsFromContainers(tab.getElement(), buttonList);
                 }
             } else if (element instanceof Button) {
-                if (isActionNotNavigateToPage(((Button) element).getAction())) {
+                Action action = ((Button) element).getAction();
+                if (isActionNotNavigateToPage(action)) {
                     buttonList.add(element);
+                }
+                if (actionHasMappedInput(action)) {
+                    Table table = getMappedInputTable((CallOperationAction) action);
+                    for (Column column : table.getColumns()) {
+                        if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                            buttonList.add(column);
+                        }
+                    }
                 }
             } else if (element instanceof BinaryTypeInput) {
                 buttonList.add(element);
@@ -880,6 +910,15 @@ public class FlutterHelper {
                 for (Column column : ((Table) element).getColumns()) {
                     if (column.getAttributeType().getDataType() instanceof BinaryType) {
                         buttonList.add(column);
+                    }
+                }
+                List<Action> actions = ((Table) element).getRowActions().stream().filter(a -> actionHasMappedInput(a)).collect(Collectors.toList());
+                for (Action action : actions) {
+                    Table table = getMappedInputTable((CallOperationAction) action);
+                    for (Column column : table.getColumns()) {
+                        if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                            buttonList.add(column);
+                        }
                     }
                 }
             } else if (element instanceof Link) {
@@ -891,6 +930,14 @@ public class FlutterHelper {
             } else if (element instanceof ActionGroup) {
                 for (Button button : ((ActionGroup) element).getActions()) {
                     buttonList.add(button);
+                    if (actionHasMappedInput(button.getAction())) {
+                        Table table = getMappedInputTable((CallOperationAction) button.getAction());
+                        for (Column column : table.getColumns()) {
+                            if (column.getAttributeType().getDataType() instanceof BinaryType) {
+                                buttonList.add(column);
+                            }
+                        }
+                    }
                 }
                 if (((ActionGroup) element).getFeaturedActions() < ((ActionGroup) element).getActions().size()) {
                     buttonList.add(element);
@@ -1117,7 +1164,7 @@ public class FlutterHelper {
         return getTypeNamePath(operation).concat(getFileNameVersion(operation.getName())).concat("/");
     }
 
-    public static String getPageTypePath(PageDefinition page) {
+    private static String getPageTypePath(PageDefinition page) {
         if (page.getDataElement() != null && !(page.getPageType().equals(PageType.OPERATION_INPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT) || page.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE))) {
             RelationType dataElement = (RelationType) page.getDataElement();
             return getFeaturePath(dataElement).concat(page.getPageType().toString().toLowerCase()).concat("/");
@@ -1141,10 +1188,17 @@ public class FlutterHelper {
             .concat(getFileNameVersion(actor.getSimpleName()))
             .concat("/store/");
     }
-
-    public static String isClassForOrderableRelation(ClassType classType, List<RelationType> relationTypes) {
-        return relationTypes.stream()
-                .anyMatch(r -> r.isIsOrderable() && r.getTarget().getFQName().equals(classType.getFQName())) ? "yes" : "no";
+    
+    // We are using a string return type instead of boolean because of a previous handlebars issue which might have been a misunderstanding. This could be refactored later.
+    public static String isClassForOrderableRelation(ClassType classType) {
+        return classType.isIsMapped() && classType
+                    .getAttributes().stream()
+                    .anyMatch(a -> !a.getIsMemberTypeTransient() &&
+                            (a.getDataType() instanceof StringType ||
+                                a.getDataType() instanceof NumericType ||
+                                a.getDataType() instanceof DataType ||
+                                a.getDataType() instanceof TimestampType ||
+                                a.getDataType() instanceof TimeType)) ? "yes" : "no";
     }
 
     public static List<AttributeType> getUniqueEnums(List<RelationType> relationTypes) {
@@ -1463,6 +1517,13 @@ public class FlutterHelper {
         return getPageClassName(page).concat(getDataElementClassName(dataElement)).concat("TableConfig");
     }
 
+    public static String getTableConfigVariableName(DataElement dataElement) {
+        if (dataElement instanceof OperationParameterType) {
+            return variable(((OperationType)dataElement.eContainer()).getName());
+        }
+        return variable(dataElement.getName());
+    }
+
     //page store naming
 
     private static String getPageClassName(PageDefinition page) {
@@ -1549,6 +1610,25 @@ public class FlutterHelper {
         return layoutTypeName.toLowerCase().concat("/").concat(getFileNameVersion(relationName).concat("__table.dart"));
     }
 
+    public static List<Table> tableFactoryExpression(Application application) {
+        return (List<Table>) application.getPages().stream()
+                .flatMap(page -> page.getGeneratedPageContainers().stream().map(container -> (PageContainer) container))
+                .flatMap(container -> container.getTables().stream())
+                .filter(table -> ((Table) table).getDataElement() instanceof RelationType)
+                .collect(Collectors.toList());
+    }
+
+    public static List<Table> relationTypeTables(List tables) {
+        if(tables != null && !tables.isEmpty()) {
+            if (tables.get(0) instanceof Table) {
+                return ((List<Table>) tables).stream()
+                        .filter(table -> table.getDataElement() instanceof RelationType)
+                        .collect(Collectors.toList());
+            }
+        }
+        return new ArrayList<>();
+    }
+
     public static String tablePath(PageDefinition page, String layoutTypeName, String relationName) {
         return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(tableRelativePath(page, layoutTypeName, relationName));
     }
@@ -1577,8 +1657,18 @@ public class FlutterHelper {
         return "dialogs/".concat(getFileNameVersion(relationName)).concat(".dart");
     }
 
+    public static String dialogFileNameForOperations(OperationType operation) {
+        String className = getFileNameVersion(className(((ClassType)operation.eContainer()).getName()));
+        String operationName = getFileNameVersion(operation.getName());
+        return "dialogs/".concat(className).concat("_").concat(operationName).concat(".dart");
+    }
+
     public static String dialogPath(PageDefinition page, String relationName) {
         return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(dialogRelativePath(page, relationName));
+    }
+
+    public static String dialogPathForOperations(PageDefinition page, OperationType operation) {
+        return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(dialogRelativePathForOperations(page, operation));
     }
 
     public static String dialogClassName(PageDefinition page, String relationName) {
@@ -1588,6 +1678,12 @@ public class FlutterHelper {
         return getPageClassName(page).concat(getCamelCaseVersion(relationName)).concat("Dialog");
     }
 
+    public static String dialogClassNameForOperations(PageDefinition page, OperationType operation) {
+        String className = getCamelCaseVersion(className(((ClassType)operation.eContainer()).getName()));
+        String operationName = getCamelCaseVersion(operation.getName());
+        return getPageClassName(page).concat(className).concat(operationName).concat("Dialog");
+    }
+
     public static String dialogStoreClassName(PageDefinition page, String relationName) {
         if (page.getIsPageTypeTable()) {
             return getPageClassName(page).concat("DialogStore");
@@ -1595,12 +1691,45 @@ public class FlutterHelper {
         return getPageClassName(page).concat(getCamelCaseVersion(relationName)).concat("DialogStore");
     }
 
+    public static String dialogStoreClassNameForOperations(PageDefinition page, OperationType operation) {
+        String className = getCamelCaseVersion(className(((ClassType)operation.eContainer()).getName()));
+        String operationName = getCamelCaseVersion(operation.getName());
+        return getPageClassName(page).concat(className).concat(operationName).concat("DialogStore");
+    }
+
+    public static List<PageContainer> factoryExpressionForPageContainers(Application application) {
+        return getPagesForRouting(application).stream()
+                .flatMap(page -> page.getGeneratedPageContainers().stream())
+                .map(page -> (PageContainer) page)
+                .collect(Collectors.toList());
+    }
+
+    public static List<PageContainer> factoryExpressionForOriginalPageContainers(Application application) {
+        return getPagesForRouting(application).stream()
+                .map(page -> page.getOriginalPageContainer())
+                .collect(Collectors.toList());
+    }
+
     public static String dialogTableRelativePath(PageDefinition page, String relationName) {
         return getPageTypePath(page).concat(dialogTableFileName(relationName));
     }
 
+    private static String dialogTableRelativePathForOperations(PageDefinition page, OperationType operation) {
+        return getPageTypePath(page).concat(dialogTableFileNameForOperations(operation));
+    }
+
+    private static String dialogRelativePathForOperations(PageDefinition page, OperationType operation) {
+        return getPageTypePath(page).concat(dialogFileNameForOperations(operation));
+    }
+
     public static String dialogTableFileName(String relationName) {
         return "dialogs/".concat(getFileNameVersion(relationName)).concat("__table.dart");
+    }
+
+    public static String dialogTableFileNameForOperations(OperationType operation) {
+        String className = getFileNameVersion(className(((ClassType)operation.eContainer()).getName()));
+        String operationName = getFileNameVersion(operation.getName());
+        return "dialogs/".concat(className).concat("_").concat(operationName).concat("__table.dart");
     }
 
     public static String dialogTableClassName(PageDefinition page, String relationName) {
@@ -1610,8 +1739,26 @@ public class FlutterHelper {
         return getPageClassName(page).concat(getCamelCaseVersion(relationName)).concat("DialogTable");
     }
 
+    public static String dialogTableClassNameForOperations(PageDefinition page, OperationType operation) {
+        String className = getCamelCaseVersion(className(((ClassType)operation.eContainer()).getName()));
+        String operationName = getCamelCaseVersion(operation.getName());
+        return getPageClassName(page).concat(className).concat(operationName).concat("DialogTable");
+    }
+
     public static String dialogTablePath(PageDefinition page, String relationName) {
         return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(dialogTableRelativePath(page, relationName));
+    }
+
+    public static String dialogTablePathForOperations(PageDefinition page, OperationType operation) {
+        return pagesFolderPath(((Application)page.eContainer()).getActor()).concat(dialogTableRelativePathForOperations(page, operation));
+    }
+
+    public static Table getMappedInputTable(CallOperationAction action) {
+        return (Table) action.getInputParameterPage().getContainers().stream()
+                .filter(container -> container.getLayoutType().isOriginal())
+                .flatMap(container -> container.getTables().stream())
+                .filter(table -> ((Table) table).getDataElement().equals(action.getOperation().getInput()))
+                .findAny().get();
     }
 
     // ui utilities
@@ -1621,6 +1768,7 @@ public class FlutterHelper {
             if (tables.get(0) instanceof Table) {
                 return ((List<Table>) tables).stream()
                         .filter(table -> !isViewTypePage(table.getPageDefinition()) && table.getPageContainer().getLayoutType().isDefault())
+                        .filter(table -> table.getDataElement() instanceof RelationType)
                         .filter(table -> ((RelationType) table.getDataElement()).getIsRangeable())
                         .collect(Collectors.toList());
             }
@@ -1638,6 +1786,32 @@ public class FlutterHelper {
             }
         }
         return new ArrayList<>();
+    }
+
+    public static List<CallOperationAction> dialogFactoryExpressionForOperations(Application application) {
+        return application.getPages().stream()
+                .filter(page -> !page.getPageType().equals(PageType.CREATE) && !page.getPageType().equals(PageType.UPDATE))
+                .flatMap(page -> page.getActions().stream().filter(a -> a instanceof CallOperationAction))
+                .map(action -> (CallOperationAction) action)
+                .filter(action -> actionHasMappedInput(action))
+                .collect(Collectors.toList());
+    }
+
+    private static boolean actionHasMappedInput(Action action) {
+        if (action instanceof CallOperationAction) {
+            return ((CallOperationAction) action).getOperation().getInput() != null && ((CallOperationAction) action).getOperation().getInput().getTarget().isIsMapped();
+        }
+        return false;
+    }
+
+    public static List<CallOperationAction> getMappedInputActions(PageDefinition page) {
+        if (page.getPageType().equals(PageType.CREATE) || page.getPageType().equals(PageType.UPDATE)) {
+            return new ArrayList<>();
+        }
+        return page.getActions().stream()
+                .filter(action -> actionHasMappedInput(action))
+                .map(action -> (CallOperationAction) action)
+                .collect(Collectors.toList());
     }
 
     public static String utilitiesFolderPath(ClassType actor) {
@@ -1668,8 +1842,26 @@ public class FlutterHelper {
     }
 
     public static String getLoadingStateName(VisualElement element) {
+        if (element instanceof Column) {
+            return getLoadingStateName((Column) element);
+        }
         String name = element.eClass().getInstanceClass().getSimpleName() + "LoadingState";
         return element.getName().substring(0, 1).toLowerCase() + element.getName().substring(1) + name;
+    }
+
+    private static String getLoadingStateName(Column column) {
+        String name = column.eClass().getInstanceClass().getSimpleName() + "LoadingState";
+        DataElement dataElement = column.eContainer() instanceof Table ? ((Table) column.eContainer()).getDataElement() : ((Link) column.eContainer()).getDataElement();
+        String dataElementName = dataElement.getName();
+        if (dataElement instanceof OperationParameterType) {
+            OperationType operationType = (OperationType) dataElement.eContainer();
+            dataElementName = operationType.getName();
+        }
+        return dataElementName.substring(0, 1).toLowerCase() + dataElementName.substring(1) + column.getName().substring(0, 1).toUpperCase() + column.getName().substring(1) + name;
+    }
+
+    public static List<String> getLoadingStateNames(Container container) {
+        return getButtonWidgets(container).stream().map(widget -> getLoadingStateName(widget)).distinct().collect(Collectors.toList());
     }
 
     public static <T> int getItemValue(List<T> items, T item) {

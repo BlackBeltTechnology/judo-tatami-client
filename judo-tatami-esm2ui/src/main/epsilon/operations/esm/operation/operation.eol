@@ -12,7 +12,7 @@ operation ESM!esm::`operation`::Operation mapOperationType(application : UI!ui::
 }
 
 operation ESM!esm::`operation`::Operation createOperationTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-    var operationType = new UI!ui::data::OperationType();    
+    var operationType = new UI!ui::data::OperationType();
     operationType.name = self.name;
     operationType.isStateful = self.stateful;
 
@@ -25,17 +25,43 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
     clazz.operations.add(operationType);
     
     if (self.input.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();    
+        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
         type.name = self.input.name;
         var targetClass = self.input.target.mapClassType(application);
         type.isCollection = (self.input.upper > 1 or self.input.upper == -1);
         type.isOptional = (self.input.lower == 0);
-        type.target = targetClass;        
+        type.target = targetClass;
         operationType.input = type;
+        
+        operationType.input.isOrderable =
+            self.input.target.mapping.isDefined() and
+                    self.input.target.getAllAttributes().exists(a |
+                        a.memberType <> ESM!MemberType#TRANSIENT and
+                        (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+                        (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+                        (a.dataType.isKindOf(ESM!StringType) or
+                            a.dataType.isKindOf(ESM!NumericType) or
+                            a.dataType.isKindOf(ESM!DateType) or
+                            a.dataType.isKindOf(ESM!TimestampType) or
+                            a.dataType.isKindOf(ESM!TimeType)));
+
+        operationType.input.isFilterable = self.input.target.mapping.isDefined() and
+                self.input.target.getAllAttributes().exists(a |
+                    a.memberType <> ESM!MemberType#TRANSIENT and
+                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+                    (a.dataType.isKindOf(ESM!StringType) or
+                        a.dataType.isKindOf(ESM!NumericType) or
+                        a.dataType.isKindOf(ESM!BooleanType) or
+                        a.dataType.isKindOf(ESM!DateType) or
+                        a.dataType.isKindOf(ESM!EnumerationType) or
+                        a.dataType.isKindOf(ESM!TimestampType) or
+                        a.dataType.isKindOf(ESM!TimeType)));
+        
     }
     
     if (self.output.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();    
+        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
         type.name = self.output.name;
         var targetClass = self.output.target.mapClassType(application);
         type.isCollection = (self.output.upper > 1 or self.output.upper == -1);
@@ -56,7 +82,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
     
     if (not self.faults.isEmpty()) {
         for (f in self.faults) {
-            var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();    
+            var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
             type.name = f.name;
             var targetClass = f.target.mapClassType(application);
             type.isCollection = (f.upper > 1 or f.upper == -1);
