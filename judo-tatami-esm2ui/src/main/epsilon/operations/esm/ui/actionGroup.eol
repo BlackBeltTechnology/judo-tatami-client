@@ -19,10 +19,9 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
         ret.actions.add(button);
     }
     
-    ret.disabled = (page.pageType == UI!ui::PageType#UPDATE or
+    ret.disabled = page.pageType == UI!ui::PageType#UPDATE or
         page.pageType == UI!ui::PageType#OPERATION_INPUT or
-        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE or
-        (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and op.isStateful));
+        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
 
     return ret;
 }

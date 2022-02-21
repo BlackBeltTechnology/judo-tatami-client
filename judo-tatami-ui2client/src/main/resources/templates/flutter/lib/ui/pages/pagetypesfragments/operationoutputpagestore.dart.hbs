@@ -8,8 +8,8 @@ abstract class _{{ pageStoreClassName page }} with Store {
     final tableService = locator<TableService>();
 
     PageState pageState = PageState();
-    {{# each (getButtonWidgets page.containers.[0]) as |button| }}
-        LoadingState {{ getLoadingStateName button }};
+    {{# each (getLoadingStateNames page.containers.[0]) as |name| }}
+        LoadingState {{ name }};
     {{/ each }}
 
     {{# each page.pageActions as |action| }}
@@ -50,7 +50,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 {{# each page.containers.[0].tables as |table| }}
     int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
 
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page relation=table.dataElement }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=table.dataElement.isCollection name=table.dataElement.name target=table.dataElement.target }}
 
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
 {{/ each }}
@@ -77,7 +77,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
 {{/ each }}
 
     //OPERATIONS
-    {{# each page.dataElement.target.operations as |operation| }}
+    {{# each (getPageOperations page) as |operation| }}
     @action
     {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
         try {
@@ -87,6 +87,15 @@ abstract class _{{ pageStoreClassName page }} with Store {
             errorMessage = "Could not call operation {{ operation.name }}";
         }
     }
+    {{/ each }}
+    {{# each (getMappedInputActions page) as |action| }}
+        {{# with (getMappedInputTable action) as |table| }}
+                int {{ fqVariable table.dataElement.owner.name }}QueryLimit = ({{ table.row }} - 2).round();
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=false name=table.dataElement.owner.name target=table.dataElement.target }}
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/operation_range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+        {{/ with }}
     {{/ each }}
 }
 {{# if addDebugToTemplate }}//END operationoutputpagestore.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------{{/ if }}

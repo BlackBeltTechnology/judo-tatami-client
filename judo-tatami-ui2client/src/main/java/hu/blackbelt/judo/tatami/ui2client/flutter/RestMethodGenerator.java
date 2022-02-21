@@ -191,11 +191,30 @@ public class RestMethodGenerator {
                 "POST",
                 null
         );
-        restMethod.addParam("String",  "xJudoSignedIdentifier");
-        restMethod.addParam("dynamic",  "input");
+        restMethod.addParam("String", "xJudoSignedIdentifier");
+        restMethod.addParam("dynamic", "input");
         restMethod.addNamedParam("Options", "options");
 
         methods.add(restMethod);
+
+        if (operation.getIsInputRangeable()) {
+            RestMethod rangeRestMethod = new RestMethod(
+                    "List<dynamic>",
+                    operationPrefix + "GetRangeInput" + fqClass(operation.getName()),
+                    classType,
+                    "RELATION_RANGE",
+                    getRestPathForClassType(classType, "/" + operation.getName() + "/~range"),
+                    "POST",
+                    null
+            );
+            rangeRestMethod.addNamedParam("Options", "options");
+            rangeRestMethod.addNamedParam("dynamic", "input");
+
+            // prevent insertion of duplicates
+            if (methods.stream().noneMatch(restMethodStored -> restMethodStored.getPath().equals(rangeRestMethod.getPath()))) {
+                methods.add(rangeRestMethod);
+            }
+        }
     }
 
     private static void addMethodsForClassTypeRelationshipType(ClassType classType, RelationType relationType, String relationPrefix, List<RestMethod> methods) {
