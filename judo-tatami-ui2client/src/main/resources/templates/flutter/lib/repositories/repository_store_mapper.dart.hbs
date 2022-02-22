@@ -193,6 +193,24 @@ class {{ repositoryStoreMapperClassName ap }} {
           }
       {{/ if }}
   {{/ each }}
+  {{# each operations as |operation| }}
+      {{# if operation.isInputRangeable }}
+              static dynamic create{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className operation.name }}From{{ storeClassName class }}({{ storeClassName class }} store) {
+              if (store == null) {
+              return null;
+              }
+              var {{ variable ../../name }} = {};
+              map{{ storeClassName class }}To{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className operation.name }}({{ variable ../../name }}, store);
+              return {{ variable ../../name }};
+              }
+
+              static void map{{ storeClassName class }}To{{ modelName ../../name }}Extension{{ packageName ../../name }}GetRangeInput{{ className ../../name }}{{ className operation.name }}(dynamic {{ variable ../../name }}, {{ storeClassName class }} store) {
+              var optional{{ className ../../name }} = create{{ modelName ../../name }}OptionalTransferobjecttypes{{ packageName ../../name }}{{ className ../../name }}(store);
+
+          {{ variable ../../name }}['owner'] = optional{{ className ../../name }};
+              }
+      {{/ if }}
+  {{/ each }}
 {{/ if }}
 
 {{# if class.isOptional }}

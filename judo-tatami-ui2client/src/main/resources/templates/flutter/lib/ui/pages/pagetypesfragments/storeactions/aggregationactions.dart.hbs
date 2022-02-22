@@ -1,5 +1,5 @@
 {{ log 'Aggregation action generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
-{{# if addDebugToTemplate }}//START aggregationactions.dart.hbs-----{{ relaltion.name }}---------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//START aggregationactions.dart.hbs-----{{ relation.name }}---------------------------------------------------------------------------------{{/ if }}
 // {{ className relation.name }} aggregation actions
 
 @observable
@@ -32,4 +32,4 @@ ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}St
 {{# if relation.isUpdatable }}
     {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions/update_action.dart.hbs page=page relation=relation }}
 {{/ if }}
-{{# if addDebugToTemplate }}//END aggregationactions.dart.hbs-----{{ relaltion.name }}-----------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END aggregationactions.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}

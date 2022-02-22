@@ -1,4 +1,4 @@
-{{ getTableConfigClassName page table.dataElement }} {{ variable table.dataElement.name ~}}TableConfig = {{ getTableConfigClassName page table.dataElement }}(
+{{ getTableConfigClassName page table.dataElement }} {{ getTableConfigVariableName table.dataElement ~}}TableConfig = {{ getTableConfigClassName page table.dataElement }}(
     {{# if table.shownRowActions }}
         shownRowActions: {{ table.shownRowActions }},
     {{/if}}

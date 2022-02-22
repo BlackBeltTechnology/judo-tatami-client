@@ -6,7 +6,7 @@ part of {{ variable name }}.rest;
 
 /// Query Customizer
 {{# each classes as |class| }}
-    {{# with (isClassForOrderableRelation class application.relationTypes) as |isOrderable| }}
+    {{# with (isClassForOrderableRelation class) as |isOrderable| }}
         {{> flutter/lib/rest/api_models/query_customizer_model.dart.hbs ap=ap class=class isOrderable=isOrderable ownClassName=(restParamName class "QueryCustomizer") }}
 
         {{> flutter/lib/rest/api_models/seek_model.dart.hbs class=class ownClassName=(restParamName class "Seek") }}
