@@ -57,7 +57,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20220221_151604_c4afe49f_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.0.20220221_152622_414f36d2_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.0.0-SNAPSHOT</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20220221_154142_5259626f_develop</judo-tatami-version>
         <judo-tatami-core-version>1.1.0.20211202_151206_3f45234e_develop</judo-tatami-core-version>
 
@@ -422,6 +422,84 @@
                                     <action>
                                         <ignore />
                                     </action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                	<pluginExecutionFilter>
+                                		<groupId>
+                                			org.codehaus.mojo
+                                		</groupId>
+                                		<artifactId>
+                                			flatten-maven-plugin
+                                		</artifactId>
+                                		<versionRange>
+                                			[1.1.0,)
+                                		</versionRange>
+                                		<goals>
+                                			<goal>flatten</goal>
+                                		</goals>
+                                	</pluginExecutionFilter>
+                                	<action>
+                                		<ignore></ignore>
+                                	</action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                	<pluginExecutionFilter>
+                                		<groupId>
+                                			hu.blackbelt.judo.tatami
+                                		</groupId>
+                                		<artifactId>
+                                			judo-tatami-client-workflow-maven-plugin
+                                		</artifactId>
+                                		<versionRange>
+                                			[1.1.0-SNAPSHOT,)
+                                		</versionRange>
+                                		<goals>
+                                			<goal>
+                                				default-workflow
+                                			</goal>
+                                		</goals>
+                                	</pluginExecutionFilter>
+                                	<action>
+                                		<ignore></ignore>
+                                	</action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                	<pluginExecutionFilter>
+                                		<groupId>
+                                			org.apache.maven.plugins
+                                		</groupId>
+                                		<artifactId>
+                                			maven-antrun-plugin
+                                		</artifactId>
+                                		<versionRange>
+                                			[1.8,)
+                                		</versionRange>
+                                		<goals>
+                                			<goal>run</goal>
+                                		</goals>
+                                	</pluginExecutionFilter>
+                                	<action>
+                                		<ignore></ignore>
+                                	</action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                	<pluginExecutionFilter>
+                                		<groupId>
+                                			org.apache.maven.plugins
+                                		</groupId>
+                                		<artifactId>
+                                			maven-help-plugin
+                                		</artifactId>
+                                		<versionRange>
+                                			[3.2.0,)
+                                		</versionRange>
+                                		<goals>
+                                			<goal>active-profiles</goal>
+                                		</goals>
+                                	</pluginExecutionFilter>
+                                	<action>
+                                		<ignore></ignore>
+                                	</action>
                                 </pluginExecution>
                             </pluginExecutions>
                         </lifecycleMappingMetadata>
