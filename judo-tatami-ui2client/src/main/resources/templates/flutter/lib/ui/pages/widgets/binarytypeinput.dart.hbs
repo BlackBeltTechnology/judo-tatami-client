@@ -31,6 +31,7 @@ Observer(
                             {{/ each }}
                             ]
                         {{/ if }});
+                        ErrorHandler.showCompleteSnack(context, AppLocalizations.of(context).lookUpValue(context, 'File uploaded'));
                     if (result != null) {
                         String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first)
                                         .catchError( (error) {
