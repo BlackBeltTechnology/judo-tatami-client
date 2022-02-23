@@ -30,7 +30,7 @@ Observer(
                                 '{{ type }}',
                             {{/ each }}
                             ]
-                    {{/ if }});
+                        {{/ if }});
                     if (result != null) {
                         String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first)
                                         .catchError( (error) {
