@@ -30,14 +30,14 @@ Observer(
                                 '{{ type }}',
                             {{/ each }}
                             ]
-                        {{/ if }});
-                        ErrorHandler.showCompleteSnack(context, AppLocalizations.of(context).lookUpValue(context, 'File uploaded'));
+                    {{/ if }});
                     if (result != null) {
                         String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first)
                                         .catchError( (error) {
                                              print(error);
                                              ErrorHandler.showErrorSnackForBinaryInput(context, "An error occurred while uploading the file.");
                                         });
+                        ErrorHandler.showCompleteSnack(context, AppLocalizations.of(context).lookUpValue(context, 'File uploaded'));
                         if (token != null) {
                              targetStore.set{{ className attributeType.name }}(token);
                         }
