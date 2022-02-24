@@ -41,7 +41,7 @@ Future<bool> hasActorMenuAccess() async {
 
     try {
         var principal = await _actorRepository.getPrincipal();
-        if (principal.email.isNotEmpty) {
+        if (principal.{{ application.authentication.claims.[0].attributeType.name }}.isNotEmpty) {
             return true;
         } else {
             return false;

@@ -233,16 +233,17 @@ class WebAuth implements Auth {
 
   Future<void> _updatePrincipalAllowed() async {
     {{# if application.principal }}
-    {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+        {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
 
-    try {
-      _principal = await _actorRepository.getPrincipal();
-      _authInfo.setIsPrincipalAllowed(_principal.email.isNotEmpty);
-    } catch (error) {
-      _authInfo.setIsPrincipalAllowed(false);
-    }
+        try {
+          _principal = await _actorRepository.getPrincipal();
+          /// We are always checking the first Claim in the UI model!
+          _authInfo.setIsPrincipalAllowed(_principal.{{ application.authentication.claims.[0].attributeType.name }}.isNotEmpty);
+        } catch (error) {
+          _authInfo.setIsPrincipalAllowed(false);
+        }
     {{ else }}
-    _authInfo.setIsPrincipalAllowed(true);
+        _authInfo.setIsPrincipalAllowed(true);
     {{/ if }}
   }
 }
