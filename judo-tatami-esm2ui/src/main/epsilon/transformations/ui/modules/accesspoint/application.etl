@@ -20,6 +20,27 @@ rule Application
         t.actor = s.mapClassType(t);
         if (s.principal.isDefined()) {
             t.principal = s.principal.mapClassType(t);
+
+            var authentication = new UI!ui::Authentication();
+            authentication.realm = s.realm;
+
+            for (eClaim in s.claims) {
+                if (eClaim.attribute.binding <> null) {
+                    var claim: UI!ui::Claim = new UI!ui::Claim();
+                    if (eClaim.claimType == ESM!esm::accesspoint::ClaimType#EMAIL) {
+                        claim.type = UI!ui::ClaimType#EMAIL;
+                    } else if (eClaim.claimType == ESM!esm::accesspoint::ClaimType#USERNAME) {
+                        claim.type = UI!ui::ClaimType#USERNAME;
+                    } else {
+                        claim.type = UI!ui::ClaimType#UNDEFINED;
+                    }
+
+                    claim.attributeType = eClaim.attribute.binding.mapAttributeType(t, eClaim.eContainer.mapClassType(t));
+                    authentication.claims.add(claim);
+                }
+            }
+
+            t.authentication = authentication;
         }
         
         var exposedRelations : Set = s.getExposedRelations();
