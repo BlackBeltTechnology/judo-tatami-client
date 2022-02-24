@@ -149,11 +149,11 @@ class ErrorHandler {
         case ErrorLevel.error:
           return Duration(days: 365);
         case ErrorLevel.info:
-          return Duration(microseconds: 1500);
+          return Duration(milliseconds: 1500);
         case ErrorLevel.warning:
-          return Duration(microseconds: 3000);
+          return Duration(milliseconds: 3000);
         case ErrorLevel.complete:
-          return Duration(microseconds: 5000);
+          return Duration(milliseconds: 5000);
         default:
           return null;
       }
