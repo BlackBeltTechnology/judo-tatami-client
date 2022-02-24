@@ -139,7 +139,6 @@ public class Esm2UiAuthenticationTest {
                 .withDataType(stringType)
                 .withMemberType(MemberType.TRANSIENT)
                 .build();
-        emailAttribute.setBinding(emailAttribute);
         final TransferObjectType principalTransferObject = newTransferObjectTypeBuilder()
                 .withAttributes(emailAttribute)
                 .withName(PRINCIPAL_TO_NAME)
