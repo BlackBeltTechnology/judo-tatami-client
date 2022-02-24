@@ -25,7 +25,7 @@ rule Application
             authentication.realm = s.realm;
 
             for (eClaim in s.claims) {
-                if (eClaim.attribute.binding <> null) {
+                if (eClaim.attribute <> null) {
                     var claim: UI!ui::Claim = new UI!ui::Claim();
                     if (eClaim.claimType == ESM!esm::accesspoint::ClaimType#EMAIL) {
                         claim.type = UI!ui::ClaimType#EMAIL;
@@ -35,7 +35,7 @@ rule Application
                         claim.type = UI!ui::ClaimType#UNDEFINED;
                     }
 
-                    claim.attributeType = eClaim.attribute.binding.mapAttributeType(t, eClaim.eContainer.mapClassType(t));
+                    claim.attributeType = eClaim.attribute.mapAttributeType(t, eClaim.eContainer.mapClassType(t));
                     authentication.claims.add(claim);
                 }
             }
