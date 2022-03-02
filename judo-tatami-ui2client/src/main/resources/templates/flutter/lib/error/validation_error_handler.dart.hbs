@@ -1,0 +1,46 @@
+{{ log 'Validation error handler generation for' (variable application.name) level='info' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+part of {{ variable application.actor.name }}.error;
+
+@lazySingleton
+class ValidationErrorHandler {
+
+  void setValidationErrorMessages(Map<String, ValidationError> validationMap, String attributeName, String validationMessage) {
+    if (validationMap == null || attributeName == null || validationMessage == null) return;
+    validationMap[attributeName]?.setMessage(validationMessage);
+  } 
+
+  Map<String, ValidationError> getValidationErrorMapForPage(String pageName) {
+    switch(pageName) {
+      {{# each application.pages as |page| }}
+        case '{{ pageStoreClassName page }}':
+          return _validationErrorMapFor{{ pageStoreClassName page }};
+      {{/ each }}
+      default:
+        return null;
+    }
+  }
+
+  {{# each application.pages as |page| }}
+    {{# if (isPageValidatable page) }}
+      Map<String, ValidationError> get _validationMapFor{{ pageStoreClassName page }} =>
+        {
+          {{# each relation.target.attributes as |attribute| }}
+            '{{ variable attribute.name }}' : ValidationError(),
+          {{/ each }}
+          {{# each relation.target.relations as |targetRelation| }}
+            '{{ variable targetRelation.name }}' : ValidationError(),
+          {{/ each }}
+        };
+    {{/ if }}
+  {{/ each }}
+
+}

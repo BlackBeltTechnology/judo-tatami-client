@@ -32,8 +32,7 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
                     }
                     })
                 {{/ if }}
-                .catchError((error) {
-                    ErrorHandler.showErrorSnack(context, error.message, validationAttributeErrorMessageMap: inputPageStore.validationAttributeErrorMessageMap);
+                .catchError((_) {
                     callSuccessful = false;
                 });
             return callSuccessful;
@@ -44,9 +43,9 @@ var ret = await navigation.open(Routes.{{ pageClassVariableName action.inputPara
 {{# if page.dataElement.isRefreshable }}
     if (ret != null) {
         {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
-            await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore);
         {{ else }}
-            await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
         {{/ or }}
     }
 {{/ if }}

@@ -2,8 +2,7 @@
     var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
     if (selected != null) {
         {{# if relation.isSetable }}
-            pageStore.set{{ fqClass relation.name }}(targetStore, selected)
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            pageStore.set{{ fqClass relation.name }}(targetStore, selected);
         {{ else }}
             targetStore.set{{ fqClass relation.name }}(selected);
         {{/ if }}

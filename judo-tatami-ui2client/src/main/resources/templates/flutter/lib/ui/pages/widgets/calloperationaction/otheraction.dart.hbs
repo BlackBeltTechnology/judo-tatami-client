@@ -28,12 +28,11 @@
                 title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
                 text: '${AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
             ))
-        {{/ if }}
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        {{/ if }};
     {{# if page.dataElement.isRefreshable }}
         {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
-            await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore);
         {{ else }}
-            await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
         {{/ or }}
     {{/ if }}

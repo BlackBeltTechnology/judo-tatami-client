@@ -67,8 +67,18 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                 body: GestureDetector(
                     onTap: () => FocusScope.of(context).requestFocus(new FocusNode()),
                     child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: new AppDesignCustomizer().getContentMargin(context)),
-                            child: body,
+                        padding: EdgeInsets.symmetric(horizontal: new AppDesignCustomizer().getContentMargin(context)),
+                        child: Stack(
+                            children: [
+                                body,
+                                Observer(
+                                    builder: (_) => JudoFloatingCard(
+                                        messageStack: messageHandler.errorMessageStack,
+                                        closeAction: messageHandler.popMessage,
+                                    ),
+                                ),
+                            ],
+                        ),
                     ),
                 ),
                 floatingActionButton: floatingActionButton,

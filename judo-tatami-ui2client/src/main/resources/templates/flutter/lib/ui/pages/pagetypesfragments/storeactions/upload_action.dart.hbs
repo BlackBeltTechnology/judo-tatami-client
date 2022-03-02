@@ -4,7 +4,7 @@ Future<String> uploadFile(String attributePath, PlatformFile file) async {
         errorMessage = null;
         return await _actorRepository.uploadFile(attributePath, file);
     } on ApiException catch (error) {
-        errorMessage = "Could not upload file";
+        errorMessage = "An error occurred while uploading the file.";
         throw error;
     }
 }

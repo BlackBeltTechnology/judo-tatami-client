@@ -46,8 +46,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
                         navigation.setCurrentPageActions(pageActions);
                         pageStore.initSortAggregatedLists(context, pageConfig);
-                    })
-                    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                    });
         {{/ if }}
     }
         {{# if addDebugToTemplate }}//END viewpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}

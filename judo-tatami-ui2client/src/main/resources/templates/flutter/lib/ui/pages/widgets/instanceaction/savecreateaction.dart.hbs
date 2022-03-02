@@ -1,10 +1,5 @@
 () async {
-    var validationResult = await pageStore.validate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore)
-        .catchError((error) => ErrorHandler.showErrorSnack(
-            context,
-            error.message,
-            validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
-        ));
+    var validationResult = await pageStore.validate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
     if (validationResult != null) {
         {{# unless (isOwnerRequired page) }}
             var created = await pageStore.create{{ fqClass page.relationType.name }}(targetStore);

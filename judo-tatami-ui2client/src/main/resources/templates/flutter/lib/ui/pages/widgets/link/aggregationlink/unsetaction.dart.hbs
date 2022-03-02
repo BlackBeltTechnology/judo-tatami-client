@@ -10,8 +10,7 @@
                     validateMissingRequiredRelation(context, pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'], null);
                 {{/ unless }}
                 {{# if relation.isUnsetable }}
-                    pageStore.unset{{ fqClass relation.name }}(targetStore)
-                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                    pageStore.unset{{ fqClass relation.name }}(targetStore);
                 {{ else }}
                     targetStore.set{{ fqClass relation.name }}(null);
                 {{/ if }}

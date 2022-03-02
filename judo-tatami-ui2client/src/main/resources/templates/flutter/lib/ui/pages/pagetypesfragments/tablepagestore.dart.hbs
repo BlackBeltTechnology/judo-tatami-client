@@ -126,7 +126,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
                 sortAsc: {{ fqVariable relation.name }}SortAsc,
             );
             {{# if relation.isOrderable }}
-                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
             {{/ if }}
         }
     {{ else }}

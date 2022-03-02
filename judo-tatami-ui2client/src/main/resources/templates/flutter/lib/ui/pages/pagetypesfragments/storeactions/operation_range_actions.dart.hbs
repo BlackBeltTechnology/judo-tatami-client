@@ -50,7 +50,7 @@ void {{ fqVariable relation.owner.name }}SetSortRange({{ storeClassName relation
         sortAsc: {{ fqVariable relation.owner.name }}SortAscRange,
     );
 
-    getRangeFor{{ fqClass relation.owner.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    getRangeFor{{ fqClass relation.owner.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask);
 }
 
 @action

@@ -79,7 +79,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
         ownerStore,
         queryLimit: dialogHelperStore.tableQueryLimit,
         mask: dialogHelperStore.mask,
-    ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    );
 
     {{# if relation.isCollection }}
     ObservableList<{{ storeClassName relation.target }}> selected = ObservableList.of(ownerStore.{{ variable relation.name }});
@@ -135,7 +135,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   queryLimit: dialogHelperStore.tableQueryLimit,
                                   filterStoreList: dialogHelperStore.availableFilterList,
                                   mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error));
+                              );
                           },
                       ) : JudoSpacer(col: 1),
                     ),
@@ -156,7 +156,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                 queryLimit: dialogHelperStore.tableQueryLimit,
                                 filterStoreList: dialogHelperStore.availableFilterList,
                                 mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
+                              ),
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                           pageStore.pageState
@@ -237,7 +237,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: false,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
                                   ),
@@ -254,7 +254,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: true,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
                                   ),

@@ -1,11 +1,11 @@
 {{# and page.dataElement.target.isRefreshable (isRefreshViewTypePage page) }}
     () async {
-        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore);
     }
 {{ else }}
     {{# and page.dataElement.isRefreshable (isRefreshTableTypePage page) }}
         () async {
-        await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
         }
     {{ else }}
         null

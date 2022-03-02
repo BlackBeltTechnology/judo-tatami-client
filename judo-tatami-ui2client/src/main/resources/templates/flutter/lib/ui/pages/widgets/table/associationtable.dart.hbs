@@ -10,8 +10,7 @@ Observer(
             pageStore.availableFilterList,
             pageStore.pageMaxCol,
             () => pageStore.get{{ className relation.name }}({{# unless relation.isAccess }}ownerStore{{/ unless }})
-                .then((_) => pageStore.tableService.storeFilters('{{ fqClass page.name }}{{ fqClass relation.name }}', pageStore.availableFilterList))
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message)),
+                .then((_) => pageStore.tableService.storeFilters('{{ fqClass page.name }}{{ fqClass relation.name }}', pageStore.availableFilterList)),
             pageStore.filtersHorizontalOrientation,
             pageStore.pageState,
         ),

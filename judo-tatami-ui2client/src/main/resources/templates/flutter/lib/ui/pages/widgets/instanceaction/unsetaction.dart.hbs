@@ -1,4 +1,3 @@
 () async {
-    pageStore.unset{{ fqClass page.dataElement.name }}(ownerStore)
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    pageStore.unset{{ fqClass page.dataElement.name }}(ownerStore);
 }

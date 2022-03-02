@@ -3,10 +3,9 @@
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ if }});
     if (created != null) {
         {{# unless (isOwnerRequired page) }}
-            pageStore.get{{ fqClass page.relationType.name }}().catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            pageStore.get{{ fqClass page.relationType.name }}();
         {{ else }}
-            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created)
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created);
         {{/ unless }}
     }
 }

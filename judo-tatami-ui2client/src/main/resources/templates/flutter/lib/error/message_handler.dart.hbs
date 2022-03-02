@@ -1,0 +1,118 @@
+{{ log 'Message handler generation for' (variable application.name) level='info' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+part of {{ variable application.actor.name }}.error;
+
+@lazySingleton
+class MessageHandler extends _MessageHandler with _$MessageHandler {}
+
+abstract class _MessageHandler with Store {
+
+  final dispose = reaction((_) => locator<NavigationState>().breadcrumbItems.length, (_) => locator<MessageHandler>()._clearMessageStack());
+
+  @observable
+  ObservableList<ErrorMessage> errorMessageStack = <ErrorMessage>[].asObservable();
+
+  BuildContext _context;
+
+  void registerContext(BuildContext context) {
+    if (_context == null) {
+      _context = context;
+    }
+  }
+
+  @action
+  void handleApiException(ApiException exception, String callName, [Map<String, ValidationError> validationMap]) {
+    if (_context == null || exception == null || exception.message == null) {
+      print('Context not registered or exception is null');
+      showUnexpectedErrorMessage(callName);
+      return;
+    }
+
+    try {
+      var decodedJson = json.decode(exception.message);
+      if (exception.code == 422) {
+
+      } else if (exception.code == 400) {
+        print(decodedJson);
+        pushMessage(ErrorMessage.fromList(_context, decodedJson, callName, validationMap));
+      } else {
+        pushMessage(ErrorMessage.fromJson(_context, decodedJson, callName));
+      }
+    } on FormatException {
+      showUnexpectedErrorMessage(callName);
+    } on Error {
+      showUnexpectedErrorMessage(callName);
+    }
+
+  }
+
+  @action
+  void showUnexpectedErrorMessage(String callName) {
+    pushMessage(
+        ErrorMessage(
+            AppLocalizations.of(_context).lookUpValue(_context, callName),
+            AppLocalizations.of(_context).lookUpValue(_context,
+                'Something went wrong. Please contact with the system admins.'),
+            MessageLevel.error
+        )
+    );
+  }
+
+  @action
+  void pushMessage(ErrorMessage message) {
+    errorMessageStack.insert(0, message);
+
+    switch (message.messageLevel) {
+      case MessageLevel.error:
+        break;
+      case MessageLevel.info:
+        _removeMessageDelayed(message, 1500);
+        break;
+      case MessageLevel.warning:
+        _removeMessageDelayed(message, 3000);
+        break;
+      case MessageLevel.success:
+        _removeMessageDelayed(message, 4500);
+        break;
+    }
+
+    errorMessageStack = errorMessageStack;
+  }
+
+  @action
+  void popMessage() {
+    if (errorMessageStack.isNotEmpty) {
+      errorMessageStack.removeAt(0);
+      errorMessageStack = errorMessageStack;
+    }
+  }
+
+  @action
+  void _removeMessageDelayed(ErrorMessage message, int milliseconds) {
+    Future.delayed(
+      Duration(milliseconds: milliseconds),
+      () {
+        errorMessageStack.remove(message);
+        errorMessageStack = errorMessageStack;
+      }
+    );
+
+  }
+
+  @action
+  void _clearMessageStack() {
+    if (errorMessageStack.isNotEmpty) {
+      errorMessageStack.clear();
+      errorMessageStack = errorMessageStack;
+    }
+  }
+
+}
