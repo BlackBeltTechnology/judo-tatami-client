@@ -1,10 +1,4 @@
 @action
 Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
-    try {
-        errorMessage = null;
-        return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);
-    } on ApiException catch (error) {
-        errorMessage = "Could not validate {{ relation.target.name }}";
-        throw error;
-    }
+    return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);
 }

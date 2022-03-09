@@ -10,7 +10,11 @@ TableRowAction(
         var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
             arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
         if (res != null) {
-            await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned);
+            try {
+                await pageStore.update{{ className relation.target.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}cloned);
+            } catch (error) {
+                messageHandler.handleApiException(context, error, '{{ action.label }}');
+            }
         }
     },
 ),

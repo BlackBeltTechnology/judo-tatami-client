@@ -16,6 +16,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/package.dart';
 
 /// A responsive scaffold for our application.
 /// Displays the navigation drawer alongside the [Scaffold] if the screen/window size is large enough
@@ -28,6 +29,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
+        final messageHandler = locator<MessageHandler>();
         final navigation = locator<NavigationState>();
         final drawer = navigation.isMenuCollapsed(context) ? {{ fqClass application.name }}Drawer() : null;
         var customizer = new AppDesignCustomizer();
@@ -73,7 +75,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                                 body,
                                 Observer(
                                     builder: (_) => JudoFloatingCard(
-                                        messageStack: messageHandler.errorMessageStack,
+                                        messageStack: messageHandler.messageStack,
                                         closeAction: messageHandler.popMessage,
                                     ),
                                 ),

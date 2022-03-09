@@ -1,11 +1,6 @@
 {{# unless (isViewTypePage page) }}
     @action
     Future<void> unset{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore) async {
-        try {
-            ownerStore.{{ variable relation.name }} = null;
-        } on ApiException catch (error) {
-            errorMessage = "Could not unset {{ relation.name }}";
-            throw error;
-        }
+        ownerStore.{{ variable relation.name }} = null;
     }
 {{/ unless }}

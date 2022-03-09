@@ -33,7 +33,7 @@ Observer(
                         {{/ if }});
                     if (result != null) {
                         String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first);
-                        ErrorHandler.showCompleteSnack(context, AppLocalizations.of(context).lookUpValue(context, 'File uploaded'));
+                        messageHandler.showSuccessMessage(context, 'File uploaded', 'Upload');
                         if (token != null) {
                              targetStore.set{{ className attributeType.name }}(token);
                         }

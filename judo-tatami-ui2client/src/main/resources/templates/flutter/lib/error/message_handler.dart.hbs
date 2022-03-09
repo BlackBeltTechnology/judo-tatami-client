@@ -14,61 +14,53 @@ part of {{ variable application.actor.name }}.error;
 class MessageHandler extends _MessageHandler with _$MessageHandler {}
 
 abstract class _MessageHandler with Store {
-
   final dispose = reaction((_) => locator<NavigationState>().breadcrumbItems.length, (_) => locator<MessageHandler>()._clearMessageStack());
 
   @observable
-  ObservableList<ErrorMessage> errorMessageStack = <ErrorMessage>[].asObservable();
-
-  BuildContext _context;
-
-  void registerContext(BuildContext context) {
-    if (_context == null) {
-      _context = context;
-    }
-  }
+  ObservableList<JudoMessage> messageStack = <JudoMessage>[].asObservable();
 
   @action
-  void handleApiException(ApiException exception, String callName, [Map<String, ValidationError> validationMap]) {
-    if (_context == null || exception == null || exception.message == null) {
+  void handleApiException(BuildContext context, ApiException exception, String callName, [Map<String, ValidationError> validationMap]) {
+    if (context == null || exception == null || exception.message == null) {
       print('Context not registered or exception is null');
-      showUnexpectedErrorMessage(callName);
       return;
     }
 
     try {
       var decodedJson = json.decode(exception.message);
       if (exception.code == 422) {
-
+        showCustomErrorFault(context, JudoMessage.customErrorMessage(decodedJson), callName);
       } else if (exception.code == 400) {
-        print(decodedJson);
-        pushMessage(ErrorMessage.fromList(_context, decodedJson, callName, validationMap));
+        pushMessage(JudoMessage.fromList(context, decodedJson, callName, validationMap));
       } else {
-        pushMessage(ErrorMessage.fromJson(_context, decodedJson, callName));
+        pushMessage(JudoMessage.fromJson(context, decodedJson, callName));
       }
     } on FormatException {
-      showUnexpectedErrorMessage(callName);
-    } on Error {
-      showUnexpectedErrorMessage(callName);
+      showUnexpectedErrorMessage(context, callName);
     }
-
   }
 
   @action
-  void showUnexpectedErrorMessage(String callName) {
-    pushMessage(
-        ErrorMessage(
-            AppLocalizations.of(_context).lookUpValue(_context, callName),
-            AppLocalizations.of(_context).lookUpValue(_context,
-                'Something went wrong. Please contact with the system admins.'),
-            MessageLevel.error
-        )
-    );
+  void showUnexpectedErrorMessage(BuildContext context, String callName) {
+    pushMessage(JudoMessage(AppLocalizations.of(context).lookUpValue(context, callName ?? ''),
+        AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), MessageLevel.error));
   }
 
   @action
-  void pushMessage(ErrorMessage message) {
-    errorMessageStack.insert(0, message);
+  void showSuccessMessage(BuildContext context, String message, [String callName]) {
+    pushMessage(JudoMessage(
+        AppLocalizations.of(context).lookUpValue(context, callName ?? ''), AppLocalizations.of(context).lookUpValue(context, message), MessageLevel.success));
+  }
+
+  @action
+  void showInfoMessage(BuildContext context, String message, [String callName]) {
+    pushMessage(JudoMessage(
+        AppLocalizations.of(context).lookUpValue(context, callName ?? ''), AppLocalizations.of(context).lookUpValue(context, message), MessageLevel.info));
+  }
+
+  @action
+  void pushMessage(JudoMessage message) {
+    messageStack.insert(0, message);
 
     switch (message.messageLevel) {
       case MessageLevel.error:
@@ -84,35 +76,120 @@ abstract class _MessageHandler with Store {
         break;
     }
 
-    errorMessageStack = errorMessageStack;
+    messageStack = messageStack;
   }
 
   @action
   void popMessage() {
-    if (errorMessageStack.isNotEmpty) {
-      errorMessageStack.removeAt(0);
-      errorMessageStack = errorMessageStack;
+    if (messageStack.isNotEmpty) {
+      messageStack.removeAt(0);
+      messageStack = messageStack;
     }
   }
 
   @action
-  void _removeMessageDelayed(ErrorMessage message, int milliseconds) {
-    Future.delayed(
-      Duration(milliseconds: milliseconds),
-      () {
-        errorMessageStack.remove(message);
-        errorMessageStack = errorMessageStack;
-      }
-    );
-
+  void _removeMessageDelayed(JudoMessage message, int milliseconds) {
+    Future.delayed(Duration(milliseconds: milliseconds), () {
+      messageStack.remove(message);
+      messageStack = messageStack;
+    });
   }
 
   @action
   void _clearMessageStack() {
-    if (errorMessageStack.isNotEmpty) {
-      errorMessageStack.clear();
-      errorMessageStack = errorMessageStack;
+    if (messageStack.isNotEmpty) {
+      messageStack.clear();
+      messageStack = messageStack;
     }
   }
 
+  void showCustomErrorFault(BuildContext context, Map<String, dynamic> faultMap, String callName) {
+    showDialog<String>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  color: Theme.of(context).errorColor,
+                  size: 50,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Text(
+                    AppLocalizations.of(context).lookUpValue(context, 'Error'),
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).errorColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Divider(),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  AppLocalizations.of(context).lookUpValue(context, callName),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).primaryColor
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Container(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: faultMap.entries.map((e) =>
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '- ' + AppLocalizations.of(context).lookUpValue(context, e.key) + ':',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 0, 0, 0),
+                          child: Text(
+                            AppLocalizations.of(context).lookUpValue(context, e.value.toString()),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w400,
+                              color: Theme.of(context).primaryColor
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ).toList(),
+              ),
+            ),
+          ),
+        ),
+        actions: <Widget>[
+          ElevatedButton(
+            child: Text('Ok'),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -28,7 +28,9 @@ Observer(
         initialValue: targetStore.{{ variable attributeType.name }}?.toString(),
         {{# unless (isViewTypePage page) }}
         {{# if attributeType.isRequired }}mandatory: true,{{/ if }}
-        onChanged: (value) => targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.tryParse(value)),
+        onChanged: (value) {
+            targetStore.set{{ className attributeType.name }}({{ dartType attributeType.dataType }}.tryParse(value));
+        },
         {{# unless attributeType.isReadOnly }}
             onBlur: () {
                 {{# if attributeType.isRequired }}

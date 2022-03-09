@@ -132,7 +132,11 @@ Padding(
                     child: ElevatedButton(
                         onPressed: pageStore.previousButtonEnable && !pageStore.pageState.disabledByLoading ?
                             () async {
-                                await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: false);
+                                try {
+                                    await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: false);
+                                } catch (error) {
+                                    messageHandler.handleApiException(context, error, 'Previous');
+                                }
                             } : null,
                         child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
                     ),
@@ -144,7 +148,11 @@ Padding(
                     child: ElevatedButton(
                         onPressed: pageStore.nextButtonEnable && !pageStore.pageState.disabledByLoading ?
                             () async {
-                                await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: true);
+                                try {
+                                    await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore, {{/ unless }}isNext: true);
+                                } catch (error) {
+                                    messageHandler.handleApiException(context, error, 'Next');
+                                }
                             } : null,
                         child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
                     ),

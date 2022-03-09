@@ -324,6 +324,21 @@ public class FlutterL10NHelper {
                 L10N.builder()
                         .name("Unknown")
                         .message("Unknown")
+                        .build(),
+
+                L10N.builder()
+                        .name("File uploaded")
+                        .message("File uploaded")
+                        .build(),
+
+                L10N.builder()
+                        .name("Page loading")
+                        .message("Page loading")
+                        .build(),
+
+                L10N.builder()
+                        .name("Error")
+                        .message("Error")
                         .build()
         );
     }

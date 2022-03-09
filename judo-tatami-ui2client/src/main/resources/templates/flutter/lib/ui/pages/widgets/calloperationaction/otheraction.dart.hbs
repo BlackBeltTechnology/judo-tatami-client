@@ -2,33 +2,26 @@
     {{> flutter/lib/ui/pages/widgets/confirmationDialog.dart.hbs targetStore=targetStore }}
 {{/ or }}
 
-    await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }})
-        {{# if action.operation.output }}
-            .then((store) async {
-                if (store != null) {
+try {
+    {{# if action.operation.output }} var store = {{/ if }} await pageStore.{{ fqVariable action.operation.owner.name }}{{ className action.operation.name }}({{# if action.operation.input }}ret, {{/ if }}{{# if action.operation.isMapped }}{{ targetStore }}{{/ if }});
+
+    {{# if action.operation.output }}
+        if (store != null) {
             {{# if action.operation.output.isOptional }}
-                    if (store.internal__isOriginEmpty == true) {
-                        judoAlert(
-                            context: context,
-                            title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
-                            text: '${AppLocalizations.of(context).lookUpValue(context, '{{ label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
-                        );
-                    } else {
+                if (store.internal__isOriginEmpty == true) {
+                    messageHandler.showSuccessMessage(context, 'Successful operation', '{{ label }}');
+                } else {
             {{/ if }}
-                        await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
+                    await navigation.open(Routes.{{ pageClassVariableName action.outputParameterPage }},
                         arguments: {{ pageArgumentsClassName action.outputParameterPage }}(targetStore: store));
             {{# if action.operation.output.isOptional }}
-                    }
-            {{/ if }}
                 }
-            })
-        {{ else }}
-            .whenComplete(() => judoAlert(
-                context: context,
-                title: AppLocalizations.of(context).lookUpValue(context, 'Successful operation'),
-                text: '${AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}')} ${AppLocalizations.of(context).lookUpValue(context, 'called successfully')}.'
-            ))
-        {{/ if }};
+            {{/ if }}
+        }
+    {{ else }}
+        messageHandler.showSuccessMessage(context, 'Successful operation', '{{ label }}');
+    {{/ if }};
+
     {{# if page.dataElement.isRefreshable }}
         {{# or table.dataElement.isRelationKindComposition table.dataElement.isRelationKindAggregation }}
             await pageStore.refresh{{ className page.dataElement.target.name }}(targetStore);
@@ -36,3 +29,6 @@
             await pageStore.get{{ className page.dataElement.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
         {{/ or }}
     {{/ if }}
+} catch (error) {
+    messageHandler.handleApiException(context, error, '{{ action.label }}');
+}

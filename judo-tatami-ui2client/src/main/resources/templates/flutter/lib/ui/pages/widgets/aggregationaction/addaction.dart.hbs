@@ -1,12 +1,16 @@
 () async {
     var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation addDialog=true }}
     if (selected != null) {
-        {{# if relation.isAddable }}
-            pageStore.add{{ fqClass relation.name }}(targetStore, selected);
-        {{ else }}
-            var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
-                ..addAll(selected);
-            targetStore.set{{ fqClass relation.name }}(temporaryList);
-        {{/ if }}
+        try {
+            {{# if relation.isAddable }}
+                pageStore.add{{ fqClass relation.name }}(targetStore, selected);
+            {{ else }}
+                var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
+                    ..addAll(selected);
+                targetStore.set{{ fqClass relation.name }}(temporaryList);
+            {{/ if }}
+        } catch (error) {
+            messageHandler.handleApiException(context, error, '{{ action.label }}');
+        }
     }
 }

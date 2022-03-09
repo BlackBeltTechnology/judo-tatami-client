@@ -7,19 +7,23 @@
 // Template name: {{ template.templateName }}
 // Application: {{ application.name }}
 
-library {{ variable ap.name }}.store;
+library {{ variable application.name }}.error;
 
-import 'package:action_group_test/god/injector/injector.dart';
-import 'package:action_group_test/god/l10n/app_localizations.dart';
-import 'package:action_group_test/god/rest/package.dart';
-import 'package:action_group_test/god/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/l10n/app_localizations.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/routes/router.gr.dart' as router;
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/utilities/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
 import 'package:mobx/mobx.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'dart:convert';
 
 part 'package.g.dart';
+part 'error_handler.dart';
 part 'message_handler.dart';
-part 'error_message.dart';
+part 'judo_message.dart';
 part 'validation_error.dart';
-part 'validation_error_handler.dart';
