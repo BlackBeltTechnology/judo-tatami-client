@@ -45,8 +45,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                         }
                         pageStore.getterStatusSetRejected();
                     }
-                })
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                });
     {{/ if }}
         }
         {{# if addDebugToTemplate }}//END dashboardpagefragment.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------{{/ if }}

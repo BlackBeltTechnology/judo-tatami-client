@@ -1,20 +1,23 @@
 () async {
-{{# with action.dataElement as |relation| }}
-    {{# unless relation.isCollection }}
-        {{# with (getViewActionFromTablePage action.target) as |action| }}
-            var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
-            arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
-            {{# if (isRefreshablePage page) }}
-                if (response != null) {
-                    pageStore.refresh{{ className relation.owner.name }}(targetStore)
-                        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-                }
-            {{/ if }}
-        {{/ with }}
-    {{ else }}
-        await navigation.open(Routes.{{ pageClassVariableName action.target }},
-        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
-    {{/ unless }}
-{{/ with }}
+    {{# with action.dataElement as |relation| }}
+        {{# unless relation.isCollection }}
+            {{# with (getViewActionFromTablePage action.target) as |action| }}
+                var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+                    arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
+                {{# if (isRefreshablePage page) }}
+                    if (response != null) {
+                        try {
+                            pageStore.refresh{{ className relation.owner.name }}(targetStore);
+                        } catch (error) {
+                            messageHandler.handleApiException(context, error, '{{ action.label }}');
+                        }
+                    }
+                {{/ if }}
+            {{/ with }}
+        {{ else }}
+            await navigation.open(Routes.{{ pageClassVariableName action.target }},
+                arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore));
+        {{/ unless }}
+    {{/ with }}
 }
 

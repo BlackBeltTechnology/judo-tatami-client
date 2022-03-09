@@ -1,4 +1,7 @@
 () async {
-pageStore.unset{{ fqClass page.relationType.name }}(targetStore)
-    .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    try {
+        pageStore.unset{{ fqClass page.relationType.name }}(targetStore);
+    } catch (error) {
+        _messageHandler.handleApiException(context, error, '{{ action.label }}');
+    }
 }
