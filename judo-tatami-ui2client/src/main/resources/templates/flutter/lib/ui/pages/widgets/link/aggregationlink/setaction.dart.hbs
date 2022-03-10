@@ -10,8 +10,10 @@
             if (selected != null) {
                 try {
                     {{# if relation.isSetable }}
+                        // it's not a real future call, await not necessary
                         pageStore.set{{ fqClass relation.name }}(targetStore, selected);
                     {{ else }}
+                        // it's not a real future call, await not necessary
                         targetStore.set{{ fqClass relation.name }}(selected);
                     {{/ if }}
                 } catch (error) {

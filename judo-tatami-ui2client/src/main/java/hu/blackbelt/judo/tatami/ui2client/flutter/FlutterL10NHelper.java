@@ -339,6 +339,11 @@ public class FlutterL10NHelper {
                 L10N.builder()
                         .name("Error")
                         .message("Error")
+                        .build(),
+
+                L10N.builder()
+                        .name("Sorting")
+                        .message("Sorting")
                         .build()
         );
     }

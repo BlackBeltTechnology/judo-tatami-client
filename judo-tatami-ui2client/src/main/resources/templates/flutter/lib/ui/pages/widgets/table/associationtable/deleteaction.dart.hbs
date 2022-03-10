@@ -7,7 +7,7 @@ TableRowAction(
     icon: Icon(getIconByString('{{ action.icon.name }}')),
     action: (element) async {
         try {
-            pageStore.delete{{ className relation.target.name }}(element{{# unless relation.isAccess }}, ownerStore{{/ unless }});
+            await pageStore.delete{{ className relation.target.name }}(element{{# unless relation.isAccess }}, ownerStore{{/ unless }});
         } catch (error) {
             messageHandler.handleApiException(context, error, '{{ action.label }}');
         }

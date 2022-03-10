@@ -4,7 +4,7 @@ navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.row
             arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, targetStore: element{{/ unless }}));
         {{# if (isRefreshablePage page) }}
             try {
-                pageStore.refresh{{ className relation.owner.name }}(targetStore);
+                await pageStore.refresh{{ className relation.owner.name }}(targetStore);
             } catch (error) {
                 messageHandler.handleApiException(context, error, '{{ action.label }}');
             }

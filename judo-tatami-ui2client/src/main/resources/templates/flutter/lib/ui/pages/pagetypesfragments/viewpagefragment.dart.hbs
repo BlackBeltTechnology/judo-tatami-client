@@ -30,6 +30,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     
     _{{ pageStateClassName page }}({ {{# if (isPageWithIdParam page application) }}this.idParam{{ else }}@required this.targetStore{{/ if }}{{# if (isOwnerRequired page) }}, @required this.ownerStore{{/ if }} }){
         final navigation = locator<NavigationState>();
+        final messageHandler = locator<MessageHandler>();
 
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
@@ -46,7 +47,8 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
                         navigation.setCurrentPageActions(pageActions);
                         pageStore.initSortAggregatedLists(context, pageConfig);
-                    });
+                    })
+                    .catchError((error) => messageHandler.handleApiException(context, error, 'Refresh'));
         {{/ if }}
     }
         {{# if addDebugToTemplate }}//END viewpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}

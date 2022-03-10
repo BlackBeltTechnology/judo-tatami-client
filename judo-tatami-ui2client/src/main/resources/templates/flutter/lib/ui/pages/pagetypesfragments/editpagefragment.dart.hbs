@@ -25,6 +25,8 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
         final navigation = locator<NavigationState>();
+        final messageHandler = locator<MessageHandler>();
+
         pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
         {{# if page.dataElement.target.isRefreshable }}
             pageStore
@@ -33,7 +35,8 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                         {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_instance.dart.hbs page=page }}
                         navigation.setCurrentPageActions(pageActions);
                         pageStore.initSortAggregatedLists(context, pageConfig);
-                    });
+                    })
+                    .catchError((error) => messageHandler.handleApiException(context, error, 'Refresh'));
         {{/ if }}
     }
 {{# if addDebugToTemplate }}//END editpagefragment.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------{{/ if }}

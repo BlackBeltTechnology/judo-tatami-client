@@ -11,6 +11,7 @@
                 {{/ unless }}
                 try {
                     {{# if relation.isUnsetable }}
+                        // it's not a real future call, await not necessary
                         pageStore.unset{{ fqClass relation.name }}(targetStore);
                     {{ else }}
                         targetStore.set{{ fqClass relation.name }}(null);

@@ -4,9 +4,9 @@
     if (created != null) {
         try {
             {{# if relation.isAccess }}
-                pageStore.get{{ fqClass page.relationType.name }}();
+                await pageStore.get{{ fqClass page.relationType.name }}();
             {{ else }}
-                pageStore.create{{ fqClass relation.name }}(targetStore, created);
+                await pageStore.create{{ fqClass relation.name }}(targetStore, created);
             {{/ if }}
         } catch (error) {
             messageHandler.handleApiException(context, error, '{{ action.label }}');

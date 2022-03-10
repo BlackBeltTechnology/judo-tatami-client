@@ -73,7 +73,7 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
         dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable operation.name }}TableConfig.selectableFilters);
     }
     try {
-        pageStore.getRangeFor{{ fqClass operation.name }}(
+        await pageStore.getRangeFor{{ fqClass operation.name }}(
             ownerStore,
             queryLimit: dialogHelperStore.tableQueryLimit,
             mask: dialogHelperStore.mask,
@@ -122,7 +122,7 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                           label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
                               try {
-                                  pageStore.getRangeFor{{ fqClass operation.name }}(
+                                  await pageStore.getRangeFor{{ fqClass operation.name }}(
                                       ownerStore,
                                       queryLimit: dialogHelperStore.tableQueryLimit,
                                       filterStoreList: dialogHelperStore.availableFilterList,
@@ -145,13 +145,19 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                         children: getInputFilterWidgetsForDialog(
                           context,
                           dialogHelperStore.availableFilterList,
-                          () => pageStore
-                              .getRangeFor{{ fqClass operation.name }}(
-                                ownerStore,
-                                queryLimit: dialogHelperStore.tableQueryLimit,
-                                filterStoreList: dialogHelperStore.availableFilterList,
-                                mask: dialogHelperStore.mask,
-                              ),
+                          () async {
+                            try {
+                                await pageStore
+                                  .getRangeFor{{ fqClass operation.name }}(
+                                    ownerStore,
+                                    queryLimit: dialogHelperStore.tableQueryLimit,
+                                    filterStoreList: dialogHelperStore.availableFilterList,
+                                    mask: dialogHelperStore.mask,
+                                  );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, 'Filter');
+                            }
+                          },
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                           pageStore.pageState
@@ -181,9 +187,9 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                             dataInfo: dataInfo,
                             sortAscending: pageStore.{{ fqVariable operation.name }}SortAscRange,
                             sortColumnIndex: pageStore.{{ fqVariable operation.name }}SortColumnIndexRange,
-                            onSort: (int columnIndex, bool asc) {
+                            onSort: (int columnIndex, bool asc) async {
                                 try {
-                                    pageStore.{{ fqVariable operation.name }}SetSortRange(
+                                    await pageStore.{{ fqVariable operation.name }}SetSortRange(
                                       ownerStore,
                                       context,
                                       dataInfo.getColumnFieldByIndex(columnIndex),
@@ -193,7 +199,7 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                                       mask: dialogHelperStore.mask,
                                     );
                                 } catch (error) {
-                                    messageHandler.handleApiException(context, error, '{{ getOperationLabel page operation }}');
+                                    messageHandler.handleApiException(context, error, 'Sorting');
                                 }
                             },
                             rowList: pageStore.{{ fqVariable operation.name }}StoreRangeList,

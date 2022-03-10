@@ -1,6 +1,6 @@
 () async {
     try {
-        pageStore.unset{{ fqClass page.dataElement.name }}(ownerStore);
+        await pageStore.unset{{ fqClass page.dataElement.name }}(ownerStore);
     } catch (error) {
         messageHandler.handleApiException(context, error, '{{ action.label }}');
     }

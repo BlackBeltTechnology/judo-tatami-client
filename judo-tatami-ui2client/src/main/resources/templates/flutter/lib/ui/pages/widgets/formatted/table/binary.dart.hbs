@@ -16,7 +16,11 @@ JudoButtonWidget(
     {{# unless disabled }}
         onPressed:
             target{{ dataName }}.{{ variable attributeType.name }} != null ? () async {
-                await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }});
+                try {
+                    await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }});
+                } catch (error) {
+                    _messageHandler.handleApiException(context, error, 'Download');
+                }
             } : null,
     {{/ unless }}
 ),

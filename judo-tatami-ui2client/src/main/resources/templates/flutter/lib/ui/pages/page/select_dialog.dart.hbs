@@ -77,7 +77,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
     }
 
     try {
-        pageStore.getRangeFor{{ fqClass relation.name }}(
+        await pageStore.getRangeFor{{ fqClass relation.name }}(
             ownerStore,
             queryLimit: dialogHelperStore.tableQueryLimit,
             mask: dialogHelperStore.mask,
@@ -136,7 +136,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                           label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
                             try {
-                              pageStore.getRangeFor{{ fqClass relation.name }}(
+                              await pageStore.getRangeFor{{ fqClass relation.name }}(
                                   ownerStore,
                                   queryLimit: dialogHelperStore.tableQueryLimit,
                                   filterStoreList: dialogHelperStore.availableFilterList,
@@ -159,13 +159,19 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         children: getInputFilterWidgetsForDialog(
                           context,
                           dialogHelperStore.availableFilterList,
-                          () => pageStore
-                              .getRangeFor{{ fqClass relation.name }}(
-                                ownerStore,
-                                queryLimit: dialogHelperStore.tableQueryLimit,
-                                filterStoreList: dialogHelperStore.availableFilterList,
-                                mask: dialogHelperStore.mask,
-                              ),
+                          () async {
+                            try {
+                                await pageStore
+                                  .getRangeFor{{ fqClass relation.name }}(
+                                    ownerStore,
+                                    queryLimit: dialogHelperStore.tableQueryLimit,
+                                    filterStoreList: dialogHelperStore.availableFilterList,
+                                    mask: dialogHelperStore.mask,
+                                  );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, '{{ action.label }}');
+                            }
+                          },
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                           pageStore.pageState
@@ -195,9 +201,9 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                             dataInfo: dataInfo,
                             sortAscending: pageStore.{{ fqVariable relation.name }}SortAscRange,
                             sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndexRange,
-                            onSort: (int columnIndex, bool asc) {
+                            onSort: (int columnIndex, bool asc) async {
                                 try {
-                                    pageStore.{{ fqVariable relation.name }}SetSortRange(
+                                    await pageStore.{{ fqVariable relation.name }}SetSortRange(
                                       ownerStore,
                                       context,
                                       dataInfo.getColumnFieldByIndex(columnIndex),
@@ -207,7 +213,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                       mask: dialogHelperStore.mask,
                                     );
                                 } catch (error) {
-                                    messageHandler.handleApiException(context, error, dialogTypeAdder ? 'Add' : 'Select');
+                                    messageHandler.handleApiException(context, error, 'Sorting');
                                 }
                             },
                             rowList: pageStore.{{ fqVariable relation.name }}StoreRangeList,

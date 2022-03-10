@@ -8,10 +8,12 @@ TableRowAction(
     action: (element) {
         try {
             {{# if relation.isRemovable }}
+                // it's not a real future call, await not necessary
                 pageStore.remove{{ fqClass relation.name }}(targetStore, element);
             {{ else }}
                 var temporaryList = List<{{ storeClassName relation.target }}>.from(targetStore.{{ variable relation.name }})
                     ..remove(element);
+                // it's not a real future call, await not necessary
                 targetStore.set{{ fqClass relation.name }}(temporaryList);
             {{/ if }}
         } catch (error) {

@@ -4,9 +4,9 @@
     if (created != null) {
         try {
             {{# unless (isOwnerRequired page) }}
-                pageStore.get{{ fqClass page.relationType.name }}();
+                await pageStore.get{{ fqClass page.relationType.name }}();
             {{ else }}
-                pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created);
+                await pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created);
             {{/ unless }}
         } catch (error) {
             messageHandler.handleApiException(context, error, '{{ action.label }}');

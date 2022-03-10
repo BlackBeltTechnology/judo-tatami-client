@@ -10,7 +10,7 @@ TableRowAction(
     icon: Icon(getIconByString('{{ action.icon.name }}')),
     action: (element) {
         try {
-            pageStore.remove{{ fqClass relation.name }}(ownerStore, element);
+            await pageStore.remove{{ fqClass relation.name }}(ownerStore, element);
         } catch (error) {
             messageHandler.handleApiException(context, error, '{{ action.label }}');
         }

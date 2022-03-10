@@ -3,7 +3,7 @@
         {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=page.dataElement }}
     if (selected != null) {
         try {
-            pageStore.set{{ fqClass page.dataElement.name }}(ownerStore, selected);
+            await pageStore.set{{ fqClass page.dataElement.name }}(ownerStore, selected);
         } catch (error) {
             messageHandler.handleApiException(context, error, '{{ action.label }}');
         }

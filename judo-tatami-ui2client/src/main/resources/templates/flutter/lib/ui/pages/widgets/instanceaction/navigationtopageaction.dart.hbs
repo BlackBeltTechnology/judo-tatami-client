@@ -7,7 +7,7 @@
                 {{# if (isRefreshablePage page) }}
                     if (response != null) {
                         try {
-                            pageStore.refresh{{ className relation.owner.name }}(targetStore);
+                            await pageStore.refresh{{ className relation.owner.name }}(targetStore);
                         } catch (error) {
                             messageHandler.handleApiException(context, error, '{{ action.label }}');
                         }

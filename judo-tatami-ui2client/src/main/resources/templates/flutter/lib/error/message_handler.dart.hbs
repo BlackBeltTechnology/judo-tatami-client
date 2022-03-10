@@ -31,9 +31,9 @@ abstract class _MessageHandler with Store {
       if (exception.code == 422) {
         showCustomErrorFault(context, JudoMessage.customErrorMessage(decodedJson), callName);
       } else if (exception.code == 400) {
-        pushMessage(JudoMessage.fromList(context, decodedJson, callName, validationMap));
+        _pushMessage(JudoMessage.fromList(context, decodedJson, callName, validationMap));
       } else {
-        pushMessage(JudoMessage.fromJson(context, decodedJson, callName));
+        _pushMessage(JudoMessage.fromJson(context, decodedJson, callName));
       }
     } on FormatException {
       showUnexpectedErrorMessage(context, callName);
@@ -42,24 +42,24 @@ abstract class _MessageHandler with Store {
 
   @action
   void showUnexpectedErrorMessage(BuildContext context, String callName) {
-    pushMessage(JudoMessage(AppLocalizations.of(context).lookUpValue(context, callName ?? ''),
+    _pushMessage(JudoMessage(AppLocalizations.of(context).lookUpValue(context, callName ?? ''),
         AppLocalizations.of(context).lookUpValue(context, 'Something went wrong. Please contact with the system admins.'), MessageLevel.error));
   }
 
   @action
   void showSuccessMessage(BuildContext context, String message, [String callName]) {
-    pushMessage(JudoMessage(
+    _pushMessage(JudoMessage(
         AppLocalizations.of(context).lookUpValue(context, callName ?? ''), AppLocalizations.of(context).lookUpValue(context, message), MessageLevel.success));
   }
 
   @action
   void showInfoMessage(BuildContext context, String message, [String callName]) {
-    pushMessage(JudoMessage(
+    _pushMessage(JudoMessage(
         AppLocalizations.of(context).lookUpValue(context, callName ?? ''), AppLocalizations.of(context).lookUpValue(context, message), MessageLevel.info));
   }
 
   @action
-  void pushMessage(JudoMessage message) {
+  void _pushMessage(JudoMessage message) {
     messageStack.insert(0, message);
 
     switch (message.messageLevel) {
