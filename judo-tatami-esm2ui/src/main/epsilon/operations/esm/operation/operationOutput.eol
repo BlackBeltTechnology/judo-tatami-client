@@ -23,11 +23,18 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         pageContainer.children.add(flex);
         log.warn(self.output.target.fqName() + " has no view defined");
     } else {
-        page.label = self.output.target.view.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-          " ");
+        page.label = self.output.target.view.label;
+
+        if (self.output.target.view.titleFrom == null or self.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+            page.titleFrom = UI!ui::TitleFrom#LABEL;
+        } else {
+            page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+        }
+
+        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+            page.titleAttribute = self.output.target.view.representation.getMember().mapAttributeType(application, self.output.target.view.representation.eContainer.mapClassType(application));
+        }
+
         pageContainer.children.add(self.output.target.view.map(application, page));
     }
     
@@ -117,11 +124,18 @@ operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(app
         pageContainer.children.add(flex);
         log.warn(self.output.target.fqName() + " has no view defined");
     } else {
-        page.label = self.output.target.view.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-          " ");
+        page.label = self.output.target.view.label;
+
+        if (self.output.target.view.titleFrom == null or self.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+            page.titleFrom = UI!ui::TitleFrom#LABEL;
+        } else {
+            page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+        }
+
+        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+            page.titleAttribute = self.output.target.view.representation.getMember().mapAttributeType(application, self.output.target.view.representation.eContainer.mapClassType(application));
+        }
+
         pageContainer.children.add(self.output.target.view.map(application, page));
     }
 

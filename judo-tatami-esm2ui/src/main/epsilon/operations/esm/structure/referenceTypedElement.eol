@@ -26,12 +26,18 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.pageType = UI!ui::PageType#VIEW;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.view.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-      " ");
+    page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
+    
+    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+    	page.titleFrom = UI!ui::TitleFrom#LABEL;
+    } else {
+    	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+    }
+    
+    if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    }
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -70,11 +76,8 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.pageType = UI!ui::PageType#CREATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.form.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-      " ");
+    page.label = target.form.label;
+    page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.form.iconName);
 
     var pageContainer = new UI!ui::PageContainer();
@@ -113,12 +116,18 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.pageType = UI!ui::PageType#UPDATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.view.getUiLabel() + " - " + target.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-      " ");
+    page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
+    
+    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+    	page.titleFrom = UI!ui::TitleFrom#LABEL;
+    } else {
+    	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+    }
+    
+    if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    }
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
@@ -153,11 +162,8 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
     var relation = self.mapRelationType(application, self.eContainer.mapClassType(application));
     page.dataElement = relation;
     
-    page.label = target.table.getUiLabel() + " - " + self.name.firstToUpperCase().replaceAll(
-         "(?<=[A-Z])(?=[A-Z][a-z])|" +
-         "(?<=[^A-Z])(?=[A-Z])|" +
-         "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
-      " ");
+    page.label = target.table.label;
+    page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.table.iconName);
 
     var pageContainer = new UI!ui::PageContainer();
