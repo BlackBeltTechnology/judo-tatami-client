@@ -89,7 +89,7 @@
       expression: "#application.dataTypes"
 
 # ========================================
-# error handler
+# error
 # ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
@@ -99,13 +99,25 @@
     'error_handler.dart'
   templateName: flutter/lib/error/error_handler.dart.hbs
 
-# ========================================
-# error message
-# ========================================
 - overwriteExpression: true
   factoryExpression: "{#application}"
-  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/error_message.dart'"
-  templateName: flutter/lib/error/error_message.dart
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/judo_message.dart'"
+  templateName: flutter/lib/error/judo_message.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/message_handler.dart'"
+  templateName: flutter/lib/error/message_handler.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/package.dart'"
+  templateName: flutter/lib/error/package.dart.hbs
+
+- overwriteExpression: true
+  factoryExpression: "{#application}"
+  pathExpression: "'lib/' + #path(#application.actor.name) + '/error/validation_error.dart'"
+  templateName: flutter/lib/error/validation_error.dart.hbs
 
 # ========================================
 # authentication

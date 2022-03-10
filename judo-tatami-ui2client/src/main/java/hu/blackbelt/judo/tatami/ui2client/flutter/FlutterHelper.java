@@ -305,6 +305,7 @@ public class FlutterHelper {
         context.registerFunction("getNumberOfExtraColumns", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraColumns", new Class[]{Table.class}));
         context.registerFunction("getNumberOfExtraCells", FlutterHelper.class.getDeclaredMethod("getNumberOfExtraCells", new Class[]{Table.class}));
         context.registerFunction("getViewAction", FlutterHelper.class.getDeclaredMethod("getViewAction", new Class[]{Table.class}));
+        context.registerFunction("getOperationLabel", FlutterHelper.class.getDeclaredMethod("getOperationLabel", new Class[]{PageDefinition.class, OperationType.class}));
 
         // l10n
         context.registerFunction("getMessages", FlutterHelper.class.getDeclaredMethod("getMessages", new Class[]{Application.class}));
@@ -1888,6 +1889,15 @@ public class FlutterHelper {
 
     public static Action getViewAction(Table table) {
         return table.getRowActions().stream().filter(Action::getIsViewAction).findFirst().orElseGet(() -> null);
+    }
+
+    public static String getOperationLabel(PageDefinition page, OperationType operationType) {
+        var result = page.getActions().stream()
+                .filter(action -> getXMIID(action.getDataElement()).equals(getXMIID(operationType)))
+                .findFirst()
+                .orElse(null);
+
+        return result != null ? result.getLabel() : "";
     }
 
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
