@@ -29,15 +29,14 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
     
-    if (target.view.titleFrom.isEmpty() or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
     	page.titleFrom = UI!ui::TitleFrom#LABEL;
     } else {
     	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
     }
     
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-   		// claim.attributeType = eClaim.attribute.binding.mapAttributeType(t, eClaim.eContainer.mapClassType(t));
-    	page.titleAttribute = target.view.representation.mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();
@@ -77,7 +76,7 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.pageType = UI!ui::PageType#CREATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
     
-    page.label = target.view.label;
+    page.label = target.form.label;
     page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.form.iconName);
 
@@ -120,15 +119,14 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
     
-    if (target.view.titleFrom.isEmpty() or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
     	page.titleFrom = UI!ui::TitleFrom#LABEL;
     } else {
     	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
     }
     
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-   		// claim.attributeType = eClaim.attribute.binding.mapAttributeType(t, eClaim.eContainer.mapClassType(t));
-    	page.titleAttribute = target.view.representation.mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();

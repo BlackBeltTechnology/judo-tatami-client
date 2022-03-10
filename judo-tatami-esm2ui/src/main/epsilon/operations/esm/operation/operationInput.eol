@@ -23,7 +23,7 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
         pageContainer.children.add(flex);
         log.warn(self.input.target.fqName() + " has no form defined");
     } else {
-        page.label = self.input.target.form.getUiLabel();
+        page.label = self.input.target.form.label;
         pageContainer.children.add(self.input.target.form.map(application, page));
     }
     
@@ -47,6 +47,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
     page.~originalOperation = self;
     
     page.name = (clazz.name + "." + self.name).anchor("InputTable");
+    page.label = self.input.target.table.label;
     page.pageType = UI!ui::PageType#OPERATION_INPUT;
     page.dataElement = self.mapOperationInputType(application, clazz);
     
