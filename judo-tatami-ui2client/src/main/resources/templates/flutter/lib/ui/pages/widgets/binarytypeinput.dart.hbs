@@ -39,7 +39,7 @@ Observer(
                                  targetStore.set{{ className attributeType.name }}(token);
                             }
                         } catch (error) {
-                            _messageHandler.handleApiException(context, error, 'Upload');
+                            messageHandler.handleApiException(context, error, 'Upload');
                         }
                     }
                 },
@@ -48,7 +48,7 @@ Observer(
                     try {
                         await pageStore.downloadFile(targetStore.{{ variable attributeType.name }});
                     } catch (error) {
-                        _messageHandler.handleApiException(context, error, 'Download');
+                        messageHandler.handleApiException(context, error, 'Download');
                     }
                 } : null,
             {{ else }}

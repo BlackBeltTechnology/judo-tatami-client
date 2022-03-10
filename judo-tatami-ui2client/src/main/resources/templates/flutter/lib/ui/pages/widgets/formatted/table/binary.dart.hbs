@@ -19,7 +19,7 @@ JudoButtonWidget(
                 try {
                     await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }});
                 } catch (error) {
-                    _messageHandler.handleApiException(context, error, 'Download');
+                    locator<MessageHandler>().handleApiException(context, error, 'Download');
                 }
             } : null,
     {{/ unless }}

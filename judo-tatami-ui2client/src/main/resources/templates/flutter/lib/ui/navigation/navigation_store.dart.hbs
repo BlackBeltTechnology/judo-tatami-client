@@ -22,7 +22,6 @@ class NavigationStore extends _NavigationStore with _$NavigationStore {}
 
 abstract class _NavigationStore with Store {
     {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
-    MessageHandler _messageHandler = locator<MessageHandler>();
 
 {{# each layout.pageContainers as |container| }}
     {{# with container.owner as |page| }}
