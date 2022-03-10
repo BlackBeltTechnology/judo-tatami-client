@@ -3,15 +3,21 @@ targetStore.{{ variable relation.name }} != null ?
         icon: Icon(
             Icons.{{ action.icon.name }},
         ),
-        onPressed: {{# if disabled }}null,{{ else }}
+        onPressed:
+            {{# if disabled }}
+                null,
+            {{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
-            () async {
+                () async {
                     var response = await navigation.open(Routes.{{ pageClassVariableName action.target }},
                         arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: targetStore, {{/ unless }}targetStore: targetStore.{{ variable relation.name }}));
                     {{# if (isRefreshablePage page) }}
-                            pageStore.refresh{{ className relation.owner.name }}(targetStore)
-                                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                        try {
+                            await pageStore.refresh{{ className relation.owner.name }}(targetStore);
+                        } catch (error) {
+                            messageHandler.handleApiException(context, error, '{{ action.label }}');
+                        }
                     {{/ if }}
                 }
-        {{/ if }}
+            {{/ if }}
     ) : null,

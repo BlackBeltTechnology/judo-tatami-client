@@ -1,10 +1,4 @@
 @action
 Future<void> refresh{{ className operation.target.name }}({{ storeClassName operation.target }} targetStore) async {
-    try {
-        errorMessage = null;
-        targetStore.updateWith(await _actorRepository.{{ fqVariable operation.target.name }}GetByIdentifier(targetStore));
-    } on ApiException catch (error) {
-        errorMessage = "Could not refresh {{ variable operation.target.name }}";
-        throw error;
-    }
+    targetStore.updateWith(await _actorRepository.{{ fqVariable operation.target.name }}GetByIdentifier(targetStore));
 }

@@ -45,7 +45,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
             setFiltersLocalizedLabel(context, pageStore.availableFilterList);
         });
 
-        pageStore.get{{ fqClass page.dataElement.name }}({{# if (isOwnerRequired page) }} ownerStore {{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+        pageStore.get{{ fqClass page.dataElement.name }}({{# if (isOwnerRequired page) }} ownerStore {{/ if }});
     }
 {{/ with }}
 {{# if addDebugToTemplate }}//END tablepagefragment.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------------{{/ if }}

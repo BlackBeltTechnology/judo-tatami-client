@@ -5,6 +5,13 @@
         ),
         onPressed: {{# if disabled }}null,{{ else }}
             pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }} ? null :
-            () async => pageStore.remove{{ fqClass relation.name }}(targetStore, targetStore.{{ variable relation.name }}),
+                () async {
+                    try {
+                        // it's not a real future call, await not necessary
+                        pageStore.remove{{ fqClass relation.name }}(targetStore, targetStore.{{ variable relation.name }});
+                    } catch (error) {
+                        messageHandler.handleApiException(context, error, '{{ action.label }}');
+                    }
+                },
         {{/ if }}
     ) : null,
