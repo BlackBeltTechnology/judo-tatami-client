@@ -21,6 +21,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
 
             final navigation = locator<NavigationState>();
+            final messageHandler = locator<MessageHandler>();
     {{# if page.dataElement }}
             final navigationRegistry = locator<NavigationRegistry>();
             pageStore.get{{ fqClass page.relationType.name }}()
@@ -46,7 +47,7 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
                         pageStore.getterStatusSetRejected();
                     }
                 })
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                .catchError((error) => messageHandler.handleApiException(context, error, 'Refresh'));
     {{/ if }}
         }
         {{# if addDebugToTemplate }}//END dashboardpagefragment.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------{{/ if }}

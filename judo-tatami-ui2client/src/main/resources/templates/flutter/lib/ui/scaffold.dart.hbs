@@ -16,6 +16,7 @@ import 'package:{{ modelPackage application.name }}/{{ path application.name }}/
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/app_theme.dart';
 import 'package:{{ modelPackage application.name }}/{{ path application.name }}/ui/navigation/navigation_state.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/package.dart';
 
 /// A responsive scaffold for our application.
 /// Displays the navigation drawer alongside the [Scaffold] if the screen/window size is large enough
@@ -28,6 +29,7 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
 
     @override
     Widget build(BuildContext context) {
+        final messageHandler = locator<MessageHandler>();
         final navigation = locator<NavigationState>();
         final drawer = navigation.isMenuCollapsed(context) ? {{ fqClass application.name }}Drawer() : null;
         var customizer = new AppDesignCustomizer();
@@ -67,21 +69,18 @@ class {{ fqClass application.name }}Scaffold extends StatelessWidget {
                 body: GestureDetector(
                     onTap: () => FocusScope.of(context).requestFocus(new FocusNode()),
                     child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: new AppDesignCustomizer().getContentMargin(context)),
-                            child: body,
-//                    child: Column(
-//                        children: [
-//                            Expanded(
-//                                child: new Container(
-//                                margin: const EdgeInsets.only(left: 116.0, right: 116.0),
-//                                child: Divider(
-//                                    color: Colors.black,
-//                                    height: 1,
-//                                )),
-//                            ),
-//                            body
-//                        ],
-//                    )
+                        padding: EdgeInsets.symmetric(horizontal: new AppDesignCustomizer().getContentMargin(context)),
+                        child: Stack(
+                            children: [
+                                body,
+                                Observer(
+                                    builder: (_) => JudoFloatingCard(
+                                        messageStack: messageHandler.messageStack,
+                                        closeAction: messageHandler.popMessage,
+                                    ),
+                                ),
+                            ],
+                        ),
                     ),
                 ),
                 floatingActionButton: floatingActionButton,

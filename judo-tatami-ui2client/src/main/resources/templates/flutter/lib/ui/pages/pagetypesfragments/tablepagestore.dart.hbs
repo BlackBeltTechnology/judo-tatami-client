@@ -21,9 +21,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
 
     @observable
-    String errorMessage;
-
-    @observable
     {{ storeClassName relation.target }} targetStore;
 
     {{# each page.containers.[0].tables as |table| }}
@@ -126,7 +123,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
                 sortAsc: {{ fqVariable relation.name }}SortAsc,
             );
             {{# if relation.isOrderable }}
-                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }}).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
             {{/ if }}
         }
     {{ else }}
@@ -182,13 +179,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{# each (getPageOperations page) as |operation| }}
         @action
         {{# if operation.output }}Future<{{ storeClassName operation.output.target }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
-            try {
-                errorMessage = null;
-                {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
-            } on ApiException catch (error) {
-                errorMessage = "Could not call operation {{ operation.name }}";
-                throw error;
-            }
+            {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
         }
     {{/ each }}
 

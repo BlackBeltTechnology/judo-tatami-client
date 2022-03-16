@@ -1,11 +1,10 @@
 () async {
-    var res = await pageStore.validate(targetStore)
-        .catchError((error) => ErrorHandler.showErrorSnack(
-            context,
-            error.message,
-            validationAttributeErrorMessageMap: pageStore.validationAttributeErrorMessageMap
-        ));
-    if (res != null) {
-        navigation.close(targetStore);
+    try {
+        var res = await pageStore.validate(targetStore);
+        if (res != null) {
+            navigation.close(targetStore);
+        }
+    } catch (error) {
+        messageHandler.handleApiException(context, error, '{{ action.label }}', pageStore.validationAttributeErrorMessageMap);
     }
 }
