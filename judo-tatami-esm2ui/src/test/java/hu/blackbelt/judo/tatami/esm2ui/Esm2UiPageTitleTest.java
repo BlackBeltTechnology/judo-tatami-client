@@ -312,8 +312,8 @@ public class Esm2UiPageTitleTest {
                 .withView(
                         newTransferObjectViewBuilder()
                                 .withName("view")
-                                .withTitleFrom(TitleFrom.REPRESENTATION)
-                                .withRepresentation(attribute2)
+                                .withTitleFrom(TitleFrom.ATTRIBUTE)
+                                .withTitleAttribute(attribute2)
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
@@ -566,8 +566,8 @@ public class Esm2UiPageTitleTest {
                 .withView(
                         newTransferObjectViewBuilder()
                                 .withName("outputView")
-                                .withTitleFrom(TitleFrom.REPRESENTATION)
-                                .withRepresentation(outputID)
+                                .withTitleFrom(TitleFrom.ATTRIBUTE)
+                                .withTitleAttribute(outputID)
                                 .withComponents(
                                         newGroupBuilder()
                                                 .withName("g")
