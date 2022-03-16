@@ -36,7 +36,7 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     }
     
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    	page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();
@@ -126,7 +126,7 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     }
     
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-    	page.titleAttribute = target.view.representation.getMember().mapAttributeType(application, target.view.representation.eContainer.mapClassType(application));
+    	page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();

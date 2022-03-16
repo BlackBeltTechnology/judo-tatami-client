@@ -32,7 +32,7 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         }
 
         if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-            page.titleAttribute = self.output.target.view.representation.getMember().mapAttributeType(application, self.output.target.view.representation.eContainer.mapClassType(application));
+            page.titleAttribute = self.output.target.view.titleAttribute.getMember().mapAttributeType(application, self.output.target.view.titleAttribute.eContainer.mapClassType(application));
         }
 
         pageContainer.children.add(self.output.target.view.map(application, page));
@@ -133,7 +133,7 @@ operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(app
         }
 
         if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-            page.titleAttribute = self.output.target.view.representation.getMember().mapAttributeType(application, self.output.target.view.representation.eContainer.mapClassType(application));
+            page.titleAttribute = self.output.target.view.titleAttribute.getMember().mapAttributeType(application, self.output.target.view.titleAttribute.eContainer.mapClassType(application));
         }
 
         pageContainer.children.add(self.output.target.view.map(application, page));
