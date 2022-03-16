@@ -411,6 +411,11 @@
 
 - overwriteExpression: false
   factoryExpression: "{#application}"
+  pathExpression: "'web/css/wrapper.css'"
+  templateName: flutter/web/css/wrapper.css
+
+- overwriteExpression: false
+  factoryExpression: "{#application}"
   pathExpression: "'web/icons/Icon-192.png'"
   templateName: flutter/web/icons/Icon-192.png
   copy: true

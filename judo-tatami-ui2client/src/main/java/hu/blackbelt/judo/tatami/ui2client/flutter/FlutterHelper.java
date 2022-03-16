@@ -204,6 +204,9 @@ public class FlutterHelper {
         //menu
         context.registerFunction("isNavItemAGroup", FlutterHelper.class.getDeclaredMethod("isNavItemAGroup", new Class[]{NavigationItem.class}));
 
+        // page title
+        context.registerFunction("titleComesFromAttribute", FlutterHelper.class.getDeclaredMethod("titleComesFromAttribute", new Class[]{PageDefinition.class}));
+
         //page store naming
         context.registerFunction("storeFolderPath", FlutterHelper.class.getDeclaredMethod("storeFolderPath", new Class[]{ClassType.class}));
         context.registerFunction("storeClassRelativePath", FlutterHelper.class.getDeclaredMethod("storeClassRelativePath", new Class[]{ClassType.class}));
@@ -1180,6 +1183,10 @@ public class FlutterHelper {
     //menu
     public static Boolean isNavItemAGroup(NavigationItem navigationItem) {
         return navigationItem.getTarget() == null;
+    }
+
+    public static Boolean titleComesFromAttribute(PageDefinition page) {
+        return page.getTitleFrom() != null && page.getTitleFrom() == TitleFrom.ATTRIBUTE;
     }
 
     //store naming
