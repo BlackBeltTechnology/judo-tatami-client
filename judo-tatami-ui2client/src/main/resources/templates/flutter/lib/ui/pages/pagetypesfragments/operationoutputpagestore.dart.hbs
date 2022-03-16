@@ -23,9 +23,6 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/init_sort_aggregated_list.dart.hbs container=page.containers.[0] page=page }}
 
     @observable
-    String errorMessage;
-
-    @observable
     {{ storeClassName operation.target }} targetStore;
 
     @observable
@@ -80,12 +77,7 @@ abstract class _{{ pageStoreClassName page }} with Store {
     {{# each (getPageOperations page) as |operation| }}
     @action
     {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
-        try {
-            errorMessage = null;
-            {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
-        } on ApiException {
-            errorMessage = "Could not call operation {{ operation.name }}";
-        }
+        {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
     }
     {{/ each }}
     {{# each (getMappedInputActions page) as |action| }}

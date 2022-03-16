@@ -214,7 +214,11 @@ class {{ pageClassName page }} extends StatefulWidget {
                 future: futureTemplate,
                 builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                        return Text("${snapshot.error}");
+                        // have to use postFrameCallback here, because mobx trying change state during build
+                        SchedulerBinding.instance.addPostFrameCallback((_) {
+                            locator<MessageHandler>().handleApiException(context, snapshot.error, 'Page loading');
+                        });
+                        return Text('');
                     } else if (snapshot.hasData) {
                         targetStore.initWithDefaults(snapshot.data);
                         return layout;

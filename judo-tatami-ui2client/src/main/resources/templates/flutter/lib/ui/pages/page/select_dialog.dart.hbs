@@ -63,6 +63,7 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
 {{# if relation.isRangeable }}
     {{# unless (isAccessTablePage page) }}
 
+    final messageHandler = locator<MessageHandler>();
     var dialogHelperStore = {{ dialogStoreClassName page relation.name }}();
     dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
     dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable relation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
@@ -75,24 +76,28 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
         dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable relation.name }}TableConfig.selectableFilters);
     }
 
-    pageStore.getRangeFor{{ fqClass relation.name }}(
-        ownerStore,
-        queryLimit: dialogHelperStore.tableQueryLimit,
-        mask: dialogHelperStore.mask,
-    ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    try {
+        await pageStore.getRangeFor{{ fqClass relation.name }}(
+            ownerStore,
+            queryLimit: dialogHelperStore.tableQueryLimit,
+            mask: dialogHelperStore.mask,
+        );
+    } catch (error) {
+        messageHandler.handleApiException(context, error, dialogTypeAdder ? 'Add' : 'Select');
+    }
 
     {{# if relation.isCollection }}
-    ObservableList<{{ storeClassName relation.target }}> selected = ObservableList.of(ownerStore.{{ variable relation.name }});
-    List<{{ storeClassName relation.target }}> alreadyAddedItems = List.of(selected);
+        ObservableList<{{ storeClassName relation.target }}> selected = ObservableList.of(ownerStore.{{ variable relation.name }});
+        List<{{ storeClassName relation.target }}> alreadyAddedItems = List.of(selected);
     {{ else }}
-    ObservableList<{{ storeClassName relation.target }}> selected = <{{ storeClassName relation.target }}>[].asObservable();
+        ObservableList<{{ storeClassName relation.target }}> selected = <{{ storeClassName relation.target }}>[].asObservable();
     {{/ if }}
 
     var tableHelperStore = TableHelperStore(selected, ({{ storeClassName relation.target }} value) => value?.internal__identifier);
     {{# unless relation.isCollection }}
-    if (ownerStore.{{ variable relation.name }} != null) {
-        tableHelperStore.singleSelected = ownerStore.{{ variable relation.name }};
-    }
+        if (ownerStore.{{ variable relation.name }} != null) {
+            tableHelperStore.singleSelected = ownerStore.{{ variable relation.name }};
+        }
     {{/ unless }}
 
   return await showDialog<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }}>(
@@ -130,12 +135,16 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                           icon: Icon(Icons.search),
                           label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
-                              pageStore.getRangeFor{{ fqClass relation.name }}(
+                            try {
+                              await pageStore.getRangeFor{{ fqClass relation.name }}(
                                   ownerStore,
                                   queryLimit: dialogHelperStore.tableQueryLimit,
                                   filterStoreList: dialogHelperStore.availableFilterList,
                                   mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error));
+                              );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, dialogTypeAdder ? 'Add' : 'Select');
+                            }
                           },
                       ) : JudoSpacer(col: 1),
                     ),
@@ -150,13 +159,19 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                         children: getInputFilterWidgetsForDialog(
                           context,
                           dialogHelperStore.availableFilterList,
-                          () => pageStore
-                              .getRangeFor{{ fqClass relation.name }}(
-                                ownerStore,
-                                queryLimit: dialogHelperStore.tableQueryLimit,
-                                filterStoreList: dialogHelperStore.availableFilterList,
-                                mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
+                          () async {
+                            try {
+                                await pageStore
+                                  .getRangeFor{{ fqClass relation.name }}(
+                                    ownerStore,
+                                    queryLimit: dialogHelperStore.tableQueryLimit,
+                                    filterStoreList: dialogHelperStore.availableFilterList,
+                                    mask: dialogHelperStore.mask,
+                                  );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, '{{ action.label }}');
+                            }
+                          },
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                           pageStore.pageState
@@ -186,16 +201,20 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                             dataInfo: dataInfo,
                             sortAscending: pageStore.{{ fqVariable relation.name }}SortAscRange,
                             sortColumnIndex: pageStore.{{ fqVariable relation.name }}SortColumnIndexRange,
-                            onSort: (int columnIndex, bool asc) {
-                                pageStore.{{ fqVariable relation.name }}SetSortRange(
-                                  ownerStore,
-                                  context,
-                                  dataInfo.getColumnFieldByIndex(columnIndex),
-                                  columnIndex,
-                                  asc,
-                                  filterStoreList: dialogHelperStore.availableFilterList,
-                                  mask: dialogHelperStore.mask,
-                              );
+                            onSort: (int columnIndex, bool asc) async {
+                                try {
+                                    await pageStore.{{ fqVariable relation.name }}SetSortRange(
+                                      ownerStore,
+                                      context,
+                                      dataInfo.getColumnFieldByIndex(columnIndex),
+                                      columnIndex,
+                                      asc,
+                                      filterStoreList: dialogHelperStore.availableFilterList,
+                                      mask: dialogHelperStore.mask,
+                                    );
+                                } catch (error) {
+                                    messageHandler.handleApiException(context, error, 'Sorting');
+                                }
                             },
                             rowList: pageStore.{{ fqVariable relation.name }}StoreRangeList,
                             dialogTypeAdder: dialogTypeAdder,
@@ -231,13 +250,17 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   padding: JudoComponentCustomizer.get().getDefaultPadding(),
                                   child: ElevatedButton(
                                       onPressed: pageStore.previousButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                        try {
                                           await pageStore.getRangeFor{{ fqClass relation.name }}(
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: false,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
+                                        } catch (error) {
+                                          messageHandler.handleApiException(context, error, 'Previous');
+                                        }
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
                                   ),
@@ -248,13 +271,17 @@ Future<{{# if relation.isCollection }}List<{{ storeClassName relation.target }}>
                                   padding: JudoComponentCustomizer.get().getDefaultPadding(),
                                   child: ElevatedButton(
                                       onPressed: pageStore.nextButtonEnableFor{{ fqClass relation.name }}Range ? () async {
+                                        try {
                                           await pageStore.getRangeFor{{ fqClass relation.name }}(
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: true,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
+                                        } catch (error) {
+                                            messageHandler.handleApiException(context, error, 'Next');
+                                        }
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
                                   ),

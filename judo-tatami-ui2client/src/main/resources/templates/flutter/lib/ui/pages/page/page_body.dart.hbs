@@ -72,6 +72,7 @@ Widget get{{ pageBodyClassName page container.layoutType.name }}(BuildContext co
     ) {
     final navigation = locator<NavigationState>();
     final tabService = locator<TabService>();
+    final messageHandler = locator<MessageHandler>();
 
     return Scrollbar(
         isAlwaysShown: true,

@@ -16,10 +16,11 @@ JudoButtonWidget(
     {{# unless disabled }}
         onPressed:
             target{{ dataName }}.{{ variable attributeType.name }} != null ? () async {
-                await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }}).catchError((error) {
-                print(error);
-                ErrorHandler.showErrorSnackForBinaryInput(context, "An error occurred while downloading the file.");
-            });
+                try {
+                    await pageStore.downloadFile(target{{ dataName }}.{{ variable attributeType.name }});
+                } catch (error) {
+                    locator<MessageHandler>().handleApiException(context, error, 'Download');
+                }
             } : null,
     {{/ unless }}
 ),

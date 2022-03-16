@@ -8,47 +8,24 @@ ObservableFuture {{ variable relation.owner.name }}{{ fqClass relation.name }}St
 {{# if relation.isCollection }}
 @action
 Future<List<{{ storeClassName relation.target }}>> add{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, List<{{ storeClassName relation.target }}> selectedStore) async {
-    try {
-        ownerStore.{{ variable relation.name }}.addAll(selectedStore);
-        return ownerStore.{{ variable relation.name }};
-    } on ApiException catch (error) {
-        errorMessage = "Could not add {{ relation.name }}";
-        throw error;
-    }
+    ownerStore.{{ variable relation.name }}.addAll(selectedStore);
+    return ownerStore.{{ variable relation.name }};
 }
 
 @action
 Future<void> remove{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{ storeClassName relation.target }} selectedStore) async {
-    try {
-        errorMessage = null;
-        ownerStore.{{ variable relation.name }}.remove(selectedStore); // TODO: fix with remove more than 1 element
-    } on ApiException catch (error) {
-        errorMessage = "Could not remove {{ relation.name }}";
-        throw error;
-    }
+    ownerStore.{{ variable relation.name }}.remove(selectedStore); // TODO: fix with remove more than 1 element
 }
 
 {{/ if }}
 @action
-    Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} selectedStore) async {
-    try {
-        errorMessage = null;
-        ownerStore.set{{ fqClass relation.name }}({{# if relation.isCollection }}selectedStore.asObservable(){{ else }}selectedStore{{/ if }});
-    } on ApiException catch (error) {
-        errorMessage = "Could not set {{ relation.name }}";
-        throw error;
-    }
+Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} selectedStore) async {
+    ownerStore.set{{ fqClass relation.name }}({{# if relation.isCollection }}selectedStore.asObservable(){{ else }}selectedStore{{/ if }});
 }
 
 @action
 Future<void> unset{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore) async {
-    try {
-        errorMessage = null;
-        ownerStore.{{ variable relation.name }} = null;
-    } on ApiException catch (error) {
-        errorMessage = "Could not unset {{ relation.name }}";
-        throw error;
-    }
+    ownerStore.{{ variable relation.name }} = null;
 }
 
         {{# if addDebugToTemplate }}//END input_page_stored_aggregation_actions.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}

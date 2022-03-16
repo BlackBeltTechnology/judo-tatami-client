@@ -13,6 +13,7 @@ part of {{ pageLibraryName page }};
 class {{ pageActionsClassName page }} extends PageActions {
 
     NavigationState navigation;
+    final messageHandler = locator<MessageHandler>();
 
     {{# if page.isPageTypeView }}
         {{> flutter/lib/ui/pages/pagetypesfragments/pageactions/viewpagefragment.dart.hbs }}

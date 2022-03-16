@@ -22,30 +22,21 @@ abstract class _{{ pageStoreClassName page }} with Store {
     Function operationCall;
 
     @observable
-    String errorMessage;
-
-    @observable
     {{ storeClassName page.dataElement.target }} targetStore;
 
-    @observable
-    ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap = {
+    final Map<String, ValidationError> validationAttributeErrorMessageMap = {
         {{# each page.dataElement.target.attributes as |attribute| }}
-            '{{ variable attribute.name }}' : ErrorMessage(),
+            '{{ variable attribute.name }}' : ValidationError(),
         {{/ each }}
         {{# each page.dataElement.target.relations as |targetRelation| }}
-            '{{ variable targetRelation.name }}' : ErrorMessage(),
+            '{{ variable targetRelation.name }}' : ValidationError(),
         {{/ each }}
-    }.asObservable();
+    };
 
     {{# if page.dataElement.target.isTemplateable }}
         @action
         Future<{{ storeClassName page.dataElement.target }}> getDefaults() async {
-            try {
-                return await _actorRepository.{{ fqVariable page.dataElement.target.name }}Default();
-            } on ApiException catch (error) {
-                errorMessage = "Could not load default values";
-                throw error;
-            }
+            return await _actorRepository.{{ fqVariable page.dataElement.target.name }}Default();
         }
     {{/ if }}
 

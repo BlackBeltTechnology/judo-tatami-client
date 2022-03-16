@@ -2,11 +2,14 @@
     var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# if (isOwnerRequired page) }},
         arguments: {{ pageArgumentsClassName action.target }}(ownerStore: ownerStore){{~/ if }});
     if (created != null) {
-        {{# unless (isOwnerRequired page) }}
-            pageStore.get{{ fqClass page.relationType.name }}().catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        {{ else }}
-            pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created)
-                .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
-        {{/ unless }}
+        try {
+            {{# unless (isOwnerRequired page) }}
+                await pageStore.get{{ fqClass page.relationType.name }}();
+            {{ else }}
+                await pageStore.create{{ fqClass page.relationType.name }}(ownerStore, created);
+            {{/ unless }}
+        } catch (error) {
+            messageHandler.handleApiException(context, error, '{{ action.label }}');
+        }
     }
 }

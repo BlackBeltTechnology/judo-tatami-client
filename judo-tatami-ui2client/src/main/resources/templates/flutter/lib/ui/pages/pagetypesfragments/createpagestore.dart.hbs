@@ -21,43 +21,28 @@ abstract class _{{ pageStoreClassName page }} with Store {
     }
 
     @observable
-    String errorMessage;
-
-    @observable
     {{ storeClassName relation.target }} targetStore;
 
-    @observable
-    ObservableMap<String, ErrorMessage> validationAttributeErrorMessageMap = {
+    final Map<String, ValidationError> validationAttributeErrorMessageMap = {
     {{# each relation.target.attributes as |attribute| }}
-        '{{ variable attribute.name }}' : ErrorMessage(),
+        '{{ variable attribute.name }}' : ValidationError(),
     {{/ each }}
     {{# each relation.target.relations as |targetRelation| }}
-        '{{ variable targetRelation.name }}' : ErrorMessage(),
+        '{{ variable targetRelation.name }}' : ValidationError(),
     {{/ each }}
-    }.asObservable();
+    };
 
     {{# if relation.target.isTemplateable }}
     @action
     Future<{{ storeClassName relation.target }}> getDefaults() async {
-        try {
-            return await _actorRepository.{{ fqVariable relation.target.name }}Default();
-        } on ApiException catch (error) {
-            errorMessage = "Could not load default values";
-            throw error;
-        }
+        return await _actorRepository.{{ fqVariable relation.target.name }}Default();
     }
     {{/ if }}
 
     {{# if relation.isCreateValidatable }}
     @action
     Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
-        try {
-            errorMessage = null;
-            return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
-        } on ApiException catch (error) {
-            errorMessage = "Could not validate {{ relation.name }}";
-            throw error;
-        }
+        return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}ValidateForCreate({{# if (isOwnerRequired page) }}ownerStore, {{/ if }}targetStore);
     }
 
     {{/ if }}

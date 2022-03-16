@@ -1,4 +1,7 @@
 () async {
-    pageStore.set{{ fqClass page.dataElement.name }}(ownerStore, [])
-        .catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    try {
+        await pageStore.set{{ fqClass page.dataElement.name }}(ownerStore, []);
+    } catch (error) {
+        messageHandler.handleApiException(context, error, '{{ action.label }}');
+    }
 }

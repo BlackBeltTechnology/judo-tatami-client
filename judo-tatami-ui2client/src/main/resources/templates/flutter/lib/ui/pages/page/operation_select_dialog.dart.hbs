@@ -60,6 +60,7 @@ abstract class _{{ dialogStoreClassNameForOperations page operation }} with Stor
 
 Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName operation.input.target }}{{/ if }}> judoSelect{{ dialogClassNameForOperations page operation }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore, {{ storeClassName operation.owner }} ownerStore, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
 
+    final messageHandler = locator<MessageHandler>();
     var dialogHelperStore = {{ dialogStoreClassNameForOperations page operation }}();
     dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
     dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable operation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
@@ -71,12 +72,15 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
         dialogHelperStore.selectableFilters.clear();
         dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable operation.name }}TableConfig.selectableFilters);
     }
-
-    pageStore.getRangeFor{{ fqClass operation.name }}(
-        ownerStore,
-        queryLimit: dialogHelperStore.tableQueryLimit,
-        mask: dialogHelperStore.mask,
-    ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+    try {
+        await pageStore.getRangeFor{{ fqClass operation.name }}(
+            ownerStore,
+            queryLimit: dialogHelperStore.tableQueryLimit,
+            mask: dialogHelperStore.mask,
+        );
+    } catch (error) {
+        messageHandler.handleApiException(context, error, '{{ getOperationLabel page operation }}');
+    }
 
     ObservableList<{{ storeClassName operation.input.target }}> selected = <{{ storeClassName operation.input.target }}>[].asObservable();
 
@@ -117,12 +121,16 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                           icon: Icon(Icons.search),
                           label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
                           onPressed: () async {
-                              pageStore.getRangeFor{{ fqClass operation.name }}(
-                                  ownerStore,
-                                  queryLimit: dialogHelperStore.tableQueryLimit,
-                                  filterStoreList: dialogHelperStore.availableFilterList,
-                                  mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error));
+                              try {
+                                  await pageStore.getRangeFor{{ fqClass operation.name }}(
+                                      ownerStore,
+                                      queryLimit: dialogHelperStore.tableQueryLimit,
+                                      filterStoreList: dialogHelperStore.availableFilterList,
+                                      mask: dialogHelperStore.mask,
+                                  );
+                              } catch (error) {
+                                  messageHandler.handleApiException(context, error, '{{ getOperationLabel page operation }}');
+                              }
                           },
                       ) : JudoSpacer(col: 1),
                     ),
@@ -137,13 +145,19 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                         children: getInputFilterWidgetsForDialog(
                           context,
                           dialogHelperStore.availableFilterList,
-                          () => pageStore
-                              .getRangeFor{{ fqClass operation.name }}(
-                                ownerStore,
-                                queryLimit: dialogHelperStore.tableQueryLimit,
-                                filterStoreList: dialogHelperStore.availableFilterList,
-                                mask: dialogHelperStore.mask,
-                              ).catchError((error) => ErrorHandler.showErrorSnack(context, error)),
+                          () async {
+                            try {
+                                await pageStore
+                                  .getRangeFor{{ fqClass operation.name }}(
+                                    ownerStore,
+                                    queryLimit: dialogHelperStore.tableQueryLimit,
+                                    filterStoreList: dialogHelperStore.availableFilterList,
+                                    mask: dialogHelperStore.mask,
+                                  );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, 'Filter');
+                            }
+                          },
                           dialogHelperStore.numberOfColumns,
                           dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
                           pageStore.pageState
@@ -173,16 +187,20 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                             dataInfo: dataInfo,
                             sortAscending: pageStore.{{ fqVariable operation.name }}SortAscRange,
                             sortColumnIndex: pageStore.{{ fqVariable operation.name }}SortColumnIndexRange,
-                            onSort: (int columnIndex, bool asc) {
-                                pageStore.{{ fqVariable operation.name }}SetSortRange(
-                                  ownerStore,
-                                  context,
-                                  dataInfo.getColumnFieldByIndex(columnIndex),
-                                  columnIndex,
-                                  asc,
-                                  filterStoreList: dialogHelperStore.availableFilterList,
-                                  mask: dialogHelperStore.mask,
-                              );
+                            onSort: (int columnIndex, bool asc) async {
+                                try {
+                                    await pageStore.{{ fqVariable operation.name }}SetSortRange(
+                                      ownerStore,
+                                      context,
+                                      dataInfo.getColumnFieldByIndex(columnIndex),
+                                      columnIndex,
+                                      asc,
+                                      filterStoreList: dialogHelperStore.availableFilterList,
+                                      mask: dialogHelperStore.mask,
+                                    );
+                                } catch (error) {
+                                    messageHandler.handleApiException(context, error, 'Sorting');
+                                }
                             },
                             rowList: pageStore.{{ fqVariable operation.name }}StoreRangeList,
                             dialogTypeAdder: dialogTypeAdder,
@@ -215,13 +233,17 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                                   padding: JudoComponentCustomizer.get().getDefaultPadding(),
                                   child: ElevatedButton(
                                       onPressed: pageStore.previousButtonEnableFor{{ fqClass operation.name }}Range ? () async {
+                                        try {
                                           await pageStore.getRangeFor{{ fqClass operation.name }}(
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: false,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
+                                        } catch (error) {
+                                          messageHandler.handleApiException(context, error, 'Previous');
+                                        }
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
                                   ),
@@ -232,13 +254,17 @@ Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName op
                                   padding: JudoComponentCustomizer.get().getDefaultPadding(),
                                   child: ElevatedButton(
                                       onPressed: pageStore.nextButtonEnableFor{{ fqClass operation.name }}Range ? () async {
+                                        try {
                                           await pageStore.getRangeFor{{ fqClass operation.name }}(
                                               ownerStore,
                                               queryLimit: dialogHelperStore.tableQueryLimit,
                                               filterStoreList: dialogHelperStore.availableFilterList,
                                               mask: dialogHelperStore.mask,
                                               isNext: true,
-                                          ).catchError((error) => ErrorHandler.showErrorSnack(context, error.message));
+                                          );
+                                        } catch (error) {
+                                            messageHandler.handleApiException(context, error, 'Next');
+                                        }
                                       } : null,
                                       child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
                                   ),
