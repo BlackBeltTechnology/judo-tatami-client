@@ -20,21 +20,26 @@ abstract class _MessageHandler with Store {
   ObservableList<JudoMessage> messageStack = <JudoMessage>[].asObservable();
 
   @action
-  void handleApiException(BuildContext context, ApiException exception, String callName, [Map<String, ValidationError> validationMap]) {
-    if (context == null || exception == null || exception.message == null) {
+  void handleApiException(BuildContext context, dynamic exception, String callName, [Map<String, ValidationError> validationMap]) {
+    if (context == null || exception == null) {
       print('Context not registered or exception is null');
       return;
     }
 
     try {
-      var decodedJson = json.decode(exception.message);
-      if (exception.code == 422) {
-        showCustomErrorFault(context, JudoMessage.customErrorMessage(decodedJson), callName);
-      } else if (exception.code == 400) {
-        _pushMessage(JudoMessage.fromList(context, decodedJson, callName, validationMap));
+      if (exception is ApiException && exception.message != null) {
+        var decodedJson = json.decode(exception.message);
+        if (exception.code == 422) {
+          showCustomErrorFault(context, JudoMessage.customErrorMessage(decodedJson), callName);
+        } else if (exception.code == 400) {
+          _pushMessage(JudoMessage.fromList(context, decodedJson, callName, validationMap));
+        } else {
+          _pushMessage(JudoMessage.fromJson(context, decodedJson, callName));
+        }
       } else {
-        _pushMessage(JudoMessage.fromJson(context, decodedJson, callName));
+        showUnexpectedErrorMessage(context, callName);
       }
+
     } on FormatException {
       showUnexpectedErrorMessage(context, callName);
     }
