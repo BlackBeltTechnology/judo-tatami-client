@@ -173,9 +173,6 @@ abstract class _{{ storeClassName self }} with Store {
 
   @action
   void initWithDefaults({{ storeClassName self }} storeToClone) {
-    /// Clear history first, just in case. Set non-null props after, with triggers to changedFields to preserve defaults.
-    changedFields.clear();
-
     /// Attributes
     {{# each attributes }}
       if (storeToClone.{{ variable name }} != null) {
