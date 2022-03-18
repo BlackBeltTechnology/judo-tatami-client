@@ -5,7 +5,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     
     var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
     var dataElement : UI!ui::data::RelationType = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
-    
+
     if (self.targetDefinedTabular) {
 
         log.debug("Create table based on reference target: " + relation.target.table.name);
@@ -58,6 +58,10 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     }
     
     table.sourceId = self.getID();
+
+    if (self.smallTable) {
+        table.isSmallTable = true;
+    }
     
     if (table.isKindOf(UI!ui::Table)) {
         table.disabled = ((page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE) and
