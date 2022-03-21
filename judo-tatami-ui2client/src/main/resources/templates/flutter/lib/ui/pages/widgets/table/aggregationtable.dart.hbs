@@ -108,45 +108,48 @@ Observer(builder: (_) {
         ],
     );
 }),
-Padding(
-    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
-    child: Row(
-        children: [
-            Padding(
-                padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                child: Observer(
-                    builder: (_) => Text(
-                        pageStore.{{ variable relation.name }}TableItemsRangeEnd != 0 ?
-                        '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}'
-                        : AppLocalizations.of(context).lookUpValue(context, 'No results'),
-                        style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
-                    ),
-                ),
-            ),
-            Observer(
-                builder: (_) => Padding(
+{{ debugger table 'asads' }}
+{{# unless table.isSmallTable }}
+    Padding(
+        padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+        child: Row(
+            children: [
+                Padding(
                     padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                    child: ElevatedButton(
-                        onPressed: pageStore.{{ variable relation.name }}TablePreviousEnable ? () async {
-                            pageStore.{{ variable relation.name }}TablePreviousPage();
-                        } : null,
-                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                    child: Observer(
+                        builder: (_) => Text(
+                            pageStore.{{ variable relation.name }}TableItemsRangeEnd != 0 ?
+                            '${pageStore.{{ variable relation.name }}TableItemsRangeStart} - ${pageStore.{{ variable relation.name }}TableItemsRangeEnd}'
+                            : AppLocalizations.of(context).lookUpValue(context, 'No results'),
+                            style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                        ),
                     ),
                 ),
-            ),
-            Observer(
-                builder: (_) => Padding(
-                    padding: JudoComponentCustomizer.get().getDefaultPadding(),
-                    child: ElevatedButton(
-                        onPressed: pageStore.{{ variable relation.name }}TableNextEnable ? () async {
-                            pageStore.{{ variable relation.name }}TableNextPage();
-                        } : null,
-                        child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                Observer(
+                    builder: (_) => Padding(
+                        padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                        child: ElevatedButton(
+                            onPressed: pageStore.{{ variable relation.name }}TablePreviousEnable ? () async {
+                                pageStore.{{ variable relation.name }}TablePreviousPage();
+                            } : null,
+                            child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                        ),
                     ),
                 ),
-            ),
-        ],
+                Observer(
+                    builder: (_) => Padding(
+                        padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                        child: ElevatedButton(
+                            onPressed: pageStore.{{ variable relation.name }}TableNextEnable ? () async {
+                                pageStore.{{ variable relation.name }}TableNextPage();
+                            } : null,
+                            child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                        ),
+                    ),
+                ),
+            ],
+        ),
     ),
-),
+{{/ unless }}
 {{/ with }}
 {{# if addDebugToTemplate }}//END aggregationtable.dart.hbs-----{{ dataElement.name }}-----------------------------------------------------------------------------------{{/ if }}
