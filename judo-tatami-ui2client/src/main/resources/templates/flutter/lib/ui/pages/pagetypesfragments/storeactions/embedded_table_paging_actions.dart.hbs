@@ -33,17 +33,12 @@ void {{ variable name }}TablePreviousPage() {
     }
 }
 
-@computed
-List<{{ storeClassName target }}> get {{ variable name }}TablePagingList {
-    int subListStart = {{ variable name }}TablePageNumber * {{ variable name }}QueryLimit;
-    int subListEnd;
-    if ({{ variable name }}TableNextEnable) {
-        subListEnd = subListStart + {{ variable name }}QueryLimit;
-    } else {
-        subListEnd = targetStore.{{ variable name }}.length;
-    }
-    return targetStore.{{ variable name }}.sublist(subListStart, subListEnd);
-}
+{{# if table.isSmallTable }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions/small_table_paging_list.dart.hbs table=table page=page name=name }}
+{{ else }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions/paged_table_paging_list.dart.hbs table=table page=page name=name }}
+{{/ if }}
+
 {{/ if }}
 
 
