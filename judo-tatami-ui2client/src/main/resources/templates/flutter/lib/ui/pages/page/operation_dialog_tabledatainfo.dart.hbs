@@ -25,7 +25,7 @@ class {{ dialogTableClassNameForOperations page operation }} implements JudoTabl
             {{# each table.columns as |column| }}
             DataColumn(
                 label: Text(AppLocalizations.of(context).lookUpValue(context, '{{ column.label }}')),
-                {{# if (isSortableDataType column.attributeType.dataType) }}
+                {{# if (isSortableAttributeType column.attributeType) }}
                 onSort: onSort,
                 {{/ if }}
                 {{# if (isNumericType column.attributeType.dataType) }}
@@ -39,7 +39,7 @@ class {{ dialogTableClassNameForOperations page operation }} implements JudoTabl
     @override
     String getColumnFieldByIndex(int columnIndex) {
     {{# each table.columns as |column| }}
-        {{# if (isSortableDataType column.attributeType.dataType) }}
+        {{# if (isSortableAttributeType column.attributeType) }}
         if (columnIndex == {{ @index }}) {
             return '{{ variable column.attributeType.name }}';
         }

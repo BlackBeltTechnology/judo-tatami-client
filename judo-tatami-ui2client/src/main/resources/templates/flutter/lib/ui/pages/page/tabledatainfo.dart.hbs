@@ -28,7 +28,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
                   AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
                   style: JudoComponentCustomizer.get().getTableHeaderTextStyle(Theme.of(context)),
                 ),
-                {{# if (isSortableDataType column.attributeType.dataType) }}
+                {{# if (isSortableAttributeType column.attributeType) }}
                 onSort: onSort,
                 {{/ if }}
                 {{# if (isNumericType column.attributeType.dataType) }}
@@ -47,7 +47,7 @@ class {{ fqClass table.pageDefinition.name }}{{ fqClass table.name }}{{ fqClass 
     @override
     String getColumnFieldByIndex(int columnIndex) {
     {{# each columns as |column| }}
-        {{# if (isSortableDataType column.attributeType.dataType) }}
+        {{# if (isSortableAttributeType column.attributeType) }}
         if (columnIndex == {{ @index }}) {
             return '{{ variable column.attributeType.name }}';
         }
