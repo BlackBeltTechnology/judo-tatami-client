@@ -14,7 +14,7 @@ class TableUtility {
     static Comparator getSortComparator(int columnIndex, bool asc, JudoTableDataInfo dataInfo) {
         switch(dataInfo.getColumnFieldByIndex(columnIndex)) {
             {{# each (getTablesAndLinksAttributeTypes application) as |attributeType| }}
-                {{# if (isSortableDataType attributeType.dataType) }}
+                {{# if (isSortableAttributeType attributeType) }}
                     case '{{ variable attributeType.name }}':
                         return (a, b) => _getSortComparatorResult(a.{{ variable attributeType.name }}, b.{{ variable attributeType.name }}, asc);
                 {{/ if }}

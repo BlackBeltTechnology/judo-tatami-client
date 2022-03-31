@@ -161,6 +161,7 @@ public class FlutterHelper {
         context.registerFunction("isTimestampType", FlutterHelper.class.getDeclaredMethod("isTimestampType", new Class[]{DataType.class}));
         context.registerFunction("isBooleanDataType", FlutterHelper.class.getDeclaredMethod("isBooleanDataType", new Class[]{DataType.class}));
         context.registerFunction("isSortableDataType", FlutterHelper.class.getDeclaredMethod("isSortableDataType", new Class[]{DataType.class}));
+        context.registerFunction("isSortableAttributeType", FlutterHelper.class.getDeclaredMethod("isSortableAttributeType", new Class[]{AttributeType.class}));
         context.registerFunction("isDateType", FlutterHelper.class.getDeclaredMethod("isDateType", new Class[]{DataType.class}));
         context.registerFunction("isTimeType", FlutterHelper.class.getDeclaredMethod("isTimeType", new Class[]{DataType.class}));
         context.registerFunction("isStringType", FlutterHelper.class.getDeclaredMethod("isStringType", new Class[]{DataType.class}));
@@ -364,6 +365,10 @@ public class FlutterHelper {
 
     public static boolean isSortableDataType (DataType dataType) {
         return !isEnumType(dataType) && !isBinaryType(dataType);
+    }
+
+    public static boolean isSortableAttributeType (AttributeType attributeType) {
+        return isSortableDataType(attributeType.getDataType()) && !attributeType.getIsMemberTypeTransient();
     }
 
     public static String mainAxisSize(Flex flex) {
@@ -1284,7 +1289,7 @@ public class FlutterHelper {
         EList<Column> columns = table.getColumns();
         for (int idx = 0; idx < columns.size(); idx++) {
             AttributeType type = columns.get(idx).getAttributeType();
-            if (isSortableDataType(type.getDataType())) {
+            if (isSortableAttributeType(type)) {
                 return new DefaultSortColumn(idx, variable(type.getName()), false);
             }
         }
@@ -1305,7 +1310,7 @@ public class FlutterHelper {
         EList<Column> parts = link.getParts();
         for (int idx = 0; idx < parts.size(); idx++) {
             AttributeType type = parts.get(idx).getAttributeType();
-            if (isSortableDataType(type.getDataType())) {
+            if (isSortableAttributeType(type)) {
                 return new DefaultSortColumn(idx, variable(type.getName()), false);
             }
         }
