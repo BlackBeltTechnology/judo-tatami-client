@@ -25,7 +25,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
             {{# each parts as |part| }}
             DataColumn(
                 label: Text(AppLocalizations.of(context).lookUpValue(context, '{{ part.label }}')),
-                {{# if (isSortableDataType column.attributeType.dataType) }}
+                {{# if (isSortableDataType part.attributeType.dataType) }}
                 onSort: onSort,
                 {{/ if }}
                 {{# if (isNumericType column.attributeType.dataType) }}
@@ -39,7 +39,7 @@ class {{ dialogTableClassName table.pageDefinition table.dataElement.name }} imp
     @override
     String getColumnFieldByIndex(int columnIndex) {
     {{# each parts as |part| }}
-        {{# if (isSortableDataType column.attributeType.dataType) }}
+        {{# if (isSortableDataType part.attributeType.dataType) }}
         if (columnIndex == {{ @index }}) {
             return '{{ variable part.attributeType.name }}';
         }
