@@ -25,7 +25,7 @@ Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} 
 
 @action
 Future<void> unset{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore) async {
-    ownerStore.{{ variable relation.name }} = null;
+    ownerStore.set{{ fqClass relation.name }}(null);
 }
 
-        {{# if addDebugToTemplate }}//END input_page_stored_aggregation_actions.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}
+{{# if addDebugToTemplate }}//END input_page_stored_aggregation_actions.dart.hbs-----{{ relation.name }}-----------------------------------------------------------------------------------{{/ if }}
