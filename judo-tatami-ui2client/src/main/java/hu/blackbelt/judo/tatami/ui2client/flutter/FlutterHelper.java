@@ -1290,7 +1290,7 @@ public class FlutterHelper {
         for (int idx = 0; idx < columns.size(); idx++) {
             AttributeType type = columns.get(idx).getAttributeType();
             if (isSortableAttributeType(type)) {
-                return new DefaultSortColumn(idx, variable(type.getName()), false);
+                return new DefaultSortColumn(idx, variable(type.getName()), true);
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
@@ -1311,7 +1311,7 @@ public class FlutterHelper {
         for (int idx = 0; idx < parts.size(); idx++) {
             AttributeType type = parts.get(idx).getAttributeType();
             if (isSortableAttributeType(type)) {
-                return new DefaultSortColumn(idx, variable(type.getName()), false);
+                return new DefaultSortColumn(idx, variable(type.getName()), true);
             }
         }
         // not all Tables should be sortable (e.g.: only enum fields)
