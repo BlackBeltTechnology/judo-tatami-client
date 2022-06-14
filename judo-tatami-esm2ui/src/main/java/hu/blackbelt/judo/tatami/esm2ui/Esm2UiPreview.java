@@ -2,43 +2,33 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.*;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
-import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.DataElement;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.emfjson.jackson.module.EMFModule;
-import org.emfjson.jackson.resource.JsonResourceFactory;
 import org.emfjson.jackson.resource.JsonUuidResource;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -60,7 +50,11 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, allRowActions, uiModel, new Slf4jLog(log), calculateEsm2UiPreviewTransformationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               allRowActions, uiModel, bufferedLog,
+                                               calculateEsm2UiPreviewTransformationScriptURI());
+        }
     }
 
     /**
@@ -88,7 +82,10 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel, URI scriptDir) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, allRowActions, uiModel, new Slf4jLog(log), scriptDir);
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               allRowActions, uiModel, bufferedLog, scriptDir);
+        }
     }
 
     /**

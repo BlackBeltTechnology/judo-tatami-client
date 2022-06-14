@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.operation.OperationReference;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.BinaryType;
@@ -104,7 +105,7 @@ public class Esm2UiDataTest {
     @BeforeEach
     void setUp() throws Exception {
         // Default logger
-        slf4jlog = new Slf4jLog(log);
+        slf4jlog = new BufferedSlf4jLogger(log);
 
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
@@ -116,6 +117,8 @@ public class Esm2UiDataTest {
 
     @AfterEach
     void tearDown() throws Exception {
+        slf4jlog.close();
+
         final String traceFileName = testName + "-esm2ui.model";
 
         // Saving trace map
@@ -143,7 +146,9 @@ public class Esm2UiDataTest {
     private void transform() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
+        }
         // Make transformation which returns the trace with the serialized URI's
         esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                 .esmModel(esmModel)
@@ -152,7 +157,9 @@ public class Esm2UiDataTest {
 
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        validateUi(new Slf4jLog(log), uiModel, calculateUiValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+        }
     }
 
     @Test
@@ -1190,7 +1197,7 @@ public class Esm2UiDataTest {
         Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType2 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
         assertTrue(uiMimeType2.isPresent());
         assertEquals(application.get(), uiMimeType2.get().eContainer());
-        
+
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(actor2.getFQName()))
                 .findAny();
         assertTrue(application2.isPresent());

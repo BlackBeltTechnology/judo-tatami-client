@@ -1,18 +1,16 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,11 +20,11 @@ import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.LoadArgum
 import static hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport.loadUi;
 import static hu.blackbelt.judo.tatami.ui2client.Ui2Client.*;
 
+@Slf4j
 public class Ui2FlutterClient {
 
     public static final String NAME = "name";
 
-    public static final Log log = new Slf4jLog(LoggerFactory.getLogger(Ui2FlutterClient.class));
     public static final String FLUTTER_YAML = "flutter.yaml";
     public static final String SLASH = "/";
 
@@ -76,10 +74,11 @@ public class Ui2FlutterClient {
                                         .clientGenerator(getFlutterClientGenerator(uiModel, overridedUris))
                                 .applicationPredicate(applicationPredicate));
 
-        generatedApps.entrySet().stream()
-                .filter(e -> applicationPredicate.test(e.getKey()))
-                .forEach(getDirectoryWriter(applicationTargetDirectoryResolver, log).andThen(e -> {
-
+        List<Map.Entry<Application, Collection<GeneratedFile>>> generatedAppsFiltered =
+                generatedApps.entrySet().stream().filter(e -> applicationPredicate.test(e.getKey())).collect(Collectors.toList());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            for (Map.Entry<Application, Collection<GeneratedFile>> applicationCollectionEntry : generatedAppsFiltered) {
+                getDirectoryWriter(applicationTargetDirectoryResolver, bufferedLog).andThen(e -> {
                     Application application = e.getKey();
                     Map<String, InputStream> applicationAdditionalFiles = additionalFileResolver.apply(application);
 
@@ -94,7 +93,9 @@ public class Ui2FlutterClient {
                             }
                         });
                     }
-                }));
+                }).accept(applicationCollectionEntry);
+            }
+        }
     }
 
     public static Set<Application> getEffectiveApplications(UiModel uiModel, Predicate<Application> applicationPredicate)

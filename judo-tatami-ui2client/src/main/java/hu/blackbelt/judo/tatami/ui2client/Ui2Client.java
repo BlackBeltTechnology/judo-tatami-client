@@ -4,14 +4,14 @@ import com.github.jknack.handlebars.Context;
 import com.google.common.base.Charsets;
 import com.google.common.io.ByteStreams;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NamedElement;
 import hu.blackbelt.judo.tatami.ui2client.GeneratorTemplate.TemplateEvaulator;
 import lombok.Builder;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.ECollections;
-import org.slf4j.LoggerFactory;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import java.io.*;
@@ -20,6 +20,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -27,9 +28,8 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+@Slf4j
 public class Ui2Client {
-
-    public static final Log log = new Slf4jLog(LoggerFactory.getLogger(Ui2FlutterClient.class));
 
     public static final String TEMPLATE_ROOT_TATAMI_UI_2_CLIENT = "templates/";
     public static final String NAME = "name";
@@ -64,8 +64,7 @@ public class Ui2Client {
 
         Function<Application, File> applicationTargetDirectoryResolver;
 
-        @Builder.Default
-        Log log = Ui2Client.log;
+        Log log;
     }
 
     public static Map<Application, Collection<GeneratedFile>> executeUi2ClientGenerationByApplication(Ui2ClientParameter.Ui2ClientParameterBuilder builder) throws Exception {
@@ -118,7 +117,24 @@ public class Ui2Client {
                                         .combine("self", element);
 
                                 generatorTemplate.evalToContextBuilder(templateEvaulator, contextBuilder, templateContext);
-                                GeneratedFile generatedFile = generateFile(parameter.clientGenerator, templateContext, templateEvaulator, generatorTemplate, contextBuilder, log);
+                                AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+                                Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                                        () -> {
+                                                                            loggerToBeClosed.set(true);
+                                                                            return new BufferedSlf4jLogger(Ui2Client.log);
+                                                                        });
+                                GeneratedFile generatedFile;
+                                try {
+                                    generatedFile = generateFile(parameter.clientGenerator, templateContext, templateEvaulator, generatorTemplate, contextBuilder, log);
+                                } finally {
+                                    if (loggerToBeClosed.get()) {
+                                        try {
+                                            log.close();
+                                        } catch (Exception e) {
+                                            throw new RuntimeException(e);
+                                        }
+                                    }
+                                }
                                 sourcesByApplication.get(application).add(generatedFile);
                                 return generatedFile;
                             }));
@@ -232,11 +248,13 @@ public class Ui2Client {
 
 
     public static Map<String, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator) throws Exception {
-        return executeUi2ClientGenerationAsZip(clientGenerator, p -> true,  log);
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeUi2ClientGenerationAsZip(clientGenerator, p -> true, bufferedLog);
+        }
     }
 
     public static Map<String, InputStream> executeUi2ClientGenerationAsZip(ClientGenerator clientGenerator, Predicate<Application> applicationPredicate, Log log) throws Exception {
-        return executeUi2ClientGenerationByApplication(Ui2ClientParameter.ui2ClientParameter().clientGenerator(clientGenerator))
+        return executeUi2ClientGenerationByApplication(Ui2ClientParameter.ui2ClientParameter().log(log).clientGenerator(clientGenerator))
                 .entrySet()
                 .stream().filter(e -> applicationPredicate.test(e.getKey()))
                 .collect(Collectors.toMap(e -> e.getKey().getActor().getName(), e -> getGeneratedFilesAsZip(e.getValue())));
@@ -265,11 +283,13 @@ public class Ui2Client {
     }
 
     public static void executeUi2ClientGenerationToDirectory(Ui2ClientParameter parameter) throws Exception {
-        executeUi2ClientGenerationByApplication(parameter)
-                .entrySet()
-                .stream()
-                .filter(e -> parameter.applicationPredicate.test(e.getKey()))
-                .forEach(getDirectoryWriter(parameter.applicationTargetDirectoryResolver, log));
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            executeUi2ClientGenerationByApplication(parameter)
+                    .entrySet()
+                    .stream()
+                    .filter(e -> parameter.applicationPredicate.test(e.getKey()))
+                    .forEach(getDirectoryWriter(parameter.applicationTargetDirectoryResolver, bufferedLog));
+        }
     }
 
 
