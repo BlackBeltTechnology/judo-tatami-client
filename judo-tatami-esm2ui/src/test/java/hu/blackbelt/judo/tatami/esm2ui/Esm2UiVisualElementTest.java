@@ -1,55 +1,8 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newAccessBuilder;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.useActorType;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
-import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newGeneralizationBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useEntityType;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newEnumerationMemberBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newEnumerationTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newPasswordTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newTimestampTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformationScriptURI;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.io.File;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import com.google.common.collect.ImmutableList;
-
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
@@ -57,68 +10,48 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import hu.blackbelt.judo.meta.esm.type.DateType;
-import hu.blackbelt.judo.meta.esm.type.EnumerationType;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.PasswordType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.type.TimestampType;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.ui.Action;
-import hu.blackbelt.judo.meta.esm.ui.DataField;
 import hu.blackbelt.judo.meta.esm.ui.Divider;
-import hu.blackbelt.judo.meta.esm.ui.EnumWidget;
 import hu.blackbelt.judo.meta.esm.ui.Fit;
-import hu.blackbelt.judo.meta.esm.ui.Group;
-import hu.blackbelt.judo.meta.esm.ui.Horizontal;
 import hu.blackbelt.judo.meta.esm.ui.Icon;
-import hu.blackbelt.judo.meta.esm.ui.Layout;
-import hu.blackbelt.judo.meta.esm.ui.OperationForm;
-import hu.blackbelt.judo.meta.esm.ui.Placeholder;
 import hu.blackbelt.judo.meta.esm.ui.Stretch;
-import hu.blackbelt.judo.meta.esm.ui.TabBar;
-import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
-import hu.blackbelt.judo.meta.esm.ui.TextField;
-import hu.blackbelt.judo.meta.esm.ui.TextWidget;
-import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
-import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
-import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
-import hu.blackbelt.judo.meta.esm.ui.Vertical;
-import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.BackAction;
-import hu.blackbelt.judo.meta.ui.Button;
-import hu.blackbelt.judo.meta.ui.CallOperationAction;
-import hu.blackbelt.judo.meta.ui.DateInput;
-import hu.blackbelt.judo.meta.ui.DateTimeInput;
-import hu.blackbelt.judo.meta.ui.EnumerationCombo;
-import hu.blackbelt.judo.meta.ui.EnumerationRadio;
-import hu.blackbelt.judo.meta.ui.Flex;
-import hu.blackbelt.judo.meta.ui.Formatted;
-import hu.blackbelt.judo.meta.ui.IconImage;
-import hu.blackbelt.judo.meta.ui.Label;
-import hu.blackbelt.judo.meta.ui.NumericInput;
-import hu.blackbelt.judo.meta.ui.PageContainer;
-import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.PageType;
-import hu.blackbelt.judo.meta.ui.PasswordInput;
-import hu.blackbelt.judo.meta.ui.SaveAction;
-import hu.blackbelt.judo.meta.ui.Spacer;
-import hu.blackbelt.judo.meta.ui.Switch;
-import hu.blackbelt.judo.meta.ui.TrinaryLogicCombo;
-import hu.blackbelt.judo.meta.ui.TabController;
-import hu.blackbelt.judo.meta.ui.Table;
-import hu.blackbelt.judo.meta.ui.Text;
-import hu.blackbelt.judo.meta.ui.TextArea;
-import hu.blackbelt.judo.meta.ui.TextInput;
+import hu.blackbelt.judo.meta.esm.ui.*;
 import hu.blackbelt.judo.meta.ui.VisualElement;
+import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.junit.jupiter.api.*;
+
+import java.io.File;
+import java.util.List;
+import java.util.*;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+
+import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
+import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
+import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
+import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
+import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.lang.Class;
 
 @Slf4j
 public class Esm2UiVisualElementTest {
@@ -137,7 +70,7 @@ public class Esm2UiVisualElementTest {
     @BeforeEach
     void setUp() throws Exception {
         // Default logger
-        slf4jlog = new Slf4jLog(log);
+        slf4jlog = new BufferedSlf4jLogger(log);
 
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
@@ -149,6 +82,8 @@ public class Esm2UiVisualElementTest {
 
     @AfterEach
     void tearDown() throws Exception {
+        slf4jlog.close();
+
         final String traceFileName = testName + "-esm2ui.model";
 
         // Saving trace map
@@ -176,7 +111,9 @@ public class Esm2UiVisualElementTest {
     private void transform() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
+        }
         // Make transformation which returns the trace with the serialized URI's
         esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                         .esmModel(esmModel)
@@ -185,7 +122,9 @@ public class Esm2UiVisualElementTest {
 
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        validateUi(new Slf4jLog(log), uiModel, calculateUiValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+        }
     }
 
     @Test 

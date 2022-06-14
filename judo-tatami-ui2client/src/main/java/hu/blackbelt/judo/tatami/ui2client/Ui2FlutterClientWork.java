@@ -3,7 +3,6 @@ package hu.blackbelt.judo.tatami.ui2client;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.LayoutType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -16,13 +15,14 @@ import java.io.File;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import static com.google.common.base.Preconditions.checkState;
 import static hu.blackbelt.judo.tatami.ui2client.Ui2Client.executeUi2ClientGenerationAsZip;
 import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient.generateFlutterClient;
+import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient.getFlutterClientGenerator;
 
 @Slf4j
 public class Ui2FlutterClientWork extends AbstractTransformationWork {
@@ -93,9 +93,22 @@ public class Ui2FlutterClientWork extends AbstractTransformationWork {
 					parameter.applicationPredicate,
 					parameter.additionalFileResolver, parameter.overridedURIS);
 		} else {
-			Map<String, InputStream> ui2flutterZip = executeUi2ClientGenerationAsZip(Ui2FlutterClient.getFlutterClientGenerator(uiModel, parameter.overridedURIS),
-					parameter.applicationPredicate,
-					getTransformationContext().getByClass(Log.class).orElseGet(() -> new Slf4jLog(log)));
+			final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+			Log log = getTransformationContext().getByClass(Log.class)
+												.orElseGet(() -> {
+													loggerToBeClosed.set(true);
+													return new Slf4jLog(Ui2FlutterClientWork.log);
+												});
+			Map<String, InputStream> ui2flutterZip;
+			try {
+				ui2flutterZip = executeUi2ClientGenerationAsZip(getFlutterClientGenerator(uiModel, parameter.overridedURIS),
+																parameter.applicationPredicate,
+																log);
+			} finally {
+				if (loggerToBeClosed.get()) {
+					log.close();
+				}
+			}
 
 			checkState(ui2flutterZip != null, "No InputStream created");
 
