@@ -2,8 +2,7 @@ package hu.blackbelt.judo.tatami.esm2ui.osgi;
 
 import com.google.common.collect.Maps;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.TransformationTrace;
@@ -43,30 +42,24 @@ public class Esm2UiTransformationService {
                 .tags(esmModel.getTags())
                 .build();
 
-        StringBuilderLogger logger = new StringBuilderLogger(Slf4jLog.determinateLogLevel(log));
-
         java.net.URI scriptUri =
                 bundleContext.getBundle()
                         .getEntry("/tatami/esm2ui/transformations/ui/esmToUi.etl")
                         .toURI()
                         .resolve(".");
-        try {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             Esm2UiTransformationTrace transformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                     .esmModel(esmModel)
                     .applicationType(applicationType)
                     .applicationColumns(applicationColumns)
                     .allRowActions(allRowActions)
                     .uiModel(uiModel)
-                    .log(logger)
+                    .log(bufferedLog)
                     .scriptDir(scriptUri)
                     .build());
 
             esm2UiTransformationTraceRegistration.put(esmModel,
                     bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));
-            log.info("\u001B[33m {}\u001B[0m", logger.getBuffer());
-        } catch (Exception e) {
-            log.info("\u001B[31m {}\u001B[0m", logger.getBuffer());
-            throw e;
         }
         return uiModel;
     }
