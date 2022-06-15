@@ -3,7 +3,6 @@ package hu.blackbelt.judo.tatami.esm2ui;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -50,7 +49,6 @@ public class Esm2UiPreviewTest {
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -59,14 +57,12 @@ public class Esm2UiPreviewTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        slf4jlog = new BufferedSlf4jLogger(log);
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        slf4jlog.close();
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
         esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
     }

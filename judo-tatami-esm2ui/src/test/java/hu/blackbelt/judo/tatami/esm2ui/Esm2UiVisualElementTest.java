@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.*;
 
 import java.io.File;
+import java.lang.Class;
 import java.util.List;
 import java.util.*;
 import java.util.stream.Stream;
@@ -51,15 +52,12 @@ import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.Class;
-
 @Slf4j
 public class Esm2UiVisualElementTest {
     private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -69,9 +67,6 @@ public class Esm2UiVisualElementTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new BufferedSlf4jLogger(log);
-
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
@@ -82,8 +77,6 @@ public class Esm2UiVisualElementTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        slf4jlog.close();
-
         final String traceFileName = testName + "-esm2ui.model";
 
         // Saving trace map

@@ -50,7 +50,6 @@ public class Esm2UiPageDefinitionTest {
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -60,9 +59,6 @@ public class Esm2UiPageDefinitionTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // Default logger
-        slf4jlog = new BufferedSlf4jLogger(log);
-
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
@@ -73,8 +69,6 @@ public class Esm2UiPageDefinitionTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        slf4jlog.close();
-
         final String traceFileName = testName + "-esm2ui.model";
 
         // Saving trace map

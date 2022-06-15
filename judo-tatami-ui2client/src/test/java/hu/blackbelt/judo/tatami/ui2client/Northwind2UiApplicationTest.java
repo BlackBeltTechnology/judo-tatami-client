@@ -35,7 +35,6 @@ public class Northwind2UiApplicationTest {
     private final String TEST = "northwind";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -45,15 +44,12 @@ public class Northwind2UiApplicationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        slf4jlog = new BufferedSlf4jLogger(log);
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        slf4jlog.close();
-
         final String traceFileName = testName + "-esm2ui.model";
         esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
@@ -71,10 +67,12 @@ public class Northwind2UiApplicationTest {
                 .build());
 
         assertTrue(uiModel.isValid());
-        validateUi(slf4jlog, uiModel, calculateUiValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+        }
     }
 
-    
+
     @Test
     void testCreateFlutterApplication() throws Exception {
         testName = "Northwind";
@@ -98,7 +96,7 @@ public class Northwind2UiApplicationTest {
         assertTrue(navigationController.get() == application.get().getNavigationController());
     }
 
-        
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);

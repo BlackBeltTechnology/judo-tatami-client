@@ -35,7 +35,6 @@ public class SimpleOrder2UiApplicationTest {
     private final String TEST = "test";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -45,15 +44,12 @@ public class SimpleOrder2UiApplicationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        slf4jlog = new BufferedSlf4jLogger(log);
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        slf4jlog.close();
-
         final String traceFileName = testName + "-esm2ui.model";
         esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
