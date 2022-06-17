@@ -20,8 +20,6 @@
         <client-target-dir>${project.basedir}/target/classes/model/client</client-target-dir>
         <client-project-name>${project.artifactId}</client-project-name>
         
-        <slf4j-version>1.6.2</slf4j-version>
-        
         <flutter-home>${project.parent.basedir}/.flutter</flutter-home>
         <flutter-maven-plugin-version>1.0.1</flutter-maven-plugin-version>
     </properties>
@@ -156,13 +154,6 @@
                                 </configuration>
                             </execution>
                         </executions>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.slf4j</groupId>
-                                <artifactId>slf4j-simple</artifactId>
-                                <version>${slf4j-version}</version>
-                            </dependency>
-                        </dependencies>
                     </plugin>
                 </plugins>
             </build>
@@ -721,11 +712,6 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <version>${slf4j-version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
             <version>${slf4j-version}</version>
         </dependency>
     </dependencies>

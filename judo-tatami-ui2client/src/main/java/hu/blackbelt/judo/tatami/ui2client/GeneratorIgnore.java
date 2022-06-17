@@ -1,8 +1,6 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -10,8 +8,8 @@ import java.nio.file.*;
 import java.util.Collections;
 import java.util.List;
 
+@Slf4j
 public class GeneratorIgnore {
-    public static final Log log = new Slf4jLog(LoggerFactory.getLogger(GeneratorIgnore.class));
     public static final String GENERATOR_IGNORE_FILE = ".generator-ignore";
     private static final String separator = System.getProperty("file.separator");
     private List<String> globs = Collections.emptyList();

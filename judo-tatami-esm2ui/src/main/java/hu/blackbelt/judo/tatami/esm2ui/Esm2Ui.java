@@ -5,17 +5,14 @@ import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.ui.*;
-import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import lombok.Builder;
-import lombok.NonNull;
-import lombok.SneakyThrows;
+import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.xmi.XMLResource;
@@ -24,8 +21,9 @@ import org.eclipse.epsilon.common.util.UriUtil;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
@@ -64,8 +62,7 @@ public class Esm2Ui {
         @Builder.Default
         boolean allRowActions = false;
 
-        @Builder.Default
-        Log log = new Slf4jLog(Esm2Ui.log);
+        Log log;
 
         @Builder.Default
         URI scriptDir = calculateEsm2UiTransformationScriptURI();
@@ -79,42 +76,55 @@ public class Esm2Ui {
 
         EsmUtils esmUtils = new EsmUtils();
 
-        // Execution context
-        ExecutionContext executionContext = executionContextBuilder()
-                .log(parameter.log)
-                .modelContexts(ImmutableList.of(
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("ESM")
-                                .resource(parameter.esmModel.getResource())
-                                .build(),
-                        wrappedEmfModelContextBuilder()
-                                .log(parameter.log)
-                                .name("UI")
-                                .resource(parameter.uiModel.getResource())
-                                .build()))
-                .injectContexts(ImmutableMap.<String, Object>builder()
-                        .put("esmUtils", new EsmUtils())
-                        .put("uiUtils", new UiUtils())
-                        .put("applicationType", parameter.applicationType)
-                        .put("applicationColumns", parameter.applicationColumns)
-                        .put("allRowActions", parameter.allRowActions)
-                        .put("layoutPrameterResolver", parameter.layoutTypeResolver)
-                        .build())
-                .build();
+        final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
+        Log log = Objects.requireNonNullElseGet(parameter.log,
+                                                () -> {
+                                                    loggerToBeClosed.set(true);
+                                                    return new BufferedSlf4jLogger(Esm2Ui.log);
+                                                });
 
-        // run the model / metadata loading
-        executionContext.load();
+        EtlExecutionContext etlExecutionContext;
+        try {
+            // Execution context
+            ExecutionContext executionContext = executionContextBuilder()
+                    .log(log)
+                    .modelContexts(ImmutableList.of(
+                            wrappedEmfModelContextBuilder()
+                                    .log(log)
+                                    .name("ESM")
+                                    .resource(parameter.esmModel.getResource())
+                                    .build(),
+                            wrappedEmfModelContextBuilder()
+                                    .log(log)
+                                    .name("UI")
+                                    .resource(parameter.uiModel.getResource())
+                                    .build()))
+                    .injectContexts(ImmutableMap.<String, Object>builder()
+                                                .put("esmUtils", new EsmUtils())
+                                                .put("uiUtils", new UiUtils())
+                                                .put("applicationType", parameter.applicationType)
+                                                .put("applicationColumns", parameter.applicationColumns)
+                                                .put("allRowActions", parameter.allRowActions)
+                                                .put("layoutPrameterResolver", parameter.layoutTypeResolver)
+                                                .build())
+                    .build();
 
-        EtlExecutionContext etlExecutionContext = etlExecutionContextBuilder()
-                .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
-                .build();
+            // run the model / metadata loading
+            executionContext.load();
 
-        // Transformation script
-        executionContext.executeProgram(etlExecutionContext);
-        executionContext.commit();
-        executionContext.close();
+            etlExecutionContext = etlExecutionContextBuilder()
+                    .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
+                    .build();
 
+            // Transformation script
+            executionContext.executeProgram(etlExecutionContext);
+            executionContext.commit();
+            executionContext.close();
+        } finally {
+            if (loggerToBeClosed.get()) {
+                log.close();
+            }
+        }
 
         final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
 
