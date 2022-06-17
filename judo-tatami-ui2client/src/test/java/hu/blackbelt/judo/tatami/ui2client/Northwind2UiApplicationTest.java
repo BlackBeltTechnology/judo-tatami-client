@@ -1,23 +1,18 @@
 package hu.blackbelt.judo.tatami.ui2client;
 
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NavigationController;
-import hu.blackbelt.judo.meta.ui.data.NumericType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationTrace;
-import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.io.File;
 import java.util.*;
@@ -30,7 +25,6 @@ import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiVa
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformationScriptURI;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,7 +35,6 @@ public class Northwind2UiApplicationTest {
     private final String TEST = "northwind";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
-    Log slf4jlog;
     EsmModel esmModel;
 
     String testName;
@@ -51,7 +44,6 @@ public class Northwind2UiApplicationTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        slf4jlog = new Slf4jLog(log);
         esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
         uiModel = buildUiModel().name(TEST).build();
     }
@@ -75,10 +67,12 @@ public class Northwind2UiApplicationTest {
                 .build());
 
         assertTrue(uiModel.isValid());
-        validateUi(slf4jlog, uiModel, calculateUiValidationScriptURI());
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+        }
     }
 
-    
+
     @Test
     void testCreateFlutterApplication() throws Exception {
         testName = "Northwind";
@@ -102,7 +96,7 @@ public class Northwind2UiApplicationTest {
         assertTrue(navigationController.get() == application.get().getNavigationController());
     }
 
-        
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);
