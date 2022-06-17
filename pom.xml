@@ -512,6 +512,7 @@
             <modules>
                 <module>judo-tatami-esm2ui</module>
                 <module>judo-tatami-ui2client</module>
+                <module>judo-tatami-ui2web</module>
                 <module>judo-tatami-client-workflow</module>
                 <module>judo-tatami-client-workflow-maven-plugin</module>
                 <module>judo-tatami-client-workflow-maven-plugin-test</module>

@@ -1,0 +1,32 @@
+package hu.blackbelt.judo.tatami.ui2web.data.api
+
+import hu.blackbelt.judo.tatami.ui2web.typescript.TSConfigGenerator
+import hu.blackbelt.judo.tatami.ui2web.typescript.GitignoreGenerator
+import hu.blackbelt.judo.meta.ui.Application
+import hu.blackbelt.judo.tatami.ui2web.Utils
+
+class DataApiGenerator {
+	String base
+	Application app
+	String scope
+	String version
+	
+	new (String base, Application app, String scope, String version) {
+		this.base = base
+		this.app = app
+		this.scope = scope
+		this.version = version
+	}
+	
+	def generate() {
+		val name = Utils.npmSafeName(app.actor.name)
+		var name_ = name + "-data-api"
+		var path_ = base + name_ + "/"
+		
+		new NpmPackageGenerator(path_, 'package.json', name_, scope, version).write()
+		new TSConfigGenerator(path_, 'tsconfig.json').write()
+		new GitignoreGenerator(path_, '.gitignore').write()
+		
+		new ModelsGenerator(path_ + "src/", app).write()
+	}
+}
