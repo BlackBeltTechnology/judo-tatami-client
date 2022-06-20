@@ -28,5 +28,7 @@ class DataApiGenerator {
 		new GitignoreGenerator(path_, '.gitignore').write()
 		
 		new ModelsGenerator(path_ + "src/", app).write()
+		
+		new IndexGenerator(path_ + "src/", 'index.ts').write(#["models/index"])
 	}
 }

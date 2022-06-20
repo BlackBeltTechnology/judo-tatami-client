@@ -8,6 +8,7 @@ import java.nio.charset.Charset
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.List
 
 class FileWriter {
 	protected String filenamePattern = "%s.ts";
@@ -19,7 +20,7 @@ class FileWriter {
 		this.filenamePattern = filenamePattern;
 	}
 	
-	def write(String fileName, Boolean override_) {
+	def write(String fileName, Boolean override_, List<String> collector) {
 		var sb = new StringBuilder();
 		
 		var formatter = new Formatter(sb, Locale.US);
@@ -43,16 +44,20 @@ class FileWriter {
 				Charset.forName("UTF-8").newEncoder() 
 			);
 			
-			char_output.write(contents);
-			char_output.close();
+			char_output.write(contents)
+			char_output.close()
+			
+			if (collector !== null) {
+				collector.add(targetFile)
+			}
 		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+			e.printStackTrace()
 		} catch (IOException e) {
-			e.printStackTrace();
+			e.printStackTrace()
 		}
 	}
 	
-	def write(String fileName) {
-		write(fileName, true);
+	def write(String fileName, List<String> collector) {
+		write(fileName, true, collector)
 	}
 }

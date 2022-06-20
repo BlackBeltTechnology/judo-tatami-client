@@ -14,6 +14,9 @@ class TSConfigGenerator extends FileWriter {
 			'''
 			{
 			  "compilerOptions": {
+			  	"declaration": true,
+			  	"declarationDir": "./types",
+			  	"outDir": "./lib",
 			    "sourceMap": false,
 			    "module": "ESNext",
 			    "target": "ESNext",
@@ -30,6 +33,6 @@ class TSConfigGenerator extends FileWriter {
 	}
 	
 	def write() {
-		super.write('tsconfig.json');
+		super.write('tsconfig.json', null);
 	}
 }

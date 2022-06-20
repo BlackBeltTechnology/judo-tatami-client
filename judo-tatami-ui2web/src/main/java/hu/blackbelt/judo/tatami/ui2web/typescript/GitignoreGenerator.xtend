@@ -17,12 +17,13 @@ class GitignoreGenerator extends FileWriter {
 			target
 			dist
 			lib
+			types
 			**/*.iml
 			**/*.log
 			'''
 	}
 	
 	def write() {
-		super.write('.gitignore');
+		super.write('.gitignore', null);
 	}
 }

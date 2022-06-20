@@ -9,9 +9,8 @@
     </parent>
 
     <artifactId>judo-tatami-ui2web</artifactId>
-	<version>1.0.0-SNAPSHOT</version>
-	<name>Judo :: Tatami :: Ui2Web</name>
-	<packaging>jar</packaging>
+    <packaging>jar</packaging>
+    <name>Judo :: Tatami :: Ui2Web</name>
 
 	<properties>
 		<maven.compiler.source>11</maven.compiler.source>

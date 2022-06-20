@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.tatami.ui2web.data.api.models
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
+import java.util.List
 
 class JudoMetaData extends FileWriter {
 	new (String path, String filenamePattern) {
@@ -20,7 +21,7 @@ class JudoMetaData extends FileWriter {
 			'''
 	}
 	
-	def write() {
-		super.write('JudoMetaData.ts');
+	def write(List<String> collector) {
+		super.write('JudoMetaData.ts', collector)
 	}
 }

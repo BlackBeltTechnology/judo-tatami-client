@@ -19,11 +19,13 @@ import org.eclipse.emf.ecore.xmi.XMIResource
 import java.util.stream.Collectors
 import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.tatami.ui2web.data.api.models.Filter
+import hu.blackbelt.judo.tatami.ui2web.data.api.models.JudoToken
 
 class ModelsGenerator {
 	String base
 	Application app
 	String path
+	List<String> writtenFiles = new ArrayList<String>
 
 	new (String base, Application app) {
 		this.base = base
@@ -32,8 +34,8 @@ class ModelsGenerator {
 	}
 	
 	def write() {
-		new JudoMetaDataSecurity(path, "JudoMetaDataSecurity.ts").write()
-		new JudoMetaData(path, "JudoMetaData.ts").write()
+		new JudoMetaDataSecurity(path, "JudoMetaDataSecurity.ts").write(writtenFiles)
+		new JudoMetaData(path, "JudoMetaData.ts").write(writtenFiles)
 		
 		val classes = app.dataElements
 			.filter[d|d instanceof ClassType]
@@ -42,8 +44,8 @@ class ModelsGenerator {
 			.toList
 		
 		for (ClassType cls: classes) {
-			new QueryCustomizer(path, '''%s.ts''', cls, app).write()
-			new Seek(path, '''%s.ts''', cls).write()
+			new QueryCustomizer(path, '''%s.ts''', cls, app).write(writtenFiles)
+			new Seek(path, '''%s.ts''', cls).write(writtenFiles)
 		}
 		
 		val orderableClasses = classes
@@ -51,14 +53,18 @@ class ModelsGenerator {
 			.toList
 		
 		for (ClassType cls: orderableClasses) {
-			new OrderingType(path, '''%s.ts''', cls).write()
+			new OrderingType(path, '''%s.ts''', cls).write(writtenFiles)
 		}
 		
 		val filterableDataTypes = getFilterableDataTypes(app)
 		
 		for (DataType dataType: filterableDataTypes) {
-			new Filter(path, '''%s.ts''', app.actor, dataType).write()
+			new Filter(path, '''%s.ts''', app.actor, dataType).write(writtenFiles)
 		}
+		
+		new JudoToken(path, '''%s.ts''').write(writtenFiles)
+		
+		new IndexGenerator(path, 'index.ts').write(writtenFiles)
 	}
 	
 	private static def getFilterableDataTypes(Application app) {

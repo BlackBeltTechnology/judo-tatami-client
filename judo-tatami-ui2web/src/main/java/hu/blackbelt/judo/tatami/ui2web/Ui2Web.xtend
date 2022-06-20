@@ -27,10 +27,12 @@ class Ui2Web {
 		var scope = "@test"
 		var version = "0.1.0"
 
-		createTypeScript(ecorefile, base, scope, version);
+		exec(ecorefile, base, scope, version)
+		
+		println("DONE.")
 	}
 	
-	private static def createTypeScript(String ecorefile, String base, String scope, String version){
+	static def exec(String ecorefile, String base, String scope, String version){
 		val fileResource = Ui2Web.classLoader.getResource(ecorefile)
 		val ecoremodel = new File(fileResource.file)
 		val modelName = "ActionGroupTest"

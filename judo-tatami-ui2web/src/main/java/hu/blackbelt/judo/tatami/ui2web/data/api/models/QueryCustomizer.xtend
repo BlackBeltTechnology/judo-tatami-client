@@ -8,6 +8,7 @@ import hu.blackbelt.judo.meta.ui.data.ClassType
 import hu.blackbelt.judo.meta.ui.Application
 import hu.blackbelt.judo.meta.ui.data.AttributeType
 import java.util.ArrayList
+import java.util.List
 
 class QueryCustomizer extends FileWriter {
 	ClassType classType
@@ -48,8 +49,8 @@ class QueryCustomizer extends FileWriter {
 			'''
 	}
 	
-	def write() {
-		super.write(classType.restParamName("QueryCustomizer"));
+	def write(List<String> collector) {
+		super.write(classType.restParamName("QueryCustomizer"), collector)
 	}
 	
 	private static def getImportTokens(ClassType actor, ClassType classType) {

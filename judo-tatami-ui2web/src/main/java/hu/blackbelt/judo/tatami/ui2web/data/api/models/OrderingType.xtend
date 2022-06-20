@@ -5,6 +5,7 @@ import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExte
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.ClassType
+import java.util.List
 
 class OrderingType extends FileWriter {
 	ClassType classType
@@ -29,7 +30,7 @@ class OrderingType extends FileWriter {
 			'''
 	}
 	
-	def write() {
-		super.write(classType.restParamName("OrderingType"));
+	def write(List<String> collector) {
+		super.write(classType.restParamName("OrderingType"), collector)
 	}
 }

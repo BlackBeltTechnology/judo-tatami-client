@@ -7,6 +7,7 @@ import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.meta.ui.data.ClassType
 import hu.blackbelt.judo.meta.ui.data.EnumerationType
+import java.util.List
 
 class Filter extends FileWriter {
 	DataType dataType
@@ -45,8 +46,8 @@ class Filter extends FileWriter {
 			'''
 	}
 	
-	def write() {
-		super.write(actor.restFilterName(dataType));
+	def write(List<String> collector) {
+		super.write(actor.restFilterName(dataType), collector);
 	}
 	
 	private static def isEnumType(DataType type) {

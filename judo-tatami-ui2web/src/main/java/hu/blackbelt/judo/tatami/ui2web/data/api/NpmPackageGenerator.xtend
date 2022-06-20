@@ -18,11 +18,17 @@ class NpmPackageGenerator extends FileWriter {
 			{
 			  "name": "«name_»",
 			  "version": "«version_»",
+			  "type": "module",
+			  "main": "lib/index.js",
+			  "types": "./types/index.d.ts",
+			  "private": true,
 			  "scripts": {
 			    "build": "tsc -p ."
 			  },
-			  "main": "lib/index.js",
-			  "private": true,
+			  "files": [
+			  	"lib",
+			  	"types"
+			  ],
 			  "devDependencies": {
 			    "typescript": "^4.7.3"
 			  }
@@ -31,6 +37,6 @@ class NpmPackageGenerator extends FileWriter {
 	}
 	
 	def write() {
-		super.write('package.json')
+		super.write('package.json', null)
 	}
 }

@@ -3,6 +3,7 @@ package hu.blackbelt.judo.tatami.ui2web.data.api.models
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.ClassType
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
+import java.util.List
 
 class Seek extends FileWriter {
 	ClassType classType
@@ -26,7 +27,7 @@ class Seek extends FileWriter {
 			'''
 	}
 	
-	def write() {
-		super.write(classType.restParamName("Seek"));
+	def write(List<String> collector) {
+		super.write(classType.restParamName("Seek"), collector)
 	}
 }
