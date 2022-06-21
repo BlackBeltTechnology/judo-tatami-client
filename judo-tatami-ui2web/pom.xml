@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>judo-tatami-ui2web</artifactId>
-    <packaging>jar</packaging>
+    <packaging>bundle</packaging>
     <name>Judo :: Tatami :: Ui2Web</name>
 
 	<properties>
@@ -67,27 +67,43 @@
 				</configuration>
 			</plugin>
             <plugin>
-                 <artifactId>maven-assembly-plugin</artifactId>
-                 <executions>
-                     <execution>
-                          <phase>package</phase>
-                          <goals>
-                              <goal>single</goal>
-                          </goals>
-                      </execution>
-                  </executions>
-                  <configuration>
-                       <archive>
-                           <manifest>
-                                 <mainClass>hu.blackbelt.judo.tatami.ui2web.Ui2Web</mainClass>
-                           </manifest>
-                       </archive>
-                       <descriptorRefs>
-                           <descriptorRef>jar-with-dependencies</descriptorRef>
-                      </descriptorRefs>
-					  <appendAssemblyId>false</appendAssemblyId>
-                 </configuration>
-         	</plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <!-- Adds the generated sources to the compiler input -->
+                    <execution>
+                        <id>add-xtend-compiled-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/src/main/xtend-gen</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <extensions>true</extensions>
+                <configuration>
+                    <obrRepository>NONE</obrRepository>
+                    <instructions>
+                        <Export-Package>
+                            hu.blackbelt.judo.tatami.ui2web.*;version=${project.version}
+                        </Export-Package>
+
+                        <Import-Package>
+                            ${osgi-default-import},
+                            *
+                        </Import-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
 		</plugins>
 	</build>
 

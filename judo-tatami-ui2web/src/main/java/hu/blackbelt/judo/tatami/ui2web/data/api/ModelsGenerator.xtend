@@ -20,6 +20,7 @@ import java.util.stream.Collectors
 import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.tatami.ui2web.data.api.models.Filter
 import hu.blackbelt.judo.tatami.ui2web.data.api.models.JudoToken
+import hu.blackbelt.judo.tatami.ui2web.Utils
 
 class ModelsGenerator {
 	String base
@@ -30,7 +31,7 @@ class ModelsGenerator {
 	new (String base, Application app) {
 		this.base = base
 		this.app = app
-		this.path = base + "models/"
+		this.path = base + "models" + Utils.SEPARATOR
 	}
 	
 	def write() {

@@ -252,6 +252,12 @@
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-ui2web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-client-workflow</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -513,6 +519,8 @@
                 <module>judo-tatami-esm2ui</module>
                 <module>judo-tatami-ui2client</module>
                 <module>judo-tatami-ui2web</module>
+                <module>judo-tatami-ui2web-maven-plugin</module>
+                <module>judo-tatami-ui2web-maven-plugin-test</module>
                 <module>judo-tatami-client-workflow</module>
                 <module>judo-tatami-client-workflow-maven-plugin</module>
                 <module>judo-tatami-client-workflow-maven-plugin-test</module>

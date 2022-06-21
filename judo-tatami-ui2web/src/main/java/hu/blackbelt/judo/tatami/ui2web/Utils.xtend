@@ -3,6 +3,8 @@ package hu.blackbelt.judo.tatami.ui2web
 import java.util.Set
 
 class Utils {
+	public static final String SEPARATOR = System.getProperty("file.separator")
+	
 	// https://github.com/Microsoft/TypeScript/issues/2536
 	public final static Set<String> RESERVED_WORDS = #{
 		"break",

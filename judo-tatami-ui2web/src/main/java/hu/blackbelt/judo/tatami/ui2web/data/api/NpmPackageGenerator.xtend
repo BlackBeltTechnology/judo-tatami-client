@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.tatami.ui2web.data.api
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
+import hu.blackbelt.judo.tatami.ui2web.Utils
 
 class NpmPackageGenerator extends FileWriter {
 	new (String path, String filenamePattern, String name, String scope, String version) {
@@ -10,7 +11,7 @@ class NpmPackageGenerator extends FileWriter {
 	}
 	
 	private def setContents (String name, String scope, String version) {
-		var name_ = scope !== null ? scope + "/" + name : name
+		var name_ = scope !== null ? scope + Utils.SEPARATOR + name : name
 		var version_ = version !== null ? version : "0.1.0"
 		
 		this.contents = 

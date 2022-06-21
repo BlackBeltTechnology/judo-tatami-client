@@ -21,14 +21,14 @@ class DataApiGenerator {
 	def generate() {
 		val name = Utils.npmSafeName(app.actor.name)
 		var name_ = name + "-data-api"
-		var path_ = base + name_ + "/"
+		var path_ = base + Utils.SEPARATOR + name_ + Utils.SEPARATOR
 		
 		new NpmPackageGenerator(path_, 'package.json', name_, scope, version).write()
 		new TSConfigGenerator(path_, 'tsconfig.json').write()
 		new GitignoreGenerator(path_, '.gitignore').write()
 		
-		new ModelsGenerator(path_ + "src/", app).write()
+		new ModelsGenerator(path_ + "src" + Utils.SEPARATOR, app).write()
 		
-		new IndexGenerator(path_ + "src/", 'index.ts').write(#["models/index"])
+		new IndexGenerator(path_ + "src" + Utils.SEPARATOR, 'index.ts').write(#["models/index"])
 	}
 }
