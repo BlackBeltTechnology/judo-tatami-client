@@ -42,6 +42,14 @@ class DataModelGenerator extends FileWriter {
 					«unsafeVariable(relation.name)»«relation.isOptional ? "?" : ""»: «getRelationType(relation)»;
 				«ENDFOR»
 			}
+			
+			«IF !classType.attributes.isEmpty»
+				export type «classType.restParamName(null)»Attributes = '«classType.attributes.map[a|unsafeVariable(a.name)].join("' | '")»';
+			«ENDIF»
+			
+			«IF !classType.relations.isEmpty»
+				export type «classType.restParamName(null)»Relations = '«classType.relations.map[r|unsafeVariable(r.name)].join("' | '")»';
+			«ENDIF»
 			'''
 	}
 	

@@ -13,7 +13,9 @@ import hu.blackbelt.judo.meta.ui.data.EnumerationType
 
 class DataTypeExtension {
 	static def typescriptType(DataType dataType) {
-		if (dataType instanceof NumericType) {
+		if (dataType instanceof EnumerationType) {
+            return (dataType as EnumerationType).restParamName;
+        } else if (dataType instanceof NumericType) {
             return "number";
         } else if (dataType instanceof BooleanType) {
             return "boolean";
@@ -25,10 +27,12 @@ class DataTypeExtension {
             return "Date";
         } else if (dataType instanceof StringType) {
             return "string";
-        } else if (dataType instanceof EnumerationType) {
-            return (dataType as EnumerationType).restParamName;
         } else {
             return "any";
         }
+	}
+	
+	static def isEnumType(DataType type) {
+		return type instanceof EnumerationType;
 	}
 }

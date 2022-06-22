@@ -25,9 +25,11 @@ class Filter extends FileWriter {
 	private def setContents () {
 		this.contents = 
 			'''
+			import { «dataType.operator.typescriptType» } from '../model';
+			
 			export interface «actor.restFilterName(dataType)» {
 				value: «IF dataType.isEnumType»«actor.restFilterName(dataType)»Value«ELSE»«dataType.typescriptType»«ENDIF»;
-				operator: «actor.restFilterName(dataType)»Operator
+				operator: «dataType.operator.typescriptType»;
 			}
 			
 			«IF dataType.isEnumType»
@@ -37,20 +39,10 @@ class Filter extends FileWriter {
 					«ENDFOR»
 				}
 			«ENDIF»
-			
-			export enum «actor.restFilterName(dataType)»Operator {
-				«FOR member: dataType.operator.members»
-					«member.name» = '«member.name»',
-				«ENDFOR»
-			}
 			'''
 	}
 	
 	def write(List<String> collector) {
 		super.write(actor.restFilterName(dataType), collector);
-	}
-	
-	private static def isEnumType(DataType type) {
-		return type instanceof EnumerationType;
 	}
 }
