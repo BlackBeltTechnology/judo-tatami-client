@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>hu.blackbelt.judo.tatami</groupId>
+		<artifactId>judo-tatami-client-parent</artifactId>
+		<version>${revision}</version>
+	</parent>
+
+	<artifactId>judo-tatami-ui2web-maven-plugin-test</artifactId>
+	<packaging>jar</packaging>
+
+	<name>Judo :: Tatami :: Ui2Web :: Maven :: Plugin :: TEST</name>
+
+	<properties>
+		<maven-verifier-plugin-version>1.1</maven-verifier-plugin-version>
+		<frontend-maven-plugin-version>1.12.0</frontend-maven-plugin-version>
+		<node-version>v16.15.1</node-version>
+
+		<nodejs-install-dir>${basedir}/target/classes/nodejs</nodejs-install-dir>
+
+		<generated-test-files-path>${basedir}/target/classes/test-files/@test</generated-test-files-path>
+		<actiongrouptest-data-api-path>${generated-test-files-path}/actiongrouptest-god-data-api</actiongrouptest-data-api-path>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>hu.blackbelt.judo.tatami</groupId>
+				<artifactId>judo-tatami-ui2web-maven-plugin</artifactId>
+				<version>${project.version}</version>
+				<executions>
+					<execution>
+						<id>execute-ui-test-model-from-file</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>default-workflow</goal>
+						</goals>
+						<configuration>
+							<ui>${basedir}/target/classes/ActionGroupTest-ui.xml</ui>
+							<modelName>ActionGroupTest</modelName>
+							<destination>${generated-test-files-path}</destination>
+							<npmScope>@test</npmScope>
+						</configuration>
+					</execution>
+				</executions>
+
+				<dependencies>
+					<dependency>
+						<groupId>hu.blackbelt.judo.meta</groupId>
+						<artifactId>hu.blackbelt.judo.meta.ui.model</artifactId>
+						<version>${judo-meta-ui-version}</version>
+					</dependency>
+				</dependencies>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-verifier-plugin</artifactId>
+				<version>${maven-verifier-plugin-version}</version>
+				<configuration>
+					<verificationFile>src/test/verifier/verification.xml</verificationFile>
+				</configuration>
+				<executions>
+					<execution>
+						<id>verify-files</id>
+						<phase>test</phase>
+						<goals>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>${frontend-maven-plugin-version}</version>
+				<configuration>
+					<nodeVersion>${node-version}</nodeVersion>
+					<installDirectory>${nodejs-install-dir}</installDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<id>install node and npm</id>
+						<goals>
+							<goal>install-node-and-npm</goal>
+						</goals>
+						<phase>generate-sources</phase>
+					</execution>
+					<execution>
+						<id>install actiongrouptest model</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<arguments>install</arguments>
+							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+						</configuration>
+					</execution>
+					<execution>
+						<id>build actiongrouptest model</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<arguments>run build</arguments>
+							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>
