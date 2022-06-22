@@ -1,6 +1,6 @@
 package hu.blackbelt.judo.tatami.ui2web.extensions
 
-import static extension hu.blackbelt.judo.tatami.ui2web.extensions.StringExtension.*
+import static extension hu.blackbelt.judo.tatami.ui2web.extensions.EnumerationTypeExtension.*
 
 import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.meta.ui.data.NumericType
@@ -26,9 +26,9 @@ class DataTypeExtension {
         } else if (dataType instanceof StringType) {
             return "string";
         } else if (dataType instanceof EnumerationType) {
-            return className(dataType.getName());
+            return (dataType as EnumerationType).restParamName;
         } else {
-            return "String";
+            return "any";
         }
 	}
 }

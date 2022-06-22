@@ -21,7 +21,7 @@
 
 		<nodejs-install-dir>${basedir}/target/classes/nodejs</nodejs-install-dir>
 
-		<generated-test-files-path>${basedir}/target/classes/test-files/</generated-test-files-path>
+		<generated-test-files-path>${basedir}/target/classes/test-files/@test</generated-test-files-path>
 		<actiongrouptest-data-api-path>${generated-test-files-path}/actiongrouptest-god-data-api</actiongrouptest-data-api-path>
 	</properties>
 
@@ -42,6 +42,7 @@
 							<ui>${basedir}/target/classes/ActionGroupTest-ui.xml</ui>
 							<modelName>ActionGroupTest</modelName>
 							<destination>${generated-test-files-path}</destination>
+							<npmScope>@test</npmScope>
 						</configuration>
 					</execution>
 				</executions>

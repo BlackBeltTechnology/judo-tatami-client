@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.ui2web.data.api.models
+package hu.blackbelt.judo.tatami.ui2web.data.api.rest
 
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.StringExtension.*
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
@@ -26,7 +26,7 @@ class QueryCustomizer extends FileWriter {
 	private def setContents () {
 		this.contents = 
 			'''
-			import { «classType.restParamName("Seek")» } from './«classType.restParamName("Seek")»';
+			import { Seek } from './Seek';
 			«IF classType.isClassForOrderableRelation»
 			import { «classType.restParamName("OrderingType")» } from './«classType.restParamName("OrderingType")»';
 			«ENDIF»
@@ -35,14 +35,14 @@ class QueryCustomizer extends FileWriter {
 			«ENDFOR»
 			
 			export interface «classType.restParamName("QueryCustomizer")»<T> {
-				mask: string;
-				seek: «classType.restParamName("Seek")»<T>;
+				_mask?: string;
+				_seek?: Seek<T>;
 				«IF classType.isClassForOrderableRelation»
-					orderBy: Array<«classType.restParamName("OrderingType")»>;
+					_orderBy?: Array<«classType.restParamName("OrderingType")»>;
 				«ENDIF»
 				«FOR attribute: classType.attributes»
 					«IF attribute.isIsFilterable»
-						«variable(attribute.name)»: Array<«app.actor.restFilterName(attribute.dataType)»>;
+						«variable(attribute.name)»?: Array<«app.actor.restFilterName(attribute.dataType)»>;
 					«ENDIF»
 				«ENDFOR»
 			}

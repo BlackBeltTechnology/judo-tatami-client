@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.ui2web.data.api.models
+package hu.blackbelt.judo.tatami.ui2web.data.api.rest
 
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.StringExtension.*
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
@@ -22,11 +22,9 @@ class OrderingType extends FileWriter {
 		this.contents = 
 			'''
 			export interface «classType.restParamName("OrderingType")» {
-				attribute: «classType.restParamName("OrderingType")»Attribute;
-				descending: boolean;
+				attribute: '«classType.attributes.map[a|variable(a.name)].join("' | '")»';
+				descending?: boolean;
 			}
-			
-			type «classType.restParamName("OrderingType")»Attribute = "«classType.attributes.map[a|variable(a.name)].join("\" | \"")»";
 			'''
 	}
 	

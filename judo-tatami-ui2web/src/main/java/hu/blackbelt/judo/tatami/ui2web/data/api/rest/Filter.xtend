@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.ui2web.data.api.models
+package hu.blackbelt.judo.tatami.ui2web.data.api.rest
 
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.DataTypeExtension.*

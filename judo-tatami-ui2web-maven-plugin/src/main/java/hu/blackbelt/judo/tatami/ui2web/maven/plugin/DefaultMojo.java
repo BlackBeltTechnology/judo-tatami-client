@@ -59,6 +59,12 @@ public class DefaultMojo extends AbstractMojo {
     @Parameter(property = "ui")
     private String ui;
 
+    @Parameter(property = "npmScope", readonly = true)
+    private String npmScope;
+
+    @Parameter(property = "npmVersion", defaultValue = "0.1.0", readonly = true)
+    private String npmVersion;
+
     @Parameter(property = "destination", defaultValue = "${project.basedir}/target/classes/web")
     private File destination;
 
@@ -239,7 +245,7 @@ public class DefaultMojo extends AbstractMojo {
 
                 destination.mkdirs();
 
-                Ui2Web.exec(uiModel, destination.getAbsolutePath(), "@scope", "0.1.0");
+                Ui2Web.exec(uiModel, destination.getAbsolutePath(), npmScope, npmVersion);
             }
         }
 

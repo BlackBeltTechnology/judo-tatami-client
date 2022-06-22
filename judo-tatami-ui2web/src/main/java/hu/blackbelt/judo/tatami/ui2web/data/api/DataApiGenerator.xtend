@@ -27,8 +27,9 @@ class DataApiGenerator {
 		new TSConfigGenerator(path_, 'tsconfig.json').write()
 		new GitignoreGenerator(path_, '.gitignore').write()
 		
-		new ModelsGenerator(path_ + "src" + Utils.SEPARATOR, app).write()
+		new ModelGenerator(path_ + "src" + Utils.SEPARATOR, app).write()
+		new RestGenerator(path_ + "src" + Utils.SEPARATOR, app).write()
 		
-		new IndexGenerator(path_ + "src" + Utils.SEPARATOR, 'index.ts').write(#["models/index"])
+		new IndexGenerator(path_ + "src" + Utils.SEPARATOR, 'index.ts').write(#["rest/index", "model/index"])
 	}
 }

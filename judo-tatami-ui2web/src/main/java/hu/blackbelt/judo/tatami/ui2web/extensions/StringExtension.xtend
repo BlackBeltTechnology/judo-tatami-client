@@ -34,6 +34,10 @@ class StringExtension {
         return fqName.split("::").last
     }
     
+    static def unsafeVariable(String fqName) {
+		return fqName.className.toFirstLower;
+	}
+    
     static def variable(String fqName) {
 		return reserved(fqName.className.toFirstLower);
 	}

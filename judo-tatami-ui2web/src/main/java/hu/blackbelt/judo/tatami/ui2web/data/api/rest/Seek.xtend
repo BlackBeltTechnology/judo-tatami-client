@@ -1,9 +1,9 @@
-package hu.blackbelt.judo.tatami.ui2web.data.api.models
+package hu.blackbelt.judo.tatami.ui2web.data.api.rest
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import java.util.List
 
-class JudoToken extends FileWriter {
+class Seek extends FileWriter {
 	new (String path, String filenamePattern) {
 		super(path, filenamePattern)
 
@@ -13,13 +13,15 @@ class JudoToken extends FileWriter {
 	private def setContents () {
 		this.contents = 
 			'''
-			export interface JudoToken {
-				token: string;
+			export interface Seek<T> {
+				lastItem?: T;
+				limit?: number;
+				reverse?: boolean;
 			}
 			'''
 	}
 	
 	def write(List<String> collector) {
-		super.write('JudoToken', collector)
+		super.write("Seek", collector)
 	}
 }

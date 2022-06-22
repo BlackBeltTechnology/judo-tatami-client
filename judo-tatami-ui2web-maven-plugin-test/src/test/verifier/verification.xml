@@ -3,23 +3,23 @@
                xsi:schemaLocation="http://maven.apache.org/verifications/1.0.0 http://maven.apache.org/xsd/verifications-1.0.0.xsd">
     <files>
         <file>
-            <location>target/classes/test-files/actiongrouptest-god-data-api/.gitignore</location>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/.gitignore</location>
             <exists>true</exists>
         </file>
         <file>
-            <location>target/classes/test-files/actiongrouptest-god-data-api/package.json</location>
-            <contains>@scope/actiongrouptest-god-data-api</contains>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/package.json</location>
+            <contains>@test/actiongrouptest-god-data-api</contains>
         </file>
         <file>
-            <location>target/classes/test-files/actiongrouptest-god-data-api/tsconfig.json</location>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/tsconfig.json</location>
             <exists>true</exists>
         </file>
         <file>
-            <location>target/classes/test-files/actiongrouptest-god-data-api/src/index.ts</location>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/src/index.ts</location>
             <exists>true</exists>
         </file>
         <file>
-            <location>target/classes/test-files/actiongrouptest-god-data-api/src/models/index.ts</location>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/src/rest/index.ts</location>
             <exists>true</exists>
         </file>
 <!--        <file>-->
