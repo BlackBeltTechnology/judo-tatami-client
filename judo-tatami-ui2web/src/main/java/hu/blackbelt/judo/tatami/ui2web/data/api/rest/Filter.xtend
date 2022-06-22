@@ -2,12 +2,14 @@ package hu.blackbelt.judo.tatami.ui2web.data.api.rest
 
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
 import static extension hu.blackbelt.judo.tatami.ui2web.extensions.DataTypeExtension.*
+import static extension hu.blackbelt.judo.tatami.ui2web.extensions.EnumerationTypeExtension.*
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.meta.ui.data.ClassType
-import hu.blackbelt.judo.meta.ui.data.EnumerationType
 import java.util.List
+import java.util.ArrayList
+import hu.blackbelt.judo.meta.ui.data.EnumerationType
 
 class Filter extends FileWriter {
 	DataType dataType
@@ -25,24 +27,28 @@ class Filter extends FileWriter {
 	private def setContents () {
 		this.contents = 
 			'''
-			import { «dataType.operator.typescriptType» } from '../model';
+			import { «dataType.modelImports.join(", ")» } from '../model';
 			
 			export interface «actor.restFilterName(dataType)» {
-				value: «IF dataType.isEnumType»«actor.restFilterName(dataType)»Value«ELSE»«dataType.typescriptType»«ENDIF»;
+				value: «IF dataType.isEnumType»«(dataType as EnumerationType).restParamName»«ELSE»«dataType.typescriptType»«ENDIF»;
 				operator: «dataType.operator.typescriptType»;
 			}
-			
-			«IF dataType.isEnumType»
-				export enum «actor.restFilterName(dataType)»Value {
-					«FOR member: (dataType as EnumerationType).members»
-						«member.name» = '«member.name»',
-					«ENDFOR»
-				}
-			«ENDIF»
 			'''
 	}
 	
 	def write(List<String> collector) {
 		super.write(actor.restFilterName(dataType), collector);
+	}
+	
+	private static def modelImports(DataType dataType) {
+		val tokens = new ArrayList<String>
+		
+		tokens.add(dataType.operator.typescriptType)
+		
+		if (dataType.isEnumType) {
+			tokens.add((dataType as EnumerationType).restParamName)
+		}
+		
+		return tokens
 	}
 }

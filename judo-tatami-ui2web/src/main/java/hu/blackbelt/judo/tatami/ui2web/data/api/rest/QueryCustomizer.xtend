@@ -42,7 +42,7 @@ class QueryCustomizer extends FileWriter {
 				«ENDIF»
 				«FOR attribute: classType.attributes»
 					«IF attribute.isIsFilterable»
-						«variable(attribute.name)»?: Array<«app.actor.restFilterName(attribute.dataType)»>;
+						«unsafeVariable(attribute.name)»?: Array<«app.actor.restFilterName(attribute.dataType)»>;
 					«ENDIF»
 				«ENDFOR»
 			}

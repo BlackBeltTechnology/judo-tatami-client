@@ -22,7 +22,7 @@ class OrderingType extends FileWriter {
 		this.contents = 
 			'''
 			export interface «classType.restParamName("OrderingType")» {
-				attribute: '«classType.attributes.map[a|variable(a.name)].join("' | '")»';
+				attribute: '«classType.attributes.map[a|unsafeVariable(a.name)].join("' | '")»';
 				descending?: boolean;
 			}
 			'''
