@@ -16,10 +16,6 @@
 
 	<properties>
 		<maven-verifier-plugin-version>1.1</maven-verifier-plugin-version>
-		<frontend-maven-plugin-version>1.12.0</frontend-maven-plugin-version>
-		<node-version>v16.15.1</node-version>
-
-		<nodejs-install-dir>${basedir}/target/classes/nodejs</nodejs-install-dir>
 
 		<generated-test-files-path>${basedir}/target/classes/test-files/@test</generated-test-files-path>
 		<actiongrouptest-data-api-path>${generated-test-files-path}/actiongrouptest-god-data-api</actiongrouptest-data-api-path>
@@ -70,58 +66,6 @@
 						<goals>
 							<goal>verify</goal>
 						</goals>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>com.github.eirslett</groupId>
-				<artifactId>frontend-maven-plugin</artifactId>
-				<version>${frontend-maven-plugin-version}</version>
-				<configuration>
-					<nodeVersion>${node-version}</nodeVersion>
-					<installDirectory>${nodejs-install-dir}</installDirectory>
-				</configuration>
-				<executions>
-					<execution>
-						<id>install node and npm</id>
-						<goals>
-							<goal>install-node-and-npm</goal>
-						</goals>
-						<phase>generate-sources</phase>
-					</execution>
-					<execution>
-						<id>install actiongrouptest data api</id>
-						<goals>
-							<goal>npm</goal>
-						</goals>
-						<phase>test</phase>
-						<configuration>
-							<arguments>install</arguments>
-							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
-						</configuration>
-					</execution>
-					<execution>
-						<id>build actiongrouptest data api</id>
-						<goals>
-							<goal>npm</goal>
-						</goals>
-						<phase>test</phase>
-						<configuration>
-							<arguments>run build</arguments>
-							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
-						</configuration>
-					</execution>
-					<execution>
-						<id>test actiongrouptest data api</id>
-						<goals>
-							<goal>npm</goal>
-						</goals>
-						<phase>test</phase>
-						<configuration>
-							<arguments>test</arguments>
-							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
-						</configuration>
 					</execution>
 				</executions>
 			</plugin>

@@ -4,31 +4,60 @@ import java.io.File
 import hu.blackbelt.judo.meta.ui.runtime.UiModel
 import hu.blackbelt.judo.meta.ui.impl.ApplicationImpl
 import hu.blackbelt.judo.tatami.ui2web.data.api.DataApiGenerator
+import org.apache.commons.cli.Options
+import org.apache.commons.cli.DefaultParser
+import java.util.Arrays
+import java.util.stream.Collectors
+import org.apache.commons.cli.Option
 
 class Ui2Web {
-	
 	def static void main(String[] args) {
-//		var ecorefile = args.get(0)
-//		var raw_path = args.get(1)
-//		
-//		if(!raw_path.equals("")){
-//			val target_dir = new File(raw_path)
-//
-//			if(target_dir.directory){
-//				targetPath = target_dir
-//				base = targetPath.absolutePath+"/"
-//			}
-//		}
-
-		var base = Ui2Web.getProtectionDomain().getCodeSource().getLocation().getPath();
-		var ecoreFile = "ActionGroupTest-ui.xml"
-		var scope = "@test"
-		var version = "0.1.0"
-
+		val options = new Options()
+		
+		val ecoreFileOption = Option.builder()
+        	.longOpt("ecoreFile")
+         	.argName("e" )
+         	.hasArg()
+     		.desc("ECore File")
+         	.build();
+        
+        val modelNameOption = Option.builder()
+        	.longOpt("modelName")
+         	.argName("m" )
+         	.hasArg()
+     		.desc("Name of the model you want to process")
+         	.build();
+        
+        val versionOption = Option.builder()
+        	.longOpt("version")
+         	.argName("v" )
+         	.hasArg()
+     		.desc("Version of generated NPM package(s)")
+         	.build();
+         	
+		val scopeOption = Option.builder()
+        	.longOpt("scope")
+         	.argName("s" )
+         	.hasArg()
+     		.desc("Scope of generated NPM package(s)")
+         	.build(); 
+		
+		options.addOption(ecoreFileOption)
+		options.addOption(modelNameOption)
+		options.addOption(versionOption)
+		options.addOption(scopeOption)
+		
+		val parser = new DefaultParser()
+		val cmd = parser.parse(options, Arrays.stream(args).skip(1).collect(Collectors.toList))
+		
+		val ecoreFile = cmd.hasOption("e") ? cmd.getOptionValue("e") : "ActionGroupTest-ui.xml"
+		val modelName = cmd.hasOption("m") ? cmd.getOptionValue("m") : "ActionGroupTest"
+		val scope = cmd.hasOption("s") ? cmd.getOptionValue("s") : "@test"
+		val version = cmd.hasOption("v") ? cmd.getOptionValue("v") : "0.1.0"
+		
+		val base = Ui2Web.getProtectionDomain().getCodeSource().getLocation().getPath()
         val fileResource = Ui2Web.classLoader.getResource(ecoreFile)
         val ecoreModel = new File(fileResource.file)
-        val modelName = "ActionGroupTest"
-
         val uiModel = UiModel.loadUiModel(
             UiModel.LoadArguments.uiLoadArgumentsBuilder().file(ecoreModel).name(modelName)
         )
