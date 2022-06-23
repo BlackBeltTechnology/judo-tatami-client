@@ -15,6 +15,7 @@ class TSConfigGenerator extends FileWriter {
 			{
 			  "compilerOptions": {
 			  	"moduleResolution": "Node",
+			  	"esModuleInterop": true,
 			  	"declaration": true,
 			  	"declarationDir": "./types",
 			  	"outDir": "./lib",

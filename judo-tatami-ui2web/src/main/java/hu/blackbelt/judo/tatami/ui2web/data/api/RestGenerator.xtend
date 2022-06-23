@@ -21,6 +21,8 @@ import hu.blackbelt.judo.meta.ui.data.DataType
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.Filter
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoToken
 import hu.blackbelt.judo.tatami.ui2web.Utils
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.MaskBuilder
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.Mask
 
 class RestGenerator {
 	String base
@@ -46,7 +48,7 @@ class RestGenerator {
 		
 		for (ClassType cls: classes) {
 			new QueryCustomizer(path, '''%s.ts''', cls, app).write(writtenFiles)
-			new Seek(path, '''%s.ts''').write(writtenFiles)
+			new Mask(path, '''%s.ts''', cls).write(writtenFiles)
 		}
 
 		val orderableClasses = classes
@@ -62,8 +64,12 @@ class RestGenerator {
 		for (DataType dataType: filterableDataTypes) {
 			new Filter(path, '''%s.ts''', app.actor, dataType).write(writtenFiles)
 		}
+		
+		new Seek(path, '''%s.ts''').write(writtenFiles)
 
 		new JudoToken(path, '''%s.ts''').write(writtenFiles)
+		
+		new MaskBuilder(path, '''%s.ts''').write(writtenFiles)
 
 		new IndexGenerator(path, 'index.ts').write(writtenFiles)
 	}

@@ -91,7 +91,7 @@
 						<phase>generate-sources</phase>
 					</execution>
 					<execution>
-						<id>install actiongrouptest model</id>
+						<id>install actiongrouptest data api</id>
 						<goals>
 							<goal>npm</goal>
 						</goals>
@@ -102,13 +102,24 @@
 						</configuration>
 					</execution>
 					<execution>
-						<id>build actiongrouptest model</id>
+						<id>build actiongrouptest data api</id>
 						<goals>
 							<goal>npm</goal>
 						</goals>
 						<phase>test</phase>
 						<configuration>
 							<arguments>run build</arguments>
+							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+						</configuration>
+					</execution>
+					<execution>
+						<id>test actiongrouptest data api</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>test</phase>
+						<configuration>
+							<arguments>test</arguments>
 							<workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
 						</configuration>
 					</execution>

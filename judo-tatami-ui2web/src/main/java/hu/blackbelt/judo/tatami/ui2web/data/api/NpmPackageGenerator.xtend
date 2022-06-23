@@ -24,15 +24,23 @@ class NpmPackageGenerator extends FileWriter {
 			  "types": "./types/index.d.ts",
 			  "private": true,
 			  "scripts": {
-			    "build": "tsc -p ."
+			    "build": "tsc -p .",
+			    "test": "jest"
 			  },
 			  "files": [
 			  	"lib",
 			  	"types"
 			  ],
 			  "devDependencies": {
+			    "@types/jest": "^28.1.3",
+			    "jest": "^28.1.1",
+			    "ts-jest": "^28.0.5",
 			    "typescript": "^4.7.3"
-			  }
+			  },
+			  "jest": {
+			      "preset": "ts-jest",
+			      "rootDir": "test"
+			    }
 			}
 			'''
 	}

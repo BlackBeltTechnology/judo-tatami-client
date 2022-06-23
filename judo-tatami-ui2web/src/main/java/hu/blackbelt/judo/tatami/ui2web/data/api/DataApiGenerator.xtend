@@ -4,6 +4,7 @@ import hu.blackbelt.judo.tatami.ui2web.typescript.TSConfigGenerator
 import hu.blackbelt.judo.tatami.ui2web.typescript.GitignoreGenerator
 import hu.blackbelt.judo.meta.ui.Application
 import hu.blackbelt.judo.tatami.ui2web.Utils
+import hu.blackbelt.judo.tatami.ui2web.data.api.test.MasksTest
 
 class DataApiGenerator {
 	String base
@@ -31,5 +32,7 @@ class DataApiGenerator {
 		new RestGenerator(path_ + "src" + Utils.SEPARATOR, app).write()
 		
 		new IndexGenerator(path_ + "src" + Utils.SEPARATOR, 'index.ts').write(#["rest/index", "model/index"])
+		
+		new MasksTest(path_ + "test" + Utils.SEPARATOR, 'masks.test.ts').write()
 	}
 }
