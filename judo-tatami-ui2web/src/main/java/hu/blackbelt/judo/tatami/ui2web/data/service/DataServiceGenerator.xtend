@@ -41,7 +41,11 @@ class DataServiceGenerator {
 		new AccessService(path_ + "src" + Utils.SEPARATOR, 'AccessService.ts', app, apiDep).write(writtenFiles)
 		
 		for (RelationType relation: app.relationTypes as List<RelationType>) {
-			new RelationService(path_ + "src" + Utils.SEPARATOR, "%s.ts", app, apiDep, relation).write(writtenFiles)
+			if (!relation.isIsAccess) {
+				new RelationService(path_ + "src" + Utils.SEPARATOR, "%s.ts", app, apiDep, relation).write(writtenFiles)
+			} else {
+				new AccessRelationService(path_ + "src" + Utils.SEPARATOR, "%s.ts", app, apiDep, relation).write(writtenFiles)
+			}
 		}
 		
 		for (ClassType clazz: app.dataElements.filter[d|d instanceof ClassType].map[c|c as ClassType].filter[c|!c.isIsActor]) {

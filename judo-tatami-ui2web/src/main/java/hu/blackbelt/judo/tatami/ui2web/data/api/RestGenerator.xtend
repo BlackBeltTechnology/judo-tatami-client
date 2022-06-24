@@ -27,6 +27,8 @@ import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoDownloadFile
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadFile
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadData
 import hu.blackbelt.judo.tatami.ui2web.IndexGenerator
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoIdentifiable
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoStored
 
 class RestGenerator {
 	Application app
@@ -45,6 +47,8 @@ class RestGenerator {
 		new JudoDownloadFile(path, "JudoDownloadFile.ts").write(writtenFiles)
 		new JudoUploadFile(path, "JudoUploadFile.ts").write(writtenFiles)
 		new JudoUploadData(path, "JudoUploadData.ts").write(writtenFiles)
+		new JudoIdentifiable(path, "JudoIdentifiable.ts").write(writtenFiles)
+		new JudoStored(path, "JudoStored.ts").write(writtenFiles)
 
 		val classes = app.dataElements
 			.filter[d|d instanceof ClassType]
