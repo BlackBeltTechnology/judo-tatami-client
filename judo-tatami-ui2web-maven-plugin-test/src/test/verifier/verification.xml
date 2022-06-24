@@ -1,0 +1,30 @@
+<verifications xmlns="http://maven.apache.org/verifications/1.0.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="http://maven.apache.org/verifications/1.0.0 http://maven.apache.org/xsd/verifications-1.0.0.xsd">
+    <files>
+        <file>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/.gitignore</location>
+            <exists>true</exists>
+        </file>
+        <file>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/package.json</location>
+            <contains>@test/actiongrouptest-god-data-api</contains>
+        </file>
+        <file>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/tsconfig.json</location>
+            <exists>true</exists>
+        </file>
+        <file>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/src/index.ts</location>
+            <exists>true</exists>
+        </file>
+        <file>
+            <location>target/classes/test-files/@test/actiongrouptest-god-data-api/src/rest/index.ts</location>
+            <exists>true</exists>
+        </file>
+<!--        <file>-->
+<!--            <location>target/classes/esm/singleclient/lib/main.dart</location>-->
+<!--            <exists>false</exists>-->
+<!--        </file>-->
+    </files>
+</verifications>
