@@ -123,7 +123,7 @@
                         <goals>
                             <goal>java</goal>
                         </goals>
-                        <phase>pre-integration-test</phase>
+                        <phase>generate-test-resources</phase>
                     </execution>
                 </executions>
                 <configuration>
@@ -154,14 +154,14 @@
                         <goals>
                             <goal>install-node-and-npm</goal>
                         </goals>
-                        <phase>integration-test</phase>
+                        <phase>test</phase>
                     </execution>
                     <execution>
                         <id>install actiongrouptest data api</id>
                         <goals>
                             <goal>npm</goal>
                         </goals>
-                        <phase>integration-test</phase>
+                        <phase>test</phase>
                         <configuration>
                             <arguments>install</arguments>
                             <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
@@ -172,7 +172,7 @@
                         <goals>
                             <goal>npm</goal>
                         </goals>
-                        <phase>integration-test</phase>
+                        <phase>test</phase>
                         <configuration>
                             <arguments>run build</arguments>
                             <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
@@ -183,7 +183,7 @@
                         <goals>
                             <goal>npm</goal>
                         </goals>
-                        <phase>integration-test</phase>
+                        <phase>test</phase>
                         <configuration>
                             <arguments>test</arguments>
                             <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>

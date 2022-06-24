@@ -23,15 +23,16 @@ import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoToken
 import hu.blackbelt.judo.tatami.ui2web.Utils
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.MaskBuilder
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.Mask
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoDownloadFile
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadFile
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadData
 
 class RestGenerator {
-	String base
 	Application app
 	String path
 	List<String> writtenFiles = new ArrayList<String>
 
 	new (String base, Application app) {
-		this.base = base
 		this.app = app
 		this.path = base + "rest" + Utils.SEPARATOR
 	}
@@ -39,6 +40,10 @@ class RestGenerator {
 	def write() {
 		new JudoMetaDataSecurity(path, "JudoMetaDataSecurity.ts").write(writtenFiles)
 		new JudoMetaData(path, "JudoMetaData.ts").write(writtenFiles)
+		new JudoToken(path, "JudoToken.ts").write(writtenFiles)
+		new JudoDownloadFile(path, "JudoDownloadFile.ts").write(writtenFiles)
+		new JudoUploadFile(path, "JudoUploadFile.ts").write(writtenFiles)
+		new JudoUploadData(path, "JudoUploadData.ts").write(writtenFiles)
 
 		val classes = app.dataElements
 			.filter[d|d instanceof ClassType]
@@ -47,8 +52,8 @@ class RestGenerator {
 			.toList
 		
 		for (ClassType cls: classes) {
-			new QueryCustomizer(path, '''%s.ts''', cls, app).write(writtenFiles)
-			new Mask(path, '''%s.ts''', cls).write(writtenFiles)
+			new QueryCustomizer(path, "%s.ts", cls, app).write(writtenFiles)
+			new Mask(path, "%s.ts", cls).write(writtenFiles)
 		}
 
 		val orderableClasses = classes
@@ -56,22 +61,19 @@ class RestGenerator {
 			.toList
 
 		for (ClassType cls: orderableClasses) {
-			new OrderingType(path, '''%s.ts''', cls).write(writtenFiles)
+			new OrderingType(path, "%s.ts", cls).write(writtenFiles)
 		}
 
 		val filterableDataTypes = getFilterableDataTypes(app)
 
 		for (DataType dataType: filterableDataTypes) {
-			new Filter(path, '''%s.ts''', app.actor, dataType).write(writtenFiles)
+			new Filter(path, "%s.ts", app.actor, dataType).write(writtenFiles)
 		}
 		
-		new Seek(path, '''%s.ts''').write(writtenFiles)
+		new MaskBuilder(path, "%s.ts").write(writtenFiles)
+		new Seek(path, "%s.ts").write(writtenFiles)
 
-		new JudoToken(path, '''%s.ts''').write(writtenFiles)
-		
-		new MaskBuilder(path, '''%s.ts''').write(writtenFiles)
-
-		new IndexGenerator(path, 'index.ts').write(writtenFiles)
+		new IndexGenerator(path, "index.ts").write(writtenFiles)
 	}
 
 	private static def getFilterableDataTypes(Application app) {
