@@ -72,4 +72,8 @@ class StringExtension {
 
         return fqDataTypeName.split("\\.").last;
     }
+    
+    static def String getCamelCaseVersion(String token) {
+        return token.split("_").map[t| t.toFirstUpper].join.toFirstUpper.reserved
+    }
 }

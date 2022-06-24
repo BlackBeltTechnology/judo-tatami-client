@@ -26,6 +26,7 @@ import hu.blackbelt.judo.tatami.ui2web.data.api.rest.Mask
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoDownloadFile
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadFile
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadData
+import hu.blackbelt.judo.tatami.ui2web.IndexGenerator
 
 class RestGenerator {
 	Application app

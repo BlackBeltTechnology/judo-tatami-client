@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.ui2web.data.api
+package hu.blackbelt.judo.tatami.ui2web
 
 import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import java.util.List

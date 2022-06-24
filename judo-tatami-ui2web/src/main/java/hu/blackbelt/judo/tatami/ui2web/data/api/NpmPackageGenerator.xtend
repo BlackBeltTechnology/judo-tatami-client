@@ -21,7 +21,7 @@ class NpmPackageGenerator extends FileWriter {
 			  "version": "«version_»",
 			  "type": "module",
 			  "main": "lib/index.js",
-			  "types": "./types/index.d.ts",
+			  "types": "./types/src/index.d.ts",
 			  "private": true,
 			  "scripts": {
 			    "build": "tsc -p .",

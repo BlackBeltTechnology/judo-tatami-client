@@ -9,6 +9,7 @@ import org.apache.commons.cli.DefaultParser
 import java.util.Arrays
 import java.util.stream.Collectors
 import org.apache.commons.cli.Option
+import hu.blackbelt.judo.tatami.ui2web.data.service.DataServiceGenerator
 
 class Ui2Web {
 	def static void main(String[] args) {
@@ -81,5 +82,6 @@ class Ui2Web {
 		// println(page.name)
 		
 		new DataApiGenerator(base, app, scope, version).generate()
+		new DataServiceGenerator(base, app, scope, version).generate()
 	}
 }

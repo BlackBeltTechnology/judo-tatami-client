@@ -8,6 +8,7 @@ import hu.blackbelt.judo.meta.ui.data.NumericType
 import hu.blackbelt.judo.meta.ui.data.TimestampType
 import hu.blackbelt.judo.meta.ui.data.TimeType
 import hu.blackbelt.judo.meta.ui.data.DataType
+import java.util.stream.Collectors
 
 class ClassTypeExtension {
 	static def isClassForOrderableRelation(ClassType classType) {
@@ -30,5 +31,16 @@ class ClassTypeExtension {
     
     static def String restFilterName(ClassType actor, DataType dataType) {
         return "FilterBy" + openApiDataType(dataType.getName());
+    }
+    
+    static def getClassName(ClassType type) {
+    	return type.getPackageNameTokens().stream()
+					.map[t| t.camelCaseVersion]
+					.collect(Collectors.joining())
+                	.concat(type.simpleName.camelCaseVersion);
+    }
+    
+    static def serviceClassName(ClassType type) {
+        return getClassName(type).concat("Service");
     }
 }

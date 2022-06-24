@@ -8,15 +8,14 @@ import hu.blackbelt.judo.meta.ui.data.ClassType
 import hu.blackbelt.judo.tatami.ui2web.data.api.model.DataModelGenerator
 import hu.blackbelt.judo.meta.ui.data.EnumerationType
 import hu.blackbelt.judo.tatami.ui2web.data.api.model.EnumGenerator
+import hu.blackbelt.judo.tatami.ui2web.IndexGenerator
 
 class ModelGenerator {
-	String base
 	Application app
 	String path
 	List<String> writtenFiles = new ArrayList<String>
 
 	new (String base, Application app) {
-		this.base = base
 		this.app = app
 		this.path = base + "model" + Utils.SEPARATOR
 	}

@@ -5,6 +5,7 @@ import hu.blackbelt.judo.tatami.ui2web.typescript.GitignoreGenerator
 import hu.blackbelt.judo.meta.ui.Application
 import hu.blackbelt.judo.tatami.ui2web.Utils
 import hu.blackbelt.judo.tatami.ui2web.data.api.test.MasksTest
+import hu.blackbelt.judo.tatami.ui2web.IndexGenerator
 
 class DataApiGenerator {
 	String base
