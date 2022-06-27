@@ -7,8 +7,8 @@ import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.ClassType
 import hu.blackbelt.judo.meta.ui.Application
 import hu.blackbelt.judo.meta.ui.data.AttributeType
-import java.util.ArrayList
 import java.util.List
+import java.util.HashSet
 
 class QueryCustomizer extends FileWriter {
 	ClassType classType
@@ -27,6 +27,8 @@ class QueryCustomizer extends FileWriter {
 		this.contents = 
 			'''
 			import { Seek } from './Seek';
+			import { JudoIdentifiable } from './JudoIdentifiable';
+			import { «classType.className» } from '../model/«classType.className»';
 			«IF classType.isClassForOrderableRelation»
 			import { «classType.restParamName("OrderingType")» } from './«classType.restParamName("OrderingType")»';
 			«ENDIF»
@@ -34,9 +36,9 @@ class QueryCustomizer extends FileWriter {
 				import { «token» } from './«token»';
 			«ENDFOR»
 			
-			export interface «classType.restParamName("QueryCustomizer")»<T> {
+			export interface «classType.restParamName("QueryCustomizer")» {
 				_mask?: string;
-				_seek?: Seek<T>;
+				_seek?: Seek<JudoIdentifiable<Partial<«classType.className»>>>;
 				«IF classType.isClassForOrderableRelation»
 					_orderBy?: Array<«classType.restParamName("OrderingType")»>;
 				«ENDIF»
@@ -54,7 +56,7 @@ class QueryCustomizer extends FileWriter {
 	}
 	
 	private static def getImportTokens(ClassType actor, ClassType classType) {
-		val tokens = new ArrayList<String>()
+		val tokens = new HashSet<String>()
 		
 		for(AttributeType attr: classType.attributes) {
 			val token = actor.restFilterName(attr.dataType)

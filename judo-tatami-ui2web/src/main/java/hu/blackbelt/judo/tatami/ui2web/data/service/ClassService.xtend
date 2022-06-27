@@ -6,7 +6,7 @@ import hu.blackbelt.judo.tatami.ui2web.FileWriter
 import hu.blackbelt.judo.meta.ui.data.ClassType
 import hu.blackbelt.judo.meta.ui.Application
 import java.util.List
-import java.util.ArrayList
+import java.util.HashSet
 
 class ClassService extends FileWriter {
 	ClassType classType
@@ -32,7 +32,7 @@ class ClassService extends FileWriter {
 					getTemplate(): Promise<JudoStored<«classType.className»>>;
 				«ENDIF»
 				«IF classType.isIsMapped»
-					refresh(target: JudoIdentifiable<«classType.className»>, queryCustomizer?: «classType.restParamName("QueryCustomizer")»<«classType.className»>): Promise<JudoStored<«classType.className»>>;
+					refresh(target: JudoIdentifiable<«classType.className»>, queryCustomizer?: «classType.restParamName("QueryCustomizer")»): Promise<JudoStored<«classType.className»>>;
 				«ENDIF»
 				«IF classType.isDeletable»
 					delete(target: JudoIdentifiable<«classType.className»>): Promise<void>;
@@ -40,6 +40,30 @@ class ClassService extends FileWriter {
 				«IF classType.isUpdatable»
 					update(target: JudoIdentifiable<Partial<«classType.className»>>): Promise<JudoStored<«classType.className»>>;
 				«ENDIF»
+				«FOR relation: classType.relations»
+					«IF relation.isRangeable»
+						getRangeFor«relation.target.className»Create(target: JudoIdentifiable<«classType.className»>, queryCustomizer: «relation.target.restParamName("QueryCustomizer")»): Promise<Array<JudoStored<«relation.target.className»>>>;
+						getRangeFor«relation.target.className»Update(target: JudoIdentifiable<«classType.className»>, queryCustomizer: «relation.target.restParamName("QueryCustomizer")»): Promise<Array<JudoStored<«relation.target.className»>>>;
+					«ENDIF»
+					«IF relation.isSetable»
+						set«relation.name.toFirstUpper»(target: JudoIdentifiable<«classType.className»>, selected: «IF relation.isIsCollection»Array<«ENDIF»JudoIdentifiable<Partial<«relation.target.className»>>«IF relation.isIsCollection»>«ENDIF»): Promise<void>;
+					«ENDIF»
+					«IF relation.isUnsetable»
+						unset«relation.target.className»(target: JudoIdentifiable<«classType.className»>): Promise<void>;
+					«ENDIF»
+					«IF relation.isAddable»
+						add«relation.target.className»(target: JudoIdentifiable<«classType.className»>, selected: Array<JudoIdentifiable<Partial<«relation.target.className»>>>): Promise<void>;
+					«ENDIF»
+					«IF relation.isRemovable»
+						remove«relation.target.className»(target: JudoIdentifiable<«classType.className»>, selected: Array<JudoIdentifiable<Partial<«relation.target.className»>>>): Promise<void>;
+					«ENDIF»
+				«ENDFOR»
+				«FOR operation: classType.operations»
+					«operation.name»(«IF operation.isMapped»owner: «classType.className»«ENDIF»«IF operation.input !== null»«IF operation.isMapped», «ENDIF»target: «operation.input.target.className»«ENDIF»): Promise<«IF operation.output !== null»JudoStored<«operation.output.target.className»>«ELSE»void«ENDIF»>;
+					«IF operation.isInputRangeable»
+						getRangeFor«operation.name.toFirstUpper»(target: «classType.className», queryCustomizer: «operation.input.target.restParamName("QueryCustomizer")»): Promise<Array<JudoStored<«operation.input.target.className»>>>
+					«ENDIF»
+				«ENDFOR»
 			}
 			'''
 	}
@@ -49,7 +73,7 @@ class ClassService extends FileWriter {
 	}
 	
 	def tokensForApiImport() {
-		val tokens = new ArrayList<String>()
+		val tokens = new HashSet<String>()
 		
 		tokens.add("JudoIdentifiable")
 		tokens.add("JudoStored")
@@ -57,8 +81,28 @@ class ClassService extends FileWriter {
 		if (classType.isTemplateable) {
 			tokens.add(classType.className)
 		}
+		
 		if (classType.isIsMapped) {
 			tokens.add(classType.restParamName("QueryCustomizer"))
+		}
+		
+		for (rel: classType.relations) {
+			tokens.add(rel.target.className)
+			tokens.add(rel.target.restParamName("QueryCustomizer"))
+		}
+		
+		for (operation: classType.operations) {
+			if (operation.input !== null) {
+				tokens.add(operation.input.target.className)
+			}
+			
+			if (operation.output !== null) {
+				tokens.add(operation.output.target.className)
+			}
+			
+			if (operation.isInputRangeable) {
+				tokens.add(operation.input.target.restParamName("QueryCustomizer"))
+			}
 		}
 		
 		return tokens
