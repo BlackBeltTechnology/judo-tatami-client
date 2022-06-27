@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>hu.blackbelt.judo.tatami</groupId>
+        <artifactId>judo-tatami-client-parent</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>judo-tatami-ui2web</artifactId>
+    <packaging>bundle</packaging>
+    <name>Judo :: Tatami :: Ui2Web</name>
+
+	<properties>
+		<maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <xtend.version>2.26.0</xtend.version>
+        <frontend-maven-plugin-version>1.12.0</frontend-maven-plugin-version>
+        <node-version>v16.15.1</node-version>
+
+        <nodejs-install-dir>${basedir}/.nodejs</nodejs-install-dir>
+
+        <generated-test-files-path>${basedir}/target/classes</generated-test-files-path>
+        <actiongrouptest-data-api-path>${generated-test-files-path}/actiongrouptest-god-data-api</actiongrouptest-data-api-path>
+        <actiongrouptest-data-service-path>${generated-test-files-path}/actiongrouptest-god-data-service</actiongrouptest-data-service-path>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.eclipse.xtend</groupId>
+				<artifactId>xtend-maven-plugin</artifactId>
+				<version>${xtend.version}</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>compile</goal>
+							<goal>testCompile</goal>
+							<goal>xtend-install-debug-info</goal>
+							<goal>xtend-test-install-debug-info</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+                    <outputDirectory>${basedir}/src/main/xtend-gen</outputDirectory>
+                    <testOutputDirectory>${basedir}/src/test/xtend-gen</testOutputDirectory>
+                </configuration>
+				<dependencies>
+                    <dependency>
+                        <groupId>org.eclipse.jdt</groupId>
+                        <artifactId>org.eclipse.jdt.core</artifactId>
+                        <version>3.13.102</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.eclipse.jdt</groupId>
+                        <artifactId>org.eclipse.jdt.compiler.apt</artifactId>
+                        <version>1.3.1200</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.eclipse.jdt</groupId>
+                        <artifactId>org.eclipse.jdt.compiler.tool</artifactId>
+                        <version>1.2.1100</version>
+                    </dependency>
+                </dependencies>
+			</plugin>
+
+			<plugin>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>${maven.compiler.source}</source>
+					<target>${maven.compiler.target}</target>
+				</configuration>
+			</plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <!-- Adds the generated sources to the compiler input -->
+                    <execution>
+                        <id>add-xtend-compiled-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/src/main/xtend-gen</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <extensions>true</extensions>
+                <configuration>
+                    <obrRepository>NONE</obrRepository>
+                    <instructions>
+                        <Main-Class>hu.blackbelt.judo.tatami.ui2web.Ui2Web</Main-Class>
+                        <Export-Package>
+                            hu.blackbelt.judo.tatami.ui2web.*;version=${project.version}
+                        </Export-Package>
+
+                        <Import-Package>
+                            ${osgi-default-import},
+                            *
+                        </Import-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.0.0</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <phase>generate-test-resources</phase>
+                    </execution>
+                </executions>
+                <configuration>
+                    <executable>java</executable>
+                    <mainClass>hu.blackbelt.judo.tatami.ui2web.Ui2Web</mainClass>
+                    <arguments>
+                        <argument>-jar</argument>
+                        <argument>target/${project.artifactId}-${revision}.jar</argument>
+                        <argument>-ecoreFile ActionGroupTest-ui.xml</argument>
+                        <argument>-modelName ActionGroupTest</argument>
+                        <argument>-scope @test</argument>
+                        <argument>-version 0.1.0</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>${frontend-maven-plugin-version}</version>
+                <configuration>
+                    <nodeVersion>${node-version}</nodeVersion>
+                    <installDirectory>${nodejs-install-dir}</installDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install node and npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                    </execution>
+                    <execution>
+                        <id>install actiongrouptest data api</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>install</arguments>
+                            <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>build actiongrouptest data api</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>test actiongrouptest data api</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>test</arguments>
+                            <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>install actiongrouptest data service</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>install</arguments>
+                            <workingDirectory>${actiongrouptest-data-service-path}</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>build actiongrouptest data service</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <workingDirectory>${actiongrouptest-data-service-path}</workingDirectory>
+                        </configuration>
+                    </execution>
+<!--                    <execution>-->
+<!--                        <id>test actiongrouptest data api</id>-->
+<!--                        <goals>-->
+<!--                            <goal>npm</goal>-->
+<!--                        </goals>-->
+<!--                        <phase>test</phase>-->
+<!--                        <configuration>-->
+<!--                            <arguments>test</arguments>-->
+<!--                            <workingDirectory>${actiongrouptest-data-api-path}</workingDirectory>-->
+<!--                        </configuration>-->
+<!--                    </execution>-->
+                </executions>
+            </plugin>
+		</plugins>
+	</build>
+
+	<dependencies>
+        <dependency>
+            <groupId>commons-cli</groupId>
+            <artifactId>commons-cli</artifactId>
+            <version>1.5.0</version>
+        </dependency>
+
+		<dependency>
+			<groupId>org.eclipse.xtend</groupId>
+			<artifactId>org.eclipse.xtend.lib</artifactId>
+			<version>${xtend.version}</version>
+		</dependency>
+
+		<dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.ecore</artifactId>
+        </dependency>
+
+		<dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.common</artifactId>
+        </dependency>
+
+		<dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.ui.model</artifactId>
+        </dependency>
+	</dependencies>
+</project>
