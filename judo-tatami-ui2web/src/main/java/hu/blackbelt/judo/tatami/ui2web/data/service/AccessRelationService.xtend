@@ -46,7 +46,7 @@ class AccessRelationService extends FileWriter {
 					delete(target: JudoIdentifiable<«target.className»>): Promise<void>;
 				«ENDIF»
 				«IF relation.isUpdatable»
-					update(target: JudoIdentifiable<Partial<«target.className»>>): Promise<JudoStored<«target.className»>>;
+					update(target: Partial<JudoStored<«target.className»>>): Promise<JudoStored<«target.className»>>;
 				«ENDIF»
 				«FOR targetRelation: relation.target.relations»
 					«IF targetRelation.isRangeable»

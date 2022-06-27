@@ -47,7 +47,7 @@ class RelationService extends FileWriter {
 					delete(owner: JudoIdentifiable<«owner.className»>, target: JudoIdentifiable<«target.className»>): Promise<void>;
 				«ENDIF»
 				«IF relation.isUpdatable»
-					update(owner: JudoIdentifiable<«owner.className»>, target: JudoIdentifiable<Partial<«target.className»>>): Promise<JudoStored<«target.className»>>;
+					update(owner: JudoIdentifiable<«owner.className»>, target: Partial<JudoStored<«target.className»>>): Promise<JudoStored<«target.className»>>;
 				«ENDIF»
 				«FOR targetRelation: relation.target.relations»
 					«IF targetRelation.isRangeable»

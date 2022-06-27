@@ -201,17 +201,17 @@
                             <workingDirectory>${actiongrouptest-data-service-path}</workingDirectory>
                         </configuration>
                     </execution>
-<!--                    <execution>-->
-<!--                        <id>build actiongrouptest data service</id>-->
-<!--                        <goals>-->
-<!--                            <goal>npm</goal>-->
-<!--                        </goals>-->
-<!--                        <phase>test</phase>-->
-<!--                        <configuration>-->
-<!--                            <arguments>run build</arguments>-->
-<!--                            <workingDirectory>${actiongrouptest-data-service-path}</workingDirectory>-->
-<!--                        </configuration>-->
-<!--                    </execution>-->
+                    <execution>
+                        <id>build actiongrouptest data service</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                            <workingDirectory>${actiongrouptest-data-service-path}</workingDirectory>
+                        </configuration>
+                    </execution>
 <!--                    <execution>-->
 <!--                        <id>test actiongrouptest data api</id>-->
 <!--                        <goals>-->

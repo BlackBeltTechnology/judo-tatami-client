@@ -27,7 +27,7 @@ class QueryCustomizer extends FileWriter {
 		this.contents = 
 			'''
 			import { Seek } from './Seek';
-			import { JudoIdentifiable } from './JudoIdentifiable';
+			import { JudoStored } from './JudoStored';
 			import { «classType.className» } from '../model/«classType.className»';
 			«IF classType.isClassForOrderableRelation»
 			import { «classType.restParamName("OrderingType")» } from './«classType.restParamName("OrderingType")»';
@@ -38,7 +38,7 @@ class QueryCustomizer extends FileWriter {
 			
 			export interface «classType.restParamName("QueryCustomizer")» {
 				_mask?: string;
-				_seek?: Seek<JudoIdentifiable<Partial<«classType.className»>>>;
+				_seek?: Seek<Partial<JudoStored<«classType.className»>>>;
 				«IF classType.isClassForOrderableRelation»
 					_orderBy?: Array<«classType.restParamName("OrderingType")»>;
 				«ENDIF»

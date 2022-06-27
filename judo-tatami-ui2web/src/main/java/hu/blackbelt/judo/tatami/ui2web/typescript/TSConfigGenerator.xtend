@@ -22,6 +22,7 @@ class TSConfigGenerator extends FileWriter {
 			    "sourceMap": false,
 			    "module": "ESNext",
 			    "target": "ESNext",
+			    "strict": true,
 			    "lib": [
 			      "es2017",
 			      "dom"

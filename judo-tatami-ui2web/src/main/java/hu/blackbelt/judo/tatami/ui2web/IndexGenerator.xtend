@@ -9,7 +9,7 @@ class IndexGenerator extends FileWriter {
 	}
 	
 	def write(List<String> collector) {
-		val files = collector.filter[f| !f.endsWith("index.ts")].map[f| f.replaceAll(".ts", "")].toList
+		val files = collector.filter[f| !f.endsWith("index.ts")].map[f| f.replaceAll("\\.ts", "")].toList
 
 		this.contents = 
 			'''

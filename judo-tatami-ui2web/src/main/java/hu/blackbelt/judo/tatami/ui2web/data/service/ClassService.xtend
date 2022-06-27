@@ -38,7 +38,7 @@ class ClassService extends FileWriter {
 					delete(target: JudoIdentifiable<«classType.className»>): Promise<void>;
 				«ENDIF»
 				«IF classType.isUpdatable»
-					update(target: JudoIdentifiable<Partial<«classType.className»>>): Promise<JudoStored<«classType.className»>>;
+					update(target: Partial<JudoStored<«classType.className»>>): Promise<JudoStored<«classType.className»>>;
 				«ENDIF»
 				«FOR relation: classType.relations»
 					«IF relation.isRangeable»
