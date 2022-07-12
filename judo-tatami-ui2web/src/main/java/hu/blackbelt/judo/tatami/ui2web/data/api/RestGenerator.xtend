@@ -1,7 +1,5 @@
 package hu.blackbelt.judo.tatami.ui2web.data.api
 
-import static extension hu.blackbelt.judo.tatami.ui2web.extensions.ClassTypeExtension.*
-
 import hu.blackbelt.judo.meta.ui.Application
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoMetaDataSecurity
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoMetaData
@@ -29,6 +27,7 @@ import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoUploadData
 import hu.blackbelt.judo.tatami.ui2web.IndexGenerator
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoIdentifiable
 import hu.blackbelt.judo.tatami.ui2web.data.api.rest.JudoStored
+import hu.blackbelt.judo.tatami.ui2web.data.api.rest.BaseQueryCustomizer
 
 class RestGenerator {
 	Application app
@@ -49,6 +48,8 @@ class RestGenerator {
 		new JudoUploadData(path, "JudoUploadData.ts").write(writtenFiles)
 		new JudoIdentifiable(path, "JudoIdentifiable.ts").write(writtenFiles)
 		new JudoStored(path, "JudoStored.ts").write(writtenFiles)
+		new OrderingType(path, "OrderingType.ts").write(writtenFiles)
+		new BaseQueryCustomizer(path, "QueryCustomizer.ts").write(writtenFiles)
 
 		val classes = app.dataElements
 			.filter[d|d instanceof ClassType]
@@ -59,14 +60,6 @@ class RestGenerator {
 		for (ClassType cls: classes) {
 			new QueryCustomizer(path, "%s.ts", cls, app).write(writtenFiles)
 			new Mask(path, "%s.ts", cls).write(writtenFiles)
-		}
-
-		val orderableClasses = classes
-			.filter[d|d.isClassForOrderableRelation]
-			.toList
-
-		for (ClassType cls: orderableClasses) {
-			new OrderingType(path, "%s.ts", cls).write(writtenFiles)
 		}
 
 		val filterableDataTypes = getFilterableDataTypes(app)

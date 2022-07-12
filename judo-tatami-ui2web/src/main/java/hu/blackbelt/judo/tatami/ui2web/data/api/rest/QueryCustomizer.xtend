@@ -26,22 +26,15 @@ class QueryCustomizer extends FileWriter {
 	private def setContents () {
 		this.contents = 
 			'''
-			import { Seek } from './Seek';
-			import { JudoStored } from './JudoStored';
 			import { «classType.className» } from '../model/«classType.className»';
 			«IF classType.isClassForOrderableRelation»
-			import { «classType.restParamName("OrderingType")» } from './«classType.restParamName("OrderingType")»';
+			import { QueryCustomizer } from './QueryCustomizer';
 			«ENDIF»
 			«FOR token: getImportTokens(app.actor, classType)»
 				import { «token» } from './«token»';
 			«ENDFOR»
 			
-			export interface «classType.restParamName("QueryCustomizer")» {
-				_mask?: string;
-				_seek?: Seek<Partial<JudoStored<«classType.className»>>>;
-				«IF classType.isClassForOrderableRelation»
-					_orderBy?: Array<«classType.restParamName("OrderingType")»>;
-				«ENDIF»
+			export interface «classType.restParamName("QueryCustomizer")» extends QueryCustomizer<«classType.className»>{
 				«FOR attribute: classType.attributes»
 					«IF attribute.isIsFilterable»
 						«unsafeVariable(attribute.name)»?: Array<«app.actor.restFilterName(attribute.dataType)»>;
