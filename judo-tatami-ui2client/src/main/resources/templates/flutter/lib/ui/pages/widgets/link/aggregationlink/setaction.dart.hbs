@@ -3,11 +3,11 @@
         setAction: targetStore.internal__updatable ? () async {
             var selected = {{> flutter/lib/ui/pages/widgets/dialog.dart.hbs relation=relation }}
 
-            {{# unless relation.isOptional }}
-                validateMissingRequiredRelation(context, pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'], selected);
-            {{/ unless }}
-
             if (selected != null) {
+                {{# unless relation.isOptional }}
+                    validateMissingRequiredRelation(context, pageStore.validationAttributeErrorMessageMap['{{ variable relation.name }}'], selected);
+                {{/ unless }}
+
                 try {
                     {{# if relation.isSetable }}
                         // it's not a real future call, await not necessary
