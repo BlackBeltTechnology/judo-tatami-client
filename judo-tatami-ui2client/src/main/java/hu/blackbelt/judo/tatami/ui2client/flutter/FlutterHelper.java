@@ -1934,7 +1934,8 @@ public class FlutterHelper {
 
     public static String attributePath(AttributeType attributeType) {
         return "/".concat(attributeType.getOwnerPackageNameTokens().stream().collect(Collectors.joining("/"))
-                        .concat(attributeType.getOwnerSimpleName())
+                .concat("/")
+                .concat(attributeType.getOwnerSimpleName())
                 .concat("/")).concat(attributeType.getName());
     }
 
