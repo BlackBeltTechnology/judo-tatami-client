@@ -42,6 +42,9 @@ post {
         if (page.dataElement.target.representation.isDefined()) {
             page.addAttributeToMask(page.dataElement.target.representation);
         }
+        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE and page.titleAttribute.isDefined()) {
+            page.addAttributeToMask(page.titleAttribute);
+        }
     }
 
     for (table : UI!ui::Table in UI!ui::Table.all().select(table | table.dataElement.isDefined() and table.pageDefinition.isDefined() and table.pageDefinition.mask.isDefined())) {
