@@ -49,7 +49,7 @@ Future<List<{{ storeClassName operation.input.target }}>> {{ fqVariable class.na
 
     {{ variable class.name }}Request['queryCustomizer'] = queryCustomizer.toJson();
 
-    List<dynamic> {{ variable operation.input.target.name }}ListResponse = await locator<JudoApiClient>().{{ fqVariable class.name }}GetRangeInput{{ fqClass operation.name }}(input: {{ variable class.name }}Request);
+    List<dynamic> {{ variable operation.input.target.name }}ListResponse = await locator<JudoApiClient>().{{ getRangeInputPrefix operation }}GetRangeInput{{ fqClass operation.name }}(input: {{ variable class.name }}Request);
 
     return {{ variable operation.input.target.name }}ListResponse
                 .map<{{ storeClassName operation.input.target }}>({{ repositoryStoreMapperClassName ap }}.create{{ storeClassName operation.input.target }}From{{ fqClass operation.input.target.name }})

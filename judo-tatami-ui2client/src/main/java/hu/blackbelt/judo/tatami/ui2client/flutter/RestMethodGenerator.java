@@ -180,8 +180,7 @@ public class RestMethodGenerator {
     }
 
     private static void addMethodForClassTypeOperation(ClassType classType, OperationType operation, List<RestMethod> methods) {
-        ClassType owner = (ClassType) operation.getOwner();
-        String operationPrefix = StringUtils.uncapitalize(fqVariable(owner.getTransferObjectTypeName()));
+        String operationPrefix = getRangeInputPrefix(operation);
         RestMethod restMethod = new RestMethod(
                 operation.getOutput() != null ? "dynamic" : "void",
                 operationPrefix + className(operation.getName()),
