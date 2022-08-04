@@ -227,6 +227,7 @@ public class FlutterHelper {
         context.registerFunction("restMethods", FlutterHelper.class.getDeclaredMethod("restMethods", new Class[]{Application.class}));
         context.registerFunction("restRangeInputTypeName", FlutterHelper.class.getDeclaredMethod("restRangeInputTypeName", new Class[]{ClassType.class, ClassType.class, RelationType.class}));
         context.registerFunction("getAllClassesForRestMapping", FlutterHelper.class.getDeclaredMethod("getAllClassesForRestMapping", new Class[]{Application.class}));
+        context.registerFunction("getRangeInputPrefix", FlutterHelper.class.getDeclaredMethod("getRangeInputPrefix", new Class[]{OperationType.class}));
 
         // store
         context.registerFunction("principalStoreClassName", FlutterHelper.class.getDeclaredMethod("principalStoreClassName", new Class[]{ClassType.class}));
@@ -1237,6 +1238,11 @@ public class FlutterHelper {
                 .filter(f -> !((ClassType) f).isIsActor())
                 .map(c -> (ClassType) c)
                 .collect(Collectors.toList());
+    }
+
+    public static String getRangeInputPrefix(OperationType operation) {
+        ClassType owner = (ClassType) operation.getOwner();
+        return StringUtils.uncapitalize(fqVariable(owner.getTransferObjectTypeName()));
     }
 
     public static List<OwnerAndRelationship> getUniqueRangeInputs(List<ClassType> classes) {
