@@ -712,6 +712,9 @@ extracting at least parts of this override to reduce code duplication.
 I would like to define which l10n/i18n source should the application use for translation purposes.
 ``
 
+The default behaviour is the official link:https://api.flutter.dev/flutter/material/MaterialApp/localeResolutionCallback.html[localeResolutionCallback] behaviour.
+This varies between devices and environments, so please refer to the linked documentation for details.
+
 Defining the localeResolutionCallback in the `app__config.dart` file.
 
 *Example:*
