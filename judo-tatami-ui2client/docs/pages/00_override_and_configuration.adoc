@@ -194,7 +194,7 @@ Create the following two files:
 ```
 
 [#configuration]
-=== Configuration
+== Configuration
 As you could see in the previous sections, every page has a `page__config.dart` where you have the option to configure
 behavior.
 
@@ -705,3 +705,30 @@ class InheritedUserParentsTableConfig {
 
 > If the table has multiple cells which need this onTap handler, you should consider
 extracting at least parts of this override to reduce code duplication.
+
+=== Configuring Locale Resolution
+
+``
+I would like to define which l10n/i18n source should the application use for translation purposes.
+``
+
+Defining the localeResolutionCallback in the `app__config.dart` file.
+
+*Example:*
+```dart
+class AppConfig extends AppConfigType {
+  Locale localeResolutionCallback(Locale locale, Iterable<Locale> supportedLocales) {
+    return supportedLocales.firstWhere((element) => element.languageCode == 'en');
+  }
+
+  /// ...
+}
+```
+
+In the example above, the application will always load the locales for the `en` languageCode.
+
+Keep in mind that you either need to add this file to the `.generator-ignore` file in the Actor root, or add your code
+as a template override in `generator-overrides/templates/flutter/lib/app__config.dart.hbs`!
+
+Additionally, you should ensure that Git tracks the l10n files under every `lib/{ACTOR_NAME}/l10n/arb` folder to make
+sure that your translations are kept / tracked.
