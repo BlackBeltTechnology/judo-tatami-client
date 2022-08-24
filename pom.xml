@@ -57,8 +57,8 @@
         <!-- Model versions -->
         <judo-meta-esm-version>1.1.0.20220629_125034_53b4c718_develop</judo-meta-esm-version>
         <judo-meta-ui-version>1.0.0.20220629_125135_0e807c2b_develop</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20220629_164040_0dc5452d_develop</judo-tatami-version>
-        <judo-tatami-core-version>1.1.0.20220629_124119_2b63ca1f_develop</judo-tatami-core-version>
+        <judo-tatami-version>1.1.0.20220824_161638_8bfa9efa_develop</judo-tatami-version>
+        <judo-tatami-core-version>1.1.0.20220810_200702_369a22bd_develop</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M5</surefire-version>
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
