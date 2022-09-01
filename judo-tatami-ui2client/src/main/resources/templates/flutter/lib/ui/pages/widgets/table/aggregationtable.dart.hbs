@@ -15,7 +15,7 @@ Observer(builder: (_) {
             disabled: pageStore.pageState.disabledByLoading{{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
         {{/ if }}
         col: {{ col }},
-        {{# neq row 2.0 }}row: {{ row }} - 1,{{/ neq }}
+        {{# neq row 2.0 }}row: {{ row }}{{# unless table.isSmallTable }} - 1{{/ unless }},{{/ neq }}
         {{# if isInCard }}inCard: true,{{/ if }}
         dataInfo: dataInfo,
         rowList: {{# if relation.isCollection }}pageStore.{{ variable relation.name }}TablePagingList{{ else }}[targetStore.{{ variable relation.name }}].asObservable(){{/ if }},
