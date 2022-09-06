@@ -217,6 +217,7 @@ public class FlutterHelper {
         //config
         context.registerFunction("pageConfigClassName", FlutterHelper.class.getDeclaredMethod("pageConfigClassName", new Class[]{PageDefinition.class}));
         context.registerFunction("tablePageTableConfigVariableName", FlutterHelper.class.getDeclaredMethod("tablePageTableConfigVariableName", new Class[]{PageDefinition.class}));
+        context.registerFunction("tablePageSuffixedVariableName", FlutterHelper.class.getDeclaredMethod("tablePageSuffixedVariableName", new Class[]{PageDefinition.class, String.class}));
         context.registerFunction("getDefaultSortColumn", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumn", new Class[]{Table.class}));
         context.registerFunction("getDefaultSortColumnForLink", FlutterHelper.class.getDeclaredMethod("getDefaultSortColumnForLink", new Class[]{Link.class}));
 
@@ -1278,8 +1279,12 @@ public class FlutterHelper {
     }
 
     public static String tablePageTableConfigVariableName(PageDefinition page) {
+        return tablePageSuffixedVariableName(page, "TableConfig");
+    }
+
+    public static String tablePageSuffixedVariableName(PageDefinition page, String suffix) {
         Table table = (Table) page.getContainers().get(0).getTables().get(0);
-        return variable(table.getDataElement().getName()) + "TableConfig";
+        return variable(table.getDataElement().getName()) + (suffix != null ? suffix : "");
     }
 
     public static DefaultSortColumn getDefaultSortColumn(Table table) {

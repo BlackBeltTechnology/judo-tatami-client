@@ -12,6 +12,7 @@ class TableConfig {
   int numberOfColumnsAfterFilterHorizontalInDialog;
   int shownRowActions;
   bool showRowActionsLabel;
+  int queryLimit;
 
   TableConfig({
     this.rowClickNavigate = true,
@@ -24,5 +25,6 @@ class TableConfig {
     this.numberOfColumnsAfterFilterHorizontalInDialog = 4,
     this.shownRowActions = 1,
     this.showRowActionsLabel = true,
+    this.queryLimit = null,
   });
 }

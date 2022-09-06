@@ -20,6 +20,7 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         int numberOfColumnsAfterFilterHorizontalInDialog = 4,
         int shownRowActions = 1,
         bool showRowActionsLabel = true,
+        int queryLimit = null,
     }) : super(
         rowClickNavigate: rowClickNavigate,
         defaultOpenedFilters: defaultOpenedFilters,
@@ -31,5 +32,6 @@ class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
         numberOfColumnsAfterFilterHorizontalInDialog: numberOfColumnsAfterFilterHorizontalInDialog,
         shownRowActions: shownRowActions,
         showRowActionsLabel: showRowActionsLabel,
+        queryLimit: queryLimit,
     );
 }

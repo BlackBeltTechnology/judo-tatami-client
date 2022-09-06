@@ -23,6 +23,9 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
     {{ pageActionsClassName page }} pageActions;
 
     _{{ pageStateClassName page }}({{# if (isOwnerRequired page) }}{@required this.ownerStore}{{/ if }}){
+        if (pageConfig.{{ tablePageTableConfigVariableName page }}.queryLimit != null) {
+            pageStore.{{ tablePageSuffixedVariableName page 'QueryLimit' }} = pageConfig.{{ tablePageTableConfigVariableName page }}.queryLimit;
+        }
         if (pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters.isNotEmpty) {
             pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters);
         }
