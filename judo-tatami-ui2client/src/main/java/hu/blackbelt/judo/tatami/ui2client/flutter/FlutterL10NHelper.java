@@ -160,20 +160,20 @@ public class FlutterL10NHelper {
                         .build(),
 
                 L10N.builder()
+                        .name("NOT_ACCEPTED_BY_RANGE")
+                        .message("Invalid reference.")
+                        .argsDefs(new String[] {"String identifier", "String signedIdentifier"})
+                        .args(new String[]{"identifier", "signedIdentifier"})
+                        .description("Reference is not accepted because of range expression defined for the given relation.")
+                        .build(),
+                
+                L10N.builder()
                         .name("AUTHENTICATION_REQUIRED")
                         .message("Authentication required.")
                         .description("OAuth 2.0 access token to call an operation is not sent or incorrect. " +
                                 "The same services are exposed to all actors so token data (Client ID) is used " +
                                 "to detect the client application so invalid access tokens (missing \"Bearer \" prefix, " +
                                 "invalid content) are ignored (causing this fault).")
-                        .build(),
-
-                L10N.builder()
-                        .name("NOT_ACCEPTED_BY_RANGE")
-                        .message("Invalid reference.")
-                        .argsDefs(new String[] {"String identifier", "String signedIdentifier"})
-                        .args(new String[]{"identifier", "signedIdentifier"})
-                        .description("Reference is not accepted because of range expression defined for the given relation.")
                         .build(),
 
                 L10N.builder()
