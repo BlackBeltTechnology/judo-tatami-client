@@ -177,6 +177,15 @@ public class FlutterL10NHelper {
                         .build(),
 
                 L10N.builder()
+                        .name("IDENTIFIER_ATTRIBUTE_UNIQUENESS_VIOLATION")
+                        .message("Identifier attribute is not unique.")
+                        .argsDefs(new String[] {"String feature", "String value"})
+                        .args(new String[]{"feature", "value"})
+                        .description("The value is not accepted, because the attribute is marked as identifier and the " +
+                                "same value is already presented in other instance.")
+                        .build(),
+
+                L10N.builder()
                         .name("ACCESS_TOKEN_EXPIRED")
                         .message("Token expired.")
                         .description("OAuth 2.0 access token expired, need to refresh it.")
