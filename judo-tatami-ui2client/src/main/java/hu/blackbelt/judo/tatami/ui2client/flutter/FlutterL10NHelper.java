@@ -168,12 +168,19 @@ public class FlutterL10NHelper {
                         .build(),
 
                 L10N.builder()
-                        .name("AUTHENTICATION_REQUIRED")
-                        .message("Authentication required.")
-                        .description("OAuth 2.0 access token to call an operation is not sent or incorrect. " +
-                                "The same services are exposed to all actors so token data (Client ID) is used " +
-                                "to detect the client application so invalid access tokens (missing \"Bearer \" prefix, " +
-                                "invalid content) are ignored (causing this fault).")
+                        .name("NOT_ACCEPTED_BY_RANGE")
+                        .message("Invalid reference.")
+                        .argsDefs(new String[] {"String identifier", "String signedIdentifier"})
+                        .args(new String[]{"identifier", "signedIdentifier"})
+                        .description("Reference is not accepted because of range expression defined for the given relation.")
+                        .build(),
+
+                L10N.builder()
+                        .name("IDENTIFIER_ATTRIBUTE_UNIQUENESS_VIOLATION")
+                        .message("Identifier attribute is not unique.")
+                        .argsDefs(new String[] {"String feature", "String value"})
+                        .description("The value is not accepted, because the attribute is marked as identifier and the " +
+                                "same value is already presented in other instance.")
                         .build(),
 
                 L10N.builder()
