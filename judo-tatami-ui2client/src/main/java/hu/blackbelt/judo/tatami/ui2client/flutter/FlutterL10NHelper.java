@@ -166,7 +166,7 @@ public class FlutterL10NHelper {
                         .args(new String[]{"identifier", "signedIdentifier"})
                         .description("Reference is not accepted because of range expression defined for the given relation.")
                         .build(),
-                
+
                 L10N.builder()
                         .name("AUTHENTICATION_REQUIRED")
                         .message("Authentication required.")
@@ -180,6 +180,7 @@ public class FlutterL10NHelper {
                         .name("IDENTIFIER_ATTRIBUTE_UNIQUENESS_VIOLATION")
                         .message("Identifier attribute is not unique.")
                         .argsDefs(new String[] {"String feature", "String value"})
+                        .args(new String[]{"feature", "value"})
                         .description("The value is not accepted, because the attribute is marked as identifier and the " +
                                 "same value is already presented in other instance.")
                         .build(),
