@@ -60,9 +60,22 @@
         <judo-tatami-version>1.1.0.20220927_101354_4888e389_feature_JNG_3834_PrepareRelease</judo-tatami-version>
         <judo-tatami-core-version>1.1.0</judo-tatami-core-version>
 
-        <surefire-version>3.0.0-M5</surefire-version>
+        <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
         <slf4j-version>1.7.36</slf4j-version>
+
+        <!--suppress UnresolvedMavenProperty -->
+        <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
+
+        <surefire-version>3.0.0-M7</surefire-version>
+
+        <!-- Code Quality-->
+        <sonar-maven-plugin-version>3.9.1.2184</sonar-maven-plugin-version>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
+        <sonar.language>java</sonar.language>
+        <sonar.java.source>${java.version}</sonar.java.source>
+        <jacoco.version>0.8.8</jacoco.version>
 
     </properties>
 
