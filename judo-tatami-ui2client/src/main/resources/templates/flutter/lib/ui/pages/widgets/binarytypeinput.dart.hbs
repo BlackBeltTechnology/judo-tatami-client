@@ -2,7 +2,6 @@
 {{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" binarytypeinput.dart.hbs-----{{ page.dataElement.target.name }}----------------------------------------------------------------------------{{/ if }}
 Observer(
     builder: (_) => JudoButton(
-        loadingState: pageStore.{{ getLoadingStateName this }},
         col: {{ col }},
         {{# neq row 1.0 }}row: {{ row }},{{/ neq }}
         {{# if disabled }}
@@ -33,12 +32,15 @@ Observer(
                         {{/ if }});
                     if (result != null) {
                         try {
+                            pageStore.attributeBinaryTypeInputLoadingState.setIsLoading(true);
                             String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first);
                             messageHandler.showSuccessMessage(context, 'File uploaded', 'Upload');
                             if (token != null) {
                                  targetStore.set{{ className attributeType.name }}(token);
                             }
+                            pageStore.attributeBinaryTypeInputLoadingState.setIsLoading(false);
                         } catch (error) {
+                            pageStore.attributeBinaryTypeInputLoadingState.setIsLoading(false);
                             messageHandler.handleApiException(context, error, 'Upload');
                         }
                     }
