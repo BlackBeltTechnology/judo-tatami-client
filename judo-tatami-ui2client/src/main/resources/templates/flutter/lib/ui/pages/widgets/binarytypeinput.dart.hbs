@@ -22,9 +22,9 @@ Observer(
             icon: Icon(getIconByString('{{ this.icon.name }}')),
         {{/ if }}
         {{# unless disabled }}
-            {{# unless isReadOnly }}
-                onPressed:
-                {{# if (isBinaryInputUploadPage page) }}
+            onPressed:
+            {{# if (isBinaryInputUploadPage page) }}
+                {{# unless isReadOnly }}
                 () async {
                         FilePickerResult result = await FilePicker.platform.pickFiles(
                             {{# if (isCustomFileTypesAllowed attributeType.dataType) }}
@@ -50,18 +50,18 @@ Observer(
                             }
                         }
                     },
-                {{ else if (isBinaryInputDownloadPage page) }}
-                    targetStore.{{ variable attributeType.name }} != null ? () async {
-                        try {
-                            await pageStore.downloadFile(targetStore.{{ variable attributeType.name }});
-                        } catch (error) {
-                            messageHandler.handleApiException(context, error, 'Download');
-                        }
-                    } : null,
-                {{ else }}
-                    null,
-                {{/ if }}
-            {{/ unless }}
+                {{/ unless }}
+            {{ else if (isBinaryInputDownloadPage page) }}
+                targetStore.{{ variable attributeType.name }} != null ? () async {
+                    try {
+                        await pageStore.downloadFile(targetStore.{{ variable attributeType.name }});
+                    } catch (error) {
+                        messageHandler.handleApiException(context, error, 'Download');
+                    }
+                } : null,
+            {{ else }}
+                null,
+            {{/ if }}
         {{/ unless }}
     ),
 ),
