@@ -21,7 +21,7 @@ Observer(
             onPressed:
             {{# if (isBinaryInputUploadPage page) }}
                 {{# unless isReadOnly }}
-                () async {
+                    () async {
                         FilePickerResult result = await FilePicker.platform.pickFiles(
                             {{# if (isCustomFileTypesAllowed attributeType.dataType) }}
                                 type: FileType.custom,
@@ -46,6 +46,8 @@ Observer(
                             }
                         }
                     },
+                {{# else }}
+                    null,
                 {{/ unless }}
             {{ else if (isBinaryInputDownloadPage page) }}
                 targetStore.{{ variable attributeType.name }} != null ? () async {
