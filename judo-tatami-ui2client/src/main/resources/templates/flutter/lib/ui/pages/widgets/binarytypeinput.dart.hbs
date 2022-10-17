@@ -20,31 +20,35 @@ Observer(
         {{# unless disabled }}
             onPressed:
             {{# if (isBinaryInputUploadPage page) }}
-             () async {
-                    FilePickerResult result = await FilePicker.platform.pickFiles(
-                        {{# if (isCustomFileTypesAllowed attributeType.dataType) }}
-                            type: FileType.custom,
-                            allowedExtensions: [
-                            {{# each (getAllowedExtensions attributeType.dataType) as |type| }}
-                                '{{ type }}',
-                            {{/ each }}
-                            ]
-                        {{/ if }});
-                    if (result != null) {
-                        try {
-                            pageStore.{{ getLoadingStateName this }}.setIsLoading(true);
-                            String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first);
-                            messageHandler.showSuccessMessage(context, 'File uploaded', 'Upload');
-                            if (token != null) {
-                                 targetStore.set{{ className attributeType.name }}(token);
+                {{# unless isReadOnly }}
+                    () async {
+                        FilePickerResult result = await FilePicker.platform.pickFiles(
+                            {{# if (isCustomFileTypesAllowed attributeType.dataType) }}
+                                type: FileType.custom,
+                                allowedExtensions: [
+                                {{# each (getAllowedExtensions attributeType.dataType) as |type| }}
+                                    '{{ type }}',
+                                {{/ each }}
+                                ]
+                            {{/ if }});
+                        if (result != null) {
+                            try {
+                                pageStore.{{ getLoadingStateName this }}.setIsLoading(true);
+                                String token = await pageStore.uploadFile('{{ attributePath attributeType }}', result.files.first);
+                                messageHandler.showSuccessMessage(context, 'File uploaded', 'Upload');
+                                if (token != null) {
+                                    targetStore.set{{ className attributeType.name }}(token);
+                                }
+                                pageStore.{{ getLoadingStateName this }}.setIsLoading(false);
+                            } catch (error) {
+                                pageStore.{{ getLoadingStateName this }}.setIsLoading(false);
+                                messageHandler.handleApiException(context, error, 'Upload');
                             }
-                            pageStore.{{ getLoadingStateName this }}.setIsLoading(false);
-                        } catch (error) {
-                            pageStore.{{ getLoadingStateName this }}.setIsLoading(false);
-                            messageHandler.handleApiException(context, error, 'Upload');
                         }
-                    }
-                },
+                    },
+                {{# else }}
+                    null,
+                {{/ unless }}
             {{ else if (isBinaryInputDownloadPage page) }}
                 targetStore.{{ variable attributeType.name }} != null ? () async {
                     try {
