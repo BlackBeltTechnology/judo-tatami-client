@@ -7,12 +7,8 @@ Observer(
         {{# if disabled }}
             disabled: true,
         {{ else }}
-            {{# if isReadOnly }}
-                disabled: true,
-            {{ else }}
-                disabled: pageStore.pageState.disabledByLoading
-                {{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
-            {{/ if }}
+            disabled: pageStore.pageState.disabledByLoading
+            {{# if enabledBy }} || !((targetStore?.{{ variable enabledBy.name }}) ?? false){{/ if }},
         {{/ if }}
         {{# if this.label }}
             label: AppLocalizations.of(context).lookUpValue(context, '{{ this.label }}'),
