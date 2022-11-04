@@ -321,6 +321,11 @@ public class FlutterL10NHelper {
                         .build(),
 
                 L10N.builder()
+                        .name("Are you sure you would like to clear all elements in the list?")
+                        .message("Are you sure you would like to clear all elements in the list?")
+                        .build(),
+
+                L10N.builder()
                         .name("Yes")
                         .message("Yes")
                         .build(),
