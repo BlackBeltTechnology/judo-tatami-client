@@ -220,7 +220,15 @@ class {{ pageClassName page }} extends StatefulWidget {
                         });
                         return Text('');
                     } else if (snapshot.hasData) {
-                        targetStore.initWithDefaults(snapshot.data);
+                        {{# if page.isPageTypeOperationInput }}
+                            /// workaround for operation input pages constantly calling build() when user resizes the screen
+                            if (!initialized) {
+                                targetStore.initWithDefaults(snapshot.data);
+                                initialized = true;
+                            }
+                        {{ else }}
+                            targetStore.initWithDefaults(snapshot.data);
+                        {{/ if }}
                         return layout;
                     }
                 return Column(
