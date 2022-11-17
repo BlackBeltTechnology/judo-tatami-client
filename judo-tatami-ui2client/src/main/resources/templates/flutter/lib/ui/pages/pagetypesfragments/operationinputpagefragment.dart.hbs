@@ -21,11 +21,13 @@ class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
 
     {{# if (isPageTemplatable page) }}
         Future<{{ getPageTemplatableReturnType page }}> futureTemplate;
+        bool initialized;
 
         @override
         void initState() {
             super.initState();
             futureTemplate = pageStore.getDefaults();
+            initialized = false;
         }
     {{/ if }}
 
