@@ -21,9 +21,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emfcloud.jackson.module.EMFModule;
+import org.eclipse.emfcloud.jackson.resource.JsonUuidResource;
 import org.eclipse.epsilon.common.util.UriUtil;
-import org.emfjson.jackson.module.EMFModule;
-import org.emfjson.jackson.resource.JsonUuidResource;
 
 import java.io.IOException;
 import java.net.URI;
