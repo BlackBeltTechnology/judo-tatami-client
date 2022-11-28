@@ -31,7 +31,7 @@ class {{ ownClassName }} extends RestSerializable {
     @override
     dynamic toJson() {
         final json = <String, dynamic>{};
-        json[r'value'] = value{{# if (isEnumType dataType) }}?.toJson(){{/ if }}{{# if (isDateType dataType) }}.toIso8601String().substring(0, 10){{/ if }};
+        json[r'value'] = value{{# if (isEnumType dataType) }}?.toJson(){{/ if }}{{# if (isDateType dataType) }}.toIso8601String().substring(0, 10){{/ if }}{{# if (isTimestampType dataType) }}?.toUtc()?.toIso8601String(){{/ if }};
         json[r'operator'] = operator_?.toJson();
         return json;
     }
