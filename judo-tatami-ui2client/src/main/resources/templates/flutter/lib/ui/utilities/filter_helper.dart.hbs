@@ -173,7 +173,7 @@ Widget getFilterInputWidget({
           label: filterStore.widgetLabel,
           onChanged: (value) => filterStore.setFilterValue(value),
           onSubmitted: (_) => getAction(),
-          initialDate: filterStore.filterValue != null ? DateTime.tryParse(filterStore.filterValue).toLocal() : null,
+          initialDate: filterStore.filterValue != null ? filterStore.filterValue.runtimeType == DateTime ? filterStore.filterValue : DateTime.tryParse(filterStore.filterValue).toLocal() : null,
         ),
       );
     case FilterType.time:
