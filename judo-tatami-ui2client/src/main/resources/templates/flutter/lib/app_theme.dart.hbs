@@ -630,6 +630,11 @@ class AppDesignCustomizer with DefaultJudoComponentsCustomizer {
   }
 
   @override
+  MaterialStateProperty<Color> getHeadingRowColor(ThemeData theme) {
+    return MaterialStateProperty.all(theme.backgroundColor);
+  }
+
+  @override
   TextStyle getSwitchTextStyle(
       ThemeData theme, bool disabled, bool readOnly, String errorMessage) {
     return theme.textTheme.subtitle1.copyWith(
