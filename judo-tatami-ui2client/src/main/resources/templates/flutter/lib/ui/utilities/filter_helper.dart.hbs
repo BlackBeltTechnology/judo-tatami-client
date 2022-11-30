@@ -162,7 +162,10 @@ Widget getFilterInputWidget({
       return Observer(builder: (_) => JudoDateInput(
           col: col,
           label: filterStore.widgetLabel,
-          onChanged: (value) => filterStore.setFilterValue(value),
+          onChanged: (value) {
+            filterStore.setFilterValue(value);
+            getAction();
+          },
           onSubmitted: (_) => getAction(),
           initialDate: filterStore.filterValue != null ? filterStore.filterValue.runtimeType == DateTime ? filterStore.filterValue : DateTime.tryParse(filterStore.filterValue).toLocal() : null,
         ),
@@ -171,7 +174,10 @@ Widget getFilterInputWidget({
       return Observer(builder: (_) => JudoDateTimeInput(
           col: col,
           label: filterStore.widgetLabel,
-          onChanged: (value) => filterStore.setFilterValue(value),
+          onChanged: (value) {
+            filterStore.setFilterValue(value);
+            getAction();
+          },
           onSubmitted: (_) => getAction(),
           initialDate: filterStore.filterValue != null ? filterStore.filterValue.runtimeType == DateTime ? filterStore.filterValue : DateTime.tryParse(filterStore.filterValue).toLocal() : null,
         ),
@@ -180,7 +186,10 @@ Widget getFilterInputWidget({
       return Observer(builder: (_) => JudoTimeInput(
         col: col,
         label: filterStore.widgetLabel,
-        onChanged: (value) => filterStore.setFilterValue(value),
+        onChanged: (value) {
+          filterStore.setFilterValue(value);
+          getAction();
+        },
         onSubmitted: (_) => getAction(),
         initialTime: filterStore.filterValue != null ? filterStore.filterValue : null,
       ),
