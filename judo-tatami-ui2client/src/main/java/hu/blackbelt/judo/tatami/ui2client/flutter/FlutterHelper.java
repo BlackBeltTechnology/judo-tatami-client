@@ -1920,7 +1920,7 @@ public class FlutterHelper {
 
     public static List<FlutterL10NHelper.L10N> getMessages(Application application) {
         return Streams.concat(
-                        reservedLabels().stream(),
+                        reservedLabels(application).stream(),
                         l10nAllLabelElement(application).stream(),
                         l10nAllEnumValue(application).stream()
                 )
