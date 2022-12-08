@@ -12,13 +12,14 @@ import org.eclipse.emf.ecore.EObject;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper.path;
 import static java.util.Spliterator.ORDERED;
 import static java.util.Spliterators.spliteratorUnknownSize;
 import static java.util.stream.StreamSupport.stream;
 
 public class FlutterL10NHelper {
 
-    public static List<L10N> reservedLabels() {
+    public static List<L10N> reservedLabels(Application application) {
 
         return Arrays.asList(
                 L10N.builder()
@@ -358,6 +359,11 @@ public class FlutterL10NHelper {
                 L10N.builder()
                         .name("Sorting")
                         .message("Sorting")
+                        .build(),
+
+                L10N.builder()
+                        .name(path(application.getName()))
+                        .message(path(application.getName()))
                         .build()
         );
     }
