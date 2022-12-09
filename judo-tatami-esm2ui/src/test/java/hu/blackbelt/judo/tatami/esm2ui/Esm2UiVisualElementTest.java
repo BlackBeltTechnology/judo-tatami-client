@@ -815,10 +815,13 @@ public class Esm2UiVisualElementTest {
                 .withMemberType(MemberType.STORED).build();
         DataMember numericAttribute = newDataMemberBuilder().withName("numeric").withDataType(numeric)
                 .withMemberType(MemberType.STORED).build();
+
+        // We no longer differentiate UI Component mapping by `required` attribute, instead use explicit configuration `booleanWidget`
         DataMember booleanAttribute = newDataMemberBuilder().withName("boolean").withDataType(booleanType)
-                .withMemberType(MemberType.STORED).withRequired(true).build();
+                .withMemberType(MemberType.STORED).build();
         DataMember trinaryLogicAttribute = newDataMemberBuilder().withName("trinaryLogic").withDataType(booleanType)
                 .withMemberType(MemberType.STORED).build();
+
         DataMember dateAttribute = newDataMemberBuilder().withName("date").withDataType(dateType)
                 .withMemberType(MemberType.STORED).build();
         DataMember timestampAttribute = newDataMemberBuilder().withName("timestamp").withDataType(timestamp)
@@ -891,6 +894,7 @@ public class Esm2UiVisualElementTest {
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldTrinaryLogicCombo = newDataFieldBuilder().withName(trinaryLogicAttribute.getName()).withLabel(trinaryLogicAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(trinaryLogicAttribute)).withDataFeature(trinaryLogicAttribute).withCol(3)
+                .withBooleanWidget(BooleanWidget.COMBO)
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldDate = newDataFieldBuilder().withName(dateAttribute.getName()).withLabel(dateAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(dateAttribute)).withDataFeature(dateAttribute).withCol(3)
