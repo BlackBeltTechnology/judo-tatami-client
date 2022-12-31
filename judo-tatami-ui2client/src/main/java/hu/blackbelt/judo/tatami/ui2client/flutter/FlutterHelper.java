@@ -2,6 +2,7 @@ package hu.blackbelt.judo.tatami.ui2client.flutter;
 
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.internal.lang3.StringUtils;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Streams;
 import hu.blackbelt.judo.meta.ui.*;
@@ -473,10 +474,10 @@ public class FlutterHelper {
     }
 
     public static List<OperationType> getPageOperations(PageDefinition page) {
-        return page.getActions().stream()
+        return ImmutableList.copyOf(page.getActions().stream()
                 .filter(Action::getIsCallOperationAction)
                 .map(action -> ((CallOperationAction) action).getOperation())
-                .collect(Collectors.toList());
+                .collect(Collectors.toMap(o -> getXMIID(o), p -> p, (p, q) -> p)).values());
     }
 
     public static List<PageDefinition> getPagesForRouting(Application application) {
