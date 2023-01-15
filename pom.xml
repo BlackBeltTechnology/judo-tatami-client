@@ -55,10 +55,10 @@
         <epsilon-runtime-version>1.5.1.20230104_095653_96994f3f_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.1.1.20230104_100946_58cce477_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.1.20230104_101017_35c9244e_develop</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20230105_224631_aa0f3495_develop</judo-tatami-version>
-        <judo-tatami-core-version>1.1.4.20230104_100003_afbd3f64_develop</judo-tatami-core-version>
+        <judo-meta-esm-version>1.1.1.20230115_193320_7eb300f0_develop</judo-meta-esm-version>
+        <judo-meta-ui-version>1.0.1.20230115_193231_35d4a086_develop</judo-meta-ui-version>
+        <judo-tatami-version>1.1.0.20230115_215000_8362c685_develop</judo-tatami-version>
+        <judo-tatami-core-version>1.1.4.20230115_190519_2bc88b11_develop</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M5</surefire-version>
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
