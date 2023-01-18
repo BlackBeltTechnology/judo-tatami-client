@@ -122,6 +122,9 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 	@Parameter(property = "layoutDefinitions")
 	private List<LayoutDefinition> layoutDefinitions = new ArrayList<>();
 
+	@Parameter(property = "organizeLayout", defaultValue = "true")
+	private Boolean organizeLayout = true;
+
 	@Parameter(property = "saveModels", defaultValue = "false")
 	private Boolean saveModels;
 
@@ -400,7 +403,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 			ui2clientParameters.additionalFileResolver(additionalFileResolver);
         }
 
-		Esm2UiWorkParameterBuilder esm2uiParameterBuuilder = esm2UiWorkParameter();
+		Esm2UiWorkParameterBuilder esm2uiParameterBuilder = esm2UiWorkParameter();
 		// TODO: Other parameters
 		if (layoutDefinitions != null && layoutDefinitions.size() > 0) {
 			LayoutTypeResolver layoutTypeResolver = application -> layoutDefinitions.stream().map(lt -> UiBuilders.newLayoutTypeBuilder()
@@ -413,10 +416,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 					.withMaximumResolution(lt.getMaximumResolution())
 					.build()
 			).collect(Collectors.toList());
-			esm2uiParameterBuuilder.layoutTypeResolver(layoutTypeResolver);
+			esm2uiParameterBuilder.organizeLayout(organizeLayout);
+			esm2uiParameterBuilder.layoutTypeResolver(layoutTypeResolver);
 		}
 
-		defaultWorkflow.getTransformationContext().put(esm2uiParameterBuuilder.build());
+		defaultWorkflow.getTransformationContext().put(esm2uiParameterBuilder.build());
 		defaultWorkflow.getTransformationContext().put(ui2clientParameters.build());
 
 		Exception error = null;
