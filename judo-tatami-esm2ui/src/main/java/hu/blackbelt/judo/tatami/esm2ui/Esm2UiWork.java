@@ -42,6 +42,10 @@ public class Esm2UiWork extends AbstractTransformationWork {
 
         @Builder.Default
         LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
+
+        @Builder.Default
+        Boolean organizeLayout = true;
+
     }
 
 
@@ -95,6 +99,7 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                           .createTrace(workParam.createTrace)
                                           .parallel(workParam.parallel)
                                           .layoutTypeResolver(workParam.layoutTypeResolver)
+                                          .organizeLayout(workParam.organizeLayout)
                                           .build());
         } finally {
             if (loggerToBeClosed.get()) {

@@ -43,47 +43,48 @@ Installing flutter for the project.
         <goal>default-workflow</goal>
     </goals>
     <configuration>
-        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <1>
-        <destination>${basedir}/target/classes/esm/artifact</destination> <2>
-        <ui>${basedir}/target/classes/esm/model-ui.model</ui> <3>
-        <modelName>test</modelName> <4>
+        <esm>${basedir}/target/classes/esm/model-esm.model</esm> <!--1-->
+        <destination>${basedir}/target/classes/esm/artifact</destination> <!--2-->
+        <ui>${basedir}/target/classes/esm/model-ui.model</ui> <!--3-->
+        <modelName>test</modelName> <!--4-->
         <additionalFiles>
-            <additionalFile> <5>
-                <flutterClient>test_actor</flutterClient> <6>
-                <dest>lib/actor/file/dest.file</dest> <7>
-                <source>mvn:<groupId>:<artifactId>:<version>!path/file</source> <8>
+            <additionalFile> <!--5-->
+                <flutterClient>test_actor</flutterClient> <!--6-->
+                <dest>lib/actor/file/dest.file</dest> <!--7-->
+                <source>mvn:<groupId>:<artifactId>:<version>!path/file</source> <!--8-->
             </additionalFile>
         </additionalFiles>
-        <runInParallel>true</runInParallel> <9>
-        <saveModels>true</saveModels> <10>
-        <enableMetrics>true<enableMetrics> <11>
-        <ignoreEsm2Ui>false</ignoreEsm2Ui> <12>
-        <ignoreUi2FlutterClient>false</ignoreUi2FlutterClient> <13>
-        <validateModels>false</validateModels> <14>
+        <runInParallel>true</runInParallel> <!--9-->
+        <saveModels>true</saveModels> <!--10-->
+        <enableMetrics>true<enableMetrics> <!--11-->
+        <ignoreEsm2Ui>false</ignoreEsm2Ui> <!--12-->
+        <ignoreUi2FlutterClient>false</ignoreUi2FlutterClient> <!--13-->
+        <validateModels>false</validateModels> <!--14-->
 
         <actors>
             <actor>
-                <flutterClient>test_actor</flutterClient> <15>
+                <flutterClient>test_actor</flutterClient> <!--15-->
             </actor>
         </actors>
 
-        <generateZip>false</generateZip> <16>
+        <generateZip>false</generateZip> <!--16-->
         <overrides>
-            <override>${basedir}/overrides<override> <17>
+            <override>${basedir}/overrides<override> <!--17-->
         <overrides>
-        <saveModels>false</saveModels> <18>
+        <saveModels>false</saveModels> <!--18-->
 
-        <layoutDefinitions> <19>
+        <layoutDefinitions> <!--19-->
             <layoutDefinition>
-                <name>desktop</name> <20>
-                <columns>12</columns> <21>
-                <defaultLayout>true</defaultLayout> <22>
-                <minimumResolution>0</minimumResolution> <23>
-                <maximumResolution>32767</maximumResolution> <24>
-                <menuCollapsed>false</menuCollapsed> <25>
-                <rowHeight>56</rowHeight> <26>
+                <name>desktop</name> <!--20-->
+                <columns>12</columns> <!--21-->
+                <defaultLayout>true</defaultLayout> <!--22-->
+                <minimumResolution>0</minimumResolution> <!--23-->
+                <maximumResolution>32767</maximumResolution> <!--24-->
+                <menuCollapsed>false</menuCollapsed> <!--25-->
+                <rowHeight>56</rowHeight> <!--26-->
             </layoutDefinition>
         </layoutDefinitions>
+        <organizeLayout>true</organizeLayout> <!--27-->
 
     </configuration>
 </execution>
@@ -169,6 +170,10 @@ hamburger menu by default.
 <26> Logical row height (Optional) - It defines the height of components /
 table rows in pixel
 (Default: `56`)
+
+<27> Organize layouts. When it is set to `true` it creates the the defined layouts
+in `layoutDefinitions` or the default layouts.
+(Default: `true`)
 
 ## Generation
 
