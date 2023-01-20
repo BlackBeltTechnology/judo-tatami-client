@@ -80,18 +80,14 @@ operation UI!ui::Application removeUnexposedElements() {
     var pagesToRemove = self.pages.select(p | unexposedRelations.contains(p.dataElement)
                                             or unexposedInputs.contains(p.dataElement)
                                             or unexposedOutputs.contains(p.dataElement)).asSet();
+
+    var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
     self.pages.removeAll(pagesToRemove);
-    var iterator = pagesToRemove.iterator();
-    while (iterator.hasNext()) {
-        var p = iterator.next();
-        iterator.remove();
-        delete p;
+    for (c in pagesToRemove) {
+        ecoreUtil.remove(c);
     }
-    iterator = unexposedClassTypes.iterator();
-    while (iterator.hasNext()) {
-        var c = iterator.next();
-        iterator.remove();
-        delete c;
+    for (c in unexposedClassTypes) {
+        ecoreUtil.remove(c);
     }
 }
 

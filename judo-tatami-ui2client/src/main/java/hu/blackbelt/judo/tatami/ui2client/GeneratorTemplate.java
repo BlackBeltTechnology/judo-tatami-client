@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.github.jknack.handlebars.Context;
 import com.github.jknack.handlebars.Template;
-import com.github.jknack.handlebars.internal.lang3.builder.ReflectionToStringBuilder;
 import com.github.jknack.handlebars.internal.lang3.builder.ToStringStyle;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -67,21 +66,21 @@ public class GeneratorTemplate {
 	public static Collection<GeneratorTemplate> loadJsonString(String yaml) throws IOException {
 		ObjectMapper mapper = new ObjectMapper(new JsonFactory());
 		List<GeneratorTemplate> templates = mapper.readValue(yaml, new TypeReference<List<GeneratorTemplate>>(){});
-		log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
+		// log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
 		return templates;
 	}
 
 	public static Collection<GeneratorTemplate> loadJsonURL(URL yaml) throws IOException {
 		ObjectMapper mapper = new ObjectMapper(new JsonFactory());
 		List<GeneratorTemplate> templates = mapper.readValue(yaml, new TypeReference<List<GeneratorTemplate>>(){});
-		log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
+		// log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
 		return templates;
 	}
 
 	public static Collection<GeneratorTemplate> loadYamlString(String yaml) throws IOException {
 		ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
 		List<GeneratorTemplate> templates = mapper.readValue(yaml, new TypeReference<List<GeneratorTemplate>>(){});
-		log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
+		// log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
 		return templates;
 	}
 
@@ -95,7 +94,7 @@ public class GeneratorTemplate {
 			log.warn("Yaml file not defined: " + yaml.toString());
 		}
 
-		log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
+		// log.debug(ReflectionToStringBuilder.toString(templates, ToStringStyle.MULTI_LINE_STYLE));
 		return templates;
 	}
 
