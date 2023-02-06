@@ -55,8 +55,8 @@
         <epsilon-runtime-version>1.5.1.20230206_072506_d82eb27f_feature_JNG_3932_LogVerbosity</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.1.1.20230124_190425_8f2d20d7_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.0.1.20230124_190155_610cd4cb_develop</judo-meta-ui-version>
+        <judo-meta-esm-version>1.1.1.20230131_041436_385d0d2f_develop</judo-meta-esm-version>
+        <judo-meta-ui-version>1.0.1.20230131_041554_31e0f821_develop</judo-meta-ui-version>
         <judo-tatami-version>1.1.0.20230206_074728_2f3d95af_feature_JNG_3932_LogVerbosity</judo-tatami-version>
         <judo-tatami-core-version>1.1.4.20230206_073020_6b7a850f_feature_JNG_3932_LogVerbosity</judo-tatami-core-version>
 
