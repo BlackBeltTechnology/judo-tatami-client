@@ -55,7 +55,7 @@ public class Esm2UiAuthenticationTest {
     void setUp() throws Exception {
         // Loading ESM to isolated ResourceSet, because in Tatami
         // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
 
         // Create empty UI model
         uiModel = buildUiModel().name(TEST).build();

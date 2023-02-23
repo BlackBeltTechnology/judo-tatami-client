@@ -53,7 +53,7 @@ public class Esm2UiLabelTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 
