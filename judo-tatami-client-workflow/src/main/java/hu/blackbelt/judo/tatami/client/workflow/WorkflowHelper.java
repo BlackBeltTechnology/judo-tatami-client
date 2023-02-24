@@ -51,8 +51,7 @@ public class WorkflowHelper {
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
-                                        .toURL().openStream())
-                        .name(modelName)))));
+                                        .toURL().openStream())))));
     }
 
 
