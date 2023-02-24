@@ -46,7 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Slf4j
 public class Esm2UiPreviewTest {
     private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "test";
+    private final String TEST = "Model";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
     EsmModel esmModel;
@@ -57,7 +57,7 @@ public class Esm2UiPreviewTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 

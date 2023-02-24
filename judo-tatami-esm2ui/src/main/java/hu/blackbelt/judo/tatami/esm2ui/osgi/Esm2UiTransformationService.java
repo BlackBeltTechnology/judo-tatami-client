@@ -38,8 +38,6 @@ public class Esm2UiTransformationService {
                 .name(esmModel.getName())
                 .version(esmModel.getVersion())
                 .uri(URI.createURI("ui:" + esmModel.getName() + ".model"))
-                .checksum(esmModel.getChecksum())
-                .tags(esmModel.getTags())
                 .build();
 
         java.net.URI scriptUri =
