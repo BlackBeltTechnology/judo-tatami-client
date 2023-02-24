@@ -41,7 +41,7 @@ import java.lang.Class;
 @Slf4j
 public class Esm2UiAuthenticationTest {
     private static final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "test";
+    private final String TEST = "Model";
     private static final String TARGET_TEST_CLASSES = "target/test-classes";
 
     EsmModel esmModel;

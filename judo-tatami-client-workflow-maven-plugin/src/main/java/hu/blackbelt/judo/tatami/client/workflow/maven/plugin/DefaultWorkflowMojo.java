@@ -308,8 +308,7 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 									of(esmUri).orElseThrow(() ->
 											new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
 											.toURL().openStream())
-							.validateModel(false)
-							.name("forName"));
+							.validateModel(false));
 
 					modelName = getStreamOf(esmModelForName.getResourceSet(), Model.class)
 							.findFirst().orElseThrow(() -> new IllegalStateException("Cannot find Model element")).getName();

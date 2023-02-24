@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class Northwind2UiApplicationTest {
 
     private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "test";
+    private final String TEST = "Model";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
     EsmModel esmModel;
