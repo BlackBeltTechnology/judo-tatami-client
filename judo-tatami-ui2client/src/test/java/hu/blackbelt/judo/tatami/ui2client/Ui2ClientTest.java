@@ -38,7 +38,7 @@ public class Ui2ClientTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        esmModel = EsmModel.buildEsmModel().name(testName).build();
+        esmModel = EsmModel.buildEsmModel().build();
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
         uiModel = UiModel.buildUiModel().name(testName).build();
         executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()

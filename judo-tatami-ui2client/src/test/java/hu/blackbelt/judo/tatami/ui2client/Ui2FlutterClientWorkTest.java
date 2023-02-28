@@ -28,7 +28,7 @@ public class Ui2FlutterClientWorkTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		EsmModel esmModel = EsmModel.buildEsmModel().name(TEST).build();
+		EsmModel esmModel = EsmModel.buildEsmModel().build();
 		esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
 		// Create empty UI model
