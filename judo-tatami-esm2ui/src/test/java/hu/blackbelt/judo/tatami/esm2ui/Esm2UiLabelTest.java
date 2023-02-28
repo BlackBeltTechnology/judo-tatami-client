@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Slf4j
 public class Esm2UiLabelTest {
     private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "test";
+    private final String TEST = "Model";
     private final String TARGET_TEST_CLASSES = "target/test-classes";
 
     EsmModel esmModel;
@@ -53,7 +53,7 @@ public class Esm2UiLabelTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).name(TEST).build();
+        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
         uiModel = buildUiModel().name(TEST).build();
     }
 
@@ -101,7 +101,7 @@ public class Esm2UiLabelTest {
     @Test
     void testNoLabelOnlyAttribute() throws Exception {
         testName = "testNoLabelOnlyAttribute";
-        setUpEsmModel("Test1", "buttonName", null);
+        setUpEsmModel(TEST, "buttonName", null);
 
         transform();
 
@@ -114,7 +114,7 @@ public class Esm2UiLabelTest {
     @Test
     void testLabelAndAttribute() throws Exception {
         testName = "testLabelAndAttribute";
-        setUpEsmModel("Test2", "buttonName", "Árvíztűrő, tükörfúrógép");
+        setUpEsmModel(TEST, "buttonName", "Árvíztűrő, tükörfúrógép");
 
         transform();
 
@@ -127,7 +127,7 @@ public class Esm2UiLabelTest {
     @Test
     void testOnlyNameSpecialCharacters() throws Exception {
         testName = "testOnlyNameSpecialCharacters";
-        setUpEsmModel("Test3", "test_someField1", null);
+        setUpEsmModel(TEST, "test_someField1", null);
 
         transform();
 
