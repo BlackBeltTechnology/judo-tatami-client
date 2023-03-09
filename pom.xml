@@ -350,7 +350,7 @@
                         <argLine>-Dfile.encoding=UTF-8</argLine>
                         <trimStackTrace>false</trimStackTrace>
                         <systemPropertyVariables>
-                            <ack.configurationFile>${logback-test-config}</ack.configurationFile>
+                            <logback.configurationFile>${logback-test-config}</logback.configurationFile>
                         </systemPropertyVariables>
                         <argLine>
                             -Dfile.encoding=UTF-8
