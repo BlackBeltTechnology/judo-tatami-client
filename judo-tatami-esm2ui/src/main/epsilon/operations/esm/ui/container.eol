@@ -1,6 +1,6 @@
 operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     var ret = new UI!ui::Flex();
-    
+
     if (self.isKindOf(ESM!esm::ui::Component)) {
         ret.setVisualProperties(self, application, page);
     } else {
@@ -14,7 +14,7 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
             ret.frame.margin = new UI!ui::Margin();
         }
     }
-    
+
     if (self.frame) {
         ret.frame = new UI!ui::Frame();
         ret.frame.margin = new UI!ui::Margin();
@@ -27,7 +27,7 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
     if (self.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL) {
         ret.direction = UI!Axis#VERTICAL;
     }
-    
+
     if (self.getEffectiveJustify() == ESM!esm::ui::Justify#START) {
         ret.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
     } else if (self.getEffectiveJustify() == ESM!esm::ui::Justify#END) {
@@ -39,7 +39,7 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
     } else {
         ret.mainAxisAlignment = UI!ui::MainAxisAlignment#CENTER;
     }
-    
+
     if (self.getEffectiveAlign() == ESM!esm::ui::Align#END) {
         ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#END;
     } else if (self.getEffectiveAlign() == ESM!esm::ui::Align#STRETCH) {
@@ -49,14 +49,14 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
     } else {
         ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
     }
-    
+
     if (self.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL and not self.components.isEmpty() and self.components.forAll(c | c.isVerticalGrow())) {
         ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     }
     if (self.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and not self.components.isEmpty() and self.components.forAll(c | c.isHorizontalGrow())) {
         ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     }
-    
+
     for (component in self.components) {
         if(not component.isQueryComponent()) {
             component.~isInCard = self.frame or (self.~isInCard.isDefined() and self.~isInCard);
@@ -70,7 +70,7 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
             ret.children.add(child);
         }
     }
-    
+
     return ret;
 }
 

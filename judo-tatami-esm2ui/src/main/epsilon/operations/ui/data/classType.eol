@@ -13,7 +13,7 @@ operation UI!ui::data::ClassType calculateRepresentation() {
 operation UI!ui::data::ClassType setIsOptionalFlag() {
     for (target in
             self.relations
-                .select(r | 
+                .select(r |
                     (r.relationKind == UI!ui::data::RelationKind#AGGREGATION or r.relationKind == UI!ui::data::RelationKind#COMPOSITION) and
                     r.memberType <> UI!ui::data::MemberType#DERIVED and
                     not r.target.isOptional)
@@ -24,7 +24,7 @@ operation UI!ui::data::ClassType setIsOptionalFlag() {
 }
 operation UI!ui::data::ClassType setIsForCreateOrUpdateTypeFlag() {
     for (target in self.relations
-                .select(r | 
+                .select(r |
                     (r.relationKind == UI!ui::data::RelationKind#COMPOSITION or r.relationKind == UI!ui::data::RelationKind#AGGREGATION) and
                     not (r.memberType == UI!ui::data::MemberType#TRANSIENT or r.memberType == UI!ui::data::MemberType#DERIVED) and
                     not r.target.isForCreateOrUpdateType)
@@ -57,9 +57,9 @@ operation UI!ui::data::ClassType collectExposedTransferObjects(collected : Set) 
             }
         }
     }
-    
+
     collected.addAll(newObjects);
-    
+
     for (o in newObjects) {
         o.collectExposedTransferObjects(collected);
     }

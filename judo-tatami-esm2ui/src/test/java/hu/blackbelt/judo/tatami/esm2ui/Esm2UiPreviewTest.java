@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -86,7 +86,7 @@ public class Esm2UiPreviewTest {
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
         esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
     }
-    
+
     private void validateEsmTestModel() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
@@ -94,7 +94,7 @@ public class Esm2UiPreviewTest {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
     }
-    
+
     private void validateUiTestModel() throws Exception {
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
@@ -121,7 +121,7 @@ public class Esm2UiPreviewTest {
         final Optional<Application> application = allUi(Application.class).findAny();
         assertTrue(application.isPresent());
     }
-    
+
     @Test
     void testTransformFormForPreview() throws Exception {
         testName = "FormForPreview";
@@ -141,7 +141,7 @@ public class Esm2UiPreviewTest {
                 .findAny();
         assertTrue(application.isPresent());
     }
-    
+
     @Test
     void testTransformTableForPreview() throws Exception {
         testName = "TableForPreview";
@@ -161,7 +161,7 @@ public class Esm2UiPreviewTest {
                 .findAny();
         assertTrue(application.isPresent());
     }
-    
+
     @Test
     void testNorthwindViewPreview() throws Exception {
         testName = "NorthwindViewPreview";
@@ -169,7 +169,7 @@ public class Esm2UiPreviewTest {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
-        
+
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
 
@@ -185,7 +185,7 @@ public class Esm2UiPreviewTest {
         savePrettyJson(json, testName);
         validateUiTestModel();
     }
-    
+
     @Test
     void testNorthwindFormPreview() throws Exception {
         testName = "NorthwindFormPreview";
@@ -193,7 +193,7 @@ public class Esm2UiPreviewTest {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
-        
+
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
 
@@ -209,7 +209,7 @@ public class Esm2UiPreviewTest {
         savePrettyJson(json, testName);
         validateUiTestModel();
     }
-    
+
     @Test
     void testNorthwindTablePreview() throws Exception {
         testName = "NorthwindTablePreview";
@@ -217,10 +217,10 @@ public class Esm2UiPreviewTest {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
-        
+
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
-        
+
         Optional<TransferObjectTable> table = StreamSupport.stream(esmContents.spliterator(), true)
                 .filter(e -> (TransferObjectTable.class).isAssignableFrom(e.getClass()))
                 .map(e -> (TransferObjectTable) e).filter(v -> v.getName().equals("InternationalOrderInfoTable")).findAny();
@@ -322,7 +322,7 @@ public class Esm2UiPreviewTest {
     private <T> Stream<T> allUi(final Class<T> clazz) {
         return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
     }
-    
+
     private void saveJson(String json, String name) {
          final File jsonFile = new File(TARGET_TEST_CLASSES, name + ".json");
          try (final Writer targetFileWriter = new FileWriter(jsonFile)) {
@@ -331,12 +331,12 @@ public class Esm2UiPreviewTest {
              log.error("Unable to create JSON output", ex);
          }
     }
-    
+
     private void savePrettyJson(String json, String name) {
-        
+
             final File jsonFile = new File(TARGET_TEST_CLASSES, name + "Pretty" + ".json");
          try (final Writer targetFileWriter = new FileWriter(jsonFile)) {
-            
+
                 ObjectMapper mapper = new ObjectMapper();
             Object jsonObject = mapper.readValue(json, Object.class);
             String pretty = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonObject);

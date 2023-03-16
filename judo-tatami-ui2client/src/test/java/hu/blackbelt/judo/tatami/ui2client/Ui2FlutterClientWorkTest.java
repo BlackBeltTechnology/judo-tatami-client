@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.ui2client;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -40,40 +40,40 @@ import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 
 public class Ui2FlutterClientWorkTest {
 
-	private final String TEST = "test";
+    private final String TEST = "test";
 
-	Ui2FlutterClientWork ui2FlutterWork;
-	TransformationContext transformationContext;
-	UiModel uiModel;
+    Ui2FlutterClientWork ui2FlutterWork;
+    TransformationContext transformationContext;
+    UiModel uiModel;
 
-	@BeforeEach
-	void setUp() throws Exception {
-		EsmModel esmModel = EsmModel.buildEsmModel().build();
-		esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
+    @BeforeEach
+    void setUp() throws Exception {
+        EsmModel esmModel = EsmModel.buildEsmModel().build();
+        esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
-		// Create empty UI model
+        // Create empty UI model
         uiModel = UiModel.buildUiModel().name(TEST).build();
-		executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-				.esmModel(esmModel)
-				.uiModel(uiModel)
-				.applicationType("desktop")
-				.allRowActions(true)
-				.applicationColumns(12)
-				.build());
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel)
+                .uiModel(uiModel)
+                .applicationType("desktop")
+                .allRowActions(true)
+                .applicationColumns(12)
+                .build());
 
-		transformationContext = new TransformationContext(TEST);
-		transformationContext.put(uiModel);
+        transformationContext = new TransformationContext(TEST);
+        transformationContext.put(uiModel);
 
-		ui2FlutterWork = new Ui2FlutterClientWork(transformationContext);
-	}
+        ui2FlutterWork = new Ui2FlutterClientWork(transformationContext);
+    }
 
-	@Test
-	void testSimpleWorkflow() {
-		WorkFlow workflow = aNewSequentialFlow().execute(ui2FlutterWork).build();
+    @Test
+    void testSimpleWorkflow() {
+        WorkFlow workflow = aNewSequentialFlow().execute(ui2FlutterWork).build();
 
-		WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-		WorkReport workReport = workFlowEngine.run(workflow);
+        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+        WorkReport workReport = workFlowEngine.run(workflow);
 
-		assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-	}
+        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+    }
 }

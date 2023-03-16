@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -132,7 +132,7 @@ public class EsmAccesspoint2UiApplicationTest {
         }
     }
 
-    
+
     @Test
     void testCreateApplication() throws Exception {
         testName = "CreateApplication";
@@ -143,7 +143,7 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectType accessPoint = newTransferObjectTypeBuilder()
                 .withName(ACCESS_POINT_NAME)
                 .build();
-        
+
         ActorType actor = newActorTypeBuilder()
                 .withName("actor")
                 .withPrincipal(accessPoint)
@@ -168,7 +168,7 @@ public class EsmAccesspoint2UiApplicationTest {
         assertEquals(navigationController.get(), application.get().getNavigationController());
     }
 
-    
+
     private Component createContainerTree(String prefix, DataMember dataMember) {
         return newGroupBuilder()
                 .withLayout(Layout.VERTICAL)
@@ -183,7 +183,7 @@ public class EsmAccesspoint2UiApplicationTest {
                         .build())
                 .build();
     }
-    
+
 
     @Test
     void testCreateEntryPageFromExposedGraph() throws Exception {
@@ -191,7 +191,7 @@ public class EsmAccesspoint2UiApplicationTest {
 
         // Create String DataType
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
-        
+
         // Create Access Point
         final String MODEL_NAME = "Model";
 
@@ -218,14 +218,14 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withAttributes(attribute)
                 .build();
         exposedEntity.setMapping(newMappingBuilder().withTarget(exposedEntity).build());
-        
+
         DataMember attribute2 = newDataMemberBuilder()
                 .withName("email")
                 .withMemberType(MemberType.STORED)
                 .withDataType(string)
                 .build();
         attribute2.setBinding(attribute2);
-        
+
         final EntityType exposedEntity2 = newEntityTypeBuilder()
                 .withName(EXPOSED_ENTITY_TYPE_NAME + "2")
                 .withAttributes(attribute2)
@@ -243,7 +243,7 @@ public class EsmAccesspoint2UiApplicationTest {
 
         final Annotation dashboardAnnotation = newAnnotationBuilder().withClassName("hu.blackbelt.judo.meta.esm.accesspoint.Access")
                 .withName("dashboard").build();
-        
+
         // Create multiple reference relation to mapped entity
         final String EXPOSED_GRAPH_MULTIPLE_NAME = "ExposedGraphMultiple";
         final Access exposedRelationMultiple = newAccessBuilder()
@@ -268,7 +268,7 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withCreateable(true).withUpdateable(true).withDeleteable(true)
                 .build();
         useActorType(actor).withAccesses(exposedRelationSingle).build();
-        
+
         final Access exposedRelationForEntity2 = newAccessBuilder()
                 .withName("entity2s")
                 .withTarget(exposedEntity2)
@@ -280,7 +280,7 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withTargetDefinedCRUD(false)
                 .build();
         useActorType(actor).withAccesses(exposedRelationForEntity2).build();
-        
+
         // Add table representation for exposed relation
         final String EXPOSED_GRAPH_TABLE_NAME = "ExposedGraphTableName";
 
@@ -311,9 +311,9 @@ public class EsmAccesspoint2UiApplicationTest {
 
         final MenuItemAccess menu1 = newMenuItemAccessBuilder().withName("menu1").withAccess(exposedRelationSingle).build();
         final MenuItemAccess menu2 = newMenuItemAccessBuilder().withName("menu2").withAccess(exposedRelationMultiple).build();
-        
+
         useActorType(actor).withMenuItems(menu1, menu2).build();
-        
+
         ActorType actor2 = newActorTypeBuilder()
                 .withName("actor2")
                 .withRealm("sandbox")
@@ -321,12 +321,12 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withClaims(newClaimBuilder().withAttribute(attribute).withClaimType(ClaimType.EMAIL).build())
                 .build();
         useTransferObjectType(exposedEntity).withActorType(actor2).build();
-        
+
         ActorType actor3 = newActorTypeBuilder()
                 .withName("actor3")
                 .withKind(ActorKind.HUMAN)
                 .build();
-        
+
         final Access exposedRelationMultiple2 = newAccessBuilder()
                 .withName(EXPOSED_GRAPH_MULTIPLE_NAME)
                 .withTarget(exposedEntity)
@@ -337,14 +337,14 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withCreateable(true).withUpdateable(true).withDeleteable(true)
                 .build();
         useActorType(actor3).withAccesses(exposedRelationMultiple2).build();
-        
+
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(Arrays.asList(string, exposedEntity, exposedEntity2, actor, actor2, actor3))
                 .withAnnotations(dashboardAnnotation)
                 .build();
 
         esmModel.addContent(model);
-        
+
         transform();
 
         final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor))).findAny();
@@ -355,16 +355,16 @@ public class EsmAccesspoint2UiApplicationTest {
         final Optional<RelationType> uiRelation = uiActor.get().getRelations().stream()
                 .filter(r -> r.getName().equals(EXPOSED_GRAPH_SINGLE_NAME)).findAny();
         assertTrue(uiRelation.isPresent());
-        
+
         final Optional<ClassType> uiEntity = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
         assertTrue(uiEntity.isPresent());
-        
+
         final Optional<ClassType> uiEntityForCreateAndUpdate = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity2))).findAny();
         assertTrue(uiEntityForCreateAndUpdate.isPresent());
         assertTrue(uiEntityForCreateAndUpdate.get().isIsForCreateOrUpdateType());
-        
+
         final Optional<PageDefinition> uiDashboard = application.get().getPages().stream()
                 .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
         assertTrue(uiDashboard.isPresent());
@@ -382,20 +382,20 @@ public class EsmAccesspoint2UiApplicationTest {
         assertTrue(navigationController.get().getItems().stream()
                 .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")
                 && item.getTarget().getIsPageTypeTable()));
-        
+
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
         assertTrue(application.isPresent());
 
         final Optional<ClassType> uiEntity2 = application2.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
         assertTrue(uiEntity2.isPresent());
-        
+
         final Optional<PageDefinition> uiDashboard2 = application2.get().getPages().stream()
                 .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "#Dashboard") && d.getIsPageTypeDashboard()).findAny();
         assertTrue(uiDashboard2.isPresent());
         assertNull(uiDashboard2.get().getDataElement());
-        
-                
+
+
         final Optional<Application> application3 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor3))).findAny();
         assertTrue(application3.isPresent());
         final Optional<ClassType> uiActor3 = application3.get().getDataElements().stream()
@@ -404,14 +404,14 @@ public class EsmAccesspoint2UiApplicationTest {
         final Optional<RelationType> uiRelation3 = uiActor3.get().getRelations().stream()
                 .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny();
         assertTrue(uiRelation3.isPresent());
-        
+
         final Optional<PageDefinition> uiDashboard3 = application3.get().getPages().stream()
                 .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
         assertTrue(uiDashboard3.isPresent());
         assertEquals(uiRelation3.get(), uiDashboard3.get().getDataElement());
-       
+
     }
-    
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);

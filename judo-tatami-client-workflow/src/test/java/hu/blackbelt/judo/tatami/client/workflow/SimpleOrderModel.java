@@ -9,13 +9,13 @@ package hu.blackbelt.judo.tatami.client.workflow;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -89,7 +89,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SimpleOrderModel {
-    
+
     private static TransferObjectView viewForTest;
     private static TransferObjectForm formForTest;
     private static TransferObjectTable tableForTest;
@@ -107,7 +107,7 @@ public class SimpleOrderModel {
     }
 
     public static Model createSimpleOrderModel() {
-        
+
         //Data types
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(256).build();
         NumericType floatType = newNumericTypeBuilder().withName("Float").withScale(4).withPrecision(7).build();
@@ -122,7 +122,7 @@ public class SimpleOrderModel {
                         newEnumerationMemberBuilder().withName("FR").withOrdinal(3).build()
                         )
                 .build();
-        
+
         //Order
         DataMember orderCustomer = newDataMemberBuilder()
                 .withName("customer")
@@ -139,7 +139,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         orderDate.setBinding(orderDate);
-        
+
         DataMember orderReceived = newDataMemberBuilder()
                 .withName("received")
                 .withMemberType(MemberType.STORED)
@@ -147,7 +147,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         orderReceived.setBinding(orderReceived);
-        
+
         EntityType order = newEntityTypeBuilder()
                 .withName("Order")
                 .withAttributes(orderDate,orderCustomer,orderReceived)
@@ -184,7 +184,7 @@ public class SimpleOrderModel {
                 .withAttributes(orderItemQuantity,orderItemPrice,orderItemProduct)
                 .build();
         orderItem.setMapping(newMappingBuilder().withTarget(orderItem).build());
-        
+
         OneWayRelationMember orderItems = newOneWayRelationMemberBuilder()
                 .withName("items")
                 .withTarget(orderItem)
@@ -200,7 +200,7 @@ public class SimpleOrderModel {
         useEntityType(order)
             .withRelations(orderItems)
             .build();
-        
+
         //InternationalOrder
         DataMember internationalOrderDuty = newDataMemberBuilder()
                 .withName("duty")
@@ -209,7 +209,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         internationalOrderDuty.setBinding(internationalOrderDuty);
-        
+
         DataMember orderCountry = newDataMemberBuilder()
                 .withName("country")
                 .withMemberType(MemberType.STORED)
@@ -217,7 +217,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         orderCountry.setBinding(orderCountry);
-        
+
         DataMember review = newDataMemberBuilder()
                 .withName("review")
                 .withMemberType(MemberType.STORED)
@@ -225,13 +225,13 @@ public class SimpleOrderModel {
                 .withRequired(false)
                 .build();
         review.setBinding(review);
-        
+
         EntityType internationalOrder = newEntityTypeBuilder().withName("InternationalOrder")
                 .withGeneralizations(newGeneralizationBuilder().withTarget(order).build())
                 .withAttributes(internationalOrderDuty,orderCountry,review)
                 .build();
         internationalOrder.setMapping(newMappingBuilder().withTarget(internationalOrder).build());
-        
+
         //Employee
         DataMember employeeName = newDataMemberBuilder()
                 .withName("name")
@@ -240,7 +240,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         employeeName.setBinding(employeeName);
-        
+
         DataMember employeeId = newDataMemberBuilder()
                 .withName("id")
                 .withMemberType(MemberType.STORED)
@@ -248,7 +248,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         employeeId.setBinding(employeeId);
-        
+
         EntityType employee = newEntityTypeBuilder().withName("employee")
                 .withOperations(newOperationBuilder()
                         .withName("promote")
@@ -259,17 +259,17 @@ public class SimpleOrderModel {
                 .withAttributes(employeeName,employeeId)
                 .build();
         employee.setMapping(newMappingBuilder().withTarget(employee).build());
-        
+
         EntityType archiver = newEntityTypeBuilder().withName("Archiver")
                 .withGeneralizations(newGeneralizationBuilder().withTarget(employee).build())
                 .build();
         archiver.setMapping(newMappingBuilder().withTarget(archiver).build());
-        
+
         EntityType deliverer = newEntityTypeBuilder().withName("Deliverer")
                 .withGeneralizations(newGeneralizationBuilder().withTarget(employee).build())
                 .build();
         deliverer.setMapping(newMappingBuilder().withTarget(deliverer).build());
-        
+
         //ArchivedOrder
         DataMember archivedOrderArchivalDate = newDataMemberBuilder()
                 .withName("archivalDate")
@@ -278,7 +278,7 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         archivedOrderArchivalDate.setBinding(archivedOrderArchivalDate);
-        
+
         DataMember archivedOrderCustomer = newDataMemberBuilder()
                 .withName("customer")
                 .withMemberType(MemberType.STORED)
@@ -294,26 +294,26 @@ public class SimpleOrderModel {
                 .withRequired(true)
                 .build();
         archivedOrderOrderDate.setBinding(archivedOrderOrderDate);
-        
+
         EntityType archivedOrder = newEntityTypeBuilder().withName("ArchivedOrder")
                 .withAttributes(archivedOrderArchivalDate,archivedOrderCustomer,archivedOrderOrderDate)
                 .build();
         archivedOrder.setMapping(newMappingBuilder().withTarget(archivedOrder).build());
-        
+
         //ArchivedOrderItem
         DataMember archivedOrderItemReview = newDataMemberBuilder()
                 .withName("review")
                 .withDataType(integerType)
                 .build();
         archivedOrderItemReview.setBinding(archivedOrderItemReview);
-        
+
         EntityType archivedOrderItem = newEntityTypeBuilder()
                 .withName("ArchivedOrderItem")
                 .withGeneralizations(newGeneralizationBuilder().withTarget(orderItem).build())
                 .withAttributes(archivedOrderItemReview)
                 .build();
         archivedOrderItem.setMapping(newMappingBuilder().withTarget(archivedOrderItem).build());
-        
+
         OneWayRelationMember archivedOrderItems = newOneWayRelationMemberBuilder()
                 .withName("items")
                 .withTarget(archivedOrderItem)
@@ -326,7 +326,7 @@ public class SimpleOrderModel {
                 .withUpper(-1)
                 .build();
         archivedOrderItems.setBinding(archivedOrderItems);
-        
+
         useEntityType(archivedOrder)
             .withRelations(archivedOrderItems)
             .build();
@@ -336,17 +336,17 @@ public class SimpleOrderModel {
                 .withName("isDamaged")
                 .withDataType(boolType)
                 .build();
-        
+
         DataMember returnedItemsComment = newDataMemberBuilder()
                 .withName("comment")
                 .withDataType(stringType)
                 .build();
-        
+
         EntityType returnedItem = newEntityTypeBuilder().withName("ReturnedItem")
             .withGeneralizations(newGeneralizationBuilder().withTarget(orderItem).build())
             .withAttributes(returnedItemsIsDamaged,returnedItemsComment)
             .build();
-        
+
         returnedItem.setMapping(newMappingBuilder().withTarget(returnedItem).build());
 
         //Donated item
@@ -354,30 +354,30 @@ public class SimpleOrderModel {
                 .withName("receiver")
                 .withDataType(stringType)
                 .build();
-        
+
         EntityType donatedItem = newEntityTypeBuilder().withName("DonatedItem")
                 .withAttributes(donatedItemReceiver)
                 .build();
         donatedItem.setMapping(newMappingBuilder().withTarget(donatedItem).build());
-        
+
         //Complaint
         DataMember complaintIsAngry = newDataMemberBuilder()
                 .withName("isAngry")
                 .withMemberType(MemberType.TRANSIENT)
                 .withDataType(boolType)
                 .build();
-        
+
         DataMember complaintProduct = newDataMemberBuilder()
                 .withName("product")
                 .withMemberType(MemberType.TRANSIENT)
                 .withDataType(stringType)
                 .withRequired(true)
                 .build();
-        
+
         TransferObjectType complaint = newTransferObjectTypeBuilder().withName("Complaint")
                 .withAttributes(complaintIsAngry,complaintProduct)
                 .build();
-        
+
         //DamagedProduct
         DataMember damagedProductProduct = newDataMemberBuilder()
                 .withName("product")
@@ -390,11 +390,11 @@ public class SimpleOrderModel {
                 .withMemberType(MemberType.TRANSIENT)
                 .withDataType(stringType)
                 .build();
-        
+
         TransferObjectType damagedProduct = newTransferObjectTypeBuilder().withName("DamagedProduct")
                 .withAttributes(damagedProductProduct,damagedProductComplaint)
                 .build();
-        
+
         //Archive operation - single mapped input and single mapped output
         Operation archiveOperation = newOperationBuilder().withName("archive")
                 .withOperationType(OperationType.INSTANCE)
@@ -407,9 +407,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(order).withOperations(archiveOperation).build();
-        
+
         //Return damaged items operation - collection mapped input and collection mapped output
         Operation returnDamagedItemsOperation = newOperationBuilder().withName("returnDamagedItems")
                 .withOperationType(OperationType.INSTANCE)
@@ -422,9 +422,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(order).withOperations(returnDamagedItemsOperation).build();
-        
+
         //Donate operation
         Operation donateOperation = newOperationBuilder().withName("donate")
                 .withOperationType(OperationType.INSTANCE)
@@ -434,9 +434,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(returnedItem).withOperations(donateOperation).build();
-         
+
         //Register return operation - single unmapped input, single mapped output
         Operation registerReturnOperation = newOperationBuilder().withName("registerReturn")
                 .withOperationType(OperationType.INSTANCE)
@@ -449,9 +449,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(deliverer).withOperations(registerReturnOperation).build();
-        
+
         //Review damaged products operation - no input, collection unmapped output
         Operation reviewDamagedProductsOperation = newOperationBuilder().withName("reviewDamagedProducts")
                 .withOperationType(OperationType.INSTANCE)
@@ -461,9 +461,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(archiver).withOperations(reviewDamagedProductsOperation).build();
-        
+
         //Register complaints operations - collection unmapped input, no output
         Operation registerComplaintsOperation = newOperationBuilder().withName("registerComplaints")
                 .withOperationType(OperationType.INSTANCE)
@@ -473,9 +473,9 @@ public class SimpleOrderModel {
                 .withBinding("")
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .build();
-        
+
         useEntityType(deliverer).withOperations(registerComplaintsOperation).build();
-        
+
         // Access Point
         TransferObjectType application = newTransferObjectTypeBuilder()
                 .withName("OrderApplication")
@@ -494,7 +494,7 @@ public class SimpleOrderModel {
                 .withUpper(-1)
                 .build();
         useTransferObjectType(application).withRelations(applicationOrders).build();
-        
+
         OneWayRelationMember applicationIntOrders = newOneWayRelationMemberBuilder()
                 .withName("internationalOrders")
                 .withTarget(internationalOrder)
@@ -508,7 +508,7 @@ public class SimpleOrderModel {
                 .withUpper(-1)
                 .build();
         useTransferObjectType(application).withRelations(applicationIntOrders).build();
-        
+
         Package types = newPackageBuilder().withName("types").withElements(stringType,integerType,floatType,dateType,boolType,tsType,enumType).build();
 
         ActorType actor = newActorTypeBuilder()
@@ -534,21 +534,21 @@ public class SimpleOrderModel {
                 .build();
 
         addUiElementsToTransferObjects(model);
-        
+
         //Order Form
         setFormForTransferObjectType(order);
-            
+
         //Order Table
-        setTableForTransferObjectType(order,true);        
+        setTableForTransferObjectType(order,true);
 
         //Order View
         setViewForTransferObjectType(order);
-            
+
         //International Order Form
         formForTest = internationalOrder.getForm();
-            
+
         //International Order Table
-        tableForTest = internationalOrder.getTable();    
+        tableForTest = internationalOrder.getTable();
 
         //International Order View
         viewForTest = internationalOrder.getView();
@@ -558,12 +558,12 @@ public class SimpleOrderModel {
                 .findAny()
                 .get();
         fieldForReview2.setTextMultiLine(true);
-        
+
         return model;
     }
-    
+
     private static TransferObjectForm createFormForTransferObjectType(TransferObjectType transferObject) {
-        
+
         TransferObjectForm form = newTransferObjectFormBuilder()
                 .withName(transferObject.getName() + "Form")
                 .withFrame(false)
@@ -575,7 +575,7 @@ public class SimpleOrderModel {
                 dataFields.add(newDataFieldBuilder().withName(a.getName()).withLabel(a.getName().toUpperCase())
                         .withIconName(getIconName(a)).withDataFeature(a).withCol(3).build());
             });
-            
+
             useTransferObjectForm(form).withComponents(dataFields).build();
         }
 
@@ -597,13 +597,13 @@ public class SimpleOrderModel {
                 tabular.getColumns().addAll(columns);
                 tables.add(tabular);
             });
-            
+
             useTransferObjectForm(form).withComponents(tables).build();
         }
-        
+
         return form;
     }
-    
+
     public static TransferObjectForm setFormForTransferObjectType(TransferObjectType transferObject) {
         TransferObjectForm form = createFormForTransferObjectType(transferObject);
         transferObject.setForm(form);
@@ -625,14 +625,14 @@ public class SimpleOrderModel {
             return "text_fields";
         }
     }
-    
+
     private static TransferObjectTable createTableForTransferObjectType(TransferObjectType transferObject, boolean masterDetail) {
         TransferObjectTable table = newTransferObjectTableBuilder()
                 .withMasterDetail(masterDetail)
                 .withName(transferObject.getName())
                 .withLabel(transferObject.getName().toUpperCase())
                 .build();
-        
+
         if (!transferObject.getAllAttributes().isEmpty()) {
             ArrayList<DataColumn> columns = new ArrayList<>();
             transferObject.getAllAttributes().stream().forEach(a -> {
@@ -643,13 +643,13 @@ public class SimpleOrderModel {
         }
         return table;
     }
-    
+
     public static TransferObjectTable setTableForTransferObjectType(TransferObjectType transferObject, boolean masterDetail) {
         TransferObjectTable table = createTableForTransferObjectType(transferObject, masterDetail);
         transferObject.setTable(table);
         return table;
     }
-    
+
     private static TransferObjectView createViewForTransferObjectType(TransferObjectType transferObject) {
         TransferObjectView view = newTransferObjectViewBuilder()
                 .withName(transferObject.getName() + "View")
@@ -659,8 +659,8 @@ public class SimpleOrderModel {
                 .withVertical(Vertical.TOP)
                 .withFrame(false)
                 .build();
-        
-        
+
+
         if (!transferObject.getAllAttributes().isEmpty()) {
             ArrayList<DataField> dataFields = new ArrayList<>();
             transferObject.getAllAttributes().stream().forEach(a -> {
@@ -697,13 +697,13 @@ public class SimpleOrderModel {
         }
         return view;
     }
-    
+
     public static TransferObjectView setViewForTransferObjectType(TransferObjectType transferObject) {
         TransferObjectView view = createViewForTransferObjectType(transferObject);
         transferObject.setView(view);
         return view;
     }
-    
+
     public static void addUiElementsToTransferObjects(Model model) {
         model.getElements().stream().filter(e -> e instanceof TransferObjectType).forEach(t -> {
             setViewForTransferObjectType((TransferObjectType) t);

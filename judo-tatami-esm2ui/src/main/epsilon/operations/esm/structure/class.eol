@@ -43,16 +43,16 @@ operation ESM!esm::structure::Class getExposedOperations() : Set {
 }
 
 operation ESM!esm::structure::Class createClassType(application : UI!ui::Application) : UI!ui::data::ClassType {
-    var clazz = new UI!ui::data::ClassType();    
+    var clazz = new UI!ui::data::ClassType();
 
     clazz.~application = application;
     clazz.~originalClass = self;
-    
+
     clazz.name = self.fqName();
     clazz.transferObjectTypeName = self.transferObjectTypeName();
     clazz.simpleName = self.name;
     clazz.setPackageNameTokens(self);
-    
+
     clazz.isMapped = self.isMapped();
     clazz.isOptional = self.isMapped();
 
@@ -76,7 +76,7 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
         clazz.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
         clazz.isOptional = true;
     }
-                    
+
     application.dataElements.add(clazz);
     clazz.isPrincipal = self.actorType.isDefined() and self.actorType == application.~originalActorType;
 
@@ -85,13 +85,13 @@ operation ESM!esm::structure::Class createClassType(application : UI!ui::Applica
             attribute.mapAttributeType(application, clazz);
         }
     }
-    
+
     for (relation in self.getAllRelations()) {
         if (not relation.isQuery) {
             relation.createRelationTypeForClass(application, clazz);
         }
     }
-    
+
     for (op in esmUtils.getAllOperations(self)) {
         if (not op.hasQueryParameters()) {
             op.createOperationTypeForClass(application, clazz);
@@ -117,16 +117,16 @@ operation ESM!esm::structure::Class transferObjectTypeName() : String {
         var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "_default_transferobjecttypes" + "::";
         return defaultPackageName + splitAtFirstSeparator.get(1);
     }
-    
+
     return esmUtils.getNamespaceElementFQName(self);
 }
 
 operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
-    
+
     var references : Set = ESM!esm::structure::RelationFeature.all()
-    	.select(r | r.target == self).asSet()
+        .select(r | r.target == self).asSet()
         .includingAll(ESM!esm::accesspoint::Access.all()
-        	.select(a | a.target == self).asSet())
+            .select(a | a.target == self).asSet())
         .select(r | not r.isQuery);
     var behaviours : Set = new Set;
     for (ref in references) {
@@ -170,7 +170,7 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
             }
         }
     }
-    
+
     return behaviours;
 }
 
@@ -183,6 +183,6 @@ operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structur
     while (container.isTypeOf(ESM!esm::namespace::Package)) {
         self.packageNameTokens.add(0, container.name);
         container = container.eContainer();
-    } 
+    }
 }
 
