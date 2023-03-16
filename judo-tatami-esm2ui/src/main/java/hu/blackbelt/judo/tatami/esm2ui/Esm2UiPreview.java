@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Ui
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
@@ -102,7 +122,7 @@ public class Esm2UiPreview {
             boolean allRowActions, UiModel uiModel, Log log, URI scriptDir) throws Exception {
 
         Set<PageDefinition> previewPage = new HashSet<>();
-        
+
         // Execution context
         ExecutionContext executionContext = executionContextBuilder()
                 .log(log)
@@ -145,7 +165,7 @@ public class Esm2UiPreview {
         if (previewPage.size() != 1) {
             throw new IllegalStateException("One and only one page definition should be created for preview.");
         }
-        
+
         return exportPageDefinitionToJson(previewPage.iterator().next());
     }
 
@@ -160,7 +180,7 @@ public class Esm2UiPreview {
         }
         return uiRoot;
     }
-    
+
     /**
      * Create a JSON String representation of a given Page Definition
      *

@@ -1,21 +1,21 @@
 operation ESM!esm::`operation`::Operation createFormPageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     log.debug("Create page for operation input for form: " + self.input.target.name);
-    
+
     var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalOperation = self;
-    
+
     page.name = (clazz.name + "." + self.name).anchor("Input");
     page.pageType = UI!ui::PageType#OPERATION_INPUT;
     page.dataElement = self.mapOperationInputType(application, clazz);
-    
+
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
     pageContainer.col = applicationColumns.asReal();
     page.containers.add(pageContainer);
-    
+
     if (self.input.target.form.isUndefined()) {
         var flex = new UI!ui::Flex();
         flex.name = self.name;
@@ -26,7 +26,7 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
         page.label = self.input.target.form.label;
         pageContainer.children.add(self.input.target.form.map(application, page));
     }
-    
+
     return page;
 }
 
@@ -41,29 +41,29 @@ operation ESM!esm::`operation`::Operation mapFormPageForOperationInput(applicati
 
 operation ESM!esm::`operation`::Operation createTablePageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     log.debug("Create page for operation input for table: " + self.input.target.name);
-    
+
     var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalOperation = self;
-    
+
     page.name = (clazz.name + "." + self.name).anchor("InputTable");
     page.label = self.input.target.table.label;
     page.pageType = UI!ui::PageType#OPERATION_INPUT;
     page.dataElement = self.mapOperationInputType(application, clazz);
-    
+
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
     pageContainer.col = applicationColumns.asReal();
     page.containers.add(pageContainer);
-    
+
     var flex = new UI!ui::Flex();
     flex.name = self.name;
     flex.col = applicationColumns.asReal();
     flex.direction = UI!Axis#VERTICAL;
     pageContainer.children.add(flex);
-    
+
     if (self.input.target.isTableDefined()) {
         var table = self.input.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
         flex.children.add(table);

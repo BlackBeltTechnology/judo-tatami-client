@@ -1,9 +1,9 @@
 operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::TabController = new UI!ui::TabController();
-    
+
     ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
-    
+
     for (t in self.tabs) {
         var tab : UI!ui::Tab = new UI!ui::Tab();
         tab.name = t.name;
@@ -13,11 +13,11 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         tab.element.enabledBy = tab.element.enabledBy;
         ret.tabs.add(tab);
     }
-    
+
     if (ret.isLabeled() or ret.hasIcon()) {
         return ret.wrapAndLabelVisualElement();
     }
-    
+
     return ret;
 }
 
