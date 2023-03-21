@@ -59,6 +59,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     self.label = component.label;
     self.createIconForLabeledElement(component.iconName);
 
+    if (component.customImplementation.isDefined()) {
+        self.customImplementation = component.customImplementation;
+    }
+
     if ((self.isKindOf(UI!ui::Button) or
             self.isKindOf(UI!ui::BinaryTypeInput) or
             self.isKindOf(UI!ui::ActionGroup) or

@@ -905,6 +905,7 @@ public class Esm2UiVisualElementTest {
         DataField dataFieldTextArea = newDataFieldBuilder().withName("TextArea").withLabel(stringAttribute4.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute4)).withDataFeature(stringAttribute4).withTextWidget(TextWidget.TEXT)
                 .withTextMultiLine(true).withCol(2).withRow(6)
+                .withCustomImplementation(true)
                 .withStretch(Stretch.VERTICAL).withFit(Fit.TIGHT).build();
         DataField dataFieldNumeric = newDataFieldBuilder().withName(numericAttribute.getName()).withLabel(numericAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(numericAttribute)).withDataFeature(numericAttribute).withCol(3)
@@ -936,17 +937,18 @@ public class Esm2UiVisualElementTest {
                 .withRow(1).withCol(2).withFit(Fit.LOOSE).withStretch(Stretch.NONE)
                 .build();
 
-        Divider divider = newDividerBuilder().withName("divider").withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
+        Divider divider = newDividerBuilder().withName("divider").withCustomImplementation(true).withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         Icon icon = newIconBuilder().withName("icon").withCol(2).withRow(2).withIconName("basket").withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         Placeholder placeholder = newPlaceholderBuilder().withName("placeholder").withCol(4).withRow(2).withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
+        Group group = newGroupBuilder().withName("group").withCol(12).withRow(1).withFrame(true).withCustomImplementation(true).withComponents(textField, placeholder).build();
 
         useEntityType(e1).withView(
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldSwitch, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
-                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo)
+                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group)
                         .build()
                 ).build();
 
@@ -987,6 +989,7 @@ public class Esm2UiVisualElementTest {
         final Optional<Formatted> uiText2 = flexFromView.getChildren().stream().filter(c -> c instanceof Formatted)
                 .map(f -> (Formatted) f).filter(f -> f.getName().equals(dataFieldTextArea.getName())).findAny();
         assertTrue(uiText2.isPresent());
+        assertTrue(uiText2.get().isCustomImplementation());
         assertEquals(2d, uiText2.get().getCol());
         assertEquals(6d, uiText2.get().getRow());
         assertEquals(model.getName() + "." + string.getName(), uiText2.get().getAttributeType().getDataType().getName());
@@ -1020,6 +1023,7 @@ public class Esm2UiVisualElementTest {
         final Optional<NumericInput> uiNumeric = flexFromView.getChildren().stream().filter(c -> c instanceof NumericInput)
                 .map(f -> (NumericInput) f).filter(f -> f.getName().equals(dataFieldNumeric.getName())).findAny();
         assertTrue(uiNumeric.isPresent());
+        assertFalse(uiNumeric.get().isCustomImplementation());
         assertEquals(3d, uiNumeric.get().getCol());
         assertEquals(1d, uiNumeric.get().getRow());
         assertEquals(model.getName() + "." + numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());
@@ -1042,6 +1046,7 @@ public class Esm2UiVisualElementTest {
         final Optional<TrinaryLogicCombo> uiTrinaryLogicCombo = flexFromView.getChildren().stream().filter(c -> c instanceof TrinaryLogicCombo)
                 .map(f -> (TrinaryLogicCombo) f).filter(f -> f.getName().equals(dataFieldTrinaryLogicCombo.getName())).findAny();
         assertTrue(uiTrinaryLogicCombo.isPresent());
+        assertFalse(uiTrinaryLogicCombo.get().isCustomImplementation());
         assertEquals(3d, uiTrinaryLogicCombo.get().getCol());
         assertEquals(1d, uiTrinaryLogicCombo.get().getRow());
         assertEquals(model.getName() + "." + booleanType.getName(), uiTrinaryLogicCombo.get().getAttributeType().getDataType().getName());
@@ -1124,6 +1129,7 @@ public class Esm2UiVisualElementTest {
         final Optional<hu.blackbelt.judo.meta.ui.Divider> uiDivider = flexFromView.getChildren().stream().filter(c -> c instanceof hu.blackbelt.judo.meta.ui.Divider)
                 .map(f -> (hu.blackbelt.judo.meta.ui.Divider) f).filter(f -> f.getName().equals(divider.getName())).findAny();
         assertTrue(uiDivider.isPresent());
+        assertTrue(uiDivider.get().isCustomImplementation());
         assertEquals(4d, uiDivider.get().getCol());
         assertEquals(2d, uiDivider.get().getRow());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiDivider.get().getFit());
@@ -1153,6 +1159,11 @@ public class Esm2UiVisualElementTest {
         assertEquals(2d, uiText.get().getRow());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiText.get().getStretch());
+
+        final Optional<Flex> uiGroup = ((Flex) flexFromViewOpt.get()).getChildren().stream().filter(c -> c instanceof Flex)
+                .map(f -> (Flex) f).filter(f -> f.getName().equals(group.getName())).findAny();
+        assertTrue(uiGroup.isPresent());
+        assertTrue(uiGroup.get().isCustomImplementation());
     }
 
     @Test
