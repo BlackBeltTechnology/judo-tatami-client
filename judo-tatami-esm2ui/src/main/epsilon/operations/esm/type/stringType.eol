@@ -1,8 +1,8 @@
 operation ESM!esm::type::StringType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
-    
+
     if (dataField.textMultiLine) {
-	    var input = new UI!ui::TextArea();
-	    return input.fillInput(dataField, attributeType, application, page);
+        var input = new UI!ui::TextArea();
+        return input.fillInput(dataField, attributeType, application, page);
     } else {
         var input = new UI!ui::TextInput();
         return input.fillInput(dataField, attributeType, application, page);

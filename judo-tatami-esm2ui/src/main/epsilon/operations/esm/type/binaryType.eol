@@ -1,7 +1,7 @@
 operation ESM!esm::type::BinaryType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::BinaryTypeInput();
     input.fillInput(dataField, attributeType, application, page);
-    
+
     return input;
 }
 
@@ -22,11 +22,11 @@ operation ESM!esm::type::BinaryType createBinaryType(application : UI!ui::Applic
     var type = new UI!ui::data::BinaryType();
     type.name = self.fqName();
     type.maxFileSize = self.maxFileSize;
-    
+
     for (m in self.mimeTypes) {
         type.mimeTypes.add(m.mapMimeType(application));
     }
-    
+
     application.dataTypes.add(type);
     return type;
 }

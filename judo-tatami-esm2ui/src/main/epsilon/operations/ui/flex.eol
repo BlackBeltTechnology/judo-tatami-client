@@ -5,30 +5,30 @@ operation UI!ui::Flex wrapAndLabelFlex() : UI!ui::Flex {
     if (self.isCard()) {
         wrapper.frame = self.frame;
     }
-    
+
     wrapper.stretch = self.stretch;
     self.stretch = UI!ui::Stretch#BOTH;
-    
+
     wrapper.~wrapper = true;
-    
+
     var label : UI!ui::Label = new UI!ui::Label();
     label.row = 1d;
     label.col = self.col;
     label.stretch = UI!ui::Stretch#HORIZONTAL;
     label.name = self.name.anchor("Label");
-    
+
     if (self.isLabeled()) {
         label.label = self.label;
         label.labelMargin = new UI!ui::Margin();
     }
-    
+
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
         icon.name = self.icon.name;
         label.icon = icon;
         label.iconMargin = new UI!ui::Margin();
     }
-    
+
     wrapper.children.add(label);
     wrapper.children.add(self);
     return wrapper;

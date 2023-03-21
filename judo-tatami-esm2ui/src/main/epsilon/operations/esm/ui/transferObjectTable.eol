@@ -18,7 +18,7 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     }
 
     page.mapMask().mapMaskRelation(t);
-    
+
     return t;
 }
 

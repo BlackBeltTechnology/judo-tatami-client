@@ -19,7 +19,7 @@ rule ApplicationDashboardPage
         pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
         pageContainer.col = applicationColumns.asReal();
         t.containers.add(pageContainer);
-         
+
          var dashboard = s.accesses.selectOne(a | a.appliedAnnotations.exists(annotation | annotation.name == "dashboard"));
          var clazz = s.mapClassType(application);
          if (dashboard.isDefined() and dashboard.upper == 1 and dashboard.target.view.isDefined()) {
@@ -29,13 +29,13 @@ rule ApplicationDashboardPage
             t.label = dashboard.target.view.getUiLabel();
             t.dataElement = relation;
          } else if (dashboard.isDefined() and (dashboard.upper > 1 or dashboard.upper == -1) and dashboard.target.isTableDefined()) {
-	        var relation = dashboard.mapRelationType(application, clazz);
-	        t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
+            var relation = dashboard.mapRelationType(application, clazz);
+            t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
             pageContainer.children.add(dashboard.target.table.createTableFromTransferObjectTable(application, relation, t));
             t.label = dashboard.target.table.getUiLabel();
             t.dataElement = relation;
          }
-         
+
         application.pages.add(t);
         application.dashboard = t;
 }
