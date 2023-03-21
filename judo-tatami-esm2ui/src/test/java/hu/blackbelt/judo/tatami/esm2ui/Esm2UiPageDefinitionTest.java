@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Ui
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
@@ -114,19 +134,19 @@ public class Esm2UiPageDefinitionTest {
     @Test
     void testCreateParameterPages() throws Exception {
         testName = "CreateParameterPages";
-        
+
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
         final String ENTITY_TYPE_NAME_3 = "E3";
         final String ACTOR_TYPE_NAME = "Actor";
-        
+
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
                 .withRealm("sandbox")
                 .build();
-        
+
         DataMember inputID = newDataMemberBuilder().withName("id").withDataType(str).build();
         final EntityType inputType = newEntityTypeBuilder()
                 .withName("input")
@@ -154,7 +174,7 @@ public class Esm2UiPageDefinitionTest {
                                         .withDataFeature(inputID).build()).build()))
                 .build();
         useEntityType(inputType).withMappedEntity(inputType).build();
-        
+
         DataMember outputID = newDataMemberBuilder().withName("id").withDataType(str).build();
         final EntityType outputType = newEntityTypeBuilder()
                 .withName("output")
@@ -182,7 +202,7 @@ public class Esm2UiPageDefinitionTest {
                                         .withDataFeature(outputID).build()).build()))
                 .build();
         useEntityType(outputType).withMappedEntity(outputType).build();
-        
+
         Operation operation1 = newOperationBuilder().withName("op1")
                 .withInput(newParameterBuilder().withName("input").withTarget(inputType).withUpper(-1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
@@ -199,7 +219,7 @@ public class Esm2UiPageDefinitionTest {
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op3")
                 .build();
-        
+
         final EntityType e1 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_1)
                 .withCreateable(false)
@@ -226,7 +246,7 @@ public class Esm2UiPageDefinitionTest {
                 .build();
         useEntityType(e1).withMappedEntity(e1).build();
         useEntityType(e1).withOperations(operation1,operation2).build();
-        
+
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
                 .withCreateable(false)
@@ -285,7 +305,7 @@ public class Esm2UiPageDefinitionTest {
                 .build();
         useEntityType(e3).withMappedEntity(e3).build();
         useEntityType(e3).withOperations(operation3).build();
-        
+
         Access access3 = newAccessBuilder().withName("e3")
                 .withTarget(e3)
                 .withLower(0)
@@ -302,7 +322,7 @@ public class Esm2UiPageDefinitionTest {
                 .build();
 
         useActorType(actor).withAccesses(access2, access3).build();
-        
+
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, e1, e2, e3, inputType, outputType, str).build();
 
@@ -322,37 +342,37 @@ public class Esm2UiPageDefinitionTest {
         final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
         assertTrue(uiE3.isPresent());
-        
+
         final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e2op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e2op1InputPage.get().getDataElement().eContainer().eContainer().equals(uiE2.get()));
-        
+
         final Optional<PageDefinition> e2op2OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e2op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e2op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE2.get()));
-        
+
         final Optional<PageDefinition> e3op1InputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e3op1InputPage.isPresent());
         assertTrue(e3op1InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op1InputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
-        
+
         final Optional<PageDefinition> e3op2OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e3op2OutputPage.isPresent());
         assertTrue(e3op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
-        
+
         final Optional<PageDefinition> e3op3InputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
         assertTrue(e3op3InputPage.isPresent());
         assertTrue(e3op3InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op3InputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
-        
+
         final Optional<PageDefinition> e3op3OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
         assertTrue(e3op3OutputPage.isPresent());
@@ -569,13 +589,13 @@ public class Esm2UiPageDefinitionTest {
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny();
         assertFalse(e1op3OutputUpdatePage.isPresent());
     }
-    
+
     @Test
     void testCreatePageDefinitionFromReferenceTypedElement() throws Exception {
         testName = "CreatePageDefinitionFromReferenceTypedElement";
-        
+
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
-        
+
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -584,12 +604,12 @@ public class Esm2UiPageDefinitionTest {
         final String ENTITY_TYPE_NAME_5 = "E5";
         final String ENTITY_TYPE_NAME_6 = "E6";
         final String ACTOR_TYPE_NAME = "Actor";
-        
+
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
                 .withRealm("sandbox")
                 .build();
-        
+
         final EntityType e1 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_1)
                 .withCreateable(false)
@@ -622,7 +642,7 @@ public class Esm2UiPageDefinitionTest {
                             .build())
                 .build();
         useEntityType(e3).withMappedEntity(e3).build();
-        
+
         final EntityType e4 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_4)
                 .withCreateable(false)
@@ -635,7 +655,7 @@ public class Esm2UiPageDefinitionTest {
                             .build())
                 .build();
         useEntityType(e4).withMappedEntity(e4).build();
-        
+
         final EntityType e5 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_5)
                 .withCreateable(false)
@@ -648,7 +668,7 @@ public class Esm2UiPageDefinitionTest {
                             .build())
                 .build();
         useEntityType(e5).withMappedEntity(e5).build();
-        
+
         final EntityType e6 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_6)
                 .withCreateable(false)
@@ -669,7 +689,7 @@ public class Esm2UiPageDefinitionTest {
                 .withCreateable(true)
                 .withTargetDefinedCRUD(false)
                 .build();
-        
+
         OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
                 .withName("relation1")
                 .withLower(0)
@@ -712,15 +732,15 @@ public class Esm2UiPageDefinitionTest {
         useEntityType(e2).withRelations(relation4).build();
 
         useActorType(actor).withAccesses(access1).build();
-       
+
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, e1, e2, e3, e4, e5, e6, str).build();
         SimpleOrderModel.addUiElementsToTransferObjects(model);
-        
+
         esmModel.addContent(model);
 
         transform();
-        
+
         final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
                 .findAny();
         assertTrue(application.isPresent());
@@ -742,18 +762,18 @@ public class Esm2UiPageDefinitionTest {
         final Optional<ClassType> uiE6 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e6))).findAny();
         assertTrue(uiE6.isPresent());
-        
+
         //exposed stored creatable association: view, create, table
         final Optional<PageDefinition> rel1Page = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#View")).findAny();
         assertTrue(rel1Page.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel1Page.get().getDataElement()) && rel1Page.get().getDataElement().getName().equals(relation1.getName()));
-        
+
         final Optional<PageDefinition> rel1PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#Create")).findAny();
         assertTrue(rel1PageCreate.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel1PageCreate.get().getDataElement()) && rel1PageCreate.get().getDataElement().getName().equals(relation1.getName()));
-        
+
         final Optional<PageDefinition> rel1PageUpdate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#Edit")).findAny();
         assertFalse(rel1PageUpdate.isPresent());
@@ -763,48 +783,48 @@ public class Esm2UiPageDefinitionTest {
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#View")).findAny();
         assertTrue(rel2Page.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel2Page.get().getDataElement()) && rel2Page.get().getDataElement().getName().equals(relation2.getName()));
-        
+
         final Optional<PageDefinition> rel2PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Create")).findAny();
         assertFalse(rel2PageCreate.isPresent());
-        
+
         final Optional<PageDefinition> rel2PageUpdate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Edit")).findAny();
         assertFalse(rel2PageUpdate.isPresent());
-        
+
         final Optional<PageDefinition> rel2PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Table")).findAny();
         assertFalse(rel2PageTable.isPresent());
-        
+
         //exposed derived deletable aggregation: view
         final Optional<PageDefinition> rel3Page = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#View")).findAny();
         assertTrue(rel3Page.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel3Page.get().getDataElement()) && rel3Page.get().getDataElement().getName().equals(relation3.getName()));
-        
+
         final Optional<PageDefinition> rel3PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#Create")).findAny();
         assertFalse(rel3PageCreate.isPresent());
-        
+
         final Optional<PageDefinition> rel3PageUpdate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#Edit")).findAny();
         assertFalse(rel3PageUpdate.isPresent());
-        
+
         //exposed derived updateable association: view, create, update, table
         final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#View")).findAny();
         assertTrue(rel4Page.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel4Page.get().getDataElement()) && rel4Page.get().getDataElement().getName().equals(relation4.getName()));
-        
+
         final Optional<PageDefinition> rel4PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Create")).findAny();
         assertFalse(rel4PageCreate.isPresent());
-        
+
         final Optional<PageDefinition> rel4PageUpdate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Edit")).findAny();
         assertTrue(rel4PageUpdate.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel4PageUpdate.get().getDataElement()) && rel4PageUpdate.get().getDataElement().getName().equals(relation4.getName()));
-        
+
         final Optional<PageDefinition> rel4PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Table")).findAny();
         assertFalse(rel4PageTable.isPresent());
@@ -1352,7 +1372,7 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(uiLinkG.isPresent());
         assertEquals("{atr}", uiLinkG.get().getFormattedMaskForRange());
     }
-    
+
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
         Iterable<T> iterable = () -> sourceIterator;
         return StreamSupport.stream(iterable.spliterator(), parallel);

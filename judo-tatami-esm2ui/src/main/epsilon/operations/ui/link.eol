@@ -5,39 +5,39 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
     var isMappedOperationTarget = pageDefinition.getOperationParameterType().isDefined() and pageDefinition.getOperationParameterType().target.isMapped;
 
     if (relationType.isDefined()) {
-    
+
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
         if (pageType == UI!ui::PageType#VIEW or
             (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection) or
             (pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget)) {
-            
+
             self.createViewCreateUpdateDeleteActions(relationType, pageDefinition, application, preview);
-            
+
             if (allRowActions) {
                 self.createSetUnsetActions(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#CREATE) {
             if (not self.isReadOnly) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
             if (not self.isReadOnly) {
                 self.createSetUnsetActions(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
             if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
             self.createViewAction(relationType, pageDefinition, application, preview);
         }
@@ -45,14 +45,14 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         if (pageType == UI!ui::PageType#TABLE or (pageType == UI!ui::PageType#DASHBOARD and relationType.isCollection)) {
             //TABLE pages don't contain Link elements
         }
-    
+
         if (pageType == UI!ui::PageType#CUSTOM) {
-        
+
         }
     }
 }
 
-//creating view, create, update, delete actions 
+//creating view, create, update, delete actions
 operation UI!ui::Link createViewCreateUpdateDeleteActions(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
 
     self.createViewAction(relationType, pageDefinition, application, preview);
