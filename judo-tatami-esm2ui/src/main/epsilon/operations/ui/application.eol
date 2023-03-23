@@ -23,11 +23,11 @@ operation UI!ui::Application calculatePageActions(preview : Boolean) {
 operation UI!ui::Application clonePagesOfInheritedRelations() {
 
     var classTypes = self.dataElements.select(d | d.isKindOf(UI!ui::data::ClassType));
-    
+
     for (classType : UI!ui::data::ClassType in classTypes) {
         for (relation : UI!ui::data::RelationType in classType.relations) {
             if (relation.~originalRelation.isDefined() and relation.~originalRelation.eContainer() <> classType.~originalClass) {
-    
+
                 var viewPage = self.pages.selectOne(p | p.~originalRelation == relation.~originalRelation and p.pageType == UI!ui::PageType#VIEW);
                 if (viewPage.isDefined()) {
                     self.pages.add(viewPage.clonePage(classType, relation, "View"));
@@ -53,9 +53,9 @@ operation UI!ui::Application clonePagesOfInheritedRelations() {
 operation UI!ui::Application getExposedTransferObjects() : Set {
     var actor = self.dataElements.selectOne(d | d.isKindOf(UI!ui::data::ClassType) and d.isActor);
     var principal = self.dataElements.selectOne(d | d.isKindOf(UI!ui::data::ClassType) and d.isPrincipal);
-    
+
     var collected = new Set();
-    
+
     if (actor.isDefined()) {
         collected.add(actor);
         actor.collectExposedTransferObjects(collected);
@@ -68,7 +68,7 @@ operation UI!ui::Application getExposedTransferObjects() : Set {
 }
 
 operation UI!ui::Application removeUnexposedElements() {
-    
+
     var allReferenced = self.getExposedTransferObjects();
     var allClassTypes = self.dataElements.select(d | d.isKindOf(UI!ui::data::ClassType)).asSet();
     var unexposedClassTypes = allClassTypes.excludingAll(allReferenced);
@@ -95,7 +95,7 @@ operation UI!ui::Application setIsForCreateOrUpdateTypeFlag() {
     var classes = self.dataElements.select(e | e.isKindOf(UI!ui::data::ClassType) and e.isForCreateOrUpdateType);
     for (c in classes) {
         c.setIsForCreateOrUpdateTypeFlag();
-    }   
+    }
 }
 
 operation UI!ui::Application setIsOptionalFlag() {

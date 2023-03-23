@@ -2,7 +2,7 @@ operation ESM!esm::ui::Icon createIconImageFromIcon(application : UI!ui::Applica
     var ret : UI!ui::IconImage = new UI!ui::IconImage();
     ret.setVisualProperties(self, application, page);
     ret.sourceId = self.getID();
-    
+
     return ret;
 }
 
