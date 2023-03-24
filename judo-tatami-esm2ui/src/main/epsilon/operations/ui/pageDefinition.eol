@@ -7,7 +7,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", UI!ui::ActionType#PAGE));
         self.actions.add(mapSaveCreateAction(relationType, self, "Save", "save", UI!ui::ActionType#PAGE));
     }
-    
+
     if (self.pageType == UI!ui::PageType#UPDATE) {
         self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", UI!ui::ActionType#PAGE));
         self.actions.add(mapSaveEditAction(relationType, self, "Save", "save", UI!ui::ActionType#PAGE));
@@ -55,9 +55,9 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(action);
         }
     }
-    
+
     if (self.pageType == UI!ui::PageType#VIEW or (dashboard and not relationType.isCollection)) {
-        
+
         if (self.pageType == UI!ui::PageType#VIEW and (not relationType.isAccess or relationType.isCollection)) {
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", UI!ui::ActionType#PAGE));
         }
@@ -66,10 +66,10 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (relationType.getIsDeletable()) {
             self.actions.add(mapDeleteAction(relationType, self, "Delete", "delete_forever", UI!ui::ActionType#PAGE));
         }
-        
+
         if (relationType.getIsUpdatable()) {
             var action = mapEditAction(relationType, self, "Edit", "edit", UI!ui::ActionType#PAGE);
-            
+
             if (preview) {
                 action.target = application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD);
                 self.actions.add(action);
@@ -83,10 +83,10 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
                     log.warn("No update page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
                 }
             }
-            
+
         }
     }
-    
+
     if (self.pageType == UI!ui::PageType#TABLE or (dashboard and relationType.isCollection)) {
         if (relationType.isUndefined()) {
             throw "Table type have to be mapped to relation type";
@@ -101,7 +101,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (relationType.isFilterable) {
             self.actions.add(mapFilterAction(relationType, self, "Add Filter", "filter_alt", UI!ui::ActionType#PAGE));
         }
-        
+
         if (relationType.getIsCreatable()) {
             var action = mapCreateAction(relationType, self, "Create", "note_add", UI!ui::ActionType#PAGE);
             if (preview) {
@@ -118,7 +118,7 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
                 }
             }
         }
-        
+
         if (relationType.getIsClearable() and relationType.isCollection) {
             self.actions.add(mapClearAction(relationType, self, "Clear", "link_off", UI!ui::ActionType#PAGE));
         }
@@ -131,10 +131,10 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (relationType.getIsAddable()) {
             self.actions.add(mapAddAction(relationType, self, "Add", "add_link", UI!ui::ActionType#PAGE));
         }
-        
+
         //TODO: if data element of table is not relation type, data element is parameter type - review this case
     }
-    
+
     if (self.pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
         for (container in self.containers) {
             var buttonGroup : UI!ui::Flex = container.createGroupForInstanceActionButtons();
@@ -143,29 +143,29 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
             self.actions.add(action);
         }
     }
-    
+
     if (self.pageType == UI!ui::PageType#OPERATION_INPUT) {
         //TODO: allow generated buttons for input page as well
     }
-    
+
      if (self.pageType == UI!ui::PageType#CUSTOM) {
-        
+
     }
 }
 
 operation UI!ui::PageDefinition clonePage(classType : UI!ui::data::ClassType, relation : UI!ui::data::RelationType, anchor : String) : UI!ui::PageDefinition {
     var clone = ecoreUtil.copy(self);
-    
+
     var origButtons = self.getAllCallOperationActionButtonsOfPageDefinition();
     var clonedButtons = clone.getAllCallOperationActionButtonsOfPageDefinition();
-    
+
     for (button in origButtons) {
         var buttonFqName = button.getFQName();
         var clonedButton = clonedButtons.selectOne(a | buttonFqName.endsWith(a.getFQName()));
         clonedButton.action.~originalOperationForm = button.action.~originalOperationForm;
         clonedButton.action.~application = button.action.~application;
     }
-    
+
     clone.name = (esmUtils.getNamespaceElementFQName(classType.~originalClass) + "." + relation.~originalRelation.name).anchor(anchor);
     clone.dataElement = relation;
     clone.~original = self;
@@ -197,7 +197,7 @@ operation UI!ui::Container addCallOperationActionButtonsOfContainer(foundButtons
 
 operation UI!ui::PageDefinition updateRelationPageContent() {
     log.debug("Updating page definition: " + self.name);
-    
+
     for (container : UI!ui::PageContainer in self.containers) {
         container.updateInheritedReferences(self);
     }
@@ -218,8 +218,8 @@ operation UI!ui::PageDefinition isTablePage() : Boolean {
     if (dataElement.isDefined() and dataElement.isKindOf(UI!ui::data::RelationType)) {
         return self.pageType == UI!ui::PageType#TABLE or (self.pageType == UI!ui::PageType#DASHBOARD and dataElement.isCollection);
     }
-    return self.pageType == UI!ui::PageType#TABLE; 
-    
+    return self.pageType == UI!ui::PageType#TABLE;
+
     return false;
 }
 

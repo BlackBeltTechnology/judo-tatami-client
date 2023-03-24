@@ -15,28 +15,28 @@ operation ESM!esm::structure::ReferenceTypedElement mapViewPage(application : UI
 operation ESM!esm::structure::ReferenceTypedElement createViewPage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
 
     log.debug("Create page for relation for view: " + target.name + " (relation: " + self.fqName() + ")");
-    
+
     var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalRelation = self;
-    
+
     application.pages.add(page);
-    
+
     page.name = self.fqName().anchor("View");
     page.pageType = UI!ui::PageType#VIEW;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-    
+
     page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
-    
+
     if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-    	page.titleFrom = UI!ui::TitleFrom#LABEL;
+        page.titleFrom = UI!ui::TitleFrom#LABEL;
     } else {
-    	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+        page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
     }
-    
+
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-    	page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
+        page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();
@@ -49,7 +49,7 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.containers.add(pageContainer);
 
     pageContainer.children.add(target.view.map(application, page));
-    
+
     return page;
 }
 
@@ -63,19 +63,19 @@ operation ESM!esm::structure::ReferenceTypedElement mapCreatePage(application : 
 }
 
 operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    
+
     log.debug("Create page for relation for create: " + target.name + " (relation: " + self.fqName() + ")");
-    
+
     var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalRelation = self;
-    
+
     application.pages.add(page);
-    
+
     page.name = self.fqName().anchor("Create");
     page.pageType = UI!ui::PageType#CREATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-    
+
     page.label = target.form.label;
     page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.form.iconName);
@@ -103,30 +103,30 @@ operation ESM!esm::structure::ReferenceTypedElement mapUpdatePage(application : 
 }
 
 operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    
+
     log.debug("Create page for relation for update: " + target.name + " (relation: " + self.fqName() + ")");
-    
+
     var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalRelation = self;
-    
+
     application.pages.add(page);
-    
+
     page.name = self.fqName().anchor("Edit");
     page.pageType = UI!ui::PageType#UPDATE;
     page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-    
+
     page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
-    
+
     if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-    	page.titleFrom = UI!ui::TitleFrom#LABEL;
+        page.titleFrom = UI!ui::TitleFrom#LABEL;
     } else {
-    	page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+        page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
     }
-    
+
     if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-    	page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
+        page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
     }
 
     var pageContainer = new UI!ui::PageContainer();
@@ -139,7 +139,7 @@ operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application
     page.containers.add(pageContainer);
 
     pageContainer.children.add(target.view.map(application, page));
-    
+
     return page;
 }
 
@@ -150,18 +150,18 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
     }
 
     log.debug("Create page for relation for table: " + target.name + " (relation: " + self.fqName() + ")");
-    
+
     page = new UI!ui::PageDefinition();
     page.~application = application;
     page.~originalRelation = self;
-    
+
     application.pages.add(page);
-    
+
     page.name = self.fqName().anchor("Table");
     page.pageType = UI!ui::PageType#TABLE;
     var relation = self.mapRelationType(application, self.eContainer.mapClassType(application));
     page.dataElement = relation;
-    
+
     page.label = target.table.label;
     page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.table.iconName);
@@ -182,12 +182,12 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
     flex.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
     flex.col = applicationColumns.asReal();
     pageContainer.children.add(flex);
-    
+
     if (target.isTableDefined()) {
         var table = target.table.createTableFromTransferObjectTable(application, relation, page);
         flex.children.add(table);
     }
-    
+
     return page;
 }
 
@@ -204,7 +204,7 @@ operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() 
 }
 
 operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined() 
+    return self.target.mapping.isDefined()
         and self.isDeleteAllowed()
         and (self.lower < self.upper or self.upper == -1);
 }
@@ -214,7 +214,7 @@ operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
 }
 
 operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined() 
+    return self.target.mapping.isDefined()
         and self.isDeleteAllowed()
         and (self.lower < self.upper or self.upper == -1)
         and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;

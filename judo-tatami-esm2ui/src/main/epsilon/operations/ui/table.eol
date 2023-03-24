@@ -10,19 +10,19 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         if (pageType == UI!ui::PageType#VIEW or
             (pageType == UI!ui::PageType#DASHBOARD and not relationType.isCollection) or
             (pageType == UI!ui::PageType#OPERATION_OUTPUT and isMappedOperationTarget)) {
-            
+
             self.createViewUpdateDeleteActions(relationType, pageDefinition, application, preview);
             self.addCallOperationActions(relationType, pageDefinition, application, preview);
-            
+
             if (relationType.getIsCreatable()){
                  self.createCreateAction(relationType, pageDefinition, application, preview);
             }
-            
+
             if (allRowActions) {
                 self.createRemoveAddClearActions(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#CREATE) {
             if (not self.disabled) {
                 self.createRemoveAction(relationType, pageDefinition);
@@ -30,7 +30,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
                 self.createAddAction(relationType, pageDefinition);
             }
         }
-        
+
         if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
             if (not self.disabled) {
                 self.createRemoveAddClearActions(relationType, pageDefinition);
@@ -48,20 +48,20 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         if (pageType == UI!ui::PageType#OPERATION_OUTPUT and not isMappedOperationTarget) {
             self.createViewAction(relationType, pageDefinition, application, preview);
         }
-        
+
         // **** CREATE/UPDATE: view, update, delete, remove (create, add, set buttons are created for the Table Page - see 'pageDefinition.eol') ****
         if (pageType == UI!ui::PageType#TABLE or (pageType == UI!ui::PageType#DASHBOARD and relationType.isCollection)) {
-            
+
             self.createViewUpdateDeleteActions(relationType, pageDefinition, application, preview);
             self.addCallOperationActions(relationType, pageDefinition, application, preview);
-            
+
             if (relationType.getIsRemovable()) {
                 self.createRemoveAction(relationType, pageDefinition);
             }
         }
-    
+
         if (pageType == UI!ui::PageType#CUSTOM) {
-        
+
         }
     }
 }
@@ -227,32 +227,32 @@ operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex 
     wrapper.stretch = self.stretch;
     self.stretch = UI!ui::Stretch#BOTH;
     wrapper.~wrapper = true;
-    
+
     if (not isInTablePage and (self.isLabeled() or self.hasIcon())) {
         var label : UI!ui::Label = new UI!ui::Label();
         label.row = 1d;
         label.col = self.col;
         label.stretch = UI!ui::Stretch#HORIZONTAL;
-        label.name = self.name.anchor("Label"); 
-        
+        label.name = self.name.anchor("Label");
+
         if (self.isLabeled()) {
             label.label = self.label;
             label.labelMargin = new UI!ui::Margin();
         }
-        
+
         if (self.hasIcon()) {
             var icon : UI!ui::Icon = new UI!ui::Icon();
             icon.name = self.icon.name;
             label.icon = icon;
             label.iconMargin = new UI!ui::Margin();
         }
-        
+
         wrapper.row = self.row + 1d;
         wrapper.children.add(label);
     }
 
     wrapper.children.add(self);
-    
+
     return wrapper;
 }
 

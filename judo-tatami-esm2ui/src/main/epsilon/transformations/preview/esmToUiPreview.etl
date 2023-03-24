@@ -11,7 +11,7 @@ post {
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.calculatePageActions(true);
     }
-    
+
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         uiUtils.organizeApplication(application, "mobile", 4, 56);
         uiUtils.organizeApplication(application, "tablet", 8, 56);

@@ -23,7 +23,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
     }
 
     clazz.operations.add(operationType);
-    
+
     if (self.input.isDefined()) {
         var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
         type.name = self.input.name;
@@ -32,7 +32,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
         type.isOptional = (self.input.lower == 0);
         type.target = targetClass;
         operationType.input = type;
-        
+
         operationType.input.isOrderable =
             self.input.target.mapping.isDefined() and
                     self.input.target.getAllAttributes().exists(a |
@@ -57,9 +57,9 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
                         a.dataType.isKindOf(ESM!EnumerationType) or
                         a.dataType.isKindOf(ESM!TimestampType) or
                         a.dataType.isKindOf(ESM!TimeType)));
-        
+
     }
-    
+
     if (self.output.isDefined()) {
         var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
         type.name = self.output.name;
@@ -79,7 +79,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
             type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
         }
     }
-    
+
     if (not self.faults.isEmpty()) {
         for (f in self.faults) {
             var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
