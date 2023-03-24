@@ -11,12 +11,12 @@ operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI
 operation createBooleanOperationEnumeration(application : UI!ui::Application) : UI!ui::data::EnumerationType {
     var type = new UI!ui::data::EnumerationType();
     type.name = "_BooleanOperation";
-    
+
     var equals = new UI!ui::data::EnumerationMember();
     equals.ordinal = 0;
     equals.name = "equals";
     type.members.add(equals);
-    
+
     application.dataTypes.add(type);
     return type;
 }
@@ -24,7 +24,7 @@ operation createBooleanOperationEnumeration(application : UI!ui::Application) : 
 operation createNumericOperationEnumeration(application : UI!ui::Application) : UI!ui::data::EnumerationType {
     var type = new UI!ui::data::EnumerationType();
     type.name = "_NumericOperation";
-    
+
     var lessThan = new UI!ui::data::EnumerationMember();
     lessThan.ordinal = 0;
     lessThan.name = "lessThan";
@@ -54,7 +54,7 @@ operation createNumericOperationEnumeration(application : UI!ui::Application) : 
     notEqual.ordinal = 5;
     notEqual.name = "notEqual";
     type.members.add(notEqual);
-    
+
     application.dataTypes.add(type);
     return type;
 }
@@ -62,7 +62,7 @@ operation createNumericOperationEnumeration(application : UI!ui::Application) : 
 operation createEnumerationOperationEnumeration(application : UI!ui::Application) : UI!ui::data::EnumerationType {
     var type = new UI!ui::data::EnumerationType();
     type.name = "_EnumerationOperation";
-    
+
     var equals = new UI!ui::data::EnumerationMember();
     equals.ordinal = 0;
     equals.name = "equals";
@@ -72,7 +72,7 @@ operation createEnumerationOperationEnumeration(application : UI!ui::Application
     notEquals.ordinal = 1;
     notEquals.name = "notEquals";
     type.members.add(notEquals);
-    
+
     application.dataTypes.add(type);
     return type;
 }
@@ -80,7 +80,7 @@ operation createEnumerationOperationEnumeration(application : UI!ui::Application
 operation createStringOperationEnumeration(application : UI!ui::Application) : UI!ui::data::EnumerationType {
     var type = new UI!ui::data::EnumerationType();
     type.name = "_StringOperation";
-    
+
     var lessThan = new UI!ui::data::EnumerationMember();
     lessThan.ordinal = 0;
     lessThan.name = "lessThan";
@@ -110,7 +110,7 @@ operation createStringOperationEnumeration(application : UI!ui::Application) : U
     notEqual.ordinal = 5;
     notEqual.name = "notEqual";
     type.members.add(notEqual);
-    
+
     var matches = new UI!ui::data::EnumerationMember();
     matches.ordinal = 6;
     matches.name = "matches";
@@ -120,7 +120,7 @@ operation createStringOperationEnumeration(application : UI!ui::Application) : U
     like.ordinal = 7;
     like.name = "like";
     type.members.add(like);
-    
+
     application.dataTypes.add(type);
     return type;
 }

@@ -3,7 +3,7 @@ import "../../../../operations/_importAll.eol";
 rule Application
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::Application {
-        guard: s.kind = ESM!esm::accesspoint::ActorKind#HUMAN 
+        guard: s.kind = ESM!esm::accesspoint::ActorKind#HUMAN
 
         t.~originalActorType = s;
 
@@ -43,11 +43,11 @@ rule Application
 
             t.authentication = authentication;
         }
-        
+
         var exposedRelations : Set = s.getExposedRelations();
-        
+
         log.debug("Relations: " + exposedRelations.collect(r | r.fqName()));
-       
+
         for (relation in exposedRelations) {
             if (relation.target.view.isDefined()) {
                 relation.mapViewPage(t, relation.target);
@@ -62,7 +62,7 @@ rule Application
                 }
             }
 
-            if (relation.target.isTableDefined() and ((not relation.isTypeOf(ESM!esm::accesspoint::Access) and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) 
+            if (relation.target.isTableDefined() and ((not relation.isTypeOf(ESM!esm::accesspoint::Access) and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION)
                 or (relation.isTypeOf(ESM!esm::accesspoint::Access) and relation.upper <> 1))) {
                 relation.mapTablePage(t, relation.target);
             }
