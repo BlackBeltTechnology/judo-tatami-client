@@ -81,6 +81,11 @@ operation UI!ui::Application removeUnexposedElements() {
                                             or unexposedInputs.contains(p.dataElement)
                                             or unexposedOutputs.contains(p.dataElement)).asSet();
 
+    pagesToRemove.addAll(self.pages.select(p | p.dataElement.isKindOf(UI!ui::data::ReferenceType) and (p.getIsPageTypeView() or p.getIsPageTypeUpdate() or p.getIsPageTypeTable) and (
+                                               p.containers.get(0).children.isEmpty()
+                                               or (p.containers.get(0).children.get(0).isKindOf(UI!ui::Flex) and p.containers.get(0).children.get(0).children.isEmpty())
+                                           )));
+
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
     self.pages.removeAll(pagesToRemove);
     for (c in pagesToRemove) {
@@ -88,6 +93,20 @@ operation UI!ui::Application removeUnexposedElements() {
     }
     for (c in unexposedClassTypes) {
         ecoreUtil.remove(c);
+    }
+
+    var actionsToRemove = new List();
+
+    for (page in self.pages) {
+        for (action in page.actions) {
+            if (action.isKindOf(UI!ui::ViewAction) and pagesToRemove.includes(action.target)) {
+                actionsToRemove.add(action);
+            }
+        }
+    }
+
+    for (a in actionsToRemove) {
+        ecoreUtil.remove(a);
     }
 }
 
