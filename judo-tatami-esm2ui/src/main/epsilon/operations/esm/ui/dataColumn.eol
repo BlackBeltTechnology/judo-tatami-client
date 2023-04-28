@@ -8,6 +8,10 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
     column.createIconForLabeledElement(self.iconName);
     column.attributeType = attributeType;
 
+    if (self.width.isDefined()) {
+        column.width = self.width;
+    }
+
     if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
         column.sort = UI!ui::Sort#NONE;
     } else {
