@@ -26,6 +26,7 @@ import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.ui.*;
@@ -37,6 +38,7 @@ import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.epsilon.common.util.UriUtil;
+import org.eclipse.epsilon.emc.emf.EmfModel;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -93,6 +95,9 @@ public class Esm2Ui {
 
         @Builder.Default
         LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
 
@@ -109,6 +114,12 @@ public class Esm2Ui {
 
         EtlExecutionContext etlExecutionContext;
         try {
+            WrappedEmfModelContext esmModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("ESM")
+                    .resource(parameter.esmModel.getResource())
+                    .build();
+
             // Execution context
             ExecutionContext executionContext = executionContextBuilder()
                     .log(log)
@@ -137,8 +148,15 @@ public class Esm2Ui {
             // run the model / metadata loading
             executionContext.load();
 
+            // Use cache
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            }
+
             etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
+                    .parallel(parameter.parallel)
                     .build();
 
             // Transformation script
