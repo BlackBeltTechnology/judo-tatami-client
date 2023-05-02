@@ -53,6 +53,9 @@ public class DefaultClientWorkflowSetupParameters {
     private Boolean runInParallel = true;
 
     @Builder.Default
+    private Boolean useCache = false;
+
+    @Builder.Default
     private Boolean enableMetrics = true;
 
     @Builder.Default
