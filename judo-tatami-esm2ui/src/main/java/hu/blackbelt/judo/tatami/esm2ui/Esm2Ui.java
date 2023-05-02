@@ -95,6 +95,9 @@ public class Esm2Ui {
 
         @Builder.Default
         LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
+
+        @Builder.Default
+        boolean useCache = false;
     }
 
 
@@ -146,11 +149,14 @@ public class Esm2Ui {
             executionContext.load();
 
             // Use cache
-            ((EmfModel) executionContext.getProjectModelRepository()
-                    .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            if (parameter.useCache) {
+                ((EmfModel) executionContext.getProjectModelRepository()
+                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            }
 
             etlExecutionContext = etlExecutionContextBuilder()
                     .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
+                    .parallel(parameter.parallel)
                     .build();
 
             // Transformation script
