@@ -1,6 +1,7 @@
 {{# each container.tables as |table| }}
     {{# with table.dataElement as |targetRelation| }}
         {{# if (getDefaultSortColumn table) }}
+            {{# unless table.dataElement.isRelationKindAssociation }}
                 /// Aggregate table sorting variables init with default values
                 SortSettings {{ variable table.dataElement.name }}SortSettings = pageStore.tableService.loadSortingUsingFallback('{{ fqClass page.name }}{{ fqClass targetRelation.name }}',
                     sortColumnIndex: pageConfig.{{ fqVariable targetRelation.name }}TableConfig.sortColumnIndex,
@@ -11,6 +12,7 @@
                 pageStore.{{ fqVariable targetRelation.name }}SortColumnIndex = {{ variable table.dataElement.name }}SortSettings.sortColumnIndex; // TODO: JNG-2716
                 pageStore.{{ fqVariable targetRelation.name }}SortColumnName = {{ variable table.dataElement.name }}SortSettings.sortColumnName; // TODO: JNG-2716
                 pageStore.{{ fqVariable targetRelation.name }}SortAsc = {{ variable table.dataElement.name }}SortSettings.sortAsc; // TODO: JNG-2716
+            {{/ unless }}
         {{/ if }}
     {{/ with }}
 {{/ each }}

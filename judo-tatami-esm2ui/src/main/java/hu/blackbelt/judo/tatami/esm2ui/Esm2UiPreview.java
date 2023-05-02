@@ -69,10 +69,10 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel) throws Exception {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               allRowActions, uiModel, bufferedLog,
+                                               uiModel, bufferedLog,
                                                calculateEsm2UiPreviewTransformationScriptURI());
         }
     }
@@ -87,8 +87,8 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel, Log log) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, allRowActions, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, Log log) throws Exception {
+        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
     }
 
     /**
@@ -101,10 +101,10 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel, URI scriptDir) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, URI scriptDir) throws Exception {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               allRowActions, uiModel, bufferedLog, scriptDir);
+                                               uiModel, bufferedLog, scriptDir);
         }
     }
 
@@ -119,7 +119,7 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel, Log log, URI scriptDir) throws Exception {
+            UiModel uiModel, Log log, URI scriptDir) throws Exception {
 
         Set<PageDefinition> previewPage = new HashSet<>();
 
@@ -146,7 +146,6 @@ public class Esm2UiPreview {
                         .put("applicationColumns", applicationColumns)
                         .put("previewElement", previewElement)
                         .put("previewPage", previewPage)
-                        .put("allRowActions", allRowActions)
                         .build())
                 .build();
 

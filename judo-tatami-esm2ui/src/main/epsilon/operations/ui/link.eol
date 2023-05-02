@@ -13,9 +13,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
 
             self.createViewCreateUpdateDeleteActions(relationType, pageDefinition, application, preview);
 
-            if (allRowActions) {
-                self.createSetUnsetActions(relationType, pageDefinition);
-            }
+            self.createSetUnsetActions(relationType, pageDefinition);
         }
 
         if (pageType == UI!ui::PageType#CREATE) {

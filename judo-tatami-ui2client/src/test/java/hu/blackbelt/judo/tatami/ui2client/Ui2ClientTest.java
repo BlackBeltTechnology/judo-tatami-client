@@ -65,7 +65,6 @@ public class Ui2ClientTest {
                 .esmModel(esmModel)
                 .uiModel(uiModel)
                 .applicationType("desktop")
-                .allRowActions(true)
                 .applicationColumns(12)
                 .build());
     }

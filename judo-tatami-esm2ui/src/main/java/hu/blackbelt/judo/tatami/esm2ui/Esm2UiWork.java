@@ -49,9 +49,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
         @Builder.Default
         Integer applicationColumns = 12;
 
-        @Builder.Default
-        Boolean allRowActions = false;
-
         Log log;
 
         @Builder.Default
@@ -113,7 +110,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                           .uiModel(uiModel)
                                           .applicationType(workParam.applicationType)
                                           .applicationColumns(workParam.applicationColumns)
-                                          .allRowActions(workParam.allRowActions)
                                           .log(log)
                                           .scriptDir(transformationScriptRoot)
                                           .createTrace(workParam.createTrace)
