@@ -5,7 +5,13 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
     var isMappedOperationTarget = pageDefinition.getOperationParameterType().isDefined() and pageDefinition.getOperationParameterType().target.isMapped;
 
     if (relationType.isDefined()) {
-        self.createRefreshRelationAction(relationType, pageDefinition);
+        if (relationType.relationKind = UI!ui::data::RelationKind#ASSOCIATION and (
+                pageType == UI!ui::PageType#VIEW
+             or pageType == UI!ui::PageType#DASHBOARD
+             or pageType == UI!ui::PageType#OPERATION_OUTPUT
+        )) {
+            self.createRefreshRelationAction(relationType, pageDefinition);
+        }
 
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
         if (pageType == UI!ui::PageType#VIEW or
