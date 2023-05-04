@@ -11,6 +11,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
              or pageType == UI!ui::PageType#OPERATION_OUTPUT
         )) {
             self.createRefreshRelationAction(relationType, pageDefinition);
+            self.createFilterRelationAction(relationType, pageDefinition);
         }
 
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
@@ -111,6 +112,14 @@ operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType,
 //adding refresh action to table
 operation UI!ui::Table createRefreshRelationAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapRefreshRelationAction(relationType, pageDefinition, "RefreshRelation", "refresh", UI!ui::ActionType#TABLE);
+    action.definedOn = self;
+    pageDefinition.actions.add(action);
+    self.actions.add(action);
+}
+
+//adding filter action to table
+operation UI!ui::Table createFilterRelationAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
+    var action = mapFilterRelationAction(relationType, pageDefinition, "Add Filter", "filter_alt", UI!ui::ActionType#TABLE);
     action.definedOn = self;
     pageDefinition.actions.add(action);
     self.actions.add(action);

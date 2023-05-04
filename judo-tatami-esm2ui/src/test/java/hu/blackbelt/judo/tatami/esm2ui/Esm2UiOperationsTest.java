@@ -268,11 +268,12 @@ public class Esm2UiOperationsTest {
         assertTrue(pageActions.stream().anyMatch(a -> a instanceof EditAction && a.getDataElement().equals(uiAccess.get())));
         assertTrue(pageActions.stream().anyMatch(a -> a instanceof RefreshAction && a.getDataElement().equals(uiAccess.get())));
 
-        assertEquals(4, tableActions.size());
+        assertEquals(5, tableActions.size());
         assertTrue(tableActions.stream().anyMatch(a -> a instanceof CreateAction && a.getDataElement().equals(uiRelation4.get())));
         assertTrue(tableActions.stream().anyMatch(a -> a instanceof RefreshRelationAction && a.getDataElement().equals(uiRelation6.get())));
         assertTrue(tableActions.stream().anyMatch(a -> a instanceof AddAction && a.getDataElement().equals(uiRelation6.get())));
         assertTrue(tableActions.stream().anyMatch(a -> a instanceof ClearAction && a.getDataElement().equals(uiRelation6.get())));
+        assertTrue(tableActions.stream().anyMatch(a -> a instanceof RefreshRelationAction && a.getDataElement().equals(uiRelation6.get())));
         assertEquals(5, rowActions.size());
         assertTrue(rowActions.stream().anyMatch(a -> a instanceof ViewAction && a.getDataElement().equals(uiRelation4.get())));
         assertTrue(rowActions.stream().anyMatch(a -> a instanceof DeleteAction && a.getDataElement().equals(uiRelation4.get())));
@@ -289,7 +290,7 @@ public class Esm2UiOperationsTest {
         assertTrue(buttonActions.stream().anyMatch(a -> a instanceof NavigationToPageAction && a.getDataElement().equals(uiRelation2.get())));
         assertTrue(buttonActions.stream().anyMatch(a -> a instanceof NavigationToPageAction && a.getDataElement().equals(uiRelation3.get())));
 
-        assertEquals(20, e1ViewPage.get().getActions().size());
+        assertEquals(21, e1ViewPage.get().getActions().size());
 
         final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.CREATE) && p.getDataElement().getName().equals(access1.getName())).findAny();

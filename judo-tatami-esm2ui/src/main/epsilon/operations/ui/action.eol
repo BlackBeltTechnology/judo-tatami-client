@@ -136,6 +136,18 @@ operation createRefreshRelationAction(dataElement : UI!ui::data::DataElement, la
        return ret;
 }
 
+//filter
+operation mapFilterRelationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::FilterRelationAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterRelationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       return action.isDefined() ? action : createFilterRelationAction(dataElement, label, icon, type);
+}
+
+operation createFilterRelationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::FilterRelationAction {
+       var ret = new UI!ui::FilterRelationAction();
+       ret.setActionData(dataElement, label, icon, type);
+       return ret;
+}
+
 //remove
 operation mapRemoveAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::RemoveAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RemoveAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
