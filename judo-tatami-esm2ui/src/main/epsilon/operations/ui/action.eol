@@ -124,6 +124,17 @@ operation createAddAction(dataElement : UI!ui::data::DataElement, label: String,
        return ret;
 }
 
+//refresh
+operation mapRefreshRelationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::RefreshRelationAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RefreshRelationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       return action.isDefined() ? action : createRefreshRelationAction(dataElement, label, icon, type);
+}
+
+operation createRefreshRelationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::RefreshRelationAction {
+       var ret = new UI!ui::RefreshRelationAction();
+       ret.setActionData(dataElement, label, icon, type);
+       return ret;
+}
 
 //remove
 operation mapRemoveAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::RemoveAction {
@@ -270,6 +281,9 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     }
     if (self.isKindOf(UI!ui::AddAction)) {
         actionName = "Add";
+    }
+    if (self.isKindOf(UI!ui::RefreshRelationAction)) {
+        actionName = "RefreshRelation";
     }
     if (self.isKindOf(UI!ui::RemoveAction)) {
         actionName = "Remove";

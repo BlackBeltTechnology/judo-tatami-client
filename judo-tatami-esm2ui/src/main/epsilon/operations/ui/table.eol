@@ -5,6 +5,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
     var isMappedOperationTarget = pageDefinition.getOperationParameterType().isDefined() and pageDefinition.getOperationParameterType().target.isMapped;
 
     if (relationType.isDefined()) {
+        self.createRefreshRelationAction(relationType, pageDefinition);
 
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
         if (pageType == UI!ui::PageType#VIEW or
@@ -96,6 +97,14 @@ operation UI!ui::Table createClearAction(relationType : UI!ui::data::RelationTyp
 //adding add action to table
 operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapAddAction(relationType, pageDefinition, "Add", "add_link", UI!ui::ActionType#TABLE);
+    action.definedOn = self;
+    pageDefinition.actions.add(action);
+    self.actions.add(action);
+}
+
+//adding refresh action to table
+operation UI!ui::Table createRefreshRelationAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
+    var action = mapRefreshRelationAction(relationType, pageDefinition, "RefreshRelation", "refresh", UI!ui::ActionType#TABLE);
     action.definedOn = self;
     pageDefinition.actions.add(action);
     self.actions.add(action);
