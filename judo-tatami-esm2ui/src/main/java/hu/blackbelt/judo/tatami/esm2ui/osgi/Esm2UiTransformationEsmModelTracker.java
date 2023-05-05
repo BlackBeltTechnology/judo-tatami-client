@@ -69,7 +69,7 @@ public class Esm2UiTransformationEsmModelTracker extends AbstractModelTracker<Es
 
         try {
             // TODO: Handling application type and columns
-        uiModel = esm2UiTransformationService.install(esmModel, "default", 12, false);
+        uiModel = esm2UiTransformationService.install(esmModel, "default", 12);
             log.info("Registering model: " + uiModel);
             ServiceRegistration<UiModel> modelServiceRegistration =
                     componentContext.getBundleContext()

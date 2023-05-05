@@ -34,6 +34,7 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -199,8 +200,11 @@ public class Esm2UiOperationsTest {
         OneWayRelationMember relation5 = newOneWayRelationMemberBuilder().withName("e3s_singleContainment").withTargetDefinedCRUD(false)
                 .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(1)
                 .withRelationKind(RelationKind.COMPOSITION).withMemberType(MemberType.STORED).build();
+        OneWayRelationMember relation6 = newOneWayRelationMemberBuilder().withName("e3s_lazy_assoc").withTargetDefinedCRUD(false)
+                .withCreateable(false).withUpdateable(false).withDeleteable(false).withTarget(e3).withUpper(-1)
+                .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
 
-        useEntityType(e1).withRelations(relation, relation2, relation3, relation4, relation5).build();
+        useEntityType(e1).withRelations(relation, relation2, relation3, relation4, relation5, relation6).build();
 
         Access access1 = newAccessBuilder().withName("e1")
                 .withTarget(e1)
@@ -221,6 +225,13 @@ public class Esm2UiOperationsTest {
 
         esmModel.addContent(model);
 
+        esmModel.getEsmModelResourceSupport().getStreamOfEsmUiTabularReferenceField()
+                .filter(c -> c.getName().equals("e3s_lazy_assoc"))
+                .forEach(t -> {
+                    t.setRepresentationComponent("table");
+                    t.setTargetDefinedTabular(false);
+                });
+
         transform();
 
         final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
@@ -238,6 +249,8 @@ public class Esm2UiOperationsTest {
         assertTrue(uiRelation4.isPresent());
         final Optional<RelationType> uiRelation5 = allUi(RelationType.class).filter(r -> r.getName().equals(relation5.getName())).findAny();
         assertTrue(uiRelation5.isPresent());
+        final Optional<RelationType> uiRelation6 = allUi(RelationType.class).filter(r -> r.getName().equals(relation6.getName())).findAny();
+        assertTrue(uiRelation6.isPresent());
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
@@ -255,9 +268,13 @@ public class Esm2UiOperationsTest {
         assertTrue(pageActions.stream().anyMatch(a -> a instanceof EditAction && a.getDataElement().equals(uiAccess.get())));
         assertTrue(pageActions.stream().anyMatch(a -> a instanceof RefreshAction && a.getDataElement().equals(uiAccess.get())));
 
-        assertEquals(1, tableActions.size());
+        assertEquals(5, tableActions.size());
         assertTrue(tableActions.stream().anyMatch(a -> a instanceof CreateAction && a.getDataElement().equals(uiRelation4.get())));
-        assertEquals(3, rowActions.size());
+        assertTrue(tableActions.stream().anyMatch(a -> a instanceof RefreshRelationAction && a.getDataElement().equals(uiRelation6.get())));
+        assertTrue(tableActions.stream().anyMatch(a -> a instanceof AddAction && a.getDataElement().equals(uiRelation6.get())));
+        assertTrue(tableActions.stream().anyMatch(a -> a instanceof ClearAction && a.getDataElement().equals(uiRelation6.get())));
+        assertTrue(tableActions.stream().anyMatch(a -> a instanceof RefreshRelationAction && a.getDataElement().equals(uiRelation6.get())));
+        assertEquals(5, rowActions.size());
         assertTrue(rowActions.stream().anyMatch(a -> a instanceof ViewAction && a.getDataElement().equals(uiRelation4.get())));
         assertTrue(rowActions.stream().anyMatch(a -> a instanceof DeleteAction && a.getDataElement().equals(uiRelation4.get())));
         assertTrue(rowActions.stream().anyMatch(a -> a instanceof EditAction && a.getDataElement().equals(uiRelation4.get())));
@@ -273,7 +290,7 @@ public class Esm2UiOperationsTest {
         assertTrue(buttonActions.stream().anyMatch(a -> a instanceof NavigationToPageAction && a.getDataElement().equals(uiRelation2.get())));
         assertTrue(buttonActions.stream().anyMatch(a -> a instanceof NavigationToPageAction && a.getDataElement().equals(uiRelation3.get())));
 
-        assertEquals(15, e1ViewPage.get().getActions().size());
+        assertEquals(21, e1ViewPage.get().getActions().size());
 
         final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
                 .filter(p -> p.getPageType().equals(PageType.CREATE) && p.getDataElement().getName().equals(access1.getName())).findAny();

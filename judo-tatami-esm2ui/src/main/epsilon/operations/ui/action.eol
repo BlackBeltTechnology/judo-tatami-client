@@ -115,7 +115,9 @@ operation createViewAction(dataElement : UI!ui::data::DataElement, label: String
 //add
 operation mapAddAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::AddAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::AddAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createAddAction(dataElement, label, icon, type);
+       var result = action.isDefined() ? action : createAddAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
 }
 
 operation createAddAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::AddAction {
@@ -124,11 +126,38 @@ operation createAddAction(dataElement : UI!ui::data::DataElement, label: String,
        return ret;
 }
 
+//refresh
+operation mapRefreshRelationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::RefreshRelationAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RefreshRelationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       return action.isDefined() ? action : createRefreshRelationAction(dataElement, label, icon, type);
+}
+
+operation createRefreshRelationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::RefreshRelationAction {
+       var ret = new UI!ui::RefreshRelationAction();
+       ret.setActionData(dataElement, label, icon, type);
+       return ret;
+}
+
+//filter
+operation mapFilterRelationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::FilterRelationAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterRelationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       var result = action.isDefined() ? action : createFilterRelationAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
+}
+
+operation createFilterRelationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::FilterRelationAction {
+       var ret = new UI!ui::FilterRelationAction();
+       ret.setActionData(dataElement, label, icon, type);
+       return ret;
+}
 
 //remove
 operation mapRemoveAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::RemoveAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::RemoveAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createRemoveAction(dataElement, label, icon, type);
+       var result = action.isDefined() ? action : createRemoveAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
 }
 
 operation createRemoveAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::RemoveAction {
@@ -164,7 +193,9 @@ operation createSetAction(dataElement : UI!ui::data::DataElement, label: String,
 //clear
 operation mapClearAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::ClearAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::ClearAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createClearAction(dataElement, label, icon, type);
+       var result = action.isDefined() ? action : createClearAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
 }
 
 operation createClearAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::ClearAction {
@@ -200,7 +231,9 @@ operation createRefreshAction(dataElement : UI!ui::data::DataElement, label: Str
 //filter
 operation mapFilterAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::FilterAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createFilterAction(dataElement, label, icon, type);
+       var result = action.isDefined() ? action : createFilterAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
 }
 
 operation createFilterAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::FilterAction {
@@ -270,6 +303,9 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     }
     if (self.isKindOf(UI!ui::AddAction)) {
         actionName = "Add";
+    }
+    if (self.isKindOf(UI!ui::RefreshRelationAction)) {
+        actionName = "RefreshRelation";
     }
     if (self.isKindOf(UI!ui::RemoveAction)) {
         actionName = "Remove";

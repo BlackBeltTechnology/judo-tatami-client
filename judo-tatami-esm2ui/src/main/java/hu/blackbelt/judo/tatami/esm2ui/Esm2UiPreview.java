@@ -32,15 +32,18 @@ import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
+import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.DataElement;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.eclipse.emfcloud.jackson.module.EMFModule;
 import org.eclipse.emfcloud.jackson.resource.JsonUuidResource;
 import org.eclipse.epsilon.common.util.UriUtil;
@@ -69,10 +72,10 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel) throws Exception {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               allRowActions, uiModel, bufferedLog,
+                                               uiModel, bufferedLog,
                                                calculateEsm2UiPreviewTransformationScriptURI());
         }
     }
@@ -87,8 +90,8 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel, Log log) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, allRowActions, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, Log log) throws Exception {
+        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
     }
 
     /**
@@ -101,10 +104,10 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, boolean allRowActions, UiModel uiModel, URI scriptDir) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, URI scriptDir) throws Exception {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               allRowActions, uiModel, bufferedLog, scriptDir);
+                                               uiModel, bufferedLog, scriptDir);
         }
     }
 
@@ -119,7 +122,7 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns,
-            boolean allRowActions, UiModel uiModel, Log log, URI scriptDir) throws Exception {
+            UiModel uiModel, Log log, URI scriptDir) throws Exception {
 
         Set<PageDefinition> previewPage = new HashSet<>();
 
@@ -146,7 +149,6 @@ public class Esm2UiPreview {
                         .put("applicationColumns", applicationColumns)
                         .put("previewElement", previewElement)
                         .put("previewPage", previewPage)
-                        .put("allRowActions", allRowActions)
                         .build())
                 .build();
 
@@ -207,6 +209,35 @@ public class Esm2UiPreview {
                       } else {
                           mapper.writeValue(gen, ((DataElement)value).getName());
                       }
+                  } else if (superTypeNames.contains("Action")) {
+                      Action action = (Action) value;
+                      Map<String, Object> map  = new HashMap<>();
+                      map.put("eClass", EcoreUtil.getURI(action.eClass()).toString());
+                      map.put("@id", getXMIID(action));
+                      map.put("label", action.getLabel());
+                      map.put("name", action.getName());
+                      map.put("dataElement", action.getDataElement().getName());
+                      map.put("confirmationType", action.getConfirmationType().getName());
+                      map.put("type", action.getType().getName());
+
+                      if (action.getDataElement() instanceof RelationType) {
+                          RelationType relationType = (RelationType) action.getDataElement();
+                          map.put("isTransient", relationType.getIsMemberTypeTransient());
+                      }
+
+                      if (action.getIcon() != null) {
+                          Map<String, Object> iconMap  = new HashMap<>();
+                          iconMap.put("@id", getXMIID(action.getIcon()));
+                          iconMap.put("name", action.getIcon().getName());
+
+                          map.put("icon", iconMap);
+                      }
+
+                      if (action.getDefinedOn() != null) {
+                          map.put("definedOn", getXMIID(action.getDefinedOn()));
+                      }
+
+                      mapper.writeValue(gen, map);
                   } else if (value.eClass().getName().equals("PageDefinition")) {
                       mapper.writeValue(gen, ((PageDefinition)value).getName());
                   } else {
@@ -220,5 +251,12 @@ public class Esm2UiPreview {
         resource.getContents().add(page);
 
         return mapper.writeValueAsString(resource);
+    }
+
+    public static String getXMIID(EObject element) {
+        if (element.eResource() instanceof  XMIResource) {
+            return ((XMIResource)element.eResource()).getID(element);
+        }
+        return ((JsonUuidResource) element.eResource()).getID(element);
     }
 }

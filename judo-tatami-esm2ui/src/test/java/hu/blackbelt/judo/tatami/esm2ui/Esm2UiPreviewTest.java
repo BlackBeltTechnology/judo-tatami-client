@@ -112,7 +112,7 @@ public class Esm2UiPreviewTest {
         validateEsmTestModel();
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getViewForTest(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getViewForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getViewForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getViewForTest().getName());
@@ -131,7 +131,7 @@ public class Esm2UiPreviewTest {
         validateEsmTestModel();
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getFormForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getFormForTest().getName());
@@ -151,7 +151,7 @@ public class Esm2UiPreviewTest {
         validateEsmTestModel();
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getTableForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getTableForTest().getName());
@@ -179,7 +179,7 @@ public class Esm2UiPreviewTest {
 
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
         savePrettyJson(json, testName);
@@ -203,7 +203,7 @@ public class Esm2UiPreviewTest {
 
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
         savePrettyJson(json, testName);
@@ -227,7 +227,7 @@ public class Esm2UiPreviewTest {
 
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
         savePrettyJson(json, testName);
@@ -303,7 +303,7 @@ public class Esm2UiPreviewTest {
 
         String json;
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, view, "default", 12, false, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, view, "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
         savePrettyJson(json, testName);

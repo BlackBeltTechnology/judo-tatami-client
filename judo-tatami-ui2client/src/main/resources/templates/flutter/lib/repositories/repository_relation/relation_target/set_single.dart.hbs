@@ -1,4 +1,0 @@
-/// SET {{ variable targetRelation.name }} Single
-Future<void> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Set{{ fqClass targetRelation.name }}({{ storeClassName relation.owner }} owner, {{ storeClassName relation.target }} target, {{ storeClassName targetRelation.target }} selected) async {
-    return await locator<{{ repositoryClassName application.actor }}>().{{ fqVariable relation.target.name }}Set{{ fqClass targetRelation.name }}(target, selected);
-}

@@ -1,8 +1,0 @@
-() async {
-    try {
-        await pageStore.delete{{ className page.dataElement.target.name }}(targetStore);
-        navigation.close(targetStore);
-    } catch (error) {
-        messageHandler.handleApiException(context, error, '{{ action.label }}');
-    }
-}
