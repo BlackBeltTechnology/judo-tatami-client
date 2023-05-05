@@ -223,7 +223,9 @@ operation createRefreshAction(dataElement : UI!ui::data::DataElement, label: Str
 //filter
 operation mapFilterAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::FilterAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::FilterAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createFilterAction(dataElement, label, icon, type);
+       var result = action.isDefined() ? action : createFilterAction(dataElement, label, icon, type);
+       result.definedOn = owner.getTables().get(0);
+       return result;
 }
 
 operation createFilterAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::FilterAction {
