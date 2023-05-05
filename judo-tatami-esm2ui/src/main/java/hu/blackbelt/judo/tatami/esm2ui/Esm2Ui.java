@@ -82,9 +82,6 @@ public class Esm2Ui {
         Integer applicationColumns = 12;
 
         @Builder.Default
-        Boolean allRowActions = false;
-
-        @Builder.Default
         Boolean organizeLayout = true;
 
 
@@ -139,7 +136,6 @@ public class Esm2Ui {
                                                 .put("uiUtils", new UiUtils())
                                                 .put("applicationType", parameter.applicationType)
                                                 .put("applicationColumns", parameter.applicationColumns)
-                                                .put("allRowActions", parameter.allRowActions)
                                                 .put("layoutParameterResolver", parameter.layoutTypeResolver)
                                                 .put("organizeLayout", parameter.organizeLayout)
                                                 .build())

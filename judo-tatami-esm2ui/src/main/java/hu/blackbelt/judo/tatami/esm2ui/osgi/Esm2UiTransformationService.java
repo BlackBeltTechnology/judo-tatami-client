@@ -53,7 +53,7 @@ public class Esm2UiTransformationService {
         this.bundleContext = bundleContext;
     }
 
-    public UiModel install(EsmModel esmModel, String applicationType, Integer applicationColumns, boolean allRowActions) throws Exception {
+    public UiModel install(EsmModel esmModel, String applicationType, Integer applicationColumns) throws Exception {
         UiModel uiModel = UiModel.buildUiModel()
                 .name(esmModel.getName())
                 .version(esmModel.getVersion())
@@ -70,7 +70,6 @@ public class Esm2UiTransformationService {
                     .esmModel(esmModel)
                     .applicationType(applicationType)
                     .applicationColumns(applicationColumns)
-                    .allRowActions(allRowActions)
                     .uiModel(uiModel)
                     .log(bufferedLog)
                     .scriptDir(scriptUri)

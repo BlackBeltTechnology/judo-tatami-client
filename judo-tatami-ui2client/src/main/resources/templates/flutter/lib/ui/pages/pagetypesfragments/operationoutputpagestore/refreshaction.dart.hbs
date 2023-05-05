@@ -1,4 +1,0 @@
-@action
-Future<void> refresh{{ className operation.target.name }}({{ storeClassName operation.target }} targetStore) async {
-    targetStore.updateWith(await _actorRepository.{{ fqVariable operation.target.name }}GetByIdentifier(targetStore));
-}
