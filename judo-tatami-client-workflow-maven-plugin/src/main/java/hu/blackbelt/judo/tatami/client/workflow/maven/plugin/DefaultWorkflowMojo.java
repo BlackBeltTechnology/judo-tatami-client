@@ -148,6 +148,12 @@ public class DefaultWorkflowMojo extends AbstractMojo {
     @Parameter(property = "saveModels", defaultValue = "false")
     private Boolean saveModels;
 
+    @Parameter(property = "useCache", defaultValue = "false")
+    private Boolean useCache;
+
+    @Parameter(property = "parallel", defaultValue = "true")
+    private Boolean parallel;
+
     Set<URL> classPathUrls = new HashSet<>();
 
     private void setContextClassLoader() throws DependencyResolutionRequiredException, MalformedURLException {
@@ -436,6 +442,8 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                     .build()
             ).collect(Collectors.toList());
             esm2uiParameterBuilder.organizeLayout(organizeLayout);
+            esm2uiParameterBuilder.useCache(useCache);
+            esm2uiParameterBuilder.parallel(parallel);
             esm2uiParameterBuilder.layoutTypeResolver(layoutTypeResolver);
         }
 

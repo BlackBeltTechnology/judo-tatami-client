@@ -63,6 +63,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
         @Builder.Default
         Boolean organizeLayout = true;
 
+        @Builder.Default
+        Boolean useCache = false;
     }
 
 
@@ -116,7 +118,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                           .parallel(workParam.parallel)
                                           .layoutTypeResolver(workParam.layoutTypeResolver)
                                           .organizeLayout(workParam.organizeLayout)
-                                          .build());
+                                          .useCache(workParam.useCache)
+                            .build());
         } finally {
             if (loggerToBeClosed.get()) {
                 log.close();
