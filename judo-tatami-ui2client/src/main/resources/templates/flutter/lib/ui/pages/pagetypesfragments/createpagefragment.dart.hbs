@@ -1,0 +1,51 @@
+{{# if addDebugToTemplate }}//START createpagefragment.dart.hbs-----{{ page.name }}--------------------------------------------------------------------------------------{{/ if }}
+    {{# if (isOwnerRequired page) }}
+    final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+
+    const {{ pageClassName page }}({ Key key{{# if (isOwnerRequired page) }}, @required this.ownerStore{{/ if }} }) : super(key: key);
+
+    {{# if (isOwnerRequired page) }}
+    @override
+    _{{ pageStateClassName page }} createState() => _{{ pageStateClassName page }}(ownerStore: ownerStore);
+    {{ else }}
+    @override
+    _{{ pageStateClassName page }} createState() => _{{ pageStateClassName page }}();
+    {{/ if }}
+}
+
+class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
+
+    final {{ storeClassName page.dataElement.target }} targetStore = {{ storeClassName page.dataElement.target }}();
+    {{# if (isOwnerRequired page) }}
+    final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+
+    final tableService = locator<TableService>();
+    final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
+
+    {{# if (isPageTemplatable page) }}
+        Future<{{ getPageTemplatableReturnType page }}> futureTemplate;
+
+        @override
+        void initState() {
+            super.initState();
+            futureTemplate = pageStore.getDefaults();
+        }
+    {{/ if }}
+
+
+    _{{ pageStateClassName page }}({{# if (isOwnerRequired page) }}{ @required this.ownerStore }{{/ if }}) {
+        pageStore.targetStore = targetStore;
+
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/range_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
+        final navigation = locator<NavigationState>();
+        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, {{# if (isOwnerRequired page) }}ownerStore, {{/ if }} pageStore, pageConfig);
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs page=page }}
+            navigation.setCurrentPageActions(pageActions);});
+    }
+    {{# if addDebugToTemplate }}//END createpagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}

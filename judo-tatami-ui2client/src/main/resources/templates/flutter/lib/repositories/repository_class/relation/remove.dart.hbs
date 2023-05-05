@@ -1,0 +1,5 @@
+/// REMOVE {{ variable relation.name }}
+Future<void> {{ fqVariable class.name }}Remove{{ fqClass relation.name }}({{ storeClassName class }} target, List<{{ storeClassName relation.target }}> selected) async {
+    List<dynamic> itemsToRemove = selected.map<dynamic>((s) => {"__signedIdentifier": s.internal__signedIdentifier}).toList();
+    return await locator<JudoApiClient>().{{ fqVariable class.name }}RemoveReference{{ fqClass relation.name }}(target.internal__signedIdentifier, itemsToRemove);
+}

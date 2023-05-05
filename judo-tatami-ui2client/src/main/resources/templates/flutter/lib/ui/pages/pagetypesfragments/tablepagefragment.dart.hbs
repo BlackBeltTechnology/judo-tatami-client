@@ -1,0 +1,51 @@
+{{# if addDebugToTemplate }}//START tablepagefragment.dart.hbs-----{{ page.name }}---------------------------------------------------------------------------------------{{/ if }}
+{{# with page.relationType as |relation| }}
+    {{# if (isOwnerRequired page) }}
+        final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+
+    {{# if (isOwnerRequired page) }}
+        const {{ pageClassName page }}({Key key, @required this.ownerStore}) : super(key: key);
+    {{/ if }}
+
+    @override
+    State<StatefulWidget> createState() => _{{ pageStateClassName page }}({{# if (isOwnerRequired page) }}ownerStore: ownerStore{{/ if }});
+}
+
+class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
+    {{# if (isOwnerRequired page) }}
+        final {{ storeClassName page.dataElement.owner }} ownerStore;
+    {{/ if }}
+
+    final tableService = locator<TableService>();
+    final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
+
+    _{{ pageStateClassName page }}({{# if (isOwnerRequired page) }}{@required this.ownerStore}{{/ if }}){
+        if (pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters.isNotEmpty) {
+            pageStore.availableFilterList.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.defaultOpenedFilters);
+        }
+        if (pageConfig.{{ tablePageTableConfigVariableName page }}.selectableFilters.isNotEmpty) {
+            pageStore.selectableFilters.clear();
+            pageStore.selectableFilters.addAll(pageConfig.{{ tablePageTableConfigVariableName page }}.selectableFilters);
+        }
+        pageStore.tableService.updateAvailableFiltersIfStoredPresent('{{ fqClass page.name }}{{ fqClass relation.name }}', pageStore.availableFilterList);
+        pageStore.setFiltersHorizontalOrientation(pageConfig.{{ tablePageTableConfigVariableName page }}.filtersHorizontalOrientation);
+
+        {{# with page.relationType as |relation| }}
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/tablepage_sort_variables_init.dart.hbs page=page relation=relation }}
+        {{/ with }}
+
+        final navigation = locator<NavigationState>();
+        pageActions = {{ pageActionsClassName page }}(navigation, {{# if (isOwnerRequired page) }}ownerStore, {{/ if }} pageStore, pageConfig);
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs page=page }}
+            navigation.setCurrentPageActions(pageActions);
+            setFiltersLocalizedLabel(context, pageStore.availableFilterList);
+        });
+
+        pageStore.get{{ fqClass page.dataElement.name }}({{# if (isOwnerRequired page) }} ownerStore {{/ if }});
+    }
+{{/ with }}
+{{# if addDebugToTemplate }}//END tablepagefragment.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------------{{/ if }}

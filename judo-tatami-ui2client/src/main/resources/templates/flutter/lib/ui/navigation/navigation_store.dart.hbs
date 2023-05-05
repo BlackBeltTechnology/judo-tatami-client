@@ -1,0 +1,72 @@
+{{ log 'Navigation store generation for' (variable application.name) level='info' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/injector/injector.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/repository/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/store/package.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/error/package.dart';
+import '../routes/router.gr.dart';
+import 'package:mobx/mobx.dart';
+
+part 'navigation_store.g.dart';
+
+class NavigationStore extends _NavigationStore with _$NavigationStore {}
+
+abstract class _NavigationStore with Store {
+    {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+
+{{# each layout.pageContainers as |container| }}
+    {{# with container.owner as |page| }}
+        {{# with page.relationType as |relation| }}
+            {{# if page.dataElement.isAccess }}
+                {{# unless page.dataElement.isCollection }}
+                    {{# if page.isPageTypeView }}
+                        {{# if relation.isListable }}
+    @action
+    Future<{{ storeClassName relation.target }}> get{{ fqClass relation.name }}() async {
+        return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get(mask: '{}');
+    }
+
+                        {{/ if }}
+                    {{/ if }}
+                    {{# if page.isPageTypeUpdate }}
+                        {{# if relation.isUpdatable }}
+    @action
+    Future<{{ storeClassName relation.target }}> update{{ fqClass relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
+        return await _actorRepository.{{ fqVariable relation.target.name }}Update(targetStore);
+    }
+
+                        {{/ if }}
+                    {{/ if }}
+                    {{# if page.isPageTypeView }}
+                        {{# if relation.isDeletable }}
+    @action
+    Future<void> delete{{ fqClass relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
+        return await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
+    }
+
+                        {{/ if }}
+                    {{/ if }}
+                    {{# if page.isPageTypeCreate }}
+                        {{# if relation.isCreatable }}
+    @action
+    Future<{{ storeClassName relation.target }}> create{{ fqClass relation.name }}({{ storeClassName relation.target }} targetStore) async {
+        return await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create(targetStore);
+    }
+
+                        {{/ if }}
+                    {{/ if }}
+                {{/ unless }}
+            {{/ if }}
+        {{/ with }}
+    {{/ with }}
+{{/ each }}
+}

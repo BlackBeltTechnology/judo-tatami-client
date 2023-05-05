@@ -1,0 +1,28 @@
+{{~ log 'Flex generation for' (variable application.name) '-' (fqClass page.name)'page' (variable name) level='debug' ~}}
+{{# if addDebugToTemplate }}//START xmi:id="{{ getXMIID this }}" -----flex.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------------------{{/ if }}
+
+{{# if isDirectionHorizontal }}
+    {{# if hiddenBy }}
+        Observer(
+            builder: (_) =>
+    {{/ if }}
+
+    {{> flutter/lib/ui/pages/widgets/flex/row.dart.hbs flex=this page=page }}
+
+    {{# if hiddenBy }}
+        ),
+    {{/ if }}
+{{ else }}
+    {{# or hiddenBy (isRefreshTableTypePage page) }}
+        Observer(
+            builder: (_) =>
+    {{/ or }}
+
+    {{> flutter/lib/ui/pages/widgets/flex/column.dart.hbs flex=this page=page }}
+
+    {{# or hiddenBy (isRefreshTableTypePage page) }}
+        ),
+    {{/ or }}
+{{/ if }}
+
+{{# if addDebugToTemplate }}//END flex.dart.hbs-----{{ page.name }}------------------------------------------------------------------------------------------------------{{/ if }}

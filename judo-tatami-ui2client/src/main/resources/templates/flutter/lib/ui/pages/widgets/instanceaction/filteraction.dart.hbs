@@ -1,0 +1,11 @@
+Map<FilterStore, JudoMenuItemData>.fromIterable(pageStore.selectableFilters,
+    key: (item) => item,
+    value: (item) => JudoMenuItemData(
+    	value: item,
+    	label: AppLocalizations.of(context).lookUpValue(context, item.attributeLabel),
+    	onSelected: () {
+        	item.setWidgetLabel(context);
+        	pageStore.addNewFilter(item);
+    	}
+    )
+)

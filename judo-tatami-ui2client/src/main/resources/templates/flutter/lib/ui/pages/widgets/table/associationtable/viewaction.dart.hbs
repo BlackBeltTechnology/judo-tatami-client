@@ -1,0 +1,17 @@
+navigateToViewPageAction: pageConfig.{{ variable relation.name }}TableConfig.rowClickNavigate ? (element) async {
+    if (element != null) {
+        {{# if action.target.dataElement.isAccess }}
+            await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# if (tableNavigateToViewHasIdParam page) }}(id: element.internal__signedIdentifier){{/ if }},
+        {{ else }}
+            await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# if (tableNavigateToViewHasIdParam action.target) }}(id: element.internal__signedIdentifier){{/ if }},
+        {{/ if }}
+            arguments: {{ pageArgumentsClassName action.target }}({{# unless relation.isAccess }}ownerStore: ownerStore, targetStore: element{{/ unless }}));
+        {{# unless relation.isMemberTypeTransient }}
+            try {
+                await pageStore.get{{ fqClass relation.name }}({{# unless relation.isAccess }}ownerStore{{/ unless }});
+            } catch (error) {
+                messageHandler.handleApiException(context, error, '{{ action.label }}');
+            }
+        {{/ unless }}
+    }
+} : null,

@@ -1,0 +1,4 @@
+@action
+Future<void> delete{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
+    await _actorRepository.{{ fqVariable relation.target.name }}Delete(targetStore);
+}

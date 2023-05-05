@@ -1,0 +1,4 @@
+@action
+Future<{{ storeClassName relation.target }}> validate({{# if (isOwnerRequired page) }}{{ storeClassName relation.owner }} ownerStore, {{/ if }}{{ storeClassName relation.target }} targetStore) async {
+    return await _actorRepository.{{ fqVariable relation.target.name }}ValidateForUpdate(targetStore);
+}

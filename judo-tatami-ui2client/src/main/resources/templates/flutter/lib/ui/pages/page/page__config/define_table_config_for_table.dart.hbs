@@ -1,0 +1,35 @@
+class {{ getTableConfigClassName page table.dataElement }} extends TableConfig {
+    {{# each table.columns as |column| }}
+        {{ getDataCellConfigClassName page table.dataElement }} {{ getDataCellConfigVariable column }};
+
+        {{ getDataCellOnTapClassName page table.dataElement }} {{ getDataCellOnTapVariable column }};
+    {{/ each }}
+
+    {{ getTableConfigClassName page table.dataElement }}({
+        {{# each table.columns as |column| }}
+            this.{{ getDataCellConfigVariable column }},
+            this.{{ getDataCellOnTapVariable column }},
+        {{/ each }}
+        bool rowClickNavigate = true,
+        List<FilterStore> defaultOpenedFilters = const [],
+        List<FilterStore> selectableFilters = const [],
+        bool sortAsc = true,
+        int sortColumnIndex = 0,
+        String sortColumnName = '',
+        bool filtersHorizontalOrientation = true,
+        int numberOfColumnsAfterFilterHorizontalInDialog = 4,
+        int shownRowActions = 1,
+        bool showRowActionsLabel = true,
+    }) : super(
+        rowClickNavigate: rowClickNavigate,
+        defaultOpenedFilters: defaultOpenedFilters,
+        selectableFilters: selectableFilters,
+        sortAsc: sortAsc,
+        sortColumnIndex: sortColumnIndex,
+        sortColumnName: sortColumnName,
+        filtersHorizontalOrientation: filtersHorizontalOrientation,
+        numberOfColumnsAfterFilterHorizontalInDialog: numberOfColumnsAfterFilterHorizontalInDialog,
+        shownRowActions: shownRowActions,
+        showRowActionsLabel: showRowActionsLabel,
+    );
+}

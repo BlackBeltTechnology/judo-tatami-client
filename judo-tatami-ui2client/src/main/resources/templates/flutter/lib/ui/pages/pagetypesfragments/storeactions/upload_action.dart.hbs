@@ -1,0 +1,4 @@
+@action
+Future<String> uploadFile(String attributePath, PlatformFile file) async {
+    return await _actorRepository.uploadFile(attributePath, file);
+}

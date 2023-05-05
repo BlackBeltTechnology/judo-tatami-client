@@ -1,0 +1,15 @@
+() async {
+    var created = await navigation.open(Routes.{{ pageClassVariableName action.target }}{{# unless relation.isAccess }},
+        arguments: {{ pageArgumentsClassName action.target }}(ownerStore: targetStore){{~/ unless }});
+    if (created != null) {
+        try {
+            {{# if relation.isAccess }}
+                await pageStore.get{{ fqClass page.relationType.name }}();
+            {{ else }}
+                await pageStore.create{{ fqClass relation.name }}(targetStore, created);
+            {{/ if }}
+        } catch (error) {
+            messageHandler.handleApiException(context, error, '{{ action.label }}');
+        }
+    }
+}

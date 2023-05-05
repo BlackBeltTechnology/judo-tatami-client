@@ -1,0 +1,93 @@
+{{ log 'Pagestore generation for' (variable application.name) '-' (fqClass page.name) level='debug' }}
+{{# if addDebugToTemplate }}//START operationoutputpagestore.dart.hbs-----{{ page.name }}--------------------------------------------------------------------------------{{/ if }}
+class {{ pageStoreClassName page }} extends _{{ pageStoreClassName page }} with _${{ pageStoreClassName page }} {}
+
+abstract class _{{ pageStoreClassName page }} with Store {
+{{# with page.dataElement as |operation| }}
+    {{ repositoryClassName application.actor }} _actorRepository = locator<{{ repositoryClassName application.actor }}>();
+    final tableService = locator<TableService>();
+
+    PageState pageState = PageState();
+    {{# each (getLoadingStateNames page.containers.[0]) as |name| }}
+        LoadingState {{ name }};
+    {{/ each }}
+
+    {{# each page.pageActions as |action| }}
+        LoadingState {{ getActionLoadingStateName action }};
+    {{/ each }}
+
+    _{{ pageStoreClassName page }}(){
+        {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/loading_state_init.dart.hbs container=page.containers.[0] page=page }}
+    }
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/init_sort_aggregated_list.dart.hbs container=page.containers.[0] page=page }}
+
+    @observable
+    {{ storeClassName operation.target }} targetStore;
+
+    @observable
+    ObservableFuture {{ fqVariable operation.name }}StoreFuture;
+
+    {{# if operation.isRefreshable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/refreshaction.dart.hbs page=page operation=operation }}
+    {{/ if }}
+
+    {{# if operation.isUpdatable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/updateaction.dart.hbs page=page operation=operation }}
+    {{/ if }}
+
+    {{# if operation.isDeletable }}
+        {{> flutter/lib/ui/pages/pagetypesfragments/operationoutputpagestore/deleteaction.dart.hbs page=page operation=operation }}
+    {{/ if }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/upload_action.dart.hbs }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/download_action.dart.hbs }}
+{{/ with }}
+
+{{# each page.containers.[0].tables as |table| }}
+    int {{ fqVariable table.dataElement.name }}QueryLimit = ({{ table.row }} - 2).round();
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=table.dataElement.isCollection name=table.dataElement.name target=table.dataElement.target }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+{{/ each }}
+{{# each page.containers.[0].links as |link| }}
+    int {{ fqVariable link.dataElement.name }}QueryLimit = 5; // For judo link setter dialog
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/range_actions.dart.hbs page=page relation=link.dataElement table=link }}
+{{/ each }}
+
+{{# each page.dataElement.target.relations as |relation| }}
+    {{# unless isRelationKindStatic }}
+        {{# unless isRelationKindAssociation }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_order_action.dart.hbs page=page relation=relation }}
+        {{/ unless }}
+    {{/ unless }}
+    {{# unless isMemberTypeTransient }}
+        {{# if isRelationKindAggregation }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+        {{/ if }}
+        {{# if isRelationKindComposition }}
+    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/aggregationactions.dart.hbs page=page relation=relation }}
+        {{/ if }}
+    {{/ unless }}
+{{/ each }}
+
+    //OPERATIONS
+    {{# each (getPageOperations page) as |operation| }}
+    @action
+    {{# if operation.output }}Future<{{# if operation.output.isCollection }}List<{{ storeClassName operation.output.target }}>{{ else }}{{ storeClassName operation.output.target }}{{/ if }}>{{ else }}Future<void>{{/ if }} {{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}{{ storeClassName operation.input.target }} targetStore, {{/ if }}{{# if operation.isMapped }}{{ storeClassName operation.owner }} ownerStore{{/ if }}) async {
+        {{# if operation.output }}return {{/ if }}await _actorRepository.{{ fqVariable operation.owner.name }}{{ className operation.name }}({{# if operation.input }}targetStore, {{/ if }}{{# if operation.isMapped }}ownerStore{{/ if }});
+    }
+    {{/ each }}
+    {{# each (getMappedInputActions page) as |action| }}
+        {{# with (getMappedInputTable action) as |table| }}
+                int {{ fqVariable table.dataElement.owner.name }}QueryLimit = ({{ table.row }} - 2).round();
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/embedded_table_paging_actions.dart.hbs table=table page=page collection=false name=table.dataElement.owner.name target=table.dataElement.target }}
+
+            {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/operation_range_actions.dart.hbs page=page relation=table.dataElement table=table }}
+        {{/ with }}
+    {{/ each }}
+}
+{{# if addDebugToTemplate }}//END operationoutputpagestore.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------{{/ if }}

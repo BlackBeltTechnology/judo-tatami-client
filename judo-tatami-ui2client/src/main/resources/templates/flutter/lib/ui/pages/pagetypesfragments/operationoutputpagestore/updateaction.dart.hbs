@@ -1,0 +1,7 @@
+@action
+Future<void> update{{ className operation.target.name }}({{ storeClassName operation.target }} newTargetStore, {{ storeClassName operation.target }} oldTargetStore) async {
+    await _actorRepository.{{ fqVariable operation.target.name }}Update(newTargetStore);
+    {{# if (isRefreshablePage page) }}
+        await refresh{{ className operation.target.name }}(oldTargetStore);
+    {{/ if }}
+}

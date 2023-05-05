@@ -1,0 +1,7 @@
+{{# each (getLoadingStateNames container) as |name| }}
+    {{ name }} = LoadingState(pageState.setDisabledByLoading);
+{{/ each }}
+
+{{# each page.pageActions as |action| }}
+    {{ getActionLoadingStateName action }} = LoadingState(pageState.setDisabledByLoading);
+{{/ each }}

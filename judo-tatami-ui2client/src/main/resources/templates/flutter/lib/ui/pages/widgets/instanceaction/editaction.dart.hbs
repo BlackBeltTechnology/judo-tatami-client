@@ -1,0 +1,14 @@
+() async {
+    pageStore.pageState.disabledByLoading = true;
+    {{ storeClassName page.dataElement.target }} cloned = {{ storeClassName page.dataElement.target }}.clone(targetStore);
+    var res = await navigation.open(Routes.{{ pageClassVariableName action.target }},
+        arguments: {{ pageArgumentsClassName action.target }}(targetStore: cloned));
+    if (res != null) {
+        try {
+            await pageStore.update{{ className page.dataElement.target.name }}(cloned, targetStore);
+        } catch (error) {
+            messageHandler.handleApiException(context, error, '{{ action.label }}');
+        }
+    }
+    pageStore.pageState.disabledByLoading = false;
+}

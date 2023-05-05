@@ -1,0 +1,6 @@
+{{# unless (isViewTypePage page) }}
+    @action
+    Future<void> remove{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{ storeClassName relation.target }} selectedStore) async {
+        ownerStore.remove{{ fqClass relation.name }}(selectedStore);
+    }
+{{/ unless }}

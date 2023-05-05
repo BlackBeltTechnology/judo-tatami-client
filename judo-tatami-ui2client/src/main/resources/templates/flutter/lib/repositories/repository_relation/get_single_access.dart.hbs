@@ -1,0 +1,10 @@
+/// GET SINGLE (Access)
+Future<{{ storeClassName relation.target }}> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Get({ String mask }) async {
+    var queryCustomizer = {{ modelName relation.target.name }}Extension{{ packageName relation.target.name }}QueryCustomizer{{ className relation.target.name }}();
+    if (mask != null) {
+        queryCustomizer.mask = mask;
+    }
+
+    final {{ variable relation.target.name }}Response = await locator<JudoApiClient>().{{ fqVariable relation.owner.name }}List{{ className relation.name }}(null, input: queryCustomizer.toJson());
+    return {{ repositoryStoreMapperClassName ap }}.create{{ storeClassName relation.target }}From{{ fqClass relation.target.name }}({{ variable relation.target.name }}Response);
+}

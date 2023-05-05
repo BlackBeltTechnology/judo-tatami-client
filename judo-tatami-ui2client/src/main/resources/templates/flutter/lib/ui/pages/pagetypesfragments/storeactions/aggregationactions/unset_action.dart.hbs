@@ -1,0 +1,6 @@
+{{# unless (isViewTypePage page) }}
+    @action
+    Future<void> unset{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore) async {
+        ownerStore.set{{ fqClass relation.name }}(null);
+    }
+{{/ unless }}

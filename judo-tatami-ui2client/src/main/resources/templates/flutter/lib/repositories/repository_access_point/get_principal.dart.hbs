@@ -1,0 +1,5 @@
+/// GET Principal
+Future<{{ storeClassName application.principal }}> getPrincipal() async {
+    final {{ variable application.principal.name }}Response = await locator<JudoApiClient>().{{ fqVariable application.principal.transferObjectTypeName }}();
+    return {{ repositoryStoreMapperClassName application.actor }}.create{{ storeClassName application.principal }}From{{ fqClass application.principal.name }}({{ variable application.principal.name }}Response);
+}

@@ -1,0 +1,42 @@
+() async {
+    showDialog(
+        context: context,
+        builder: (_) => new AlertDialog(
+            title: new Text(
+                AppLocalizations.of(context).lookUpValue(context, 'Clear'),
+            ),
+            content: new Text(
+                AppLocalizations.of(context).lookUpValue(context, 'Are you sure you would like to clear all elements in the list?'),
+            ),
+            actions: <Widget>[
+                new TextButton(
+                    onPressed: () {
+                        Navigator.of(context).pop();
+                    },
+                    child: new Text(
+                        AppLocalizations.of(context).lookUpValue(context, 'No'),
+                    ),
+                ),
+                new ElevatedButton(
+                    onPressed: () async {
+                        try {
+                            {{# if relation.isSetable }}
+                                // it's not a real future call, await not necessary
+                                pageStore.set{{ fqClass relation.name }}(targetStore, []);
+                            {{ else }}
+                                // it's not a real future call, await not necessary
+                                targetStore.set{{ fqClass relation.name }}([]);
+                            {{/ if }}
+                        } catch (error) {
+                            messageHandler.handleApiException(context, error, '{{ action.label }}');
+                        }
+                        Navigator.of(context).pop();
+                    },
+                    child: new Text(
+                        AppLocalizations.of(context).lookUpValue(context, 'Yes'),
+                    ),
+                ),
+            ],
+        )
+    );
+}

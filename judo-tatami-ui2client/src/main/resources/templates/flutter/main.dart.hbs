@@ -1,0 +1,38 @@
+{{ log 'Main launcher generation for' (variable application.name) level='info' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/rest/package.dart';
+import 'package:judo_flutter_components/judo_flutter_components.dart';
+import 'package:{{ modelPackage application.name }}/{{ path application.name }}/auth/auth.dart';
+
+import '{{ path application.name }}/app_theme.dart';
+import '{{ path application.name }}/injector/injector.dart';
+import '{{ path application.name }}/app.dart';
+import '{{ path application.name }}/utilities/package.dart';
+
+void main() async {
+    JudoComponentCustomizer.set(new AppDesignCustomizer());
+
+    configureDependencies();
+
+    var apiUrl = await UrlUtil.getApiUrl();
+
+    // Call the meta data with no token refresh interceptor
+    JudoApiClient _apiClient = JudoApiClient(baseOptions: BaseOptions(baseUrl: apiUrl));
+    Auth _auth = Auth();
+    locator.registerSingleton<JudoApiClient>(_apiClient);
+    locator.registerSingleton<Auth>(_auth);
+
+    await _auth.init(apiUrl);
+
+    runApp({{ fqClass application.name }}Application());
+}

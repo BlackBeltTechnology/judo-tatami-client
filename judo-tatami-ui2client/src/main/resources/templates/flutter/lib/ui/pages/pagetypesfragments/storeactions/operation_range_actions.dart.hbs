@@ -1,0 +1,100 @@
+{{ log 'Range action generation for' (variable application.name) '-' (fqClass page.name)'page'(variable relation.name)'relation' level='debug' }}
+{{# if addDebugToTemplate }}//START range_actions.dart.hbs-----{{ relation.name }}---------------------------------------------------------------------------------{{/ if }}
+// {{ className relation.name }} range actions
+{{# if relation.owner.isInputRangeable }}
+
+@observable
+ObservableFuture {{ variable relation.owner.owner.name }}{{ fqClass relation.owner.name }}StoreRangeFuture;
+
+@observable
+int {{ fqVariable relation.owner.name }}SortColumnIndexRange;
+
+@observable
+String {{ fqVariable relation.owner.name }}SortColumnNameRange;
+
+@observable
+bool {{ fqVariable relation.owner.name }}SortAscRange;
+
+@observable
+List<{{ storeClassName relation.target }}> {{ fqVariable relation.owner.name }}StoreRangeList = ObservableList<{{ storeClassName relation.target }}>();
+
+@computed
+int get {{ variable relation.owner.name }}TableForRangeItemsRangeStart => nextPageCounterFor{{ fqClass relation.owner.name }}Range * {{ fqVariable relation.owner.name }}QueryLimit + 1;
+
+@computed
+int get {{ variable relation.owner.name }}TableForRangeItemsRangeEnd => {{ variable relation.owner.name }}TableForRangeItemsRangeStart - 1 + {{ fqVariable relation.owner.name }}StoreRangeList.length;
+
+@observable
+bool nextButtonEnableFor{{ fqClass relation.owner.name }}Range = false;
+
+@observable
+int nextPageCounterFor{{ fqClass relation.owner.name }}Range = 0;
+
+@computed
+bool get previousButtonEnableFor{{ fqClass relation.owner.name }}Range => nextPageCounterFor{{ fqClass relation.owner.name }}Range > 0;
+
+@action
+void {{ fqVariable relation.owner.name }}SetSortRange({{ storeClassName relation.owner.owner }} ownerStore, BuildContext context, String sortColumnName, int sortColumnIndex, bool asc, {List<FilterStore> filterStoreList, String mask}) {
+    if ({{ fqVariable relation.owner.name }}SortColumnIndexRange != sortColumnIndex) {
+        {{ fqVariable relation.owner.name }}SortAscRange = true;
+    } else {
+        {{ fqVariable relation.owner.name }}SortAscRange = !{{ fqVariable relation.owner.name }}SortAscRange;
+    }
+
+    {{ fqVariable relation.owner.name }}SortColumnIndexRange = sortColumnIndex;
+    {{ fqVariable relation.owner.name }}SortColumnNameRange = sortColumnName;
+
+    tableService.storeSorting('{{ fqClass page.name }}{{ fqClass relation.owner.name }}Range',
+        sortColumnIndex: {{ fqVariable relation.owner.name }}SortColumnIndexRange,
+        sortColumnName: {{ fqVariable relation.owner.name }}SortColumnNameRange,
+        sortAsc: {{ fqVariable relation.owner.name }}SortAscRange,
+    );
+
+    getRangeFor{{ fqClass relation.owner.name }}(ownerStore, filterStoreList: filterStoreList, mask: mask);
+}
+
+@action
+Future<List<{{ storeClassName relation.target }}>> getRangeFor{{ fqClass relation.owner.name }}({{ storeClassName relation.owner.owner }} ownerStore, {List<FilterStore> filterStoreList, int queryLimit, String mask, bool isNext}) async {
+    /// Get +1 element to determine if we open initial page, or navigate forward
+    int effectiveQueryLimit = (queryLimit ?? {{ fqVariable relation.owner.name }}QueryLimit) + (isNext == null || isNext ? 1 : 0);
+
+    if(isNext == null) {
+        nextPageCounterFor{{ fqClass relation.owner.name }}Range = 0;
+    }
+
+    {{ variable relation.owner.owner.name }}{{ fqClass relation.owner.name }}StoreRangeFuture = ObservableFuture(_actorRepository.{{ fqVariable relation.owner.owner.name }}RangeOf{{ fqClass relation.owner.name }}(
+        ownerStore,
+        sortColumn: {{ fqVariable relation.owner.name }}SortColumnNameRange,
+        sortAscending: {{ fqVariable relation.owner.name }}SortAscRange,
+        queryLimit: effectiveQueryLimit,
+        filterStoreList: filterStoreList,
+        mask: mask,
+        lastItem: isNext != null ?
+            (isNext ? {{ fqVariable relation.owner.name }}StoreRangeList.last : {{ fqVariable relation.owner.name }}StoreRangeList.first)
+            : null,
+        reverse: isNext != null ?
+            !isNext
+            : null,
+    ));
+
+    List<{{ storeClassName relation.target }}> nextItemsList = await {{ variable relation.owner.owner.name }}{{ fqClass relation.owner.name }}StoreRangeFuture;
+    nextButtonEnableFor{{ fqClass relation.owner.name }}Range = nextItemsList.length == effectiveQueryLimit;
+
+    if (nextButtonEnableFor{{ fqClass relation.owner.name }}Range && (isNext == null || isNext)) {
+        nextItemsList.removeLast();
+    }
+
+    if(isNext != null) {
+        if (isNext) {
+            nextPageCounterFor{{ fqClass relation.owner.name }}Range++;
+        } else {
+            nextPageCounterFor{{ fqClass relation.owner.name }}Range--;
+        }
+    }
+
+    {{ fqVariable relation.owner.name }}StoreRangeList.clear();
+    {{ fqVariable relation.owner.name }}StoreRangeList.addAll(nextItemsList);
+    return {{ fqVariable relation.owner.name }}StoreRangeList;
+}
+{{/ if }}
+{{# if addDebugToTemplate }}//END range_actions.dart.hbs-----{{ relation.owner.name }}-----------------------------------------------------------------------------------{{/ if }}

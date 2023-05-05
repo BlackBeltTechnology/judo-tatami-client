@@ -1,0 +1,5 @@
+@action
+Future<void> add{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, List<{{ storeClassName relation.target }}> selectedStore) async {
+        await _actorRepository.{{ fqVariable relation.owner.name }}Add{{ fqClass relation.name }}(ownerStore, selectedStore);
+        get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
+}

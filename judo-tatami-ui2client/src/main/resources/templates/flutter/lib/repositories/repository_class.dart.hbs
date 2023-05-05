@@ -1,0 +1,69 @@
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+//
+//   Class: {{ class.name }} behaviours: {{# each class.behaviours }} {{{ . }}} {{/ each }}
+
+part of {{ variable ap.name }}.repository;
+
+class {{ repositoryClassName class }} {
+  {{# if class.isTemplateable }}
+    {{> flutter/lib/repositories/repository_class/template.dart.hbs application=application ap=ap class=class name=name }}
+  {{/ if }}
+
+  {{# if class.isMapped }}
+    {{> flutter/lib/repositories/repository_class/refresh.dart.hbs application=application ap=ap class=class name=name }}
+  {{/ if }}
+
+  {{# if class.isUpdateValidatable }}
+    {{> flutter/lib/repositories/repository_class/validate_update.dart.hbs application=application ap=ap class=class name=name }}
+  {{/ if }}
+
+  {{# if class.isDeletable }}
+    {{> flutter/lib/repositories/repository_class/delete.dart.hbs application=application ap=ap class=class name=name }}
+  {{/ if }}
+
+  {{# if class.isUpdatable }}
+    {{> flutter/lib/repositories/repository_class/update.dart.hbs application=application ap=ap class=class name=name }}
+  {{/ if }}
+
+  {{# each class.relations as |relation| }}
+      {{# if relation.isRangeable }}
+          {{> flutter/lib/repositories/repository_class/relation/get_create_range.dart.hbs relation=relation class=class name=name }}
+          {{> flutter/lib/repositories/repository_class/relation/get_update_range.dart.hbs relation=relation class=class name=name }}
+      {{/ if }}
+
+      {{# if relation.isSetable }}
+        {{# if relation.isCollection }}
+            {{> flutter/lib/repositories/repository_class/relation/set_collection.dart.hbs relation=relation class=class name=name }}
+        {{ else }}
+            {{> flutter/lib/repositories/repository_class/relation/set_single.dart.hbs relation=relation class=class name=name }}
+        {{/ if }}
+      {{/ if }}
+
+      {{# if relation.isUnsetable }}
+          {{> flutter/lib/repositories/repository_class/relation/unset.dart.hbs relation=relation class=class name=name }}
+      {{/ if }}
+
+      {{# if relation.isAddable }}
+          {{> flutter/lib/repositories/repository_class/relation/add.dart.hbs relation=relation class=class name=name }}
+      {{/ if }}
+
+      {{# if relation.isRemovable }}
+          {{> flutter/lib/repositories/repository_class/relation/remove.dart.hbs relation=relation class=class name=name }}
+
+      {{/ if }}
+  {{/ each }}
+
+  {{# each class.operations as |operation| }}
+      {{> flutter/lib/repositories/repository_class/operation.dart.hbs operation=operation class=class name=name }}
+      {{# if operation.isInputRangeable }}
+          {{> flutter/lib/repositories/repository_class/operation_range.dart.hbs operation=operation class=class name=name }}
+      {{/ if }}
+  {{/ each }}
+}

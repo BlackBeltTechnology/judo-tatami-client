@@ -1,0 +1,4 @@
+/// ADD {{ variable targetRelation.name }} (Access)
+Future<void> {{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Add{{ fqClass targetRelation.name }}({{ storeClassName relation.target }} target, List<{{ storeClassName targetRelation.target }}> selected) async {
+    return await locator<{{ repositoryClassName application.actor }}>().{{ fqVariable relation.target.name }}Add{{ fqClass targetRelation.name }}(target, selected);
+}

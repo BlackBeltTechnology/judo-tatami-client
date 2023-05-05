@@ -1,0 +1,53 @@
+{{# if addDebugToTemplate }}//START dashboardpagefragment.dart.hbs-----{{ page.name }}-----------------------------------------------------------------------------------{{/ if }}
+    @override
+    State<StatefulWidget> createState() => _{{ pageStateClassName page }}();
+}
+
+class _{{ pageStateClassName page }} extends State<{{ pageClassName page }}> {
+    final tableService = locator<TableService>();
+    final {{ pageStoreClassName page }} pageStore = {{ pageStoreClassName page }}();
+    final {{ pageConfigClassName page }} pageConfig = {{ pageConfigClassName page }}();
+    {{ pageActionsClassName page }} pageActions;
+
+    {{# if page.dataElement }}
+        {{ storeClassName page.dataElement.target }} targetStore;
+    {{/ if }}
+
+        _{{ pageStateClassName page }}(){
+            {{# if page.dataElement }}
+                pageStore.targetStore = targetStore;
+            {{/ if }}
+
+    {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/aggregate_table_sort_variables_init.dart.hbs page=page container=page.containers.[0] }}
+
+            final navigation = locator<NavigationState>();
+            final messageHandler = locator<MessageHandler>();
+    {{# if page.dataElement }}
+            final navigationRegistry = locator<NavigationRegistry>();
+            pageStore.get{{ fqClass page.relationType.name }}()
+                .then((res) {
+                    if (res != null) {
+                        targetStore = res;
+                        pageStore.getSingleAssociationsForDashboardView(targetStore);
+                        pageStore.getterStatusSetFulfilled();
+                        pageActions = {{ pageActionsClassName page }}(navigation, targetStore, pageStore, pageConfig);
+
+                        SchedulerBinding.instance.addPostFrameCallback((_) {
+                            {{> flutter/lib/ui/pages/pagetypesfragments/pagestore_constructor_fragments/title_generator_class.dart.hbs page=page }}
+                            navigation.setCurrentPageActions(pageActions);
+                            pageStore.initSortAggregatedLists(context, pageConfig);
+                        });
+                    } else {
+                        var currentPageNavigation = navigationRegistry.getPageNavigationByRoute(Routes.{{ pageClassVariableName application.dashboard }});
+                        if (currentPageNavigation.createPage != null) {
+                            navigation.navigateTo(currentPageNavigation.createPage.route);
+                        } else {
+                            navigation.navigateTo(Routes.{{ fqVariable application.name }}BlankPage);
+                        }
+                        pageStore.getterStatusSetRejected();
+                    }
+                })
+                .catchError((error) => messageHandler.handleApiException(context, error, 'Refresh'));
+    {{/ if }}
+        }
+        {{# if addDebugToTemplate }}//END dashboardpagefragment.dart.hbs-----{{ page.name }}-------------------------------------------------------------------------------------{{/ if }}

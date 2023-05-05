@@ -1,0 +1,23 @@
+TableRowAction(
+    disabled: (element) => pageStore.pageState.disabledByLoading {{# if action.enabledBy }}|| !((element?.{{ variable action.enabledBy.name }}) ?? false){{/ if }},
+    {{# if action.hiddenBy }}
+        hidden: (element) => (element?.{{ variable action.hiddenBy.name }}) ?? false,
+    {{/ if }}
+    {{# if action.label }}
+        label: AppLocalizations.of(context).lookUpValue(context, '{{ action.label }}'),
+    {{/ if }}
+    {{# if action.icon }}
+        icon: Icon(getIconByString('{{ action.icon.name }}')),
+    {{/ if }}
+    action: (element) async {
+        {{# if action.operation.input }}
+            {{# if action.operation.input.target.isMapped }}
+                {{> flutter/lib/ui/pages/widgets/calloperationaction/mappedinputaction.dart.hbs action=action page=page table=table target=table.dataElement.target targetStore="element" }}
+            {{ else }}
+                {{> flutter/lib/ui/pages/widgets/calloperationaction/inputaction.dart.hbs action=action page=page table=table targetStore="element" }}
+            {{/ if }}
+        {{ else }}
+            {{> flutter/lib/ui/pages/widgets/calloperationaction/otheraction.dart.hbs action=action page=page table=table targetStore="element" }}
+        {{/ if }}
+    },
+),

@@ -1,0 +1,10 @@
+target{{ dataName }}?.{{ variable column.attributeType.name }} != null
+    ? Text(
+        DateFormat('yyyy-MM-dd').format(target{{ dataName }}.{{ variable column.attributeType.name }}),
+    )
+    : Center(
+        child: Icon(
+            JudoComponentCustomizer.get().getEmptyCellIcon(),
+            color: Theme.of(context).dividerColor,
+        )
+    ),

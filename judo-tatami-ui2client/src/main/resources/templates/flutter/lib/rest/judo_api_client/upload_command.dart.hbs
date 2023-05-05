@@ -1,0 +1,35 @@
+Future<dynamic> uploadFile(String attributePath, PlatformFile file) async {
+
+    final responseToken = await dioCommand(attributePath + '/~upload-token', null, null, null);
+    JudoToken token = JudoToken.fromJson(json.decode(responseToken.data));
+    if (token == null) {
+        return null;
+    }
+
+    final String url = await UrlUtil.getUrlForBinary();
+    http.MultipartRequest request;
+    http.StreamedResponse stream;
+    String response;
+
+    try {
+        request = new http.MultipartRequest('POST', Uri.parse(url + '/upload'));
+
+        final String contentType = mimeFromExtension(file.extension?.toLowerCase());
+        request.files.add(http.MultipartFile.fromBytes('file', file.bytes,
+            contentType: MediaType.parse(contentType), filename: file.name));
+        request.headers['X-Token'] = token.token;
+
+        stream = await request.send();
+        response = await stream.stream.bytesToString();
+
+    } catch (error) {
+        print(error);
+        throw ApiException(418, error);
+    }
+
+    if (stream.statusCode == 200) {
+        return json.decode(response);
+    } else {
+        throw ApiException(stream.statusCode, response);
+    }
+}

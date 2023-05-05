@@ -1,0 +1,312 @@
+{{ log 'Dialog generation for' (variable application.name) '-' (fqClass page.name) level='info' }}
+//////////////////////////////////////////////////////////////////////////////
+// G E N E R A T E D    C L A S S
+// ------------------------------
+// Factory expression: {{{ cleanup template.factoryExpression }}}
+// Path expression: {{{ cleanup template.pathExpression }}}
+// Overwrite: {{{ cleanup template.overwriteExpression }}}
+// Template name: {{ template.templateName }}
+// Application: {{ application.name }}
+// Page: {{ page.name }}
+// Operation: {{ operation.name }}
+
+part of {{ pageLibraryName page }};
+
+class {{ dialogStoreClassNameForOperations page operation }} extends _{{ dialogStoreClassNameForOperations page operation }} with _${{ dialogStoreClassNameForOperations page operation }} {}
+
+abstract class _{{ dialogStoreClassNameForOperations page operation }} with Store {
+
+    final List<FilterStore> selectableFilters = [
+        {{# each table.filters as |filter| }}
+            FilterStore(attributeName: '{{ variable filter.attributeType.name }}', attributeLabel: '{{ filter.label }}', filterType: FilterType.{{ filterDataType filter.attributeType.dataType }}{{# if (isEnumType filter.attributeType.dataType) }}, enumValues: {{ className filter.attributeType.dataType.name }}.values{{/ if }}),
+        {{/ each }}
+    ];
+
+    String mask = '{{ table.formattedMaskForRange }}';
+
+    int tableQueryLimit = ({{ table.row }}-2).round() < 5 ? 5 : ({{ table.row }}-2).round();
+
+    @computed
+    double get getInputWidgetsHeight => availableFilterList.length * JudoComponentCustomizer.get().getLineHeight();
+
+    @computed
+    bool get searchButtonEnabled => availableFilterList.isNotEmpty;
+
+    @observable
+    ObservableList<FilterStore> availableFilterList = <FilterStore>[].asObservable();
+
+    @action
+    void addNewFilter(FilterStore newFilterStore) => availableFilterList.add(FilterStore.clone(newFilterStore));
+    
+    @observable
+    int numberOfColumns = 0;
+
+    @observable
+    int numberOfColumnsAfterFilterHorizontal= 0;
+
+    @computed
+    double get filterWidgetsColumnHeight {
+      if (isFilterWidgetsBreakable(numberOfColumns, numberOfColumnsAfterFilterHorizontal)) {
+        if (availableFilterList.length % 2 == 0) {
+          return availableFilterList.length / 2;
+        } else {
+          return ((availableFilterList.length / 2).truncate() + 1).toDouble();
+        }
+      } else {
+        return availableFilterList.length.toDouble();
+      }
+    }
+}
+
+Future<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName operation.input.target }}{{/ if }}> judoSelect{{ dialogClassNameForOperations page operation }}({@required BuildContext context, {{ pageStoreClassName page }} pageStore, {{ storeClassName operation.owner }} ownerStore, bool dialogTypeAdder = false, {{ pageConfigClassName page }} pageConfig }) async {
+
+    final messageHandler = locator<MessageHandler>();
+    var dialogHelperStore = {{ dialogStoreClassNameForOperations page operation }}();
+    dialogHelperStore.numberOfColumns = {{ getListLength table.filters }};
+    dialogHelperStore.numberOfColumnsAfterFilterHorizontal= pageConfig.{{ variable operation.name }}TableConfig.numberOfColumnsAfterFilterHorizontalInDialog;
+    if (pageConfig.{{ variable operation.name }}TableConfig.defaultOpenedFilters.isNotEmpty) {
+        dialogHelperStore.availableFilterList.addAll(pageConfig.{{ variable operation.name }}TableConfig.defaultOpenedFilters);
+        setFiltersLocalizedLabel(context, dialogHelperStore.availableFilterList);
+    }
+    if (pageConfig.{{ variable operation.name }}TableConfig.selectableFilters.isNotEmpty) {
+        dialogHelperStore.selectableFilters.clear();
+        dialogHelperStore.selectableFilters.addAll(pageConfig.{{ variable operation.name }}TableConfig.selectableFilters);
+    }
+    try {
+        await pageStore.getRangeFor{{ fqClass operation.name }}(
+            ownerStore,
+            queryLimit: dialogHelperStore.tableQueryLimit,
+            mask: dialogHelperStore.mask,
+        );
+    } catch (error) {
+        messageHandler.handleApiException(context, error, '{{ getOperationLabel page operation }}');
+    }
+
+    ObservableList<{{ storeClassName operation.input.target }}> selected = <{{ storeClassName operation.input.target }}>[].asObservable();
+
+    var tableHelperStore = TableHelperStore(selected, ({{ storeClassName operation.input.target }} value) => value?.internal__identifier{{# if operation.input.isOptional }}, singleOptional: true{{/ if }});
+
+  return await showDialog<{{# if operation.input.isOptional }}dynamic{{ else }}{{ storeClassName operation.input.target }}{{/ if }}>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        content: SingleChildScrollView( 
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).requestFocus(new FocusNode()),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    JudoPopupButton(
+                        col: 1,
+                        alignment: Alignment.center,
+                        icon: Icon(Icons.add),
+                        label: AppLocalizations.of(context).lookUpValue(context, 'Add Filter'),
+                        items: Map<FilterStore, JudoMenuItemData>.fromIterable(dialogHelperStore.selectableFilters,
+                            key: (item) => item,
+                            value: (item) => JudoMenuItemData(
+                            value: item,
+                            label: AppLocalizations.of(context).lookUpValue(context, item.attributeLabel),
+                            onSelected: () {
+                                item.setWidgetLabel(context);
+                                dialogHelperStore.addNewFilter(item);
+                            })),
+                    ),
+                    Observer(
+                      builder: (_) => dialogHelperStore.searchButtonEnabled ? 
+                        JudoButton(
+                          col: 1,
+                          alignment: Alignment.center,
+                          icon: Icon(Icons.search),
+                          label: AppLocalizations.of(context).lookUpValue(context, 'Search'),
+                          onPressed: () async {
+                              try {
+                                  await pageStore.getRangeFor{{ fqClass operation.name }}(
+                                      ownerStore,
+                                      queryLimit: dialogHelperStore.tableQueryLimit,
+                                      filterStoreList: dialogHelperStore.availableFilterList,
+                                      mask: dialogHelperStore.mask,
+                                  );
+                              } catch (error) {
+                                  messageHandler.handleApiException(context, error, '{{ getOperationLabel page operation }}');
+                              }
+                          },
+                      ) : JudoSpacer(col: 1),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Observer(
+                      builder: (_) => JudoColumn(
+                        col: 1,
+                        row: dialogHelperStore.filterWidgetsColumnHeight,
+                        children: getInputFilterWidgetsForDialog(
+                          context,
+                          dialogHelperStore.availableFilterList,
+                          () async {
+                            try {
+                                await pageStore
+                                  .getRangeFor{{ fqClass operation.name }}(
+                                    ownerStore,
+                                    queryLimit: dialogHelperStore.tableQueryLimit,
+                                    filterStoreList: dialogHelperStore.availableFilterList,
+                                    mask: dialogHelperStore.mask,
+                                  );
+                            } catch (error) {
+                                messageHandler.handleApiException(context, error, 'Filter');
+                            }
+                          },
+                          dialogHelperStore.numberOfColumns,
+                          dialogHelperStore.numberOfColumnsAfterFilterHorizontal,
+                          pageStore.pageState
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    // ignore: missing_return
+                    Observer(builder: (_) {
+                      switch(pageStore.{{ variable operation.owner.name }}{{ fqClass operation.name }}StoreRangeFuture.status){
+                        case FutureStatus.pending:
+                          return JudoLoadingProgress();
+                        case FutureStatus.rejected:
+                          return Container();
+                        case FutureStatus.fulfilled:
+                          var dataInfo = {{ dialogTableClassNameForOperations page table.dataElement.owner }}(context, pageStore, pageConfig, disabled: false);
+                          return JudoSelectorTable(
+                            key: UniqueKey(),
+                            alignment: Alignment.center,
+                            disabled: false,
+                            collectionSelector: false,
+                            col: 1,
+                            row: {{ table.row }}-1 >= 6 ? {{ table.row }}-1 : 6,
+                            dataInfo: dataInfo,
+                            sortAscending: pageStore.{{ fqVariable operation.name }}SortAscRange,
+                            sortColumnIndex: pageStore.{{ fqVariable operation.name }}SortColumnIndexRange,
+                            onSort: (int columnIndex, bool asc) async {
+                                try {
+                                    await pageStore.{{ fqVariable operation.name }}SetSortRange(
+                                      ownerStore,
+                                      context,
+                                      dataInfo.getColumnFieldByIndex(columnIndex),
+                                      columnIndex,
+                                      asc,
+                                      filterStoreList: dialogHelperStore.availableFilterList,
+                                      mask: dialogHelperStore.mask,
+                                    );
+                                } catch (error) {
+                                    messageHandler.handleApiException(context, error, 'Sorting');
+                                }
+                            },
+                            rowList: pageStore.{{ fqVariable operation.name }}StoreRangeList,
+                            dialogTypeAdder: dialogTypeAdder,
+                            multiSelectAction: ({{ storeClassName operation.input.target }} element) => tableHelperStore.selectRow(element),
+                            singleSelectAction: ({{ storeClassName operation.input.target }} element) => tableHelperStore.singleSelectRow(element),
+                            multiSelectedComparator: ({{ storeClassName operation.input.target }} element) => tableHelperStore.selected.firstWhere((selected) => tableHelperStore.getId(element) == tableHelperStore.getId(selected), orElse: () => null) != null,
+                            singleSelectedComparator: ({{ storeClassName operation.input.target }} element) => tableHelperStore.getId(tableHelperStore.singleSelected) == tableHelperStore.getId(element),
+                          );
+                      }
+                    }),
+                  ],
+                ),
+                Padding(
+                    padding: JudoComponentCustomizer.get().getNavigationButtonBarPadding(),
+                    child: Row(
+                      children: [
+                          Padding(
+                              padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                              child: Observer(
+                                  builder: (_) => Text(
+                                      pageStore.{{ variable operation.name }}TableForRangeItemsRangeEnd != 0 ?
+                                      '${pageStore.{{ variable operation.name }}TableForRangeItemsRangeStart} - ${pageStore.{{ variable operation.name }}TableForRangeItemsRangeEnd}'
+                                      : AppLocalizations.of(context).lookUpValue(context, 'No results'),
+                                      style: JudoComponentCustomizer.get().getRowCounterTextStyle(Theme.of(context)),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.previousButtonEnableFor{{ fqClass operation.name }}Range ? () async {
+                                        try {
+                                          await pageStore.getRangeFor{{ fqClass operation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              mask: dialogHelperStore.mask,
+                                              isNext: false,
+                                          );
+                                        } catch (error) {
+                                          messageHandler.handleApiException(context, error, 'Previous');
+                                        }
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Previous')),
+                                  ),
+                              ),
+                          ),
+                          Observer(
+                              builder: (_) => Padding(
+                                  padding: JudoComponentCustomizer.get().getDefaultPadding(),
+                                  child: ElevatedButton(
+                                      onPressed: pageStore.nextButtonEnableFor{{ fqClass operation.name }}Range ? () async {
+                                        try {
+                                          await pageStore.getRangeFor{{ fqClass operation.name }}(
+                                              ownerStore,
+                                              queryLimit: dialogHelperStore.tableQueryLimit,
+                                              filterStoreList: dialogHelperStore.availableFilterList,
+                                              mask: dialogHelperStore.mask,
+                                              isNext: true,
+                                          );
+                                        } catch (error) {
+                                            messageHandler.handleApiException(context, error, 'Next');
+                                        }
+                                      } : null,
+                                      child: Text(AppLocalizations.of(context).lookUpValue(context, 'Next')),
+                                  ),
+                              ),
+                          ),
+                      ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Observer(
+              builder: (_) => JudoButtonWidget(
+                {{# if label }}
+                    label: AppLocalizations.of(context).lookUpValue(context, '{{ label }}'),
+                {{/ if }}
+                {{# if icon }}
+                    icon: Icon(getIconByString('{{ icon.name }}')),
+                {{/ if }}
+                onPressed: tableHelperStore.selectButtonEnabled ? () {
+                {{# if operation.input.isOptional }}
+                    dynamic result;
+                    if (tableHelperStore.singleSelected == null) {
+                        result = true;
+                    } else {
+                        result = tableHelperStore.singleSelected;
+                    }
+                {{ else }}
+                    {{ storeClassName operation.input.target }} result;
+                    result = tableHelperStore.singleSelected;
+                {{/ if }}
+                    Navigator.of(context).pop(result);
+                } : null,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
