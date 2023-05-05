@@ -1,7 +1,0 @@
-final path = '{{ restMethod.path }}';
-
-final response = await dioQuery(path, options);
-
-if (response.data != null && response.data != '') {
-    return json.decode(response.data);
-}

@@ -1,5 +1,0 @@
-@action
-Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} selectedStore) async {
-    await _actorRepository.{{ fqVariable relation.owner.name }}Set{{ fqClass relation.name }}(ownerStore, selectedStore);
-    get{{ fqClass relation.name }}({{# if (isOwnerRequired page) }}ownerStore{{/ if }});
-}
