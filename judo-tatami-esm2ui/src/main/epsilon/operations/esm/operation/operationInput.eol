@@ -25,6 +25,9 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
     } else {
         page.label = self.input.target.form.label;
         pageContainer.children.add(self.input.target.form.map(application, page));
+        pageContainer.setPackageNameTokens(self.input.target);
+	    pageContainer.forTransferObject = self.input.target.form.fqName;
+	    pageContainer.semanticName = self.input.target.name + "FormContainer";
     }
 
     return page;
@@ -67,6 +70,9 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
     if (self.input.target.isTableDefined()) {
         var table = self.input.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
         flex.children.add(table);
+        pageContainer.setPackageNameTokens(self.input.target);
+	    pageContainer.forTransferObject = self.input.target.table.fqName;
+	    pageContainer.semanticName = self.input.target.name + "TableContainer";
     }
     return page;
 }

@@ -36,6 +36,9 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         }
 
         pageContainer.children.add(self.output.target.view.map(application, page));
+        pageContainer.setPackageNameTokens(self.output.target);
+	    pageContainer.forTransferObject = self.output.target.view.fqName;
+	    pageContainer.semanticName = self.output.target.name + "ViewContainer";
     }
 
     return page;
@@ -77,6 +80,9 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(appl
     if (self.input.target.isTableDefined()) {
         var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
         flex.children.add(table);
+        pageContainer.setPackageNameTokens(self.output.target);
+	    pageContainer.forTransferObject = self.output.target.table.fqName;
+	    pageContainer.semanticName = self.output.target.name + "TableContainer";
     }
 
     return page;
