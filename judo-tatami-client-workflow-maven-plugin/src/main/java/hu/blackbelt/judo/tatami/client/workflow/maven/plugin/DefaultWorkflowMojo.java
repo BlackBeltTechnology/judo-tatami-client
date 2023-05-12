@@ -28,9 +28,6 @@ import hu.blackbelt.judo.meta.ui.util.builder.UiBuilders;
 import hu.blackbelt.judo.tatami.client.workflow.*;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.Esm2UiWorkParameterBuilder;
 import hu.blackbelt.judo.tatami.esm2ui.LayoutTypeResolver;
-import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClient;
-import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.Ui2FlutterClientWorkParameterBuilder;
-import hu.blackbelt.judo.tatami.ui2client.flutter.FlutterHelper;
 import lombok.SneakyThrows;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveInputStream;
@@ -66,7 +63,6 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.*;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -75,7 +71,6 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadA
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.client.workflow.ThrowingCosumerWrapper.executeWrapper;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter;
-import static hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork.Ui2FlutterClientWorkParameter.ui2FlutterClientWorkParameter;
 import static java.util.Optional.of;
 
 @Mojo(name = "default-workflow",
@@ -349,7 +344,6 @@ public class DefaultWorkflowMojo extends AbstractMojo {
                         .runInParallel(runInParallel)
                         .enableMetrics(enableMetrics)
                         .ignoreEsm2Ui(ignoreEsm2Ui)
-                        .ignoreUi2FlutterClient(ignoreUi2FlutterClient)
                         .validateModels(validateModels)
                         .modelName(modelName);
 
@@ -370,62 +364,11 @@ public class DefaultWorkflowMojo extends AbstractMojo {
 
         destination.mkdirs();
 
-        for (ClientParam clientParam : actors) {
-            if (clientParam.getFlutterClient() != null && clientParam.getUri() != null && !clientParam.getUri().trim().equals(""))  {
-                try {
-                    workflowHelper.loadFlutterClient(clientParam.getFlutterClient(), null, getArtifact(clientParam.getUri()).toURI());
-                } catch (MojoExecutionException e) {
-                    getLog().error(e.getMessage());
-                    getLog().debug(e);
-                }
-            }
-        }
-
-        List<String> actorNames = new ArrayList<>();
-        if (actors != null && actors.size() > 0) {
-            actorNames = actors.stream().map(a -> a.getFlutterClient()).collect(Collectors.toList());
-        }
-
-        Ui2FlutterClientWorkParameterBuilder ui2clientParameters = ui2FlutterClientWorkParameter();
-
-        List<String> finalActorNames = actorNames;
-        Predicate<Application> applicationPredicate = (Application a) -> finalActorNames.size() == 0 ||
-                finalActorNames.contains(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a));
-        ui2clientParameters.applicationPredicate(applicationPredicate);
-
-        if (!generateZip) {
-            ui2clientParameters.outputDirectory(destination);
-
-            if (actorNames.size() == 1) {
-                ui2clientParameters.targetDirectoryByApplicationResolver(
-                        a  -> destination);
-            } else {
-                ui2clientParameters.targetDirectoryByApplicationResolver(
-                        a  -> new File(destination, FlutterHelper.dart(a.getName())));
-            }
-        }
-
         List<URI> overridedUris = new ArrayList<>();
         if (overrides != null) {
             for (String overridePath : overrides) {
                 overridedUris.add(getArtifact(overridePath).toURI());
             }
-        }
-        ui2clientParameters.overridedURIS(overridedUris);
-
-        if (additionalFiles != null) {
-            Function<Application, Map<String, InputStream>> additionalFileResolver = a ->
-                additionalFiles.stream()
-                        .filter(af -> af.getFlutterClient().equals(Ui2FlutterClient.OUTPUT_NAME_GENERATOR_FUNCTION.apply(a)))
-                        .collect(Collectors.toMap(af -> af.getDest(), af -> {
-                            try {
-                                return getArtifact(af.getSource()).toURI().toURL().openStream();
-                            } catch (MojoExecutionException | IOException e) {
-                                getLog().debug("Could not resolve URI: " + af.getSource(), e);
-                                throw new RuntimeException("Could not resolve URI not found: " + af.getSource());
-                            }
-                        }));
-            ui2clientParameters.additionalFileResolver(additionalFileResolver);
         }
 
         Esm2UiWorkParameterBuilder esm2uiParameterBuilder = esm2UiWorkParameter();
@@ -448,26 +391,12 @@ public class DefaultWorkflowMojo extends AbstractMojo {
         }
 
         defaultWorkflow.getTransformationContext().put(esm2uiParameterBuilder.build());
-        defaultWorkflow.getTransformationContext().put(ui2clientParameters.build());
 
         Exception error = null;
         try {
             defaultWorkflow.startDefaultWorkflow();
         } catch (IllegalStateException e) {
             error = e;
-        }
-
-        if (saveModels || error != null) {
-            try {
-                DefaultClientWorkflowSave.saveModels(defaultWorkflow.getTransformationContext(), destination, actorNames);
-            } catch (Exception e2) {
-                getLog().error(e2);
-            }
-            if (ui != null && !ui.trim().equals("") && isFile(ui) && !new File(ui).exists()) {
-                defaultWorkflow.getTransformationContext().getByClass(UiModel.class).ifPresent(executeWrapper(true, (m) ->
-                        m.saveUiModel(uiSaveArgumentsBuilder().file(new File(ui)))));
-
-            }
         }
 
         if (error != null) {

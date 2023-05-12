@@ -1,3 +1,42 @@
+operation ESM!esm::`operation`::Operation mapViewPageContainerForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageContainer {
+	var page = application.pageContainers.selectOne(p | p.~originalTransfer == self.output.target.view and p.containerType == UI!ui::PageContainerType#VIEW);
+    if (page.isDefined()) {
+        return page;
+    } else {
+        return self.createViewPageContainerForOperationOutput(application, clazz);
+    }
+
+}
+
+operation ESM!esm::`operation`::Operation createViewPageContainerForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageContainer {
+	var pageContainer = new UI!ui::PageContainer();
+	pageContainer.containerType = UI!ui::PageContainerType#VIEW;
+	pageContainer.~application = application;
+    pageContainer.~originalTransfer = self.output.target.view;
+    pageContainer.setPackageNameTokens(self.output.target);
+    pageContainer.forTransferObject = self.output.target.view.fqName;
+    pageContainer.semanticName = self.output.target.name + "ViewContainer";
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+    pageContainer.col = applicationColumns.asReal();
+    
+    application.pageContainers.add(pageContainer);
+    
+    return pageContainer;
+}
+
+operation ESM!esm::`operation`::Operation mapViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPage = self.createViewPageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPage);
+    }
+    return opOutputPage;
+}
+
 operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     log.debug("Create page for operation output for view: " + self.output.target.name);
 
@@ -9,18 +48,19 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
     page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
     page.dataElement = self.mapOperationOutputType(application, clazz);
 
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
+	var pageContainer = self.mapViewPageContainerForOperationOutput(application, clazz);
+	
+    if (pageContainer.isDefined()) {
+        page.containers.add(pageContainer);
+    }
 
     if (self.output.target.view.isUndefined()) {
         var flex = new UI!ui::Flex();
         flex.name = self.name;
         flex.col = applicationColumns.asReal();
-        pageContainer.children.add(flex);
+        if (pageContainer.children.isEmpty()) {
+        	pageContainer.children.add(flex);
+        }
         log.warn(self.output.target.fqName() + " has no view defined");
     } else {
         page.label = self.output.target.view.label;
@@ -35,19 +75,48 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
             page.titleAttribute = self.output.target.view.titleAttribute.getMember().mapAttributeType(application, self.output.target.view.titleAttribute.eContainer.mapClassType(application));
         }
 
-        pageContainer.children.add(self.output.target.view.map(application, page));
-        pageContainer.setPackageNameTokens(self.output.target);
-	    pageContainer.forTransferObject = self.output.target.view.fqName;
-	    pageContainer.semanticName = self.output.target.name + "ViewContainer";
+		if (pageContainer.children.isEmpty()) {
+        	pageContainer.children.add(self.output.target.view.map(application, page));
+        }
     }
 
     return page;
 }
 
-operation ESM!esm::`operation`::Operation mapViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+operation ESM!esm::`operation`::Operation mapTablePageContainerForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageContainer {
+	var page = application.pageContainers.selectOne(p | p.~originalTransfer == self.output.target.table and p.containerType == UI!ui::PageContainerType#TABLE);
+    if (page.isDefined()) {
+        return page;
+    } else {
+        return self.createTablePageContainerForOperationOutput(application, clazz);
+    }
+
+}
+
+operation ESM!esm::`operation`::Operation createTablePageContainerForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageContainer {
+	var pageContainer = new UI!ui::PageContainer();
+	pageContainer.containerType = UI!ui::PageContainerType#TABLE;
+	pageContainer.~application = application;
+    pageContainer.~originalTransfer = self.output.target.table;
+    pageContainer.setPackageNameTokens(self.output.target);
+    pageContainer.forTransferObject = self.output.target.table.fqName;
+    pageContainer.semanticName = self.output.target.name + "TableContainer";
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+    pageContainer.col = applicationColumns.asReal();
+    
+    application.pageContainers.add(pageContainer);
+    
+    return pageContainer;
+}
+
+operation ESM!esm::`operation`::Operation mapTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
     if (opOutputPage.isUndefined()) {
-        opOutputPage = self.createViewPageForOperationOutput(application, clazz);
+        opOutputPage = self.createTablePageForOperationOutput(application, clazz);
         application.pages.add(opOutputPage);
     }
     return opOutputPage;
@@ -64,37 +133,27 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(appl
     page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
     page.dataElement = self.mapOperationOutputType(application, clazz);
 
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    var flex = new UI!ui::Flex();
-    flex.name = self.name;
-    flex.direction = UI!Axis#VERTICAL;
-    flex.col = applicationColumns.asReal();
-    pageContainer.children.add(flex);
-
-    if (self.input.target.isTableDefined()) {
-        var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
-        flex.children.add(table);
-        pageContainer.setPackageNameTokens(self.output.target);
-	    pageContainer.forTransferObject = self.output.target.table.fqName;
-	    pageContainer.semanticName = self.output.target.name + "TableContainer";
+	var pageContainer = self.mapTablePageContainerForOperationOutput(application, clazz);
+	
+    if (pageContainer.isDefined()) {
+        page.containers.add(pageContainer);
+        
+        var flex = new UI!ui::Flex();
+	    flex.name = self.name;
+	    flex.direction = UI!Axis#VERTICAL;
+	    flex.col = applicationColumns.asReal();
+	    
+	    if (pageContainer.children.isEmpty()) {
+	    	pageContainer.children.add(flex);
+	    	
+	    	if (self.output.target.isTableDefined()) {
+		        var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
+		        flex.children.add(table);
+		    }
+	    }
     }
 
     return page;
-}
-
-operation ESM!esm::`operation`::Operation mapTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
-    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
-    if (opOutputPage.isUndefined()) {
-        opOutputPage = self.createTablePageForOperationOutput(application, clazz);
-        application.pages.add(opOutputPage);
-    }
-    return opOutputPage;
 }
 
 operation ESM!esm::`operation`::Operation mapOperationOutputType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationParameterType {
@@ -105,54 +164,3 @@ operation ESM!esm::`operation`::Operation mapOperationOutputType(application : U
     return operationType.output;
 }
 
-operation ESM!esm::`operation`::Operation createUpdatePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
-    log.debug("Create page for operation output for update: " + self.output.target.name);
-
-    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
-    page.~application = application;
-    page.~originalOperation = self;
-
-    page.name = (clazz.name + "." + self.name).anchor("OperationOutputEdit");
-    page.pageType = UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
-    page.dataElement = self.mapOperationOutputType(application, clazz);
-
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    if (self.output.target.view.isUndefined()) {
-        var flex = new UI!ui::Flex();
-        flex.name = self.name;
-        flex.col = applicationColumns.asReal();
-        pageContainer.children.add(flex);
-        log.warn(self.output.target.fqName() + " has no view defined");
-    } else {
-        page.label = self.output.target.view.label;
-
-        if (self.output.target.view.titleFrom == null or self.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-            page.titleFrom = UI!ui::TitleFrom#LABEL;
-        } else {
-            page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
-        }
-
-        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-            page.titleAttribute = self.output.target.view.titleAttribute.getMember().mapAttributeType(application, self.output.target.view.titleAttribute.eContainer.mapClassType(application));
-        }
-
-        pageContainer.children.add(self.output.target.view.map(application, page));
-    }
-
-    return page;
-}
-
-operation ESM!esm::`operation`::Operation mapUpdatePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
-    var opOutputPageUpdate = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE and p.dataElement.eContainer().eContainer() == clazz);
-    if (opOutputPageUpdate.isUndefined()) {
-        opOutputPageUpdate = self.createUpdatePageForOperationOutput(application, clazz);
-        application.pages.add(opOutputPageUpdate);
-    }
-    return opOutputPageUpdate;
-}

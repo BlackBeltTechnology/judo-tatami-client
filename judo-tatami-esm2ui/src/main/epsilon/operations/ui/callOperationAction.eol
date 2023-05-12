@@ -27,6 +27,7 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
 
         if (origOp.input.isDefined()) {
             if (not origOp.input.target.isMapped() and origOp.input.target.form.isDefined()) {
+            	origOp.mapFormPageContainerForOperationInput(application, clazz);
                 callAction.inputParameterPage = origOp.mapFormPageForOperationInput(application, clazz);
             }
             if (origOp.input.target.isMapped() and origOp.input.target.table.isDefined()) {
@@ -39,9 +40,6 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
             if (origOp.output.target.view.isDefined()) {
                 callAction.outputParameterPage = origOp.mapViewPageForOperationOutput(application, clazz);
 
-                if (origOp.output.isUpdateAllowed() and origOp.output.target.isMapped()) {
-                    application.pages.add(origOp.mapUpdatePageForOperationOutput(application, clazz));
-                }
             }
             //to do: navigate to output table page if input is collection
         }

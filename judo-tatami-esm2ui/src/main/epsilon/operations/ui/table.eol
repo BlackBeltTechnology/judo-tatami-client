@@ -37,11 +37,7 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
             }
         }
 
-        if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
-            if (not self.disabled) {
-                self.createRemoveAddClearActions(relationType, pageDefinition);
-            }
-        }
+
         // **** INPUT PAGE:
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
             if (not self.disabled and relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
@@ -207,26 +203,6 @@ operation UI!ui::Table createDeleteAction(relationType : UI!ui::data::RelationTy
     pageDefinition.actions.add(action);
 }
 
-//create update action button
-operation UI!ui::Table createUpdateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
-    if (preview) {
-        var action = createGeneratedEditAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
-                relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#ROW);
-        self.rowActions.add(action);
-        pageDefinition.actions.add(action);
-    } else {
-        var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
-        if (targetPage.isDefined()) {
-            log.debug(" ========= Found update page for TABLE " + relationType.name + " - " + targetPage.name);
-            var action = createGeneratedEditAction(pageDefinition, targetPage, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#ROW);
-            self.rowActions.add(action);
-            pageDefinition.actions.add(action);
-        } else {
-            log.warn("No update page defined for: " + self.name  + " - " + relationType.eContainer.name + "." + relationType.name);
-        }
-    }
-}
-
 //create create action - applicable to view page only
 operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
     if (preview) {
@@ -265,14 +241,12 @@ operation UI!ui::Table wrapAndLabelTable(isInTablePage : Boolean) : UI!ui::Flex 
 
         if (self.isLabeled()) {
             label.label = self.label;
-            label.labelMargin = new UI!ui::Margin();
         }
 
         if (self.hasIcon()) {
             var icon : UI!ui::Icon = new UI!ui::Icon();
             icon.name = self.icon.name;
             label.icon = icon;
-            label.iconMargin = new UI!ui::Margin();
         }
 
         wrapper.row = self.row + 1d;

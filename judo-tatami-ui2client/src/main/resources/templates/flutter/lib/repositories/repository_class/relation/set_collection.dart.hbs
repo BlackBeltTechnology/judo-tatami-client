@@ -1,5 +1,0 @@
-/// SET {{ variable relation.name }} (Collection)
-Future<void> {{ fqVariable class.name }}Set{{ fqClass relation.name }}({{ storeClassName class }} target, List<{{ storeClassName relation.target }}> selected) async {
-    List<dynamic> itemsToSet = selected.map<dynamic>((s) => {"__signedIdentifier": s.internal__signedIdentifier}).toList();
-    return await locator<JudoApiClient>().{{ fqVariable class.name }}SetReference{{ fqClass relation.name }}(target.internal__signedIdentifier, itemsToSet);
-}

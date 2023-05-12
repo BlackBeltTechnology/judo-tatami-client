@@ -208,7 +208,6 @@ public class Esm2UiVisualElementTest {
         assertEquals(2d, uiButton1.get().getCol());
         assertEquals(4d, uiButton1.get().getRow());
         assertEquals("CANCEL", uiButton1.get().getLabel());
-        assertTrue(uiButton1.get().getAction() instanceof BackAction);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiButton1.get().getFit());
 
         final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageDefinition().equals(e1ViewPage.get()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();

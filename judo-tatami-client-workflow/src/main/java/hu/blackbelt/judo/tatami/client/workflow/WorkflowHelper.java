@@ -31,7 +31,6 @@ import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
 import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
-import hu.blackbelt.judo.tatami.ui2client.Ui2FlutterClientWork;
 
 import java.io.InputStream;
 import java.net.URI;
@@ -106,16 +105,9 @@ public class WorkflowHelper {
         if (flutterClient == null && flutterClientSourceURI == null) {
             return;
         }
-        Optional<Map<String, InputStream>> clientApps = Ui2FlutterClientWork.getOutputStreams(transformationContext);
-        if (!clientApps.isPresent()) {
-            clientApps = Optional.of(new HashMap());
-        }
-        Ui2FlutterClientWork.putOutputStreams(transformationContext, clientApps.get());
 
-        clientApps.get().put(application, ofNullable(flutterClient).orElseGet(ThrowingSupplier.sneaky(
-                () -> of(flutterClientSourceURI).orElseThrow(() ->
-                        new IllegalArgumentException("flutterClient or flutterClientSourceURI have to be defined"))
-                        .toURL().openStream())));
+
+
     }
 
     public Work createEsmValidateWork() {
@@ -146,34 +138,6 @@ public class WorkflowHelper {
                                 .execute(
                                         new Esm2UiWork(transformationContext).withMetricsCollector(workflowMetrics),
                                         new CheckWork(esm2UiOutputPredicate(), "Check UI model after Esm2Ui")
-                                )
-                                .build()
-                )
-                .otherwise(new NoOpWork())
-                .build();
-    }
-
-    public Supplier<Boolean> ui2FlutterClientPredicate() {
-        return () -> transformationContext.transformationContextVerifier.verifyClassPresent(Ui2FlutterClientWork.Ui2FlutterClientOutput.class);
-    }
-
-    public Supplier<Boolean> ui2FlutterClientPredicateOutputDirectoryDefined() {
-        return () -> Ui2FlutterClientWork.getOutputDirectory(transformationContext).isPresent();
-    }
-
-    public Work createUi2FlutterClientWork() {
-        return     aNewConditionalFlow()
-                .named("Conditional when Ui model exists then Execute Ui2FlutterClient")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class),
-                        "Check UI model in TransformationContext"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        aNewSequentialFlow()
-                                .named("Execute Ui2FlutterClient")
-                                .execute(
-                                        new Ui2FlutterClientWork(transformationContext).withMetricsCollector(workflowMetrics),
-                                        new CheckWork(() -> ui2FlutterClientPredicate().get() || ui2FlutterClientPredicateOutputDirectoryDefined().get(),
-                                                "Check existence of  flutter generated client code")
                                 )
                                 .build()
                 )

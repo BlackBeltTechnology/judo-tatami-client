@@ -5,11 +5,13 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
 
     if (self.action == ESM!esm::ui::Action#SUBMIT) {
         ret.action = mapSaveInputAction(page.dataElement, page, ret.label, ret.icon?.name, UI!ui::ActionType#BUTTON);
+        page.actions.add(ret.action);
     } else if (self.action == ESM!esm::ui::Action#CANCEL) {
-        ret.action = mapBackAction(page.dataElement, page, ret.label, ret.icon?.name, UI!ui::ActionType#BUTTON);
+        // FFS
+        // ret.action = mapBackAction(page.dataElement, page, ret.label, ret.icon?.name, UI!ui::ActionType#BUTTON);
     }
 
-    page.actions.add(ret.action);
+    // page.actions.add(ret.action);
 
     ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
