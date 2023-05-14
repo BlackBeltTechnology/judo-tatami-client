@@ -262,12 +262,6 @@
 
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-ui2client</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-client-workflow</artifactId>
                 <version>${project.version}</version>
             </dependency>
