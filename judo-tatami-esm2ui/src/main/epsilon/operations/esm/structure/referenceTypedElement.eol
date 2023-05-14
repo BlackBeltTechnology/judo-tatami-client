@@ -93,56 +93,6 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     return page;
 }
 
-operation ESM!esm::structure::ReferenceTypedElement mapUpdatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#UPDATE);
-    if (page.isDefined()) {
-        return page;
-    } else {
-        return self.createUpdatePage(application, target);
-    }
-}
-
-operation ESM!esm::structure::ReferenceTypedElement createUpdatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-
-    log.debug("Create page for relation for update: " + target.name + " (relation: " + self.fqName() + ")");
-
-    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
-    page.~application = application;
-    page.~originalRelation = self;
-
-    application.pages.add(page);
-
-    page.name = self.fqName().anchor("Edit");
-    page.pageType = UI!ui::PageType#UPDATE;
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-
-    page.label = target.view.label;
-    page.createIconForLabeledElement(target.view.iconName);
-
-    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-        page.titleFrom = UI!ui::TitleFrom#LABEL;
-    } else {
-        page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
-    }
-
-    if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-        page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
-    }
-
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    pageContainer.children.add(target.view.map(application, page));
-
-    return page;
-}
-
 operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
     var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#TABLE);
     if (page.isDefined()) {

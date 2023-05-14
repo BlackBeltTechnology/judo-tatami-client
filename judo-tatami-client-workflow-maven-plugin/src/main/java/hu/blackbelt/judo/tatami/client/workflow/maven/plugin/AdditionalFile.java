@@ -31,8 +31,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class AdditionalFile {
 
-    private String flutterClient;
-
     private String dest;
 
     private String source;

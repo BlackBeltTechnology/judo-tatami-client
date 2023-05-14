@@ -3,22 +3,24 @@
                xsi:schemaLocation="http://maven.apache.org/verifications/1.0.0 http://maven.apache.org/xsd/verifications-1.0.0.xsd">
     <files>
         <file>
-            <location>target/classes/esm/singleclient/pubspec.yaml</location>
-            <contains>foxjump</contains>
+            <location>target/classes/esm/northwind-ui.model</location>
+            <contains>Application@northwind/InternalUser</contains>
         </file>
         <file>
-            <location>target/classes/esm/singleclient/lib/main.dart</location>
-            <exists>false</exists>
-        </file>
-
-        <file>
-            <location>target/classes/esm/singleclient/lib/auth_external_user/app.dart</location>
-            <contains>DECORATED</contains>
+            <location>target/classes/esm/northwind-ui.model</location>
+            <contains>Application@northwind/ExternalUser</contains>
         </file>
         <file>
-            <location>target/classes/esm/singleclient/lib/auth_external_user/app.dart</location>
-            <contains>BuildContext</contains>
+            <location>target/classes/esm/northwind-ui.model</location>
+            <contains>Application@northwind/AuthInternalUser</contains>
         </file>
-
+        <file>
+            <location>target/classes/esm/northwind-ui.model</location>
+            <contains>Application@northwind/Admin</contains>
+        </file>
+        <file>
+            <location>target/classes/esm/northwind-ui.model</location>
+            <contains>Application@northwind/AuthExternalUser</contains>
+        </file>
     </files>
 </verifications>

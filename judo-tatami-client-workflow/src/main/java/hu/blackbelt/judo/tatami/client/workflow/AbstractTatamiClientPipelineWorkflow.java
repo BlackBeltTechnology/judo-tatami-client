@@ -77,10 +77,6 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
                 Optional.empty() :
                 Optional.of(workflowHelper.createEsm2UiWork());
 
-        Optional<Work> createFlutterClientWork = (parameters.getIgnoreUi2FlutterClient() || workflowHelper.ui2FlutterClientPredicate().get()) ?
-                Optional.empty() :
-                Optional.of(workflowHelper.createUi2FlutterClientWork());
-
 
         WorkFlow workflow;
 
@@ -97,11 +93,6 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
                                     aNewParallelFlow()
                                             .named("Parallel ESM Transformations")
                                             .execute(Stream.of(createUiWork))
-                                            .build()),
-                            Optional.of(
-                                    aNewParallelFlow()
-                                            .named("Parallel UI Transformations")
-                                            .execute(Stream.of(createFlutterClientWork))
                                             .build())
 
                     ).build();
@@ -109,7 +100,7 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
             workflow = aNewSequentialFlow()
                     .named("Run all transformations sequentially")
                     .execute(
-                                    Stream.of(validateEsmWork, createUiWork, createFlutterClientWork)
+                                    Stream.of(validateEsmWork, createUiWork)
                     ).build();
         }
 

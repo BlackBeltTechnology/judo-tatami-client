@@ -1,9 +1,0 @@
-{{# if (isRefreshViewTypePage page) }}
-@action
-Future<void> create{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{ storeClassName relation.target }} targetStore) async {
-    await _actorRepository.{{ fqVariable relation.owner.name }}{{ fqClass relation.name }}Create({{# unless relation.isAccess }}ownerStore, {{/ unless }}targetStore);
-    {{# if (isRefreshablePage page) }}
-        refresh{{ className relation.owner.name }}(ownerStore);
-    {{/ if }}
-}
-{{/ if }}
