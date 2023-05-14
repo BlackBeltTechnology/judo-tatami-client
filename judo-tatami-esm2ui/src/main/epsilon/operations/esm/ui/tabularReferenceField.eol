@@ -64,7 +64,7 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     }
 
     if (table.isKindOf(UI!ui::Table)) {
-        table.disabled = ((page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE) and
+        table.disabled = ((page.pageType == UI!ui::PageType#CREATE) and
                             not (table.dataElement.memberType == UI!ui::data::MemberType#STORED and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION))
               or (page.pageType == UI!ui::PageType#OPERATION_INPUT and
                 not (table.dataElement.memberType == UI!ui::data::MemberType#TRANSIENT and table.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION));
@@ -81,9 +81,7 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
 
     var button : UI!ui::Button = new UI!ui::Button();
     button.disabled = (page.pageType == UI!ui::PageType#CREATE or
-        page.pageType == UI!ui::PageType#UPDATE or
-        page.pageType == UI!ui::PageType#OPERATION_INPUT or
-        page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE);
+        page.pageType == UI!ui::PageType#OPERATION_INPUT);
 
     if (self.buttonStyle.isDefined()) {
         button.buttonStyle = self.buttonStyle;

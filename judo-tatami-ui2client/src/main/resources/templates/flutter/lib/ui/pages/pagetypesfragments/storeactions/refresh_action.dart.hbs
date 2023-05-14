@@ -1,9 +1,0 @@
-@action
-Future<void> refresh{{ className relation.target.name }}({{ storeClassName relation.target }} targetStore) async {
-    targetStore.updateWith(await _actorRepository.{{ fqVariable relation.target.name }}GetByIdentifier(
-        targetStore,
-        mask: '{{ page.formattedMask }}',
-    ));
-
-    {{> flutter/lib/ui/pages/pagetypesfragments/storeactions/single_associations_get_action.dart.hbs page=page }}
-}
