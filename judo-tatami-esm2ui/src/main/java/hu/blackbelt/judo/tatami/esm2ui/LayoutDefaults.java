@@ -21,7 +21,6 @@ package hu.blackbelt.judo.tatami.esm2ui;
  */
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.judo.meta.ui.LayoutType;
 import hu.blackbelt.judo.meta.ui.util.builder.UiBuilders;
 import lombok.Builder;

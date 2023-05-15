@@ -1,9 +1,0 @@
-{{# if addDebugToTemplate }}//START pageactions/createpagefragment.dart.hbs-----{{ page.name }}----------------------------------------------------------------------------------------{{/ if }}
-    final {{ storeClassName page.dataElement.target }} targetStore;
-{{# if (isOwnerRequired page) }}
-    final {{ storeClassName page.dataElement.owner }} ownerStore;
-{{/ if }}
-    final {{ pageStoreClassName page }} pageStore;
-    final {{ pageConfigClassName page }} pageConfig;
-
-    {{ pageActionsClassName page }}(this.navigation, this.targetStore, {{# if (isOwnerRequired page) }}this.ownerStore, {{/ if }}this.pageStore, this.pageConfig);

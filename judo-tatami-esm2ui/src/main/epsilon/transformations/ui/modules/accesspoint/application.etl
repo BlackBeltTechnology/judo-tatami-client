@@ -51,9 +51,6 @@ rule Application
         for (relation in exposedRelations) {
             if (relation.target.view.isDefined()) {
                 relation.mapViewPage(t, relation.target);
-                if (relation.isUpdateSupported()) {
-                    relation.mapUpdatePage(t, relation.target);
-                }
             }
 
             if (relation.target.form.isDefined()) {

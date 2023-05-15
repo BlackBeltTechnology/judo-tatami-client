@@ -36,10 +36,6 @@ operation UI!ui::Application clonePagesOfInheritedRelations() {
                 if (createPage.isDefined()) {
                     self.pages.add(createPage.clonePage(classType, relation, "Create"));
                 }
-                var updatePage = self.pages.selectOne(p | p.~originalRelation == relation.~originalRelation and p.pageType == UI!ui::PageType#UPDATE);
-                if (updatePage.isDefined()) {
-                    self.pages.add(updatePage.clonePage(classType, relation, "Edit"));
-                }
                 var tablePage = self.pages.selectOne(p | p.~originalRelation == relation.~originalRelation and p.pageType == UI!ui::PageType#TABLE);
                 if (tablePage.isDefined()) {
                     self.pages.add(tablePage.clonePage(classType, relation, "Table"));
@@ -81,7 +77,7 @@ operation UI!ui::Application removeUnexposedElements() {
                                             or unexposedInputs.contains(p.dataElement)
                                             or unexposedOutputs.contains(p.dataElement)).asSet();
 
-    pagesToRemove.addAll(self.pages.select(p | p.dataElement.isKindOf(UI!ui::data::ReferenceType) and (p.getIsPageTypeView() or p.getIsPageTypeUpdate() or p.getIsPageTypeTable) and (
+    pagesToRemove.addAll(self.pages.select(p | p.dataElement.isKindOf(UI!ui::data::ReferenceType) and (p.getIsPageTypeView() or p.getIsPageTypeTable) and (
                                                p.containers.get(0).children.isEmpty()
                                                or (p.containers.get(0).children.get(0).isKindOf(UI!ui::Flex) and p.containers.get(0).children.get(0).children.isEmpty())
                                            )));

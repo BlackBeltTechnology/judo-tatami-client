@@ -40,18 +40,6 @@ operation createSaveCreateAction(dataElement : UI!ui::data::DataElement, label: 
        return ret;
 }
 
-//save edit
-operation mapSaveEditAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::SaveEditAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveEditAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createSaveEditAction(dataElement, label, icon, type);
-}
-
-operation createSaveEditAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::SaveEditAction {
-       var ret = new UI!ui::SaveEditAction();
-       ret.setActionData(dataElement, label, icon, type);
-       return ret;
-}
-
 //back
 operation mapBackAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::BackAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::BackAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -88,19 +76,7 @@ operation createCreateAction(dataElement : UI!ui::data::DataElement, label: Stri
        return ret;
 }
 
-//edit
-operation mapEditAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::EditAction {
-       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::EditAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
-       return action.isDefined() ? action : createEditAction(dataElement, label, icon, type);
-}
-
-operation createEditAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any) : UI!ui::EditAction {
-       var ret = new UI!ui::EditAction();
-       ret.setActionData(dataElement, label, icon, type);
-       return ret;
-}
-
-//edit
+//view
 operation mapViewAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::ViewAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::ViewAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
        return action.isDefined() ? action : createViewAction(dataElement, label, icon, type);
@@ -280,9 +256,6 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     if (self.isKindOf(UI!ui::SaveCreateAction)) {
         actionName = "SaveCreate";
     }
-    if (self.isKindOf(UI!ui::SaveEditAction)) {
-        actionName = "SaveEdit";
-    }
     if (self.isKindOf(UI!ui::SaveInputAction)) {
         actionName = "SaveInput";
     }
@@ -294,9 +267,6 @@ operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
     }
     if (self.isKindOf(UI!ui::CreateAction)) {
         actionName = "Create";
-    }
-    if (self.isKindOf(UI!ui::EditAction)) {
-        actionName = "Edit";
     }
     if (self.isKindOf(UI!ui::ViewAction)) {
         actionName = "View";

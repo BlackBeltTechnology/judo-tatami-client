@@ -50,24 +50,6 @@
 			</plugin>
 
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-verifier-plugin</artifactId>
-				<version>1.1</version>
-				<configuration>
-					<verificationFile>src/test/verifier/verification.xml</verificationFile>
-				</configuration>
-				<executions>
-					<execution>
-						<id>verify-files</id>
-						<phase>test</phase>
-						<goals>
-							<goal>verify</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
 				<groupId>hu.blackbelt.judo.tatami</groupId>
 				<artifactId>judo-tatami-client-workflow-maven-plugin</artifactId>
 				<version>${project.version}</version>
@@ -85,11 +67,6 @@
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
-							<layoutDefinitions>
-								<layoutDefinition>
-									<name>desktop</name>
-								</layoutDefinition>
-							</layoutDefinitions>
 						</configuration>
 					</execution>
 
@@ -106,11 +83,6 @@
 							<modelName>northwind</modelName>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
-							<layoutDefinitions>
-								<layoutDefinition>
-									<name>desktop</name>
-								</layoutDefinition>
-							</layoutDefinitions>
 						</configuration>
 					</execution>
 					<execution>
@@ -123,21 +95,11 @@
 							<esm>${basedir}/target/classes/esm/northwind-esm.model</esm>
 							<destination>${basedir}/target/classes/esm/singleclient</destination>
 							<ui>${basedir}/target/classes/esm/northwind-ui.model</ui>
-							<actors>
-								<actor>
-									<flutterClient>northwind__authexternaluser</flutterClient>
-								</actor>
-							</actors>
 							<saveModels>true</saveModels>
 							<runInParallel>false</runInParallel>
 							<overrides>
 								<override>${basedir}/override</override>
 							</overrides>
-							<layoutDefinitions>
-								<layoutDefinition>
-									<name>desktop</name>
-								</layoutDefinition>
-							</layoutDefinitions>
 						</configuration>
 					</execution>
 
@@ -155,6 +117,24 @@
 						<version>${judo-meta-ui-version}</version>
 					</dependency>
 				</dependencies>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-verifier-plugin</artifactId>
+				<version>1.1</version>
+				<configuration>
+					<verificationFile>src/test/verifier/verification.xml</verificationFile>
+				</configuration>
+				<executions>
+					<execution>
+						<id>verify-files</id>
+						<phase>test</phase>
+						<goals>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 		<pluginManagement>
@@ -198,14 +178,6 @@
 			<groupId>hu.blackbelt.judo.tatami</groupId>
 			<artifactId>judo-tatami-core</artifactId>
 		</dependency>
-
-		<dependency>
-			<groupId>hu.blackbelt.judo.tatami</groupId>
-			<artifactId>judo-tatami-northwind-esm-client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-
-
 		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>

@@ -555,11 +555,6 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(e1op1OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
         assertTrue(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
         assertFalse(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
-        assertFalse(e1op1OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
-
-        final Optional<PageDefinition> e1op1OutputUpdatePage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(mappedOperation.getName())).findAny();
-        assertFalse(e1op1OutputUpdatePage.isPresent());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny();
@@ -568,13 +563,6 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(e1op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
         assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
         assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
-        assertTrue(e1op2OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
-
-        final Optional<PageDefinition> e1op2OutputUpdatePage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny();
-        assertTrue(e1op2OutputUpdatePage.isPresent());
-        assertTrue(e1op2OutputUpdatePage.get().getDataElement() instanceof OperationParameterType);
-        assertTrue(e1op2OutputUpdatePage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
 
         final Optional<PageDefinition> e1op3OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny();
@@ -583,11 +571,6 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(e1op3OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE1.get()));
         assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof RefreshAction));
         assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof DeleteAction));
-        assertFalse(e1op3OutputPage.get().getPageActions().stream().anyMatch(action -> action instanceof EditAction));
-
-        final Optional<PageDefinition> e1op3OutputUpdatePage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT_UPDATE) && c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny();
-        assertFalse(e1op3OutputUpdatePage.isPresent());
     }
 
     @Test
@@ -774,10 +757,6 @@ public class Esm2UiPageDefinitionTest {
         assertTrue(rel1PageCreate.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel1PageCreate.get().getDataElement()) && rel1PageCreate.get().getDataElement().getName().equals(relation1.getName()));
 
-        final Optional<PageDefinition> rel1PageUpdate = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#Edit")).findAny();
-        assertFalse(rel1PageUpdate.isPresent());
-
       //exposed stored composition: view
         final Optional<PageDefinition> rel2Page = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#View")).findAny();
@@ -787,10 +766,6 @@ public class Esm2UiPageDefinitionTest {
         final Optional<PageDefinition> rel2PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Create")).findAny();
         assertFalse(rel2PageCreate.isPresent());
-
-        final Optional<PageDefinition> rel2PageUpdate = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Edit")).findAny();
-        assertFalse(rel2PageUpdate.isPresent());
 
         final Optional<PageDefinition> rel2PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Table")).findAny();
@@ -806,10 +781,6 @@ public class Esm2UiPageDefinitionTest {
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#Create")).findAny();
         assertFalse(rel3PageCreate.isPresent());
 
-        final Optional<PageDefinition> rel3PageUpdate = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#Edit")).findAny();
-        assertFalse(rel3PageUpdate.isPresent());
-
         //exposed derived updateable association: view, create, update, table
         final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.VIEW) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#View")).findAny();
@@ -819,11 +790,6 @@ public class Esm2UiPageDefinitionTest {
         final Optional<PageDefinition> rel4PageCreate = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.CREATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Create")).findAny();
         assertFalse(rel4PageCreate.isPresent());
-
-        final Optional<PageDefinition> rel4PageUpdate = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.UPDATE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Edit")).findAny();
-        assertTrue(rel4PageUpdate.isPresent());
-        assertTrue(uiE2.get().getRelations().contains(rel4PageUpdate.get().getDataElement()) && rel4PageUpdate.get().getDataElement().getName().equals(relation4.getName()));
 
         final Optional<PageDefinition> rel4PageTable = application.get().getPages().stream()
                 .filter(c -> c.getPageType().equals(PageType.TABLE) && c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Table")).findAny();
@@ -1340,7 +1306,7 @@ public class Esm2UiPageDefinitionTest {
         final Optional<RelationType> uiRelationC = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationC.getName())).findAny();
         assertTrue(uiRelationC.isPresent());
         final Optional<Link> uiLinkC = allUi(Link.class)
-                .filter(a -> a.getName().equals(transferRelationC.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationC.get()))
+                .filter(a -> a.getName().equals(transferRelationC.getName()) && a.getRelationType().equals(uiRelationC.get()))
                 .findAny();
         assertTrue(uiLinkC.isPresent());
         assertEquals("{atr,transferRelationD{atr}}", uiLinkC.get().getFormattedMaskForRange());
@@ -1349,7 +1315,7 @@ public class Esm2UiPageDefinitionTest {
         final Optional<RelationType> uiRelationD = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationD.getName())).findAny();
         assertTrue(uiRelationD.isPresent());
         final Optional<Link> uiLinkD = allUi(Link.class)
-                .filter(a -> a.getName().equals(transferRelationD.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationD.get()))
+                .filter(a -> a.getName().equals(transferRelationD.getName()) && a.getRelationType().equals(uiRelationD.get()))
                 .findAny();
         assertTrue(uiLinkD.isPresent());
         assertEquals("{atr}", uiLinkD.get().getFormattedMaskForRange());
@@ -1358,7 +1324,7 @@ public class Esm2UiPageDefinitionTest {
         final Optional<RelationType> uiRelationF = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationF.getName())).findAny();
         assertTrue(uiRelationF.isPresent());
         final Optional<Link> uiLinkF = allUi(Link.class)
-                .filter(a -> a.getName().equals(transferRelationF.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationF.get()))
+                .filter(a -> a.getName().equals(transferRelationF.getName()) && a.getRelationType().equals(uiRelationF.get()))
                 .findAny();
         assertTrue(uiLinkF.isPresent());
         assertEquals("{atr,transferRelationG{atr}}", uiLinkF.get().getFormattedMaskForRange());
@@ -1367,7 +1333,7 @@ public class Esm2UiPageDefinitionTest {
         final Optional<RelationType> uiRelationG = allUi(RelationType.class).filter(r -> r.getName().equals(transferRelationG.getName())).findAny();
         assertTrue(uiRelationG.isPresent());
         final Optional<Link> uiLinkG = allUi(Link.class)
-                .filter(a -> a.getName().equals(transferRelationG.getName()) && a.getPageDefinition().getIsPageTypeUpdate() && a.getRelationType().equals(uiRelationG.get()))
+                .filter(a -> a.getName().equals(transferRelationG.getName()) && a.getRelationType().equals(uiRelationG.get()))
                 .findAny();
         assertTrue(uiLinkG.isPresent());
         assertEquals("{atr}", uiLinkG.get().getFormattedMaskForRange());

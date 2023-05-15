@@ -11,13 +11,11 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
         ret.stretch = UI!ui::Stretch#BOTH;
         if (self.frame) {
             ret.frame = new UI!ui::Frame();
-            ret.frame.margin = new UI!ui::Margin();
         }
     }
 
     if (self.frame) {
         ret.frame = new UI!ui::Frame();
-        ret.frame.margin = new UI!ui::Margin();
     }
     ret.sourceId = self.getID();
 

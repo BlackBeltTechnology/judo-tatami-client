@@ -62,9 +62,6 @@ public class DefaultClientWorkflowSetupParameters {
     private Boolean ignoreEsm2Ui = false;
 
     @Builder.Default
-    private Boolean ignoreUi2FlutterClient = false;
-
-    @Builder.Default
     private Boolean validateModels = false;
 
 }
