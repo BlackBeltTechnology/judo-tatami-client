@@ -1,5 +1,0 @@
-@action
-Future<void> downloadFile(String downloadToken) async {
-    final file = await _actorRepository.downloadFile(downloadToken);
-    await Downloader().downloadFile(file);
-}

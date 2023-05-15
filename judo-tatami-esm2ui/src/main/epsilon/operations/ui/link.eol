@@ -23,12 +23,6 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
             }
         }
 
-        if (pageType == UI!ui::PageType#UPDATE or pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) {
-            if (not self.isReadOnly) {
-                self.createSetUnsetActions(relationType, pageDefinition);
-            }
-        }
-
         if (pageType == UI!ui::PageType#OPERATION_INPUT) {
             if (relationType.memberType == UI!ui::data::MemberType#TRANSIENT) {
                 self.createSetAction(relationType, pageDefinition);
@@ -43,10 +37,6 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         if (pageType == UI!ui::PageType#TABLE or (pageType == UI!ui::PageType#DASHBOARD and relationType.isCollection)) {
             //TABLE pages don't contain Link elements
         }
-
-        if (pageType == UI!ui::PageType#CUSTOM) {
-
-        }
     }
 }
 
@@ -56,9 +46,6 @@ operation UI!ui::Link createViewCreateUpdateDeleteActions(relationType : UI!ui::
     self.createViewAction(relationType, pageDefinition, application, preview);
     if (relationType.getIsCreatable()) {
         self.createCreateAction(relationType, pageDefinition, application, preview);
-    }
-    if (relationType.getIsUpdatable()) {
-        self.createUpdateAction(relationType, pageDefinition, application, preview);
     }
     if (relationType.getIsDeletable()) {
         self.createDeleteAction(relationType, pageDefinition);
@@ -82,18 +69,6 @@ operation UI!ui::Link createViewAction(relationType : UI!ui::data::RelationType,
         } else {
             log.warn("No view page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
         }
-    }
-}
-
-operation UI!ui::Link createViewActionForTransientInput(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application) {
-    var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
-    if (page.isDefined()) {
-        log.debug(" ========= Found edit page for transient LINK " + relationType.name + " - " + page.name);
-        var action = createGeneratedViewAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
-        self.actions.add(action);
-        pageDefinition.actions.add(action);
-    } else {
-        log.warn("No edit page defined for transient input: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
     }
 }
 
@@ -123,26 +98,6 @@ operation UI!ui::Link createDeleteAction(relationType : UI!ui::data::RelationTyp
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
     self.actions.add(action);
     pageDefinition.actions.add(action);
-}
-
-//create update action
-operation UI!ui::Link createUpdateAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition, application : UI!ui::Application, preview : Boolean) {
-    if (preview) {
-        var action = createGeneratedEditAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
-                relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
-        self.actions.add(action);
-        pageDefinition.actions.add(action);
-    } else {
-        var page = application.pages.selectOne(p | p.pageType = UI!ui::PageType#UPDATE and p.getRelationType() == relationType);
-        if (page.isDefined()) {
-            log.debug(" ========= Found update page for LINK: " + relationType.name + " - " + page.name);
-            var action = createGeneratedEditAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
-            self.actions.add(action);
-            pageDefinition.actions.add(action);
-        } else {
-            log.warn("No update page defined for: " + self.name  + " - " + relationType.eContainer.name + "." + relationType.name);
-        }
-    }
 }
 
 //create set and unset actions (add and remove is not applicable to single relations)

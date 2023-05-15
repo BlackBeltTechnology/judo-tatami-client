@@ -19,14 +19,12 @@ operation UI!ui::Flex wrapAndLabelFlex() : UI!ui::Flex {
 
     if (self.isLabeled()) {
         label.label = self.label;
-        label.labelMargin = new UI!ui::Margin();
     }
 
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
         icon.name = self.icon.name;
         label.icon = icon;
-        label.iconMargin = new UI!ui::Margin();
     }
 
     wrapper.children.add(label);

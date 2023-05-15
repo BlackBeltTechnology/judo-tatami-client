@@ -1,5 +1,0 @@
-navigation.setCurrentTitle(
-    pageConfig.titleGenerator != null
-    ? pageConfig.titleGenerator(context, pageStore{{# if (pageHasTargetStore page) }}, targetStore{{/ if }})
-    : AppLocalizations.of(context).lookUpValue(context, {{ pageClassName page }}.title)
-);

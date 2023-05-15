@@ -95,13 +95,6 @@ operation createGeneratedCreateAction(owner : UI!ui::PageDefinition, target : UI
     return action;
 }
 
-operation createGeneratedEditAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::EditAction {
-    var action = mapEditAction(dataElement, owner, "Edit", "edit", type);
-    action.target = target;
-    action.isTransient = isTransient;
-    return action;
-}
-
 operation createGeneratedViewAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::ViewAction {
     var action = mapViewAction(dataElement, owner, "View", "visibility", type);
     action.target = target;

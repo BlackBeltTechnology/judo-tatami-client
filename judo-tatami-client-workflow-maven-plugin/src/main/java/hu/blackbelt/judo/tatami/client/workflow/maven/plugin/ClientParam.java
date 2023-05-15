@@ -27,8 +27,6 @@ import lombok.*;
 @NoArgsConstructor
 public class ClientParam {
 
-    private String flutterClient;
-
     private String uri;
 
     private Boolean load = true;

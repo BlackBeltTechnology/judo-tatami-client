@@ -97,9 +97,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     }
 
     self.isReadOnly = page.pageType <> UI!ui::PageType#CREATE and
-        page.pageType <> UI!ui::PageType#UPDATE and
-        page.pageType <> UI!ui::PageType#OPERATION_INPUT and
-        page.pageType <> UI!ui::PageType#OPERATION_OUTPUT_UPDATE;
+        page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
     if (component.enabledBy.isDefined() and not component.enabledBy.isQuery) {
         self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
@@ -119,7 +117,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
     self.setVisualProperties(component, application, page);
-    self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE or page.pageType == UI!ui::PageType#UPDATE or page.pageType == UI!ui::PageType#OPERATION_OUTPUT_UPDATE) implies
+    self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE) implies
         not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION))
         and (page.pageType == UI!ui::PageType#OPERATION_INPUT implies relationType.memberType <> UI!ui::data::MemberType#TRANSIENT);
 }
@@ -142,14 +140,12 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 
     if (self.isLabeled()) {
         label.label = self.label;
-        label.labelMargin = new UI!ui::Margin();
     }
 
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
         icon.name = self.icon.name;
         label.icon = icon;
-        label.iconMargin = new UI!ui::Margin();
     }
 
     wrapper.children.add(label);

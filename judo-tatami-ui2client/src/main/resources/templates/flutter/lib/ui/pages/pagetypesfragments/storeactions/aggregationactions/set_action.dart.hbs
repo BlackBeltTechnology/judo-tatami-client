@@ -1,6 +1,0 @@
-{{# unless (isViewTypePage page) }}
-    @action
-    Future<void> set{{ fqClass relation.name }}({{ storeClassName relation.owner }} ownerStore, {{# if relation.isCollection }}List<{{ storeClassName relation.target }}>{{ else }}{{ storeClassName relation.target }}{{/ if }} selectedStore) async {
-            ownerStore.set{{ fqClass relation.name }}({{# if relation.isCollection }}selectedStore.asObservable(){{ else }}selectedStore{{/ if }});
-    }
-{{/ unless }}
