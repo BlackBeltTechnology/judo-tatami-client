@@ -33,3 +33,11 @@ operation UI!ui::PageContainer createGroupForInstanceActionButtons() : UI!ui::Fl
 
     return newGroupForButtons;
 }
+
+operation UI!ui::PageContainer setTransferPackageNameTokens(source : ESM!esm::structure::TransferObjectType) {
+    var container = source.eContainer();
+    while (container.isTypeOf(ESM!esm::namespace::Package)) {
+        self.transferPackageNameTokens.add(0, container.name);
+        container = container.eContainer();
+    }
+}
