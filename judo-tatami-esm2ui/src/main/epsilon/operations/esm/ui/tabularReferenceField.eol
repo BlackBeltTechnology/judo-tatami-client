@@ -98,6 +98,7 @@ operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceFie
 
     button.action.target = relation.mapTablePage(application, relation.target);
 
+    page.actions.add(button.action);
     log.debug("Create button action target: " + button.action.target.name);
     return button;
 }

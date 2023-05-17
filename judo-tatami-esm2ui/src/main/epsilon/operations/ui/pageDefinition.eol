@@ -46,6 +46,11 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
         if (not relationType.isAccess and self.pageType == UI!ui::PageType#TABLE) {
             self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", UI!ui::ActionType#PAGE));
         }
+        self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", UI!ui::ActionType#PAGE));
+
+        if (relationType.isFilterable) {
+            self.actions.add(mapFilterAction(relationType, self, "Add Filter", "filter_alt", UI!ui::ActionType#PAGE));
+        }
 
         if (relationType.getIsCreatable()) {
             var action = mapCreateAction(relationType, self, "Create", "note_add", UI!ui::ActionType#PAGE);
@@ -62,6 +67,19 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
                     log.warn("No create page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
                 }
             }
+        }
+
+        if (relationType.getIsClearable() and relationType.isCollection) {
+            self.actions.add(mapClearAction(relationType, self, "Clear", "link_off", UI!ui::ActionType#PAGE));
+        }
+        if (relationType.getIsSetable()) {
+            self.actions.add(mapSetAction(relationType, self, "Select", "link", UI!ui::ActionType#PAGE));
+        }
+        if (not relationType.isCollection and relationType.getIsUnsetable()) {
+            self.actions.add(mapUnsetAction(relationType, self, "Unselect", "link_off", UI!ui::ActionType#PAGE));
+        }
+        if (relationType.getIsAddable()) {
+            self.actions.add(mapAddAction(relationType, self, "Add", "add_link", UI!ui::ActionType#PAGE));
         }
 
         //TODO: if data element of table is not relation type, data element is parameter type - review this case
