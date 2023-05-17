@@ -12,6 +12,12 @@ operation UI!ui::Table calculateActions(application : UI!ui::Application, previe
         )) {
             self.createRefreshRelationAction(relationType, pageDefinition);
             self.createFilterRelationAction(relationType, pageDefinition);
+        } else if (pageType == UI!ui::PageType#TABLE) {
+	        self.createRefreshRelationAction(relationType, pageDefinition);
+	    
+	    	if (relationType.isFilterable) {
+	    		self.createFilterRelationAction(relationType, pageDefinition);
+	        }
         }
 
         // **** VIEW: view, create, update, delete (add, set, remove - optional) ****
@@ -81,14 +87,12 @@ operation UI!ui::Table createRemoveAction(relationType : UI!ui::data::RelationTy
     var action = mapRemoveAction(relationType, pageDefinition, "Remove", "link_off", UI!ui::ActionType#ROW);
     action.definedOn = self;
     self.rowActions.add(action);
-    pageDefinition.actions.add(action);
 }
 
 //adding clear action to table
 operation UI!ui::Table createClearAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapClearAction(relationType, pageDefinition, "Clear", "link_off", UI!ui::ActionType#TABLE);
     action.definedOn = self;
-    pageDefinition.actions.add(action);
     self.actions.add(action);
 }
 
@@ -96,7 +100,6 @@ operation UI!ui::Table createClearAction(relationType : UI!ui::data::RelationTyp
 operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapAddAction(relationType, pageDefinition, "Add", "add_link", UI!ui::ActionType#TABLE);
     action.definedOn = self;
-    pageDefinition.actions.add(action);
     self.actions.add(action);
 }
 
@@ -104,7 +107,6 @@ operation UI!ui::Table createAddAction(relationType : UI!ui::data::RelationType,
 operation UI!ui::Table createRefreshRelationAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapRefreshRelationAction(relationType, pageDefinition, "RefreshRelation", "refresh", UI!ui::ActionType#TABLE);
     action.definedOn = self;
-    pageDefinition.actions.add(action);
     self.actions.add(action);
 }
 
@@ -112,7 +114,6 @@ operation UI!ui::Table createRefreshRelationAction(relationType : UI!ui::data::R
 operation UI!ui::Table createFilterRelationAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapFilterRelationAction(relationType, pageDefinition, "Add Filter", "filter_alt", UI!ui::ActionType#TABLE);
     action.definedOn = self;
-    pageDefinition.actions.add(action);
     self.actions.add(action);
 }
 
@@ -159,7 +160,6 @@ operation UI!ui::Table createViewAction(relationType : UI!ui::data::RelationType
         var action = createGeneratedViewAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#ROW);
         self.rowActions.add(action);
-        pageDefinition.actions.add(action);
     } else {
         var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#VIEW and p.getRelationType() == relationType);
         if (targetPage.isDefined()) {
@@ -167,7 +167,6 @@ operation UI!ui::Table createViewAction(relationType : UI!ui::data::RelationType
             var action = createGeneratedViewAction(pageDefinition, targetPage, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#ROW);
             action.definedOn = self;
             self.rowActions.add(action);
-            pageDefinition.actions.add(action);
         } else {
             log.warn("No view page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
         }
@@ -179,7 +178,6 @@ operation UI!ui::Table createDeleteAction(relationType : UI!ui::data::RelationTy
     var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", UI!ui::ActionType#ROW);
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
     self.rowActions.add(action);
-    pageDefinition.actions.add(action);
 }
 
 //create create action - applicable to view page only
@@ -187,7 +185,6 @@ operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationTy
     if (preview) {
         var action = createGeneratedCreateAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#TABLE);
-        pageDefinition.actions.add(action);
         self.actions.add(action);
     } else {
         var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
@@ -195,7 +192,6 @@ operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationTy
             log.debug(" ========= Found create page for TABLE " + relationType.name + " - " + targetPage.name);
             var action = createGeneratedCreateAction(pageDefinition, targetPage, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#TABLE);
             action.definedOn = self;
-            pageDefinition.actions.add(action);
             self.actions.add(action);
         } else {
             log.warn("No update page defined for: " + self.name + " - " + relationType.eContainer.name + "." + relationType.name);
