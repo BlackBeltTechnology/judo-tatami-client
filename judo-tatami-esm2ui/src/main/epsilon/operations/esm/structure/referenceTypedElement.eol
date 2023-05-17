@@ -40,6 +40,8 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     }
 
     var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = target.name + "View";
+    pageContainer.setTransferPackageNameTokens(target);
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
@@ -81,6 +83,8 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.createIconForLabeledElement(target.form.iconName);
 
     var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = target.name + "Form";
+    pageContainer.setTransferPackageNameTokens(target);
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
@@ -117,6 +121,8 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
     page.createIconForLabeledElement(target.table.iconName);
 
     var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = target.name + "Table";
+    pageContainer.setTransferPackageNameTokens(target);
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;

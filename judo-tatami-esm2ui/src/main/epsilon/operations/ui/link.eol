@@ -57,6 +57,7 @@ operation UI!ui::Link createViewAction(relationType : UI!ui::data::RelationType,
     if (preview) {
         var action = createGeneratedViewAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+        action.definedOn = self;
         self.actions.add(action);
         pageDefinition.actions.add(action);
     } else {
@@ -64,6 +65,7 @@ operation UI!ui::Link createViewAction(relationType : UI!ui::data::RelationType,
         if (page.isDefined()) {
             log.debug(" ========= Found view page for LINK " + relationType.name + " - " + page.name);
             var action = createGeneratedViewAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+            action.definedOn = self;
             self.actions.add(action);
             pageDefinition.actions.add(action);
         } else {
@@ -77,6 +79,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
     if (preview) {
         var action = createGeneratedCreateAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+        action.definedOn = self;
         self.actions.add(action);
         pageDefinition.actions.add(action);
     } else {
@@ -84,6 +87,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
         if (page.isDefined()) {
             log.debug(" ========= Found create page for LINK" + relationType.eContainer.name + "." + relationType.name + " - " + page.name);
             var action = createGeneratedCreateAction(pageDefinition, page, relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#LINK);
+            action.definedOn = self;
             self.actions.add(action);
             pageDefinition.actions.add(action);
         } else {
@@ -96,6 +100,7 @@ operation UI!ui::Link createCreateAction(relationType : UI!ui::data::RelationTyp
 operation UI!ui::Link createDeleteAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", UI!ui::ActionType#LINK);
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
+    action.definedOn = self;
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
@@ -114,6 +119,7 @@ operation UI!ui::Link createSetUnsetActions(relationType : UI!ui::data::Relation
 //create unset action
 operation UI!ui::Link createUnsetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapUnsetAction(relationType, pageDefinition, "Unselect", "link_off", UI!ui::ActionType#LINK);
+    action.definedOn = self;
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
@@ -121,6 +127,7 @@ operation UI!ui::Link createUnsetAction(relationType : UI!ui::data::RelationType
 //create set action
 operation UI!ui::Link createSetAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapSetAction(relationType, pageDefinition, "Select", "link", UI!ui::ActionType#LINK);
+    action.definedOn = self;
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
