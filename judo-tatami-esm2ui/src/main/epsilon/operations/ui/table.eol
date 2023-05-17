@@ -132,6 +132,7 @@ operation UI!ui::Table addCallOperationActions(relationType : UI!ui::data::Relat
             for (operationForm in targetView.getAllOperationForms()) {
                 var action = operationForm.createActionForPreview(application);
                 self.rowActions.add(action);
+                action.definedOn = self;
                 pageDefinition.actions.add(action);
             }
         }
@@ -145,6 +146,7 @@ operation UI!ui::Table addCallOperationActions(relationType : UI!ui::data::Relat
                     rowAction.type = UI!ui::ActionType#ROW;
                     pageDefinition.actions.add(rowAction);
                 }
+                rowAction.definedOn = self;
                 self.rowActions.add(rowAction);
             }
         } else {
@@ -159,6 +161,7 @@ operation UI!ui::Table createViewAction(relationType : UI!ui::data::RelationType
         var action = createGeneratedViewAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#ROW);
         self.rowActions.add(action);
+        action.definedOn = self;
         pageDefinition.actions.add(action);
     } else {
         var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#VIEW and p.getRelationType() == relationType);
@@ -178,6 +181,7 @@ operation UI!ui::Table createViewAction(relationType : UI!ui::data::RelationType
 operation UI!ui::Table createDeleteAction(relationType : UI!ui::data::RelationType, pageDefinition : UI!ui::PageDefinition) {
     var action = mapDeleteAction(relationType, pageDefinition, "Delete", "delete_forever", UI!ui::ActionType#ROW);
     action.isTransient = relationType.memberType == UI!ui::data::MemberType#TRANSIENT;
+    action.definedOn = self;
     self.rowActions.add(action);
     pageDefinition.actions.add(action);
 }
@@ -188,6 +192,7 @@ operation UI!ui::Table createCreateAction(relationType : UI!ui::data::RelationTy
         var action = createGeneratedCreateAction(pageDefinition, application.pages.selectOne(p | p.pageType = UI!ui::PageType#DASHBOARD),
                 relationType, relationType.memberType == UI!ui::data::MemberType#TRANSIENT, UI!ui::ActionType#TABLE);
         pageDefinition.actions.add(action);
+        action.definedOn = self;
         self.actions.add(action);
     } else {
         var targetPage = application.pages.selectOne(p | p.pageType = UI!ui::PageType#CREATE and p.getRelationType() == relationType);
