@@ -10,6 +10,8 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
     page.dataElement = self.mapOperationInputType(application, clazz);
 
     var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.input.target.name + "Form";
+
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
@@ -25,6 +27,7 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
     } else {
         page.label = self.input.target.form.label;
         pageContainer.children.add(self.input.target.form.map(application, page));
+        pageContainer.setTransferPackageNameTokens(self.input.target);
     }
 
     return page;
@@ -52,6 +55,8 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
     page.dataElement = self.mapOperationInputType(application, clazz);
 
     var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.input.target.name + "Table";
+
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
@@ -66,6 +71,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
 
     if (self.input.target.isTableDefined()) {
         var table = self.input.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
+        pageContainer.setTransferPackageNameTokens(self.input.target);
         flex.children.add(table);
     }
     return page;

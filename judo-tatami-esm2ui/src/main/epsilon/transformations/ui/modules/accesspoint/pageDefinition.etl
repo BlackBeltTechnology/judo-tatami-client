@@ -25,12 +25,16 @@ rule ApplicationDashboardPage
          if (dashboard.isDefined() and dashboard.upper == 1 and dashboard.target.view.isDefined()) {
             var relation = dashboard.mapRelationType(application, clazz);
             t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
+            pageContainer.transferPageName = dashboard.target.name + "View";
+            pageContainer.setTransferPackageNameTokens(dashboard.target);
             pageContainer.children.add(dashboard.target.view.map(application, t));
             t.label = dashboard.target.view.getUiLabel();
             t.dataElement = relation;
          } else if (dashboard.isDefined() and (dashboard.upper > 1 or dashboard.upper == -1) and dashboard.target.isTableDefined()) {
             var relation = dashboard.mapRelationType(application, clazz);
             t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
+            pageContainer.transferPageName = dashboard.target.name + "Table";
+            pageContainer.setTransferPackageNameTokens(dashboard.target);
             pageContainer.children.add(dashboard.target.table.createTableFromTransferObjectTable(application, relation, t));
             t.label = dashboard.target.table.getUiLabel();
             t.dataElement = relation;
