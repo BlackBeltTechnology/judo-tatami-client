@@ -11,6 +11,7 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.transferPageName = self.input.target.name + "Form";
+    pageContainer.transferPageType = UI!ui::PageType#CREATE;
 
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
@@ -56,6 +57,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationInput(appli
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.transferPageName = self.input.target.name + "Table";
+    pageContainer.transferPageType = UI!ui::PageType#TABLE;
 
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";

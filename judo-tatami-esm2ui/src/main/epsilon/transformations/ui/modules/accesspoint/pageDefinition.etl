@@ -26,6 +26,7 @@ rule ApplicationDashboardPage
             var relation = dashboard.mapRelationType(application, clazz);
             t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
             pageContainer.transferPageName = dashboard.target.name + "View";
+            pageContainer.transferPageType = UI!ui::PageType#VIEW;
             pageContainer.setTransferPackageNameTokens(dashboard.target);
             pageContainer.children.add(dashboard.target.view.map(application, t));
             t.label = dashboard.target.view.getUiLabel();
@@ -34,6 +35,7 @@ rule ApplicationDashboardPage
             var relation = dashboard.mapRelationType(application, clazz);
             t.name = (clazz.name + "." + relation.name).anchor("Dashboard");
             pageContainer.transferPageName = dashboard.target.name + "Table";
+            pageContainer.transferPageType = UI!ui::PageType#TABLE;
             pageContainer.setTransferPackageNameTokens(dashboard.target);
             pageContainer.children.add(dashboard.target.table.createTableFromTransferObjectTable(application, relation, t));
             t.label = dashboard.target.table.getUiLabel();

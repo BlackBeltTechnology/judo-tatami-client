@@ -11,6 +11,7 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.transferPageName = self.output.target.name + "View";
+    pageContainer.transferPageType = UI!ui::PageType#VIEW;
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
@@ -65,6 +66,7 @@ operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(appl
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.transferPageName = self.output.target.name + "Table";
+    pageContainer.transferPageType = UI!ui::PageType#TABLE;
     pageContainer.layoutType = application.layoutTypes.first;
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
