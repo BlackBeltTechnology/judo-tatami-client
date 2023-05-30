@@ -19,6 +19,15 @@ rule Application
         t.name = s.fqName();
         t.navigationController = s.equivalent("NavigationController");
         t.actor = s.mapClassType(t);
+
+        if (s.defaultLanguage.isDefined()) {
+        	t.defaultLanguage = s.defaultLanguage;
+        }
+
+        if (s.applicationLogo.isDefined()) {
+        	t.logo = s.applicationLogo;
+        }
+
         if (s.principal.isDefined()) {
             t.principal = s.principal.mapClassType(t);
 

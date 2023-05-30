@@ -62,6 +62,10 @@ operation ESM!esm::ui::TabularReferenceField createTableFromTabularReferenceFiel
     if (self.smallTable) {
         table.isSmallTable = true;
     }
+    
+    if (relation.upper != 1 and self.rowsPerPage.isDefined()) {
+        table.rowsPerPage = self.rowsPerPage;
+    }
 
     if (table.isKindOf(UI!ui::Table)) {
         table.disabled = ((page.pageType == UI!ui::PageType#CREATE) and
