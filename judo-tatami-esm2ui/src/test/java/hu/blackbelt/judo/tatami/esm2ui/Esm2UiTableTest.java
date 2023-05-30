@@ -29,6 +29,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
@@ -59,6 +60,7 @@ import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
@@ -168,6 +170,7 @@ public class Esm2UiTableTest {
                 .withTable(
                         newTransferObjectTableBuilder()
                                 .withName("e2Table")
+                                .withRowsPerPage(32)
                                 .withColumns(
                                         newDataColumnBuilder()
                                                 .withName("email")
@@ -201,14 +204,23 @@ public class Esm2UiTableTest {
                 .withCreateable(true)
                 .withTargetDefinedCRUD(false)
                 .build();
+        
+        Access access2 = newAccessBuilder().withName("e2")
+                .withTarget(e2)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .build();
 
-        useActorType(actor).withAccesses(access1).build();
+        useActorType(actor).withAccesses(access1, access2).build();
 
         TabularReferenceField tabular1 = newTabularReferenceFieldBuilder()
                 .withName("TestTable")
                 .withLabel("E2s Table")
                 .withSmallTable(true)
                 .withTargetDefinedTabular(false)
+                .withRowsPerPage(25)
                 .withRelationFeature(relation)
                 .withColumns(
                         newDataColumnBuilder()
@@ -262,6 +274,14 @@ public class Esm2UiTableTest {
         assertTrue(uiTable1.getChildren().get(1) instanceof Table);
 
         assertTrue(((Table) uiTable1.getChildren().get(1)).isIsSmallTable());
+
+        assertEquals(25, ((Table) uiTable1.getChildren().get(1)).getRowsPerPage());
+        
+        final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
+                .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(access2.getName())).findAny();
+        assertTrue(e2TablePage.isPresent());
+        
+        assertEquals(32, ((Table) ((Flex) e2TablePage.get().getOriginalPageContainer().getChildren().get(0)).getChildren().get(0)).getRowsPerPage());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
