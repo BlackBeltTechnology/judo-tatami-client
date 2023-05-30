@@ -16,6 +16,10 @@ operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(ap
     } else {
         t.row = 2d;
     }
+    
+    if (dataElement.isCollection and self.rowsPerPage.isDefined()) {
+        t.rowsPerPage = self.rowsPerPage;
+    }
 
     page.mapMask().mapMaskRelation(t);
 
