@@ -59,12 +59,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
         Boolean parallel = true;
 
         @Builder.Default
-        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
-
-        @Builder.Default
-        Boolean organizeLayout = true;
-
-        @Builder.Default
         Boolean useCache = false;
     }
 
@@ -117,8 +111,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                           .scriptDir(transformationScriptRoot)
                                           .createTrace(workParam.createTrace)
                                           .parallel(workParam.parallel)
-                                          .layoutTypeResolver(workParam.layoutTypeResolver)
-                                          .organizeLayout(workParam.organizeLayout)
                                           .useCache(workParam.useCache)
                             .build());
         } finally {

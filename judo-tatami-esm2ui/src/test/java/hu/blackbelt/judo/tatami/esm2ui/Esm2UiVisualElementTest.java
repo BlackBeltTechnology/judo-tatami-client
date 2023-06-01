@@ -204,20 +204,20 @@ public class Esm2UiVisualElementTest {
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
-        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageDefinition().equals(e1ViewPage.get()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action1")).findAny();
+        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1ViewPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action1")).findAny();
         assertTrue(uiButton1.isPresent());
         assertEquals(2d, uiButton1.get().getCol());
         assertEquals(4d, uiButton1.get().getRow());
         assertEquals("CANCEL", uiButton1.get().getLabel());
-        assertTrue(uiButton1.get().getAction() instanceof BackAction);
+        assertTrue(uiButton1.get().getActionDefinition() instanceof BackActionDefinition);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiButton1.get().getFit());
 
-        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageDefinition().equals(e1ViewPage.get()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();
+        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1ViewPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();
         assertTrue(uiButton2.isPresent());
         assertEquals(3d, uiButton2.get().getCol());
         assertEquals(1d, uiButton2.get().getRow());
         assertEquals("SUBMIT", uiButton2.get().getLabel());
-        assertTrue(uiButton2.get().getAction() instanceof SaveAction);
+        assertTrue(uiButton2.get().getActionDefinition() instanceof SaveActionDefinition);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiButton2.get().getFit());
     }
 
@@ -416,9 +416,8 @@ public class Esm2UiVisualElementTest {
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
-        final Optional<PageContainer> defaultContainer1 = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer1.isPresent());
-        final Optional<VisualElement> flexFromView1 = defaultContainer1.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view1.getName())).findAny();
+        final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromView1 = defaultContainer1.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view1.getName())).findAny();
         assertTrue(flexFromView1.isPresent());
         assertEquals(6, ((Flex) flexFromView1.get()).getChildren().size());
         Optional<Flex> uiGroup9 = ((Flex) flexFromView1.get()).getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(group9.getName())).map(c -> (Flex)c).findAny();
@@ -489,9 +488,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2ViewPage.isPresent());
-        final Optional<PageContainer> defaultContainer2 = e2ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer2.isPresent());
-        final Optional<VisualElement> flexFromView2 = defaultContainer2.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view2.getName())).findAny();
+        final PageContainer defaultContainer2 = e2ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromView2 = defaultContainer2.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view2.getName())).findAny();
         assertTrue(flexFromView2.isPresent());
         assertEquals(4, ((Flex) flexFromView2.get()).getChildren().size());
 
@@ -522,9 +520,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e2CreatePage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.CREATE) && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2CreatePage.isPresent());
-        final Optional<PageContainer> defaultContainer3 = e2CreatePage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer3.isPresent());
-        final Optional<VisualElement> flexFromForm = defaultContainer3.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(form2.getName())).findAny();
+        final PageContainer defaultContainer3 = e2CreatePage.get().getContainer();
+        final Optional<VisualElement> flexFromForm = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(form2.getName())).findAny();
         assertTrue(flexFromForm.isPresent());
         assertEquals(4, ((Flex) flexFromForm.get()).getChildren().size());
 
@@ -759,9 +756,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2ViewPage.isPresent());
-        final Optional<PageContainer> defaultContainer2 = e2ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer2.isPresent());
-        final Optional<VisualElement> flexFromViewOpt2 = defaultContainer2.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e2.getView().getName())).findAny();
+        final PageContainer defaultContainer2 = e2ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromViewOpt2 = defaultContainer2.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e2.getView().getName())).findAny();
         assertTrue(flexFromViewOpt2.isPresent());
         Flex flexFromView2 = (Flex) flexFromViewOpt2.get();
         assertEquals(2, flexFromView2.getChildren().size());
@@ -769,9 +765,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e3ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access3.getName())).findAny();
         assertTrue(e3ViewPage.isPresent());
-        final Optional<PageContainer> defaultContainer3 = e3ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer3.isPresent());
-        final Optional<VisualElement> flexFromViewOpt3 = defaultContainer3.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e3.getView().getName())).findAny();
+        final PageContainer defaultContainer3 = e3ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromViewOpt3 = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e3.getView().getName())).findAny();
         assertTrue(flexFromViewOpt3.isPresent());
         Flex flexFromView3 = (Flex) flexFromViewOpt3.get();
         assertEquals(2, flexFromView3.getChildren().size());
@@ -1002,9 +997,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
-        final Optional<PageContainer> defaultContainer = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer.isPresent());
-        final Optional<VisualElement> flexFromViewOpt = defaultContainer.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        final PageContainer defaultContainer = e1ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromViewOpt = defaultContainer.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
         assertTrue(flexFromViewOpt.isPresent());
         Flex flexFromView = (Flex) flexFromViewOpt.get();
 
@@ -1158,10 +1152,10 @@ public class Esm2UiVisualElementTest {
         assertEquals("operation", uiOperationButton.get().getDataElement().getName());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiOperationButton.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.NONE, uiOperationButton.get().getStretch());
-        assertTrue(uiOperationButton.get().getAction() instanceof CallOperationAction);
-        assertEquals("operation", ((CallOperationAction)uiOperationButton.get().getAction()).getOperation().getName());
-        assertEquals(uiE1.get(), ((CallOperationAction)uiOperationButton.get().getAction()).getOperation().eContainer());
-        assertEquals(((CallOperationAction)uiOperationButton.get().getAction()).getOperation(), uiOperationButton.get().getDataElement());
+        assertTrue(uiOperationButton.get().getActionDefinition() instanceof CallOperationActionDefinition);
+        assertEquals("operation", ((CallOperationActionDefinition) uiOperationButton.get().getActionDefinition()).getOperation().getName());
+        assertEquals(uiE1.get(), ((CallOperationActionDefinition) uiOperationButton.get().getActionDefinition()).getOperation().eContainer());
+        assertEquals(((CallOperationActionDefinition) uiOperationButton.get().getActionDefinition()).getOperation(), uiOperationButton.get().getDataElement());
 
         final Optional<hu.blackbelt.judo.meta.ui.Divider> uiDivider = flexFromView.getChildren().stream().filter(c -> c instanceof hu.blackbelt.judo.meta.ui.Divider)
                 .map(f -> (hu.blackbelt.judo.meta.ui.Divider) f).filter(f -> f.getName().equals(divider.getName())).findAny();
@@ -1320,9 +1314,8 @@ public class Esm2UiVisualElementTest {
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
-        final Optional<PageContainer> defaultContainer = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer.isPresent());
-        final Optional<VisualElement> flexFromViewOpt = defaultContainer.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        final PageContainer defaultContainer = e1ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromViewOpt = defaultContainer.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
         assertTrue(flexFromViewOpt.isPresent());
         Flex flexFromView = (Flex) flexFromViewOpt.get();
 
@@ -1348,6 +1341,105 @@ public class Esm2UiVisualElementTest {
                 .filter(t -> t.getName().equals("Tab3")).findAny();
         assertTrue(tab3.isPresent());
         assertEquals(3, tab3.get().getChildren().size());
+    }
+
+    @Test
+    void testTextForEmptyTables() throws Exception {
+        testName = "TextForEmptyTables";
+
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        StringType string = newStringTypeBuilder().withName("string")
+                .withMaxLength(256)
+                .build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e1.setMappedEntity(e1);
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e2.setMappedEntity(e2);
+
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s").withTarget(e2).withUpper(-1).build();
+        relation.setBinding(relation);
+
+        useEntityType(e1).withRelations(relation).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .withTargetDefinedCRUD(false)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        TransferObjectForm form1 = newTransferObjectFormBuilder().withName("formE1").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
+        TransferObjectView view1 = newTransferObjectViewBuilder().withName("viewE1").withComponents(
+                newGroupBuilder().withName("empty")
+                        .withLabel("empty")
+                        .withComponents(
+                                newTabularReferenceFieldBuilder().withName("tableWithNoColumns").withRelationFeature(relation).build()
+                        )
+                        .build()).build();
+        TransferObjectTable table1 = newTransferObjectTableBuilder().withName("table1").build();
+
+        TransferObjectForm form2 = newTransferObjectFormBuilder().withName("formE2").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
+        TransferObjectView view2 = newTransferObjectViewBuilder().withName("viewE2").withComponents(newGroupBuilder().withName("empty").withLabel("empty").build()).build();
+        TransferObjectTable table2 = newTransferObjectTableBuilder().withName("table2").build();
+
+        useEntityType(e1).withView(view1).withForm(form1).withTable(table1).build();
+        useEntityType(e2).withView(view2).withForm(form2).withTable(table2).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, string, e2).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny();
+        assertTrue(application.isPresent());
+        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(e1.getFQName()))
+                .map(e -> (ClassType) e).findAny();
+        assertTrue(uiE1.isPresent());
+
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
+                .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
+        assertTrue(e1ViewPage.isPresent());
+        final PageContainer defaultContainer = e1ViewPage.get().getContainer();
+        final Optional<VisualElement> flexFromViewOpt = defaultContainer.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        assertTrue(flexFromViewOpt.isPresent());
+        Flex flexFromView = (Flex) flexFromViewOpt.get();
+
+        final Optional<Flex> emptyFlexWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
+                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty#LabelWrapper")).findAny();
+        assertTrue(emptyFlexWrapper.isPresent());
+        final Optional<Flex> emptyFlex = ((Flex) emptyFlexWrapper.get()).getChildren().stream().filter(c -> c instanceof Flex)
+                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty")).findAny();
+        assertTrue(emptyFlex.isPresent());
+
+        final Optional<Text> text = ((Flex) emptyFlex.get()).getChildren().stream().filter(c -> c instanceof Text)
+                .map(c -> (Text) c).filter(t -> t.getText().equals("Table has no columns.")).findAny();
+        assertTrue(text.isPresent());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
