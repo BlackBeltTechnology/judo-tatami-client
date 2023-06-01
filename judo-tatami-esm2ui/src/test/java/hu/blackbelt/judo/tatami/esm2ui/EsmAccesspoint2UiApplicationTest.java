@@ -401,8 +401,7 @@ public class EsmAccesspoint2UiApplicationTest {
                 .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
         assertTrue(uiDashboard.isPresent());
         assertEquals(uiRelation.get(), uiDashboard.get().getDataElement());
-        assertTrue(uiDashboard.get().getContainers().stream().filter(c -> c.getLayoutType().isOriginal()).findFirst().isPresent());
-        assertTrue(uiDashboard.get().getContainers().stream().filter(c -> c.getLayoutType().isOriginal()).findFirst().get().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
+        assertTrue(uiDashboard.get().getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
 
         final Optional<NavigationController> navigationController = allUi(NavigationController.class)
                 .findAny();

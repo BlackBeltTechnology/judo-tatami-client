@@ -261,10 +261,9 @@ public class Esm2UiTableTest {
                 .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
-        final Optional<PageContainer> defaultContainer1 = e1ViewPage.get().getContainers().stream().filter(c -> c.getName().equals("default")).findAny();
-        assertTrue(defaultContainer1.isPresent());
-
-        final Optional<VisualElement> flexFromViewOpt1 = defaultContainer1.get().getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
+        
+        final Optional<VisualElement> flexFromViewOpt1 = defaultContainer1.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
         assertTrue(flexFromViewOpt1.isPresent());
 
         Flex flexFromView1 = (Flex) flexFromViewOpt1.get();
@@ -281,7 +280,7 @@ public class Esm2UiTableTest {
                 .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2TablePage.isPresent());
         
-        assertEquals(32, ((Table) ((Flex) e2TablePage.get().getOriginalPageContainer().getChildren().get(0)).getChildren().get(0)).getRowsPerPage());
+        assertEquals(32, ((Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0)).getRowsPerPage());
     }
 
     static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
