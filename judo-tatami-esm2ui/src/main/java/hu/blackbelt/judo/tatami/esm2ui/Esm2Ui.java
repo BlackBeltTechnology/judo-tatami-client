@@ -91,9 +91,6 @@ public class Esm2Ui {
         URI scriptDir = calculateEsm2UiTransformationScriptURI();
 
         @Builder.Default
-        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
-
-        @Builder.Default
         boolean useCache = false;
     }
 
@@ -136,8 +133,6 @@ public class Esm2Ui {
                                                 .put("uiUtils", new UiUtils())
                                                 .put("applicationType", parameter.applicationType)
                                                 .put("applicationColumns", parameter.applicationColumns)
-                                                .put("layoutParameterResolver", parameter.layoutTypeResolver)
-                                                .put("organizeLayout", parameter.organizeLayout)
                                                 .build())
                     .build();
 
@@ -172,7 +167,7 @@ public class Esm2Ui {
                 .forEach(e -> ( (XMLResource) e.eResource()).setID(e,  e.eClass().getName() + "@" + e.getFQName().replaceAll("#", "/").replaceAll("::", "/")));
 
 
-        for (Class clazz : new Class[] {Icon.class, Frame.class, Size.class, SizeConstraint.class, Align.class, Mask.class, MaskRelation.class}) {
+        for (Class clazz : new Class[] {Icon.class, Frame.class, Size.class, SizeConstraint.class, Align.class}) {
             StreamSupport.stream(contents.spliterator(), false)
                     .filter(e -> clazz.isAssignableFrom(e.getClass()))
                     .map(e -> (EObject) e)

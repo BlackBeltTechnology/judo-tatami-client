@@ -33,6 +33,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.DataElement;
@@ -209,21 +210,15 @@ public class Esm2UiPreview {
                       } else {
                           mapper.writeValue(gen, ((DataElement)value).getName());
                       }
-                  } else if (superTypeNames.contains("Action")) {
-                      Action action = (Action) value;
+                  } else if (superTypeNames.contains("ActionDefinition")) {
+                      ActionDefinition action = (ActionDefinition) value;
                       Map<String, Object> map  = new HashMap<>();
                       map.put("eClass", EcoreUtil.getURI(action.eClass()).toString());
                       map.put("@id", getXMIID(action));
                       map.put("label", action.getLabel());
                       map.put("name", action.getName());
-                      map.put("dataElement", action.getDataElement().getName());
                       map.put("confirmationType", action.getConfirmationType().getName());
                       map.put("type", action.getType().getName());
-
-                      if (action.getDataElement() instanceof RelationType) {
-                          RelationType relationType = (RelationType) action.getDataElement();
-                          map.put("isTransient", relationType.getIsMemberTypeTransient());
-                      }
 
                       if (action.getIcon() != null) {
                           Map<String, Object> iconMap  = new HashMap<>();
@@ -232,11 +227,6 @@ public class Esm2UiPreview {
 
                           map.put("icon", iconMap);
                       }
-
-                      if (action.getDefinedOn() != null) {
-                          map.put("definedOn", getXMIID(action.getDefinedOn()));
-                      }
-
                       mapper.writeValue(gen, map);
                   } else if (value.eClass().getName().equals("PageDefinition")) {
                       mapper.writeValue(gen, ((PageDefinition)value).getName());
