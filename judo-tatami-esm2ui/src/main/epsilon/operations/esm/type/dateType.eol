@@ -16,6 +16,7 @@ operation ESM!esm::type::DateType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::DateType createDateType(application : UI!ui::Application) : UI!ui::data::DateType {
     var type = new UI!ui::data::DateType();
     type.name = self.fqName();
@@ -39,3 +40,5 @@ operation ESM!esm::type::DateType mapTypeOperationEnumeration(application : UI!u
     }
     return type;
 }
+*/
+

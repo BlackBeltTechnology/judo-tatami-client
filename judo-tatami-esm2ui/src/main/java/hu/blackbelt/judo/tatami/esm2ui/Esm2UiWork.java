@@ -99,9 +99,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                                     loggerToBeClosed.set(true);
                                                     return new BufferedSlf4jLogger(Esm2UiWork.log);
                                                 });
-        Esm2UiTransformationTrace esm2UiTransformationTrace;
         try {
-            esm2UiTransformationTrace = executeEsm2UiTransformation(
+            executeEsm2UiTransformation(
                     Esm2Ui.Esm2UiParameter.esm2UiParameter()
                                           .esmModel(esmModel.get())
                                           .uiModel(uiModel)
@@ -125,7 +124,5 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 }
             }
         }
-
-        getTransformationContext().put(esm2UiTransformationTrace);
     }
 }

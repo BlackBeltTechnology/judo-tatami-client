@@ -1,0 +1,18 @@
+import "dataType.etl";
+
+rule EnumerationType
+    transform s: ESM!esm::type::EnumerationType
+    to t: UI!ui::data::EnumerationType
+    extends DataType {
+	    t.setId("(ui/" + s.getId() + ")/EnumerationType");
+	    t.operator = actorType.equivalent("EnumerationTypeOperation");
+}
+
+rule EnumerationTypeMember
+    transform s: ESM!esm::type::EnumerationMember
+    to t: UI!ui::data::EnumerationMember {
+	    t.setId("(ui/" + s.getId() + ")/EnumerationTypeMember");
+	    s.name = s.name;
+	    s.ordinal = s.ordinal;
+	    s.eContainer.equivalent("EnumerationType").members.add(t);
+}

@@ -33,6 +33,7 @@ operation ESM!esm::accesspoint::ActorType getExposedOperations() : Set {
 }
 
 
+/*
 operation ESM!esm::accesspoint::ActorType createClassType(application : UI!ui::Application) : UI!ui::data::ClassType {
     var clazz = new UI!ui::data::ClassType();
 
@@ -65,6 +66,7 @@ operation ESM!esm::accesspoint::ActorType mapClassType(application : UI!ui::Appl
     }
     return clazz;
 }
+*/
 
 operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::accesspoint::ActorType) {
     var container = source.eContainer();

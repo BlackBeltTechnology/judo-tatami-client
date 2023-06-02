@@ -84,7 +84,6 @@ public class Esm2UiVisualElementTest {
     String testName;
     Map<EObject, List<EObject>> resolvedTrace;
     UiModel uiModel;
-    Esm2UiTransformationTrace esm2UiTransformationTrace;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -98,28 +97,8 @@ public class Esm2UiVisualElementTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2ui.model";
-
-        // Saving trace map
-        esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Loading trace map
-        Esm2UiTransformationTrace esm2UiTransformationTraceLoaded = Esm2UiTransformationTrace
-                .fromModelsAndTrace(TEST, esmModel, uiModel, new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Resolve serialized URI's as EObject map
-        resolvedTrace = esm2UiTransformationTraceLoaded.getTransformationTrace();
-
-        // Printing trace
-        for (EObject e : resolvedTrace.keySet()) {
-            for (EObject t : resolvedTrace.get(e)) {
-                log.trace(e.toString() + " -> " + t.toString());
-            }
-        }
-
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
         esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-
     }
 
     private void transform() throws Exception {
@@ -128,8 +107,7 @@ public class Esm2UiVisualElementTest {
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
-        // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                         .esmModel(esmModel)
                         .uiModel(uiModel)
                         .build());
