@@ -16,6 +16,7 @@ operation ESM!esm::type::TimeType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::TimeType createTimeType(application : UI!ui::Application) : UI!ui::data::TimeType {
     var type = new UI!ui::data::TimeType();
     type.name = self.fqName();
@@ -39,3 +40,4 @@ operation ESM!esm::type::TimeType mapTypeOperationEnumeration(application : UI!u
     }
     return type;
 }
+*/

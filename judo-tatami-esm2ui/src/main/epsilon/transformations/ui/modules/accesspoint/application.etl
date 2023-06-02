@@ -1,5 +1,6 @@
 import "../../../../operations/_importAll.eol";
 
+/*
 rule Application
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::Application {
@@ -73,27 +74,33 @@ rule Application
                 relation.mapTablePage(t, relation.target);
             }
         }
+}
+*/
 
-        var theme = new UI!ui::Theme();
+rule Application
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Application {
+	    guard: s = actorType
 
-        if (s.textPrimaryColor.isDefined()) {
-            theme.textPrimaryColor = s.textPrimaryColor;
-        }
-        if (s.textSecondaryColor.isDefined()) {
-            theme.textSecondaryColor = s.textSecondaryColor;
-        }
-        if (s.primaryColor.isDefined()) {
-            theme.primaryColor = s.primaryColor;
-        }
-        if (s.subtitleColor.isDefined()) {
-            theme.subtitleColor = s.subtitleColor;
-        }
-        if (s.secondaryColor.isDefined()) {
-            theme.secondaryColor = s.secondaryColor;
-        }
-        if (s.backgroundColor.isDefined()) {
-            theme.backgroundColor = s.backgroundColor;
+	    t.setId("(ui/" + s.getId() + ")/Application");
+
+        log.info("Application: " + s.name);
+        
+        
+        t.version = esmUtils.getModel(s).version;
+
+        t.name = s.fqName();
+        t.navigationController = s.equivalent("NavigationController");
+        t.actor = s.equivalent("Actor");
+        t.dataElements.add(t.actor);
+
+        if (s.defaultLanguage.isDefined()) {
+        	t.defaultLanguage = s.defaultLanguage;
         }
 
-        t.theme = theme;
+        if (s.applicationLogo.isDefined()) {
+        	t.logo = s.applicationLogo;
+        }
+        
+    
 }

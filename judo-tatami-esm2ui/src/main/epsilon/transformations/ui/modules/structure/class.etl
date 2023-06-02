@@ -1,0 +1,65 @@
+@lazy
+@greedy
+rule ClassType
+    transform s: ESM!esm::structure::Class
+    to t: UI!ui::data::ClassType {
+
+	    t.setId("(ui/" + s.getId() + ")/ClassType");
+
+	    t.name = s.fqName();
+	    t.transferObjectTypeName = s.transferObjectTypeName();
+	    t.simpleName = s.name;
+	    t.setPackageNameTokens(s);
+	
+	    t.isMapped = s.isMapped();
+	    t.isOptional = s.isMapped();
+	
+	    if (esmUtils.isRefreshSupported(s)) {
+	        t.behaviours.add(UI!ui::data::ClassBehaviourType#REFRESH);
+	    }
+	    if (esmUtils.isUpdateSupported(s)) {
+	        t.behaviours.add(UI!ui::data::ClassBehaviourType#UPDATE);
+	        t.isForCreateOrUpdateType = true;
+	    }
+	    if (esmUtils.isValidateUpdateSupported(s)) {
+	        t.behaviours.add(UI!ui::data::ClassBehaviourType#VALIDATE_UPDATE);
+	        t.isForCreateOrUpdateType = true;
+	    }
+	
+	    if (esmUtils.isDeleteSupported(s)) {
+	        t.behaviours.add(UI!ui::data::ClassBehaviourType#DELETE);
+	    }
+	
+	    if (esmUtils.isGetTemplateSupported(s)) {
+	        t.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
+	        t.isOptional = true;
+	    }
+	
+	    actorType.equivalent("Application").dataElements.add(t);
+	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
+	
+		/*
+    for (attribute in s.getAllAttributes()) {
+        if (not attribute.isQuery) {
+            attribute.mapAttributeType(application, t);
+        }
+    }
+
+    for (relation in s.getAllRelations()) {
+        if (not relation.isQuery) {
+            relation.createRelationTypeForClass(application, t);
+        }
+    }
+
+    for (op in esmUtils.getAllOperations(s)) {
+        if (not op.hasQueryParameters()) {
+            op.createOperationTypeForClass(application, t);
+        }
+    }
+	*/
+	
+	    log.debug("Create class type: " + t.name);
+
+}
+
+

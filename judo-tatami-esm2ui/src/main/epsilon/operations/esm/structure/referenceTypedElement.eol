@@ -3,6 +3,7 @@ operation ESM!esm::structure::ReferenceTypedElement fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
 }
 
+/*
 operation ESM!esm::structure::ReferenceTypedElement mapViewPage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
     var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#VIEW);
     if (page.isDefined()) {
@@ -154,29 +155,36 @@ operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : U
 
     return page;
 }
+*/
 
+@cached
 operation ESM!esm::structure::ReferenceTypedElement isRefreshSupported() : Boolean {
     return self.target.mapping.isDefined();
 }
 
+@cached
 operation ESM!esm::accesspoint::Access isUpdateSupported() : Boolean {
     return self.target.mapping.isDefined() and self.isUpdateAllowed();
 }
 
+@cached
 operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() : Boolean {
     return self.isUpdateSupported();
 }
 
+@cached
 operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
     return self.target.mapping.isDefined()
         and self.isDeleteAllowed()
         and (self.lower < self.upper or self.upper == -1);
 }
 
+@cached
 operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
     return self.target.mapping.isDefined() and self.isUpdateAllowed() and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
 }
 
+@cached
 operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
     return self.target.mapping.isDefined()
         and self.isDeleteAllowed()

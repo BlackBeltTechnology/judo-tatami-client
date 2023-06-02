@@ -17,6 +17,7 @@ operation ESM!esm::type::NumericType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::NumericType createNumericType(application : UI!ui::Application) : UI!ui::data::NumericType {
     var type = new UI!ui::data::NumericType();
     type.name = self.fqName();
@@ -42,3 +43,4 @@ operation ESM!esm::type::NumericType mapTypeOperationEnumeration(application : U
     }
     return type;
 }
+*/

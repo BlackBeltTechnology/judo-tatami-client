@@ -1,11 +1,36 @@
 import "../../operations/_importAll.eol";
 
+import "modules/namespace/mimeType.etl";
+
+import "modules/structure/class.etl";
+import "modules/structure/dataFeature.etl";
+
+import "modules/type/dataType.etl";
+import "modules/type/binaryType.etl";
+import "modules/type/booleanType.etl";
+import "modules/type/dateType.etl";
+import "modules/type/enumerationType.etl";
+import "modules/type/numericType.etl";
+import "modules/type/passwordType.etl";
+import "modules/type/stringType.etl";
+import "modules/type/timestampType.etl";
+import "modules/type/timeType.etl";
+
 import "modules/accesspoint/application.etl";
+import "modules/accesspoint/actorType.etl";
+import "modules/accesspoint/access.etl";
 import "modules/accesspoint/pageDefinition.etl";
 import "modules/accesspoint/navigation.etl";
+import "modules/accesspoint/dataTypeOperation.etl";
+
+import "modules/visualelement/transferObjectForm.etl";
+import "modules/visualelement/transferObjectTable.etl";
+import "modules/visualelement/transferObjectView.etl";
+
 
 post {
 
+	/*
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
 
     for (application : UI!ui::Application in UI!ui::Application.all()) {
@@ -70,4 +95,15 @@ post {
     for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
         group.items = group.items.sortBy(e | e.~pos);
     }
+	*/
+	
+	
+    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
+        navigationController.items = navigationController.items.sortBy(e | e.~pos);
+    }
+
+    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
+        group.items = group.items.sortBy(e | e.~pos);
+    }
+	
 }

@@ -16,6 +16,7 @@ operation ESM!esm::type::TimestampType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::TimestampType createTimestampType(application : UI!ui::Application) : UI!ui::data::TimestampType {
     var type = new UI!ui::data::TimestampType();
     type.name = self.fqName();
@@ -39,3 +40,5 @@ operation ESM!esm::type::TimestampType mapTypeOperationEnumeration(application :
     }
     return type;
 }
+*/
+

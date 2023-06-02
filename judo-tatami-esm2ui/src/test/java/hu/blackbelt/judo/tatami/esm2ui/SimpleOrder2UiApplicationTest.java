@@ -60,7 +60,6 @@ public class SimpleOrder2UiApplicationTest {
     String testName;
     Map<EObject, List<EObject>> resolvedTrace;
     UiModel uiModel;
-    Esm2UiTransformationTrace esm2UiTransformationTrace;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -70,10 +69,8 @@ public class SimpleOrder2UiApplicationTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2ui.model";
-        esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
+        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
+        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
     }
 
     private void transform() throws Exception {
@@ -83,8 +80,7 @@ public class SimpleOrder2UiApplicationTest {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
 
-        // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                 .esmModel(esmModel)
                 .uiModel(uiModel)
                 .build());

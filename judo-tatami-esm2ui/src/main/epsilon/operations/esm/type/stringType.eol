@@ -22,6 +22,7 @@ operation ESM!esm::type::StringType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::StringType createStringType(application : UI!ui::Application) : UI!ui::data::StringType {
     var type = new UI!ui::data::StringType();
     type.name = self.fqName();
@@ -47,3 +48,4 @@ operation ESM!esm::type::StringType mapTypeOperationEnumeration(application : UI
     }
     return type;
 }
+*/
