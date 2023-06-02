@@ -42,6 +42,7 @@ operation ESM!esm::type::EnumerationType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::EnumerationType createEnumerationType(application : UI!ui::Application) : UI!ui::data::EnumerationType {
     var type = new UI!ui::data::EnumerationType();
     type.name = self.fqName();
@@ -75,3 +76,4 @@ operation ESM!esm::type::EnumerationType mapTypeOperationEnumeration(application
     }
     return type;
 }
+*/

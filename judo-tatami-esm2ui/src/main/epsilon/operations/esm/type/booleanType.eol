@@ -22,6 +22,7 @@ operation ESM!esm::type::BooleanType fqName() {
     }
 }
 
+/*
 operation ESM!esm::type::BooleanType createBooleanType(application : UI!ui::Application) : UI!ui::data::BooleanType {
     var type = new UI!ui::data::BooleanType();
     type.name = self.fqName();
@@ -45,3 +46,5 @@ operation ESM!esm::type::BooleanType mapTypeOperationEnumeration(application : U
     }
     return type;
 }
+*/
+

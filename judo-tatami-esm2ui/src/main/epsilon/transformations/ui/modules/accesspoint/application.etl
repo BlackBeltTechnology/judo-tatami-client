@@ -1,5 +1,6 @@
 import "../../../../operations/_importAll.eol";
 
+/*
 rule Application
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::Application {
@@ -74,4 +75,32 @@ rule Application
             }
         }
 }
+*/
 
+rule Application
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Application {
+	    guard: s = actorType
+
+	    t.setId("(ui/" + s.getId() + ")/Application");
+
+        log.info("Application: " + s.name);
+        
+        
+        t.version = esmUtils.getModel(s).version;
+
+        t.name = s.fqName();
+        t.navigationController = s.equivalent("NavigationController");
+        t.actor = s.equivalent("Actor");
+        t.dataElements.add(t.actor);
+
+        if (s.defaultLanguage.isDefined()) {
+        	t.defaultLanguage = s.defaultLanguage;
+        }
+
+        if (s.applicationLogo.isDefined()) {
+        	t.logo = s.applicationLogo;
+        }
+        
+    
+}

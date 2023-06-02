@@ -1,0 +1,8 @@
+rule TransferObjectView
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::PageContainer {    	
+	    t.setId("(ui/" + s.getId() + ")/TransferObjectView");    
+		t.name = s.eContainer.fqName() + "::view";
+    	actorType.equivalent("Application").pageContainers.add(t);		
+	    log.debug("TransferObjectView: " + t.name);
+}

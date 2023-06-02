@@ -1,0 +1,18 @@
+rule Actor
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::ClassType {
+	    guard: s = actorType
+
+	    t.setId("(ui/" + s.getId() + ")/Actor");
+
+	    t.name = s.fqName();
+	    t.simpleName = s.name;
+	    t.setPackageNameTokens(s);
+	    t.isActor = true;
+	
+	    if (s.principal.isDefined()) {
+	    	s.principal.equivalent("ClassType");
+	    }	    
+	
+	    log.info("Create class type (Actor): " + t.name);
+}

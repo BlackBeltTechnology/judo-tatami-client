@@ -1,9 +1,9 @@
 rule NavigationController
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::NavigationController {
-        guard: s.kind = ESM!esm::accesspoint::ActorKind#HUMAN
-
-        log.debug("NavigationController: " + s.name);
+        guard: s = actorType 
+	    t.setId("(ui/" + s.getId() + ")/NavigationController");
+        log.info("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
 }
 
@@ -13,7 +13,8 @@ rule AccessMenuNavigationItem
     to t : UI!ui::NavigationItem {
         guard: not s.hidden
 
-        log.debug("Create Access Navigation: " + s.access.fqName() );
+	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItem");
+        log.info("Create Access Navigation: " + s.access.fqName() );
 
         t.name = s.access.fqName().anchor("NavigationItem");
         t.label = s.label;
@@ -39,8 +40,11 @@ rule AccessMenuNavigationItemTable
         extends AccessMenuNavigationItem {
         guard: s.access.target.isTableDefined() and s.access.upper <> 1
 
+	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemTable");
+
         var application = s.access.eContainer.equivalent("Application");
-        t.target = s.access.mapTablePage(application, s.access.target);
+        
+        // t.target = s.access.mapTablePage(application, s.access.target);
 }
 
 rule AccessMenuNavigationItemView
@@ -49,14 +53,18 @@ rule AccessMenuNavigationItemView
         extends AccessMenuNavigationItem {
         guard: s.access.target.view.isDefined() and s.access.upper == 1
 
+	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemView");
+
         var application = s.access.eContainer.equivalent("Application");
-        t.target = s.access.mapViewPage(application, s.access.target);
+        // t.target = s.access.mapViewPage(application, s.access.target);
 }
 
 rule MenuItemGroup
     transform s: ESM!esm::ui::MenuItemGroup
     to t : UI!ui::NavigationItem {
-        log.debug("Create Navigation Group: " + s.name );
+	    t.setId("(ui/" + s.getId() + ")/MenuItemGroup");
+
+        log.info("Create Navigation Group: " + s.name );
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);

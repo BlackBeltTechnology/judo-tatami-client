@@ -1,3 +1,4 @@
+@cached
 operation ESM!esm::structure::Class fqName() : String {
     return esmUtils.getNamespaceElementFQName(self);
 }
@@ -42,6 +43,7 @@ operation ESM!esm::structure::Class getExposedOperations() : Set {
     return ret;
 }
 
+/*
 operation ESM!esm::structure::Class createClassType(application : UI!ui::Application) : UI!ui::data::ClassType {
     var clazz = new UI!ui::data::ClassType();
 
@@ -109,7 +111,9 @@ operation ESM!esm::structure::Class mapClassType(application : UI!ui::Applicatio
     }
     return clazz;
 }
+*/
 
+@cached
 operation ESM!esm::structure::Class transferObjectTypeName() : String {
     if (self.isKindOf(ESM!esm::structure::EntityType)) {
         var fqName = esmUtils.getNamespaceElementFQName(self);
@@ -121,6 +125,7 @@ operation ESM!esm::structure::Class transferObjectTypeName() : String {
     return esmUtils.getNamespaceElementFQName(self);
 }
 
+@cached
 operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
 
     var references : Set = ESM!esm::structure::RelationFeature.all()
@@ -174,6 +179,7 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
     return behaviours;
 }
 
+@cached
 operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {
     return self.table.isDefined() and self.table.columns.select(c | not c.isQueryComponent()).size() > 0;
 }

@@ -68,7 +68,6 @@ public class Esm2UiLabelTest {
     EsmModel esmModel;
     UiModel uiModel;
     String testName;
-    Esm2UiTransformationTrace esm2UiTransformationTrace;
     Map<EObject, List<EObject>> resolvedTrace;
 
     @BeforeEach
@@ -79,24 +78,8 @@ public class Esm2UiLabelTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2ui.model";
-
-        esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
-
-        Esm2UiTransformationTrace esm2UiTransformationTraceLoaded = Esm2UiTransformationTrace
-                .fromModelsAndTrace(TEST, esmModel, uiModel, new File(TARGET_TEST_CLASSES, traceFileName));
-
-        resolvedTrace = esm2UiTransformationTraceLoaded.getTransformationTrace();
-
-        for (EObject e : resolvedTrace.keySet()) {
-            for (EObject t : resolvedTrace.get(e)) {
-                log.trace(e.toString() + " -> " + t.toString());
-            }
-        }
-
         uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
         esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-
     }
 
     private void transform() throws Exception {
@@ -105,8 +88,7 @@ public class Esm2UiLabelTest {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
-        // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                 .esmModel(esmModel)
                 .uiModel(uiModel)
                 .build());
