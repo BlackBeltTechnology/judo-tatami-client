@@ -1,6 +1,5 @@
 import "../../../../operations/_importAll.eol";
 
-
 /*
 rule ApplicationDashboardPage
     transform s: ESM!esm::accesspoint::ActorType

@@ -3,6 +3,7 @@ operation ESM!esm::structure::RelationFeature fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
 }
 
+/*
 operation ESM!esm::structure::RelationFeature createRelationTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::RelationType {
 
     var relation = new UI!ui::data::RelationType();
@@ -127,3 +128,4 @@ operation ESM!esm::structure::RelationFeature mapRelationType(application : UI!u
     }
     return relation;
 }
+*/

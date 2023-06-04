@@ -181,6 +181,7 @@ public class Esm2Ui {
 
         final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
 
+        /*
         StreamSupport.stream(contents.spliterator(), false)
                 .filter(e -> NamedElement.class.isAssignableFrom(e.getClass())).map(e -> (NamedElement) e)
                 .forEach(e -> ( (XMLResource) e.eResource()).setID(e,  e.eClass().getName() + "@" + e.getFQName().replaceAll("#", "/").replaceAll("::", "/")));
@@ -191,7 +192,7 @@ public class Esm2Ui {
                     .filter(e -> clazz.isAssignableFrom(e.getClass()))
                     .map(e -> (EObject) e)
                     .forEach(e -> ((XMLResource) e.eResource()).setID(e, ((XMLResource) e.eResource()).getID(e.eContainer()) + "/" + e.eClass().getName()));
-        }
+        } */
 
         /*
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
