@@ -4,6 +4,7 @@ import "modules/namespace/mimeType.etl";
 
 import "modules/structure/class.etl";
 import "modules/structure/dataFeature.etl";
+import "modules/structure/relationFeature.etl";
 
 import "modules/type/dataType.etl";
 import "modules/type/binaryType.etl";

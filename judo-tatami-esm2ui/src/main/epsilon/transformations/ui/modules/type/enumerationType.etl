@@ -12,7 +12,7 @@ rule EnumerationTypeMember
     transform s: ESM!esm::type::EnumerationMember
     to t: UI!ui::data::EnumerationMember {
 	    t.setId("(ui/" + s.getId() + ")/EnumerationTypeMember");
-	    s.name = s.name;
-	    s.ordinal = s.ordinal;
+	    t.name = s.name;
+	    t.ordinal = s.ordinal;
 	    s.eContainer.equivalent("EnumerationType").members.add(t);
 }
