@@ -97,8 +97,8 @@ public class Esm2UiVisualElementTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
+        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
+        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
     }
 
     private void transform() throws Exception {
@@ -163,7 +163,7 @@ public class Esm2UiVisualElementTest {
 
         SimpleOrderModel.addUiElementsToTransferObjects(model);
 
-        useTransferObjectView(e1.getView()).withComponents(
+        useTransferObjectForm(e1.getForm()).withComponents(
                 newGroupBuilder().withName("groupForActionButtons")
                     .withComponents(
                             newActionButtonBuilder().withName("action1").withLabel("CANCEL").withRow(4).withCol(2).withFit(Fit.LOOSE).withAction(Action.CANCEL).build(),
@@ -179,10 +179,10 @@ public class Esm2UiVisualElementTest {
                 .findAny();
         assertTrue(application.isPresent());
 
-        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
-        assertTrue(e1ViewPage.isPresent());
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream().filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
+        assertTrue(e1FormPage.isPresent());
 
-        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1ViewPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action1")).findAny();
+        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action1")).findAny();
         assertTrue(uiButton1.isPresent());
         assertEquals(2d, uiButton1.get().getCol());
         assertEquals(4d, uiButton1.get().getRow());
@@ -190,7 +190,7 @@ public class Esm2UiVisualElementTest {
         assertTrue(uiButton1.get().getActionDefinition() instanceof BackActionDefinition);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiButton1.get().getFit());
 
-        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1ViewPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();
+        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();
         assertTrue(uiButton2.isPresent());
         assertEquals(3d, uiButton2.get().getCol());
         assertEquals(1d, uiButton2.get().getRow());

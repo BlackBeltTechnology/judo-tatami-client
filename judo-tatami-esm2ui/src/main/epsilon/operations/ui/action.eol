@@ -16,6 +16,8 @@ operation UI!ui::Action setActionData(dataElement : UI!ui::data::DataElement, la
     }
 }
 
+
+/*
 //save input
 operation mapSaveInputAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::SaveInputAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveInputAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -27,7 +29,9 @@ operation createSaveInputAction(dataElement : UI!ui::data::DataElement, label: S
        ret.setActionData(dataElement, label, icon, type);
        return ret;
 }
+*/
 
+/*
 //save create
 operation mapSaveCreateAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::SaveCreateAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::SaveCreateAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -39,7 +43,9 @@ operation createSaveCreateAction(dataElement : UI!ui::data::DataElement, label: 
        ret.setActionData(dataElement, label, icon, type);
        return ret;
 }
+*/
 
+/*
 //back
 operation mapBackAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::BackAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::BackAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -51,6 +57,7 @@ operation createBackAction(dataElement : UI!ui::data::DataElement, label: String
        ret.setActionData(dataElement, label, icon, type);
        return ret;
 }
+*/
 
 //navigate to page
 operation mapNavigationToPageAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::NavigationToPageAction {

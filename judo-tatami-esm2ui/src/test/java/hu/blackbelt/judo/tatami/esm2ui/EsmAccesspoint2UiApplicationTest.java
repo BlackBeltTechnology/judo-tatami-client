@@ -376,7 +376,7 @@ public class EsmAccesspoint2UiApplicationTest {
         assertTrue(uiEntityForCreateAndUpdate.get().isIsForCreateOrUpdateType());
 
         final Optional<PageDefinition> uiDashboard = application.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
+                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.isDashboard()).findAny();
         assertTrue(uiDashboard.isPresent());
         assertEquals(uiRelation.get(), uiDashboard.get().getDataElement());
         assertTrue(uiDashboard.get().getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
@@ -409,7 +409,7 @@ public class EsmAccesspoint2UiApplicationTest {
         assertTrue(uiEntity2.isPresent());
 
         final Optional<PageDefinition> uiDashboard2 = application2.get().getPages().stream()
-                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "#Dashboard") && d.getIsPageTypeDashboard()).findAny();
+                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "#Dashboard") && d.isDashboard()).findAny();
         assertTrue(uiDashboard2.isPresent());
         assertNull(uiDashboard2.get().getDataElement());
 
@@ -424,7 +424,7 @@ public class EsmAccesspoint2UiApplicationTest {
         assertTrue(uiRelation3.isPresent());
 
         final Optional<PageDefinition> uiDashboard3 = application3.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
+                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("#Dashboard") && d.isDashboard()).findAny();
         assertTrue(uiDashboard3.isPresent());
         assertEquals(uiRelation3.get(), uiDashboard3.get().getDataElement());
 

@@ -1,3 +1,4 @@
+@primary
 rule TransferObjectTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	

@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
     ret.setVisualProperties(self, application, page);
@@ -19,3 +20,4 @@ operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : U
 operation ESM!esm::ui::ActionButton map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     return self.createButtonFromActionButton(application, page);
 }
+*/
