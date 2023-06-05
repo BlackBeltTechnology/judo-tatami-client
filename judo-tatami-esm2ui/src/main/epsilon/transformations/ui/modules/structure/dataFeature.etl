@@ -35,6 +35,7 @@ rule AbstractAttributeType
 }
 
 @greedy
+@primary
 rule AttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType

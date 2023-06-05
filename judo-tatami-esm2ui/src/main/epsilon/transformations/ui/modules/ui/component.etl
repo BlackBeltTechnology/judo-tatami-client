@@ -1,0 +1,9 @@
+import "visualElement.etl";
+
+@abstract
+rule ComponentVisualElement
+    transform s: ESM!esm::ui::Component
+    to t: UI!ui::VisualElement 
+    extends VisualElementLabeledElement {
+
+}

@@ -20,10 +20,6 @@ rule AccessMenuNavigationItem
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);
 
-        if (s.hiddenBy.isDefined()) {
-            t.hiddenBy = s.hiddenBy.name;
-        }
-
         //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
             t.label = s.getUiLabel();
@@ -46,8 +42,7 @@ rule AccessMenuNavigationItemTable
 
 	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemTable");
 
-        var application = s.access.eContainer.equivalent("Application");
-        
+        // var application = s.access.eContainer.equivalent("Application");        
         // t.target = s.access.mapTablePage(application, s.access.target);
 }
 
@@ -59,7 +54,7 @@ rule AccessMenuNavigationItemView
 
 	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemView");
 
-        var application = s.access.eContainer.equivalent("Application");
+        // var application = s.access.eContainer.equivalent("Application");
         // t.target = s.access.mapViewPage(application, s.access.target);
 }
 
@@ -73,20 +68,11 @@ rule MenuItemGroup
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);
 
-        if (s.hiddenBy.isDefined()) {
-            t.hiddenBy = s.hiddenBy.name;
-        }
-
-       //navigation item must have a label or an icon
+        //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
             t.label = s.getUiLabel();
         }
 
-        if (s.menuGroup.isDefined()) {
-            s.menuGroup.equivalent("MenuItemGroup").items.add(t);
-            t.~pos = s.menuGroup.getMenuItems().indexOf(s);
-        } else {
-            s.eContainer.equivalent("NavigationController").items.add(t);
-            t.~pos = s.eContainer.getMenuItems().indexOf(s);
-        }
+        s.eContainer.equivalent("NavigationController").items.add(t);
+        t.~pos = s.eContainer.getMenuItems().indexOf(s);
 }

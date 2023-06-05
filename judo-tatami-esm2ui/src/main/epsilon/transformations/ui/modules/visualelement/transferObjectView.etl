@@ -1,3 +1,4 @@
+@primary
 rule TransferObjectView
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::PageContainer {    	

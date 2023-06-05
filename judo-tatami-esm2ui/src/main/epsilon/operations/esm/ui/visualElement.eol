@@ -29,3 +29,12 @@ operation ESM!esm::ui::VisualElement getTransferObjectType() : ESM!esm::structur
 operation ESM!esm::ui::VisualElement getID() : String {
     return (self.eResource()).getID(self);
 }
+
+
+operation ESM!esm::ui::VisualElement fqName() : String {
+	var fqName = self.name;
+	if (self.eContainer.isDefined()) {
+		fqName = self.eContainer.fqName + "::" + self.name;
+	}
+	return fqName;
+}

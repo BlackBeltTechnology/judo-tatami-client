@@ -62,7 +62,7 @@ rule AbstractRelationType
 	    }
 	    if (esmUtils.isGetRangeSupported(s)) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
-	        clazz.isOptional = true;
+	        t.isOptional = true;
 	    }
 	    if (esmUtils.isValidateCreateSupported(s)) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
@@ -110,6 +110,7 @@ rule AbstractRelationType
 }
 
 @greedy
+@primary
 rule RelationType
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType
