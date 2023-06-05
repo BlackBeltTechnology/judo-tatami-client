@@ -42,8 +42,7 @@ rule AccessMenuNavigationItemTable
 
 	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemTable");
 
-        var application = s.access.eContainer.equivalent("Application");
-        
+        // var application = s.access.eContainer.equivalent("Application");        
         // t.target = s.access.mapTablePage(application, s.access.target);
 }
 
@@ -55,7 +54,7 @@ rule AccessMenuNavigationItemView
 
 	    t.setId("(ui/" + s.getId() + ")/AccessMenuNavigationItemView");
 
-        var application = s.access.eContainer.equivalent("Application");
+        // var application = s.access.eContainer.equivalent("Application");
         // t.target = s.access.mapViewPage(application, s.access.target);
 }
 
@@ -69,7 +68,7 @@ rule MenuItemGroup
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);
 
-       //navigation item must have a label or an icon
+        //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
             t.label = s.getUiLabel();
         }

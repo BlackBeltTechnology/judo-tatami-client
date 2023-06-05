@@ -1,5 +1,6 @@
 @lazy
 @greedy
+@primary
 rule ClassType
     transform s: ESM!esm::structure::Class
     to t: UI!ui::data::ClassType {
