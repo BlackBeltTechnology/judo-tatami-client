@@ -76,7 +76,7 @@ rule Application
         }
 }
 */
-
+/*
 rule Application
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::Application {
@@ -101,6 +101,6 @@ rule Application
         if (s.applicationLogo.isDefined()) {
         	t.logo = s.applicationLogo;
         }
-        
-    
 }
+*/
+

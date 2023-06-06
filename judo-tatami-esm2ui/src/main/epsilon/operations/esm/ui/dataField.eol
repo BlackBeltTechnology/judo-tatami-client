@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::DataField createInputFromDataField(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var dataType = self.dataFeature.getMember().getDataType();
     var attributeType = self.dataFeature.getMember().mapAttributeType(application, self.getTransferObjectType().mapClassType(application));
@@ -14,7 +15,9 @@ operation ESM!esm::ui::DataField createInputFromDataField(application : UI!ui::A
 operation ESM!esm::ui::DataField map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     return self.createInputFromDataField(application, page);
 }
+*/
 
+@cached
 operation ESM!esm::ui::DataField isQueryComponent() : Boolean {
     return self.dataFeature.getMember().isQuery;
 }

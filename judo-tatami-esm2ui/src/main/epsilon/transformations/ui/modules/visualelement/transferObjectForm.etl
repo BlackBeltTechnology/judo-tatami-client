@@ -2,7 +2,8 @@
 rule TransferObjectForm
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::PageContainer {
-	    t.setId("(esm/" + s.getId() + ")/TransferObjectForm");
+        guard: actorType.getExposedTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
     	t.name = s.eContainer.fqName() + "::form";
     	actorType.equivalent("Application").pageContainers.add(t);
         log.debug("TransferObjectForm: " + t.name);

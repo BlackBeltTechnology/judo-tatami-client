@@ -4,6 +4,7 @@ import "modules/namespace/mimeType.etl";
 
 import "modules/structure/class.etl";
 import "modules/structure/dataFeature.etl";
+import "modules/structure/relationFeature.etl";
 import "modules/structure/referenceTypedElement.etl";
 
 import "modules/type/measuredType.etl";
@@ -29,7 +30,6 @@ import "modules/ui/actionButton.etl";
 import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
 import "modules/ui/referenceField.etl";
-
 
 import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";
@@ -94,14 +94,6 @@ post {
 
     for (application : UI!ui::Application in UI!ui::Application.all()) {
         application.setIsForCreateOrUpdateTypeFlag();
-    }
-
-    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
-        navigationController.items = navigationController.items.sortBy(e | e.~pos);
-    }
-
-    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
-        group.items = group.items.sortBy(e | e.~pos);
     }
 	*/
 	

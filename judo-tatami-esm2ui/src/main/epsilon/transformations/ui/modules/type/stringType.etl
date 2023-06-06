@@ -4,7 +4,7 @@ rule StringType
     transform s: ESM!esm::type::StringType
     to t: UI!ui::data::StringType
     extends DataType {
-	    t.setId("(esm/" + s.getId() + ")/StringType");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringType");
 	    t.regExp = s.regExp;
 	    t.maxLength = s.maxLength;
 	    t.operator = actorType.equivalent("StringTypeOperation");

@@ -4,7 +4,7 @@ rule NumericType
     transform s: ESM!esm::type::NumericType
     to t: UI!ui::data::NumericType
     extends DataType {
-	    t.setId("(esm/" + s.getId() + ")/NumericType");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericType");
 	    t.precision = s.precision;
 	    t.scale = s.scale;
 	    t.operator = actorType.equivalent("NumericTypeOperation");

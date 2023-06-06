@@ -2,6 +2,7 @@
 rule AbstractVisualElementActionDefinition
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::ActionDefinition {
+    	guard:  actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
     	t.name = s.eContainer.fqName() + "::" + s.name +"/ActionDefinition";
     	s.getRoot().equivalent().actionDefinitions.add(t);
     	actorType.equivalent("Application").actionDefinitions.add(t);

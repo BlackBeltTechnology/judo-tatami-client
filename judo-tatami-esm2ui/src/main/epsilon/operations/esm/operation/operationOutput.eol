@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     log.debug("Create page for operation output for view: " + self.output.target.name);
 
@@ -107,3 +108,4 @@ operation ESM!esm::`operation`::Operation mapOperationOutputType(application : U
     }
     return operationType.output;
 }
+*/

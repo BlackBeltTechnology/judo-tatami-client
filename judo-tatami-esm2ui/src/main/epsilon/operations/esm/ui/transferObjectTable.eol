@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(application : UI!ui::Application, dataElement : UI!ui::data::ReferenceType, page : UI!ui::PageDefinition) : UI!ui::Table {
     var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
     var t : UI!ui::Table = new UI!ui::Table();
@@ -56,3 +57,5 @@ operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element :
     }
     element.dataElement = dataElement;
 }
+*/
+

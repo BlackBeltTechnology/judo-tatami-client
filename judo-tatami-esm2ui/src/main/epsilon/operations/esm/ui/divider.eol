@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     var ret : UI!ui::Divider = new UI!ui::Divider();
 
@@ -14,3 +15,4 @@ operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::App
 operation ESM!esm::ui::Divider map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
     return self.createDividerFromDivider(application, page);
 }
+*/

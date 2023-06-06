@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::type::BooleanType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input;
     if (dataField.booleanWidget.isDefined() and dataField.booleanWidget == ESM!esm::ui::BooleanWidget#COMBO) {
@@ -12,6 +13,7 @@ operation ESM!esm::type::BooleanType input(dataField : ESM!esm::ui::DataField, a
 operation ESM!esm::type::BooleanType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
     return createFormatted(dataField, attributeType, application, page);
 }
+*/
 
 @cached
 operation ESM!esm::type::BooleanType fqName() {

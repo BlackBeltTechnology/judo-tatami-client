@@ -1,3 +1,4 @@
+/*
 operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Formatted {
     var formatted = new UI!ui::Formatted();
     formatted.setVisualProperties(dataField, application, page, attributeType);
@@ -7,6 +8,7 @@ operation createFormatted(dataField : ESM!esm::ui::DataField, attributeType : UI
     formatted.isMultiLine = dataField.textMultiLine;
     return formatted;
 }
+*/
 
 /*
 operation createBooleanOperationEnumeration(application : UI!ui::Application) : UI!ui::data::EnumerationType {

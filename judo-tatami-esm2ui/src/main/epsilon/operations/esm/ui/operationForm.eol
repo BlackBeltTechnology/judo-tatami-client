@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var t : UI!ui::Button = new UI!ui::Button();
     t.setVisualProperties(self, application, page);
@@ -28,14 +29,18 @@ operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application :
 operation ESM!esm::ui::OperationForm map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     return self.createButtonFromOperationForm(application, page);
 }
+*/
 
+@cached
 operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
     var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
     return op.hasQueryParameters();
 }
 
+/*
 operation ESM!esm::ui::OperationForm createActionForPreview(application : UI!ui::Application) : UI!ui::CallOperationAction {
     var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
     var dataElement : UI!ui::data::OperationType = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
     return createCallOperationAction(dataElement, self.label, self.iconName, UI!ui::ActionType#ROW, null, null);
 }
+*/

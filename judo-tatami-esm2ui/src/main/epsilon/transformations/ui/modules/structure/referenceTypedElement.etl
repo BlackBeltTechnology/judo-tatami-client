@@ -1,8 +1,10 @@
-@abstract
-rule AbstractRelationType
+/*
+@greedy
+@primary
+rule RelationType
 	transform s: ESM!esm::structure::ReferenceTypedElement
     to t: UI!ui::data::RelationType {
-		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer) and s.eContainer.getExposedRelations().includes(s)
+		guard: actorType.getExposedRelations().includes(s)
 
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -109,70 +111,71 @@ rule AbstractRelationType
 	                        a.dataType.isKindOf(ESM!TimestampType) or
 	                        a.dataType.isKindOf(ESM!TimeType)));
 	                        
-}
-
-@greedy
-@primary
-rule RelationType
-	transform s: ESM!esm::structure::ReferenceTypedElement
-    to t: UI!ui::data::RelationType
-    extends AbstractRelationType {
-		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer) and s.eContainer.getExposedRelations().includes(s)
 
 	    t.setId("(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").relations.add(t);
         log.debug("Created RelationType [" + t.name + "] into [" + t.eContainer.name + "]");
 }
+*/
+/*
 
-// Create auto mapped transfer object t clone. It creates the t on the resource root,
-// the caller code have to add it to the corresponding class
-// This method can be used to make clone ts to inherited classes
-@lazy
-rule CloneRelationType
-	transform s: ESM!esm::structure::ReferenceTypedElement
-    to t: UI!ui::data::RelationType
-    extends AbstractRelationType {
-        log.debug("Clone RelationType [" + t.name + "]");
-}
+        for (relation in exposedRelations) {
+            if (relation.target.view.isDefined()) {
+                relation.mapViewPage(t, relation.target);
+            }
 
+            if (relation.target.form.isDefined()) {
+                if (esmUtils.isCreateSupported(relation)) {
+                    relation.mapCreatePage(t, relation.target);
+                }
+            }
 
+            if (relation.target.isTableDefined() and ((not relation.isTypeOf(ESM!esm::accesspoint::Access) and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION)
+                or (relation.isTypeOf(ESM!esm::accesspoint::Access) and relation.upper <> 1))) {
+                relation.mapTablePage(t, relation.target);
+            }
+        }
 
-////////////////////////////////////
+*/
 
-
-@abstract
-rule AbstractReferenceTypedElementView
+/*
+@greedy
+rule ReferenceTypedElementView
 	transform s: ESM!esm::structure::ReferenceTypedElement
     to t: UI!ui::PageDefinition {
-        guard: s.target.view.isDefined()
+        guard: s.target.view.isDefined() and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("RelationType");
-	    
-}
-
-@greedy
-rule ReferenceTypedElementView
-	transform s: ESM!esm::structure::ReferenceTypedElement
-    to t: UI!ui::PageDefinition
-    extends AbstractReferenceTypedElementView {
-        guard: s.target.view.isDefined()
 	    t.setId("(esm/" + s.getId() + ")/ReferenceTypedElementView");
-        log.debug("Created ReferenceTypedElementView [" + t.name + "]");
+        log.info("Created ReferenceTypedElementView [" + t.name + "]");	    
 }
 
-// Create auto mapped transfer object t clone. It creates the t on the resource root,
-// the caller code have to add it to the corresponding class
-// This method can be used to make clone ts to inherited classes
-@lazy
 @greedy
-rule CloneReferenceTypedElementView
+rule ReferenceTypedElementForm
 	transform s: ESM!esm::structure::ReferenceTypedElement
-    to t: UI!ui::PageDefinition
-    extends AbstractReferenceTypedElementView {
-        log.debug("Clone ReferenceTypedElementView [" + t.name + "]");
+    to t: UI!ui::PageDefinition {
+        guard: s.target.form.isDefined() and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Form");
+	    t.container = s.target.form.equivalent("TransferObjectForm");
+	    t.dataElement = s.equivalent("RelationType");
+	    t.setId("(esm/" + s.getId() + ")/ReferenceTypedElementForm");
+        log.info("Created ReferenceTypedElementForm [" + t.name + "]");	    
 }
 
 
-
+@greedy
+rule ReferenceTypedElementTable
+	transform s: ESM!esm::structure::ReferenceTypedElement
+    to t: UI!ui::PageDefinition {
+        guard: s.target.table.isDefined() and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Table");
+	    t.container = s.target.table.equivalent("TransferObjectTable");
+	    t.dataElement = s.equivalent("RelationType");
+	    t.setId("(esm/" + s.getId() + ")/ReferenceTypedElementTable");
+        log.info("Created ReferenceTypedElementTable [" + t.name + "]");	    
+}
+*/

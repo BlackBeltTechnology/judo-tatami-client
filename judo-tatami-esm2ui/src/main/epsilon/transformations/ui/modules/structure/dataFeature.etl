@@ -2,7 +2,7 @@
 rule AbstractAttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType {
-		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer)
+		guard: actorType.getExposedTransferObjects().includes(s.eContainer)
 	    t.name = s.name;
 	
 	    if (s.memberType == ESM!esm::structure::MemberType#STORED) {
@@ -40,8 +40,8 @@ rule AttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType
     extends AbstractAttributeType {
-		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer)
-	    t.setId("(esm/" + s.getId() + ")/AttributeType");
+		guard: actorType.getExposedTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AttributeType");
         s.eContainer.equivalent("ClassType").attributes.add(t);
         log.debug("Created AttributeType [" + t.name + "] into [" + t.eContainer.name + "]");
 }
