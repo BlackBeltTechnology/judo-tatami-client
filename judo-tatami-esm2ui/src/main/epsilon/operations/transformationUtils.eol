@@ -14,39 +14,8 @@ operation String anchor(anchor1 : String) : String {
     return self.anchor(anchor1, null);
 }
 
-operation createBlankApplicationForPreview() : UI!ui::Application {
 
-    var application : UI!ui::Application = new UI!ui::Application();
-
-    var dashboardForPreview = new UI!ui::PageDefinition();
-    dashboardForPreview.name = previewElement.getName().anchor("preview","dashboard");
-    dashboardForPreview.dashboard = true;
-
-    var pageContainerForPreview : UI!ui::PageContainer = new UI!ui::PageContainer();
-    pageContainerForPreview.name = previewElement.getName().anchor("preview","pageContainer");
-
-    dashboardForPreview.container = pageContainerForPreview;
-
-    application.name = previewElement.getName().anchor("preview","application");
-    application.navigationController = new UI!ui::NavigationController();
-    application.navigationController.name = previewElement.getName().anchor("preview","navigationController");
-    application.pages.add(dashboardForPreview);
-
-    application.actor = new UI!ui::data::ClassType();
-    application.actor.name = previewElement.getName().anchor("preview","classType");
-    application.dataElements.add(application.actor);
-
-    var relation : UI!ui::data::RelationType = new UI!ui::data::RelationType();
-    relation.name = "previewRelation";
-    application.actor.relations.add(relation);
-
-    for (b in rootElement.eContainer().getAllPossibleRelationBehaviours()){
-        relation.behaviours.add(b);
-    }
-
-    return application;
-}
-
+/*
 operation createHorizontalFlex(name : String, col : Real, row : Real) : UI!ui::Flex {
     var ret : UI!ui::Flex = new UI!ui::Flex();
     ret.name = name;
@@ -93,3 +62,4 @@ operation createGeneratedViewAction(owner : UI!ui::PageDefinition, target : UI!u
     action.isTransient = isTransient;
     return action;
 }
+*/

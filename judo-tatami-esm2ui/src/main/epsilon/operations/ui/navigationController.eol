@@ -1,3 +1,4 @@
+/*
 operation UI!ui::NavigationController addMissingIcons() {
     if (self.items.exists(i | i.hasIcon()) and self.items.exists(i | not i.hasIcon())) {
         for (item in self.items) {
@@ -31,3 +32,4 @@ operation UI!ui::NavigationItem addMissingIcons() {
         }
     }
 }
+*/

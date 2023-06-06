@@ -1,3 +1,5 @@
+
+/*
 operation ESM!esm::`operation`::Operation createFormPageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
     log.debug("Create page for operation input for form: " + self.input.target.name);
 
@@ -95,3 +97,4 @@ operation ESM!esm::`operation`::Operation mapOperationInputType(application : UI
     }
     return operationType.input;
 }
+*/

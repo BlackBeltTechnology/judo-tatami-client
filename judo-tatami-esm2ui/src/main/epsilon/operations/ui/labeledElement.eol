@@ -8,10 +8,12 @@ operation UI!ui::LabeledElement createIconForLabeledElement(iconName : String) {
 }
 */
 
+@cached
 operation UI!ui::LabeledElement isLabeled() : Boolean{
     return self.label.isDefined() and self.label.trim().length() > 0;
 }
 
+@cached
 operation UI!ui::LabeledElement hasIcon() : Boolean{
     return self.icon.isDefined();
 }

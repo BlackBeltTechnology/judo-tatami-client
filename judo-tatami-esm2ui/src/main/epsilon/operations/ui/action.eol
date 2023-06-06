@@ -59,6 +59,7 @@ operation createBackAction(dataElement : UI!ui::data::DataElement, label: String
 }
 */
 
+/*
 //navigate to page
 operation mapNavigationToPageAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any) : UI!ui::NavigationToPageAction {
        var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::NavigationToPageAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
@@ -236,6 +237,7 @@ operation createCallOperationAction(dataElement : UI!ui::data::DataElement, labe
        ret.setActionData(dataElement, label, icon, type, enabledBy, hiddenBy);
        return ret;
 }
+*/
 
 operation resolveActionType(type : Any) {
     if (type.isDefined()) {

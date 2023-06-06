@@ -269,9 +269,9 @@ rule ActionButtonSubmit
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::SaveActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT
-
-	    t.setId("(esm/" + s.getId() + ")/ActionButtonSubmit");
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmit");
     	t.type = UI!ui::ActionType#BUTTON;
         log.info("ActionButtonSubmit: " + t.name);    
 }
@@ -282,9 +282,9 @@ rule ActionButtonCancel
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.action == ESM!esm::ui::Action#CANCEL
+        guard: s.action == ESM!esm::ui::Action#CANCEL and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
 
-	    t.setId("(esm/" + s.getId() + ")/ActionButtonCancel");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancel");
     	t.type = UI!ui::ActionType#BUTTON;
         log.info("ActionButtonCancel: " + t.name);    
 }

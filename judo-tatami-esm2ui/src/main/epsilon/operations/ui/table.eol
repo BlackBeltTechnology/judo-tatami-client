@@ -1,3 +1,4 @@
+/*
 operation UI!ui::Table calculateActions(application : UI!ui::Application, preview : Boolean) {
     var relationType = self.getRelationType();
     var pageDefinition = self.getPageDefinition();
@@ -254,3 +255,4 @@ operation UI!ui::Table addEnabledByAndHiddenByToMaskRelation() {
         }
     }
 }
+*/

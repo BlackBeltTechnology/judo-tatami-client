@@ -4,7 +4,7 @@ rule BinaryType
     transform s: ESM!esm::type::BinaryType
     to t: UI!ui::data::BinaryType
     extends DataType {
-	    t.setId("(esm/" + s.getId() + ")/BinaryType");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BinaryType");
 
 	    t.maxFileSize = s.maxFileSize;
 	

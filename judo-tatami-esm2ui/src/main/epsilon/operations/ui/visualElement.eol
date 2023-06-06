@@ -1,3 +1,4 @@
+/*
 operation UI!ui::VisualElement updateInheritedReferences(pageDef : UI!ui::PageDefinition) {
 
     log.debug("Updating visual element: " + self.name);
@@ -152,3 +153,5 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     wrapper.children.add(self);
     return wrapper;
 }
+*/
+

@@ -1,3 +1,4 @@
+/*
 operation UI!ui::Mask mapMaskRelation(link : UI!ui::Link) : UI!ui::MaskRelation {
     var maskRelation = self.maskRelations.selectOne(maskRelation | maskRelation.relationType == link.dataElement);
 
@@ -49,3 +50,4 @@ operation UI!ui::MaskRelation addAttirbuteToMaskRelation(attribute : UI!ui::data
         self.attributeTypes.add(attribute);
     }
 }
+*/

@@ -1,3 +1,5 @@
+
+/*
 operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::VisualElement {
 
     if (dataField.enumWidget == ESM!esm::ui::EnumWidget#RADIO) {
@@ -32,6 +34,7 @@ operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataFiel
 operation ESM!esm::type::EnumerationType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
     return createFormatted(dataField, attributeType, application, page);
 }
+*/
 
 @cached
 operation ESM!esm::type::EnumerationType fqName() {

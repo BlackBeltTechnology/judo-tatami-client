@@ -1,9 +1,36 @@
+rule Application
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Application {
+	    guard: s = actorType
+
+	    t.setId("(esm/" + s.getId() + ")/Application");
+
+        log.info("Application: " + s.name);
+        
+        
+        t.version = esmUtils.getModel(s).version;
+
+        t.name = s.fqName();
+        t.navigationController = s.equivalent("NavigationController");
+        
+        t.actor = s.equivalent("Actor");
+        t.dataElements.add(t.actor);
+
+        if (s.defaultLanguage.isDefined()) {
+        	t.defaultLanguage = s.defaultLanguage;
+        }
+
+        if (s.applicationLogo.isDefined()) {
+        	t.logo = s.applicationLogo;
+        }
+}
+
 rule Actor
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::data::ClassType {
 	    guard: s = actorType
 
-	    t.setId("(esm/" + s.getId() + ")/Actor");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Actor");
 
 	    t.name = s.fqName();
 	    t.simpleName = s.name;
@@ -16,3 +43,23 @@ rule Actor
 	
 	    log.info("Create class type (Actor): " + t.name);
 }
+
+/*
+rule PrincipalClassType
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::ClassType {
+	    guard: s = actorType and s.principal.isDefined()
+
+	    t.setId("(esm/" + s.getId() + ")/PrincipalClassType");
+
+	    t.name = s.fqName();
+	    t.simpleName = s.name;
+	    t.setPackageNameTokens(s);
+	    t.isActor = true;
+	
+	    if (s.principal.isDefined()) {
+	    	s.principal.equivalent("ClassType");
+	    }	    
+	
+	    log.info("Create class type (Actor): " + t.name);
+} */

@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui::Application, attributeType : UI!ui::data::AttributeType) : UI!ui::Column {
     var column = new UI!ui::Column();
     column.name = self.name;
@@ -26,7 +27,9 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
 
     return column;
 }
+*/
 
+@cached
 operation ESM!esm::ui::DataColumn isQueryComponent() : Boolean {
     return self.dataFeature.getMember().isQuery;
 }

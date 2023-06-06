@@ -184,6 +184,17 @@ operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {
     return self.table.isDefined() and self.table.columns.select(c | not c.isQueryComponent()).size() > 0;
 }
 
+@cached
+operation ESM!esm::structure::TransferObjectType isFormDefined() : Boolean {
+    return self.table.isDefined();
+}
+
+@cached
+operation ESM!esm::structure::TransferObjectType isViewDefined() : Boolean {
+    return self.view.isDefined();
+}
+
+
 operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structure::TransferObjectType) {
     var container = source.eContainer();
     while (container.isTypeOf(ESM!esm::namespace::Package)) {
