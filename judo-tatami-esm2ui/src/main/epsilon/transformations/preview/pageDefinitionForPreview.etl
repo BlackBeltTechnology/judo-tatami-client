@@ -11,6 +11,7 @@ rule CreatePageDefinitionForPreview
         pageContainer.direction = UI!Axis#VERTICAL;
 
         t.container = pageContainer;
+        pageContainer.pageType = UI!ui::PageType#VIEW;
 
         var relation : UI!ui::data::RelationType = application.actor.relations.selectOne(r | r.name == "previewRelation");
         // relation.target = previewElement.getRoot().eContainer().mapClassType(application);
@@ -69,9 +70,9 @@ rule CreatePageDefinitionForPreview
             t.container.pageType = UI!ui::PageType#CREATE;
         }
 
-        for (component in s.components) {
-            flex.children.add(component.map(application, t));
-        }
+//        for (component in s.components) {
+//            flex.children.add(component.map(application, t));
+//        }
 
         pageContainer.children.add(flex);
         application.pages.add(t);
@@ -101,7 +102,6 @@ rule CreatePageDefinitionForPreviewFromTable
         guard: s == rootElement
 
     t.name = s.getName().anchor("Preview");
-    t.pageType = UI!ui::PageType#TABLE;
     t.label = s.getUiLabel();
 
     var relation : UI!ui::data::RelationType = application.actor.relations.selectOne(r | r.name == "previewRelation");
@@ -111,6 +111,7 @@ rule CreatePageDefinitionForPreviewFromTable
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.name = "default";
     pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.pageType = UI!ui::PageType#TABLE;
 
     t.container = pageContainer;
 
@@ -119,6 +120,8 @@ rule CreatePageDefinitionForPreviewFromTable
     flex.direction = UI!Axis#VERTICAL;
     flex.col = applicationColumns.asReal();
 
+
+/*
     if (s.eContainer.isTableDefined()) {
         var table = s.createTableFromTransferObjectTable(application, relation, t);
 
@@ -129,6 +132,7 @@ rule CreatePageDefinitionForPreviewFromTable
         }
         flex.children.add(table);
     }
+*/
 
     pageContainer.children.add(flex);
 

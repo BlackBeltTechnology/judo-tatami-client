@@ -1,3 +1,4 @@
+/*
 operation UI!ui::Column createFilter() : UI!ui::Filter {
     var filter = new UI!ui::Filter();
 
@@ -18,3 +19,4 @@ operation UI!ui::Column createFilter() : UI!ui::Filter {
 
     return filter;
 }
+*/

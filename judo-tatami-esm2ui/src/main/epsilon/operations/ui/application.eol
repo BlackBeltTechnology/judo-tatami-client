@@ -1,12 +1,14 @@
 import "callOperationAction.eol";
 import "data/classType.eol";
 
+@cached
 operation UI!ui::Application resolveActionPageDefinitions() {
     for (callAction : UI!ui::CallOperationAction in UI!ui::CallOperationAction.all().select(a | a.~application == self )) {
         callAction.resolveParameterPageDefinitions();
     }
 }
 
+/*
 operation UI!ui::Application calculatePageActions(preview : Boolean) {
 
     for (table : UI!ui::Table in UI!ui::Table.all().select(t | t.getPageDefinition().eContainer() == self)) {
@@ -44,6 +46,7 @@ operation UI!ui::Application clonePagesOfInheritedRelations() {
         }
     }
 }
+*/
 
 @cached
 operation UI!ui::Application getExposedTransferObjects() : Set {
@@ -63,6 +66,7 @@ operation UI!ui::Application getExposedTransferObjects() : Set {
     return collected;
 }
 
+/*
 operation UI!ui::Application removeUnexposedElements() {
 
     var allReferenced = self.getExposedTransferObjects();
@@ -119,4 +123,5 @@ operation UI!ui::Application setIsOptionalFlag() {
         c.setIsOptionalFlag();
     }
 }
+*/
 

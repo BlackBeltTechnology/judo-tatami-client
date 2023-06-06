@@ -1,3 +1,4 @@
+/*
 operation UI!ui::PageContainer createGroupForInstanceActionButtons() : UI!ui::Flex {
     var newGroupForButtons : UI!ui::Flex = createHorizontalFlex("instanceActions", applicationColumns.asReal(), 1d);
     newGroupForButtons.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
@@ -33,6 +34,7 @@ operation UI!ui::PageContainer createGroupForInstanceActionButtons() : UI!ui::Fl
 
     return newGroupForButtons;
 }
+*/
 
 operation UI!ui::PageContainer setTransferPackageNameTokens(source : ESM!esm::structure::TransferObjectType) {
     var container = source.eContainer();

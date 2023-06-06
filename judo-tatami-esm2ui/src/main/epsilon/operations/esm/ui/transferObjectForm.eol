@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::TransferObjectForm createFlexFromTransferObjectForm(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     var t : UI!ui::Flex = self.createFlexFromContainer(application, page);
     t.dataElement = self.eContainer.mapClassType(application);
@@ -7,3 +8,4 @@ operation ESM!esm::ui::TransferObjectForm createFlexFromTransferObjectForm(appli
 operation ESM!esm::ui::TransferObjectForm map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     return self.createFlexFromTransferObjectForm(application, page);
 }
+*/

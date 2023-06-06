@@ -1,8 +1,9 @@
 @primary
 rule TransferObjectView
     transform s: ESM!esm::ui::TransferObjectView
-    to t: UI!ui::PageContainer {    	
-	    t.setId("(esm/" + s.getId() + ")/TransferObjectView");    
+    to t: UI!ui::PageContainer {
+        guard: actorType.getExposedTransferObjects().includes(s.eContainer)    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectView");    
 		t.name = s.eContainer.fqName() + "::view";
     	actorType.equivalent("Application").pageContainers.add(t);		
 	    log.debug("TransferObjectView: " + t.name);

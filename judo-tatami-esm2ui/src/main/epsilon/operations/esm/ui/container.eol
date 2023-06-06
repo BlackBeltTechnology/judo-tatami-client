@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     var ret = new UI!ui::Flex();
 
@@ -75,11 +76,14 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
 operation ESM!esm::ui::Container map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     return self.createFlexFromContainer(application, page);
 }
+*/
 
+@cached
 operation ESM!esm::ui::Component isQueryComponent() : Boolean {
     return false;
 }
 
+@cached
 operation ESM!esm::ui::Container getAllOperationForms() : Set {
     var operationForms = new Set();
 

@@ -1,3 +1,5 @@
+
+/*
 operation UI!ui::Link calculateActions(application : UI!ui::Application, preview : Boolean) {
     var relationType = self.getRelationType();
     var pageDefinition = self.getPageDefinition();
@@ -131,3 +133,4 @@ operation UI!ui::Link createSetAction(relationType : UI!ui::data::RelationType, 
     self.actions.add(action);
     pageDefinition.actions.add(action);
 }
+*/

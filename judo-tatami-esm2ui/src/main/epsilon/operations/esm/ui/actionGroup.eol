@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::ActionGroup {
     var ret : UI!ui::ActionGroup = new UI!ui::ActionGroup();
     ret.setVisualProperties(self, application, page);
@@ -27,4 +28,5 @@ operation ESM!esm::ui::ActionGroup createActionGroup(application : UI!ui::Applic
 operation ESM!esm::ui::ActionGroup map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::ActionGroup {
     return self.createActionGroup(application, page);
 }
+*/
 

@@ -1,3 +1,5 @@
+
+/*
 operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
     // Iterate over all CallOperationAction to fix in/out parameters
     // It is done here to avoid endless loop.
@@ -44,3 +46,4 @@ operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
 
     }
 }
+*/

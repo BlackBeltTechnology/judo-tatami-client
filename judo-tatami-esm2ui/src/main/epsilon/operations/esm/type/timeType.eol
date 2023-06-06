@@ -1,3 +1,4 @@
+/*
 operation ESM!esm::type::TimeType input(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Input {
     var input = new UI!ui::TimeInput();
     return input.fillInput(dataField, attributeType, application, page);
@@ -6,6 +7,7 @@ operation ESM!esm::type::TimeType input(dataField : ESM!esm::ui::DataField, attr
 operation ESM!esm::type::TimeType formatted(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition): UI!ui::Formatted {
     return createFormatted(dataField, attributeType, application, page);
 }
+*/
 
 @cached
 operation ESM!esm::type::TimeType fqName() {

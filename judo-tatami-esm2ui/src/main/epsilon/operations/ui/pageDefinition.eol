@@ -1,3 +1,4 @@
+/*
 operation UI!ui::PageDefinition calculateActions(application : UI!ui::Application, preview : Boolean) {
     var relationType = self.getRelationType();
     var dashboard = relationType.isDefined() and self.pageType == UI!ui::PageType#DASHBOARD;
@@ -148,7 +149,9 @@ operation UI!ui::PageDefinition updateRelationPageContent() {
         container.updateInheritedReferences(self);
     }
 }
+*/
 
+@cached
 operation UI!ui::PageDefinition hasInstanceActions() : Boolean {
     var relationType = self.getRelationType();
     return not relationType.isAccess or
@@ -158,6 +161,7 @@ operation UI!ui::PageDefinition hasInstanceActions() : Boolean {
         relationType.getIsAddable();
 }
 
+@cached
 operation UI!ui::PageDefinition isTablePage() : Boolean {
 
     var dataElement = self.dataElement;
@@ -169,6 +173,7 @@ operation UI!ui::PageDefinition isTablePage() : Boolean {
     return false;
 }
 
+/*
 operation UI!ui::PageDefinition mapMask() : UI!ui::Mask {
     if (self.mask.isDefined()) {
         return self.mask;
@@ -190,3 +195,4 @@ operation UI!ui::PageDefinition addAttributeToMask(attribute : UI!ui::data::Attr
     }
 
 }
+*/

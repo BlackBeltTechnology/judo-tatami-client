@@ -1,9 +1,11 @@
+@greedy
+@primary
 rule Access
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::data::RelationType {
 	    guard: s.eContainer == actorType and (not s.isQuery)
 
-	    t.setId("(esm/" + s.getId() + ")/Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Access");
 	
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -139,3 +141,43 @@ rule AccessView
         log.debug("Created AccessView [" + t.name + "]");
 }
 */
+
+@greedy
+rule AccessView
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isViewDefined() and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("View");
+	    t.container = s.target.view.equivalent("TransferObjectView");
+	    t.dataElement = s.equivalent("Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessView");
+        log.info("Created AccessView [" + t.name + "]");	    
+}
+
+@greedy
+rule AccessForm
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isFormDefined() and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Form");
+	    t.container = s.target.form.equivalent("TransferObjectForm");
+	    t.dataElement = s.equivalent("Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
+        log.info("Created AccessForm [" + t.name + "]");	    
+}
+
+
+@greedy
+rule AccessTable
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isTableDefined() and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Table");
+	    t.container = s.target.table.equivalent("TransferObjectTable");
+	    t.dataElement = s.equivalent("Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
+        log.info("Created AccessTable [" + t.name + "]");	    
+}

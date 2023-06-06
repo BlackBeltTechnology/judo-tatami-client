@@ -2,7 +2,7 @@ rule NavigationController
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::NavigationController {
         guard: s == actorType 
-	    t.setId("(esm/" + s.getId() + ")/NavigationController");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NavigationController");
         log.info("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
 }
@@ -13,12 +13,14 @@ rule AccessMenuNavigationItem
     to t : UI!ui::NavigationItem {
         guard: not s.hidden and s.eContainer == actorType
 
-	    t.setId("(esm/" + s.getId() + ")/AccessMenuNavigationItem");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItem");
         log.info("Create Access Navigation: " + s.access.fqName() );
 
         t.name = s.access.fqName().anchor("NavigationItem");
         t.label = s.label;
-        t.icon = s.equivalent("VisualElementIcon");
+        if (s.iconName.isDefined() and s.iconName.trim().length > 0) {
+	        t.icon = s.equivalent("VisualElementIcon");
+        }
 
         //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
@@ -40,28 +42,26 @@ rule AccessMenuNavigationItemTable
         extends AccessMenuNavigationItem {
         guard: s.eContainer == actorType and s.access.target.isTableDefined() and s.access.upper <> 1
 
-	    t.setId("(esm/" + s.getId() + ")/AccessMenuNavigationItemTable");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemTable");
 
-        // var application = s.access.eContainer.equivalent("Application");        
-        // t.target = s.access.mapTablePage(application, s.access.target);
+		t.target = s.access.equivalent("AccessTable");
 }
 
 rule AccessMenuNavigationItemView
     transform s: ESM!esm::ui::MenuItemAccess
     to t : UI!ui::NavigationItem
         extends AccessMenuNavigationItem {
-        guard: s.access.target.view.isDefined() and s.access.upper == 1
+        guard: s.access.target.isViewDefined() and s.access.upper == 1
 
-	    t.setId("(esm/" + s.getId() + ")/AccessMenuNavigationItemView");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemView");
 
-        // var application = s.access.eContainer.equivalent("Application");
-        // t.target = s.access.mapViewPage(application, s.access.target);
+		t.target = s.access.equivalent("AccessView");
 }
 
 rule MenuItemGroup
     transform s: ESM!esm::ui::MenuItemGroup
     to t : UI!ui::NavigationItem {
-	    t.setId("(esm/" + s.getId() + ")/MenuItemGroup");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroup");
 
         log.info("Create Navigation Group: " + s.name );
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
