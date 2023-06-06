@@ -2,6 +2,7 @@
 rule AbstractRelationType
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType {
+		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer) and s.eContainer.getExposedRelations().includes(s)
 
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -107,6 +108,7 @@ rule AbstractRelationType
 	                        a.dataType.isKindOf(ESM!EnumerationType) or
 	                        a.dataType.isKindOf(ESM!TimestampType) or
 	                        a.dataType.isKindOf(ESM!TimeType)));
+	                        
 }
 
 @greedy
@@ -115,7 +117,9 @@ rule RelationType
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType
     extends AbstractRelationType {
-	    t.setId("(ui/" + s.getId() + ")/RelationType");
+		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s.eContainer) and s.eContainer.getExposedRelations().includes(s)
+
+	    t.setId("(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").relations.add(t);
         log.debug("Created RelationType [" + t.name + "] into [" + t.eContainer.name + "]");
 }
@@ -124,7 +128,6 @@ rule RelationType
 // the caller code have to add it to the corresponding class
 // This method can be used to make clone ts to inherited classes
 @lazy
-@greedy
 rule CloneRelationType
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType

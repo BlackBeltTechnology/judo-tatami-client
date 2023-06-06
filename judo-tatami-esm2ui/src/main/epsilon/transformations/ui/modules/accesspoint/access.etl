@@ -3,7 +3,7 @@ rule Access
     to t: UI!ui::data::RelationType {
 	    guard: s.eContainer == actorType and (not s.isQuery)
 
-	    t.setId("(ui/" + s.getId() + ")/Access");
+	    t.setId("(esm/" + s.getId() + ")/Access");
 	
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -62,7 +62,7 @@ rule DashboardAccessView
     to t: UI!ui::data::RelationType {
 	    guard: s.accesses.selectOne(a | a.appliedAnnotations.exists(annotation | annotation.name == "dashboard")) and s.upper == 1 and s.target.view.isDefined()
 
-	    t.setId("(ui/" + s.getId() + ")/Access");
+	    t.setId("(esm/" + s.getId() + ")/Access");
 	
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -113,5 +113,29 @@ rule DashboardAccessView
 	
 	    actorType.equivalent("Actor").relations.add(t);
 	    log.info("Create relation " + t.name + " in class type: " + t.target.name);
+}
+*/
+
+/*
+@abstract
+rule AbstractAccessView
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("View");
+	    t.container = s.getRoot().equivalent("TransferObjectView");
+	    t.dataElement = s.relationFeature.member.equivalent();
+	    
+}
+
+@greedy
+rule AccessView
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition
+    extends AbstractAccessView {
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)
+	    t.setId("(esm/" + s.getId() + ")/AccessView");
+        log.debug("Created AccessView [" + t.name + "]");
 }
 */

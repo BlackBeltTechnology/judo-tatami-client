@@ -4,8 +4,9 @@
 rule ClassType
     transform s: ESM!esm::structure::Class
     to t: UI!ui::data::ClassType {
-
-	    t.setId("(ui/" + s.getId() + ")/ClassType");
+		guard: esmUtils.getAllTransferObjectTypesExposedByActorType(actorType).includes(s)
+		
+	    t.setId("(esm/" + s.getId() + ")/ClassType");
 
 	    t.name = s.fqName();
 	    t.transferObjectTypeName = s.transferObjectTypeName();

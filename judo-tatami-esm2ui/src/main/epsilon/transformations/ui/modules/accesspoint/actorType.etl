@@ -3,7 +3,7 @@ rule Actor
     to t: UI!ui::data::ClassType {
 	    guard: s = actorType
 
-	    t.setId("(ui/" + s.getId() + ")/Actor");
+	    t.setId("(esm/" + s.getId() + ")/Actor");
 
 	    t.name = s.fqName();
 	    t.simpleName = s.name;
