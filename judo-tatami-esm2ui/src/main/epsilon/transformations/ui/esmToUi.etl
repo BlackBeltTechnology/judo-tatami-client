@@ -6,6 +6,7 @@ import "modules/structure/class.etl";
 import "modules/structure/dataFeature.etl";
 import "modules/structure/relationFeature.etl";
 
+import "modules/type/measuredType.etl";
 import "modules/type/dataType.etl";
 import "modules/type/binaryType.etl";
 import "modules/type/booleanType.etl";
@@ -27,6 +28,7 @@ import "modules/accesspoint/dataTypeOperation.etl";
 import "modules/ui/actionButton.etl";
 import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
+import "modules/ui/referenceField.etl";
 
 
 import "modules/visualelement/transferObjectForm.etl";

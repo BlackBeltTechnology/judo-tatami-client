@@ -1,7 +1,7 @@
 rule MimeType
     transform s: ESM!esm::namespace::MimeType
     to t: UI!ui::data::MimeType {
-	    t.setId("(ui/" + s.getId() + ")/MenuItemGroup");
+	    t.setId("(ui/" + s.getId() + ")/MimeType");
 	    t.type = s.type;
 	    t.subType = s.subType;
 	    actorType.equivalent("Application").mimeTypes.add(t);
