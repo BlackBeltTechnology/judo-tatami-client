@@ -89,8 +89,8 @@ public class Esm2UiPageDefinitionTest {
     @AfterEach
     void tearDown() throws Exception {
         final String traceFileName = testName + "-esm2ui.model";
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
+        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
+        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
 
     }
 

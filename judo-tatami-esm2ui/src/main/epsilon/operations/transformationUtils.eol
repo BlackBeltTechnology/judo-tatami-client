@@ -18,26 +18,18 @@ operation createBlankApplicationForPreview() : UI!ui::Application {
 
     var application : UI!ui::Application = new UI!ui::Application();
 
-    var defaultLayout = new UI!ui::LayoutType();
-    defaultLayout.cols = applicationColumns;
-    defaultLayout.name = "default";
-    defaultLayout.original = true;
-
     var dashboardForPreview = new UI!ui::PageDefinition();
     dashboardForPreview.name = previewElement.getName().anchor("preview","dashboard");
-    dashboardForPreview.pageType = UI!ui::PageType#DASHBOARD;
+    dashboardForPreview.dashboard = true;
 
     var pageContainerForPreview : UI!ui::PageContainer = new UI!ui::PageContainer();
     pageContainerForPreview.name = previewElement.getName().anchor("preview","pageContainer");
-    pageContainerForPreview.layoutType = defaultLayout;
 
-    dashboardForPreview.containers.add(pageContainerForPreview);
+    dashboardForPreview.container = pageContainerForPreview;
 
-    application.layoutTypes.add(defaultLayout);
     application.name = previewElement.getName().anchor("preview","application");
     application.navigationController = new UI!ui::NavigationController();
     application.navigationController.name = previewElement.getName().anchor("preview","navigationController");
-    application.dashboard = dashboardForPreview;
     application.pages.add(dashboardForPreview);
 
     application.actor = new UI!ui::data::ClassType();

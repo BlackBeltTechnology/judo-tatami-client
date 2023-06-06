@@ -50,23 +50,26 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
 
 
 @abstract
-rule AbstractReferencedTypedElementView
-    transform s: ESM!esm::structure::ReferenceTypedElement
+rule AbstractReferenceFieldView
+    transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = self.fqName().anchor("View");
-	    t.pageType = UI!ui::PageType#VIEW;
+	    t.name = s.fqName().anchor("View");
+	    t.container = s.getRoot().equivalent("TransferObjectView");
+	    //t.pageType = UI!ui::PageType#VIEW;
 	    //t.dataElement = s.target.equivalent("")	    
 	    // self.mapRelationType(application, self.eContainer.mapClassType(application));
 }
 
 @greedy
-rule ReferencedTypedElementView
-    transform s: ESM!esm::structure::ReferenceTypedElement
+rule ReferenceFieldView
+    transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition
-    extends AbstractReferencedTypedElementView {
-	    t.setId("(ui/" + s.getId() + ")/ReferencedTypedElementView");
-        log.debug("Created ReferencedTypedElementView [" + t.name + "]");
+    extends AbstractReferenceFieldView {
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)
+	    t.setId("(ui/" + s.getId() + ")/ReferenceFieldView");
+        log.debug("Created ReferenceFieldView [" + t.name + "]");
 }
 
 // Create auto mapped transfer object t clone. It creates the t on the resource root,
@@ -74,11 +77,11 @@ rule ReferencedTypedElementView
 // This method can be used to make clone ts to inherited classes
 @lazy
 @greedy
-rule CloneReferencedTypedElementView
-    transform s: ESM!esm::structure::ReferenceTypedElement
+rule CloneReferenceFieldView
+    transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition
-    extends AbstractReferencedTypedElementView {
-        log.debug("Clone ReferencedTypedElementView [" + t.name + "]");
+    extends AbstractReferenceFieldView {
+        log.debug("Clone ReferenceFieldView [" + t.name + "]");
 }
 
 

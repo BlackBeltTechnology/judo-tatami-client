@@ -271,6 +271,9 @@ rule ActionButtonSubmit
     	s.getRoot().equivalent().actionDefinitions.add(t);
     	actorType.equivalent("Application").actionDefinitions.add(t);
 
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.label;	
+
 	    t.setId("(ui/" + s.getId() + ")/ActionButtonSubmit");
     	t.type = UI!ui::ActionType#BUTTON;
         log.info("ActionButtonSubmit: " + t.name);    
@@ -286,6 +289,9 @@ rule ActionButtonCancel
     	t.name = s.eContainer.fqName() + "::" + s.name;
     	s.getRoot().equivalent().actionDefinitions.add(t);
     	actorType.equivalent("Application").actionDefinitions.add(t);
+
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.label;	
 
 	    t.setId("(ui/" + s.getId() + ")/ActionButtonCancel");
     	t.type = UI!ui::ActionType#BUTTON;
