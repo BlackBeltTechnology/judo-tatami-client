@@ -1,3 +1,6 @@
+import "visualElement.etl";
+
+
 /*
 operation ESM!esm::ui::ActionButton createButtonFromActionButton(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
@@ -264,17 +267,11 @@ operation UI!ui::PageDefinition calculateActions(application : UI!ui::Applicatio
 @greedy
 rule ActionButtonSubmit
     transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::SaveActionDefinition {
+    to t: UI!ui::SaveActionDefinition
+    extends AbstractVisualElementActionDefinition {    
         guard: s.action == ESM!esm::ui::Action#SUBMIT
 
-    	t.name = s.eContainer.fqName() + "::" + s.name;
-    	s.getRoot().equivalent().actionDefinitions.add(t);
-    	actorType.equivalent("Application").actionDefinitions.add(t);
-
-    	t.icon = s.equivalent("VisualElementIcon");
-	    t.label = s.label;	
-
-	    t.setId("(ui/" + s.getId() + ")/ActionButtonSubmit");
+	    t.setId("(esm/" + s.getId() + ")/ActionButtonSubmit");
     	t.type = UI!ui::ActionType#BUTTON;
         log.info("ActionButtonSubmit: " + t.name);    
 }
@@ -283,17 +280,11 @@ rule ActionButtonSubmit
 @greedy
 rule ActionButtonCancel
     transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::BackActionDefinition {
+    to t: UI!ui::BackActionDefinition 
+    extends AbstractVisualElementActionDefinition {
         guard: s.action == ESM!esm::ui::Action#CANCEL
 
-    	t.name = s.eContainer.fqName() + "::" + s.name;
-    	s.getRoot().equivalent().actionDefinitions.add(t);
-    	actorType.equivalent("Application").actionDefinitions.add(t);
-
-    	t.icon = s.equivalent("VisualElementIcon");
-	    t.label = s.label;	
-
-	    t.setId("(ui/" + s.getId() + ")/ActionButtonCancel");
+	    t.setId("(esm/" + s.getId() + ")/ActionButtonCancel");
     	t.type = UI!ui::ActionType#BUTTON;
         log.info("ActionButtonCancel: " + t.name);    
 }

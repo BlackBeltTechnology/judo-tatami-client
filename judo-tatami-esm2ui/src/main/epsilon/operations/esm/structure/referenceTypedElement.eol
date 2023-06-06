@@ -1,6 +1,6 @@
 @cached
 operation ESM!esm::structure::ReferenceTypedElement fqName() {
-    return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
+    return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;    
 }
 
 /*

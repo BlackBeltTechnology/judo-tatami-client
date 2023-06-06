@@ -1,8 +1,14 @@
 @abstract
-rule VisualElementActionDefinition
+rule AbstractVisualElementActionDefinition
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::ActionDefinition {
-    	t.name = s.eContainer.fqName() + "::" + s.name + "/ActionDefinition";
+    	t.name = s.eContainer.fqName() + "::" + s.name +"/ActionDefinition";
+    	s.getRoot().equivalent().actionDefinitions.add(t);
+    	actorType.equivalent("Application").actionDefinitions.add(t);
+
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.label;	
+
 }
 
 @greedy
@@ -14,11 +20,13 @@ rule VisualElementIcon
 	    	t.name = s.iconName;
 }
 
+/*
 @abstract
-rule VisualElementLabeledElement
+rule AbstractVisualElementLabeledElement
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::LabeledElement {
     	t.icon = s.equivalent("VisualElementIcon");
     	s.name = s.eContainer.fqName() + "::" + s.name;
 	    t.label = s.label;	
 }
+*/

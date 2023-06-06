@@ -57,9 +57,8 @@ rule AbstractReferenceFieldView
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("View");
 	    t.container = s.getRoot().equivalent("TransferObjectView");
-	    //t.pageType = UI!ui::PageType#VIEW;
-	    //t.dataElement = s.target.equivalent("")	    
-	    // self.mapRelationType(application, self.eContainer.mapClassType(application));
+	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
+	    
 }
 
 @greedy
@@ -68,7 +67,7 @@ rule ReferenceFieldView
     to t: UI!ui::PageDefinition
     extends AbstractReferenceFieldView {
         guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)
-	    t.setId("(ui/" + s.getId() + ")/ReferenceFieldView");
+	    t.setId("(esm/" + s.getId() + ")/ReferenceFieldView");
         log.debug("Created ReferenceFieldView [" + t.name + "]");
 }
 
