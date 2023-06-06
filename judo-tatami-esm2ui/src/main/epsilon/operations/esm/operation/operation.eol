@@ -3,6 +3,7 @@ operation ESM!esm::`operation`::Operation fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
 }
 
+/*
 operation ESM!esm::`operation`::Operation mapOperationType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
     var operationType = clazz.operations.selectOne(o | o.name.equals(self.name));
     if (operationType.isUndefined()) {
@@ -95,7 +96,9 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
     log.debug("Create operation " + operationType.name + " in class type: " + clazz.name);
     return operationType;
 }
+*/
 
+@cached
 operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
     return (self.input.isDefined() and self.input.isQuery) or (self.output.isDefined() and self.output.isQuery);
 }

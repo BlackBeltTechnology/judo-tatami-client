@@ -2,7 +2,7 @@
 rule TransferObjectTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
-	    t.setId("(ui/" + s.getId() + ")/TransferObjectTable");
+	    t.setId("(esm/" + s.getId() + ")/TransferObjectTable");
     	t.name = s.eContainer.fqName() + "::table"; 
     	actorType.equivalent("Application").pageContainers.add(t);
 	    log.debug("TransferObjectTable: " + t.name);

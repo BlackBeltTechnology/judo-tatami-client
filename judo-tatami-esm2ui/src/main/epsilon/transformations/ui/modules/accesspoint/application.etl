@@ -82,7 +82,7 @@ rule Application
     to t: UI!ui::Application {
 	    guard: s = actorType
 
-	    t.setId("(ui/" + s.getId() + ")/Application");
+	    t.setId("(esm/" + s.getId() + ")/Application");
 
         log.info("Application: " + s.name);
         
