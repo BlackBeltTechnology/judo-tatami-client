@@ -38,6 +38,16 @@ import "modules/visualelement/transferObjectView.etl";
 
 post {
 
+	var application = actorType.equivalent("Application");
+	
+	for (pageDefinition : UI!ui::PageDefinition in application.pages) {
+        pageDefinition.calculateActions();
+    }
+
+	var navigation = actorType.equivalent("NavigationController");
+    navigation.addMissingIcons();
+
+
 	/*
     var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
 

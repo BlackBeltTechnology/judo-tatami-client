@@ -2,7 +2,6 @@
 rule AbstractAttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType {
-		guard: actorType.getExposedTransferObjects().includes(s.eContainer)
 	    t.name = s.name;
 	
 	    if (s.memberType == ESM!esm::structure::MemberType#STORED) {
@@ -46,12 +45,9 @@ rule AttributeType
         log.debug("Created AttributeType [" + t.name + "] into [" + t.eContainer.name + "]");
 }
 
-// Create auto mapped transfer object t clone. It creates the t on the resource root,
-// the caller code have to add it to the corresponding class
-// This method can be used to make clone ts to inherited classes
 @lazy
 @greedy
-rule CloneTransferAttributeForAutoMappedTransferObjectType
+rule CloneAttribute
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType
     extends AbstractAttributeType {
