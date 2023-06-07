@@ -40,25 +40,24 @@ rule ClassType
 	    actorType.equivalent("Application").dataElements.add(t);
 	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
 	
+
+		var inheritedAttributes = s.getAllAttributes().excludingAll(s.attributes);		
+    	for (attribute in inheritedAttributes) {
+    		t.attributes.add(attribute.equivalentWithPrefix("CloneAttribute", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
+    	}
+
+		var inheritedRelations = s.getAllRelations().excludingAll(s.relations);		
+	    for (relation in inheritedRelations) {
+    		t.relations.add(relation.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + relation.getId() + ")/RelationType", t.getId()));
+		}
+
 		/*
-    for (attribute in s.getAllAttributes()) {
-        if (not attribute.isQuery) {
-            attribute.mapAttributeType(application, t);
-        }
-    }
-
-    for (relation in s.getAllRelations()) {
-        if (not relation.isQuery) {
-            relation.createRelationTypeForClass(application, t);
-        }
-    }
-
-    for (op in esmUtils.getAllOperations(s)) {
-        if (not op.hasQueryParameters()) {
-            op.createOperationTypeForClass(application, t);
-        }
-    }
-	*/
+    	for (op in esmUtils.getAllOperations(s)) {
+        	if (not op.hasQueryParameters()) {
+           		op.createOperationTypeForClass(application, t);
+        	}
+    	}
+		*/
 	
 	    log.debug("Create class type: " + t.name);
 

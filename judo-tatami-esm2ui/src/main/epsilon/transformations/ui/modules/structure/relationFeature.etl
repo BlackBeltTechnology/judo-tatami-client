@@ -1,9 +1,7 @@
-@greedy
-@primary
-rule RelationType
+@abstract
+rule AbstractRelationType
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType {
-		guard: actorType.getExposedRelations().includes(s)
 
 	    t.name = s.name;
 	    t.isCollection = (s.upper == -1);
@@ -109,12 +107,35 @@ rule RelationType
 	                        a.dataType.isKindOf(ESM!EnumerationType) or
 	                        a.dataType.isKindOf(ESM!TimestampType) or
 	                        a.dataType.isKindOf(ESM!TimeType)));
-	                        
+}
+
+
+@greedy
+rule RelationType
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::data::RelationType 
+    extends AbstractRelationType {
+		guard: actorType.getExposedRelations().includes(s)
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").relations.add(t);
         log.debug("Created RelationType [" + t.name + "] into [" + t.eContainer.name + "]");
+
 }
+
+
+@lazy
+@greedy
+rule CloneRelationType
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::data::RelationType
+    extends AbstractRelationType {
+		//guard: actorType.getExposedRelations().includes(s)
+
+        log.debug("Created RelationType [" + t.name + "]");
+
+}
+
 
 /*
 
