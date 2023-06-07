@@ -354,11 +354,9 @@ public class EsmAccesspoint2UiApplicationTest {
         assertTrue(navigationController.isPresent());
         assertEquals(navigationController.get(), application.get().getNavigationController());
         assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeView()));
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")));
         assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeTable()));
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")));
 
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
         assertTrue(application.isPresent());

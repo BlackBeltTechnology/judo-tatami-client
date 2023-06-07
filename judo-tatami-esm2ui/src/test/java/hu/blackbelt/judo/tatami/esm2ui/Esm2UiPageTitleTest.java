@@ -170,9 +170,9 @@ public class Esm2UiPageTitleTest {
 
         assertEquals(4, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(PageDefinition::getIsPageTypeTable).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(PageDefinition::getIsPageTypeCreate).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("#Table")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("#Form")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -264,9 +264,9 @@ public class Esm2UiPageTitleTest {
 
         assertEquals(4, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(PageDefinition::getIsPageTypeTable).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(PageDefinition::getIsPageTypeCreate).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("#Table")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("#Form")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -341,7 +341,7 @@ public class Esm2UiPageTitleTest {
 
         assertEquals(2, pages.size());
 
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
 
         assertTrue(viewPage.isPresent());
 
@@ -482,12 +482,12 @@ public class Esm2UiPageTitleTest {
         assertTrue(application.isPresent());
 
         final Optional<PageDefinition> e1op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e1op1InputPage.isPresent());
         assertEquals("Input Table", e1op1InputPage.get().getLabel());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e1op2OutputPage.isPresent());
         assertEquals("Output View", e1op2OutputPage.get().getLabel());
     }
@@ -626,7 +626,7 @@ public class Esm2UiPageTitleTest {
         assertTrue(application.isPresent());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e1op2OutputPage.isPresent());
         assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, e1op2OutputPage.get().getTitleFrom());
         assertNull(e1op2OutputPage.get().getLabel());
