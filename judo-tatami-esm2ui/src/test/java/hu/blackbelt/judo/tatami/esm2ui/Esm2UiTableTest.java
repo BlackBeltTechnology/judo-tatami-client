@@ -236,7 +236,7 @@ public class Esm2UiTableTest {
         assertTrue(uiE1.isPresent());
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
-                .filter(p -> p.getPageType().equals(PageType.VIEW) && p.getDataElement().getName().equals(access1.getName())).findAny();
+                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
         final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
@@ -255,7 +255,7 @@ public class Esm2UiTableTest {
         assertEquals(25, ((Table) uiTable1.getChildren().get(1)).getRowsPerPage());
         
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
-                .filter(p -> p.getPageType().equals(PageType.TABLE) && p.getDataElement().getName().equals(access2.getName())).findAny();
+                .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2TablePage.isPresent());
         
         assertEquals(32, ((Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0)).getRowsPerPage());

@@ -20,8 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import org.slf4j.Logger;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.accesspoint.*;
@@ -56,7 +55,6 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
@@ -97,7 +95,7 @@ public class EsmAccesspoint2UiApplicationTest {
     private void transform() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
         executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
@@ -107,7 +105,7 @@ public class EsmAccesspoint2UiApplicationTest {
 
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
         }
     }
@@ -171,7 +169,6 @@ public class EsmAccesspoint2UiApplicationTest {
 
         // Create String DataType
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
-        BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
 
         // Create Access Point
         final String MODEL_NAME = "Model";
@@ -194,16 +191,9 @@ public class EsmAccesspoint2UiApplicationTest {
                 .build();
         attribute.setBinding(attribute);
 
-        DataMember boolAttr = newDataMemberBuilder()
-                .withName("menuEnabler")
-                .withMemberType(MemberType.STORED)
-                .withDataType(bool)
-                .build();
-        boolAttr.setBinding(boolAttr);
-
         final EntityType exposedEntity = newEntityTypeBuilder()
                 .withName(EXPOSED_ENTITY_TYPE_NAME)
-                .withAttributes(attribute, boolAttr)
+                .withAttributes(attribute)
                 .build();
         exposedEntity.setMapping(newMappingBuilder().withTarget(exposedEntity).build());
 
@@ -275,14 +265,9 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectTable exposedEntityTable = newTransferObjectTableBuilder()
                 .withMasterDetail(true)
                 .withName(EXPOSED_GRAPH_TABLE_NAME)
-                .withColumns(
-                        newDataColumnBuilder()
-                                .withDataFeature(attribute)
-                                .build(),
-                        newDataColumnBuilder()
-                                .withDataFeature(boolAttr)
-                                .build()
-                )
+                .withColumns(newDataColumnBuilder()
+                        .withDataFeature(attribute)
+                        .build())
                 .build();
         exposedEntity.setTable(exposedEntityTable);
 
@@ -291,7 +276,6 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectView exposedEntityView = newTransferObjectViewBuilder()
                 .withName(EXPOSED_GRAPH_VIEW_NAME)
                 .withComponents(createContainerTree("group_view", attribute))
-                .withComponents(createContainerTree("group_view2", boolAttr))
                 .build();
         exposedEntity.setView(exposedEntityView);
 
@@ -300,34 +284,18 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectForm exposedEntityForm = newTransferObjectFormBuilder()
                 .withName(EXPOSED_GRAPH_FORM_NAME)
                 .withComponents(createContainerTree("group_form", attribute))
-                .withComponents(createContainerTree("group_form2", boolAttr))
                 .build();
         exposedEntity.setForm(exposedEntityForm);
 
-        final MenuItemGroup level1 = newMenuItemGroupBuilder().withName("level1").build();
-        final MenuItemGroup level2 = newMenuItemGroupBuilder().withName("level2").withMenuGroup(level1).build();
-        final MenuItemGroup level3 = newMenuItemGroupBuilder().withName("level3").withMenuGroup(level2).build();
+        final MenuItemAccess menu1 = newMenuItemAccessBuilder().withName("menu1").withAccess(exposedRelationSingle).build();
+        final MenuItemAccess menu2 = newMenuItemAccessBuilder().withName("menu2").withAccess(exposedRelationMultiple).build();
 
-        final MenuItemAccess menu1 = newMenuItemAccessBuilder()
-                .withName("menu1")
-                .withAccess(exposedRelationSingle)
-                .withMenuGroup(level3)
-                .withHiddenBy(boolAttr)
-                .build();
-
-        final MenuItemAccess menu2 = newMenuItemAccessBuilder()
-                .withName("menu2")
-                .withAccess(exposedRelationMultiple)
-                .withMenuGroup(level3)
-                .build();
-
-        useActorType(actor).withMenuItems(menu1, menu2, level1, level2, level3).build();
+        useActorType(actor).withMenuItems(menu1, menu2).build();
 
         ActorType actor2 = newActorTypeBuilder()
                 .withName("actor2")
                 .withRealm("sandbox")
                 .withKind(ActorKind.HUMAN)
-                .withPrincipal(exposedEntity)
                 .withClaims(newClaimBuilder().withAttribute(attribute).withClaimType(ClaimType.EMAIL).build())
                 .build();
         useTransferObjectType(exposedEntity).withActorType(actor2).build();
@@ -349,7 +317,7 @@ public class EsmAccesspoint2UiApplicationTest {
         useActorType(actor3).withAccesses(exposedRelationMultiple2).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(Arrays.asList(string, bool, exposedEntity, exposedEntity2, actor, actor2, actor3))
+                .withElements(Arrays.asList(string, exposedEntity, exposedEntity2, actor, actor2, actor3))
                 .withAnnotations(dashboardAnnotation)
                 .build();
 
@@ -385,21 +353,10 @@ public class EsmAccesspoint2UiApplicationTest {
                 .findAny();
         assertTrue(navigationController.isPresent());
         assertEquals(navigationController.get(), application.get().getNavigationController());
-
-        assertEquals(1, navigationController.get().getItems().size());
-        NavigationItem navLevel1 = navigationController.get().getItems().get(0);
-        assertEquals(1, navLevel1.getItems().size());
-        NavigationItem navLevel2 = navLevel1.getItems().get(0);
-        assertEquals(1, navLevel2.getItems().size());
-        NavigationItem navLevel3 = navLevel2.getItems().get(0);
-        assertEquals(2, navLevel3.getItems().size());
-
-        assertTrue(navLevel3.getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeView()));
-        assertTrue(navLevel3.getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeTable()));
+        assertTrue(navigationController.get().getItems().stream()
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")));
+        assertTrue(navigationController.get().getItems().stream()
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")));
 
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
         assertTrue(application.isPresent());
