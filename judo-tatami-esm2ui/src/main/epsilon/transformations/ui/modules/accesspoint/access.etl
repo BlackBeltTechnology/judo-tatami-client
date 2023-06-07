@@ -146,7 +146,8 @@ rule AccessView
 rule AccessView
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
-        guard: s.target.isViewDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.target.isViewDefined() 
+        	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
@@ -159,7 +160,8 @@ rule AccessView
 rule AccessForm
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
-        guard: s.target.isFormDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.target.isFormDefined() 
+        	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Form");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
@@ -173,7 +175,8 @@ rule AccessForm
 rule AccessTable
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
-        guard: s.target.isTableDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.target.isTableDefined()
+        	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Table");
 	    t.container = s.target.table.equivalent("TransferObjectTable");

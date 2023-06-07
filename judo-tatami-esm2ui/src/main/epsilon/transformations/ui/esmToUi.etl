@@ -35,6 +35,9 @@ import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";
 import "modules/visualelement/transferObjectView.etl";
 
+pre {
+	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
+}
 
 post {
 

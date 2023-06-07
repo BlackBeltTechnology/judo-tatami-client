@@ -41,12 +41,12 @@ rule ClassType
 	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
 	
 
-		var inheritedAttributes = s.getAllAttributes().excludingAll(s.attributes);		
+		var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
     	for (attribute in inheritedAttributes) {
     		t.attributes.add(attribute.equivalentWithPrefix("CloneAttribute", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
     	}
 
-		var inheritedRelations = s.getAllRelations().excludingAll(s.relations);		
+		var inheritedRelations = s.getAllRelations().select(a | not a.isQuery).excludingAll(s.relations);		
 	    for (relation in inheritedRelations) {
     		t.relations.add(relation.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + relation.getId() + ")/RelationType", t.getId()));
 		}
