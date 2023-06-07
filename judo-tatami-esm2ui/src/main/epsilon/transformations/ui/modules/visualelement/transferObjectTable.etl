@@ -3,6 +3,7 @@ rule TransferObjectTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
         guard: actorType.getExposedTransferObjects().includes(s.eContainer)
+	    	and s.columns.select(c | not c.isQueryComponent()).size() > 0
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable");
     	t.name = s.eContainer.fqName() + "::table"; 
     	actorType.equivalent("Application").pageContainers.add(t);

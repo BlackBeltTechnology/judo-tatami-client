@@ -47,14 +47,17 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
 */
 
 
+/*
 @greedy
 rule ReferenceFieldView
     transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
-        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView) and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView) 
+        		and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("View");
 	    t.container = s.getRoot().equivalent("TransferObjectView");
+	    //t.container = s.relationFeature.member.target.equivalent("TransferObjectView");
 	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceFieldView");
         log.debug("Created ReferenceFieldView [" + t.name + "]");	    
@@ -64,12 +67,15 @@ rule ReferenceFieldView
 rule ReferenceFieldForm
     transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
-        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm) and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm) 
+        		and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Form");
-	    t.container = s.getRoot().equivalent("TransferObjectForm");
+	    // t.container = s.getRoot().equivalent("TransferObjectForm");
+	    t.container = s.relationFeature.member.target.equivalent("TransferObjectForm");
 	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceFieldForm");
         log.debug("Created ReferenceFieldForm [" + t.name + "]");	    
 }
+*/
 
