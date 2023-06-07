@@ -186,12 +186,12 @@ operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {
 
 @cached
 operation ESM!esm::structure::TransferObjectType isFormDefined() : Boolean {
-    return self.table.isDefined();
+    return self.form.isDefined() and self.form.components.size() > 0;
 }
 
 @cached
 operation ESM!esm::structure::TransferObjectType isViewDefined() : Boolean {
-    return self.view.isDefined();
+    return self.view.isDefined() and self.view.components.size() > 0;
 }
 
 
