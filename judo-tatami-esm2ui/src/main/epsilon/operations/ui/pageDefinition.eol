@@ -205,7 +205,7 @@ operation UI!ui::PageDefinition addAttributeToMask(attribute : UI!ui::data::Attr
 
 operation UI!ui::PageDefinition calculateActions() {
 	if (self.container.isDefined()) {
-		for (actionDefinition in self.container.actionDefinitions) {
+		for (actionDefinition in self.container.getAllActionDefinitions()) {
 			var action : UI!ui::Action = new UI!ui::Action();
 			action.actionDefinition = actionDefinition;
 			action.setId(self.getId() + "--" + actionDefinition.getId());

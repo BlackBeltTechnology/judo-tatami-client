@@ -1,3 +1,5 @@
+import "../ui/container.etl";
+
 @primary
 rule TransferObjectForm
     transform s: ESM!esm::ui::TransferObjectForm
@@ -7,5 +9,16 @@ rule TransferObjectForm
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
     	t.name = s.eContainer.fqName() + "::form";
     	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
         log.debug("TransferObjectForm: " + t.name);
+}
+
+@lazy
+rule TransferObjectFormVisualElement
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Flex 
+    extends AbstractContainerVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
+    	t.name = s.eContainer.fqName() + "::root";
+        log.debug("TransferObjectFormVisualElement: " + t.name);
 }

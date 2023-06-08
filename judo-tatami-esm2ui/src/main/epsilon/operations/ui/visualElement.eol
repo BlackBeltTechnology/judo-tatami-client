@@ -155,3 +155,102 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 }
 */
 
+
+
+
+operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component) {
+
+    self.name = component.name;
+    self.label = component.label;
+    self.createIconForLabeledElement(component.iconName);
+
+    if (component.customImplementation.isDefined()) {
+        self.customImplementation = component.customImplementation;
+    }
+
+    if ((self.isKindOf(UI!ui::Button) or
+            self.isKindOf(UI!ui::BinaryTypeInput) or
+            self.isKindOf(UI!ui::ButtonGroup) or
+            component.eContainer().isKindOf(ESM!esm::ui::TabBar)) and
+        (not self.isLabeled() and not self.hasIcon())) {
+            self.label = component.getUiLabel();
+    }
+
+    if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
+        self.createIconForLabeledElement("texture");
+    }
+
+    self.col = component.col.asReal();
+    self.row = component.row.asReal();
+
+    if (component.fit == ESM!esm::ui::Fit#LOOSE) {
+        self.fit = UI!ui::Fit#LOOSE;
+    } else if (component.fit == ESM!esm::ui::Fit#TIGHT) {
+        self.fit = UI!ui::Fit#TIGHT;
+    }
+
+    if (component.stretch == ESM!esm::ui::Stretch#NONE) {
+        self.stretch = UI!ui::Stretch#NONE;
+    } else if (component.stretch == ESM!esm::ui::Stretch#HORIZONTAL) {
+        self.stretch = UI!ui::Stretch#HORIZONTAL;
+    } else if (component.stretch == ESM!esm::ui::Stretch#VERTICAL) {
+        self.stretch = UI!ui::Stretch#VERTICAL;
+    } else {
+        self.stretch = UI!ui::Stretch#BOTH;
+    }
+    
+//    self.isReadOnly = page.pageType <> UI!ui::PageType#CREATE and
+//        page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+//    if (component.enabledBy.isDefined() and not component.enabledBy.isQuery) {
+//        self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
+//    }
+
+//    if (component.hiddenBy.isDefined() and not component.hiddenBy.isQuery) {
+//        self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
+//    }
+}
+
+//operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, attributeType : UI!ui::data::AttributeType) {
+//    self.setVisualProperties(component, application, page);
+//    self.isReadOnly = self.isReadOnly or attributeType.isReadOnly;
+//}
+
+//operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
+//    self.setVisualProperties(component, application, page);
+//    self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE) implies
+//        not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION))
+//        and (page.pageType == UI!ui::PageType#OPERATION_INPUT implies relationType.memberType <> UI!ui::data::MemberType#TRANSIENT);
+//}
+
+operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
+    var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
+    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+    wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+
+    wrapper.stretch = self.stretch;
+    self.stretch = UI!ui::Stretch#BOTH;
+
+    wrapper.~wrapper = true;
+
+    var label : UI!ui::Label = new UI!ui::Label();
+    label.row = 1d;
+    label.col = self.col;
+    label.stretch = UI!ui::Stretch#HORIZONTAL;
+    label.name = self.name.anchor("Label");
+
+    if (self.isLabeled()) {
+        label.label = self.label;
+    }
+
+    if (self.hasIcon()) {
+        var icon : UI!ui::Icon = new UI!ui::Icon();
+        icon.name = self.icon.name;
+        label.icon = icon;
+    }
+
+    wrapper.children.add(label);
+    wrapper.children.add(self);
+    return wrapper;
+}
+

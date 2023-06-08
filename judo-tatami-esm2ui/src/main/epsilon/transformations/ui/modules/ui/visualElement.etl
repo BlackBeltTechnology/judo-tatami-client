@@ -21,6 +21,16 @@ rule VisualElementIcon
 	    	t.name = s.iconName;
 }
 
+
+@abstract
+rule AbstractVisualElement
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::VisualElement {
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.label;	
+}
+
+
 /*
 @abstract
 rule AbstractVisualElementLabeledElement
