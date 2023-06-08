@@ -289,4 +289,21 @@ rule ActionButtonCancel
         log.info("ActionButtonCancel: " + t.name);    
 }
 
+rule ActionButtonVisualElement
+    transform s: ESM!esm::ui::ActionButton
+    to t: UI!ui::Button {
+		guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");
 
+	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
+	        t.actionDefinition = s.equivalent("ActionButtonSubmit");
+	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
+	        t.actionDefinition = s.equivalent("ActionButtonCancel");
+	    }
+
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+        log.info("ActionButtonVisualElement: " + t.name);    
+}

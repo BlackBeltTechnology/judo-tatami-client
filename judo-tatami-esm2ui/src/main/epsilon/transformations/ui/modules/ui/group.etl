@@ -1,0 +1,29 @@
+import "../ui/container.etl";
+
+/*
+operation ESM!esm::ui::Group createFlexFromGroup(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
+    var ret : UI!ui::Flex = self.createFlexFromContainer(application, page);
+    ret.sourceId = self.getID();
+
+    if (ret.isLabeled() or ret.hasIcon()) {
+        return ret.wrapAndLabelFlex();
+    }
+
+    return ret;
+}
+
+operation ESM!esm::ui::Group map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
+    return self.createFlexFromGroup(application, page);
+}
+*/
+
+rule GroupVisualElement
+    transform s: ESM!esm::ui::Group
+    to t: UI!ui::Flex 
+    extends AbstractContainerVisualElement {
+        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
+    	t.name = s.eContainer.fqName() + "::" + s.name;    	
+        log.debug("TransferObjectFormVisualElement: " + t.name);
+}

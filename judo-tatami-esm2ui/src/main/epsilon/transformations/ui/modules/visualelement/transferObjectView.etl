@@ -1,3 +1,5 @@
+import "../ui/container.etl";
+
 @primary
 rule TransferObjectView
     transform s: ESM!esm::ui::TransferObjectView
@@ -7,5 +9,17 @@ rule TransferObjectView
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectView");    
 		t.name = s.eContainer.fqName() + "::view";
     	actorType.equivalent("Application").pageContainers.add(t);		
+    	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
 	    log.debug("TransferObjectView: " + t.name);
+}
+
+
+@lazy
+rule TransferObjectViewVisualElement
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Flex 
+    extends AbstractContainerVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewVisualElement");
+    	t.name = s.eContainer.fqName() + "::root";
+        log.debug("TransferObjectViewVisualElement: " + t.name);
 }
