@@ -13,9 +13,9 @@ operation ESM!esm::type::NumericType formatted(dataField : ESM!esm::ui::DataFiel
 @cached
 operation ESM!esm::type::NumericType fqName() {
     if (self.eContainer.isKindOf(ESM!esm::namespace::NamespaceElement)) {
-        return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
+        return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;
     } else {
-        return self.eContainer.name + "." + self.name;
+        return self.eContainer.name + "::" + self.name;
     }
 }
 

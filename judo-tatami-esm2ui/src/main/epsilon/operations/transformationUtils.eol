@@ -3,7 +3,7 @@ operation String anchor(anchor1 : String, anchor2 : String) : String {
         return self;
     } else {
         if (anchor2.isUndefined()) {
-            return self + "#" + anchor1;
+            return self + "::" + anchor1;
         } else {
             return self.anchor(anchor1, null) + "/" + anchor2;
         }
