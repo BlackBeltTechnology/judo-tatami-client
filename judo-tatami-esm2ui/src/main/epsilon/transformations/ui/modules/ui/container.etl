@@ -15,11 +15,13 @@ rule AbstractContainerVisualElement
             t.frame = new UI!ui::Frame();
         }
     }
+    t.name = s.fqName();    	
+    
 
     if (s.frame) {
         t.frame = new UI!ui::Frame();
     }
-    // t.sourceId = s.getID();
+    t.sourceId = s.getID();
 
     if (s.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL) {
         t.direction = UI!Axis#HORIZONTAL;

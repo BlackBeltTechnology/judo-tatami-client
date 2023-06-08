@@ -7,7 +7,7 @@ rule TransferObjectForm
         guard: s.components.size() > 0
        		and actorType.getExposedTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
-    	t.name = s.eContainer.fqName() + "::form";
+    	t.name = s.fqName() + "::form";
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
         log.debug("TransferObjectForm: " + t.name);
@@ -19,6 +19,6 @@ rule TransferObjectFormVisualElement
     to t: UI!ui::Flex 
     extends AbstractContainerVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
-    	t.name = s.eContainer.fqName() + "::root";
+    	t.name = s.fqName() + "::form::root";
         log.debug("TransferObjectFormVisualElement: " + t.name);
 }

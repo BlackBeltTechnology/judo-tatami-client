@@ -5,7 +5,7 @@ rule TransferObjectTable
         guard: actorType.getExposedTransferObjects().includes(s.eContainer)
 	    	and s.columns.select(c | not c.isQueryComponent()).size() > 0
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable");
-    	t.name = s.eContainer.fqName() + "::table"; 
+    	t.name = s.fqName() + "::table"; 
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
 	    log.debug("TransferObjectTable: " + t.name);
@@ -69,7 +69,7 @@ rule TransferObjectTableVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableVisualElement");
-    	t.name = s.eContainer.fqName() + "::root";
+    	t.name = s.fqName() + "::table::root";
 	    t.direction = UI!Axis#VERTICAL;
 	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;

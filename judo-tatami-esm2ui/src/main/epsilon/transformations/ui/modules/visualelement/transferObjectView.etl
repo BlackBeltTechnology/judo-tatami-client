@@ -7,7 +7,7 @@ rule TransferObjectView
         guard: s.components.size() > 0
         	and actorType.getExposedTransferObjects().includes(s.eContainer)    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectView");    
-		t.name = s.eContainer.fqName() + "::view";
+		t.name = s.fqName() + "::view";
     	actorType.equivalent("Application").pageContainers.add(t);		
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
 	    log.debug("TransferObjectView: " + t.name);
@@ -20,6 +20,6 @@ rule TransferObjectViewVisualElement
     to t: UI!ui::Flex 
     extends AbstractContainerVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewVisualElement");
-    	t.name = s.eContainer.fqName() + "::root";
+    	t.name = s.fqName() + "::view::root";
         log.debug("TransferObjectViewVisualElement: " + t.name);
 }
