@@ -72,7 +72,8 @@ operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Ap
 
     return ret;
 }
-
+*/
+/*
 operation ESM!esm::ui::Container map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
     return self.createFlexFromContainer(application, page);
 }

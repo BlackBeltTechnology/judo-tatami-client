@@ -3,7 +3,7 @@ rule Application
     to t: UI!ui::Application {
 	    guard: s = actorType
 
-	    t.setId("(esm/" + s.getId() + ")/Application");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Application");
 
         log.info("Application: " + s.name);
         

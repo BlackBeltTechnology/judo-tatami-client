@@ -39,3 +39,33 @@ operation ESM!esm::ui::VisualElement fqName() : String {
 	}
 	return fqName;
 }
+
+/*
+
+rule TransferObjectFormVisualElement
+    transform s: ESM!esm::ui::TransferObjectForm
+
+rule TransferObjectTableVisualElement
+    transform s: ESM!esm::ui::TransferObjectTable
+
+rule TransferObjectViewVisualElement
+    transform s: ESM!esm::ui::TransferObjectView
+
+rule GroupVisualElement
+    transform s: ESM!esm::ui::Group
+
+*/
+
+operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::Container {
+	if (self.isKindOf(ESM!esm::ui::TransferObjectForm)) {
+		return self.equivalent("TransferObjectFormVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::TransferObjectTable)) {
+		return self.equivalent("TransferObjectTableVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::TransferObjectView)) {
+		return self.equivalent("TransferObjectViewVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::Group)) {
+		return self.equivalent("GroupVisualElement");	
+	}
+	return null;
+}
+

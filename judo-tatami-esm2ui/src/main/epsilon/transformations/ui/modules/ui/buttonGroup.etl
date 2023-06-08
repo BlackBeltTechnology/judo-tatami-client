@@ -30,3 +30,23 @@ operation ESM!esm::ui::ActionGroup map(application : UI!ui::Application, page : 
 }
 */
 
+
+rule ActionGroupVisualElement
+    transform s: ESM!esm::ui::ActionGroup
+    to t: UI!ui::ButtonGroup {
+        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionGroupVisualElement");
+
+	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
+	        t.action = s.equivalent("ActionButtonSubmit");
+	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
+	        t.action = s.equivalent("ActionButtonCancel");
+	    }
+
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+        log.info("ActionGroupVisualElement: " + t.name);    
+}
+
