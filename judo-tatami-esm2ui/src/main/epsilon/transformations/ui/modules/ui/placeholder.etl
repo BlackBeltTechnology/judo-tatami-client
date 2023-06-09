@@ -1,0 +1,35 @@
+/*
+operation ESM!esm::ui::Placeholder createSpacerFromPlaceholder(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
+    var ret : UI!ui::Spacer = new UI!ui::Spacer();
+
+    ret.setVisualProperties(self, application, page);
+    ret.sourceId = self.getID();
+
+    if (ret.isLabeled() or ret.hasIcon()) {
+        return ret.wrapAndLabelVisualElement();
+    }
+
+    return ret;
+}
+
+operation ESM!esm::ui::Placeholder map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
+    return self.createSpacerFromPlaceholder(application, page);
+}
+*/
+
+rule PlaceholderVisualElement
+    transform s: ESM!esm::ui::Placeholder
+    to t: UI!ui::Spacer {
+        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+	    if (t.isLabeled() or t.hasIcon()) {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    } else {
+	    	s.eContainer.uiContainer().children.add(t);
+	    }
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PlaceholderVisualElement");
+	    t.sourceId = s.getID();
+        log.info("PlaceholderVisualElement: " + t.name);    
+}
+

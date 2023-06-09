@@ -15,7 +15,6 @@ operation String anchor(anchor1 : String) : String {
 }
 
 
-/*
 operation createHorizontalFlex(name : String, col : Real, row : Real) : UI!ui::Flex {
     var ret : UI!ui::Flex = new UI!ui::Flex();
     ret.name = name;
@@ -34,6 +33,7 @@ operation createVerticalFlex(name : String, col : Real, row : Real) : UI!ui::Fle
     return ret;
 }
 
+/*
 operation createGeneratedActionButton(name : String, label : String, icon : String, action : UI!ui::Action) : UI!ui::Button {
     var ret : UI!ui::Button = new UI!ui::Button();
     ret.name = name;
