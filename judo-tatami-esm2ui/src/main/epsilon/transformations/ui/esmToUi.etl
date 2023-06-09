@@ -7,6 +7,8 @@ import "modules/structure/dataFeature.etl";
 import "modules/structure/relationFeature.etl";
 import "modules/structure/referenceTypedElement.etl";
 
+import "modules/operation/operation.etl";
+
 import "modules/type/measuredType.etl";
 import "modules/type/dataType.etl";
 import "modules/type/binaryType.etl";
@@ -28,6 +30,10 @@ import "modules/accesspoint/dataTypeOperation.etl";
 
 import "modules/ui/actionButton.etl";
 import "modules/ui/buttonGroup.etl";
+import "modules/ui/divider.etl";
+import "modules/ui/placeholder.etl";
+import "modules/ui/textField.etl";
+import "modules/ui/tabBar.etl";
 import "modules/ui/container.etl";
 import "modules/ui/group.etl";
 import "modules/ui/component.etl";
