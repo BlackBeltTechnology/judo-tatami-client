@@ -1,1 +1,16 @@
 import "../type/_importType.eol";
+
+
+operation ESM!esm::structure::DataFeature mapAttributeType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::AttributeType {
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	var attribute = null;
+	if (originalClassType <> targetClassType) {
+		attribute = targetClassType.attributes.selectOne(r | r.name = self.name);
+	} else {
+		attribute = self.equivalent("AttributeType"); // originalClassType.attributes.selectOne(r | r.name = self.name);
+	}
+	if (attribute.isUndefined()) {
+		throw "Could not find attribute: " + self.name;
+	}
+    return attribute;
+}

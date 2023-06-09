@@ -40,7 +40,6 @@ rule TabBarVisualElement
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }
-    	s.eContainer.uiContainer().children.add(t);
     	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabBarVisualElement");
         log.debug("TabBarVisualElement: " + t.name);
