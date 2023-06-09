@@ -1,0 +1,37 @@
+/*
+operation ESM!esm::ui::Divider createDividerFromDivider(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
+    var ret : UI!ui::Divider = new UI!ui::Divider();
+
+    ret.setVisualProperties(self, application, page);
+    ret.sourceId = self.getID();
+
+    if (ret.isLabeled() or ret.hasIcon()) {
+        return ret.wrapAndLabelVisualElement();
+    }
+
+    return ret;
+}
+
+operation ESM!esm::ui::Divider map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
+    return self.createDividerFromDivider(application, page);
+}
+*/
+
+
+
+rule DividerVisualElement
+    transform s: ESM!esm::ui::Divider
+    to t: UI!ui::Divider {
+        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+	    if (t.isLabeled() or t.hasIcon()) {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    } else {
+	    	s.eContainer.uiContainer().children.add(t);
+	    }
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement");
+	    t.sourceId = s.getID();
+        log.info("DividerVisualElement: " + t.name);    
+}
+
