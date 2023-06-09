@@ -36,6 +36,9 @@ import "modules/ui/textField.etl";
 import "modules/ui/tabBar.etl";
 import "modules/ui/container.etl";
 import "modules/ui/group.etl";
+import "modules/ui/column.etl";
+import "modules/ui/dataField.etl";
+
 import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
 import "modules/ui/referenceField.etl";

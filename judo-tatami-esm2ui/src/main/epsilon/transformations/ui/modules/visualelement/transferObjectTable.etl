@@ -110,11 +110,7 @@ operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element :
 rule TransferObjectTableVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t:  UI!ui::Table {
-    
-    
 }
-
-
 
 @lazy
 rule TransferObjectTableVisualElement
