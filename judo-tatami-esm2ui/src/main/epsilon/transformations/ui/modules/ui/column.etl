@@ -1,0 +1,79 @@
+/*
+operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(application : UI!ui::Application, dataElement : UI!ui::data::ReferenceType, page : UI!ui::PageDefinition) : UI!ui::Table {
+    var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
+    var t : UI!ui::Table = new UI!ui::Table();
+    t.~originalTransferObjectTpye = self.columnsOwner;
+    self.setPropertiesOfLinkAndTable(t, dataElement);
+    for (column in self.columns.select(c | not c.isQueryComponent())) {
+        var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
+        var col = column.createColumnFromDataColumn(application, attributeType);
+        t.columns.add(col);
+        if (col.attributeType.isFilterable) {
+            t.filters.add(col.createFilter());
+        }
+    }
+    if (dataElement.isCollection) {
+        t.row = 12d;
+    } else {
+        t.row = 2d;
+    }
+    
+    if (dataElement.isCollection and self.rowsPerPage.isDefined()) {
+        t.rowsPerPage = self.rowsPerPage;
+    }
+
+    page.mapMask().mapMaskRelation(t);
+
+    return t;
+}
+*/
+
+/*
+operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui::Application, attributeType : UI!ui::data::AttributeType) : UI!ui::Column {
+    var column = new UI!ui::Column();
+    column.name = self.name;
+    column.col = 2d;
+    column.row = 1d;
+    column.format = "%s";
+    column.label = self.getUiLabel();
+    column.createIconForLabeledElement(self.iconName);
+    column.attributeType = attributeType;
+
+    if (self.width.isDefined()) {
+        column.width = self.width;
+    }
+
+    if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
+        column.sort = UI!ui::Sort#NONE;
+    } else {
+        if (self.sort == ESM!esm::ui::ColumnSort#ASC) {
+            column.sort = UI!ui::Sort#ASC;
+        } else if (self.sort == ESM!esm::ui::ColumnSort#DESC) {
+            column.sort = UI!ui::Sort#DESC;
+        } else {
+            column.sort = UI!ui::Sort#NONE;
+        }
+    }
+
+    return column;
+}
+*/
+
+/*
+rule TransferObjectTableColumn
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Column {    
+    	t.name = s.name;
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    t.createIconForLabeledElement(s.iconName);
+	    // mapAttributeType
+	    // t.attributeType = s.dataFeature.getMember().equivalent();
+    
+    
+}
+
+*/
+
