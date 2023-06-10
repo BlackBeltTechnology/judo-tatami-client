@@ -103,13 +103,15 @@ operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element :
     }
     element.dataElement = dataElement;
 }
-
+	
 */
 
-
-rule TransferObjectTableVisualElement
+@lazy
+rule TransferObjectTableTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t:  UI!ui::Table {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
+    	t.name = s.fqName() + "::table::table";
 }
 
 @lazy
@@ -123,11 +125,10 @@ rule TransferObjectTableVisualElement
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
 
-		/*	
-	    if (target.isTableDefined()) {
-	        var table = target.table.createTableFromTransferObjectTable(application, relation, page);
+	    if (s.eContainer.isTableDefined()) {
+	        var table = s.equivalent("TransferObjectTableTable"); // target.table.createTableFromTransferObjectTable(application, relation, page);
 	        t.children.add(table);
 	    }
-		*/
+
         log.debug("TransferObjectTableVisualElement: " + t.name);
 }
