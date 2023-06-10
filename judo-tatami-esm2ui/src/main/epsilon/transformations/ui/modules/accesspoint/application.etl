@@ -84,7 +84,7 @@ rule Application
 
 	    t.setId("(esm/" + s.getId() + ")/Application");
 
-        log.info("Application: " + s.name);
+        log.debug("Application: " + s.name);
         
         
         t.version = esmUtils.getModel(s).version;

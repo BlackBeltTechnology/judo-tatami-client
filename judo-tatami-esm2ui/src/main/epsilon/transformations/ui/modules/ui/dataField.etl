@@ -23,7 +23,7 @@ rule BinaryTypeInput
 	    		and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BinaryType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BinaryTypeInput");
-        	log.info("BinaryTypeInput: " + t.name);    
+        	log.debug("BinaryTypeInput: " + t.name);    
 }
 
 @greedy
@@ -37,7 +37,7 @@ rule BooleanTypeTrinaryLogicCombo
     			and s.booleanWidget == ESM!esm::ui::BooleanWidget#COMBO
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeTrinaryLogicCombo");
-        	log.info("BooleanTypeTrinaryLogicCombo: " + t.name);    
+        	log.debug("BooleanTypeTrinaryLogicCombo: " + t.name);    
 }
 
 @greedy
@@ -50,7 +50,7 @@ rule BooleanTypeSwitch
     			and (s.booleanWidget.isUndefined() or s.booleanWidget <> ESM!esm::ui::BooleanWidget#COMBO)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeSwitch");
-        	log.info("BooleanTypeSwitch: " + t.name);    
+        	log.debug("BooleanTypeSwitch: " + t.name);    
 }
 
 @greedy
@@ -62,7 +62,7 @@ rule DateTypeInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::DateType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DateTypeInput");
-        	log.info("DateTypeInput: " + t.name);    
+        	log.debug("DateTypeInput: " + t.name);    
 }
 
 @greedy
@@ -86,7 +86,7 @@ rule EnumerationTypeRadio
 		    	s.eContainer.uiContainer().children.add(t);
 		    }
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio");
-        	log.info("EnumerationTypeRadio: " + t.name);
+        	log.debug("EnumerationTypeRadio: " + t.name);
 }
 
 @greedy
@@ -107,7 +107,7 @@ rule EnumerationTypeCombo
 	        }
 
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeCombo");
-        	log.info("EnumerationTypeCombo: " + t.name);
+        	log.debug("EnumerationTypeCombo: " + t.name);
 }
 
 @greedy
@@ -119,7 +119,7 @@ rule MeasuredTypeInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::measure::MeasuredType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MeasuredTypeInput");
-        	log.info("MeasuredTypeInput: " + t.name);
+        	log.debug("MeasuredTypeInput: " + t.name);
 }
 
 @greedy
@@ -131,7 +131,7 @@ rule NumericTypeVisualInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::NumericType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericTypeVisualInput");
-        	log.info("NumericTypeVisualInput: " + t.name);
+        	log.debug("NumericTypeVisualInput: " + t.name);
 }
 
 @greedy
@@ -143,7 +143,7 @@ rule PasswordTypeInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::PasswordType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PasswordTypeInput");
-        	log.info("PasswordTypeInput: " + t.name);
+        	log.debug("PasswordTypeInput: " + t.name);
 }
 
 @greedy
@@ -156,7 +156,7 @@ rule StringTypeTextInput
     			and not s.textMultiLine
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringTypeTextInput");
-        	log.info("StringTypeTextInput: " + t.name);
+        	log.debug("StringTypeTextInput: " + t.name);
 }
 
 @greedy
@@ -169,7 +169,7 @@ rule StringTypeTextArea
     			and s.textMultiLine
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringTypeTextArea");
-        	log.info("StringTypeTextArea: " + t.name);
+        	log.debug("StringTypeTextArea: " + t.name);
 }
 
 
@@ -182,7 +182,7 @@ rule TimestampTypeDateTimeInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::TimestampType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TimestampTypeDateTimeInput");
-        	log.info("TimestampTypeDateTimeInput: " + t.name);
+        	log.debug("TimestampTypeDateTimeInput: " + t.name);
 }
 
 @greedy
@@ -194,6 +194,6 @@ rule TimeTypeTypeTimeInput
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::TimeType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TimeTypeTypeTimeInput");
-        	log.info("TimeTypeTypeTimeInput: " + t.name);
+        	log.debug("TimeTypeTypeTimeInput: " + t.name);
 }
 

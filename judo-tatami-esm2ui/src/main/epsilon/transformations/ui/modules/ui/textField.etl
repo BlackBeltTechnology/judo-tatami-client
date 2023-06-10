@@ -8,6 +8,6 @@ rule TextFieldVisualElement
 	    t.sourceId = s.getID();
     	t.text = s.text;
 
-        log.info("TextFieldVisualElement: " + t.name);    
+        log.debug("TextFieldVisualElement: " + t.name);    
 }
 
