@@ -5,7 +5,7 @@ rule Application
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Application");
 
-        log.info("Application: " + s.name);
+        log.debug("Application: " + s.name);
         
         
         t.version = esmUtils.getModel(s).version;
@@ -67,7 +67,7 @@ rule Actor
 	    	s.principal.equivalent("ClassType");
 	    }	    
 	
-	    log.info("Create class type (Actor): " + t.name);
+	    log.debug("Create class type (Actor): " + t.name);
 }
 
 /*
@@ -87,5 +87,5 @@ rule PrincipalClassType
 	    	s.principal.equivalent("ClassType");
 	    }	    
 	
-	    log.info("Create class type (Actor): " + t.name);
+	    log.debug("Create class type (Actor): " + t.name);
 } */

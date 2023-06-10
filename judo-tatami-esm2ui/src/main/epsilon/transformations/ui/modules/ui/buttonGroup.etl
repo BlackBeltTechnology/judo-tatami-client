@@ -47,6 +47,6 @@ rule ActionGroupVisualElement
 
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
-        log.info("ActionGroupVisualElement: " + t.name);    
+        log.debug("ActionGroupVisualElement: " + t.name);    
 }
 

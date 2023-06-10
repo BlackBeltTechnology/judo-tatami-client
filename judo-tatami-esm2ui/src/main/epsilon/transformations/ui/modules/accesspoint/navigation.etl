@@ -3,7 +3,7 @@ rule NavigationController
     to t: UI!ui::NavigationController {
         guard: s == actorType 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NavigationController");
-        log.info("NavigationController: " + s.name);
+        log.debug("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
 }
 
@@ -14,7 +14,7 @@ rule AccessMenuNavigationItem
         guard: not s.hidden and s.eContainer == actorType
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItem");
-        log.info("Create Access Navigation: " + s.access.fqName() );
+        log.debug("Create Access Navigation: " + s.access.fqName() );
 
         t.name = s.access.fqName().anchor("NavigationItem");
         t.label = s.label;
@@ -63,7 +63,7 @@ rule MenuItemGroup
     to t : UI!ui::NavigationItem {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroup");
 
-        log.info("Create Navigation Group: " + s.name );
+        log.debug("Create Navigation Group: " + s.name );
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);

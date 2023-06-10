@@ -32,6 +32,6 @@ rule DividerVisualElement
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement");
 	    t.sourceId = s.getID();
-        log.info("DividerVisualElement: " + t.name);    
+        log.debug("DividerVisualElement: " + t.name);    
 }
 

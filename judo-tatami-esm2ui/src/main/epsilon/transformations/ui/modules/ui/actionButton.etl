@@ -273,7 +273,7 @@ rule ActionButtonSubmit
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmit");
     	t.type = UI!ui::ActionType#BUTTON;
-        log.info("ActionButtonSubmit: " + t.name);    
+        log.debug("ActionButtonSubmit: " + t.name);    
 }
 
 
@@ -286,7 +286,7 @@ rule ActionButtonCancel
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancel");
     	t.type = UI!ui::ActionType#BUTTON;
-        log.info("ActionButtonCancel: " + t.name);    
+        log.debug("ActionButtonCancel: " + t.name);    
 }
 
 rule ActionButtonVisualElement
@@ -305,5 +305,5 @@ rule ActionButtonVisualElement
 
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
-        log.info("ActionButtonVisualElement: " + t.name);    
+        log.debug("ActionButtonVisualElement: " + t.name);    
 }
