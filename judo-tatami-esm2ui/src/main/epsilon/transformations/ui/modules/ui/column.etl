@@ -59,21 +59,22 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
 }
 */
 
-/*
 rule TransferObjectTableColumn
     transform s: ESM!esm::ui::DataColumn
-    to t: UI!ui::Column {    
-    	t.name = s.name;
+    to t: UI!ui::Column {
+        guard: actorType.getExposedTransferObjects().includes(s.eContainer.eContainer)
+        		and s.eContainer.isTypeOf(ESM!esm::ui::TransferObjectTable)
+        		and s.eContainer.columns.select(c | not c.isQueryComponent()).size() > 0
+
+	    s.eContainer().equivalent("TransferObjectTableTable").columns.add(t);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableColumn");
+    	t.name = s.fqName() + "::table::column";
     	t.col = 2d;
 	    t.row = 1d;
 	    t.format = "%s";
   		t.label = s.getUiLabel();
 	    t.createIconForLabeledElement(s.iconName);
-	    // mapAttributeType
-	    // t.attributeType = s.dataFeature.getMember().equivalent();
-    
-    
+	    t.attributeType = s.dataFeature.getMember().equivalent("AttributeType");
 }
 
-*/
 
