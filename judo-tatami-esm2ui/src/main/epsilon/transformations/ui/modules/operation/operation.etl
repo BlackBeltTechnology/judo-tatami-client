@@ -203,3 +203,329 @@ rule CloneOperationType
         log.debug("Created OperationType [" + s.name + "]");
 
 }
+
+
+
+
+/*
+operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation output for view: " + self.output.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+
+    page.name = (clazz.name + "." + self.name).anchor("Output");
+    page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    page.dataElement = self.mapOperationOutputType(application, clazz);
+
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.output.target.name + "View";
+    pageContainer.transferPageType = UI!ui::PageType#VIEW;
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+
+    if (self.output.target.view.isUndefined()) {
+        var flex = new UI!ui::Flex();
+        flex.name = self.name;
+        flex.col = applicationColumns.asReal();
+        pageContainer.children.add(flex);
+        log.warn(self.output.target.fqName() + " has no view defined");
+    } else {
+        page.label = self.output.target.view.label;
+
+        if (self.output.target.view.titleFrom == null or self.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+            page.titleFrom = UI!ui::TitleFrom#LABEL;
+        } else {
+            page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+        }
+
+        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+            page.titleAttribute = self.output.target.view.titleAttribute.getMember().mapAttributeType(application, self.output.target.view.titleAttribute.eContainer.mapClassType(application));
+        }
+
+        pageContainer.setTransferPackageNameTokens(self.output.target);
+        pageContainer.children.add(self.output.target.view.map(application, page));
+    }
+
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapViewPageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPage = self.createViewPageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPage);
+    }
+    return opOutputPage;
+}
+
+operation ESM!esm::`operation`::Operation createTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation output for table: " + self.output.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+
+    page.name = (clazz.name + "." + self.name).anchor("OutputTable");
+    page.pageType = UI!ui::PageType#OPERATION_OUTPUT;
+    page.dataElement = self.mapOperationOutputType(application, clazz);
+
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.output.target.name + "Table";
+    pageContainer.transferPageType = UI!ui::PageType#TABLE;
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+
+    var flex = new UI!ui::Flex();
+    flex.name = self.name;
+    flex.direction = UI!Axis#VERTICAL;
+    flex.col = applicationColumns.asReal();
+    pageContainer.children.add(flex);
+
+    if (self.input.target.isTableDefined()) {
+        var table = self.output.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
+        pageContainer.setTransferPackageNameTokens(self.output.target);
+        flex.children.add(table);
+    }
+
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapTablePageForOperationOutput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opOutputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_OUTPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opOutputPage.isUndefined()) {
+        opOutputPage = self.createTablePageForOperationOutput(application, clazz);
+        application.pages.add(opOutputPage);
+    }
+    return opOutputPage;
+}
+
+operation ESM!esm::`operation`::Operation mapOperationOutputType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationParameterType {
+    var operationType = self.mapOperationType(application, clazz);
+    if (operationType.isUndefined()) {
+        operationType = self.createOperationTypeForClass(application, clazz);
+    }
+    return operationType.output;
+}
+*/
+
+
+
+/*
+operation ESM!esm::`operation`::Operation createFormPageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation input for form: " + self.input.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+
+    page.name = (clazz.name + "." + self.name).anchor("Input");
+    page.pageType = UI!ui::PageType#OPERATION_INPUT;
+    page.dataElement = self.mapOperationInputType(application, clazz);
+
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.input.target.name + "Form";
+    pageContainer.transferPageType = UI!ui::PageType#CREATE;
+
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+
+    if (self.input.target.form.isUndefined()) {
+        var flex = new UI!ui::Flex();
+        flex.name = self.name;
+        flex.col = applicationColumns.asReal();
+        pageContainer.children.add(flex);
+        log.warn(self.input.target.fqName() + " has no form defined");
+    } else {
+        page.label = self.input.target.form.label;
+        pageContainer.children.add(self.input.target.form.map(application, page));
+        pageContainer.setTransferPackageNameTokens(self.input.target);
+    }
+
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapFormPageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opInputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_INPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opInputPage.isUndefined()) {
+        opInputPage = self.createFormPageForOperationInput(application, clazz);
+        application.pages.add(opInputPage);
+    }
+    return opInputPage;
+}
+
+operation ESM!esm::`operation`::Operation createTablePageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    log.debug("Create page for operation input for table: " + self.input.target.name);
+
+    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
+    page.~application = application;
+    page.~originalOperation = self;
+
+    page.name = (clazz.name + "." + self.name).anchor("InputTable");
+    page.label = self.input.target.table.label;
+    page.pageType = UI!ui::PageType#OPERATION_INPUT;
+    page.dataElement = self.mapOperationInputType(application, clazz);
+
+    var pageContainer = new UI!ui::PageContainer();
+    pageContainer.transferPageName = self.input.target.name + "Table";
+    pageContainer.transferPageType = UI!ui::PageType#TABLE;
+
+    pageContainer.layoutType = application.layoutTypes.first;
+    pageContainer.name = "default";
+    pageContainer.direction = UI!Axis#VERTICAL;
+    pageContainer.col = applicationColumns.asReal();
+    page.containers.add(pageContainer);
+
+    var flex = new UI!ui::Flex();
+    flex.name = self.name;
+    flex.col = applicationColumns.asReal();
+    flex.direction = UI!Axis#VERTICAL;
+    pageContainer.children.add(flex);
+
+    if (self.input.target.isTableDefined()) {
+        var table = self.input.target.table.createTableFromTransferObjectTable(application, page.dataElement, page);
+        pageContainer.setTransferPackageNameTokens(self.input.target);
+        flex.children.add(table);
+    }
+    return page;
+}
+
+operation ESM!esm::`operation`::Operation mapTablePageForOperationInput(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::PageDefinition {
+    var opInputPage = application.pages.selectOne(p | p.~originalOperation == self and p.pageType == UI!ui::PageType#OPERATION_INPUT and p.dataElement.eContainer().eContainer() == clazz);
+    if (opInputPage.isUndefined()) {
+        opInputPage = self.createTablePageForOperationInput(application, clazz);
+        application.pages.add(opInputPage);
+    }
+    return opInputPage;
+}
+
+operation ESM!esm::`operation`::Operation mapOperationInputType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationParameterType {
+    var operationType = self.mapOperationType(application, clazz);
+    if (operationType.isUndefined()) {
+        operationType = self.createOperationTypeForClass(application, clazz);
+    }
+    return operationType.input;
+}
+*/
+
+/*
+operation UI!ui::CallOperationAction resolveParameterPageDefinitions() {
+    // Iterate over all CallOperationAction to fix in/out parameters
+    // It is done here to avoid endless loop.
+    for (callAction : UI!ui::CallOperationAction in UI!ui::CallOperationAction.all()) {
+
+        var origOpForm : ESM!esm::ui::OperationForm = callAction.~originalOperationForm;
+
+        var origOp : ESM!esm::`operation`::Operation = origOpForm.getOperationReference().getMember();
+        var application = callAction.~application;
+        var clazz : UI!ui::data::ClassType = origOpForm.getRoot().eContainer().mapClassType(application);
+
+        callAction.confirmationMessage = origOpForm.confirmationMessage;
+
+        if (origOpForm.confirmationType == ESM!esm::ui::ConfirmationType#CONDITIONAL) {
+            callAction.confirmationType = UI!ui::ConfirmationType#CONDITIONAL;
+        } else if (origOpForm.confirmationType == ESM!esm::ui::ConfirmationType#MANDATORY) {
+            callAction.confirmationType = UI!ui::ConfirmationType#MANDATORY;
+        }
+
+        if (origOpForm.confirmationCondition.isDefined()) {
+            var condition = clazz.attributes.selectOne(a | a.name == origOpForm.confirmationCondition.name);
+            if (condition.isDefined()) {
+                callAction.confirmationCondition = condition;
+                callAction.eContainer().addAttributeToMask(condition);
+            }
+        }
+
+        if (origOp.input.isDefined()) {
+            if (not origOp.input.target.isMapped() and origOp.input.target.form.isDefined()) {
+                callAction.inputParameterPage = origOp.mapFormPageForOperationInput(application, clazz);
+            }
+            if (origOp.input.target.isMapped() and origOp.input.target.table.isDefined()) {
+                callAction.inputParameterPage = origOp.mapTablePageForOperationInput(application, clazz);
+            }
+            //to do: navigate to input table page if input is collection
+        }
+
+        if (origOp.output.isDefined()) {
+            if (origOp.output.target.view.isDefined()) {
+                callAction.outputParameterPage = origOp.mapViewPageForOperationOutput(application, clazz);
+            }
+            //to do: navigate to output table page if input is collection
+        }
+
+    }
+}
+*/
+
+
+/*
+operation ESM!esm::ui::OperationForm createActionForPreview(application : UI!ui::Application) : UI!ui::CallOperationAction {
+    var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
+    var dataElement : UI!ui::data::OperationType = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
+    return createCallOperationAction(dataElement, self.label, self.iconName, UI!ui::ActionType#ROW, null, null);
+}
+*/
+
+/*
+operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
+    var t : UI!ui::Button = new UI!ui::Button();
+    t.setVisualProperties(self, application, page);
+    t.sourceId = self.getID();
+
+    log.debug("Create operation form: " + self.name);
+    var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
+    t.dataElement = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
+    var callAction = mapCallOperationAction(t.dataElement, page, t.label, t.icon?.name, UI!ui::ActionType#BUTTON, t.enabledBy, t.hiddenBy);
+    callAction.`operation` = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
+
+    // Deal the mapping later, to avoid endless loop
+    callAction.~originalOperationForm = self;
+    callAction.~application = application;
+    t.action = callAction;
+    page.actions.add(callAction);
+
+    t.disabled = page.pageType == UI!ui::PageType#OPERATION_INPUT or
+        (page.pageType == UI!ui::PageType#OPERATION_OUTPUT and not page.dataElement.target.isMapped);
+
+    return t;
+}
+
+operation ESM!esm::ui::OperationForm map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
+    return self.createButtonFromOperationForm(application, page);
+}
+*/
+
+/*
+//Call operation
+operation mapCallOperationAction(dataElement : UI!ui::data::DataElement, owner : UI!ui::PageDefinition, label: String, icon : String, type : Any, enabledBy : UI!ui::data::AttributeType, hiddenBy : UI!ui::data::AttributeType) : UI!ui::CallOperationAction {
+       var action = owner.actions.selectOne(a | a.isKindOf(UI!ui::CallOperationAction) and a.dataElement == dataElement and a.type == resolveActionType(type));
+       return action.isDefined() ? action : createCallOperationAction(dataElement, label, icon, type, enabledBy, hiddenBy);
+}
+
+operation createCallOperationAction(dataElement : UI!ui::data::DataElement, label: String, icon : String, type : Any, enabledBy : UI!ui::data::AttributeType, hiddenBy : UI!ui::data::AttributeType) : UI!ui::CallOperationAction {
+       var ret = new UI!ui::CallOperationAction();
+       ret.setActionData(dataElement, label, icon, type, enabledBy, hiddenBy);
+       return ret;
+}
+*/
+
+
+/*
+@cached
+operation UI!ui::Application resolveActionPageDefinitions() {
+    for (callAction : UI!ui::CallOperationAction in UI!ui::CallOperationAction.all().select(a | a.~application == self )) {
+        callAction.resolveParameterPageDefinitions();
+    }
+}
+
+*/

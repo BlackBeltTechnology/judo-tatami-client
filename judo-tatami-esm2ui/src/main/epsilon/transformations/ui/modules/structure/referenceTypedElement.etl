@@ -10,7 +10,7 @@ rule ReferenceTypedElementView
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementView");
-        log.info("Created ReferenceTypedElementView [" + t.name + "]");	    
+        log.debug("Created ReferenceTypedElementView [" + t.name + "]");	    
 }
 
 @greedy
@@ -25,7 +25,7 @@ rule ReferenceTypedElementForm
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementForm");
-        log.info("Created ReferenceTypedElementForm [" + t.name + "]");	    
+        log.debug("Created ReferenceTypedElementForm [" + t.name + "]");	    
 }
 
 
@@ -41,5 +41,5 @@ rule ReferenceTypedElementTable
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementTable");
-        log.info("Created ReferenceTypedElementTable [" + t.name + "]");
+        log.debug("Created ReferenceTypedElementTable [" + t.name + "]");
 }

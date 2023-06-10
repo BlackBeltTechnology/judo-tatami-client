@@ -1,13 +1,14 @@
 import "callOperationAction.eol";
 import "data/classType.eol";
 
+/*
 @cached
 operation UI!ui::Application resolveActionPageDefinitions() {
     for (callAction : UI!ui::CallOperationAction in UI!ui::CallOperationAction.all().select(a | a.~application == self )) {
         callAction.resolveParameterPageDefinitions();
     }
 }
-
+*/
 /*
 operation UI!ui::Application calculatePageActions(preview : Boolean) {
 

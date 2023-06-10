@@ -30,6 +30,6 @@ rule PlaceholderVisualElement
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PlaceholderVisualElement");
 	    t.sourceId = s.getID();
-        log.info("PlaceholderVisualElement: " + t.name);    
+        log.debug("PlaceholderVisualElement: " + t.name);    
 }
 

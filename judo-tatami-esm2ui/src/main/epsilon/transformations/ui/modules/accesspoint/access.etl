@@ -55,7 +55,7 @@ rule Access
 	    t.isFilterable = s.target.mapping.isDefined();
 	
 	    actorType.equivalent("Actor").relations.add(t);
-	    log.info("Create relation " + t.name + " in class type: " + t.target.name);
+	    log.debug("Create relation " + t.name + " in class type: " + t.target.name);
 }
 
 /*
@@ -114,7 +114,7 @@ rule DashboardAccessView
 	    t.isFilterable = s.target.mapping.isDefined();
 	
 	    actorType.equivalent("Actor").relations.add(t);
-	    log.info("Create relation " + t.name + " in class type: " + t.target.name);
+	    log.debug("Create relation " + t.name + " in class type: " + t.target.name);
 }
 */
 
@@ -153,7 +153,7 @@ rule AccessView
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessView");
-        log.info("Created AccessView [" + t.name + "]");	    
+        log.debug("Created AccessView [" + t.name + "]");	    
 }
 
 @greedy
@@ -167,7 +167,7 @@ rule AccessForm
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
-        log.info("Created AccessForm [" + t.name + "]");	    
+        log.debug("Created AccessForm [" + t.name + "]");	    
 }
 
 
@@ -182,5 +182,5 @@ rule AccessTable
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
-        log.info("Created AccessTable [" + t.name + "]");	    
+        log.debug("Created AccessTable [" + t.name + "]");	    
 }
