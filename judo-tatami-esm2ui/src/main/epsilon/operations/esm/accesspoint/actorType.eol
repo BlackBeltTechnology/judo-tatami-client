@@ -23,41 +23,16 @@ operation ESM!esm::accesspoint::ActorType getExposedTransferObjects() : Set {
     return self.getExposedRelations().collect(r | r.target).asSet();
 }
 
-/*
-@cached
-operation ESM!esm::accesspoint::ActorType getExposedOperations() : Set {
-    var ret = new Set();
-    for (cl in self.getExposedTransferObjects()) {
-        ret.addAll(cl.operations.select(op | not op.hasQueryParameters()).asSet());
-    }
-    return ret;
-}
-
-@cached
-operation ESM!esm::accesspoint::ActorType getExposedOperationInputOutputTransferObjects() : Set {
-    var ret = new Set();
-    for (op in self.getExposedOperations()) {
-        log.info("--------------> OP: " + op.name);
-
-    	ret.addAll(op.getTransferObjects());
-
-		if (op.input.isDefined()) {
-			ret.add(op.input.target);
-		}
-		if (op.output.isDefined()) {
-			ret.add(op.output.target);
-		}
-		ret.addAll(op.faults);
-    }
-    return ret;
-}
-*/
 
 operation ESM!esm::accesspoint::ActorType collectExposed(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
+	collectedRelations.addAll(self.accesses.select(a | not a.isQuery));
+
     if (self.principal.isDefined()) {
         self.principal.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
     }
     for (access in self.accesses.select(a | not a.isQuery)) {
+	    collectedRelations.add(access);
+		collectedTransferObjects.add(access.target);
         access.target.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
     }
 }
@@ -66,34 +41,14 @@ operation ESM!esm::accesspoint::ActorType collectExposed(collectedRelations : Se
 @cached
 operation ESM!esm::accesspoint::ActorType getTransferObjects() : Set {
 	var transfers = new Set();
-	var operations = new Set();
-	var relations = new Set();
-	
-    self.collectExposed(relations, transfers, operations);
-
-	// ret.addAll(self.getExposedOperationInputOutputTransferObjects());
-    //var ret = (self.getExposedTransferObjects().includingAll(self.getExposedOperationInputOutputTransferObjects())).asSet();
-    for (c in transfers) {
-    	log.info("--------------> CLASS: " + c.name);
-    }
-    for (o in transfers) {
-    	log.info("--------------> OPERATION: " + o.name);
-    }
-    for (r in relations) {
-    	log.info("--------------> RELATIONS: " + r.name);
-    }
-
+    self.collectExposed(new Set(), transfers, new Set());
     return transfers;
 }
 
 @cached
 operation ESM!esm::accesspoint::ActorType getOperations() : Set {
-	var transfers = new Set();
 	var operations = new Set();
-	var relations = new Set();
-	
-    self.collectExposed(relations, transfers, operations);
-
+    self.collectExposed(new Set(), new Set(), operations);
     return operations;
 }
 
