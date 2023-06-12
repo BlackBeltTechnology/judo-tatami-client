@@ -6,7 +6,7 @@ rule AbstractDataFieldVisualElement
 	    t.sourceId = s.getID();
 		//t.attributeType = s.dataFeature.mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
         //t.attributeType = s.dataFeature.equivalent("AttributeType");
-        t.attributeType = s.dataFeature.mapAttributeType(s.getRoot().eContainer.equivalent("ClassType"));
+        t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getRoot().eContainer.equivalent("ClassType"));
 }
 
 @greedy
@@ -15,8 +15,8 @@ rule BinaryTypeInput
     to t: UI!ui::BinaryTypeInput 
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-	    		and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::BinaryType)
+        		and not s.dataFeature.getMember().isQuery
+	    		and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BinaryType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BinaryTypeInput");
         	log.debug("BinaryTypeInput: " + t.name);    
@@ -28,8 +28,8 @@ rule BooleanTypeTrinaryLogicCombo
     to t: UI!ui::TrinaryLogicCombo
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::BooleanType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BooleanType)
     			and s.booleanWidget.isDefined()
     			and s.booleanWidget == ESM!esm::ui::BooleanWidget#COMBO
 	    	s.eContainer.uiContainer().children.add(t);
@@ -43,8 +43,8 @@ rule BooleanTypeSwitch
     to t: UI!ui::Switch
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::BooleanType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BooleanType)
     			and (s.booleanWidget.isUndefined() or s.booleanWidget <> ESM!esm::ui::BooleanWidget#COMBO)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeSwitch");
@@ -57,8 +57,8 @@ rule DateTypeInput
     to t: UI!ui::DateInput 
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::DateType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::DateType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DateTypeInput");
         	log.debug("DateTypeInput: " + t.name);    
@@ -70,8 +70,8 @@ rule EnumerationTypeRadio
     to t: UI!ui::EnumerationRadio
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::EnumerationType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 
 	        for (m in s.dataFeature.getDataType().equivalent("EnumerationType").members) {
 	            var opt = new UI!ui::Option();
@@ -95,11 +95,11 @@ rule EnumerationTypeCombo
     to t: UI!ui::EnumerationCombo
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::EnumerationType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 	    	s.eContainer.uiContainer().children.add(t);
 
-	        for (m in s.dataFeature.getDataType().equivalent("EnumerationType").members) {
+	        for (m in s.dataFeature.getMember().getDataType().equivalent("EnumerationType").members) {
 	            var opt = new UI!ui::Option();
 	            opt.selected = false;
 	            opt.name = m.name;
@@ -117,8 +117,8 @@ rule MeasuredTypeInput
     to t: UI!ui::NumericInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::measure::MeasuredType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::measure::MeasuredType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MeasuredTypeInput");
         	log.debug("MeasuredTypeInput: " + t.name);
@@ -130,8 +130,8 @@ rule NumericTypeVisualInput
     to t: UI!ui::NumericInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::NumericType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::NumericType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericTypeVisualInput");
         	log.debug("NumericTypeVisualInput: " + t.name);
@@ -143,8 +143,8 @@ rule PasswordTypeInput
     to t: UI!ui::PasswordInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::PasswordType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::PasswordType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PasswordTypeInput");
         	log.debug("PasswordTypeInput: " + t.name);
@@ -156,8 +156,8 @@ rule StringTypeTextInput
     to t: UI!ui::TextInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery        
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::StringType)
+        		and not s.dataFeature.getMember().isQuery        
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::StringType)
     			and not s.textMultiLine
     			and s.textWidget <> ESM!esm::ui::TextWidget#TEXT    			
 	    	s.eContainer.uiContainer().children.add(t);
@@ -171,8 +171,8 @@ rule StringTypeTextArea
     to t: UI!ui::TextArea
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::StringType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::StringType)
     			and s.textMultiLine
     			and s.textWidget <> ESM!esm::ui::TextWidget#TEXT    			
 	    	s.eContainer.uiContainer().children.add(t);
@@ -186,8 +186,8 @@ rule StringTypeFormatted
     to t: UI!ui::Formatted
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::StringType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::StringType)
     			and s.textWidget == ESM!esm::ui::TextWidget#TEXT
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.format = "%s";
@@ -202,8 +202,8 @@ rule TimestampTypeDateTimeInput
     to t: UI!ui::DateTimeInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::TimestampType)
+        		and not s.dataFeature.getMember().isQuery
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::TimestampType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TimestampTypeDateTimeInput");
         	log.debug("TimestampTypeDateTimeInput: " + t.name);
@@ -215,8 +215,8 @@ rule TimeTypeTypeTimeInput
     to t: UI!ui::TimeInput
     extends AbstractDataFieldVisualElement {
         guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        		and not s.dataFeature.isQuery        
-    			and s.dataFeature.getDataType().isTypeOf(ESM!esm::type::TimeType)
+        		and not s.dataFeature.getMember().isQuery        
+    			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::TimeType)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TimeTypeTypeTimeInput");
         	log.debug("TimeTypeTypeTimeInput: " + t.name);

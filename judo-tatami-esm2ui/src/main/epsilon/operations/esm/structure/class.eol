@@ -57,7 +57,10 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
 	transfers.addAll(operations.select(o | o.input.isDefined()).collect(o | o.input.target));
 	transfers.addAll(operations.select(o | o.output.isDefined()).collect(o | o.output.target));
 	transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations().collect(g | g.target)).flatten());
-	collectedTransferObjects.addAll(transfers);	
+	collectedTransferObjects.addAll(transfers);
+	collectedTransferObjects.addAll(operations
+	        .collect(o | o.faults).flatten()
+	        .collect(f | f.target));        
 	collectedOperations.addAll(operations);
 	
     for (relation in relations) {

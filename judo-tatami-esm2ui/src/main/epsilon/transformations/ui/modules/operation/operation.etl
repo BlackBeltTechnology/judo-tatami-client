@@ -153,8 +153,6 @@ rule AbstractOperationType
 	        type.target = targetClass;
 	        t.output = type;
 	
-			log.info("--------> " + s.output.target.name);
-	
 	        if (targetClass.getIsRefreshable()) {
 	            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
 	        }
@@ -187,7 +185,8 @@ rule OperationType
 	transform s: ESM!esm::`operation`::Operation
     to t: UI!ui::data::OperationType
     extends AbstractOperationType {
-		guard: actorType.getOperations().includes(s)
+		guard: actorType.getTransferObjects().includes(s.eContainer) 
+				and actorType.getOperations().includes(s)
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").operations.add(t);
