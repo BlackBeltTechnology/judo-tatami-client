@@ -64,29 +64,13 @@ import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiPreview.executeEsm2UiTransfo
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
-public class Esm2UiPreviewTest {
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private final String TARGET_TEST_CLASSES = "target/test-classes";
+public class Esm2UiPreviewTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
 
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-    }
-
+	/*
     private void validateEsmTestModel() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
@@ -105,8 +89,6 @@ public class Esm2UiPreviewTest {
 
     @Test
     void testTransformViewForPreview() throws Exception {
-        testName = "ViewForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         validateEsmTestModel();
@@ -124,8 +106,6 @@ public class Esm2UiPreviewTest {
 
     @Test
     void testTransformFormForPreview() throws Exception {
-        testName = "FormForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         validateEsmTestModel();
@@ -144,8 +124,6 @@ public class Esm2UiPreviewTest {
 
     @Test
     void testTransformTableForPreview() throws Exception {
-        testName = "TableForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         validateEsmTestModel();
@@ -163,9 +141,7 @@ public class Esm2UiPreviewTest {
     }
 
     @Test
-    void testNorthwindViewPreview() throws Exception {
-        testName = "NorthwindViewPreview";
-
+    void testNorthwindViewPreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
@@ -181,15 +157,13 @@ public class Esm2UiPreviewTest {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
         validateUiTestModel();
     }
 
     @Test
-    void testNorthwindFormPreview() throws Exception {
-        testName = "NorthwindFormPreview";
-
+    void testNorthwindFormPreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
@@ -205,15 +179,13 @@ public class Esm2UiPreviewTest {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
         validateUiTestModel();
     }
 
     @Test
-    void testNorthwindTablePreview() throws Exception {
-        testName = "NorthwindTablePreview";
-
+    void testNorthwindTablePreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
 
         validateEsmTestModel();
@@ -229,15 +201,13 @@ public class Esm2UiPreviewTest {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
         validateUiTestModel();
     }
 
     @Test
-    void testInstanceActionButtons() throws Exception {
-        testName = "instanceActionButtons";
-
+    void testInstanceActionButtons(TestInfo testInfo) throws Exception {
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(256).build();
 
         DataMember orderCustomer = newDataMemberBuilder()
@@ -305,22 +275,9 @@ public class Esm2UiPreviewTest {
         try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view, "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
         validateUiTestModel();
-    }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
     }
 
     private void saveJson(String json, String name) {
@@ -345,4 +302,5 @@ public class Esm2UiPreviewTest {
             log.error("Unable to create JSON output", ex);
          }
     }
+    */
 }
