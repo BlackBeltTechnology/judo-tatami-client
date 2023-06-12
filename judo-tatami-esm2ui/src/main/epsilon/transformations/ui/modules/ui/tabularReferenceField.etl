@@ -7,6 +7,16 @@ rule TabularReferenceFieldView
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("View");
 	    t.container = s.getRoot().equivalent("TransferObjectView");
+
+	    if (s.getRoot().titleFrom == null or s.getRoot().titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+	        t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    } else {
+	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+	    }
+	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+	        t.titleAttribute = s.getRoot().titleAttribute.getMember().mapAttributeType(s.getRoot().titleAttribute.eContainer.equivalent("ClassType"));
+	    }
+	    
 	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceFieldView");
         log.debug("Created ReferenceFieldView [" + t.name + "]");	    
@@ -22,6 +32,7 @@ rule ReferenceFieldForm
 	    t.name = s.fqName().anchor("Form");
 	    t.container = s.getRoot().equivalent("TransferObjectForm");
 	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceFieldForm");
         log.debug("Created ReferenceFieldForm [" + t.name + "]");	    
 }
@@ -36,6 +47,7 @@ rule ReferenceFieldTable
 	    t.name = s.fqName().anchor("Table");
 	    t.container = s.getRoot().equivalent("TransferObjectTable");
 	    t.dataElement = s.relationFeature.member.equivalent("RelationType");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceFieldTable");
         log.debug("Created ReferenceFieldTable [" + t.name + "]");	    
 }

@@ -152,6 +152,16 @@ rule AccessView
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("Access");
+
+	    if (s.target.view.titleFrom == null or s.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+	        t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    } else {
+	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+	    }
+	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+	        t.titleAttribute = s.target.view.titleAttribute.getMember().mapAttributeType(s.target.view.titleAttribute.eContainer.equivalent("ClassType"));
+	    }
+
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessView");
         log.debug("Created AccessView [" + t.name + "]");	    
 }
@@ -166,6 +176,7 @@ rule AccessForm
 	    t.name = s.fqName.anchor("Form");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("Access");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
         log.debug("Created AccessForm [" + t.name + "]");	    
 }
@@ -181,6 +192,7 @@ rule AccessTable
 	    t.name = s.fqName.anchor("Table");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("Access");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
         log.debug("Created AccessTable [" + t.name + "]");	    
 }

@@ -1,99 +1,3 @@
-/*
-operation ESM!esm::`operation`::Operation mapOperationType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-    var t = clazz.operations.selectOne(o | o.name.equals(s.name));
-    if (t.isUndefined()) {
-        t = s.createOperationTypeForClass(application, clazz);
-    }
-    return t;
-}
-
-operation ESM!esm::`operation`::Operation createOperationTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-    var t = new UI!ui::data::OperationType();
-    t.name = s.name;
-    t.isStateful = s.stateful;
-
-    if (s.operationType == ESM!esm::`operation`::OperationType#MAPPED) {
-        t.operationType = UI!ui::data::OperationTypeEnum#MAPPED;
-    } else if (s.operationType == ESM!esm::`operation`::OperationType#STATIC) {
-        t.operationType = UI!ui::data::OperationTypeEnum#STATIC;
-    }
-
-    clazz.operations.add(t);
-
-    if (s.input.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-        type.name = s.input.name;
-        var targetClass = s.input.target.mapClassType(application);
-        type.isCollection = (s.input.upper > 1 or s.input.upper == -1);
-        type.isOptional = (s.input.lower == 0);
-        type.target = targetClass;
-        t.input = type;
-
-        t.input.isOrderable =
-            s.input.target.mapping.isDefined() and
-                    s.input.target.getAllAttributes().exists(a |
-                        a.memberType <> ESM!MemberType#TRANSIENT and
-                        (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-                        (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-                        (a.dataType.isKindOf(ESM!StringType) or
-                            a.dataType.isKindOf(ESM!NumericType) or
-                            a.dataType.isKindOf(ESM!DateType) or
-                            a.dataType.isKindOf(ESM!TimestampType) or
-                            a.dataType.isKindOf(ESM!TimeType)));
-
-        t.input.isFilterable = s.input.target.mapping.isDefined() and
-                s.input.target.getAllAttributes().exists(a |
-                    a.memberType <> ESM!MemberType#TRANSIENT and
-                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-                    (a.dataType.isKindOf(ESM!StringType) or
-                        a.dataType.isKindOf(ESM!NumericType) or
-                        a.dataType.isKindOf(ESM!BooleanType) or
-                        a.dataType.isKindOf(ESM!DateType) or
-                        a.dataType.isKindOf(ESM!EnumerationType) or
-                        a.dataType.isKindOf(ESM!TimestampType) or
-                        a.dataType.isKindOf(ESM!TimeType)));
-
-    }
-
-    if (s.output.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-        type.name = s.output.name;
-        var targetClass = s.output.target.mapClassType(application);
-        type.isCollection = (s.output.upper > 1 or s.output.upper == -1);
-        type.isOptional = (s.output.lower == 0);
-        type.target = targetClass;
-        t.output = type;
-
-        if (targetClass.getIsRefreshable()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
-        }
-        if (s.output.isUpdateAllowed()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#UPDATE);
-        }
-        if (s.output.isDeleteAllowed()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
-        }
-    }
-
-    if (not s.faults.isEmpty()) {
-        for (f in s.faults) {
-            var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-            type.name = f.name;
-            var targetClass = f.target.mapClassType(application);
-            type.isCollection = (f.upper > 1 or f.upper == -1);
-            type.isOptional = (f.lower == 0);
-            type.target = targetClass;
-            t.faults.add(type);
-        }
-    }
-
-    log.debug("Create operation " + t.name + " in class type: " + clazz.name);
-    return t;
-}
-*/
-
-
 @abstract
 rule AbstractOperationType
 	transform s: ESM!esm::`operation`::Operation
@@ -715,6 +619,7 @@ rule OperationUnmappedInputPageDefinition
 	    t.name = s.fqName.anchor("Form");
 	    t.container = s.input.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.input.target.equivalent("ClassType");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 
@@ -731,8 +636,9 @@ rule OperationMappedInputPageDefinition
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Table");
 	    t.container = s.input.target.table.equivalent("TransferObjectTable");
-	    t.dataElement = s.input.target.equivalent("ClassType");
+	    t.dataElement = s.input.target.equivalent("ClassType");	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
         log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
 
 }
@@ -748,6 +654,15 @@ rule OperationOutputPageDefinition
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.output.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.output.target.equivalent("ClassType");
+	    if (s.output.target.view.titleFrom == null or s.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+	        t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    } else {
+	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+	    }
+	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+	        t.titleAttribute = s.output.target.view.titleAttribute.getMember().mapAttributeType(s.output.target.view.titleAttribute.eContainer.equivalent("ClassType"));
+	    }
+	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");	    
 
