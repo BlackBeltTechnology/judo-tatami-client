@@ -1,7 +1,7 @@
 rule TextFieldVisualElement
     transform s: ESM!esm::ui::TextField
     to t: UI!ui::Text {
-        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TextFieldVisualElement");

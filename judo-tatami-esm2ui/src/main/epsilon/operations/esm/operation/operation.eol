@@ -7,3 +7,23 @@ operation ESM!esm::`operation`::Operation fqName() {
 operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
     return (self.input.isDefined() and self.input.isQuery) or (self.output.isDefined() and self.output.isQuery);
 }
+
+
+/*
+@cached
+operation ESM!esm::`operation`::Operation getTransferObjects() : Set {
+    var ret = new Set();
+	if (self.input.isDefined()) {
+	 	log.info("--------------> OP INPUT: " + self.input.target.name);	
+		ret.add(self.input.target);
+		ret.addAll(self.input.target.getTransferObjects());
+	}
+	if (self.output.isDefined()) {
+	 	log.info("--------------> OP output: " + self.input.target.name);	
+		ret.add(self.output.target);
+		ret.addAll(self.output.target.getTransferObjects());
+	}
+	ret.addAll(self.faults);
+	return ret;
+}
+*/
