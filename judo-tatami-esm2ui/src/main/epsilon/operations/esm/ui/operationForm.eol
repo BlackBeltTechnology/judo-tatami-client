@@ -33,7 +33,7 @@ operation ESM!esm::ui::OperationForm map(application : UI!ui::Application, page 
 
 @cached
 operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
-    var op : ESM!esm::`operation`::Operation = self.getOperationReference().getMember();
+    var op : ESM!esm::`operation`::Operation = self.getOperationReference();
     return op.hasQueryParameters();
 }
 

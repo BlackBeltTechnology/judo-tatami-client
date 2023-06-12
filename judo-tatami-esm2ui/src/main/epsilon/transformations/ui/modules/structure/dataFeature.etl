@@ -39,7 +39,8 @@ rule AttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType
     extends AbstractAttributeType {
-		guard: actorType.getExposedTransferObjects().includes(s.eContainer)
+		guard: actorType.getTransferObjects().includes(s.eContainer)
+			and not s.isQuery
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AttributeType");
         s.eContainer.equivalent("ClassType").attributes.add(t);
         log.debug("Created AttributeType [" + t.name + "] into [" + t.eContainer.name + "]");

@@ -20,7 +20,7 @@ operation ESM!esm::ui::Placeholder map(application : UI!ui::Application, page : 
 rule PlaceholderVisualElement
     transform s: ESM!esm::ui::Placeholder
     to t: UI!ui::Spacer {
-        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
 	    } else {

@@ -33,7 +33,7 @@ operation ESM!esm::ui::TabBar map(application : UI!ui::Application, page : UI!ui
 rule TabBarVisualElement
     transform s: ESM!esm::ui::TabBar
     to t: UI!ui::TabController {
-        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    t.setVisualProperties(s);
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
@@ -49,7 +49,7 @@ rule TabBarVisualElement
 rule GroupTab
     transform s: ESM!esm::ui::Group
     to t: UI!ui::Tab {
-        guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and actorType.getTransferObjects().includes(s.getRoot().eContainer)
     	s.eContainer.equivalent("TabBarVisualElement").tabs.add(t);
         t.name = t.name;
         t.element = s.equivalent("GroupVisualElement");

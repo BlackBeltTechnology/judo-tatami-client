@@ -22,7 +22,7 @@ operation ESM!esm::ui::Divider map(application : UI!ui::Application, page : UI!u
 rule DividerVisualElement
     transform s: ESM!esm::ui::Divider
     to t: UI!ui::Divider {
-        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
 	    } else {
