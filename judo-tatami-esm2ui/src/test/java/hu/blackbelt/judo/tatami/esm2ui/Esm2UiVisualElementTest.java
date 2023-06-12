@@ -21,15 +21,12 @@ package hu.blackbelt.judo.tatami.esm2ui;
  */
 
 import com.google.common.collect.ImmutableList;
-import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.ui.Action;
@@ -38,91 +35,30 @@ import hu.blackbelt.judo.meta.esm.ui.Fit;
 import hu.blackbelt.judo.meta.esm.ui.Icon;
 import hu.blackbelt.judo.meta.esm.ui.Stretch;
 import hu.blackbelt.judo.meta.esm.ui.*;
-import hu.blackbelt.judo.meta.esm.ui.TabOrientation;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.*;
 
-import java.io.File;
-import java.lang.Class;
-import java.util.List;
 import java.util.*;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Slf4j
-public class Esm2UiVisualElementTest {
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private final String TARGET_TEST_CLASSES = "target/test-classes";
-
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // Loading ESM to isolated ResourceSet, because in Tatami
-        // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-
-        // Create empty UI model
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-    }
-
-    private void transform() throws Exception {
-        log.info(esmModel.getDiagnosticsAsString());
-        assertTrue(esmModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
-        }
-        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                        .esmModel(esmModel)
-                        .uiModel(uiModel)
-                        .build());
-
-        log.info(uiModel.getDiagnosticsAsString());
-        assertTrue(uiModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
-        }
-    }
-
-    @Test
+public class Esm2UiVisualElementTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
+	
+	@Test
     void testCreateButtonFromActionButton() throws Exception {
-        testName = "createButtonFromActionButton";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -201,8 +137,6 @@ public class Esm2UiVisualElementTest {
 
     @Test
     void testCreateFlexFromContainer() throws Exception {
-        testName = "createFlexFromContainer";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -278,28 +212,28 @@ public class Esm2UiVisualElementTest {
                 .withFrame(true)
                 .withStretch(Stretch.NONE)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph1").build())
+                .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .build();
 
         Group group2 = newGroupBuilder().withName("group2").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.HORIZONTAL)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph2").build())
+                .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .build();
 
         Group group3 = newGroupBuilder().withName("group3").withCol(4).withRow(6)
                 .withFrame(true)
                 .withStretch(Stretch.VERTICAL)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph3").build())
+                .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .build();
 
         Group group4 = newGroupBuilder().withName("group4").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.BOTH)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph4").build())
+                .withComponents(newPlaceholderBuilder().withName("ph").build())
                 .build();
 
         //direction HORIZONTAL / VERTICAL / DEFAULT (gets the root's direction, which is horizontal if default)
@@ -527,8 +461,6 @@ public class Esm2UiVisualElementTest {
 
     @Test
     void testTransformTabularReferenceField() throws Exception {
-        testName = "transformTabularReferenceField";
-
         /*
          * 1. if no columns are defined - placeholder is created
          * 2. if the relation represented by the tabular ref field is association - button is created, button action target is the table page of the relation target
@@ -770,8 +702,6 @@ public class Esm2UiVisualElementTest {
 
     @Test
     void testCreateVisualElements() throws Exception {
-        testName = "createVisualElements";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_0 = "E0";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -852,20 +782,6 @@ public class Esm2UiVisualElementTest {
                 .withAttributes(passwordAttribute, stringAttribute1, stringAttribute2, stringAttribute3, stringAttribute4, numericAttribute, booleanAttribute, trinaryLogicAttribute)
                 .build();
         e1.setMappedEntity(e1);
-
-        OneWayRelationMember e0s = newOneWayRelationMemberBuilder()
-                .withName("e0s")
-                .withTarget(e0)
-                .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.COMPOSITION)
-                .withCreateable(true)
-                .withUpdateable(true)
-                .withDeleteable(true)
-                .withLower(0)
-                .withUpper(1)
-                .build();
-        e0s.setBinding(e0s);
-
         e1.addGeneralization(e0);
 
         Access access1 = newAccessBuilder().withName("e1")
@@ -880,7 +796,6 @@ public class Esm2UiVisualElementTest {
 
         DataField dataFieldTextInput = newDataFieldBuilder().withName("TextInput").withLabel(stringAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute1)).withDataFeature(stringAttribute1).withTextWidget(TextWidget.INPUT)
-                .withOnBlur(true)
                 .withTextMultiLine(false).withCol(2).withRow(4)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldText = newDataFieldBuilder().withName("Text").withLabel(stringAttribute2.getName().toUpperCase())
@@ -925,20 +840,6 @@ public class Esm2UiVisualElementTest {
                 .withLabel("operation")
                 .withRow(1).withCol(2).withFit(Fit.LOOSE).withStretch(Stretch.NONE)
                 .build();
-        TabularReferenceField tabular1 = newTabularReferenceFieldBuilder()
-                .withName("link")
-                .withLabel("Link E0")
-                .withOnBlur(true)
-                .withTargetDefinedTabular(false)
-                .withRelationFeature(e0s)
-                .withColumns(
-                        newDataColumnBuilder()
-                                .withName(enumerationAttribute1.getName())
-                                .withLabel(enumerationAttribute1.getName())
-                                .withDataFeature(enumerationAttribute1)
-                                .build()
-                )
-                .build();
 
         Divider divider = newDividerBuilder().withName("divider").withCustomImplementation(true).withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         Icon icon = newIconBuilder().withName("icon").withCol(2).withRow(2).withIconName("basket").withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -946,15 +847,12 @@ public class Esm2UiVisualElementTest {
         TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
         Group group = newGroupBuilder().withName("group").withCol(12).withRow(1).withFrame(true).withCustomImplementation(true).withComponents(textField, placeholder).build();
 
-        useEntityType(e1)
-                .withRelations(e0s)
-                .withView(
+        useEntityType(e1).withView(
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldSwitch, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
-                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo,
-                                group, tabular1)
+                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group)
                         .build()
                 ).build();
 
@@ -983,7 +881,6 @@ public class Esm2UiVisualElementTest {
         final Optional<Formatted> uiText1 = flexFromView.getChildren().stream().filter(c -> c instanceof Formatted)
                 .map(f -> (Formatted) f).filter(f -> f.getName().equals(dataFieldText.getName())).findAny();
         assertTrue(uiText1.isPresent());
-        assertNull(uiText1.get().getOnBlur());
         assertEquals(2d, uiText1.get().getCol());
         assertEquals(4d, uiText1.get().getRow());
         assertEquals(model.getName() + "." + string.getName(), uiText1.get().getAttributeType().getDataType().getName());
@@ -1007,7 +904,6 @@ public class Esm2UiVisualElementTest {
         final Optional<TextInput> uiText3 = flexFromView.getChildren().stream().filter(c -> c instanceof TextInput)
                 .map(f -> (TextInput) f).filter(f -> f.getName().equals(dataFieldTextInput.getName())).findAny();
         assertTrue(uiText3.isPresent());
-        assertTrue(uiText3.get().getOnBlur());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());
         assertEquals(model.getName() + "." + string.getName(), uiText3.get().getAttributeType().getDataType().getName());
@@ -1015,11 +911,6 @@ public class Esm2UiVisualElementTest {
         assertEquals(uiE1.get(), uiText3.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText3.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.NONE, uiText3.get().getStretch());
-
-        final Optional<Link> uiLink = ((Flex) flexFromViewOpt.get()).getChildren().stream().filter(c -> c instanceof Link)
-                .map(f -> (Link) f).filter(f -> f.getName().equals("link")).findAny();
-        assertTrue(uiLink.isPresent());
-        assertTrue(uiLink.get().getOnBlur());
 
         final Optional<TextArea> uiText4 = flexFromView.getChildren().stream().filter(c -> c instanceof TextArea)
                 .map(f -> (TextArea) f).filter(f -> f.getName().equals(dataFieldTextAreaInput.getName())).findAny();
@@ -1089,7 +980,10 @@ public class Esm2UiVisualElementTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateTimeInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiDateTimeInput.get().getStretch());
 
-        final Optional<EnumerationRadio> uiEnumerationRadio = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationRadio)
+        final Optional<Flex> uiEnumerationRadioWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
+                .map(f -> (Flex) f).filter(f -> f.getName().endsWith("#LabelWrapper")).findAny();
+        assertTrue(uiEnumerationRadioWrapper.isPresent());
+        final Optional<EnumerationRadio> uiEnumerationRadio = uiEnumerationRadioWrapper.get().getChildren().stream().filter(c -> c instanceof EnumerationRadio)
                 .map(f -> (EnumerationRadio) f).filter(f -> f.getName().equals(dataFieldRadio.getName())).findAny();
         assertTrue(uiEnumerationRadio.isPresent());
         assertEquals(3d, uiEnumerationRadio.get().getCol());
@@ -1098,7 +992,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(enumerationAttribute1.getName(), uiEnumerationRadio.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiEnumerationRadio.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiEnumerationRadio.get().getFit());
-        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiEnumerationRadio.get().getStretch());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiEnumerationRadio.get().getStretch());
 
         final Optional<EnumerationCombo> uiEnumerationCombo = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationCombo)
                 .map(f -> (EnumerationCombo) f).filter(f -> f.getName().equals(dataFieldCombo.getName())).findAny();
@@ -1177,8 +1071,6 @@ public class Esm2UiVisualElementTest {
 
     @Test
     void testCreateTabBar() throws Exception {
-        testName = "createTabBar";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -1266,7 +1158,6 @@ public class Esm2UiVisualElementTest {
             .withComponents(icon, placeholder, textField).build();
 
         TabBar tabBar = newTabBarBuilder().withName("tabbar").withCol(8).withRow(10)
-                .withOrientation(TabOrientation.VERTICAL)
                 .withTabs(group1, group2, group3)
                 .build();
 
@@ -1303,7 +1194,6 @@ public class Esm2UiVisualElementTest {
         assertEquals(8d, tabController.get().getCol());
         assertEquals(10d, tabController.get().getRow());
         assertEquals(3, tabController.get().getTabs().size());
-        assertEquals(hu.blackbelt.judo.meta.ui.TabOrientation.VERTICAL, tabController.get().getOrientation());
 
         final Optional<Flex> tab1 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab1")).findAny();
@@ -1323,8 +1213,6 @@ public class Esm2UiVisualElementTest {
 
     @Test
     void testTextForEmptyTables() throws Exception {
-        testName = "TextForEmptyTables";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -1419,18 +1307,4 @@ public class Esm2UiVisualElementTest {
                 .map(c -> (Text) c).filter(t -> t.getText().equals("Table has no columns.")).findAny();
         assertTrue(text.isPresent());
     }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
-    }
-
 }

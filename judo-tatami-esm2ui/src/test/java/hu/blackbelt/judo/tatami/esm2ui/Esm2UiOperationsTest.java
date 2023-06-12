@@ -65,56 +65,15 @@ import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Slf4j
-public class Esm2UiOperationsTest {
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private final String TARGET_TEST_CLASSES = "target/test-classes";
+public class Esm2UiOperationsTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
 
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // Loading ESM to isolated ResourceSet, because in Tatami
-        // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-
-        // Create empty UI model
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-    }
-
-    private void transform() throws Exception {
-        log.info(esmModel.getDiagnosticsAsString());
-        assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
-        }
-        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                .esmModel(esmModel)
-                .uiModel(uiModel)
-                .build());
-
-        log.info(uiModel.getDiagnosticsAsString());
-        assertTrue(uiModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
-        }
-    }
 
     @Test
     void testCalculatePageActions() throws Exception {
-        testName = "calculatePageActions";
-
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -354,8 +313,6 @@ public class Esm2UiOperationsTest {
 
     @Test
     void testCallOperationActions() throws Exception {
-        testName = "CallOperationActions";
-
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
@@ -714,7 +671,6 @@ public class Esm2UiOperationsTest {
 
     @Test
     void testClonePages() throws Exception {
-        testName = "testClonePages";
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         NumericType number = newNumericTypeBuilder().withName("number").withPrecision(2).withScale(1).build();
         final String MODEL_NAME = "Model";
@@ -966,19 +922,6 @@ public class Esm2UiOperationsTest {
                 .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "#View")).findAny();
         assertTrue(rel4PageInherited.isPresent());
         assertEquals(uiRelation3inherited.get(), rel4PageInherited.get().getDataElement());
-    }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
     }
 
 }
