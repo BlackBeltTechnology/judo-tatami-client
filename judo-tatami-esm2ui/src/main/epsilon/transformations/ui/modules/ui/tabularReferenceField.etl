@@ -3,7 +3,7 @@
 rule TabularReferenceFieldView
     transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
-        guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("View");
 	    t.container = s.getRoot().equivalent("TransferObjectView");
@@ -17,7 +17,7 @@ rule ReferenceFieldForm
     transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
         guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm) 
-        		and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        		and actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Form");
 	    t.container = s.getRoot().equivalent("TransferObjectForm");
@@ -31,7 +31,7 @@ rule ReferenceFieldTable
     transform s: ESM!esm::ui::ReferenceField
     to t: UI!ui::PageDefinition {
         guard: s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectTable) 
-        		and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        		and actorType.getTransferObjects().includes(s.getRoot().eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Table");
 	    t.container = s.getRoot().equivalent("TransferObjectTable");

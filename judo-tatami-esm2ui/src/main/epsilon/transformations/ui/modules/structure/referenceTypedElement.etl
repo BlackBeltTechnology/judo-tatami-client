@@ -3,8 +3,10 @@ rule ReferenceTypedElementView
 	transform s: ESM!esm::structure::ReferenceTypedElement
     to t: UI!ui::PageDefinition {
         guard: s.eContainer != actorType
+			and not s.isQuery
         	and s.target.isViewDefined()
         	and actorType.getExposedRelations().includes(s)
+        	
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
@@ -18,6 +20,7 @@ rule ReferenceTypedElementForm
 	transform s: ESM!esm::structure::ReferenceTypedElement
     to t: UI!ui::PageDefinition {
         guard: s.eContainer != actorType 
+			and not s.isQuery
         	and s.target.isFormDefined()
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
@@ -34,6 +37,7 @@ rule ReferenceTypedElementTable
 	transform s: ESM!esm::structure::ReferenceTypedElement
     to t: UI!ui::PageDefinition {
         guard: s.eContainer != actorType 
+			and not s.isQuery
         	and s.target.isTableDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);

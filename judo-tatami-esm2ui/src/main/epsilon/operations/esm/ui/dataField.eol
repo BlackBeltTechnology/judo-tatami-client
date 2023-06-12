@@ -19,5 +19,5 @@ operation ESM!esm::ui::DataField map(application : UI!ui::Application, page : UI
 
 @cached
 operation ESM!esm::ui::DataField isQueryComponent() : Boolean {
-    return self.dataFeature.getMember().isQuery;
+    return self.dataFeature.isQuery;
 }

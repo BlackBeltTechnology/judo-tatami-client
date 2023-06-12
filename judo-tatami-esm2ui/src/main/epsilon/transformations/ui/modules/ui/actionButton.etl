@@ -269,7 +269,7 @@ rule ActionButtonSubmit
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::SaveActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getRoot().eContainer)
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmit");
     	t.type = UI!ui::ActionType#BUTTON;
@@ -282,7 +282,7 @@ rule ActionButtonCancel
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.action == ESM!esm::ui::Action#CANCEL and actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.action == ESM!esm::ui::Action#CANCEL and actorType.getTransferObjects().includes(s.getRoot().eContainer)
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancel");
     	t.type = UI!ui::ActionType#BUTTON;
@@ -292,7 +292,7 @@ rule ActionButtonCancel
 rule ActionButtonVisualElement
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::Button {
-		guard: actorType.getExposedTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");

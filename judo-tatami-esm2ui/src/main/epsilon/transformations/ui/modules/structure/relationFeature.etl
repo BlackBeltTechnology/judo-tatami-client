@@ -115,7 +115,9 @@ rule RelationType
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType 
     extends AbstractRelationType {
-		guard: actorType.getExposedRelations().includes(s)
+		guard: actorType.getTransferObjects().includes(s.eContainer) 
+				and not s.isQuery
+				and actorType.getExposedRelations().includes(s)
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").relations.add(t);
