@@ -42,6 +42,7 @@ import "modules/ui/dataField.etl";
 import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
 import "modules/ui/referenceField.etl";
+import "modules/ui/tabular.etl";
 import "modules/ui/tabularReferenceField.etl";
 
 
