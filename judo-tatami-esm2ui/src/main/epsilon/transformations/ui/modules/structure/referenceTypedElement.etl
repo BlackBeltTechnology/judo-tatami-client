@@ -1,3 +1,4 @@
+/*
 @greedy
 rule ReferenceTypedElementView
 	transform s: ESM!esm::structure::ReferenceTypedElement
@@ -10,7 +11,10 @@ rule ReferenceTypedElementView
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
-	    t.dataElement = s.equivalent("RelationType");
+	    // t.dataElement = s.equivalent("RelationType");
+	    log.info("--> " + s.name + " - " + s.eContainer.name);
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementView");
         log.debug("Created ReferenceTypedElementView [" + t.name + "]");	    
 }
@@ -26,7 +30,9 @@ rule ReferenceTypedElementForm
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Form");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
-	    t.dataElement = s.equivalent("RelationType");
+	    // t.dataElement = s.equivalent("RelationType");
+	    log.info("--> " + s.name + " - " + s.eContainer.name);
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementForm");
         log.debug("Created ReferenceTypedElementForm [" + t.name + "]");	    
 }
@@ -43,7 +49,10 @@ rule ReferenceTypedElementTable
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Table");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
-	    t.dataElement = s.equivalent("RelationType");
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementTable");
+	    // t.dataElement = s.equivalent("RelationType");
+	    log.info("--> " + s.name + " - " + s.eContainer.name);
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/ReferenceTypedElementTable");
         log.debug("Created ReferenceTypedElementTable [" + t.name + "]");
 }
+*/

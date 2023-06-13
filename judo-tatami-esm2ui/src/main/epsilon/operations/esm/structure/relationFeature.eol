@@ -3,6 +3,27 @@ operation ESM!esm::structure::RelationFeature fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;
 }
 
+operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::RelationType {
+	if (self.isQuery) {
+		throw "Relation is query: " + self.name;
+	}
+
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	var relation = null;
+	
+	if (targetClassType.isUndefined()) {
+		relation = self.equivalent("RelationType");
+	} else if (originalClassType <> targetClassType) {
+		relation = targetClassType.relations.selectOne(r | r.name = self.name);
+	} else {
+		relation =  originalClassType.relations.selectOne(r | r.name = self.name); // self.equivalent("RelationType"); //
+	}
+	if (relation.isUndefined()) {
+		throw "Could not find relation: " + self.name + " in " + targetClassType?.name;
+	}
+    return relation;
+}
+
 /*
 operation ESM!esm::structure::RelationFeature createRelationTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::RelationType {
 

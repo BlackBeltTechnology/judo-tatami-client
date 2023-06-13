@@ -210,6 +210,14 @@ operation UI!ui::PageDefinition calculateActions() {
 			action.actionDefinition = actionDefinition;
 			action.setId(self.getId() + "--" + actionDefinition.getId());
 			action.dataElement = self.getRelationType();
+			
+			if (actionDefinition.~targetPageDefinition.isDefined()) {
+				action.target = actionDefinition.~targetPageDefinition;
+			}
+			//if (actionDefinition.~targetDataElement.isDefined()) {
+			//	action.dataElement = actionDefinition.~targetDataElement;
+			//}
+
 			self.actions.add(action);
 		}
 	}

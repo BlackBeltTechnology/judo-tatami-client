@@ -132,23 +132,26 @@ rule CloneRelationType
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::data::RelationType
     extends AbstractRelationType {
-		//guard: actorType.getExposedRelations().includes(s)
-
         log.debug("Created RelationType [" + t.name + "]");
 
 }
 
-/*
+
 @greedy
 rule RelationFeatureView
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
-        guard: s.target.isViewDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.eContainer != actorType
+			and not s.isQuery
+        	and s.target.isViewDefined()
+        	and actorType.getTransferObjects().includes(s.eContainer)
+        	
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("View");
 	    t.container = s.target.view.equivalent("TransferObjectView");
-	    t.dataElement = s.equivalent("RelationType");
-	    t.setId("(esm/" + s.getId() + ")/RelationFeatureView");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");
         log.debug("Created RelationFeatureView [" + t.name + "]");	    
 }
 
@@ -156,12 +159,16 @@ rule RelationFeatureView
 rule RelationFeatureForm
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
-        guard: s.target.isFormDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.eContainer != actorType 
+			and not s.isQuery
+        	and s.target.isFormDefined()
+        	and actorType.getTransferObjects().includes(s.eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Form");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
-	    t.dataElement = s.equivalent("RelationType");
-	    t.setId("(esm/" + s.getId() + ")/RelationFeatureForm");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm");
         log.debug("Created RelationFeatureForm [" + t.name + "]");	    
 }
 
@@ -170,12 +177,15 @@ rule RelationFeatureForm
 rule RelationFeatureTable
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
-        guard: s.target.isTableDefined() and actorType.getExposedRelations().includes(s)
+        guard: s.eContainer != actorType 
+			and not s.isQuery
+        	and s.target.isTableDefined() 
+        	and actorType.getTransferObjects().includes(s.eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Table");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
-	    t.dataElement = s.equivalent("RelationType");
-	    t.setId("(esm/" + s.getId() + ")/RelationFeatureTable");
-        log.debug("Created RelationFeatureTable [" + t.name + "]");	    
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
+        log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
-*/
