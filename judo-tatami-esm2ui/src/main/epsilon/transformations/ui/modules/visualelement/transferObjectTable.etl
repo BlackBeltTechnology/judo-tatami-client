@@ -106,10 +106,34 @@ operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element :
 	
 */
 
+@abstract
+rule TabularTable
+    transform s: ESM!esm::ui::Tabular
+    to t:  UI!ui::Table {
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName);
+    	t.sourceId = s.getID();
+        t.row = 12d;
+	    if (s.rowsPerPage.isDefined()) {
+	        t.rowsPerPage = s.rowsPerPage;
+	    }
+    	 
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+	        var col = column.equivalent("TableColumn");
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
+}
+
+
 @lazy
 rule TransferObjectTableTable
     transform s: ESM!esm::ui::TransferObjectTable
-    to t:  UI!ui::Table {
+    to t:  UI!ui::Table 
+    extends TabularTable {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
     	t.name = s.fqName() + "::table::table";
 }

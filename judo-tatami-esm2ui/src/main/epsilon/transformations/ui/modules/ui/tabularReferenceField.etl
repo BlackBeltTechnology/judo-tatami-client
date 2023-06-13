@@ -138,37 +138,6 @@ operation ESM!esm::ui::TabularReferenceField map(application : UI!ui::Applicatio
 }
 */
 
-/*
-operation ESM!esm::ui::TabularReferenceField createButtonFromTabularReferenceField(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Button {
-
-    var relation : ESM!esm::structure::ReferenceTypedElement = self.relationFeature.getMember();
-    log.debug("Create button for association: " + relation.name);
-
-    var button : UI!ui::Button = new UI!ui::Button();
-    button.disabled = (page.pageType == UI!ui::PageType#CREATE or
-        page.pageType == UI!ui::PageType#OPERATION_INPUT);
-
-    if (self.buttonStyle.isDefined()) {
-        button.buttonStyle = self.buttonStyle;
-    }
-
-    var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
-    button.dataElement = dataElement;
-
-    button.setVisualProperties(self, application, page, dataElement);
-    button.name = self.name.anchor("TabularReferenceButton");
-    button.sourceId = self.getID();
-
-    button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, UI!ui::ActionType#BUTTON);
-
-    button.action.target = relation.mapTablePage(application, relation.target);
-
-    page.actions.add(button.action);
-    log.debug("Create button action target: " + button.action.target.name);
-    return button;
-}
-*/
-
 
 /*
 //navigate to page
@@ -185,17 +154,64 @@ operation createNavigationToPageAction(dataElement : UI!ui::data::DataElement, l
 */
 
 /*
-@greedy
-rule ActionButtonSubmit
-    transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::SaveActionDefinition
-    extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmit");
-    	t.type = UI!ui::ActionType#BUTTON;
-        log.debug("ActionButtonSubmit: " + t.name);    
+operation ESM!esm::ui::TransferObjectTable createTableFromTransferObjectTable(application : UI!ui::Application, dataElement : UI!ui::data::ReferenceType, page : UI!ui::PageDefinition) : UI!ui::Table {
+    var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
+    var t : UI!ui::Table = new UI!ui::Table();
+    t.~originalTransferObjectTpye = self.columnsOwner;
+    self.setPropertiesOfLinkAndTable(t, dataElement);
+    for (column in self.columns.select(c | not c.isQueryComponent())) {
+        var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
+        var col = column.createColumnFromDataColumn(application, attributeType);
+        t.columns.add(col);
+        if (col.attributeType.isFilterable) {
+            t.filters.add(col.createFilter());
+        }
+    }
+    if (dataElement.isCollection) {
+        t.row = 12d;
+    } else {
+        t.row = 2d;
+    }
+    
+    if (dataElement.isCollection and self.rowsPerPage.isDefined()) {
+        t.rowsPerPage = self.rowsPerPage;
+    }
 
+    page.mapMask().mapMaskRelation(t);
+
+    return t;
+}
+
+operation ESM!esm::ui::TransferObjectTable createLinkFromTransferObjectTable(application : UI!ui::Application, dataElement : UI!ui::data::ReferenceType, page : UI!ui::PageDefinition) : UI!ui::Link {
+    var parameterPage : Boolean = page.pageType == UI!ui::PageType#OPERATION_INPUT or page.pageType == UI!ui::PageType#OPERATION_OUTPUT;
+    var t : UI!ui::Link = new UI!ui::Link();
+    self.setPropertiesOfLinkAndTable(t, dataElement);
+    for (column in self.columns.select(c | not c.isQueryComponent())) {
+        var attributeType = column.dataFeature.getMember().mapAttributeType(application, column.getTransferObjectType().mapClassType(application));
+        var part = column.createColumnFromDataColumn(application, attributeType);
+        t.parts.add(part);
+        if (part.attributeType.isFilterable) {
+            t.filters.add(part.createFilter());
+        }
+    }
+    t.row = 1d;
+
+    page.mapMask().mapMaskRelation(t);
+
+    return t;
+}
+
+operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element : UI!ui::VisualElement, dataElement : UI!ui::data::ReferenceType) {
+    element.name = self.name;
+    element.col = applicationColumns.asReal();
+    element.label = self.label;
+    element.createIconForLabeledElement(self.iconName);
+    element.sourceId = self.getID();
+    if (dataElement.isKindOf(UI!ui::data::RelationType)) {
+        element.~originalRelation = dataElement.~originalRelation;
+    }
+    element.dataElement = dataElement;
+}
 */
 
 @greedy
@@ -218,7 +234,6 @@ rule TabularReferenceFieldNavigateToPageAction
 }
 
 
-// TODO: Single relation is link
 @greedy
 rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
@@ -237,32 +252,75 @@ rule TabularReferenceFieldButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
         t.actionDefinition = s.equivalent("TabularReferenceFieldNavigateToPageAction");
 
-		/*
-	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
-	        t.actionDefinition = s.equivalent("ActionButtonSubmit");
-	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
-	        t.actionDefinition = s.equivalent("ActionButtonCancel");
-	    }
-		*/
-		
-		/*
-    var dataElement = relation.mapRelationType(application, self.getTransferObjectType().mapClassType(application));
-    button.dataElement = dataElement;
-
-    button.setVisualProperties(self, application, page, dataElement);
-    button.name = self.name.anchor("TabularReferenceButton");
-    button.sourceId = self.getID();
-
-    button.action = mapNavigationToPageAction(dataElement, page, button.label, button.icon?.name, UI!ui::ActionType#BUTTON);
-
-    button.action.target = relation.mapTablePage(application, relation.target);
-
-    page.actions.add(button.action);
-    log.debug("Create button action target: " + button.action.target.name);
-    return button;
-		*/
-
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
         log.debug("TabularReferenceFieldButton: " + t.name);    
 }
+
+
+/*
+rule TabularReferenceFieldTargetDefinedTableColumn
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Column {
+        guard: actorType.getTransferObjects().includes(s.eContainer.eContainer)
+        		and s.eContainer.isTypeOf(ESM!esm::ui::TransferObjectTable)
+        		and s.eContainer.columns.select(c | not c.isQueryComponent()).size() > 0
+        		and not s.isQueryComponent()
+
+	    s.eContainer().equivalent("TransferObjectTableTable").columns.add(t);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableColumn");
+    	t.name = s.fqName() + "::table::column";
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    t.createIconForLabeledElement(s.iconName);
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+	    // t.attributeType = s.dataFeature.equivalent("AttributeType");
+}
+
+
+@greedy
+rule TabularReferenceFieldTargetDefinedTable
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Table {
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()
+				and not s.relationFeature.getMember().isQuery
+				and s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == -1
+*/
+
+/*
+@greedy
+rule TabularReferenceFieldTargetDefinedTable
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Table {
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()
+//				and not s.relationFeature.getMember().isQuery
+				and s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == -1
+
+    	s.eContainer.uiContainer().children.add(t);
+	    //t.setVisualProperties(s);	    
+        //if (s.buttonStyle.isDefined()) {
+    	//    t.buttonStyle = s.buttonStyle;
+    	//}
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+	        var col = column.equivalent("TableColumn");
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
+    	
+    	
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
+        // t.actionDefinition = s.equivalent("TabularReferenceFieldNavigateToPageAction");
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+        log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);    
+}
+*/
