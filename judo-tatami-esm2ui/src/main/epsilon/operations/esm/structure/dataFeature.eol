@@ -8,13 +8,15 @@ operation ESM!esm::structure::DataFeature mapAttributeType(targetClassType : UI!
 
 	var originalClassType = self.eContainer.equivalent("ClassType");
 	var attribute = null;
-	if (originalClassType <> targetClassType) {
+	if (targetClassType.isUndefined()) {
+		attribute = self.equivalent("AttributeType");
+	} else if (originalClassType <> targetClassType) {
 		attribute = targetClassType.attributes.selectOne(r | r.name = self.name);
 	} else {
 		attribute =  originalClassType.attributes.selectOne(r | r.name = self.name); // self.equivalent("AttributeType"); //
 	}
 	if (attribute.isUndefined()) {
-		throw "Could not find attribute: " + self.name;
+		throw "Could not find attribute: " + self.name + " in " + targetClassType?.name;
 	}
     return attribute;
 }
