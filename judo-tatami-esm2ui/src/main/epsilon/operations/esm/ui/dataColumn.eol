@@ -31,5 +31,5 @@ operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui
 
 @cached
 operation ESM!esm::ui::DataColumn isQueryComponent() : Boolean {
-    return self.dataFeature.isQuery;
+    return self.dataFeature.getMember().isQuery;
 }
