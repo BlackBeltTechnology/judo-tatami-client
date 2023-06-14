@@ -23,6 +23,7 @@ import "modules/type/timeType.etl";
 
 import "modules/accesspoint/application.etl";
 import "modules/accesspoint/actorType.etl";
+import "modules/accesspoint/claim.etl";
 import "modules/accesspoint/access.etl";
 import "modules/accesspoint/pageDefinition.etl";
 import "modules/accesspoint/navigation.etl";

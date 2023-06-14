@@ -23,6 +23,11 @@ rule Application
         if (s.applicationLogo.isDefined()) {
         	t.logo = s.applicationLogo;
         }
+
+	    if (s.principal.isDefined()) {
+	    	t.principal = s.principal.equivalent("ClassType");
+	    }	    
+
 }
 
 /*
@@ -62,13 +67,24 @@ rule Actor
 	    t.simpleName = s.name;
 	    t.setPackageNameTokens(s);
 	    t.isActor = true;
-	
-	    if (s.principal.isDefined()) {
-	    	s.principal.equivalent("ClassType");
-	    }	    
-	
+		
 	    log.debug("Create class type (Actor): " + t.name);
 }
+
+rule Authentication
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Authentication {
+	    guard: s = actorType
+	    		and s.principal.isDefined()
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Authentication");
+        t.realm = s.realm;
+        
+        actorType.equivalent("Application").authentication = t;
+	
+	    log.debug("Create authenticaton: " + t.realm);
+}
+
 
 /*
 rule PrincipalClassType
