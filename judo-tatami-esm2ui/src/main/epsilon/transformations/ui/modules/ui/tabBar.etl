@@ -51,7 +51,6 @@ rule GroupTab
     to t: UI!ui::Tab {
         guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and actorType.getTransferObjects().includes(s.getRoot().eContainer)
     	s.eContainer.equivalent("TabBarVisualElement").tabs.add(t);
-        t.name = t.name;
         t.element = s.equivalent("GroupVisualElement");
         t.name = t.element.name;
         t.sourceId = s.getID();

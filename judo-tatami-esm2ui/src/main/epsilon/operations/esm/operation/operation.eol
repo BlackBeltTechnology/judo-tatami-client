@@ -27,3 +27,31 @@ operation ESM!esm::`operation`::Operation getTransferObjects() : Set {
 	return ret;
 }
 */
+
+
+
+operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::OperationType {
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	var `operation` = null;
+	if (targetClassType.isUndefined()) {
+		`operation` = self.equivalent("OperationType");
+	} else if (originalClassType <> targetClassType) {
+		`operation` = targetClassType.operations.selectOne(r | r.name = self.name);
+		if (`operation`.isUndefined()) {
+			`operation` =  self.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", targetClassType.getId());
+			if (`operation`.isUndefined()) {
+				throw "Could not create operations: " + self.name + " in " + targetClassType?.name;
+			}
+			targetClassType.operations.add(`operation`);
+		}
+	} else {
+		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
+		if (`operation`.isUndefined()) {
+			`operation` =  originalClassType.equivalent("OperationType");
+		}
+	}
+	if (`operation`.isUndefined()) {
+		throw "Could not find operations: " + self.name + " in " + targetClassType?.name;
+	}
+    return `operation`;
+}

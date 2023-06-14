@@ -48,7 +48,7 @@ rule AttributeType
 
 @lazy
 @greedy
-rule CloneAttribute
+rule CloneAttributeType
     transform s: ESM!esm::structure::DataFeature
     to t: UI!ui::data::AttributeType
     extends AbstractAttributeType {

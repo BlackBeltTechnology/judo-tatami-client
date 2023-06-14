@@ -31,6 +31,7 @@ import "modules/accesspoint/dataTypeOperation.etl";
 import "modules/ui/actionButton.etl";
 import "modules/ui/buttonGroup.etl";
 import "modules/ui/divider.etl";
+import "modules/ui/icon.etl";
 import "modules/ui/placeholder.etl";
 import "modules/ui/textField.etl";
 import "modules/ui/tabBar.etl";
@@ -38,6 +39,7 @@ import "modules/ui/container.etl";
 import "modules/ui/group.etl";
 import "modules/ui/column.etl";
 import "modules/ui/dataField.etl";
+import "modules/ui/operationForm.etl";
 
 import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
