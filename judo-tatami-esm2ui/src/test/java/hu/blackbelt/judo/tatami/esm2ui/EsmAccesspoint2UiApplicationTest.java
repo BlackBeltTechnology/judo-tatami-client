@@ -278,7 +278,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         assertTrue(uiEntityForCreateAndUpdate.get().isIsForCreateOrUpdateType());
 
         final Optional<PageDefinition> uiDashboard = application.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.isDashboard()).findAny();
+                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("::Access::View::Page") && d.isDashboard()).findAny();
         assertTrue(uiDashboard.isPresent());
         assertEquals(uiRelation.get(), uiDashboard.get().getDataElement());
         assertTrue(uiDashboard.get().getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
@@ -288,9 +288,9 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         assertTrue(navigationController.isPresent());
         assertEquals(navigationController.get(), application.get().getNavigationController());
         assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")));
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "::" + exposedRelationSingle.getName() + "::NavigationItem")));
         assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")));
+                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "::" + exposedRelationMultiple.getName() + "::NavigationItem")));
 
         final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
         assertTrue(application.isPresent());
@@ -300,9 +300,9 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         assertTrue(uiEntity2.isPresent());
 
         final Optional<PageDefinition> uiDashboard2 = application2.get().getPages().stream()
-                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "#Dashboard") && d.isDashboard()).findAny();
-        assertTrue(uiDashboard2.isPresent());
-        assertNull(uiDashboard2.get().getDataElement());
+                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "::Access::View::Page") && d.isDashboard()).findAny();
+        assertFalse(uiDashboard2.isPresent());
+        // assertNull(uiDashboard2.get().getDataElement());
 
 
         final Optional<Application> application3 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor3))).findAny();
@@ -315,7 +315,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         assertTrue(uiRelation3.isPresent());
 
         final Optional<PageDefinition> uiDashboard3 = application3.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("#Dashboard") && d.isDashboard()).findAny();
+                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("::Access::Table::Page") && d.isDashboard()).findAny();
         assertTrue(uiDashboard3.isPresent());
         assertEquals(uiRelation3.get(), uiDashboard3.get().getDataElement());
 

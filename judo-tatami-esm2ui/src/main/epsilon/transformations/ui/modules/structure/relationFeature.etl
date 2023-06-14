@@ -162,6 +162,7 @@ rule RelationFeatureForm
         guard: s.eContainer != actorType 
 			and not s.isQuery
         	and s.target.isFormDefined()
+        	and s.isCreateSupported()
         	and actorType.getTransferObjects().includes(s.eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::Form::Page");
@@ -180,6 +181,8 @@ rule RelationFeatureTable
         guard: s.eContainer != actorType 
 			and not s.isQuery
         	and s.target.isTableDefined() 
+        	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
+        	and s.upper == -1
         	and actorType.getTransferObjects().includes(s.eContainer)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::Table::Page");

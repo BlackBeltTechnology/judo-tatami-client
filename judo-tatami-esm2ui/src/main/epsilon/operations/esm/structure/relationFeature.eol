@@ -1,7 +1,13 @@
- @cached
+@cached
 operation ESM!esm::structure::RelationFeature fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;
 }
+
+@cached
+operation ESM!esm::structure::RelationFeature isCreateSupported() : Boolean {
+    return esmUtils.isCreateSupported(self);
+}
+
 
 operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::RelationType {
 	if (self.isQuery) {

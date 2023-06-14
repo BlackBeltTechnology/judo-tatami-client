@@ -53,7 +53,7 @@ rule Access
 	                        a.dataType.isKindOf(ESM!TimeType)));
 	
 	    t.isFilterable = s.target.mapping.isDefined();
-	
+	    
 	    actorType.equivalent("Actor").relations.add(t);
 	    log.debug("Create relation " + t.name + " in class type: " + t.target.name);
 }
@@ -161,6 +161,8 @@ rule AccessView
 	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
 	        t.titleAttribute = s.target.view.titleAttribute.getMember().mapAttributeType(s.target.view.titleAttribute.eContainer.equivalent("ClassType"));
 	    }
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
+		t.label = s.target.view.label;
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessView");
         log.debug("Created AccessView [" + t.name + "]");	    
@@ -172,11 +174,13 @@ rule AccessForm
     to t: UI!ui::PageDefinition {
         guard: s.target.isFormDefined() 
         	and actorType.getExposedRelations().includes(s)
+        	and s.isCreateSupported()
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("Access");
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+		t.label = s.target.form.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
         log.debug("Created AccessForm [" + t.name + "]");	    
 }
@@ -187,12 +191,15 @@ rule AccessTable
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
         guard: s.target.isTableDefined()
+        	and s.upper == -1
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("Access");
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;	    
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("Created AccessTable [" + t.name + "]");	    
 }
