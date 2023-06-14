@@ -115,10 +115,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .findAny();
         assertTrue(application.isPresent());
 
-        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream().filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::Form::Page") && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1FormPage.isPresent());
 
-        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action1")).findAny();
+        final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getName().equals("action1")).findAny();
         assertTrue(uiButton1.isPresent());
         assertEquals(2d, uiButton1.get().getCol());
         assertEquals(4d, uiButton1.get().getRow());
@@ -126,7 +126,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiButton1.get().getActionDefinition() instanceof BackActionDefinition);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiButton1.get().getFit());
 
-        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getPageContainer().getName().equals("default") && b.getName().equals("action2")).findAny();
+        final Optional<Button> uiButton2 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getName().equals("action2")).findAny();
         assertTrue(uiButton2.isPresent());
         assertEquals(3d, uiButton2.get().getCol());
         assertEquals(1d, uiButton2.get().getRow());
@@ -325,7 +325,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .findAny();
         assertTrue(application.isPresent());
 
-        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::View::Page") &&  p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
         final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
@@ -398,7 +398,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN, uiGroup14.get().getMainAxisAlignment());
         assertEquals(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.CENTER, uiGroup14.get().getCrossAxisAlignment());
 
-        final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
+        final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::View::Page") && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2ViewPage.isPresent());
         final PageContainer defaultContainer2 = e2ViewPage.get().getContainer();
         final Optional<VisualElement> flexFromView2 = defaultContainer2.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view2.getName())).findAny();
@@ -430,7 +430,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiGroup4.get().getStretch());
 
 
-        final Optional<PageDefinition> e2CreatePage = application.get().getPages().stream().filter(p ->p.getDataElement().getName().equals(access2.getName())).findAny();
+        final Optional<PageDefinition> e2CreatePage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::Form::Page") && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2CreatePage.isPresent());
         final PageContainer defaultContainer3 = e2CreatePage.get().getContainer();
         final Optional<VisualElement> flexFromForm = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(form2.getName())).findAny();
@@ -673,7 +673,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(2, flexFromView2.getChildren().size());
         assertTrue(flexFromView2.getChildren().stream().allMatch(c -> c instanceof Button));
 
-        final Optional<PageDefinition> e3ViewPage = application.get().getPages().stream().filter(p -> p.getDataElement().getName().equals(access3.getName())).findAny();
+        final Optional<PageDefinition> e3ViewPage = application.get().getPages().stream().filter(p ->  p.getName().endsWith("::View::Page") && p.getDataElement().getName().equals(access3.getName())).findAny();
         assertTrue(e3ViewPage.isPresent());
         final PageContainer defaultContainer3 = e3ViewPage.get().getContainer();
         final Optional<VisualElement> flexFromViewOpt3 = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e3.getView().getName())).findAny();
@@ -883,7 +883,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText1.isPresent());
         assertEquals(2d, uiText1.get().getCol());
         assertEquals(4d, uiText1.get().getRow());
-        assertEquals(model.getName() + "." + string.getName(), uiText1.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + string.getName(), uiText1.get().getAttributeType().getDataType().getName());
         assertEquals(stringAttribute2.getName(), uiText1.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiText1.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiText1.get().getFit());
@@ -895,7 +895,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText2.get().isCustomImplementation());
         assertEquals(2d, uiText2.get().getCol());
         assertEquals(6d, uiText2.get().getRow());
-        assertEquals(model.getName() + "." + string.getName(), uiText2.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + string.getName(), uiText2.get().getAttributeType().getDataType().getName());
         assertEquals(stringAttribute4.getName(), uiText2.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiText2.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiText2.get().getFit());
@@ -906,7 +906,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText3.isPresent());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());
-        assertEquals(model.getName() + "." + string.getName(), uiText3.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + string.getName(), uiText3.get().getAttributeType().getDataType().getName());
         assertEquals(stringAttribute1.getName(), uiText3.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiText3.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText3.get().getFit());
@@ -917,7 +917,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText4.isPresent());
         assertEquals(2d, uiText4.get().getCol());
         assertEquals(6d, uiText4.get().getRow());
-        assertEquals(model.getName() + "." + string.getName(), uiText4.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + string.getName(), uiText4.get().getAttributeType().getDataType().getName());
         assertEquals(stringAttribute3.getName(), uiText4.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiText4.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText4.get().getFit());
@@ -929,7 +929,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertFalse(uiNumeric.get().isCustomImplementation());
         assertEquals(3d, uiNumeric.get().getCol());
         assertEquals(1d, uiNumeric.get().getRow());
-        assertEquals(model.getName() + "." + numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());
         assertEquals(numericAttribute.getName(), uiNumeric.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiNumeric.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiNumeric.get().getFit());
@@ -940,7 +940,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiSwitch.isPresent());
         assertEquals(3d, uiSwitch.get().getCol());
         assertEquals(1d, uiSwitch.get().getRow());
-        assertEquals(model.getName() + "." + booleanType.getName(), uiSwitch.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + booleanType.getName(), uiSwitch.get().getAttributeType().getDataType().getName());
         assertEquals(booleanAttribute.getName(), uiSwitch.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiSwitch.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiSwitch.get().getFit());
@@ -952,7 +952,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertFalse(uiTrinaryLogicCombo.get().isCustomImplementation());
         assertEquals(3d, uiTrinaryLogicCombo.get().getCol());
         assertEquals(1d, uiTrinaryLogicCombo.get().getRow());
-        assertEquals(model.getName() + "." + booleanType.getName(), uiTrinaryLogicCombo.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + booleanType.getName(), uiTrinaryLogicCombo.get().getAttributeType().getDataType().getName());
         assertEquals(trinaryLogicAttribute.getName(), uiTrinaryLogicCombo.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiTrinaryLogicCombo.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiTrinaryLogicCombo.get().getFit());
@@ -963,7 +963,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiDateInput.isPresent());
         assertEquals(3d, uiDateInput.get().getCol());
         assertEquals(1d, uiDateInput.get().getRow());
-        assertEquals(model.getName() + "." + dateType.getName(), uiDateInput.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + dateType.getName(), uiDateInput.get().getAttributeType().getDataType().getName());
         assertEquals(dateAttribute.getName(), uiDateInput.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiDateInput.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateInput.get().getFit());
@@ -974,21 +974,21 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiDateTimeInput.isPresent());
         assertEquals(3d, uiDateTimeInput.get().getCol());
         assertEquals(1d, uiDateTimeInput.get().getRow());
-        assertEquals(model.getName() + "." + timestamp.getName(), uiDateTimeInput.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + timestamp.getName(), uiDateTimeInput.get().getAttributeType().getDataType().getName());
         assertEquals(timestampAttribute.getName(), uiDateTimeInput.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiDateTimeInput.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateTimeInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiDateTimeInput.get().getStretch());
 
         final Optional<Flex> uiEnumerationRadioWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
-                .map(f -> (Flex) f).filter(f -> f.getName().endsWith("#LabelWrapper")).findAny();
+                .map(f -> (Flex) f).filter(f -> f.getName().endsWith("::LabelWrapper")).findAny();
         assertTrue(uiEnumerationRadioWrapper.isPresent());
         final Optional<EnumerationRadio> uiEnumerationRadio = uiEnumerationRadioWrapper.get().getChildren().stream().filter(c -> c instanceof EnumerationRadio)
                 .map(f -> (EnumerationRadio) f).filter(f -> f.getName().equals(dataFieldRadio.getName())).findAny();
         assertTrue(uiEnumerationRadio.isPresent());
         assertEquals(3d, uiEnumerationRadio.get().getCol());
         assertEquals(1d, uiEnumerationRadio.get().getRow());
-        assertEquals(model.getName() + "." + enumeration.getName(), uiEnumerationRadio.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + enumeration.getName(), uiEnumerationRadio.get().getAttributeType().getDataType().getName());
         assertEquals(enumerationAttribute1.getName(), uiEnumerationRadio.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiEnumerationRadio.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiEnumerationRadio.get().getFit());
@@ -999,7 +999,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiEnumerationCombo.isPresent());
         assertEquals(3d, uiEnumerationCombo.get().getCol());
         assertEquals(1d, uiEnumerationCombo.get().getRow());
-        assertEquals(model.getName() + "." + enumeration.getName(), uiEnumerationCombo.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + enumeration.getName(), uiEnumerationCombo.get().getAttributeType().getDataType().getName());
         assertEquals(enumerationAttribute2.getName(), uiEnumerationCombo.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiEnumerationCombo.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiEnumerationCombo.get().getFit());
@@ -1010,7 +1010,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiPasswordInput.isPresent());
         assertEquals(3d, uiPasswordInput.get().getCol());
         assertEquals(1d, uiPasswordInput.get().getRow());
-        assertEquals(model.getName() + "." + password.getName(), uiPasswordInput.get().getAttributeType().getDataType().getName());
+        assertEquals(model.getName() + "::" + password.getName(), uiPasswordInput.get().getAttributeType().getDataType().getName());
         assertEquals(passwordAttribute.getName(), uiPasswordInput.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiPasswordInput.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiPasswordInput.get().getFit());
@@ -1242,7 +1242,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .build();
         e2.setMappedEntity(e2);
 
-        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s").withTarget(e2).withUpper(-1).build();
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s").withRelationKind(RelationKind.COMPOSITION).withTarget(e2).withUpper(-1).build();
         relation.setBinding(relation);
 
         useEntityType(e1).withRelations(relation).build();
@@ -1300,7 +1300,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .map(c -> (Flex) c).filter(f -> f.getName().contains("empty::LabelWrapper")).findAny();
         assertTrue(emptyFlexWrapper.isPresent());
         final Optional<Flex> emptyFlex = ((Flex) emptyFlexWrapper.get()).getChildren().stream().filter(c -> c instanceof Flex)
-                .map(c -> (Flex) c).filter(f -> f.getName().contains("empty::Label")).findAny();
+                .map(c -> (Flex) c).filter(f -> f.getName().contains("empty")).findAny();
         assertTrue(emptyFlex.isPresent());
 
         final Optional<Text> text = ((Flex) emptyFlex.get()).getChildren().stream().filter(c -> c instanceof Text)

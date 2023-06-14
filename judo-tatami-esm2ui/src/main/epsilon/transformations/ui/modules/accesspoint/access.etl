@@ -149,7 +149,7 @@ rule AccessView
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("View");
+	    t.name = s.fqName.anchor("Access::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("Access");
 
@@ -173,7 +173,7 @@ rule AccessForm
         guard: s.target.isFormDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Form");
+	    t.name = s.fqName.anchor("Access::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("Access");
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
@@ -189,7 +189,7 @@ rule AccessTable
         guard: s.target.isTableDefined()
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Table");
+	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("Access");
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;	    
