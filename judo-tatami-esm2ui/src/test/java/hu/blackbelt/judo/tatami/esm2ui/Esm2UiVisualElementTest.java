@@ -1292,19 +1292,19 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
         final PageContainer defaultContainer = e1ViewPage.get().getContainer();
-        final Optional<VisualElement> flexFromViewOpt = defaultContainer.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
+        final Optional<VisualElement> flexFromViewOpt = defaultContainer.getChildren().stream().filter(c -> c instanceof Flex && c.getName().contains(e1.getView().getName())).findAny();
         assertTrue(flexFromViewOpt.isPresent());
         Flex flexFromView = (Flex) flexFromViewOpt.get();
 
         final Optional<Flex> emptyFlexWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
-                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty#LabelWrapper")).findAny();
+                .map(c -> (Flex) c).filter(f -> f.getName().contains("empty::LabelWrapper")).findAny();
         assertTrue(emptyFlexWrapper.isPresent());
         final Optional<Flex> emptyFlex = ((Flex) emptyFlexWrapper.get()).getChildren().stream().filter(c -> c instanceof Flex)
-                .map(c -> (Flex) c).filter(f -> f.getName().equals("empty")).findAny();
+                .map(c -> (Flex) c).filter(f -> f.getName().contains("empty::Label")).findAny();
         assertTrue(emptyFlex.isPresent());
 
         final Optional<Text> text = ((Flex) emptyFlex.get()).getChildren().stream().filter(c -> c instanceof Text)
-                .map(c -> (Text) c).filter(t -> t.getText().equals("Table has no columns.")).findAny();
+                .map(c -> (Text) c).filter(t -> t.getText().equals("No columns.")).findAny();
         assertTrue(text.isPresent());
     }
 }

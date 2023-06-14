@@ -336,7 +336,23 @@ rule TabularReferenceFieldTargetDefinedTable
 				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
-				and s.columns.select(c | not c.isQueryComponent()).size() > 0
+				and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0
+
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName);
+    	t.sourceId = s.getID();
+
+	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
 
     	s.eContainer.uiContainer().children.add(t);
         t.setVisualProperties(s);
@@ -348,16 +364,53 @@ rule TabularReferenceFieldTargetDefinedTable
 }
 
 @greedy
+rule TabularReferenceFieldRelationDefinedTable
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Table 
+    extends TabularTable {
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and not s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()
+				and not s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == -1
+				and s.columns.select(c | not c.isQueryComponent()).size() > 0
+
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+    	s.eContainer.uiContainer().children.add(t);
+        t.setVisualProperties(s);
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable");
+    	t.name = s.fqName() + "::table::table";
+
+        log.debug("TabularReferenceFieldRelationDefinedTable: " + t.name);        	
+}
+
+
+@greedy
 rule TabularReferenceFieldTargetDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Link 
-    extends TabularLink {
+    to t: UI!ui::Link {
 		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 				and not s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
-				and s.columns.select(c | not c.isQueryComponent()).size() > 0
+				and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0
+
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName);
+    	t.sourceId = s.getID();
+
+	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+	        t.parts.add(col);
+	    }
 
     	s.eContainer.uiContainer().children.add(t);
         t.setVisualProperties(s);
@@ -365,24 +418,47 @@ rule TabularReferenceFieldTargetDefinedLink
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink");
     	t.name = s.fqName() + "::table::link";
 
-        log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);    
-    	
+        log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);        	
+}
+
+@greedy
+rule TabularReferenceFieldRelationDefinedLink
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Link 
+    extends TabularLink {
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and not s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()
+				and not s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == 1
+				and s.columns.select(c | not c.isQueryComponent()).size() > 0
+
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+    	s.eContainer.uiContainer().children.add(t);
+        t.setVisualProperties(s);
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedLink");
+    	t.name = s.fqName() + "::table::link";
+
+        log.debug("TabularReferenceFieldRelationDefinedLink: " + t.name);        	
 }
 
 
 @greedy
-rule TabularReferenceFieldTargetDefinedEmpty
+rule TabularReferenceFieldEmpty
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Text {
 		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 				and not s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()
-				and s.targetDefinedTabular
-				and s.columns.select(c | not c.isQueryComponent()).size() == 0
+				and ((not s.targetDefinedTabular and s.columns.select(c | not c.isQueryComponent()).size() == 0)
+						or (not s.targetDefinedTabular and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() = 0))
 
     	s.eContainer.uiContainer().children.add(t);
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedEmpty");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/not s.targetDefinedTabular");
         t.name = s.fqName() + "::table::placeholder";
         if (t.isLabeled() or t.hasIcon()) {
             return t.wrapAndLabelVisualElement();
@@ -390,5 +466,5 @@ rule TabularReferenceFieldTargetDefinedEmpty
         t.setVisualProperties(s);
         t.text = "No columns.";
     	
-        log.debug("TabularReferenceFieldTargetDefinedEmpty: " + t.name);   	
+        log.debug("not s.targetDefinedTabular: " + t.name);   	
 }
