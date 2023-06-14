@@ -3,3 +3,7 @@ operation ESM!esm::accesspoint::Access fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;
 }
 
+@cached
+operation ESM!esm::accesspoint::Access isCreateSupported() : Boolean {
+    return esmUtils.isCreateSupported(self);
+}

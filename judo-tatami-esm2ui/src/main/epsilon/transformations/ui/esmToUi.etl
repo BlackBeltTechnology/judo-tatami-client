@@ -59,11 +59,26 @@ pre {
 
 post {
 
+	for (tr in actorType.getTransferObjects()) {
+		tr.addMissedInheritedElements();
+	}
+
 	var application = actorType.equivalent("Application");
 	
 	for (pageDefinition : UI!ui::PageDefinition in application.pages) {
         pageDefinition.calculateActions();
     }
+
+/*
+	// Remove empty dataelements
+	for (transfer in application.dataElements.select(t | not t.isActor and not t.isPrincipal).asSet()) {
+		if (transfer.attributes.size() == 0 
+			and transfer.relations.size() == 0
+			and transfer.operations.size() == 0) {
+			application.dataElements.remove(transfer);
+		}
+    }
+*/
 
 	var navigation = actorType.equivalent("NavigationController");
     navigation.addMissingIcons();

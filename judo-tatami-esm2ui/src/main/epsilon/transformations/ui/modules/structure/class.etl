@@ -38,26 +38,10 @@ rule ClassType
 	    }
 	
 	    actorType.equivalent("Application").dataElements.add(t);
-	    t.isPrincipal = (s.actorType.isDefined() and s.actorType == actorType and s == actorType.principal);
-	    t.setPackageNameTokens(s);
 	    
+	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
+	    //t.isPrincipal = (s.actorType.isDefined() and s.actorType == actorType and s == actorType.principal);
 
-		/*
-		var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
-    	for (attribute in inheritedAttributes) {
-    		t.attributes.add(attribute.equivalentWithPrefix("CloneAttributeType", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
-    	}
-
-		var inheritedRelations = s.getAllRelations().select(r | not r.isQuery).excludingAll(s.relations);		
-	    for (relation in inheritedRelations) {
-    		t.relations.add(relation.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + relation.getId() + ")/RelationType", t.getId()));
-		}
-
-		var inheritedOperations = s.getAllOperations().select(o | not o.hasQueryParameters()).excludingAll(s.operations);		
-	    for (op in inheritedOperations) {
-    		t.operations.add(op.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + op.getId() + ")/OperationType", t.getId()));
-		}
-		*/
 	
 	    log.debug("Create class type: " + t.name);
 

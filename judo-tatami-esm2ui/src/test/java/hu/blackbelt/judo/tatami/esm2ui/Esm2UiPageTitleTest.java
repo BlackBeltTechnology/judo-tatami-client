@@ -124,11 +124,11 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(4, pages.size());
+        assertEquals(3, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("#Table")).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("#Form")).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -216,11 +216,11 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(4, pages.size());
+        assertEquals(3, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("#Table")).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("#Form")).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -291,9 +291,9 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(2, pages.size());
+        assertEquals(1, pages.size());
 
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("#View")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(viewPage.isPresent());
 
