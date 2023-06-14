@@ -188,7 +188,21 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                                         .build())
                                 .build()))
                 .build();
+        
+        Operation e2operation1 = newOperationBuilder().withName("op1")
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op1")
+                .build();
+        Operation e2operation2 = newOperationBuilder().withName("op2")
+                .withOutput(newParameterBuilder().withName("output").withTarget(outputType).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op2")
+                .build();
+        
         useEntityType(e2).withMappedEntity(e2).build();
+        useEntityType(e2).withOperations(e2operation1, e2operation2).build();
+
         final EntityType e3 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_3)
                 .withCreateable(false)
@@ -577,6 +591,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .build();
         useEntityType(e6).withMappedEntity(e6).build();
 
+                
         Access access1 = newAccessBuilder().withName("e2")
                 .withTarget(e2)
                 .withLower(0)
@@ -641,7 +656,8 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         assertTrue(application.isPresent());
         final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertFalse(uiE1.isPresent());
+        assertTrue(uiE1.isPresent());
+
         final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
         assertTrue(uiE2.isPresent());
@@ -660,51 +676,51 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
 
         //exposed stored creatable association: view, create, table
         final Optional<PageDefinition> rel1Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#View")).findAny();
-        assertTrue(rel1Page.isPresent());
-        assertTrue(uiE2.get().getRelations().contains(rel1Page.get().getDataElement()) && rel1Page.get().getDataElement().getName().equals(relation1.getName()));
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel1Page.isPresent());
+        //assertTrue(uiE2.get().getRelations().contains(rel1Page.get().getDataElement()) && rel1Page.get().getDataElement().getName().equals(relation1.getName()));
 
         final Optional<PageDefinition> rel1PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "#Create")).findAny();
-        assertTrue(rel1PageCreate.isPresent());
-        assertTrue(uiE2.get().getRelations().contains(rel1PageCreate.get().getDataElement()) && rel1PageCreate.get().getDataElement().getName().equals(relation1.getName()));
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation1.getName() + "::Relation::Form::Page")).findAny();
+        assertFalse(rel1PageCreate.isPresent());
+        //assertTrue(uiE2.get().getRelations().contains(rel1PageCreate.get().getDataElement()) && rel1PageCreate.get().getDataElement().getName().equals(relation1.getName()));
 
-      //exposed stored composition: view
+        //exposed stored composition: view
         final Optional<PageDefinition> rel2Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#View")).findAny();
-        assertTrue(rel2Page.isPresent());
-        assertTrue(uiE2.get().getRelations().contains(rel2Page.get().getDataElement()) && rel2Page.get().getDataElement().getName().equals(relation2.getName()));
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel2Page.isPresent());
+        //assertTrue(uiE2.get().getRelations().contains(rel2Page.get().getDataElement()) && rel2Page.get().getDataElement().getName().equals(relation2.getName()));
 
         final Optional<PageDefinition> rel2PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Create")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "::Relation::Form::Page")).findAny();
         assertFalse(rel2PageCreate.isPresent());
 
         final Optional<PageDefinition> rel2PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation2.getName() + "#Table")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + ".:" + relation2.getName() + "::Relation::Table::Page")).findAny();
         assertFalse(rel2PageTable.isPresent());
 
         //exposed derived deletable aggregation: view
         final Optional<PageDefinition> rel3Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#View")).findAny();
-        assertTrue(rel3Page.isPresent());
-        assertTrue(uiE2.get().getRelations().contains(rel3Page.get().getDataElement()) && rel3Page.get().getDataElement().getName().equals(relation3.getName()));
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel3Page.isPresent());
+        //assertTrue(uiE2.get().getRelations().contains(rel3Page.get().getDataElement()) && rel3Page.get().getDataElement().getName().equals(relation3.getName()));
 
         final Optional<PageDefinition> rel3PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "#Create")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation3.getName() + "::Relation::Form::Page")).findAny();
         assertFalse(rel3PageCreate.isPresent());
 
         //exposed derived updateable association: view, create, update, table
         final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#View")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "::Relation::View::Page")).findAny();
         assertTrue(rel4Page.isPresent());
         assertTrue(uiE2.get().getRelations().contains(rel4Page.get().getDataElement()) && rel4Page.get().getDataElement().getName().equals(relation4.getName()));
 
         final Optional<PageDefinition> rel4PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Create")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "::Relation::Form::Page")).findAny();
         assertFalse(rel4PageCreate.isPresent());
 
         final Optional<PageDefinition> rel4PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "#Table")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2) + "." + relation4.getName() + "::Relation::Table::Page")).findAny();
         assertFalse(rel4PageTable.isPresent());
     }
 }

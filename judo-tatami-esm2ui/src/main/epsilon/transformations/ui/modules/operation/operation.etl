@@ -624,6 +624,7 @@ rule OperationUnmappedInputPageDefinition
 	    t.dataElement = s.input.target.equivalent("ClassType");
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.label = s.input.target.form.label;
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 
 }
@@ -642,6 +643,7 @@ rule OperationMappedInputPageDefinition
 	    t.dataElement = s.input.target.equivalent("ClassType");	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.label = s.input.target.table.label;
         log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
 
 }
@@ -665,6 +667,8 @@ rule OperationOutputPageDefinition
 	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
 	        t.titleAttribute = s.output.target.view.titleAttribute.getMember().mapAttributeType(s.output.target.view.titleAttribute.eContainer.equivalent("ClassType"));
 	    }
+	    
+	    t.label = s.output.target.view.label;
 	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");	    

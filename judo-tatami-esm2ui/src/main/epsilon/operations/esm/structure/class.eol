@@ -56,7 +56,7 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
 	transfers.addAll(relations.collect(r | r.target));
 	transfers.addAll(operations.select(o | o.input.isDefined()).collect(o | o.input.target));
 	transfers.addAll(operations.select(o | o.output.isDefined()).collect(o | o.output.target));
-	transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations().collect(g | g.target)).flatten());
+	// transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations().collect(g | g.target)).flatten());
 	collectedTransferObjects.addAll(transfers);
 	collectedTransferObjects.addAll(operations
 	        .collect(o | o.faults).flatten()
@@ -211,3 +211,29 @@ operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structur
     }
 }
 
+
+operation ESM!esm::structure::TransferObjectType addMissedInheritedElements() {
+	var t = self.equivalent("ClassType");
+	var s = self;
+
+	var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
+	for (attribute in inheritedAttributes) {
+		if (not t.attributes.exists(a | a.name == attribute.name)) {
+			t.attributes.add(attribute.equivalentWithPrefix("CloneAttributeType", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
+		}
+	}
+
+	var inheritedRelations = s.getAllRelations().select(r | not r.isQuery).excludingAll(s.relations);		
+    for (relation in inheritedRelations) {
+		if (not t.relations.exists(r | r.name == relation.name)) {
+			t.relations.add(relation.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + relation.getId() + ")/RelationType", t.getId()));
+		}
+	}
+
+	var inheritedOperations = s.getAllOperations().select(o | not o.hasQueryParameters()).excludingAll(s.operations);		
+    for (op in inheritedOperations) {
+		if (not t.operations.exists(o | o.name == op.name)) {
+			t.operations.add(op.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + op.getId() + ")/OperationType", t.getId()));
+		}
+	}
+}

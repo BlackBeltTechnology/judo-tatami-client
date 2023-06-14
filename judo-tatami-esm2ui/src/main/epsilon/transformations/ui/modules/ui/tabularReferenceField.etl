@@ -363,7 +363,10 @@ rule TabularReferenceFieldTargetDefinedTable
 
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
-    	t.name = s.fqName() + "::table::table";
+    	t.name = s.name; //s.fqName() + "::table::table";
+	    if (s.smallTable) {
+	        t.isSmallTable = true;
+	    }
 
         log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);        	
 }
@@ -391,7 +394,10 @@ rule TabularReferenceFieldRelationDefinedTable
 
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable");
-    	t.name = s.fqName() + "::table::table";
+    	t.name = s.name; // s.fqName() + "::table::table";
+	    if (s.smallTable) {
+	        t.isSmallTable = true;
+	    }
 
         log.debug("TabularReferenceFieldRelationDefinedTable: " + t.name);        	
 }
