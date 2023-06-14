@@ -28,7 +28,6 @@ rule DividerVisualElement
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }
-    	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement");
 	    t.sourceId = s.getID();

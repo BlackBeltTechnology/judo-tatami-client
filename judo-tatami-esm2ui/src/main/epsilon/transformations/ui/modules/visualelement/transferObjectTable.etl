@@ -4,9 +4,8 @@ rule TransferObjectTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
         guard: actorType.getTransferObjects().includes(s.eContainer)
-	    	and s.columns.select(c | not c.isQueryComponent()).size() > 0
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable");
-    	t.name = s.fqName() + "::table"; 
+    	t.name = s.fqName(); // + "::table"; 
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
 	    log.debug("TransferObjectTable: " + t.name);
@@ -112,25 +111,45 @@ operation ESM!esm::ui::TransferObjectTable setPropertiesOfLinkAndTable(element :
 rule TransferObjectTableTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t:  UI!ui::Table 
-    extends TabularTable {
+    extends TabularTable {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
-    	t.name = s.fqName() + "::table::table";
+    	//t.name = s.fqName() + "::table::table";
+ 		t.name = s.name;
+    	
 }
 
+@lazy
+rule TransferObjectTableEmpty
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Text {
+	    t.col = applicationColumns.asReal();
+	    t.label = s.label;
+	    t.createIconForLabeledElement(s.iconName);
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableEmpty");
+        // t.name = s.fqName() + "::table::placeholder";
+ 		t.name = s.name;
+
+        t.text = "No columns.";
+    	
+        log.debug("TransferObjectTableEmpty: " + t.name);   	
+}
 @lazy
 rule TransferObjectTableVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableVisualElement");
-    	t.name = s.fqName() + "::table::root";
+    	// t.name = s.fqName() + "::table::root";
+ 		t.name = s.name;
 	    t.direction = UI!Axis#VERTICAL;
 	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
 
 	    if (s.eContainer.isTableDefined()) {
-	        var table = s.equivalent("TransferObjectTableTable"); // target.table.createTableFromTransferObjectTable(application, relation, page);
-	        t.children.add(table);
+			t.children.add(s.equivalent("TransferObjectTableTable"));        
+	    } else {
+	        t.children.add(s.equivalent("TransferObjectTableEmpty"));
 	    }
 
         log.debug("TransferObjectTableVisualElement: " + t.name);

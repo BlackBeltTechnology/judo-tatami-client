@@ -1,0 +1,26 @@
+/*
+operation ESM!esm::ui::Icon createIconImageFromIcon(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::IconImage {
+    var ret : UI!ui::IconImage = new UI!ui::IconImage();
+    ret.setVisualProperties(self, application, page);
+    ret.sourceId = self.getID();
+
+    return ret;
+}
+
+operation ESM!esm::ui::Icon map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::IconImage {
+    return self.createIconImageFromIcon(application, page);
+}
+*/
+
+
+rule IconVisualElement
+    transform s: ESM!esm::ui::Icon
+    to t: UI!ui::IconImage {
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconVisualElement");
+	    t.sourceId = s.getID();
+        log.debug("IconVisualElement: " + t.name);    
+}
+

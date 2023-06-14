@@ -1,9 +1,10 @@
 @greedy
 @primary
+@lazy
 rule ClassType
     transform s: ESM!esm::structure::Class
     to t: UI!ui::data::ClassType {
-		guard: actorType.getTransferObjects().includes(s)
+//		guard: actorType.getTransferObjects().includes(s)
 		
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ClassType");
 
@@ -38,11 +39,12 @@ rule ClassType
 	
 	    actorType.equivalent("Application").dataElements.add(t);
 	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
-	
+	    
 
+		/*
 		var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
     	for (attribute in inheritedAttributes) {
-    		t.attributes.add(attribute.equivalentWithPrefix("CloneAttribute", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
+    		t.attributes.add(attribute.equivalentWithPrefix("CloneAttributeType", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
     	}
 
 		var inheritedRelations = s.getAllRelations().select(r | not r.isQuery).excludingAll(s.relations);		
@@ -54,6 +56,7 @@ rule ClassType
 	    for (op in inheritedOperations) {
     		t.operations.add(op.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + op.getId() + ")/OperationType", t.getId()));
 		}
+		*/
 	
 	    log.debug("Create class type: " + t.name);
 

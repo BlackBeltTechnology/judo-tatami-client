@@ -52,6 +52,10 @@ rule AbstractOperationType
 	        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
 	        type.name = s.output.name;
 	        var targetClass = s.output.target.equivalent("ClassType");
+	        if (targetClass.isUndefined()) {
+		        log.error("----------->" + s.output.target.name);
+	        }
+
 	        type.isCollection = (s.output.upper > 1 or s.output.upper == -1);
 	        type.isOptional = (s.output.lower == 0);
 	        type.target = targetClass;
@@ -90,7 +94,6 @@ rule OperationType
     to t: UI!ui::data::OperationType
     extends AbstractOperationType {
 		guard: actorType.getTransferObjects().includes(s.eContainer) 
-				and actorType.getOperations().includes(s)
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
         s.eContainer.equivalent("ClassType").operations.add(t);
@@ -667,3 +670,4 @@ rule OperationOutputPageDefinition
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");	    
 
 }
+
