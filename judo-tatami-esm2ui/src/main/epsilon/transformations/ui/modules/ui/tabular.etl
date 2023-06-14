@@ -33,7 +33,7 @@ rule TabularLink
         t.row = 12d;
     	 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
+		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
 	        //var col = column.equivalent("TableColumn");
 	        t.parts.add(col);
 	        if (col.attributeType.isFilterable) {
