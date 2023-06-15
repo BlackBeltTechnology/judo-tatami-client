@@ -48,8 +48,7 @@ rule TabularReferenceFieldButton
 @greedy
 rule TabularReferenceFieldTargetDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Table 
-    extends TabularTable {
+    to t: UI!ui::Table {
 		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
 				and not s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()

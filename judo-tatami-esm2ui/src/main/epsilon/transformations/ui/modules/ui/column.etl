@@ -5,7 +5,8 @@ rule TableColumn
 
 	    //s.eContainer().equivalent("TransferObjectTableTable").columns.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableColumn");
-    	t.name = s.fqName() + "::table::column";
+    	//t.name = s.fqName() + "::table::column";
+    	t.name = s.name;
     	t.col = 2d;
 	    t.row = 1d;
 	    t.format = "%s";

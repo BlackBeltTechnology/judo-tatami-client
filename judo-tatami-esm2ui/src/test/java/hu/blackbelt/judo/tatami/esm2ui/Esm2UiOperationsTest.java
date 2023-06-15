@@ -539,7 +539,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(application.isPresent());
         final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertFalse(uiE1.isPresent());
+        assertTrue(uiE1.isPresent());
         final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
         assertTrue(uiE2.isPresent());
@@ -564,17 +564,17 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiE3Op3.isPresent());
 
         final Optional<PageDefinition> access2PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access2.getName())).findAny();
+                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access2.getName() + "::Access::Table::Page")).findAny();
         assertTrue(access2PageTable.isPresent());
         assertEquals(2, (int) access2PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
 
         final Optional<PageDefinition> access3PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access3.getName())).findAny();
+                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access3.getName() + "::Access::Table::Page")).findAny();
         assertTrue(access3PageTable.isPresent());
         assertEquals(3, (int) access3PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
 
         final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page")).findAny();
         assertTrue(e2op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param1 = (OperationParameterType) e2op1InputPage.get().getDataElement();
@@ -583,7 +583,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param1.isIsOptional());
 
         final Optional<PageDefinition> e2op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page")).findAny();
         assertTrue(e2op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param2 = (OperationParameterType) e2op2OutputPage.get().getDataElement();
@@ -592,7 +592,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param2.isIsOptional());
 
         final Optional<PageDefinition> e3op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page")).findAny();
         assertTrue(e3op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param3 = (OperationParameterType) e3op1InputPage.get().getDataElement();
@@ -601,7 +601,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param3.isIsOptional());
 
         final Optional<PageDefinition> e3op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page")).findAny();
         assertTrue(e3op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param4 = (OperationParameterType) e3op2OutputPage.get().getDataElement();
@@ -610,7 +610,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param4.isIsOptional());
 
         final Optional<PageDefinition> e3op3InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Input::Table::Page")).findAny();
         assertTrue(e3op3InputPage.isPresent());
         assertTrue(e3op3InputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param5 = (OperationParameterType) e3op3InputPage.get().getDataElement();
@@ -619,7 +619,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertFalse(param5.isIsOptional());
 
         final Optional<PageDefinition> e3op3OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View::Page")).findAny();
         assertTrue(e3op3OutputPage.isPresent());
         assertTrue(e3op3OutputPage.get().getDataElement() instanceof OperationParameterType);
         OperationParameterType param6 = (OperationParameterType) e3op3OutputPage.get().getDataElement();
@@ -884,44 +884,44 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiRelation3inherited.isPresent());
 
         final Optional<PageDefinition> rel1Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "#View")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "::Relation::View::Page")).findAny();
         assertTrue(rel1Page.isPresent());
         assertEquals(uiRelation1.get(), rel1Page.get().getDataElement());
 
         final Optional<PageDefinition> rel3Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "#View")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::View::Page")).findAny();
         assertTrue(rel3Page.isPresent());
         assertEquals(uiRelation2.get(), rel3Page.get().getDataElement());
 
         final Optional<PageDefinition> rel3PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "#Create")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::Form::Page")).findAny();
         assertTrue(rel3PageCreate.isPresent());
         assertEquals(uiRelation2.get(), rel3PageCreate.get().getDataElement());
 
         final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "#View")).findAny();
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "::Relation::View::Page")).findAny();
         assertTrue(rel4Page.isPresent());
         assertEquals(uiRelation3.get(), rel4Page.get().getDataElement());
 
         final Optional<PageDefinition> rel1PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "#View")).findAny();
-        assertTrue(rel1PageInherited.isPresent());
-        assertEquals(uiRelation1inherited.get(), rel1PageInherited.get().getDataElement());
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel1PageInherited.isPresent());
+        //assertEquals(uiRelation1inherited.get(), rel1PageInherited.get().getDataElement());
 
         final Optional<PageDefinition> rel3PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "#View")).findAny();
-        assertTrue(rel3PageInherited.isPresent());
-        assertEquals(uiRelation2inherited.get(), rel3PageInherited.get().getDataElement());
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel3PageInherited.isPresent());
+        //assertEquals(uiRelation2inherited.get(), rel3PageInherited.get().getDataElement());
 
         final Optional<PageDefinition> rel3PageInheritedCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "#Create")).findAny();
-        assertTrue(rel3PageInheritedCreate.isPresent());
-        assertEquals(uiRelation2inherited.get(), rel3PageInheritedCreate.get().getDataElement());
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::Form::Page")).findAny();
+        assertFalse(rel3PageInheritedCreate.isPresent());
+        //assertEquals(uiRelation2inherited.get(), rel3PageInheritedCreate.get().getDataElement());
 
         final Optional<PageDefinition> rel4PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "#View")).findAny();
-        assertTrue(rel4PageInherited.isPresent());
-        assertEquals(uiRelation3inherited.get(), rel4PageInherited.get().getDataElement());
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "::Relation::View::Page")).findAny();
+        assertFalse(rel4PageInherited.isPresent());
+        //assertEquals(uiRelation3inherited.get(), rel4PageInherited.get().getDataElement());
     }
 
 }

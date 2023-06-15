@@ -741,7 +741,7 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertFalse(uiE1.isPresent());
+        assertTrue(uiE1.isPresent());
     }
 
     @Test
