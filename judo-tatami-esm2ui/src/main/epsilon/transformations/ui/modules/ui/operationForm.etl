@@ -48,7 +48,7 @@ rule OperationUnmappedInputPageDefinition
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Form");	    
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
 
 	    t.container = op.input.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = uiOp.input;	    
@@ -74,7 +74,7 @@ rule OperationMappedInputPageDefinition
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Table");	    
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Table");	    
 	    t.container = op.input.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = uiOp.input;
 	       
@@ -98,7 +98,7 @@ rule OperationOutputPageDefinition
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("View	");	    
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Output::View");	    
 	    
 	    t.container = op.output.target.view.equivalent("TransferObjectView");
 	    t.dataElement = uiOp.output;
