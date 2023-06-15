@@ -8,6 +8,7 @@ import "modules/structure/relationFeature.etl";
 import "modules/structure/referenceTypedElement.etl";
 
 import "modules/operation/operation.etl";
+import "modules/operation/parameter.etl";
 
 import "modules/type/measuredType.etl";
 import "modules/type/dataType.etl";
