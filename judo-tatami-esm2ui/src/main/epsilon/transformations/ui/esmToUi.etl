@@ -80,6 +80,10 @@ post {
 		}
     }
 */
+	// Remove abstract dataelements
+//	for (transfer in application.dataElements.select(t | t.~isAbstract).asSet()) {
+//		application.dataElements.remove(transfer);
+//    }
 
 	var navigation = actorType.equivalent("NavigationController");
     navigation.addMissingIcons();

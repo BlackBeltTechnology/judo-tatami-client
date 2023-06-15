@@ -347,7 +347,7 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
 	            t.filters.add(col.createFilter());
@@ -423,7 +423,7 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentWithPrefix("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
 	        t.parts.add(col);
 	    }
 

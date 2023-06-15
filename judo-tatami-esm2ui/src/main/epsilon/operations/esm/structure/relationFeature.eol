@@ -22,7 +22,7 @@ operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : 
 	} else if (originalClassType <> targetClassType) {
 		relation = targetClassType.relations.selectOne(r | r.name = self.name);
 		if (relation.isUndefined()) {
-			relation =  self.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + self.getId() + ")/RelationType", targetClassType.getId());
+			relation =  self.equivalentDiscriminated("CloneRelationType", actorType.name + "/(esm/" + self.getId() + ")/RelationType", targetClassType.getId());
 			if (relation.isUndefined()) {
 				throw "Could not create relation: " + self.name + " in " + targetClassType?.name;
 			}

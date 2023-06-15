@@ -29,6 +29,41 @@ operation ESM!esm::`operation`::Operation getTransferObjects() : Set {
 */
 
 
+operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI!ui::data::ClassType) {
+	var t = self.mapOperationType(targetClassType);
+	var s = self;
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	
+	if (targetClassType.isUndefined() or targetClassType == originalClassType) {
+	    if (s.input.isDefined() and t.input.isUndefined()) {
+	        t.input = s.input.equivalent("OperationInputParameterType");        
+	    }
+	
+	    if (s.output.isDefined() and t.output.isUndefined()) {
+	        t.output = s.output.equivalent("OperationOutputParameterType");        
+	    }
+	
+	    for (f in s.faults) {
+			if (not t.faults.exists(a | a.name == f.name)) {
+	        	t.faults.add(f.equivalent("OperationFaultParameterType"));
+        	}
+	    }		
+	} else {
+	    if (s.input.isDefined() and t.input.isUndefined()) {
+	        t.input = s.input.equivalentDiscriminated("OperationInputParameterType", actorType.name + "/(esm/" + s.input.getId() + ")/OperationInputParameterType", targetClassType.getId());        
+	    }
+	
+	    if (s.output.isDefined() and t.output.isUndefined()) {
+	        t.output = s.output.equivalentDiscriminated("OperationOutputParameterType", actorType.name + "/(esm/" + s.output.getId() + ")/OperationOutputParameterType", targetClassType.getId());        
+	    }
+	
+	    for (f in s.faults) {
+			if (not t.faults.exists(a | a.name == f.name)) {
+		        t.faults.add(f.equivalentDiscriminated("OperationFaultParameterType", actorType.name + "/(esm/" + f.getId() + ")/OperationOutputParameterType", targetClassType.getId()));
+	        }
+	    }	
+	}
+}
 
 operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::OperationType {
 	var originalClassType = self.eContainer.equivalent("ClassType");
@@ -38,11 +73,12 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 	} else if (originalClassType <> targetClassType) {
 		`operation` = targetClassType.operations.selectOne(r | r.name = self.name);
 		if (`operation`.isUndefined()) {
-			`operation` =  self.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", targetClassType.getId());
+			`operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", targetClassType.getId());
 			if (`operation`.isUndefined()) {
 				throw "Could not create operations: " + self.name + " in " + targetClassType?.name;
 			}
 			targetClassType.operations.add(`operation`);
+			self.mapParameterTypes(targetClassType);
 		}
 	} else {
 		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
@@ -53,5 +89,6 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 	if (`operation`.isUndefined()) {
 		throw "Could not find operations: " + self.name + " in " + targetClassType?.name;
 	}
+	
     return `operation`;
 }
