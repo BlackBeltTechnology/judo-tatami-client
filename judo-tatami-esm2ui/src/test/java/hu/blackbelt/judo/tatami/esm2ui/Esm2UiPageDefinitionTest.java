@@ -31,6 +31,8 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
+
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
@@ -189,19 +191,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                                 .build()))
                 .build();
         
-        Operation e2operation1 = newOperationBuilder().withName("op1")
-                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withUpper(-1).build())
-                .withInherited(newInheritedOperationReferenceBuilder().build())
-                .withBinding("op1")
-                .build();
-        Operation e2operation2 = newOperationBuilder().withName("op2")
-                .withOutput(newParameterBuilder().withName("output").withTarget(outputType).withUpper(-1).build())
-                .withInherited(newInheritedOperationReferenceBuilder().build())
-                .withBinding("op2")
-                .build();
-        
         useEntityType(e2).withMappedEntity(e2).build();
-        useEntityType(e2).withOperations(e2operation1, e2operation2).build();
 
         final EntityType e3 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_3)
@@ -252,7 +242,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .build();
 
         useActorType(actor).withAccesses(access2, access3).build();
-
+        
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, e1, e2, e3, inputType, outputType, str).build();
 
@@ -265,7 +255,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         assertTrue(application.isPresent());
         final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertFalse(uiE1.isPresent());
+        assertTrue(uiE1.isPresent());
         final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
         assertTrue(uiE2.isPresent());
@@ -274,37 +264,37 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         assertTrue(uiE3.isPresent());
 
         final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Table")).findAny();
         assertTrue(e2op1InputPage.isPresent());
         assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e2op1InputPage.get().getDataElement().eContainer().eContainer().equals(uiE2.get()));
 
         final Optional<PageDefinition> e2op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::View")).findAny();
         assertTrue(e2op2OutputPage.isPresent());
         assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e2op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE2.get()));
 
         final Optional<PageDefinition> e3op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Table")).findAny();
         assertTrue(e3op1InputPage.isPresent());
         assertTrue(e3op1InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op1InputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
 
         final Optional<PageDefinition> e3op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::View")).findAny();
         assertTrue(e3op2OutputPage.isPresent());
         assertTrue(e3op2OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op2OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
 
         final Optional<PageDefinition> e3op3InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Table")).findAny();
         assertTrue(e3op3InputPage.isPresent());
         assertTrue(e3op3InputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op3InputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));
 
         final Optional<PageDefinition> e3op3OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName())).findAny();
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::View")).findAny();
         assertTrue(e3op3OutputPage.isPresent());
         assertTrue(e3op3OutputPage.get().getDataElement() instanceof OperationParameterType);
         assertTrue(e3op3OutputPage.get().getDataElement().eContainer().eContainer().equals(uiE3.get()));

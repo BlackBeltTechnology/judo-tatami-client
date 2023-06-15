@@ -10,33 +10,20 @@ rule AbstractOperationType
 	        t.operationType = UI!ui::data::OperationTypeEnum#MAPPED;
 	    } else if (s.operationType == ESM!esm::`operation`::OperationType#STATIC) {
 	        t.operationType = UI!ui::data::OperationTypeEnum#STATIC;
-	    }
-		
-	    if (s.input.isDefined()) {
-	        t.input = s.input.equivalent("OperationInputParameterType");
-	    }
-	
-	    if (s.output.isDefined()) {
-	        t.output = s.output.equivalent("OperationOutputParameterType");
-	    }
-	
-        for (f in s.faults) {
-            t.faults.add(f.equivalent("OperationFaultParameterType"));
-        }
-	
+	    }		
         log.debug("Created OperationType [" + s.name + "] into [" + s.eContainer.name + "]");
 }
 
 
-@greedy
 rule OperationType
 	transform s: ESM!esm::`operation`::Operation
     to t: UI!ui::data::OperationType
     extends AbstractOperationType {
-		guard: actorType.getTransferObjects().includes(s.eContainer) 
+//		guard: actorType.getTransferObjects().includes(s.eContainer) 
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationType");
         s.eContainer.equivalent("ClassType").operations.add(t);
+		s.mapParameterTypes(null);
         log.debug("Created OperationType [" + s.name + "] into [" + s.eContainer.name + "]");
 
 }
@@ -730,6 +717,7 @@ operation ESM!esm::`operation`::Operation createOperationTypeForClass(applicatio
 }
 
 
+/*
 @greedy
 rule OperationUnmappedInputPageDefinition
 	transform s: ESM!esm::`operation`::Operation
@@ -792,6 +780,6 @@ rule OperationOutputPageDefinition
 	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");	    
-
 }
+*/
 

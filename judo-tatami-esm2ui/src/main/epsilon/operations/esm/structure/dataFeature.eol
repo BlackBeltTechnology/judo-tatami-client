@@ -13,7 +13,7 @@ operation ESM!esm::structure::DataFeature mapAttributeType(targetClassType : UI!
 	} else if (originalClassType <> targetClassType) {
 		attribute = targetClassType.attributes.selectOne(r | r.name = self.name);
 		if (attribute.isUndefined()) {
-			attribute =  self.equivalentWithPrefix("CloneAttributeType", actorType.name + "/(esm/" + self.getId() + ")/AttributeType", targetClassType.getId());
+			attribute =  self.equivalentDiscriminated("CloneAttributeType", actorType.name + "/(esm/" + self.getId() + ")/AttributeType", targetClassType.getId());
 			if (attribute.isUndefined()) {
 				throw "Could not create attribute: " + self.name + " in " + targetClassType?.name;
 			}
