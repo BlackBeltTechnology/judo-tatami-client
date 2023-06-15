@@ -23,7 +23,7 @@ operation ESM!esm::structure::DataFeature mapAttributeType(targetClassType : UI!
 	} else {
 		attribute =  originalClassType.attributes.selectOne(r | r.name = self.name);
 		if (attribute.isUndefined()) {
-			attribute =  originalClassType.equivalent("AttributeType");
+			attribute =  self.equivalent("AttributeType");
 		}		
 	}
 	if (attribute.isUndefined()) {
