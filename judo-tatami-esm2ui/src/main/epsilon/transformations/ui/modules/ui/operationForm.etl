@@ -82,3 +82,89 @@ rule OperationFormVisualElement
 
         log.debug("OperationFormVisualElement: " + t.name);    
 }
+
+
+
+@greedy
+rule OperationUnmappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and not s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()
+
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getRoot().eContainer.equivalent("ClassType"); // op.input.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Form");	    
+
+	    t.container = op.input.target.form.equivalent("TransferObjectForm");
+	    t.dataElement = uiOp.input;	    
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.label = op.input.target.form.label;
+        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
+
+}
+
+@greedy
+rule OperationMappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isTableDefined()
+	
+
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getRoot().eContainer.equivalent("ClassType");// op.input.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Table");	    
+	    t.container = op.input.target.table.equivalent("TransferObjectTable");
+	    t.dataElement = uiOp.input;
+	       
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.label = op.input.target.table.label;
+        log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
+
+}
+
+@greedy
+rule OperationOutputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().output.isDefined() 
+				and s.getOperationReference().getMember().output.target.isViewDefined()
+
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getRoot().eContainer.equivalent("ClassType"); // op.output.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("View	");	    
+	    
+	    t.container = op.output.target.view.equivalent("TransferObjectView");
+	    t.dataElement = uiOp.output;
+	    if (op.output.target.view.titleFrom == null or op.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+	        t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    } else {
+	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+	    }
+	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+	        t.titleAttribute = op.output.target.view.titleAttribute.getMember().mapAttributeType(op.output.target.view.titleAttribute.eContainer.equivalent("ClassType"));
+	    }
+	    
+	    t.label = op.output.target.view.label;
+	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
+        log.debug("Created OperationOutputPageDefinition [" + t.name + "]");	    
+
+}

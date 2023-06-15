@@ -2,22 +2,21 @@ operation Any setId(id: String) {
     self.eResource.setId(self, id);
 }
 
+@cached
 operation Any getId() : String {
      return self.eResource.getId(self);
 }
 
 
-// It makes new instance when equivalent is called.
-// First time it uses standard equivalent instance, but second call get
-// the original, copy it, added to resource and change the id.
-// CAUTION! When it is called it create instance but not added to a container.
-// Another important thing is, do not call rules which adds the
-// created target to containers, so the best practice to create a special to clone.
-operation Any equivalentWithPrefix(transformation : String, prefix : String, discriminator : String) : Any {
-    var f = self.equivalent(transformation);
-    var id = f.getId();
-    var r = f.eResource;
-    if (f.eContainer != null) {
+operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
+	var targetId = id + "--" + discriminator;
+    var r = actorType.equivalent("Application").eResource;
+    var f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
+    if (f.isDefined()) {
+    	return f;
+    } else {
+	    f = self.equivalent(transformation);
+	    var id = f.getId();   
         f = ecoreUtil.copy(f);
         r.contents.add(f);
 
@@ -27,8 +26,20 @@ operation Any equivalentWithPrefix(transformation : String, prefix : String, dis
                 t.targets.add(f);
             }
         }
+        f.setId(targetId);    
+	    return f;
     }
-    f.setId(prefix + "--" + discriminator);
+}
 
-    return f;
+
+operation Any cloneWithDiscriminator(discriminator : String) : Any {
+    if (self.isDefined()) {
+		var targetId = self.getId() + "--" + discriminator;
+	    var r = actorType.equivalent("Application").eResource;
+        var f = ecoreUtil.copy(f);
+        r.contents.add(f);
+        f.setId(prefix + "--" + discriminator);    
+    } else {
+    	throw "Not defined";
+    }
 }

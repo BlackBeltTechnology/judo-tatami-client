@@ -219,21 +219,21 @@ operation ESM!esm::structure::TransferObjectType addMissedInheritedElements() {
 	var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
 	for (attribute in inheritedAttributes) {
 		if (not t.attributes.exists(a | a.name == attribute.name)) {
-			t.attributes.add(attribute.equivalentWithPrefix("CloneAttributeType", actorType.name + "/(esm/" + attribute.getId() + ")/AttributeType", t.getId()));
+			t.attributes.add(attribute.mapAttributeType(t));
 		}
 	}
 
 	var inheritedRelations = s.getAllRelations().select(r | not r.isQuery).excludingAll(s.relations);		
     for (relation in inheritedRelations) {
 		if (not t.relations.exists(r | r.name == relation.name)) {
-			t.relations.add(relation.equivalentWithPrefix("CloneRelationType", actorType.name + "/(esm/" + relation.getId() + ")/RelationType", t.getId()));
+			t.relations.add(relation.mapRelationType(t));
 		}
 	}
 
 	var inheritedOperations = s.getAllOperations().select(o | not o.hasQueryParameters()).excludingAll(s.operations);		
     for (op in inheritedOperations) {
 		if (not t.operations.exists(o | o.name == op.name)) {
-			t.operations.add(op.equivalentWithPrefix("CloneOperationType", actorType.name + "/(esm/" + op.getId() + ")/OperationType", t.getId()));
+			t.operations.add(op.mapOperationType(t));
 		}
 	}
 }
