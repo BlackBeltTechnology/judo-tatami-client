@@ -5,16 +5,3 @@ rule DataType
 	    t.name = s.fqName();
 	    actorType.equivalent("Application").dataTypes.add(t);
 }
-
-
-/*
-@abstract
-rule DataTypeInput
-    transform s: ESM!esm::type::DataType
-    to t: UI!ui::Input {
-	    t.setVisualProperties();
-	    t.attributeType = attributeType;
-    	//t.sourceId = dataField.getID();
-}
-*/
-

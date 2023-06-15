@@ -71,56 +71,6 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
     }
 }
 
-
-/*
-
-@cached
-operation ESM!esm::structure::Class getExposedOperations() : Set {
-    var ret = new Set();
-    for (cl in self.getExposedTransferObjects()) {
-        ret.addAll(cl.operations.select(op | not op.hasQueryParameters()));
-    }
-    return ret;
-}
-
-
-@cached
-operation ESM!esm::structure::Class collectTransferObjects(collected : Set) : Set {
-    var transferObjects = self.getExposedRelations().collect(r | r.eContainer).asSet();
-    
-    
-    ret.addAll(self.getExposedRelations().collect(r | r.eContainer).asSet());
-    ret.addAll(self.getExposedRelations().collect(r | r.target).asSet());
-    for (c in ret) {
-    	log.info("EXPOSED self=" + self.name + " exposed: " + c.name);
-    	for (c2 in c.generalizations) {
-	    	log.indfo("GENERALIZATION self=" + self.name + " generalized: " + c2.name);
-    		ret.add(c2);
-    	}
-    }
-    return ret;
-}
-
-
-@cached
-operation ESM!esm::structure::Class getExposedOperationInputOutputTransferObjects() : Set {
-    var ret = new Set();
-    for (op in self.getExposedOperations()) {
-    	ret.addAll(op.getTransferObjects());
-    }
-    return ret;
-}
-
-@cached
-operation ESM!esm::structure::Class getTransferObjects() : Set {
-    var ret = (self.getExposedTransferObjects().includingAll(self.getExposedOperationInputOutputTransferObjects())).asSet();
-    //for (c in ret) {
-    //	log.info("--------------> CLASS: " + c.name);
-    //}
-    return ret;
-}
-*/
-
 @cached
 operation ESM!esm::structure::Class transferObjectTypeName() : String {
     if (self.isKindOf(ESM!esm::structure::EntityType)) {

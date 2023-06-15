@@ -9,26 +9,6 @@ operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
 }
 
 
-/*
-@cached
-operation ESM!esm::`operation`::Operation getTransferObjects() : Set {
-    var ret = new Set();
-	if (self.input.isDefined()) {
-	 	log.info("--------------> OP INPUT: " + self.input.target.name);	
-		ret.add(self.input.target);
-		ret.addAll(self.input.target.getTransferObjects());
-	}
-	if (self.output.isDefined()) {
-	 	log.info("--------------> OP output: " + self.input.target.name);	
-		ret.add(self.output.target);
-		ret.addAll(self.output.target.getTransferObjects());
-	}
-	ret.addAll(self.faults);
-	return ret;
-}
-*/
-
-
 operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI!ui::data::ClassType) {
 	var t = self.mapOperationType(targetClassType);
 	var s = self;
@@ -66,10 +46,18 @@ operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI
 }
 
 operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-	var originalClassType = self.eContainer.equivalent("ClassType");
+	if (not self.isKindOf(ESM!esm::`operation`::Operation)) {
+		throw "Given type is not Operation: " + self.name;
+	}
+	
 	var `operation` = null;
-	if (targetClassType.isUndefined()) {
-		`operation` = self.equivalent("OperationType");
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	
+	if (targetClassType.isUndefined() or originalClassType == targetClassType) {
+		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
+		if (`operation`.isUndefined()) {
+			`operation` =  self.equivalent("OperationType");
+		}	
 	} else if (originalClassType <> targetClassType) {
 		`operation` = targetClassType.operations.selectOne(r | r.name = self.name);
 		if (`operation`.isUndefined()) {
@@ -79,11 +67,6 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 			}
 			targetClassType.operations.add(`operation`);
 			self.mapParameterTypes(targetClassType);
-		}
-	} else {
-		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
-		if (`operation`.isUndefined()) {
-			`operation` =  originalClassType.equivalent("OperationType");
 		}
 	}
 	if (`operation`.isUndefined()) {

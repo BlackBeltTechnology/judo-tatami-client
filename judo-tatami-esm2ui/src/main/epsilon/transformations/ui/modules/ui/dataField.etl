@@ -4,8 +4,6 @@ rule AbstractDataFieldVisualElement
     to t: UI!ui::VisualElement {
 	    t.setVisualProperties(s);	    
 	    t.sourceId = s.getID();
-		//t.attributeType = s.dataFeature.mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
-        //t.attributeType = s.dataFeature.equivalent("AttributeType");
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getRoot().eContainer.equivalent("ClassType"));
 }
 

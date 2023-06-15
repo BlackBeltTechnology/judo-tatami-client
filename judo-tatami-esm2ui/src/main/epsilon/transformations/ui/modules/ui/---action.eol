@@ -343,6 +343,7 @@ operation createCallOperationAction(dataElement : UI!ui::data::DataElement, labe
 */
 
 
+/*
 operation resolveActionType(type : Any) {
     if (type.isDefined()) {
         if (type == UI!ui::ActionType#PAGE) {
@@ -437,3 +438,4 @@ operation resolveActionTypeName(type : Any) : String  {
     }
     return "";
 }
+*/
