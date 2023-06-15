@@ -9,23 +9,23 @@ operation Any getId() : String {
 
 
 operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
-	var targetId = id + "--" + discriminator;
+	var targetId = id + "/(discriminator:" + discriminator + ")";
     var r = actorType.equivalent("Application").eResource;
     var f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
     if (f.isDefined()) {
     	return f;
     } else {
 	    f = self.equivalent(transformation);
-	    var id = f.getId();   
-        f = ecoreUtil.copy(f);
-        r.contents.add(f);
-
-        // Store traceability links
-        for (t in transTrace.transformations) {
-            if (t.source == self and t.rule.name == transformation) {
-                t.targets.add(f);
-            }
-        }
+	    if (f.eContainer.isDefined()) {
+	        f = ecoreUtil.copy(f);
+	        r.contents.add(f);	    
+	        // Store traceability links
+	        for (t in transTrace.transformations) {
+	            if (t.source == self and t.rule.name == transformation) {
+	                t.targets.add(f);
+	            }
+	        }
+	    }
         f.setId(targetId);    
 	    return f;
     }

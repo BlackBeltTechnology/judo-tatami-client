@@ -5,7 +5,6 @@ import "modules/namespace/mimeType.etl";
 import "modules/structure/class.etl";
 import "modules/structure/dataFeature.etl";
 import "modules/structure/relationFeature.etl";
-import "modules/structure/referenceTypedElement.etl";
 
 import "modules/operation/operation.etl";
 import "modules/operation/parameter.etl";
@@ -22,13 +21,12 @@ import "modules/type/stringType.etl";
 import "modules/type/timestampType.etl";
 import "modules/type/timeType.etl";
 
-import "modules/accesspoint/application.etl";
 import "modules/accesspoint/actorType.etl";
 import "modules/accesspoint/claim.etl";
 import "modules/accesspoint/access.etl";
-import "modules/accesspoint/pageDefinition.etl";
 import "modules/accesspoint/navigation.etl";
 import "modules/accesspoint/dataTypeOperation.etl";
+
 
 import "modules/ui/actionButton.etl";
 import "modules/ui/buttonGroup.etl";
@@ -43,9 +41,7 @@ import "modules/ui/column.etl";
 import "modules/ui/dataField.etl";
 import "modules/ui/operationForm.etl";
 
-import "modules/ui/component.etl";
 import "modules/ui/visualElement.etl";
-import "modules/ui/referenceField.etl";
 import "modules/ui/tabular.etl";
 import "modules/ui/tabularReferenceField.etl";
 
@@ -83,7 +79,7 @@ post {
 	// Remove abstract dataelements
 //	for (transfer in application.dataElements.select(t | t.~isAbstract).asSet()) {
 //		application.dataElements.remove(transfer);
-//    }
+//  }
 
 	var navigation = actorType.equivalent("NavigationController");
     navigation.addMissingIcons();

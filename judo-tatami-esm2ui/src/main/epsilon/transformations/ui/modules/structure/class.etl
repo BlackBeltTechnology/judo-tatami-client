@@ -38,7 +38,6 @@ rule ClassType
 	    }
 	
 	    actorType.equivalent("Application").dataElements.add(t);
-	    //t.~isAbstract = s.isAbstract;
 	    
 	    t.isPrincipal = s.actorType.isDefined() and s.actorType == actorType;
 	    //t.isPrincipal = (s.actorType.isDefined() and s.actorType == actorType and s == actorType.principal);

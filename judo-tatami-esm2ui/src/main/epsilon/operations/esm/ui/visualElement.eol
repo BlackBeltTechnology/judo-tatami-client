@@ -51,22 +51,6 @@ operation ESM!esm::ui::VisualElement hasIcon() : Boolean {
 }
 
 
-/*
-
-rule TransferObjectFormVisualElement
-    transform s: ESM!esm::ui::TransferObjectForm
-
-rule TransferObjectTableVisualElement
-    transform s: ESM!esm::ui::TransferObjectTable
-
-rule TransferObjectViewVisualElement
-    transform s: ESM!esm::ui::TransferObjectView
-
-rule GroupVisualElement
-    transform s: ESM!esm::ui::Group
-
-*/
-
 operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::Container {
 	if (self.isKindOf(ESM!esm::ui::TransferObjectForm)) {
 		return self.equivalent("TransferObjectFormVisualElement");
