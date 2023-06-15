@@ -1,4 +1,4 @@
-import "../ui/container.etl";
+import "container.etl";
 
 rule GroupVisualElement
     transform s: ESM!esm::ui::Group
