@@ -145,7 +145,8 @@ rule RelationFeatureView
 			and not s.isQuery
         	and s.target.isViewDefined()
         	and actorType.getTransferObjects().includes(s.eContainer)
-        	
+
+        t.~type = "ViewPage";        	
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectView");
@@ -164,6 +165,7 @@ rule RelationFeatureForm
         	and s.target.isFormDefined()
         	and s.isCreateSupported()
         	and actorType.getTransferObjects().includes(s.eContainer)
+        t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
@@ -184,6 +186,7 @@ rule RelationFeatureTable
         	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
         	and s.upper == -1
         	and actorType.getTransferObjects().includes(s.eContainer)
+        t.~type = "TablePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
