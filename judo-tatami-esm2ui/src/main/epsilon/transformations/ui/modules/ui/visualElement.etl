@@ -2,14 +2,15 @@
 rule AbstractVisualElementActionDefinition
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::ActionDefinition {
-    	guard:  actorType.getTransferObjects().includes(s.getRoot().eContainer)
-    	t.name = s.fqName() +"/ActionDefinition";
+    	t.name = s.fqName() + "/" + t.resolveActionNameAnchor(null);
     	t.sourceId = s.getID();
-    	s.getRoot().equivalent().actionDefinitions.add(t);
     	actorType.equivalent("Application").actionDefinitions.add(t);
 
     	t.icon = s.equivalent("VisualElementIcon");
 	    t.label = s.getUiLabel();	
+	    if (t.label.isUndefined()) {
+	    	t.label = t.resolveActionNameAnchor(null);
+	    }
 
 }
 

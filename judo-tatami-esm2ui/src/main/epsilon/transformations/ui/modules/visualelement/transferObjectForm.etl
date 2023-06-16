@@ -1,4 +1,5 @@
 import "../ui/container.etl";
+import "../ui/visualElement.etl";
 
 @primary
 rule TransferObjectForm
@@ -7,9 +8,12 @@ rule TransferObjectForm
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
-    	t.name = s.fqName(); // + "::form";
+    	t.name = s.fqName();
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
+    	t.actionDefinitions.add(s.equivalent("TransferObjectFormCreateActionDefinition"));
+    	t.actionDefinitions.add(s.equivalent("TransferObjectFormBackActionDefinition"));
+    	
         log.debug("TransferObjectForm: " + t.name);
 }
 
@@ -19,8 +23,35 @@ rule TransferObjectFormVisualElement
     to t: UI!ui::Flex 
     extends AbstractContainerVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
-    	// t.name = s.fqName() + "::form::root";
  		t.name = s.name;
-    	
         log.debug("TransferObjectFormVisualElement: " + t.name);
 }
+
+@lazy
+rule TransferObjectFormCreateActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::CreateActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+        guard: s.components.size() > 0
+       		and actorType.getTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
+    	t.type = UI!ui::ActionType#PAGE;
+    	t.label = "Back";
+    	t.createIconForLabeledElement("arrow_back");
+        log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormBackActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::BackActionDefinition
+    extends AbstractVisualElementActionDefinition {
+        guard: s.components.size() > 0
+       		and actorType.getTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackActionDefinition");
+    	t.type = UI!ui::ActionType#PAGE;
+    	t.label = "Save";
+    	t.createIconForLabeledElement("save");    	
+        log.debug("TransferObjectFormBackActionDefinition: " + t.name);    
+}
+

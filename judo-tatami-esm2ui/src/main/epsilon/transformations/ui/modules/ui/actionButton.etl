@@ -1,26 +1,24 @@
 import "visualElement.etl";
 
 
-@greedy
+@lazy
 rule ActionButtonSubmitActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::SaveActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getRoot().eContainer)
-        
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getRoot().eContainer)        
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmitActionDefinition");
     	t.type = UI!ui::ActionType#BUTTON;
         log.debug("ActionButtonSubmitActionDefinition: " + t.name);    
 }
 
 
-@greedy
+@lazy
 rule ActionButtonCancelActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
         guard: s.action == ESM!esm::ui::Action#CANCEL and actorType.getTransferObjects().includes(s.getRoot().eContainer)
-
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
     	t.type = UI!ui::ActionType#BUTTON;
         log.debug("ActionButtonCancelActionDefinition: " + t.name);    
