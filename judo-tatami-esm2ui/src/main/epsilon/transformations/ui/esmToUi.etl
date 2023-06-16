@@ -62,9 +62,11 @@ post {
 
 	var application = actorType.equivalent("Application");
 	
+	/*
 	for (pageDefinition : UI!ui::PageDefinition in application.pages) {
         pageDefinition.calculateActions();
     }
+	*/
 
 /*
 	// Remove empty dataelements

@@ -1,0 +1,21 @@
+
+operation UI!ui::ActionType resolveActionTypeName() : String  {
+    if (self.isDefined()) {
+        if (self == UI!ui::ActionType#PAGE) {
+            return "Page";
+        }
+        if (self == UI!ui::ActionType#TABLE) {
+            return "Table";
+        }
+        if (self == UI!ui::ActionType#ROW) {
+            return "Row";
+        }
+        if (self == UI!ui::ActionType#LINK) {
+            return "Link";
+        }
+        if (self == UI!ui::ActionType#BUTTON) {
+            return "Button";
+        }
+    }
+    return "";
+}

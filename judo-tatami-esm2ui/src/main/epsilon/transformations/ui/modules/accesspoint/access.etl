@@ -64,6 +64,7 @@ rule AccessView
     to t: UI!ui::PageDefinition {
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
+        t.~type = "ViewPage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectView");
@@ -91,6 +92,7 @@ rule AccessForm
         guard: s.target.isFormDefined() 
         	and actorType.getExposedRelations().includes(s)
         	and s.isCreateSupported()
+        t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
@@ -109,6 +111,7 @@ rule AccessTable
         guard: s.target.isTableDefined()
         	and s.upper == -1
         	and actorType.getExposedRelations().includes(s)
+        t.~type = "TablePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
