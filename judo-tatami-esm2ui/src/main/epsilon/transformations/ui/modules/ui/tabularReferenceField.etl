@@ -2,7 +2,7 @@ import "visualElement.etl";
 import "../ui/tabular.etl";
 
 
-@greedy
+@lazy
 rule TabularReferenceFieldNavigateToPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::NavigationToPageActionDefinition
