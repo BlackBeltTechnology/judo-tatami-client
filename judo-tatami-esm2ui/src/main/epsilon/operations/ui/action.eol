@@ -259,55 +259,55 @@ operation resolveActionType(type : Any) {
     }
 }
 
-operation UI!ui::Action resolveActionNameAnchor(type : Any) : String {
+operation UI!ui::ActionDefinition resolveActionNameAnchor(type : Any) : String {
     var typeName : String = resolveActionTypeName(type);
     var actionName : String = "Action";
-    if (self.isKindOf(UI!ui::SaveCreateAction)) {
-        actionName = "SaveCreate";
-    }
-    if (self.isKindOf(UI!ui::SaveInputAction)) {
-        actionName = "SaveInput";
-    }
-    if (self.isKindOf(UI!ui::BackAction)) {
-        actionName = "Back";
-    }
-    if (self.isKindOf(UI!ui::NavigationToPageAction)) {
-        actionName = "Navigate";
-    }
-    if (self.isKindOf(UI!ui::CreateAction)) {
+    if (self.isKindOf(UI!ui::CreateActionDefinition)) {
         actionName = "Create";
     }
-    if (self.isKindOf(UI!ui::ViewAction)) {
+    if (self.isKindOf(UI!ui::SaveActionDefinition)) {
+        actionName = "Save";
+    }
+    if (self.isKindOf(UI!ui::BackActionDefinition)) {
+        actionName = "Back";
+    }
+    if (self.isKindOf(UI!ui::NavigationToPageActionDefinition)) {
+        actionName = "Navigate";
+    }
+    if (self.isKindOf(UI!ui::CreateActionDefinition)) {
+        actionName = "Create";
+    }
+    if (self.isKindOf(UI!ui::ViewActionDefinition)) {
         actionName = "View";
     }
-    if (self.isKindOf(UI!ui::AddAction)) {
+    if (self.isKindOf(UI!ui::AddActionDefinition)) {
         actionName = "Add";
     }
-    if (self.isKindOf(UI!ui::RefreshRelationAction)) {
+    if (self.isKindOf(UI!ui::RefreshRelationActionDefinition)) {
         actionName = "RefreshRelation";
     }
-    if (self.isKindOf(UI!ui::RemoveAction)) {
+    if (self.isKindOf(UI!ui::RemoveActionDefinition)) {
         actionName = "Remove";
     }
-    if (self.isKindOf(UI!ui::DeleteAction)) {
+    if (self.isKindOf(UI!ui::DeleteActionDefinition)) {
         actionName = "Delete";
     }
-    if (self.isKindOf(UI!ui::SetAction)) {
+    if (self.isKindOf(UI!ui::SetActionDefinition)) {
         actionName = "Set";
     }
-    if (self.isKindOf(UI!ui::ClearAction)) {
+    if (self.isKindOf(UI!ui::ClearActionDefinition)) {
         actionName = "Clear";
     }
-    if (self.isKindOf(UI!ui::UnsetAction)) {
+    if (self.isKindOf(UI!ui::UnsetActionDefinition)) {
         actionName = "Unset";
     }
-    if (self.isKindOf(UI!ui::RefreshAction)) {
+    if (self.isKindOf(UI!ui::RefreshActionDefinition)) {
         actionName = "Refresh";
     }
-    if (self.isKindOf(UI!ui::FilterAction)) {
+    if (self.isKindOf(UI!ui::FilterActionDefinition)) {
         actionName = "Filter";
     }
-    if (self.isKindOf(UI!ui::CallOperationAction)) {
+    if (self.isKindOf(UI!ui::CallOperationActionDefinition)) {
         actionName = "CallOperation";
     }
     return typeName + actionName;

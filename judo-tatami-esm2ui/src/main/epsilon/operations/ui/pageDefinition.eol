@@ -20,6 +20,7 @@ operation UI!ui::PageDefinition isTablePage() : Boolean {
     return false;
 }
 
+
 operation UI!ui::PageDefinition calculateActions() {
 	if (self.container.isDefined()) {
 		for (actionDefinition in self.container.getAllActionDefinitions()) {
