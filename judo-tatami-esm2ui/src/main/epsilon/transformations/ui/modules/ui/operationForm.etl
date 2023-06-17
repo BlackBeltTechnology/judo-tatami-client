@@ -5,26 +5,23 @@ rule OperationFormCallActionDefinition
     	t.name = s.fqName() +"/ActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
-    	s.getRoot().equivalent().actionDefinitions.add(t);
+    	//s.getRoot().equivalent().actionDefinitions.add(t);
     	actorType.equivalent("Application").actionDefinitions.add(t);
 
-	    if (s.enabledBy.isDefined() and not component.enabledBy.isQuery) {
-	        t.enabledBy = s.enabledBy.mapAttributeType(application, component.getRoot().eContainer.equivalent("ClassType"));
-	        page.addAttributeToMask(self.enabledBy);
-	    }
+	    //if (s.enabledBy.isDefined() and not component.enabledBy.isQuery) {
+	    //    t.enabledBy = s.enabledBy.mapAttributeType(application, component.getRoot().eContainer.equivalent("ClassType"));
+	    //    page.addAttributeToMask(self.enabledBy);
+	    //}
 	    
-
-
-    	t.icon = s.equivalent("VisualElementIcon");
-	    t.label = s.getUiLabel();	
+    	//t.icon = s.equivalent("VisualElementIcon");
+	    //t.label = s.getUiLabel();	
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
-    	t.type = UI!ui::ActionType#BUTTON;
+    	//t.type = UI!ui::ActionType#BUTTON;
     	
-    	t.setActionDefintionData(s.getUiLabel(), s.icon, UI!ui::ActionType#PAGE, s.enabledBy, s.hiddenBy, )    	
-    	t.dataElement = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
-    	
-    	mapCallOperationAction(t.label, s.icon, UI!ui::ActionType#BUTTON, t.enabledBy, t.hiddenBy, t.`operation`);
+    	//t.setActionDefintionData(s.getUiLabel(), s.icon, UI!ui::ActionType#PAGE, s.enabledBy, s.hiddenBy, )    	
+    	//t.targetDataElement = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));    	
+    	//mapCallOperationAction(t.label, s.icon, UI!ui::ActionType#BUTTON, t.enabledBy, t.hiddenBy, t.`operation`);
     	
         log.debug("OperationFormCallActionDefinition: " + t.name);    
 }
@@ -86,7 +83,6 @@ rule OperationUnmappedInputPageDefinition
 
 	    t.container = op.input.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = uiOp.input;	    
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
 	    t.label = op.input.target.form.label;
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
@@ -113,7 +109,6 @@ rule OperationMappedInputPageDefinition
 	    t.dataElement = uiOp.input;
 	       
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.label = op.input.target.table.label;
         log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
 
@@ -136,14 +131,6 @@ rule OperationOutputPageDefinition
 	    
 	    t.container = op.output.target.view.equivalent("TransferObjectView");
 	    t.dataElement = uiOp.output;
-	    if (op.output.target.view.titleFrom == null or op.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-	        t.titleFrom = UI!ui::TitleFrom#LABEL;
-	    } else {
-	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
-	    }
-	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-	        t.titleAttribute = op.output.target.view.titleAttribute.getMember().mapAttributeType(op.output.target.view.titleAttribute.eContainer.equivalent("ClassType"));
-	    }
 	    
 	    t.label = op.output.target.view.label;
 	    

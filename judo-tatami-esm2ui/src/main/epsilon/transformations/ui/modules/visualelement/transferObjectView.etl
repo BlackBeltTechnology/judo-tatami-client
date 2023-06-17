@@ -12,9 +12,20 @@ rule TransferObjectView
 		
     	actorType.equivalent("Application").pageContainers.add(t);		
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectViewBackActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectViewRefreshActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectViewDeleteActionDefinition"));
+
+	    if (s.titleFrom == null or s.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
+	        t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    } else {
+	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
+	    }
+	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
+	        t.titleAttribute = s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"));
+	    }
+
+
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewBackActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewRefreshActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewDeleteActionDefinition"));
     	
 	    log.debug("TransferObjectView: " + t.name);
 }
@@ -64,9 +75,9 @@ rule TransferObjectViewBackActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	//t.type = UI!ui::ActionType#PAGE;
+    	//t.label = "Back";
+    	//t.createIconForLabeledElement("arrow_back");
         log.debug("TransferObjectViewBackActionDefinition: " + t.name);    
 }
 
@@ -78,9 +89,9 @@ rule TransferObjectViewRefreshActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Refresh";
-    	t.createIconForLabeledElement("refresh");
+    	//t.type = UI!ui::ActionType#PAGE;
+    	//t.label = "Refresh";
+    	//t.createIconForLabeledElement("refresh");
         log.debug("TransferObjectViewRefreshActionDefinition: " + t.name);    
 }
 
@@ -92,8 +103,8 @@ rule TransferObjectViewDeleteActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Delete";
-    	t.createIconForLabeledElement("delete_forever");
+    	//t.type = UI!ui::ActionType#PAGE;
+    	//t.label = "Delete";
+    	//t.createIconForLabeledElement("delete_forever");
         log.debug("TransferObjectViewDeleteActionDefinition: " + t.name);    
 }

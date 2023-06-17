@@ -1,7 +1,6 @@
 import "application.eol";
 import "pageDefinition.eol";
 import "actionDefinition.eol";
-import "actionType.eol";
 import "action.eol";
 import "visualElement.eol";
 import "pageContainer.eol";
