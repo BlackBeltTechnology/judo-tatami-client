@@ -298,9 +298,9 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertTrue(viewPage.isPresent());
 
         assertNull(viewPage.get().getLabel());
-        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getTitleFrom());
+        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getContainer().getTitleFrom());
         assertEquals("email", attribute2.getName());
-        assertEquals(attribute2.getName(), viewPage.get().getTitleAttribute().getName());
+        assertEquals(attribute2.getName(), viewPage.get().getContainer().getTitleAttribute().getName());
     }
 
     @Test
@@ -576,9 +576,9 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e1op2OutputPage.isPresent());
-        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, e1op2OutputPage.get().getTitleFrom());
+        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, e1op2OutputPage.get().getContainer().getTitleFrom());
         assertNull(e1op2OutputPage.get().getLabel());
         assertEquals("id", outputID.getName());
-        assertEquals(outputID.getName(), e1op2OutputPage.get().getTitleAttribute().getName());
+        assertEquals(outputID.getName(), e1op2OutputPage.get().getContainer().getTitleAttribute().getName());
     }
 }

@@ -17,7 +17,7 @@ rule TabularReferenceFieldNavigateToPageAction
 		t.~targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTable");
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldNavigateToPageAction");
-    	t.type = UI!ui::ActionType#BUTTON;
+    	//t.type = UI!ui::ActionType#BUTTON;
         log.debug("TabularReferenceFieldNavigateToPageAction: " + t.name);    
 }
 

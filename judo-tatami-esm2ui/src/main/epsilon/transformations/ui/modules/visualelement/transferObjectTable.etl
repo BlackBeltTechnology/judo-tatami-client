@@ -9,17 +9,19 @@ rule TransferObjectTable
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable");
     	t.name = s.fqName();
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
 
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableBackActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableRefreshActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableFilterActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableCreateActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableClearActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableSetActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableUnsetActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectTableAddActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableBackActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableRefreshActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableFilterActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableCreateActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableClearActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableSetActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableUnsetActionDefinition"));
+//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableAddActionDefinition"));
 
 	    log.debug("TransferObjectTable: " + t.name);
 }
@@ -66,16 +68,47 @@ rule TransferObjectTableVisualElement
 }
 
 @lazy
+rule TransferObjectTableButtonGroup
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableButtonGroup");
+ 		t.name = s.fqName + "::PageActions";
+ 		t.label = "Actions";
+
+ 		t.buttons.add(s.equivalent("TransferObjectTableBackButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableRefreshButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableFilterButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableSetButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableUnsetButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
+
+        log.debug("TransferObjectTableButtonGroup: " + t.name);
+}
+
+@lazy
 rule TransferObjectTableBackActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBackActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
+ 		t.name = s.fqName + "::Back";
+        log.debug("TransferObjectTableBackActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableBackButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBackButton");
+ 		t.name = s.fqName + "::Back";
     	t.label = "Back";
     	t.createIconForLabeledElement("arrow_back");
-        log.debug("TransferObjectTableBackActionDefinition: " + t.name);    
+    	t.actionDefinition = s.equivalent("TransferObjectTableBackActionDefinition");
+        log.debug("TransferObjectTableBackButton: " + t.name);    
 }
 
 @lazy
@@ -85,11 +118,23 @@ rule TransferObjectTableRefreshActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRefreshActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Refresh";
-    	t.createIconForLabeledElement("refresh");
+ 		t.name = s.fqName + "::Refresh";
         log.debug("TransferObjectTableRefreshActionDefinition: " + t.name);    
 }
+
+@lazy
+rule TransferObjectTableRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRefreshButton");
+ 		t.name = s.fqName + "::Refresh";
+    	t.label = "Refresh";
+    	t.createIconForLabeledElement("refresh");
+    	t.actionDefinition = s.equivalent("TransferObjectTableRefreshActionDefinition");
+        log.debug("TransferObjectTableRefreshButton: " + t.name);    
+}
+
 
 @lazy
 rule TransferObjectTableFilterActionDefinition
@@ -98,10 +143,21 @@ rule TransferObjectTableFilterActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFilterActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
+ 		t.name = s.fqName + "::Filter";
+        log.debug("TransferObjectTableFilterActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFilterButton");
+ 		t.name = s.fqName + "::Filter";
     	t.label = "Add Filter";
     	t.createIconForLabeledElement("filter_alt");    	
-        log.debug("TransferObjectTableFilterActionDefinition: " + t.name);    
+    	t.actionDefinition = s.equivalent("TransferObjectTableFilterActionDefinition");
+        log.debug("TransferObjectTableFilterButton: " + t.name);    
 }
 
 @lazy
@@ -111,10 +167,21 @@ rule TransferObjectTableCreateActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
+ 		t.name = s.fqName + "::Create";
+        log.debug("TransferObjectTableCreateActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableCreateButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton");
+ 		t.name = s.fqName + "::Create";
     	t.label = "Create";
     	t.createIconForLabeledElement("note_add");    	
-        log.debug("TransferObjectTableCreateActionDefinition: " + t.name);    
+    	t.actionDefinition = s.equivalent("TransferObjectTableCreateActionDefinition");
+        log.debug("TransferObjectTableCreateButton: " + t.name);    
 }
 
 @lazy
@@ -124,10 +191,21 @@ rule TransferObjectTableClearActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableClearActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Clear";
-    	t.createIconForLabeledElement("link_off");    	
+ 		t.name = s.fqName + "::Clear";
         log.debug("TransferObjectTableClearActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableClearButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableClearButton");
+ 		t.name = s.fqName + "::Clear";
+    	t.label = "Clear";
+    	t.createIconForLabeledElement("link_off");   
+    	t.actionDefinition = s.equivalent("TransferObjectTableClearActionDefinition");
+        log.debug("TransferObjectTableClearButton: " + t.name);    
 }
 
 @lazy
@@ -137,10 +215,21 @@ rule TransferObjectTableSetActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Select";
-    	t.createIconForLabeledElement("link");    	
+ 		t.name = s.fqName + "::Set";
         log.debug("TransferObjectTableSetActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableSetButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetButton");
+ 		t.name = s.fqName + "::Set";
+    	t.label = "Set";
+    	t.createIconForLabeledElement("link");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetActionDefinition");
+        log.debug("TransferObjectTableSetButton: " + t.name);    
 }
 
 @lazy
@@ -150,10 +239,21 @@ rule TransferObjectTableUnsetActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableUnsetActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
+ 		t.name = s.fqName + "::Unset";
+        log.debug("TransferObjectTableUnsetActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableUnsetButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableUnsetButton");
+ 		t.name = s.fqName + "::Unset";
     	t.label = "Unselect";
     	t.createIconForLabeledElement("link_off");    	
-        log.debug("TransferObjectTableUnsetActionDefinition: " + t.name);    
+    	t.actionDefinition = s.equivalent("TransferObjectTableUnsetActionDefinition");
+        log.debug("TransferObjectTableUnsetButton: " + t.name);    
 }
 
 @lazy
@@ -163,8 +263,19 @@ rule TransferObjectTableAddActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
+ 		t.name = s.fqName + "::Add";
+        log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddButton");
+ 		t.name = s.fqName + "::Add";
     	t.label = "Add";
     	t.createIconForLabeledElement("add_link");    	
-        log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition");
+        log.debug("TransferObjectTableAddButton: " + t.name);    
 }
