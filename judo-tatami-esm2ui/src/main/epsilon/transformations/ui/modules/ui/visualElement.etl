@@ -6,11 +6,13 @@ rule AbstractVisualElementActionDefinition
     	t.sourceId = s.getID();
     	actorType.equivalent("Application").actionDefinitions.add(t);
 
+		/*
     	t.icon = s.equivalent("VisualElementIcon");
 	    t.label = s.getUiLabel();	
 	    if (t.label.isUndefined()) {
 	    	t.label = t.resolveActionNameAnchor(null);
 	    }
+		*/
 
 }
 

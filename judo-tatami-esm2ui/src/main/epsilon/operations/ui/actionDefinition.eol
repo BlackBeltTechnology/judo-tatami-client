@@ -30,8 +30,11 @@ operation UI!ui::ActionDefinition setActionDefinitionData(
     return self;
 }
 
-operation UI!ui::ActionDefinition resolveActionNameAnchor(type : Any) : String {
-    var typeName : String = resolveActionTypeName(type);
+operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : String {
+    var typeName : String = type;
+    if (typeName.isUndefined()) {
+    	typeName = "";
+    }
     var actionName : String = "Action";
     if (self.isKindOf(UI!ui::CreateActionDefinition)) {
         actionName = "Create";

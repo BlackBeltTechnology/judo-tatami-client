@@ -70,14 +70,6 @@ rule AccessView
 	    t.container = s.target.view.equivalent("TransferObjectView");
 	    t.dataElement = s.equivalent("Access");
 
-	    if (s.target.view.titleFrom == null or s.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-	        t.titleFrom = UI!ui::TitleFrom#LABEL;
-	    } else {
-	        t.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
-	    }
-	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-	        t.titleAttribute = s.target.view.titleAttribute.getMember().mapAttributeType(s.target.view.titleAttribute.eContainer.equivalent("ClassType"));
-	    }
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
 		t.label = s.target.view.label;
 
@@ -97,7 +89,6 @@ rule AccessForm
 	    t.name = s.fqName.anchor("Access::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectForm");
 	    t.dataElement = s.equivalent("Access");
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 		t.label = s.target.form.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
         log.debug("Created AccessForm [" + t.name + "]");	    
@@ -116,7 +107,6 @@ rule AccessTable
 	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
 	    t.dataElement = s.equivalent("Access");
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    

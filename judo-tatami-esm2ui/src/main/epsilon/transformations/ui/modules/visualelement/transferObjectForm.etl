@@ -9,10 +9,10 @@ rule TransferObjectForm
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
     	t.name = s.fqName();
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectFormCreateActionDefinition"));
-    	t.actionDefinitions.add(s.equivalent("TransferObjectFormBackActionDefinition"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
     	
         log.debug("TransferObjectForm: " + t.name);
 }
@@ -28,6 +28,18 @@ rule TransferObjectFormVisualElement
 }
 
 @lazy
+rule TransferObjectFormButtonGroup
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup");
+ 		t.name = s.fqName + "::PageActions";
+ 		t.label = "Actions";
+ 		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
+        log.debug("TransferObjectFormButtonGroup: " + t.name);
+}
+
+@lazy
 rule TransferObjectFormCreateActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::CreateActionDefinition 
@@ -35,10 +47,21 @@ rule TransferObjectFormCreateActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+ 		t.name = s.fqName + "::Create";
         log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormCreateButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
+ 		t.name = s.fqName + "::Create";
+    	t.label = "Save";
+    	t.createIconForLabeledElement("save");  
+    	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
+        log.debug("TransferObjectFormCreateButton: " + t.name);    
 }
 
 @lazy
@@ -46,12 +69,20 @@ rule TransferObjectFormBackActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::BackActionDefinition
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackActionDefinition");
-    	t.type = UI!ui::ActionType#PAGE;
-    	t.label = "Save";
-    	t.createIconForLabeledElement("save");    	
+ 		t.name = s.fqName + "::Back";
         log.debug("TransferObjectFormBackActionDefinition: " + t.name);    
 }
 
+@lazy
+rule TransferObjectFormBackButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
+ 		t.name = s.fqName + "::Back";
+    	t.label = "Back";
+    	t.createIconForLabeledElement("arrow_back");
+    	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
+        log.debug("TransferObjectFormBackButton: " + t.name);    
+}

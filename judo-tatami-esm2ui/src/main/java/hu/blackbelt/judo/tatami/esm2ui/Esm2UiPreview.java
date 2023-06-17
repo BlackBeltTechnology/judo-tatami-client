@@ -195,6 +195,7 @@ public class Esm2UiPreview {
               @Override
               public void serialize(EObject value, JsonGenerator gen, SerializerProvider serializers)
               throws IOException {
+            	  /*
                   List<String> superTypeNames = value.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
                   if (superTypeNames.contains("DataElement")) {
                       if (value.eClass().getName().equals("AttributeType")) {
@@ -228,6 +229,7 @@ public class Esm2UiPreview {
                   } else {
                       mapper.writeValue(gen, value);
                   }
+                  */
               }
             });
         mapper.registerModule(module);
