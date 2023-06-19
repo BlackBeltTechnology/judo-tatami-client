@@ -1,0 +1,65 @@
+@greedy
+rule AccessTable
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isTableDefined()
+        	and s.upper == -1
+        	and actorType.getExposedRelations().includes(s)
+        t.~type = "TablePage";
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Access::Table::Page");
+	    t.container = s.target.table.equivalent("TransferObjectTable");
+	    t.dataElement = s.equivalent("Access");
+	    
+
+    	t.actions.add(s.equivalent("AccessTableFilterAction"));
+    	t.actions.add(s.equivalent("AccessTableRefreshAction"));
+    	if (s.isCreateAllowed()) {
+	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
+    	}
+
+	    
+		t.label = s.target.table.label;
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
+        log.debug("Created AccessTable [" + t.name + "]");	    
+}
+
+
+@lazy
+rule AccessTableRefreshAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRefreshAction");
+ 		t.name = s.fqName + "::Refresh";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
+        log.debug("AccessTableRefreshAction: " + t.name);
+}
+
+@lazy
+rule AccessTableFilterAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableFilterAction");
+ 		t.name = s.fqName + "::Filter";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableFilterActionDefinition");
+        log.debug("AccessTableFilterAction: " + t.name);
+}
+
+@lazy
+rule AccessTableCreateAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableCreateAction");
+ 		t.name = s.fqName + "::Create";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateActionDefinition");
+        log.debug("AccessTableCreateAction: " + t.name);
+}
+
+

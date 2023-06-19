@@ -12,6 +12,7 @@ rule TransferObjectView
 		
     	actorType.equivalent("Application").pageContainers.add(t);		
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectViewButtonGroup");
 
 	    if (s.titleFrom == null or s.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
 	        t.titleFrom = UI!ui::TitleFrom#LABEL;
@@ -22,11 +23,6 @@ rule TransferObjectView
 	        t.titleAttribute = s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"));
 	    }
 
-
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewBackActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewRefreshActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectViewDeleteActionDefinition"));
-    	
 	    log.debug("TransferObjectView: " + t.name);
 }
 
@@ -42,30 +38,19 @@ rule TransferObjectViewVisualElement
 }
 
 
-/*
-UI!ui::BackActionDefinition
-UI!ui::RefreshActionDefinition
-UI!ui::FilterActionDefinition
-UI!ui::CreateActionDefinition
-UI!ui::ClearActionDefinition
-UI!ui::SetActionDefinition
-UI!ui::UnsetActionDefinition
-UI!ui::AddActionDefinition
-UI!ui::SaveCreateAction
-UI!ui::SaveInputAction
-UI!ui::NavigationToPageAction
-UI!ui::ViewAction
-UI!ui::RefreshRelationAction
-UI!ui::RemoveAction
-UI!ui::DeleteAction
-UI!ui::CallOperationAction
-
-
-            self.actions.add(mapBackAction(relationType, self, "Back", "arrow_back", UI!ui::ActionType#PAGE));
-	        self.actions.add(mapRefreshAction(relationType, self, "Refresh", "refresh", UI!ui::ActionType#PAGE));
-            self.actions.add(mapDeleteAction(relationType, self, "Delete", "delete_forever", UI!ui::ActionType#PAGE));
-
-*/
+@lazy
+rule TransferObjectViewButtonGroup
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewButtonGroup");
+ 		t.name = s.fqName + "::PageActions";
+ 		t.label = "Actions";
+ 		t.buttons.add(s.equivalent("TransferObjectViewBackButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectViewRefreshButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectViewDeleteButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectViewUpdateButton"));
+        log.debug("TransferObjectFormButtonGroup: " + t.name);
+}
 
 @lazy
 rule TransferObjectViewBackActionDefinition
@@ -75,11 +60,23 @@ rule TransferObjectViewBackActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackActionDefinition");
-    	//t.type = UI!ui::ActionType#PAGE;
-    	//t.label = "Back";
-    	//t.createIconForLabeledElement("arrow_back");
+ 		t.name = s.fqName + "::Back";
         log.debug("TransferObjectViewBackActionDefinition: " + t.name);    
 }
+
+@lazy
+rule TransferObjectViewBackButton
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton");
+ 		t.name = s.fqName + "::Back";
+    	t.label = "Back";
+    	t.createIconForLabeledElement("arrow_back");
+    	t.actionDefinition = s.equivalent("TransferObjectViewBackActionDefinition");
+        log.debug("TransferObjectViewBackButton: " + t.name);    
+}
+
 
 @lazy
 rule TransferObjectViewRefreshActionDefinition
@@ -89,10 +86,21 @@ rule TransferObjectViewRefreshActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshActionDefinition");
-    	//t.type = UI!ui::ActionType#PAGE;
-    	//t.label = "Refresh";
-    	//t.createIconForLabeledElement("refresh");
+ 		t.name = s.fqName + "::Refresh";
         log.debug("TransferObjectViewRefreshActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectViewRefreshButton
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshButton");
+ 		t.name = s.fqName + "::Refresh";
+    	t.label = "Refresh";
+    	t.createIconForLabeledElement("refresh");
+    	t.actionDefinition = s.equivalent("TransferObjectViewRefreshActionDefinition");
+        log.debug("TransferObjectViewRefreshButton: " + t.name);    
 }
 
 @lazy
@@ -103,8 +111,46 @@ rule TransferObjectViewDeleteActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteActionDefinition");
-    	//t.type = UI!ui::ActionType#PAGE;
-    	//t.label = "Delete";
-    	//t.createIconForLabeledElement("delete_forever");
+ 		t.name = s.fqName + "::Delete";
         log.debug("TransferObjectViewDeleteActionDefinition: " + t.name);    
 }
+
+@lazy
+rule TransferObjectViewDeleteButton
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteButton");
+ 		t.name = s.fqName + "::Delete";
+    	t.label = "Delete";
+    	t.createIconForLabeledElement("delete_forever");
+    	t.actionDefinition = s.equivalent("TransferObjectViewDeleteActionDefinition");
+        log.debug("TransferObjectViewDeleteButton: " + t.name);    
+}
+
+
+@lazy
+rule TransferObjectViewUpdateActionDefinition
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::UpdateActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+        guard: s.components.size() > 0
+       		and actorType.getTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateActionDefinition");
+ 		t.name = s.fqName + "::Update";
+        log.debug("TransferObjectViewUpdateActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectViewUpdateButton
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButton");
+ 		t.name = s.fqName + "::Update";
+    	t.label = "Save";
+    	t.createIconForLabeledElement("save");
+    	t.actionDefinition = s.equivalent("TransferObjectViewUpdateActionDefinition");
+        log.debug("TransferObjectViewUpdateButton: " + t.name);    
+}
+
