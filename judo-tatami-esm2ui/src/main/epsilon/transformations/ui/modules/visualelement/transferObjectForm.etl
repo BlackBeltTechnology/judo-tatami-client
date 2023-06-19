@@ -35,6 +35,7 @@ rule TransferObjectFormButtonGroup
  		t.name = s.fqName + "::PageActions";
  		t.label = "Actions";
  		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
  		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
         log.debug("TransferObjectFormButtonGroup: " + t.name);
 }
@@ -58,10 +59,35 @@ rule TransferObjectFormCreateButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
  		t.name = s.fqName + "::Create";
-    	t.label = "Save";
+    	t.label = "Create";
     	t.createIconForLabeledElement("save");  
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
         log.debug("TransferObjectFormCreateButton: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormSubmitActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::SubmitActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+        guard: s.components.size() > 0
+       		and actorType.getTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
+ 		t.name = s.fqName + "::Submit";
+        log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormSubmitButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
+ 		t.name = s.fqName + "::Submit";
+    	t.label = "Submit";
+    	t.createIconForLabeledElement("save");  
+    	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
+        log.debug("TransferObjectFormSubmitButton: " + t.name);    
 }
 
 @lazy
