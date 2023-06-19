@@ -131,7 +131,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(3d, uiButton2.get().getCol());
         assertEquals(1d, uiButton2.get().getRow());
         assertEquals("SUBMIT", uiButton2.get().getLabel());
-        assertTrue(uiButton2.get().getActionDefinition() instanceof SaveActionDefinition);
+        assertTrue(uiButton2.get().getActionDefinition() instanceof SubmitActionDefinition);
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiButton2.get().getFit());
     }
 
