@@ -13,16 +13,6 @@ rule TransferObjectTable
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
-
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableBackActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableRefreshActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableFilterActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableCreateActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableClearActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableSetActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableUnsetActionDefinition"));
-//    	t.actionDefinitions.add(s.equivalent("TransferObjectTableAddActionDefinition"));
-
 	    log.debug("TransferObjectTable: " + t.name);
 }
 
