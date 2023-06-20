@@ -12,10 +12,14 @@ rule AccessTable
 	    t.dataElement = s.equivalent("Access");
 	    
 
+    	t.actions.add(s.equivalent("AccessTableRowViewAction"));
     	t.actions.add(s.equivalent("AccessTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableRefreshAction"));
     	if (s.isCreateAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
+    	}
+    	if (s.isDeleteAllowed()) {
+	    	t.actions.add(s.equivalent("AccessTableRowDeleteAction"));
     	}
 
 	    
@@ -62,4 +66,27 @@ rule AccessTableCreateAction
         log.debug("AccessTableCreateAction: " + t.name);
 }
 
+@lazy
+rule AccessTableRowViewAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowViewAction");
+ 		t.name = s.fqName + "::View";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
+        log.debug("AccessTableRowViewAction: " + t.name);
+}
+
+@lazy
+rule AccessTableRowDeleteAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowDeleteAction");
+ 		t.name = s.fqName + "::Delete";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
+        log.debug("AccessTableRowDeleteAction: " + t.name);
+}
 

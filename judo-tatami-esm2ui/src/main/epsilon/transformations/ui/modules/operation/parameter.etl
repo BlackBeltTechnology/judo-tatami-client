@@ -72,6 +72,6 @@ rule OperationFaultParameterType
         t.name = s.name;
         var targetClass = s.target.equivalent("ClassType");
         t.target = targetClass;
-        t.isCollection = (s.upper > 1 or f.upper == -1);
+        t.isCollection = (s.upper > 1 or s.upper == -1);
         t.isOptional = (s.lower == 0);
 }
