@@ -1,35 +1,3 @@
-operation UI!ui::ActionDefinition setActionDefinitionData(
-		label : String, 
-		icon : String, 
-		type : UI!ui::ActionType, 
-		dataElement : UI!ui::data::DataElement) : UI!ui::ActionDefinition {
-
-    self.label = label;
-    self.createIconForLabeledElement(icon);
-    self.type = type ?: UI!ui::ActionType#PAGE;
-    self.name = dataElement.getFQName().anchor(self.resolveActionNameAnchor(type));
-    return self;
-}
-
-operation UI!ui::ActionDefinition setActionDefinitionData(
-		label : String, 
-		icon : String, 
-		type : UI!ui::ActionType, 
-		enabledBy : UI!ui::data::AttributeType, 
-		hiddenBy : UI!ui::data::AttributeType,
-		dataElement : UI!ui::data::DataElement) : UI!ui::ActionDefinition {
-
-    self.setActionData(dataElement, label, icon, type);
-    if (enabledBy.isDefined()) {
-        self.enabledBy = enabledBy;
-    }
-    if (hiddenBy.isDefined()) {
-        self.hiddenBy = hiddenBy;
-    }
-    
-    return self;
-}
-
 operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : String {
     var typeName : String = type;
     if (typeName.isUndefined()) {
@@ -56,9 +24,6 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     }
     if (self.isKindOf(UI!ui::AddActionDefinition)) {
         actionName = "Add";
-    }
-    if (self.isKindOf(UI!ui::RefreshRelationActionDefinition)) {
-        actionName = "RefreshRelation";
     }
     if (self.isKindOf(UI!ui::RemoveActionDefinition)) {
         actionName = "Remove";
