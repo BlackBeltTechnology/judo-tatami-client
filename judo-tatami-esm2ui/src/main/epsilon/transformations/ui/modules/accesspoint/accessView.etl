@@ -4,7 +4,6 @@ rule AccessView
     to t: UI!ui::PageDefinition {
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
-        t.~type = "ViewPage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectView");
@@ -15,6 +14,21 @@ rule AccessView
     	if (s.isUpdateAllowed()) {
 	    	t.actions.add(s.equivalent("AccessFormCreateAction"));
     	}
+    	if (s.target.isViewDefined()) {
+	    	var targetView = s.target.view;
+            for (operationForm in targetView.getAllOperationForms()) {
+            	if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
+			    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormViewCallAction",
+		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormViewCallAction", 
+		            	t.getId()			    	
+			    	);
+    		        operationCallAction.ownerDataElement = s.equivalent("Access");
+    		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
+            		t.actions.add(operationCallAction);
+            	}
+            }
+    	}
+
 
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
 		t.label = s.target.view.label;

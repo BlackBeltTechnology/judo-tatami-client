@@ -5,7 +5,6 @@ rule AccessTable
         guard: s.target.isTableDefined()
         	and s.upper == -1
         	and actorType.getExposedRelations().includes(s)
-        t.~type = "TablePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTable");
@@ -20,6 +19,21 @@ rule AccessTable
     	}
     	if (s.isDeleteAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableRowDeleteAction"));
+    	}
+
+    	if (s.target.isViewDefined()) {
+	    	var targetView = s.target.view;
+            for (operationForm in targetView.getAllOperationForms()) {
+            	if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
+			    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
+		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
+		            	t.getId()			    	
+			    	);
+    		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+    		        operationCallAction.ownerDataElement = s.equivalent("Access");
+            		t.actions.add(operationCallAction);
+            	}
+            }
     	}
 
 	    
