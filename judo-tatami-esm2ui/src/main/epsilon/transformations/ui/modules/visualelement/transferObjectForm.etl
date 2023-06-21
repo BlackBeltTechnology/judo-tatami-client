@@ -1,20 +1,19 @@
 import "../ui/container.etl";
 import "../ui/visualElement.etl";
 
-@primary
-rule TransferObjectForm
+rule TransferObjectFormPageContainer
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::PageContainer {
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormPageContainer");
     	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
     		
-        log.debug("TransferObjectForm: " + t.name);
+        log.debug("TransferObjectFormPageContainer: " + t.name);
 }
 
 @lazy

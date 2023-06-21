@@ -1,12 +1,12 @@
 @greedy
-rule AccessView
+rule AccessViewPageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::View::Page");
-	    t.container = s.target.view.equivalent("TransferObjectView");
+	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = s.equivalent("Access");
 
     	t.actions.add(s.equivalent("AccessViewBackAction"));
@@ -34,8 +34,8 @@ rule AccessView
 		t.label = s.target.view.label;
 
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessView");
-        log.debug("Created AccessView [" + t.name + "]");	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition");
+        log.debug("AccessViewPageDefinition [" + t.name + "]");	    
 }
 
 

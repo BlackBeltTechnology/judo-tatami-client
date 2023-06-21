@@ -44,7 +44,7 @@ rule AccessMenuNavigationItemTable
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemTable");
 
-		t.target = s.access.equivalent("AccessTable");
+		t.target = s.access.equivalent("AccessTablePageDefinition");
 }
 
 rule AccessMenuNavigationItemView
@@ -55,7 +55,7 @@ rule AccessMenuNavigationItemView
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemView");
 
-		t.target = s.access.equivalent("AccessView");
+		t.target = s.access.equivalent("AccessViewPageDefinition");
 }
 
 rule MenuItemGroup
