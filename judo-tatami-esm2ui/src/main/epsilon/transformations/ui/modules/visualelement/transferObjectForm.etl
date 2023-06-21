@@ -45,8 +45,6 @@ rule TransferObjectFormCreateActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::CreateActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
  		t.name = s.fqName + "::Create";
         log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
@@ -70,8 +68,6 @@ rule TransferObjectFormSubmitActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::SubmitActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
  		t.name = s.fqName + "::Submit";
         log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    

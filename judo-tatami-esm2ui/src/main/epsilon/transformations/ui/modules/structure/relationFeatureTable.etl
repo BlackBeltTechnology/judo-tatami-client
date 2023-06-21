@@ -1,0 +1,19 @@
+@greedy
+rule RelationFeatureTable
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+        guard: s.eContainer != actorType 
+			and not s.isQuery
+        	and s.target.isTableDefined() 
+        	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
+        	and s.upper == -1
+        	and actorType.getTransferObjects().includes(s.eContainer)
+        t.~type = "TablePage";
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Relation::Table::Page");
+	    t.container = s.target.table.equivalent("TransferObjectTable");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
+        log.debug("Created RelationFeatureTable [" + t.name + "]");
+}
