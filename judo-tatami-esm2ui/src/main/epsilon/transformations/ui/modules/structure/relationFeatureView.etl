@@ -10,7 +10,7 @@ rule RelationFeatureView
         t.~type = "ViewPage";        	
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::View::Page");
-	    t.container = s.target.view.equivalent("TransferObjectView");
+	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");

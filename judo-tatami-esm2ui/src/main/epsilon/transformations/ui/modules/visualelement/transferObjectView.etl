@@ -1,13 +1,12 @@
 import "../ui/container.etl";
 import "../ui/visualElement.etl";
 
-@primary
-rule TransferObjectView
+rule TransferObjectViewPageContainer
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::PageContainer {
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectView");    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewPageContainer");    
 		t.name = s.fqName();
 		
     	actorType.equivalent("Application").pageContainers.add(t);		
@@ -23,7 +22,7 @@ rule TransferObjectView
 	        t.titleAttribute = s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"));
 	    }
 
-	    log.debug("TransferObjectView: " + t.name);
+	    log.debug("TransferObjectViewPageContainer: " + t.name);
 }
 
 

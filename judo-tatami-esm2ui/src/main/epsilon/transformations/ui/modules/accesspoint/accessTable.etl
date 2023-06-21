@@ -1,5 +1,5 @@
 @greedy
-rule AccessTable
+rule AccessTablePageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
         guard: s.target.isTableDefined()
@@ -7,7 +7,7 @@ rule AccessTable
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Table::Page");
-	    t.container = s.target.table.equivalent("TransferObjectTable");
+	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = s.equivalent("Access");
 	    
 
@@ -38,9 +38,9 @@ rule AccessTable
 
 	    
 		t.label = s.target.table.label;
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTable");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
-        log.debug("Created AccessTable [" + t.name + "]");	    
+        log.debug("AccessTablePageDefinition [" + t.name + "]");	    
 }
 
 

@@ -42,7 +42,7 @@ rule OperationUnmappedInputPageDefinition
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
 
-	    t.container = op.input.target.form.equivalent("TransferObjectForm");
+	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
 	    t.label = op.input.target.form.label;
@@ -65,7 +65,7 @@ rule OperationMappedInputPageDefinition
 
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Table");	    
-	    t.container = op.input.target.table.equivalent("TransferObjectTable");
+	    t.container = op.input.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = uiOp.input;
 	       
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
@@ -89,7 +89,7 @@ rule OperationOutputPageDefinition
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Output::View");	    
 	    
-	    t.container = op.output.target.view.equivalent("TransferObjectView");
+	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = uiOp.output;
 	    
 	    t.label = op.output.target.view.label;

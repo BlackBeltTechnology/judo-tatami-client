@@ -1,0 +1,71 @@
+@greedy
+rule AccessTableAddSelectorPageDefinition
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isTableDefined()
+        	and s.upper == -1
+        	and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Access::Table::Add::Selector::Page");
+	    t.container = s.target.table.equivalent("TransferObjectTableAddSelectorPageContainer");
+	    t.dataElement = s.equivalent("Access");
+	    
+    	t.actions.add(s.equivalent("AccessTableAddSelectorAddAction"));
+    	t.actions.add(s.equivalent("AccessTableAddSelectorBackAction"));
+    	t.actions.add(s.equivalent("AccessTableAddSelectorRefreshAction"));
+    	t.actions.add(s.equivalent("AccessTableAddSelectorFilterAction"));
+    	t.actions.add(s.equivalent("AccessTableAddSelectorRefreshAction"));
+		t.label = s.target.table.label;
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableAddSelectorPageDefinition");
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
+        log.debug("AccessTableAddSelectorPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+rule AccessTableAddSelectorAddAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableAddSelectorAddAction");
+ 		t.name = s.fqName + "::Add";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("AccessTableAddSelectoraddAction: " + t.name);
+}
+
+@lazy
+rule AccessTableAddSelectorBackAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableAddSelectorBackAction");
+ 		t.name = s.fqName + "::Back";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorBackActionDefinition");
+        log.debug("AccessTableAddSelectorBackAction: " + t.name);
+}
+
+@lazy
+rule AccessTableAddSelectorRefreshAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableAddSelectorRefreshAction");
+ 		t.name = s.fqName + "::Refresh";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorRefreshActionDefinition");
+        log.debug("AccessTableAddSelectorRefreshAction: " + t.name);
+}
+
+@lazy
+rule AccessTableAddSelectorFilterAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableAddSelectorFilterAction");
+ 		t.name = s.fqName + "::Filter";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorFilterActionDefinition");
+        log.debug("AccessTableAddSelectorFilterAction: " + t.name);
+}
+
