@@ -83,7 +83,7 @@ rule TransferObjectTableRowButtonGroup
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ButtonGroup { 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowButtonGroup");
- 		t.name = s.fqName + "::PageActions";
+ 		t.name = s.fqName + "::RowActions";
  		t.label = "Actions";
 
     	t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
@@ -115,7 +115,6 @@ rule TransferObjectTableBackActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBackActionDefinition");
  		t.name = s.fqName + "::Back";
         log.debug("TransferObjectTableBackActionDefinition: " + t.name);    
@@ -139,7 +138,6 @@ rule TransferObjectTableRefreshActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRefreshActionDefinition");
  		t.name = s.fqName + "::Refresh";
         log.debug("TransferObjectTableRefreshActionDefinition: " + t.name);    
@@ -164,7 +162,6 @@ rule TransferObjectTableFilterActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::FilterActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFilterActionDefinition");
  		t.name = s.fqName + "::Filter";
         log.debug("TransferObjectTableFilterActionDefinition: " + t.name);    
@@ -188,7 +185,6 @@ rule TransferObjectTableCreateActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::CreateActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateActionDefinition");
  		t.name = s.fqName + "::Create";
         log.debug("TransferObjectTableCreateActionDefinition: " + t.name);    
@@ -212,7 +208,6 @@ rule TransferObjectTableAddActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::AddActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddActionDefinition");
  		t.name = s.fqName + "::Add";
         log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
@@ -236,7 +231,6 @@ rule TransferObjectTableClearActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ClearActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableClearActionDefinition");
  		t.name = s.fqName + "::Clear";
         log.debug("TransferObjectTableClearActionDefinition: " + t.name);    
@@ -260,7 +254,6 @@ rule TransferObjectTableRowViewActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ViewActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowViewActionDefinition");
  		t.name = s.fqName + "::View";
         log.debug("TransferObjectTableRowViewActionDefinition: " + t.name);    
@@ -284,7 +277,6 @@ rule TransferObjectTableRowDeleteActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::DeleteActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteActionDefinition");
  		t.name = s.fqName + "::Delete";
         log.debug("TransferObjectTableRowDeleteActionDefinition: " + t.name);    
@@ -308,7 +300,6 @@ rule TransferObjectTableRowRemoveActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::RemoveActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowRemoveActionDefinition");
  		t.name = s.fqName + "::Remove";
         log.debug("TransferObjectTableRowRemoveActionDefinition: " + t.name);    
