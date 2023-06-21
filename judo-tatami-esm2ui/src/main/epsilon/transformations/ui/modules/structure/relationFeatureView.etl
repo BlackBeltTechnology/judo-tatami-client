@@ -1,0 +1,19 @@
+@greedy
+rule RelationFeatureView
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+        guard: s.eContainer != actorType
+			and not s.isQuery
+        	and s.target.isViewDefined()
+        	and actorType.getTransferObjects().includes(s.eContainer)
+
+        t.~type = "ViewPage";        	
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Relation::View::Page");
+	    t.container = s.target.view.equivalent("TransferObjectView");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");
+        log.debug("Created RelationFeatureView [" + t.name + "]");	    
+}
+
