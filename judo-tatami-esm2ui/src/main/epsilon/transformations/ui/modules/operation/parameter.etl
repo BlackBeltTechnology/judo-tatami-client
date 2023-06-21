@@ -63,6 +63,25 @@ rule OperationInputParameterType
 }
 
 
+/* ----
+@lazy
+@greedy
+rule OperationInputParameterTypeInputFormCallOperationActionDefinition
+    transform s: ESM!esm::`operation`::Parameter
+    to t: UI!ui::data::OperationCallActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationInputParameterTypeInputFormCallOperationActionDefinition");        
+        t.name = s.name;
+        var targetClass = s.target.equivalent("ClassType");
+        t.isCollection = (s.upper > 1 or s.upper == -1);
+        t.isOptional = (s.lower == 0);
+        t.target = targetClass;
+        
+        if (s.target.isCollection) {
+        }
+
+}
+*/
+
 @lazy
 @greedy
 rule OperationFaultParameterType

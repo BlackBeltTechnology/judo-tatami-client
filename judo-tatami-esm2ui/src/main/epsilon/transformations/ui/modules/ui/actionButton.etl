@@ -3,14 +3,14 @@ import "visualElement.etl";
 @lazy
 rule ActionButtonSubmitActionDefinition
     transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::SubmitActionDefinition
+    to t: UI!ui::CustomActionDefinition
     extends AbstractVisualElementActionDefinition {    
         guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getRoot().eContainer)        
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmitActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
+    	t.actionName="SUBMIT";
         log.debug("ActionButtonSubmitActionDefinition: " + t.name);    
 }
-
 
 @lazy
 rule ActionButtonCancelActionDefinition
