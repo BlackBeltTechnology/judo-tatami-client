@@ -251,11 +251,12 @@ rule TransferObjectTableClearButton
 @lazy
 rule TransferObjectTableRowViewActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::ViewActionDefinition 
+    to t: UI!ui::OpenPageActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowViewActionDefinition");
  		t.name = s.fqName + "::View";
-        log.debug("TransferObjectTableRowViewActionDefinition: " + t.name);    
+        log.debug("TransferObjectTableRowViewActionDefinition: " + t.name);
+        // TODO targetNavigation        
 }
 
 @lazy

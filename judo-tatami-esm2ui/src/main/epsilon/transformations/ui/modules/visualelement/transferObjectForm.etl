@@ -13,7 +13,7 @@ rule TransferObjectForm
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
-    	
+    		
         log.debug("TransferObjectForm: " + t.name);
 }
 
@@ -35,7 +35,7 @@ rule TransferObjectFormButtonGroup
  		t.name = s.fqName + "::PageActions";
  		t.label = "Actions";
  		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
- 		t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
+ 		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
  		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
         log.debug("TransferObjectFormButtonGroup: " + t.name);
 }
@@ -63,6 +63,7 @@ rule TransferObjectFormCreateButton
         log.debug("TransferObjectFormCreateButton: " + t.name);    
 }
 
+/*
 @lazy
 rule TransferObjectFormSubmitActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
@@ -85,6 +86,7 @@ rule TransferObjectFormSubmitButton
     	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
         log.debug("TransferObjectFormSubmitButton: " + t.name);    
 }
+*/
 
 @lazy
 rule TransferObjectFormBackActionDefinition

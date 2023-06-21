@@ -151,11 +151,12 @@ rule TabularReferenceFieldLinkClearButton
 @lazy
 rule TabularReferenceFieldLinkViewActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::ViewActionDefinition 
+    to t: UI!ui::OpenPageActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewActionDefinition");
  		t.name = s.fqName + "::View";
-        log.debug("TabularReferenceFieldLinkViewActionDefinition: " + t.name);    
+        log.debug("TabularReferenceFieldLinkViewActionDefinition: " + t.name);
+        // TODO targetNavigation
 }
 
 @lazy
