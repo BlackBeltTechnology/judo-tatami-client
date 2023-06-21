@@ -13,7 +13,7 @@ rule RelationFeatureForm
         t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Relation::Form::Page");
-		t.container = s.target.form.equivalent("TransferObjectForm");
+		t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm");

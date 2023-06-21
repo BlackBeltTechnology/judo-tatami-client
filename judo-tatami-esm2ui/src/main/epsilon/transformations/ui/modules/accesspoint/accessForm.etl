@@ -1,5 +1,5 @@
 @greedy
-rule AccessForm
+rule AccessFormPageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
         guard: s.target.isFormDefined() 
@@ -8,7 +8,7 @@ rule AccessForm
         t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Form::Page");
-	    t.container = s.target.form.equivalent("TransferObjectForm");
+	    t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = s.equivalent("Access");
 
     	t.actions.add(s.equivalent("AccessFormBackAction"));
@@ -32,8 +32,8 @@ rule AccessForm
 		*/
 
 		t.label = s.target.form.label;
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessForm");
-        log.debug("Created AccessForm [" + t.name + "]");	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormPageDefinition");
+        log.debug("AccessFormPageDefinition [" + t.name + "]");	    
 }
 
 @lazy
