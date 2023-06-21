@@ -5,6 +5,9 @@ import "modules/namespace/mimeType.etl";
 import "modules/structure/class.etl";
 import "modules/structure/dataFeature.etl";
 import "modules/structure/relationFeature.etl";
+import "modules/structure/relationFeatureView.etl";
+import "modules/structure/relationFeatureForm.etl";
+import "modules/structure/relationFeatureTable.etl";
 
 import "modules/operation/operation.etl";
 import "modules/operation/parameter.etl";
@@ -47,7 +50,9 @@ import "modules/ui/operationForm.etl";
 import "modules/ui/visualElement.etl";
 import "modules/ui/tabular.etl";
 import "modules/ui/tabularReferenceField.etl";
-
+import "modules/ui/tabularReferenceFieldButton.etl";
+import "modules/ui/tabularReferenceFieldTable.etl";
+import "modules/ui/tabularReferenceFieldLink.etl";
 
 import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";

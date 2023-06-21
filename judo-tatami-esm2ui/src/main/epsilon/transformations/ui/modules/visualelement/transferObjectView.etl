@@ -83,8 +83,6 @@ rule TransferObjectViewRefreshActionDefinition
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshActionDefinition");
  		t.name = s.fqName + "::Refresh";
         log.debug("TransferObjectViewRefreshActionDefinition: " + t.name);    
@@ -108,8 +106,6 @@ rule TransferObjectViewDeleteActionDefinition
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::DeleteActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteActionDefinition");
  		t.name = s.fqName + "::Delete";
         log.debug("TransferObjectViewDeleteActionDefinition: " + t.name);    
@@ -134,8 +130,6 @@ rule TransferObjectViewUpdateActionDefinition
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::UpdateActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateActionDefinition");
  		t.name = s.fqName + "::Update";
         log.debug("TransferObjectViewUpdateActionDefinition: " + t.name);    

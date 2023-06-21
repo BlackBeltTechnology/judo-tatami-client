@@ -89,7 +89,6 @@ rule TransferObjectTableRowButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowRemoveButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowDeleteButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
     	
     	if (s.eContainer().isViewDefined()) {
 	    	var targetView = s.eContainer().view;

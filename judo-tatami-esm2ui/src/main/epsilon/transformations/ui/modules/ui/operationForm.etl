@@ -47,7 +47,6 @@ rule OperationUnmappedInputPageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
 	    t.label = op.input.target.form.label;
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
-
 }
 
 @greedy

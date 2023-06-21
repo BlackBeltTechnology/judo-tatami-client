@@ -1,0 +1,47 @@
+import "visualElement.etl";
+import "../ui/tabular.etl";
+
+
+@lazy
+rule TabularReferenceFieldNavigateToPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::NavigationToPageActionDefinition
+    extends AbstractVisualElementActionDefinition {    
+        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()				
+				and not s.relationFeature.getMember().isQuery
+
+		// The transient field used to pass parameters to action itself.
+		t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getRoot().eContainer.equivalent("ClassType"));
+		t.~targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTable");
+        
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldNavigateToPageAction");
+    	//t.type = UI!ui::ActionType#BUTTON;
+        log.debug("TabularReferenceFieldNavigateToPageAction: " + t.name);    
+}
+
+
+@greedy
+rule TabularReferenceFieldButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+				and s.isButton() 
+				and s.relationFeature.getMember().target.isTableDefined()
+				and not s.relationFeature.getMember().isQuery
+
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    
+        if (s.buttonStyle.isDefined()) {
+    	    t.buttonStyle = s.buttonStyle;
+    	}
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldNavigateToPageAction");
+
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+        log.debug("TabularReferenceFieldButton: " + t.name);    
+}
+
