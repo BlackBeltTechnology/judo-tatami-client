@@ -8,6 +8,7 @@ import "modules/structure/relationFeature.etl";
 import "modules/structure/relationFeatureView.etl";
 import "modules/structure/relationFeatureForm.etl";
 import "modules/structure/relationFeatureTable.etl";
+import "modules/structure/relationFeatureTableAddSelector.etl";
 
 import "modules/operation/operation.etl";
 import "modules/operation/parameter.etl";
