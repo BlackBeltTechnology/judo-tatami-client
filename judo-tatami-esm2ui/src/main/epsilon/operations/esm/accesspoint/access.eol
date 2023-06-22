@@ -7,3 +7,21 @@ operation ESM!esm::accesspoint::Access fqName() {
 operation ESM!esm::accesspoint::Access isCreateSupported() : Boolean {
     return esmUtils.isCreateSupported(self);
 }
+
+@cached
+operation ESM!esm::accesspoint::Access isListSupported() : Boolean {
+    return esmUtils.isListSupported(self);
+}
+
+@cached
+operation ESM!esm::accesspoint::Access isUpdateSupported() : Boolean {
+    return self.target.mapping.isDefined() and self.isUpdateAllowed();
+}
+
+@cached
+operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
+    return self.target.mapping.isDefined()
+        and self.isDeleteAllowed()
+        and (self.lower < self.upper or self.upper == -1);
+}
+

@@ -4,8 +4,46 @@ operation ESM!esm::structure::RelationFeature fqName() {
 }
 
 @cached
-operation ESM!esm::structure::RelationFeature isCreateSupported() : Boolean {
-    return esmUtils.isCreateSupported(self);
+operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
+    return esmUtils.isAddReferenceSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
+    return esmUtils.isSetReferenceSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isUnsetSupported() : Boolean {
+    return esmUtils.isUnsetReferenceSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isRemoveSupported() : Boolean {
+    return esmUtils.isRemoveReferenceSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isGetRangeSupported() : Boolean {
+    return esmUtils.isGetRangeSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isTemplateSupported() : Boolean {
+    return esmUtils.isGetRangeSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
+    return self.target.mapping.isDefined() and self.isUpdateAllowed() and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+}
+
+@cached
+operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
+    return self.target.mapping.isDefined()
+        and self.isDeleteAllowed()
+        and (self.lower < self.upper or self.upper == -1)
+        and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
 }
 
 

@@ -70,6 +70,8 @@ rule TransferObjectTableButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
     	//t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
+
     	t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
 
         log.debug("TransferObjectTableButtonGroup: " + t.name);
@@ -224,13 +226,13 @@ rule TransferObjectTableAddButton
         log.debug("TransferObjectTableAddButton: " + t.name);    
 }*/
 @lazy
-rule TransferObjectTableAddSelectorOpenActionDefinition
+rule TransferObjectTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenPage 
+    to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenActionDefinition");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName + "::Add";
-        log.debug("TransferObjectTableAddSelectorOpenActionDefinition: " + t.name);    
+        log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 
 @lazy
@@ -242,7 +244,7 @@ rule TransferObjectTableAddSelectorButton
  		t.name = s.fqName + "::Add";
     	t.label = "Add";
     	t.createIconForLabeledElement("add_link");    	
-    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
         log.debug("TransferObjectTableAddSelectorOpenButton: " + t.name);    
 }
 
