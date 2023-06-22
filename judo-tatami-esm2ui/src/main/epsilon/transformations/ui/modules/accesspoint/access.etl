@@ -14,14 +14,14 @@ rule Access
 	    t.relationKind = UI!ui::data::RelationKind#STATIC;
 	    t.target = s.target.equivalent("ClassType");
 	    
-	    if (esmUtils.isListSupported(s)) {
+	    if (s.isListSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
 	    }
-	    if (esmUtils.isCreateSupported(s)) {
+	    if (s.isCreateSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
 	        t.target.isForCreateOrUpdateType = true;
 	    }
-	    if (esmUtils.isValidateCreateSupported(s)) {
+	    if (s.isValidateCreateSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
 	        t.target.isForCreateOrUpdateType = true;
 	    }

@@ -4,6 +4,31 @@ operation ESM!esm::structure::Class fqName() : String {
 }
 
 @cached
+operation ESM!esm::structure::Class isRefreshSupported() : Boolean {
+    return esmUtils.isRefreshSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isUpdateSupported() : Boolean {
+    return esmUtils.isUpdateSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isDeleteSupported() : Boolean {
+    return esmUtils.isDeleteSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isValidateUpdateSupported() : Boolean {
+    return esmUtils.isValidateUpdateSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isGetTemplateSupported() : Boolean {
+    return esmUtils.isGetTemplateSupported(self);
+}
+
+@cached
 operation ESM!esm::structure::Class getExposedTransferObjects() : Set {
     var ret = new Set();		
     ret.addAll(self.getExposedRelations().collect(r | r.eContainer).asSet());
@@ -93,13 +118,13 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
         .select(r | not r.isQuery);
     var behaviours : Set = new Set;
     for (ref in references) {
-        if (esmUtils.isListSupported(ref)) {
+        if (ref.isListSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
         }
-        if (esmUtils.isCreateSupported(ref)) {
+        if (ref.isCreateSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
         }
-        if (esmUtils.isValidateCreateSupported(ref)) {
+        if (ref.isValidateCreateSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
         }
         if (ref.isRefreshSupported()) {
@@ -116,19 +141,19 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
         }
 
         if (ref.isKindOf(ESM!esm::structure::RelationFeature)) {
-            if (esmUtils.isSetReferenceSupported(ref)) {
+            if (ref.isSetSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#SET);
             }
-            if (esmUtils.isUnsetReferenceSupported(ref)) {
+            if (ref.isUnsetSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#UNSET);
             }
-            if (esmUtils.isAddReferenceSupported(ref)) {
+            if (ref.isAddSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#ADD);
             }
-            if (esmUtils.isRemoveReferenceSupported(ref)) {
+            if (ref.isRemoveSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#REMOVE);
             }
-            if (esmUtils.isGetRangeSupported(ref)) {
+            if (ref.isGetRangeSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
             }
         }

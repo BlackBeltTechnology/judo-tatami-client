@@ -3,14 +3,10 @@ operation ESM!esm::structure::ReferenceTypedElement fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;    
 }
 
+
 @cached
 operation ESM!esm::structure::ReferenceTypedElement isRefreshSupported() : Boolean {
     return self.target.mapping.isDefined();
-}
-
-@cached
-operation ESM!esm::accesspoint::Access isUpdateSupported() : Boolean {
-    return self.target.mapping.isDefined() and self.isUpdateAllowed();
 }
 
 @cached
@@ -19,21 +15,17 @@ operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() 
 }
 
 @cached
-operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined()
-        and self.isDeleteAllowed()
-        and (self.lower < self.upper or self.upper == -1);
+operation ESM!esm::structure::ReferenceTypedElement isCreateSupported() : Boolean {
+    return esmUtils.isCreateSupported(self);
 }
 
 @cached
-operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
-    return self.target.mapping.isDefined() and self.isUpdateAllowed() and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+operation ESM!esm::structure::ReferenceTypedElement isValidateCreateSupported() : Boolean {
+    return esmUtils.isValidateCreateSupported(self);
 }
 
 @cached
-operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined()
-        and self.isDeleteAllowed()
-        and (self.lower < self.upper or self.upper == -1)
-        and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+operation ESM!esm::structure::ReferenceTypedElement isListSupported() : Boolean {
+    return esmUtils.isListSupported(self);
 }
+

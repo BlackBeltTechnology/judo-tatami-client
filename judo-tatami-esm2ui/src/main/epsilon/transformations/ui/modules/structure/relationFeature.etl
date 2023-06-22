@@ -41,30 +41,30 @@ rule AbstractRelationType
 	        t.relationKind = UI!ui::data::RelationKind#ASSOCIATION;
 	    }
 	
-	    if (esmUtils.isListSupported(s)) {
+	    if (s.isListSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
 	    }
-	    if (esmUtils.isCreateSupported(s)) {
+	    if (s.isCreateSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
 	        t.target.isForCreateOrUpdateType = true;
 	    }
-	    if (esmUtils.isSetReferenceSupported(s)) {
+	    if (s.isSetSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#SET);
 	    }
-	    if (esmUtils.isUnsetReferenceSupported(s)) {
+	    if (s.isUnsetSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#UNSET);
 	    }
-	    if (esmUtils.isAddReferenceSupported(s)) {
+	    if (s.isAddSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#ADD);
 	    }
-	    if (esmUtils.isRemoveReferenceSupported(s)) {
+	    if (s.isRemoveSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#REMOVE);
 	    }
-	    if (esmUtils.isGetRangeSupported(s)) {
+	    if (s.isGetRangeSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
 	        t.isOptional = true;
 	    }
-	    if (esmUtils.isValidateCreateSupported(s)) {
+	    if (s.isValidateCreateSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
 	        t.target.isForCreateOrUpdateType = true;
 	    }
