@@ -4,7 +4,7 @@ rule OperationFormCallActionDefinition
     to t: UI!ui::CallOperationActionDefinition {    
     	t.name = s.fqName() +"/ActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
+    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
     	actorType.equivalent("Application").actionDefinitions.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
         log.debug("OperationFormCallActionDefinition: " + t.name);    
@@ -13,13 +13,13 @@ rule OperationFormCallActionDefinition
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
 	    t.setVisualProperties(s);
     	s.eContainer.uiContainer().children.add(t);
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
 		t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
 
         log.debug("OperationFormVisualElement: " + t.name);    
@@ -36,7 +36,7 @@ rule OperationUnmappedInputPageDefinition
 				and s.getOperationReference().getMember().input.target.isFormDefined()
         t.~type = "OperationInputPage";
 		var op = s.getOperationReference().getMember();
-		var targetClass = s.getRoot().eContainer.equivalent("ClassType"); // op.input.target.equivalent("ClassType");
+		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.input.target.equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
@@ -60,7 +60,7 @@ rule OperationMappedInputPageDefinition
 	
         t.~type = "SelectionPage";
 		var op = s.getOperationReference().getMember();
-		var targetClass = s.getRoot().eContainer.equivalent("ClassType");// op.input.target.equivalent("ClassType");
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");// op.input.target.equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
@@ -83,7 +83,7 @@ rule OperationOutputPageDefinition
 				and s.getOperationReference().getMember().output.target.isViewDefined()
         t.~type = "OperationResultPage";
 		var op = s.getOperationReference().getMember();
-		var targetClass = s.getRoot().eContainer.equivalent("ClassType"); // op.output.target.equivalent("ClassType");
+		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
@@ -105,7 +105,7 @@ rule OperationFormTableRowCallActionDefinition
     to t: UI!ui::CallOperationActionDefinition {    
     	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
+    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
     	actorType.equivalent("Application").actionDefinitions.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
@@ -120,7 +120,7 @@ rule OperationFormTableRowCallOperationButton
 	    t.setVisualProperties(s);
  		t.name = s.fqName + "::TableRowCallOperation";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getRoot().eContainer.equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormTableRowCallOperationButton: " + t.name);    
 }
 

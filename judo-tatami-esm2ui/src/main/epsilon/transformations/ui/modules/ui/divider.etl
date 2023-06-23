@@ -1,7 +1,7 @@
 rule DividerVisualElement
     transform s: ESM!esm::ui::Divider
     to t: UI!ui::Divider {
-        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
 	    } else {

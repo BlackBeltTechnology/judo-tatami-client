@@ -1,7 +1,7 @@
 rule ActionGroupVisualElement
     transform s: ESM!esm::ui::ActionGroup
     to t: UI!ui::ButtonGroup {
-        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionGroupVisualElement");

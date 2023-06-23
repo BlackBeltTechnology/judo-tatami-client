@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldTargetDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Table {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and not s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
@@ -53,7 +53,7 @@ rule TabularReferenceFieldRelationDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Table 
     extends TabularTable {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and not s.isButton() 
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
@@ -93,7 +93,8 @@ rule TabularReferenceTableButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableAddButton"));
+//    	t.buttons.add(s.equivalent("TabularReferenceTableAddButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
 
         log.debug("TabularReferenceTableButtonGroup: " + t.name);
@@ -202,6 +203,7 @@ rule TabularReferenceTableCreateButton
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
 }
 
+/*
 @lazy
 rule TabularReferenceTableAddActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
@@ -223,6 +225,29 @@ rule TabularReferenceTableAddButton
     	t.createIconForLabeledElement("add_link");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
         log.debug("TabularReferenceTableAddButton: " + t.name);    
+}
+*/
+@lazy
+rule TabularReferenceTableAddSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName + "::Add";
+        log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TabularReferenceTableAddSelectorButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenButton");
+ 		t.name = s.fqName + "::Add";
+    	t.label = "Add";
+    	t.createIconForLabeledElement("add_link");    	
+    	t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
 }
 
 @lazy

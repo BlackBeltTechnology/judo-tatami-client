@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldEmpty
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Text {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and not s.isButton() 
 				and ((not s.targetDefinedTabular and s.columns.select(c | not c.isQueryComponent()).size() == 0)
 						or (s.targetDefinedTabular and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() == 0))

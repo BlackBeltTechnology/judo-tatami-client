@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldTargetDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Link {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and not s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
@@ -39,7 +39,7 @@ rule TabularReferenceFieldRelationDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Link 
     extends TabularLink {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and not s.isButton() 
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
@@ -67,11 +67,11 @@ rule TabularReferenceFieldLinkButtonGroup
  		t.name = s.fqName + "::Actions";
  		t.label = "Actions";
 
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkVieButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUpdateButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
+    	//t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
     	   	
         log.debug("TabularReferenceFieldLinkButtonGroup: " + t.name);
@@ -100,29 +100,6 @@ rule TabularReferenceFieldLinkCreateButton
     	t.createIconForLabeledElement("note_add");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateActionDefinition");
         log.debug("TabularReferenceFieldLinkCreateButton: " + t.name);    
-}
-
-@lazy
-rule TabularReferenceFieldLinkAddActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::AddActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAddActionDefinition");
- 		t.name = s.fqName + "::Add";
-        log.debug("TabularReferenceFieldLinkAddActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TabularReferenceFieldLinkAddButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAddButton");
- 		t.name = s.fqName + "::Add";
-    	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAddActionDefinition");
-        log.debug("TabularReferenceFieldLinkAddButton: " + t.name);    
 }
 
 @lazy
@@ -160,16 +137,16 @@ rule TabularReferenceFieldLinkViewActionDefinition
 }
 
 @lazy
-rule TabularReferenceFieldLinkVieButton
+rule TabularReferenceFieldLinkViewButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
     extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkVieButton");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButton");
  		t.name = s.fqName + "::View";
     	t.label = "View";
     	t.createIconForLabeledElement("visibility");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition");
-        log.debug("TabularReferenceFieldLinkVieButton: " + t.name);    
+        log.debug("TabularReferenceFieldLinkViewButton: " + t.name);    
 }
 
 
@@ -221,6 +198,8 @@ rule TabularReferenceFieldLinkDeleteButton
         log.debug("TabularReferenceFieldLinkDeleteButton: " + t.name);    
 }
 
+/*
+
 @lazy
 rule TabularReferenceFieldLinkSetActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
@@ -243,6 +222,30 @@ rule TabularReferenceFieldLinkSetButton
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetButton: " + t.name);    
 }
+*/
+@lazy
+rule TabularReferenceTableSetSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName + "::Set";
+        log.debug("TabularReferenceTableSetSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TabularReferenceTableSetSelectorButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenButton");
+ 		t.name = s.fqName + "::Set";
+    	t.label = "Select";
+    	t.createIconForLabeledElement("link");    	
+    	t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
+        log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
+}
+
 
 @lazy
 rule TabularReferenceFieldLinkUnsetActionDefinition
