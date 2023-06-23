@@ -7,13 +7,13 @@ rule TabularReferenceFieldNavigateToPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()				
 				and not s.relationFeature.getMember().isQuery
 
 		// The transient field used to pass parameters to action itself.
-		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getRoot().eContainer.equivalent("ClassType"));
+		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 		//t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldNavigateToPageAction");
@@ -26,7 +26,7 @@ rule TabularReferenceFieldNavigateToPageAction
 rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 				and s.isButton() 
 				and s.relationFeature.getMember().target.isTableDefined()
 				and not s.relationFeature.getMember().isQuery
