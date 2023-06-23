@@ -55,8 +55,11 @@ operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : 
 	var originalClassType = self.eContainer.equivalent("ClassType");
 	var relation = null;
 	
-	if (targetClassType.isUndefined()) {
-		relation = self.equivalent("RelationType");
+	if (targetClassType.isUndefined() or originalClassType == targetClassType) {
+		relation =  originalClassType.relations.selectOne(r | r.name = self.name);
+		if (relation.isUndefined()) {
+			relation = self.equivalent("RelationType");
+		}	
 	} else if (originalClassType <> targetClassType) {
 		relation = targetClassType.relations.selectOne(r | r.name = self.name);
 		if (relation.isUndefined()) {
@@ -64,6 +67,7 @@ operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : 
 			if (relation.isUndefined()) {
 				throw "Could not create relation: " + self.name + " in " + targetClassType?.name;
 			}
+			relation.originalRelationType = originalClassType.relations.selectOne(r | r.name = self.name);
 			targetClassType.relations.add(relation);
 		}
 	} else {
