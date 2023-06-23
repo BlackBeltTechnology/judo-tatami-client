@@ -3,7 +3,7 @@ import "../ui/container.etl";
 rule TabBarVisualElement
     transform s: ESM!esm::ui::TabBar
     to t: UI!ui::TabController {
-        guard: actorType.getTransferObjects().includes(s.getRoot().eContainer)
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setVisualProperties(s);
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
@@ -19,7 +19,7 @@ rule TabBarVisualElement
 rule GroupTab
     transform s: ESM!esm::ui::Group
     to t: UI!ui::Tab {
-        guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and actorType.getTransferObjects().includes(s.getRoot().eContainer)
+        guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and actorType.getTransferObjects().includes(s.getTransferObjectType())
     	s.eContainer.equivalent("TabBarVisualElement").tabs.add(t);
         t.element = s.equivalent("GroupVisualElement");
         t.name = t.element.name;
