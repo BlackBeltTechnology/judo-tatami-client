@@ -16,8 +16,10 @@ rule RelationFeatureTablePageDefinition
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         
     	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
-    	t.actions.add(s.equivalent("RelationFeatureTableFilterAction"));
-    	t.actions.add(s.equivalent("RelationFeatureTableRefreshAction"));
+    	if (s.isRefreshSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableFilterAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableRefreshAction"));
+    	}
     	if (s.isCreateSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
     	}
@@ -37,7 +39,7 @@ rule RelationFeatureTablePageDefinition
 		            	t.getId()			    	
 			    	);
     		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
-    		        operationCallAction.ownerDataElement = s.equivalent("Access");
+    		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
             		t.actions.add(operationCallAction);
             	}
             }

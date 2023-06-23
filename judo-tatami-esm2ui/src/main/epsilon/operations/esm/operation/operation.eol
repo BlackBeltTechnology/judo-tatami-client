@@ -65,6 +65,7 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 			if (`operation`.isUndefined()) {
 				throw "Could not create operations: " + self.name + " in " + targetClassType?.name;
 			}
+			`operation`.originalOperationType = originalClassType.operations.selectOne(r | r.name = self.name);
 			targetClassType.operations.add(`operation`);
 			self.mapParameterTypes(targetClassType);
 		}
