@@ -33,10 +33,17 @@ rule AccessFormPageDefinition
 
 		t.label = s.target.form.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormPageDefinition");
+	    
+    	var targetView = s.target.view;	    
+        for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.equivalent("Access"), true));
+        }
+	    
         log.debug("AccessFormPageDefinition [" + t.name + "]");	    
 }
 
 @lazy
+@greedy
 rule AccessFormCreateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -49,6 +56,7 @@ rule AccessFormCreateAction
 }
 
 @lazy
+@greedy
 rule AccessFormBackAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -64,6 +72,7 @@ rule AccessFormBackAction
 /*
 
 @lazy
+@greedy
 rule TransferObjectFormSubmitActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::SubmitActionDefinition 
@@ -76,6 +85,7 @@ rule TransferObjectFormSubmitActionDefinition
 }
 
 @lazy
+@greedy
 rule TransferObjectFormSubmitButton
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::Button 
@@ -89,6 +99,7 @@ rule TransferObjectFormSubmitButton
 }
 
 @lazy
+@greedy
 rule TransferObjectFormBackActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::BackActionDefinition
@@ -99,6 +110,7 @@ rule TransferObjectFormBackActionDefinition
 }
 
 @lazy
+@greedy
 rule TransferObjectFormBackButton
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::Button 

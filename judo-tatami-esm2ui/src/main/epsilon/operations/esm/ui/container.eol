@@ -24,3 +24,21 @@ operation ESM!esm::ui::Container getAllOperationForms() : Set {
 
     return operationForms;
 }
+
+@cached
+operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
+    var tabularReferenceFields = new Set();
+
+    if (self.isKindOf(ESM!esm::ui::SwitchView)) {
+        for (tab in self.tabs) {
+            tabularReferenceFields.addAll(tab.getAllTabularReferenceFields());
+        }
+    }
+
+    tabularReferenceFields.addAll(self.components.selectByKind(ESM!esm::ui::TabularReferenceField));
+    for (container in self.components.select(c | c.isKindOf(ESM!esm::ui::Container))) {
+        tabularReferenceFields.addAll(container.getAllTabularReferenceFields());
+    }
+
+    return tabularReferenceFields;
+}

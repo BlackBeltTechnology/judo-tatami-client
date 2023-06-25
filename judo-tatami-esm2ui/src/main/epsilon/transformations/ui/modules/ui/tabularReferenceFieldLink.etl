@@ -6,11 +6,10 @@ rule TabularReferenceFieldTargetDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Link {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable()
 				and not s.isButton() 
-				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
-				and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -30,7 +29,9 @@ rule TabularReferenceFieldTargetDefinedLink
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink");
     	t.name = s.name; // s.fqName() + "::table::link";
-
+    	
+    	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
+    	
         log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);        	
 }
 
@@ -40,10 +41,10 @@ rule TabularReferenceFieldRelationDefinedLink
     to t: UI!ui::Link 
     extends TabularLink {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable()
 				and not s.isButton() 
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
-				and s.columns.select(c | not c.isQueryComponent()).size() > 0
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -69,9 +70,9 @@ rule TabularReferenceFieldLinkButtonGroup
 
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUpdateButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
     	//t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableSetSelectorButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
     	   	
         log.debug("TabularReferenceFieldLinkButtonGroup: " + t.name);
@@ -102,27 +103,14 @@ rule TabularReferenceFieldLinkCreateButton
         log.debug("TabularReferenceFieldLinkCreateButton: " + t.name);    
 }
 
+@greedy
 @lazy
-rule TabularReferenceFieldLinkClearActionDefinition
+rule TabularReferenceFieldLinkCreateAction
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::ClearActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkClearActionDefinition");
- 		t.name = s.fqName + "::Clear";
-        log.debug("TabularReferenceFieldLinkClearActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TabularReferenceFieldLinkClearButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkClearButton");
- 		t.name = s.fqName + "::Clear";
-    	t.label = "Clear";
-    	t.createIconForLabeledElement("link_off");   
-    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkClearActionDefinition");
-        log.debug("TabularReferenceFieldLinkClearButton: " + t.name);    
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldLinkCreateAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateActionDefinition");
+        log.debug("TabularReferenceFieldLinkCreateAction: " + t.name);    
 }
 
 @lazy
@@ -150,30 +138,15 @@ rule TabularReferenceFieldLinkViewButton
 }
 
 
+@greedy
 @lazy
-rule TabularReferenceFieldLinkUpdateActionDefinition
+rule TabularReferenceFieldLinkViewAction
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::UpdateActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUpdateActionDefinition");
- 		t.name = s.fqName + "::Update";
-        log.debug("TabularReferenceFieldLinkUpdateActionDefinition: " + t.name);    
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldLinkViewAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition");
+        log.debug("TabularReferenceFieldLinkViewAction: " + t.name);    
 }
-
-@lazy
-rule TabularReferenceFieldLinkUpdateButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUpdateButton");
- 		t.name = s.fqName + "::Update";
-    	t.label = "Edit";
-    	t.createIconForLabeledElement("edit");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUpdateActionDefinition");
-        log.debug("TabularReferenceFieldLinkUpdateButton: " + t.name);    
-}
-
-
 
 @lazy
 rule TabularReferenceFieldLinkDeleteActionDefinition
@@ -196,6 +169,16 @@ rule TabularReferenceFieldLinkDeleteButton
     	t.createIconForLabeledElement("delete_forever");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition");
         log.debug("TabularReferenceFieldLinkDeleteButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkDeleteAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldLinkDeleteAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition");
+        log.debug("TabularReferenceFieldLinkDeleteAction: " + t.name);    
 }
 
 /*
@@ -222,6 +205,17 @@ rule TabularReferenceFieldLinkSetButton
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetButton: " + t.name);    
 }
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldLinkSetAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetAction: " + t.name);    
+}
+
 */
 @lazy
 rule TabularReferenceTableSetSelectorOpenPageActionDefinition
@@ -246,6 +240,15 @@ rule TabularReferenceTableSetSelectorButton
         log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
 }
 
+@greedy
+@lazy
+rule TabularReferenceTableSetSelectorOpenPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableSetSelectorOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
+        log.debug("TabularReferenceTableSetSelectorOpenPageAction: " + t.name);    
+}
 
 @lazy
 rule TabularReferenceFieldLinkUnsetActionDefinition
@@ -268,4 +271,14 @@ rule TabularReferenceFieldLinkUnsetButton
     	t.createIconForLabeledElement("link_off");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition");
         log.debug("TabularReferenceFieldLinkUnsetButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkUnsetAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldLinkUnsetAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition");
+        log.debug("TabularReferenceFieldLinkUnsetAction: " + t.name);    
 }

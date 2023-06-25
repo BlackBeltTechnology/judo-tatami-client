@@ -19,6 +19,12 @@ rule RelationFeatureForm
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm");
 	    t.actions.add(s.equivalent("RelationFeatureFormBackAction"));
 	    t.actions.add(s.equivalent("RelationFeatureFormCreateAction"));
+	    
+    	var targetView = s.target.view;	    
+        for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), true));
+        }
+	    
         log.debug("Created RelationFeatureForm [" + t.name + "]");	    
 }
 

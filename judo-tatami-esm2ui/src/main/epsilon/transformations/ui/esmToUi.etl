@@ -32,7 +32,6 @@ import "modules/accesspoint/access.etl";
 import "modules/accesspoint/navigation.etl";
 import "modules/accesspoint/dataTypeOperation.etl";
 import "modules/accesspoint/accessTable.etl";
-import "modules/accesspoint/accessTableAddSelector.etl";
 import "modules/accesspoint/accessView.etl";
 import "modules/accesspoint/accessForm.etl";
 

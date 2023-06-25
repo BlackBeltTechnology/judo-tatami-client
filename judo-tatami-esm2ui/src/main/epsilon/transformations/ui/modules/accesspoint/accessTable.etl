@@ -9,6 +9,7 @@ rule AccessTablePageDefinition
 	    t.name = s.fqName.anchor("Access::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = s.equivalent("Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
 	    
 
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
@@ -23,28 +24,25 @@ rule AccessTablePageDefinition
 
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
-            for (operationForm in targetView.getAllOperationForms()) {
-            	if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
-			    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
-		            	t.getId()			    	
-			    	);
-    		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
-    		        operationCallAction.ownerDataElement = s.equivalent("Access");
-            		t.actions.add(operationCallAction);
-            	}
-            }
+	        for (operationForm in targetView.getAllOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
+	            	t.getId()			    	
+		    	);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = s.equivalent("Access");
+        		t.actions.add(operationCallAction);
+	        }
     	}
-
 	    
 		t.label = s.target.table.label;
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("AccessTablePageDefinition [" + t.name + "]");	    
 }
 
 
 @lazy
+@greedy
 rule AccessTableRefreshAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -57,6 +55,7 @@ rule AccessTableRefreshAction
 }
 
 @lazy
+@greedy
 rule AccessTableFilterAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -69,6 +68,7 @@ rule AccessTableFilterAction
 }
 
 @lazy
+@greedy
 rule AccessTableCreateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -81,6 +81,7 @@ rule AccessTableCreateAction
 }
 
 @lazy
+@greedy
 rule AccessTableRowViewAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -93,6 +94,7 @@ rule AccessTableRowViewAction
 }
 
 @lazy
+@greedy
 rule AccessTableRowDeleteAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
