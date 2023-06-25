@@ -1,0 +1,333 @@
+/*
+@lazy
+rule OperationFormCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::CallOperationActionDefinition {    
+    	t.name = s.fqName() +"/ActionDefinition";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.`operation` = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
+    	actorType.equivalent("Application").actionDefinitions.add(t);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
+        log.debug("OperationFormCallActionDefinition: " + t.name);    
+}
+
+rule OperationFormVisualElement
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getTransferObject())
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
+	    t.setVisualProperties(s);
+    	s.eContainer.uiContainer().children.add(t);
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
+		t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
+
+        log.debug("OperationFormVisualElement: " + t.name);    
+}
+
+
+@greedy
+rule OperationUnmappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and not s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()
+        t.~type = "OperationInputPage";
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObject().equivalent("ClassType"); // op.input.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
+
+	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
+	    t.dataElement = uiOp.input;	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.label = op.input.target.form.label;
+        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
+}
+
+@greedy
+rule OperationMappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isTableDefined()
+	
+        t.~type = "SelectionPage";
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObject().equivalent("ClassType");// op.input.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Table");	    
+	    t.container = op.input.target.table.equivalent("TransferObjectTablePageContainer");
+	    t.dataElement = uiOp.input;
+	       
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
+	    t.label = op.input.target.table.label;
+        log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
+
+}
+
+@greedy
+rule OperationOutputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().output.isDefined() 
+				and s.getOperationReference().getMember().output.target.isViewDefined()
+        t.~type = "OperationResultPage";
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObject().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Output::View");	    
+	    
+	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
+	    t.dataElement = uiOp.output;
+	    
+	    t.label = op.output.target.view.label;
+	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
+        log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
+}
+
+@lazy
+@greedy
+rule OperationFormTableRowCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::CallOperationActionDefinition {    
+    	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.`operation` = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
+    	actorType.equivalent("Application").actionDefinitions.add(t);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
+        log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationFormTableRowCallOperationButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton");
+	    t.setVisualProperties(s);
+ 		t.name = s.fqName + "::TableRowCallOperation";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
+        log.debug("OperationFormTableRowCallOperationButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule OperationFormTableRowCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::OperationFormTableRowCallAction";
+        t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
+        log.debug("OperationFormTableRowCallAction: " + t.name);    
+}
+
+@greedy
+@lazy
+rule OperationFormViewCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::OperationFormViewCallAction";
+        t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
+        log.debug("OperationFormViewCallAction: " + t.name);    
+}
+
+@greedy
+@lazy
+rule OperationFormFormCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::OperationFormFormCallAction";
+        t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
+        log.debug("OperationFormFormCallAction: " + t.name);    
+}
+*/
+
+import "../ui/visualElement.etl";
+import "../ui/tabular.etl";
+
+rule TransferObjectTableAddSelectorPageContainer
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::PageContainer {    	
+        guard: actorType.getTransferObjects().includes(s.eContainer)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorPageContainer");
+    	t.name = s.fqName() + "::AddSelector::PageContainer";
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+    	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
+	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableAddSelectorAddActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::AddActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddActionDefinition");
+ 		t.name = s.fqName + "::Add";
+        log.debug("TransferObjectTableAddSelectorAddActionDefinition: " + t.name);
+        // TODO: Add selector page
+}
+
+
+@lazy
+rule TransferObjectTableAddSelectorButtonGroup
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorButtonGroup");
+ 		t.name = s.fqName + "::PageActions";
+ 		t.label = "Actions";
+
+ 		t.buttons.add(s.equivalent("TransferObjectTableAddSelectorBackButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorAddButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorFilterButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorRefreshButton"));
+
+        log.debug("TransferObjectTableAddSelectorButtonGroup: " + t.name);
+}
+
+
+@lazy
+rule TransferObjectTableAddSelectorAddActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::AddActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddActionDefinition");
+ 		t.name = s.fqName + "::Add";
+        log.debug("TransferObjectTableAddSelectorAddActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorAddButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButton");
+ 		t.name = s.fqName + "::Add";
+    	t.label = "Add";
+    	t.createIconForLabeledElement("add_link");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("TransferObjectTableAddSelectorAddButton: " + t.name);    
+}
+
+
+@lazy
+rule TransferObjectTableAddSelectorBackActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::BackActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackActionDefinition");
+ 		t.name = s.fqName + "::Back";
+        log.debug("TransferObjectTableAddSelectorBackActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorBackButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackButton");
+ 		t.name = s.fqName + "::Back";
+    	t.label = "Back";
+    	t.createIconForLabeledElement("arrow_back");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorBackActionDefinition");
+        log.debug("TransferObjectTableAddSelectorBackButton: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorRefreshActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::RefreshActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshActionDefinition");
+ 		t.name = s.fqName + "::Refresh";
+        log.debug("TransferObjectTableAddSelectorRefreshActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshButton");
+ 		t.name = s.fqName + "::Refresh";
+    	t.label = "Refresh";
+    	t.createIconForLabeledElement("refresh");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorRefreshActionDefinition");
+        log.debug("TransferObjectTableAddSelectorRefreshButton: " + t.name);    
+}
+
+
+@lazy
+rule TransferObjectTableAddSelectorFilterActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::FilterActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterActionDefinition");
+ 		t.name = s.fqName + "::Filter";
+        log.debug("TransferObjectTableAddSelectorFilterActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterButton");
+ 		t.name = s.fqName + "::Filter";
+    	t.label = "Add Filter";
+    	t.createIconForLabeledElement("filter_alt");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorFilterActionDefinition");
+        log.debug("TransferObjectTableAddSelectorFilterButton: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorPageContainer
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::PageContainer {    	
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorPageContainer");
+    	t.name = s.fqName();
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+    	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
+	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableAddSelectorVisualElement
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Flex {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorVisualElement");
+ 		t.name = s.name;
+	    t.direction = UI!Axis#VERTICAL;
+	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+	    t.col = applicationColumns.asReal();
+		t.children.add(s.equivalent("TransferObjectTableAddSelectorTable"));        
+        log.debug("TransferObjectTableAddSelectorVisualElement: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableAddSelectorTable
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t:  UI!ui::Table 
+    extends TabularTable {    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTable");
+	    t.isSelectorTable = true;
+ 		t.name = s.name + "::Add::Selector";    	
+}
