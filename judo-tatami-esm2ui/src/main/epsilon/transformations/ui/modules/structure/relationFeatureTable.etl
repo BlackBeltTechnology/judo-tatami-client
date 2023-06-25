@@ -29,7 +29,6 @@ rule RelationFeatureTablePageDefinition
     	if (s.isDeleteSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableRowDeleteAction"));
     	}
-
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
             for (operationForm in targetView.getAllOperationForms()) {
@@ -45,10 +44,10 @@ rule RelationFeatureTablePageDefinition
             }
     	}
 
-
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
+
 
 @lazy
 @greedy

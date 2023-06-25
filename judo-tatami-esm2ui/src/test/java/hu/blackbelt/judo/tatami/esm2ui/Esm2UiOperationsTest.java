@@ -189,25 +189,29 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiRelation6.isPresent());
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page")).findAny();
         assertTrue(e1ViewPage.isPresent());
 
         
         List<Action> actions = e1ViewPage.get().getActions();
 
-        assertEquals(18, actions.size());
+        assertEquals(19, actions.size());
 
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof UpdateActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
 
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshRelationActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof AddActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
+
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getName().endsWith("TableRowViewAction") && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getName().endsWith("AddSelectorOpenPageAction") && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RemoveActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
 
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation5.get())));
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation5.get())));
@@ -219,7 +223,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
 
         final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page")).findAny();
         assertTrue(e1CreatePage.isPresent());
 
         actions = e1CreatePage.get().getActions();
@@ -233,7 +237,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
 
         final Optional<PageDefinition> e1TablePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page")).findAny();
         assertTrue(e1TablePage.isPresent());
 
         actions = e1TablePage.get().getActions();

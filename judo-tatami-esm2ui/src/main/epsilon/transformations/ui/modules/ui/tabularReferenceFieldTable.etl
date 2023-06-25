@@ -6,11 +6,10 @@ rule TabularReferenceFieldTargetDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Table {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable()
 				and not s.isButton() 
-				and s.relationFeature.getMember().target.isTableDefined()
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
-				and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -45,6 +44,8 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
     	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
 
+		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
+
         log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);        	
 }
 
@@ -54,10 +55,10 @@ rule TabularReferenceFieldRelationDefinedTable
     to t: UI!ui::Table 
     extends TabularTable {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
-				and not s.isButton() 
+				and s.isAvailable()
+				and not s.isButton()
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
-				and s.columns.select(c | not c.isQueryComponent()).size() > 0
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -78,6 +79,8 @@ rule TabularReferenceFieldRelationDefinedTable
 
     	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
     	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
+
+		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
 
         log.debug("TabularReferenceFieldRelationDefinedTable: " + t.name);        	
 }
@@ -112,7 +115,6 @@ rule TabularReferenceTableRowButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
     	
     	if (s.relationFeature.getMember().target.isViewDefined()) {
 	    	var targetView = s.relationFeature.getMember().target.view;
@@ -134,6 +136,7 @@ rule TabularReferenceTableRowButtonGroup
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableRefreshActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::RefreshActionDefinition 
@@ -144,6 +147,7 @@ rule TabularReferenceTableRefreshActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableRefreshButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -156,8 +160,18 @@ rule TabularReferenceTableRefreshButton
         log.debug("TabularReferenceTableRefreshButton: " + t.name);    
 }
 
+@greedy
+@lazy
+rule TabularReferenceTableRefreshAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableRefreshAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
+        log.debug("TabularReferenceTableRefreshAction: " + t.name);    
+}
 
 @lazy
+@greedy
 rule TabularReferenceTableFilterActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::FilterActionDefinition 
@@ -168,6 +182,7 @@ rule TabularReferenceTableFilterActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableFilterButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -180,7 +195,18 @@ rule TabularReferenceTableFilterButton
         log.debug("TabularReferenceTableFilterButton: " + t.name);    
 }
 
+@greedy
 @lazy
+rule TabularReferenceTableFilterAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableFilterAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
+        log.debug("TabularReferenceTableFilterAction: " + t.name);    
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableCreateActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::CreateActionDefinition 
@@ -191,6 +217,7 @@ rule TabularReferenceTableCreateActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableCreateButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -203,8 +230,19 @@ rule TabularReferenceTableCreateButton
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
 }
 
+@greedy
+@lazy
+rule TabularReferenceTableCreateAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableCreateAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableCreateActionDefinition");
+        log.debug("TabularReferenceTableCreateAction: " + t.name);    
+}
+
 /*
 @lazy
+@greedy
 rule TabularReferenceTableAddActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::AddActionDefinition 
@@ -215,6 +253,7 @@ rule TabularReferenceTableAddActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableAddButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -226,8 +265,20 @@ rule TabularReferenceTableAddButton
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
         log.debug("TabularReferenceTableAddButton: " + t.name);    
 }
+
+@greedy
+@lazy
+rule TabularReferenceTableAddAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableAddAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
+        log.debug("TabularReferenceTableAddAction: " + t.name);    
+}
+
 */
 @lazy
+@greedy
 rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenPageActionDefinition
@@ -238,6 +289,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableAddSelectorButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -250,7 +302,18 @@ rule TabularReferenceTableAddSelectorButton
         log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
 }
 
+@greedy
 @lazy
+rule TabularReferenceTableAddSelectorOpenPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableAddSelectorOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        log.debug("TabularReferenceTableAddSelectorOpenPageAction: " + t.name);    
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableClearActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::ClearActionDefinition 
@@ -261,6 +324,7 @@ rule TabularReferenceTableClearActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableClearButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -273,7 +337,18 @@ rule TabularReferenceTableClearButton
         log.debug("TabularReferenceTableClearButton: " + t.name);    
 }
 
+@greedy
 @lazy
+rule TabularReferenceTableClearAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableClearAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
+        log.debug("TabularReferenceTableClearAction: " + t.name);    
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowViewActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenPageActionDefinition 
@@ -285,6 +360,7 @@ rule TabularReferenceTableRowViewActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableRowViewButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -297,7 +373,18 @@ rule TabularReferenceTableRowViewButton
         log.debug("TabularReferenceTableRowViewButton: " + t.name);    
 }
 
+@greedy
 @lazy
+rule TabularReferenceTableRowViewAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableRowViewAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
+        log.debug("TabularReferenceTableRowViewAction: " + t.name);    
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowDeleteActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::DeleteActionDefinition 
@@ -308,6 +395,7 @@ rule TabularReferenceTableRowDeleteActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableRowDeleteButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -320,7 +408,18 @@ rule TabularReferenceTableRowDeleteButton
         log.debug("TabularReferenceTableRowDeleteButton: " + t.name);    
 }
 
+@greedy
 @lazy
+rule TabularReferenceTableRowDeleteAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableRowDeleteAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
+        log.debug("TabularReferenceTableRowDeleteAction: " + t.name);    
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowRemoveActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::RemoveActionDefinition 
@@ -331,6 +430,7 @@ rule TabularReferenceTableRowRemoveActionDefinition
 }
 
 @lazy
+@greedy
 rule TabularReferenceTableRowRemoveButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -341,4 +441,14 @@ rule TabularReferenceTableRowRemoveButton
     	t.createIconForLabeledElement("link_off");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
         log.debug("TabularReferenceTableRowRemoveButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableRowRemoveAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceTableRowRemoveAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
+        log.debug("TabularReferenceTableRowRemoveAction: " + t.name);    
 }

@@ -2,34 +2,13 @@ import "visualElement.etl";
 import "../ui/tabular.etl";
 
 
-@lazy
-rule TabularReferenceFieldNavigateToPageAction
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenPageActionDefinition
-    extends AbstractVisualElementActionDefinition {    
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
-				and s.isButton() 
-				and s.relationFeature.getMember().target.isTableDefined()				
-				and not s.relationFeature.getMember().isQuery
-
-		// The transient field used to pass parameters to action itself.
-		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-		//t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
-        
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldNavigateToPageAction");
-    	//t.type = UI!ui::ActionType#BUTTON;
-        log.debug("TabularReferenceFieldNavigateToPageAction: " + t.name);    
-}
-
-
 @greedy
 rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
-				and s.isButton() 
-				and s.relationFeature.getMember().target.isTableDefined()
-				and not s.relationFeature.getMember().isQuery
+				and s.isAvailable() and s.isButton()
+				
 
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
@@ -38,10 +17,37 @@ rule TabularReferenceFieldButton
     	    t.buttonStyle = s.buttonStyle;
     	}
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldNavigateToPageAction");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
 
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
         log.debug("TabularReferenceFieldButton: " + t.name);    
 }
 
+@lazy
+@greedy
+rule TabularReferenceFieldButtonOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition
+    extends AbstractVisualElementActionDefinition {    
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable() and s.isButton()
+
+		// The transient field used to pass parameters to action itself.
+		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+		//t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
+        
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButtonOpenPageActionDefinition");
+    	//t.type = UI!ui::ActionType#BUTTON;
+        log.debug("TabularReferenceFieldButtonOpenPageActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldButtonOpenPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName + "::TabularReferenceFieldButtonOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
+        log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);    
+}

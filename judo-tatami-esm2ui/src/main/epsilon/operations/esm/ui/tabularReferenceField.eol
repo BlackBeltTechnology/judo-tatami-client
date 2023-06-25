@@ -2,3 +2,167 @@
 operation ESM!esm::ui::TabularReferenceField isQueryComponent() : Boolean {
     return self.relationFeature.getMember().isQuery;
 }
+
+@cached
+operation ESM!esm::ui::TabularReferenceField isAvailable() : Boolean {
+	return not self.relationFeature.getMember().isQuery and self.relationFeature.getMember().target.isTableDefined() and (
+				(self.targetDefinedTabular
+					and self.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0)
+				or (
+				(not self.targetDefinedTabular
+					and self.columns.select(c | not c.isQueryComponent()).size() > 0)
+			
+				)
+			);
+}
+
+operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : String, ownerDataElement : UI!ui::data::DataElement, isForm : Boolean) {
+	var actionsToAdd = new List();
+	
+	var relation = self.relationFeature.getMember();
+	
+	var targetDataElement = self.relationFeature.getMember().mapRelationType(null); // self.relationFeature.getMember();
+	
+	var disabled = isForm 
+		and not (targetDataElement.memberType == UI!ui::data::MemberType#STORED 
+		and targetDataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
+
+	if (self.isButton()){
+		var tabularReferenceFieldButtonOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction",
+			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonOpenPageAction", 
+			discriminator			    	
+		);
+	    tabularReferenceFieldButtonOpenPageAction.targetDataElement = targetDataElement;
+	    tabularReferenceFieldButtonOpenPageAction.ownerDataElement = ownerDataElement;
+		actionsToAdd.add(tabularReferenceFieldButtonOpenPageAction);
+	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
+		var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
+			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
+			discriminator			    	
+		);
+	    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
+	    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
+		actionsToAdd.add(tabularReferenceFieldLinkViewAction);
+	
+		if (relation.isCreateSupported()) {
+			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkCreateAction", 
+				discriminator			    	
+			);
+		    tabularReferenceFieldLinkCreateAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkCreateAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkCreateAction);
+		}
+	
+		if (relation.isDeleteSupported()) {		
+			var tabularReferenceFieldLinkDeleteAction = self.equivalentDiscriminated("TabularReferenceFieldLinkDeleteAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkDeleteAction", 
+				discriminator			    	
+			);
+		    tabularReferenceFieldLinkDeleteAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkDeleteAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkDeleteAction);
+		}
+	
+
+		if (relation.isSetSupported()) {	
+			var tabularReferenceTableSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableSetSelectorOpenPageAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableSetSelectorOpenPageAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableSetSelectorOpenPageAction.targetDataElement = targetDataElement;
+		    tabularReferenceTableSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableSetSelectorOpenPageAction);
+		}
+
+		if (relation.isUnsetSupported()) {				
+			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkUnsetAction", 
+				discriminator			    	
+			);
+		    tabularReferenceFieldLinkUnsetAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkUnsetAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkUnsetAction);
+		}
+	} else if (not self.isButton() and self.relationFeature.getMember().upper == -1) {
+	
+		var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction",
+			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction", 
+			discriminator			    	
+		);
+	    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
+	    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;
+		actionsToAdd.add(tabularReferenceTableRowViewAction);
+
+		if (relation.isRefreshSupported() and not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+			var tabularReferenceTableRefreshAction = self.equivalentDiscriminated("TabularReferenceTableRefreshAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRefreshAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableRefreshAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableRefreshAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableRefreshAction);
+		}
+
+		if (relation.isFilterSupported() and not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+			var tabularReferenceTableFilterAction = self.equivalentDiscriminated("TabularReferenceTableFilterAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableFilterAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableFilterAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableFilterAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableFilterAction);
+		}
+
+		if (relation.isCreateSupported() and not disabled) {
+			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableCreateAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableCreateAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableCreateAction);
+		}
+
+		if (relation.isAddSupported() and not disabled) {
+			var tabularReferenceTableAddSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableAddSelectorOpenPageAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableAddSelectorOpenPageAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableAddSelectorOpenPageAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableAddSelectorOpenPageAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableAddSelectorOpenPageAction);
+		}
+
+		if (relation.isSetSupported() and not disabled) {
+			var tabularReferenceTableClearAction = self.equivalentDiscriminated("TabularReferenceTableClearAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableClearAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableClearAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableClearAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableClearAction);
+		}
+
+		if (relation.isDeleteSupported() and not disabled) {	
+			var tabularReferenceTableRowDeleteAction = self.equivalentDiscriminated("TabularReferenceTableRowDeleteAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowDeleteAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableRowDeleteAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableRowDeleteAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableRowDeleteAction);
+		}
+
+		if (relation.isRemoveSupported() and not disabled) {		
+			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowRemoveAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableRowRemoveAction.targetDataElement = targetDataElement;  		        
+		    tabularReferenceTableRowRemoveAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableRowRemoveAction);
+		}
+	}
+	return actionsToAdd;
+}
