@@ -50,5 +50,6 @@ rule TabularReferenceFieldButtonOpenPageAction
     to t: UI!ui::Action {
  		t.name = s.fqName + "::TabularReferenceFieldButtonOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
-        log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);    
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
+        log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);
 }

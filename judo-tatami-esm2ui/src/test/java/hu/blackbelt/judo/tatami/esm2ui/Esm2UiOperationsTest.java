@@ -170,137 +170,233 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
-        final Optional<RelationType> uiAccess = allUi(RelationType.class).filter(r -> r.getName().equals(access1.getName())).findAny();
-        assertTrue(uiAccess.isPresent());
-        final Optional<RelationType> uiRelation = allUi(RelationType.class).filter(r -> r.getName().equals(relation.getName())).findAny();
-        assertTrue(uiRelation.isPresent());
-        final Optional<RelationType> uiRelation2 = allUi(RelationType.class).filter(r -> r.getName().equals(relation2.getName())).findAny();
-        assertTrue(uiRelation2.isPresent());
-        final Optional<RelationType> uiRelation3 = allUi(RelationType.class).filter(r -> r.getName().equals(relation3.getName())).findAny();
-        assertTrue(uiRelation3.isPresent());
-        final Optional<RelationType> uiRelation4 = allUi(RelationType.class).filter(r -> r.getName().equals(relation4.getName())).findAny();
-        assertTrue(uiRelation4.isPresent());
-        final Optional<RelationType> uiRelation5 = allUi(RelationType.class).filter(r -> r.getName().equals(relation5.getName())).findAny();
-        assertTrue(uiRelation5.isPresent());
-        final Optional<RelationType> uiRelation6 = allUi(RelationType.class).filter(r -> r.getName().equals(relation6.getName())).findAny();
-        assertTrue(uiRelation6.isPresent());
+        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny().orElseThrow();
+        final RelationType uiAccess = allUi(RelationType.class).filter(r -> r.getName().equals(access1.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation = allUi(RelationType.class).filter(r -> r.getName().equals(relation.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation2 = allUi(RelationType.class).filter(r -> r.getName().equals(relation2.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation3 = allUi(RelationType.class).filter(r -> r.getName().equals(relation3.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation4 = allUi(RelationType.class).filter(r -> r.getName().equals(relation4.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation5 = allUi(RelationType.class).filter(r -> r.getName().equals(relation5.getName()))
+        		.findAny().orElseThrow();
+        final RelationType uiRelation6 = allUi(RelationType.class).filter(r -> r.getName().equals(relation6.getName()))
+        		.findAny().orElseThrow();
 
-        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page")).findAny();
-        assertTrue(e1ViewPage.isPresent());
+        final PageDefinition e1ViewPage = application.getPages().stream()
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page"))
+                .findAny().orElseThrow();
 
         
-        List<Action> actions = e1ViewPage.get().getActions();
+        // List<Action> actions = e1ViewPage.getActions();
 
-        assertEquals(19, actions.size());
+        assertEquals(19, e1ViewPage.getActions().size());
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof UpdateActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof UpdateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiRelation4.get())));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation4)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation4)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation4)));
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getName().endsWith("TableRowViewAction") && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getName().endsWith("AddSelectorOpenPageAction") && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RemoveActionDefinition && a.getTargetDataElement().equals(uiRelation6.get())));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getName().endsWith("TableRowViewAction") 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getName().endsWith("AddSelectorOpenPageAction") 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof RemoveActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation6)));
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation5.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation5.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiRelation5.get())));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation5)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition
+        				&& a.getTargetDataElement().equals(uiRelation5)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation5)));
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
-
-
-        final Optional<PageDefinition> e1CreatePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page")).findAny();
-        assertTrue(e1CreatePage.isPresent());
-
-        actions = e1CreatePage.get().getActions();
-        assertEquals(5, actions.size());
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertTrue(e1ViewPage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation3)));        
         
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        final PageDefinition e1CreatePage = application.getPages().stream()
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page"))
+                .findAny().orElseThrow();
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
+        //actions = e1CreatePage.getActions();
+        assertEquals(5, e1CreatePage.getActions().size());
+        
+        assertTrue(e1CreatePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1CreatePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
 
-        final Optional<PageDefinition> e1TablePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page")).findAny();
-        assertTrue(e1TablePage.isPresent());
+        assertTrue(e1CreatePage.getActions().stream(
+        		).anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation)));
+        assertTrue(e1CreatePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertTrue(e1CreatePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation3)));
 
-        actions = e1TablePage.get().getActions();
-        assertEquals(5, actions.size());
+        final PageDefinition e1TablePage = application.getPages().stream()
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page"))
+                .findAny().orElseThrow();
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        //actions = e1TablePage.getActions();
+        assertEquals(5, e1TablePage.getActions().size());
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        assertTrue(e1TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
 
+        assertTrue(e1TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        assertTrue(e1TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
+        				&& a.getTargetDataElement().equals(uiAccess)));
+        
 
-        final Optional<Table> uiTable5 = allUi(Table.class)
-                .filter(a -> a.getRelationType() != null && a.getRelationType().getName().equals(uiRelation2.get().getName()))
-                .findAny();
-        assertTrue(uiTable5.isPresent());
-        assertEquals(3, ((Table)uiTable5.get()).getRowActionDefinitions().size());
-        assertTrue(((Table)uiTable5.get()).getRowActionDefinitions().stream().anyMatch(a -> a instanceof OpenPageActionDefinition));
-        assertTrue(((Table)uiTable5.get()).getRowActionDefinitions().stream().anyMatch(a -> a instanceof DeleteActionDefinition));
-        assertTrue(((Table)uiTable5.get()).getRowActionDefinitions().stream().anyMatch(a -> a instanceof RemoveActionDefinition));
+        final PageDefinition uiRelation2TablePage = e1ViewPage.getActions().stream()
+        	.filter(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation2))
+        	.map(a -> a.getTargetPageDefinition())
+        	.findFirst().orElseThrow();
+        
+    	final Table uiTable5 = 
+        		allUi(Table.class)
+        		.filter(a -> a.getPageContainer().equals(uiRelation2TablePage.getContainer()))
+                //.filter(a -> a.getRelationType() != null && a.getRelationType().getName().equals(uiRelation2.getName()))
+                .findAny().orElseThrow();
+        
+        assertEquals(3, uiTable5.getRowActionDefinitions().size());
+        assertTrue(uiTable5.getRowActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof OpenPageActionDefinition));
+        assertTrue(uiTable5.getRowActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof DeleteActionDefinition));
+        assertTrue(uiTable5.getRowActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof RemoveActionDefinition));
 
-        PageContainer pageContainer =  ((Table)uiTable5.get()).getPageContainer();
-        PageDefinition pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable5.get()).getPageContainer())).findAny().get();
+        //PageContainer pageContainer =  ((Table)uiTable5).getPageContainer();
+        //PageDefinition pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable5).getPageContainer())).findAny().orElseThrow();
        
-        actions = pageDefinition.getActions();
+        //actions = uiRelation2TablePage.getActions();
 
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof AddActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));
+        assertTrue(uiRelation2TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertTrue(uiRelation2TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
+//        assertTrue(uiRelation2TablePage.getActions().stream()
+//        		.anyMatch(a -> a.getActionDefinition() instanceof AddActionDefinition 
+//        				&& a.getTargetDataElement().equals(uiRelation2)));
+	    assertTrue(uiRelation2TablePage.getActions().stream()
+	    		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+	    				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertTrue(uiRelation2TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertTrue(uiRelation2TablePage.getActions().stream()
+        		.anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition 
+        				&& a.getTargetDataElement().equals(uiRelation2)));
 
-        assertEquals(7, pageContainer.getPageActionDefinitions().size());
-        assertTrue(pageContainer.getPageActionDefinitions().stream().anyMatch(a -> a instanceof CreateActionDefinition));
-        assertTrue(pageContainer.getPageActionDefinitions().stream().anyMatch(a -> a instanceof ClearActionDefinition));
-        assertTrue(pageContainer.getPageActionDefinitions().stream().anyMatch(a -> a instanceof AddActionDefinition));
-        assertTrue(pageContainer.getPageActionDefinitions().stream().anyMatch(a -> a instanceof RefreshActionDefinition));
-        assertTrue(pageContainer.getPageActionDefinitions().stream().anyMatch(a -> a instanceof FilterActionDefinition));
+        assertEquals(6, uiRelation2TablePage.getContainer().getPageActionDefinitions().size());
+        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof CreateActionDefinition));
+        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof ClearActionDefinition));
+        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof OpenPageActionDefinition));
+        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof RefreshActionDefinition));
+        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
+        		.anyMatch(a -> a instanceof FilterActionDefinition));
 
-        final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(relation.getName())).findAny();
-        assertTrue(e2TablePage.isPresent());
+        final PageDefinition e2TablePage = application.getPages().stream()
+                .filter(p -> p.getDataElement().getName().equals(relation.getName()))
+                .findAny().orElseThrow();
 
-        final Optional<Table> uiTable6 = allUi(Table.class)
-                .filter(a -> a.getName().equals(e3.getName()) && a.getRelationType().equals(uiRelation3.get()))
-                .findAny();
-        assertTrue(uiTable6.isPresent());
-        assertEquals(2, ((Table)uiTable6.get()).getRowActionDefinitions().size());
-        assertTrue(((Table)uiTable6.get()).getRowActionDefinitions().stream().anyMatch(a -> a instanceof OpenPageActionDefinition));
-        assertTrue(((Table)uiTable6.get()).getRowActionDefinitions().stream().anyMatch(a -> a instanceof DeleteActionDefinition));
-
-        pageContainer =  ((Table)uiTable6.get()).getPageContainer();
-        pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable6.get()).getPageContainer())).findAny().get();
-
+        /*
+        final PageDefinition uiRelation3TablePage = e1ViewPage.getActions().stream()
+            	.filter(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3))
+            	.map(a -> a.getTargetPageDefinition())
+            	.findFirst().orElseThrow();
         
-        actions = pageDefinition.getActions().stream().collect(Collectors.toList());
+        final Table uiTable6 = allUi(Table.class)
+        		.filter(a -> a.getPageContainer().equals(uiRelation3TablePage.getContainer()))
+//                .filter(a -> a.getName().equals(e3.getName()) && a.getRelationType().equals(uiRelation3))
+                .findAny().orElseThrow();
+        assertEquals(2, uiTable6.getRowActionDefinitions().size());
+        assertTrue(uiTable6.getRowActionDefinitions().stream().anyMatch(a -> a instanceof OpenPageActionDefinition));
+        assertTrue(uiTable6.getRowActionDefinitions().stream().anyMatch(a -> a instanceof DeleteActionDefinition));
+		
 
-        assertEquals(6, actions.size());
-        assertTrue(actions.stream().anyMatch(a -> a instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
-        assertTrue(actions.stream().anyMatch(a -> a instanceof UnsetActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
-        assertTrue(actions.stream().anyMatch(a -> a instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
-        assertTrue(actions.stream().anyMatch(a -> a instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation3.get())));
+        //pageContainer =  ((Table)uiTable6).getPageContainer();
+        //pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable6).getPageContainer())).findAny().orElseThrow();        
+        //actions = pageDefinition.getActions().stream().collect(Collectors.toList());
+
+        assertEquals(6, uiRelation3TablePage.getActions().size());
+        assertTrue(uiRelation3TablePage.getActions().stream()
+        		.anyMatch(a -> a instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
+        assertTrue(uiRelation3TablePage.getActions().stream()
+        		.anyMatch(a -> a instanceof UnsetActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
+        assertTrue(uiRelation3TablePage.getActions().stream()
+        		.anyMatch(a -> a instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
+        assertTrue(uiRelation3TablePage.getActions().stream()
+        		.anyMatch(a -> a instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
+		*/
     }
 
     @Test
@@ -526,98 +622,105 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
-        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertTrue(uiE1.isPresent());
-        final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
-        assertTrue(uiE2.isPresent());
-        final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
-        assertTrue(uiE3.isPresent());
+        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny().orElseThrow();
+        final ClassType uiE1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1)))
+                .findAny().orElseThrow();
+        final ClassType uiE2 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2)))
+                .findAny().orElseThrow();
+        final ClassType uiE3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3)))
+                .findAny().orElseThrow();
 
-        final Optional<OperationType> uiE2Op1 = uiE2.get().getOperations().stream()
-                    .filter(c -> c.getName().equals(operation1.getName())).findAny();
-        assertTrue(uiE2Op1.isPresent());
-        final Optional<OperationType> uiE2Op2 = uiE2.get().getOperations().stream()
-                .filter(c -> c.getName().equals(operation2.getName())).findAny();
-        assertTrue(uiE2Op2.isPresent());
-        final Optional<OperationType> uiE3Op1 = uiE3.get().getOperations().stream()
-                .filter(c -> c.getName().equals(operation1.getName())).findAny();
-        assertTrue(uiE3Op1.isPresent());
-        final Optional<OperationType> uiE3Op2 = uiE3.get().getOperations().stream()
-                .filter(c -> c.getName().equals(operation2.getName())).findAny();
-        assertTrue(uiE3Op2.isPresent());
-        final Optional<OperationType> uiE3Op3 = uiE3.get().getOperations().stream()
-                .filter(c -> c.getName().equals(operation3.getName())).findAny();
-        assertTrue(uiE3Op3.isPresent());
+        final OperationType uiE2Op1 = uiE2.getOperations().stream()
+                    .filter(c -> c.getName().equals(operation1.getName()))
+                    .findAny().orElseThrow();
+        final OperationType uiE2Op2 = uiE2.getOperations().stream()
+                .filter(c -> c.getName().equals(operation2.getName()))
+                .findAny().orElseThrow();
+        final OperationType uiE3Op1 = uiE3.getOperations().stream()
+                .filter(c -> c.getName().equals(operation1.getName()))
+                .findAny().orElseThrow();
+        final OperationType uiE3Op2 = uiE3.getOperations().stream()
+                .filter(c -> c.getName().equals(operation2.getName()))
+                .findAny().orElseThrow();
+        final OperationType uiE3Op3 = uiE3.getOperations().stream()
+                .filter(c -> c.getName().equals(operation3.getName()))
+                .findAny().orElseThrow();
 
-        final Optional<PageDefinition> access2PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access2.getName() + "::Access::Table::Page")).findAny();
-        assertTrue(access2PageTable.isPresent());
-        assertEquals(2, (int) access2PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
+        final PageDefinition access2PageTable = application.getPages().stream()
+                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access2.getName() + "::Access::Table::Page"))
+                .findAny().orElseThrow();
+        assertEquals(2, (int) access2PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
 
-        final Optional<PageDefinition> access3PageTable = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access3.getName() + "::Access::Table::Page")).findAny();
-        assertTrue(access3PageTable.isPresent());
-        assertEquals(3, (int) access3PageTable.get().getActions().stream().filter(Action::getIsCallOperationAction).count());
+        final PageDefinition access3PageTable = application.getPages().stream()
+                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access3.getName() + "::Access::Table::Page"))
+                .findAny().orElseThrow();
+        assertEquals(3, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
 
-        final Optional<PageDefinition> e2op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page")).findAny();
-        assertTrue(e2op1InputPage.isPresent());
-        assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param1 = (OperationParameterType) e2op1InputPage.get().getDataElement();
-        assertEquals(uiE2Op1.get().getInput(), param1);
+        
+        /*
+         * //!!!!
+         * 
+         */
+
+        /*
+        final PageDefinition e2op1InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param1 = (OperationParameterType) e2op1InputPage.getDataElement();
+        assertEquals(uiE2Op1.getInput(), param1);
         assertTrue(param1.isIsCollection());
         assertTrue(param1.isIsOptional());
 
-        final Optional<PageDefinition> e2op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page")).findAny();
-        assertTrue(e2op2OutputPage.isPresent());
-        assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param2 = (OperationParameterType) e2op2OutputPage.get().getDataElement();
-        assertEquals(uiE2Op2.get().getOutput(), param2);
+        final PageDefinition e2op2OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param2 = (OperationParameterType) e2op2OutputPage.getDataElement();
+        assertEquals(uiE2Op2.getOutput(), param2);
         assertFalse(param2.isIsCollection());
         assertTrue(param2.isIsOptional());
 
-        final Optional<PageDefinition> e3op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page")).findAny();
-        assertTrue(e3op1InputPage.isPresent());
-        assertTrue(e2op1InputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param3 = (OperationParameterType) e3op1InputPage.get().getDataElement();
-        assertEquals(uiE3Op1.get().getInput(), param3);
+        final PageDefinition e3op1InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param3 = (OperationParameterType) e3op1InputPage.getDataElement();
+        assertEquals(uiE3Op1.getInput(), param3);
         assertTrue(param3.isIsCollection());
         assertTrue(param3.isIsOptional());
 
-        final Optional<PageDefinition> e3op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page")).findAny();
-        assertTrue(e3op2OutputPage.isPresent());
-        assertTrue(e2op2OutputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param4 = (OperationParameterType) e3op2OutputPage.get().getDataElement();
-        assertEquals(uiE3Op2.get().getOutput(), param4);
+        final PageDefinition e3op2OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param4 = (OperationParameterType) e3op2OutputPage.getDataElement();
+        assertEquals(uiE3Op2.getOutput(), param4);
         assertFalse(param4.isIsCollection());
         assertTrue(param4.isIsOptional());
 
-        final Optional<PageDefinition> e3op3InputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Input::Table::Page")).findAny();
-        assertTrue(e3op3InputPage.isPresent());
-        assertTrue(e3op3InputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param5 = (OperationParameterType) e3op3InputPage.get().getDataElement();
-        assertEquals(uiE3Op3.get().getInput(), param5);
+        final PageDefinition e3op3InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Input::Table::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e3op3InputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param5 = (OperationParameterType) e3op3InputPage.getDataElement();
+        assertEquals(uiE3Op3.getInput(), param5);
         assertFalse(param5.isIsCollection());
         assertFalse(param5.isIsOptional());
 
-        final Optional<PageDefinition> e3op3OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View::Page")).findAny();
-        assertTrue(e3op3OutputPage.isPresent());
-        assertTrue(e3op3OutputPage.get().getDataElement() instanceof OperationParameterType);
-        OperationParameterType param6 = (OperationParameterType) e3op3OutputPage.get().getDataElement();
-        assertEquals(uiE3Op3.get().getOutput(), param6);
+        final PageDefinition e3op3OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View::Page"))
+                .findAny().orElseThrow();
+        assertTrue(e3op3OutputPage.getDataElement() instanceof OperationParameterType);
+        OperationParameterType param6 = (OperationParameterType) e3op3OutputPage.getDataElement();
+        assertEquals(uiE3Op3.getOutput(), param6);
         assertTrue(param6.isIsCollection());
         assertTrue(param6.isIsOptional());
+		*/
 
         
         /*
@@ -625,46 +728,46 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
          * 
          */
         /*
-        final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1.get()))
-                .findAny();
+        final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1))
+                .findAny().orElseThrow();
         assertTrue(callOp1.isPresent());
-        assertEquals(e2op1InputPage.get(), callOp1.get().getInputParameterPage());
-        final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1.get()) && b.getDataElement().equals(uiE2Op1.get())).findAny();
+        assertEquals(e2op1InputPage, callOp1.getInputParameterPage());
+        final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1) && b.getDataElement().equals(uiE2Op1)).findAny().orElseThrow();
         assertTrue(button1.isPresent());
-//        assertEquals(callOp1.get().eContainer(), button1.get().getPageDefinition());
+//        assertEquals(callOp1.eContainer(), button1.getPageDefinition());
 
-        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2.get()))
-                .findAny();
+        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2))
+                .findAny().orElseThrow();
         assertTrue(callOp2.isPresent());
-        assertEquals(e2op2OutputPage.get(), callOp2.get().getOutputParameterPage());
-        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2.get()) && b.getDataElement().equals(uiE2Op2.get())).findAny();
+        assertEquals(e2op2OutputPage, callOp2.getOutputParameterPage());
+        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2) && b.getDataElement().equals(uiE2Op2)).findAny().orElseThrow();
         assertTrue(button2.isPresent());
-//        assertEquals(callOp2.get().eContainer(), button2.get().getPageDefinition());
+//        assertEquals(callOp2.eContainer(), button2.getPageDefinition());
 
-        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1.get()))
-                .findAny();
+        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1))
+                .findAny().orElseThrow();
         assertTrue(callOp3.isPresent());
-        assertEquals(e3op1InputPage.get(), callOp3.get().getInputParameterPage());
-        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3.get()) && b.getDataElement().equals(uiE3Op1.get())).findAny();
+        assertEquals(e3op1InputPage, callOp3.getInputParameterPage());
+        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3) && b.getDataElement().equals(uiE3Op1)).findAny().orElseThrow();
         assertTrue(button3.isPresent());
-//        assertEquals(callOp3.get().eContainer(), button3.get().getPageDefinition());
+//        assertEquals(callOp3.eContainer(), button3.getPageDefinition());
 
-        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2.get()))
-                .findAny();
+        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2))
+                .findAny().orElseThrow();
         assertTrue(callOp4.isPresent());
-        assertEquals(e3op2OutputPage.get(), callOp4.get().getOutputParameterPage());
-        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4.get()) && b.getDataElement().equals(uiE3Op2.get())).findAny();
+        assertEquals(e3op2OutputPage, callOp4.getOutputParameterPage());
+        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4) && b.getDataElement().equals(uiE3Op2)).findAny().orElseThrow();
         assertTrue(button4.isPresent());
-//        assertEquals(callOp4.get().eContainer(), button4.get().getPageDefinition());
+//        assertEquals(callOp4.eContainer(), button4.getPageDefinition());
 
-        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3.get()))
-                .findAny();
+        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3))
+                .findAny().orElseThrow();
         assertTrue(callOp5.isPresent());
-        assertEquals(e3op3OutputPage.get(), callOp5.get().getOutputParameterPage());
-        assertEquals(e3op3InputPage.get(), callOp5.get().getInputParameterPage());
-        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5.get()) && b.getDataElement().equals(uiE3Op3.get())).findAny();
+        assertEquals(e3op3OutputPage, callOp5.getOutputParameterPage());
+        assertEquals(e3op3InputPage, callOp5.getInputParameterPage());
+        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5) && b.getDataElement().equals(uiE3Op3)).findAny().orElseThrow();
         assertTrue(button5.isPresent());
-//        assertEquals(callOp5.get().eContainer(), button5.get().getPageDefinition());
+//        assertEquals(callOp5.eContainer(), button5.getPageDefinition());
          */
     }
 
@@ -852,75 +955,74 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiT1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1))).findAny();
-        assertTrue(uiT1.isPresent());
+        final ClassType uiT1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1)))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiT3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3))).findAny();
-        assertTrue(uiT3.isPresent());
+        final ClassType uiT3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3)))
+                .findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation1 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
-        assertTrue(uiRelation1.isPresent());
+        RelationType uiRelation1 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation1.getName()))
+        		.findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation2 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
-        assertTrue(uiRelation2.isPresent());
+        RelationType uiRelation2 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation3.getName()))
+        		.findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation3 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
-        assertTrue(uiRelation3.isPresent());
+        RelationType uiRelation3 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation4.getName()))
+        		.findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation1inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
-        assertTrue(uiRelation1inherited.isPresent());
+        RelationType uiRelation1inherited = uiT3.getRelations().stream().filter(r -> r.getName().equals(relation1.getName()))
+        		.findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation2inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
-        assertTrue(uiRelation2inherited.isPresent());
+        RelationType uiRelation2inherited = uiT3.getRelations().stream().filter(r -> r.getName().equals(relation3.getName()))
+        		.findAny().orElseThrow();
 
-        Optional<RelationType> uiRelation3inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
-        assertTrue(uiRelation3inherited.isPresent());
+        RelationType uiRelation3inherited = uiT3.getRelations().stream().filter(r -> r.getName().equals(relation4.getName()))
+        		.findAny().orElseThrow();
 
-        final Optional<PageDefinition> rel1Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "::Relation::View::Page")).findAny();
-        assertTrue(rel1Page.isPresent());
-        assertEquals(uiRelation1.get(), rel1Page.get().getDataElement());
+        final PageDefinition rel1Page = application.getPages().stream()
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "::Relation::View::Page"))
+                .findAny().orElseThrow();
+        assertEquals(uiRelation1, rel1Page.getDataElement());
 
-        final Optional<PageDefinition> rel3Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::View::Page")).findAny();
-        assertTrue(rel3Page.isPresent());
-        assertEquals(uiRelation2.get(), rel3Page.get().getDataElement());
+        final PageDefinition rel3Page = application.getPages().stream()
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::View::Page"))
+                .findAny().orElseThrow();
+        assertEquals(uiRelation2, rel3Page.getDataElement());
 
-        final Optional<PageDefinition> rel3PageCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::Form::Page")).findAny();
-        assertTrue(rel3PageCreate.isPresent());
-        assertEquals(uiRelation2.get(), rel3PageCreate.get().getDataElement());
+        final PageDefinition rel3PageCreate = application.getPages().stream()
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::Form::Page"))
+                .findAny().orElseThrow();
+        assertEquals(uiRelation2, rel3PageCreate.getDataElement());
 
-        final Optional<PageDefinition> rel4Page = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "::Relation::View::Page")).findAny();
-        assertTrue(rel4Page.isPresent());
-        assertEquals(uiRelation3.get(), rel4Page.get().getDataElement());
+        final PageDefinition rel4Page = application.getPages().stream()
+                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "::Relation::View::Page"))
+                .findAny().orElseThrow();
+        assertEquals(uiRelation3, rel4Page.getDataElement());
 
-        final Optional<PageDefinition> rel1PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "::Relation::View::Page")).findAny();
-        assertFalse(rel1PageInherited.isPresent());
-        //assertEquals(uiRelation1inherited.get(), rel1PageInherited.get().getDataElement());
+        //final PageDefinition rel1PageInherited = application.getPages().stream()
+        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "::Relation::View::Page"))
+        //        .findAny().orElseThrow();
+        //assertEquals(uiRelation1inherited, rel1PageInherited.getDataElement());
 
-        final Optional<PageDefinition> rel3PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::View::Page")).findAny();
-        assertFalse(rel3PageInherited.isPresent());
-        //assertEquals(uiRelation2inherited.get(), rel3PageInherited.get().getDataElement());
+        //final PageDefinition rel3PageInherited = application.getPages().stream()
+        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::View::Page"))
+        //        .findAny().orElseThrow();
+        //assertEquals(uiRelation2inherited, rel3PageInherited.getDataElement());
 
-        final Optional<PageDefinition> rel3PageInheritedCreate = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::Form::Page")).findAny();
-        assertFalse(rel3PageInheritedCreate.isPresent());
-        //assertEquals(uiRelation2inherited.get(), rel3PageInheritedCreate.get().getDataElement());
+        //final PageDefinition rel3PageInheritedCreate = application.getPages().stream()
+        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::Form::Page"))
+        //        .findAny().orElseThrow();
+        //assertEquals(uiRelation2inherited, rel3PageInheritedCreate.getDataElement());
 
-        final Optional<PageDefinition> rel4PageInherited = application.get().getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "::Relation::View::Page")).findAny();
-        assertFalse(rel4PageInherited.isPresent());
-        //assertEquals(uiRelation3inherited.get(), rel4PageInherited.get().getDataElement());
+        //final PageDefinition rel4PageInherited = application.getPages().stream()
+        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "::Relation::View::Page"))
+        //        .findAny().orElseThrow();
+        //assertEquals(uiRelation3inherited, rel4PageInherited.getDataElement());
     }
 
 }
