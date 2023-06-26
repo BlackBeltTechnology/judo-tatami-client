@@ -44,7 +44,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
 		actionsToAdd.add(tabularReferenceFieldLinkViewAction);
 	
-		if (relation.isCreateSupported()) {
+		if (relation.isCreateSupported() and not disabled) {
 			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkCreateAction", 
 				discriminator			    	
@@ -54,7 +54,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkCreateAction);
 		}
 	
-		if (relation.isDeleteSupported()) {		
+		if (relation.isDeleteSupported() and not disabled) {		
 			var tabularReferenceFieldLinkDeleteAction = self.equivalentDiscriminated("TabularReferenceFieldLinkDeleteAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkDeleteAction", 
 				discriminator			    	
@@ -65,7 +65,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	
 
-		if (relation.isSetSupported()) {	
+		if (relation.isSetSupported() and not disabled) {	
 			var tabularReferenceTableSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableSetSelectorOpenPageAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableSetSelectorOpenPageAction", 
 				discriminator			    	
@@ -75,7 +75,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableSetSelectorOpenPageAction);
 		}
 
-		if (relation.isUnsetSupported()) {				
+		if (relation.isUnsetSupported() and not disabled) {				
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkUnsetAction", 
 				discriminator			    	
