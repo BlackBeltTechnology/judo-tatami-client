@@ -23,6 +23,9 @@ rule RelationFeatureTablePageDefinition
     	if (s.isCreateSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
     	}
+    	if (s.isSetSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
+    	}
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
 	    }
@@ -86,6 +89,19 @@ rule RelationFeatureTableCreateAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateActionDefinition");
         log.debug("RelationFeatureTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableClearAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableClearAction");
+ 		t.name = s.fqName + "::Clear";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableClearActionDefinition");
+        log.debug("RelationFeatureTableClearAction: " + t.name);
 }
 
 @lazy
