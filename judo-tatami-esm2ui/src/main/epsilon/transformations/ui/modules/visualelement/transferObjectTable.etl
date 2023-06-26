@@ -1,6 +1,7 @@
 import "../ui/visualElement.etl";
 import "../ui/tabular.etl";
 
+@greedy
 rule TransferObjectTablePageContainer
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	

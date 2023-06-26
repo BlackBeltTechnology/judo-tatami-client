@@ -252,7 +252,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
 
         final Optional<Table> uiTable5 = allUi(Table.class)
-                .filter(a -> a.getName().equals(e3.getName()) && a.getRelationType().equals(uiRelation2.get()))
+                .filter(a -> a.getRelationType() != null && a.getRelationType().getName().equals(uiRelation2.get().getName()))
                 .findAny();
         assertTrue(uiTable5.isPresent());
         assertEquals(3, ((Table)uiTable5.get()).getRowActionDefinitions().size());

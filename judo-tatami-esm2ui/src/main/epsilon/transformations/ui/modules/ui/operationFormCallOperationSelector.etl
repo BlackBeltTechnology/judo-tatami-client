@@ -1,3 +1,90 @@
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Relation::Table::Add::Selector::Page");
+	    t.container = s.target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
+	    t.dataElement = s.equivalent("RelationType");
+	    
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorRefreshAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorFilterAction"));
+		t.label = s.target.table.label;
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorPageDefinition");
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
+        log.debug("OperationFormMappedInputSelectorPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorCallOperationAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationAction");
+ 		t.name = s.fqName + "::Add";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorCallOperationActionDefinition");
+        log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);
+
+
+    	t.name = s.fqName() +"::CallOperation";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.`operation` = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationAction");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorCallOperationActionDefinition");
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+
+        log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
+
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorBackAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorBackAction");
+ 		t.name = s.fqName + "::Back";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
+        log.debug("OperationFormMappedInputSelectorBackAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorRefreshAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorRefreshAction");
+ 		t.name = s.fqName + "::Refresh";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
+        log.debug("OperationFormMappedInputSelectorRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorFilterAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorFilterAction");
+ 		t.name = s.fqName + "::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");
+        log.debug("OperationFormMappedInputSelectorFilterAction: " + t.name);
+}
+
+
+
+
 /*
 @lazy
 rule OperationFormCallActionDefinition
@@ -6,7 +93,6 @@ rule OperationFormCallActionDefinition
     	t.name = s.fqName() +"/ActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
-    	actorType.equivalent("Application").actionDefinitions.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
         log.debug("OperationFormCallActionDefinition: " + t.name);    
 }
@@ -107,7 +193,6 @@ rule OperationFormTableRowCallActionDefinition
     	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObject().equivalent("ClassType"));
-    	actorType.equivalent("Application").actionDefinitions.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
 }
@@ -156,9 +241,7 @@ rule OperationFormFormCallAction
 }
 */
 
-import "../ui/visualElement.etl";
-import "../ui/tabular.etl";
-
+/*
 rule TransferObjectTableAddSelectorPageContainer
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
@@ -331,3 +414,4 @@ rule TransferObjectTableAddSelectorTable
 	    t.isSelectorTable = true;
  		t.name = s.name + "::Add::Selector";    	
 }
+*/
