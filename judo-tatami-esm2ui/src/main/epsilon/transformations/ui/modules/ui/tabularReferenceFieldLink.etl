@@ -239,7 +239,7 @@ rule TabularReferenceTableSetSelectorButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenButton");
  		t.name = s.fqName + "::Set";
-    	t.label = "Select";
+    	t.label = "Set";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
@@ -252,6 +252,7 @@ rule TabularReferenceTableSetSelectorOpenPageAction
     to t: UI!ui::Action {
  		t.name = s.fqName + "::TabularReferenceTableSetSelectorOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition");
         log.debug("TabularReferenceTableSetSelectorOpenPageAction: " + t.name);    
 }
 

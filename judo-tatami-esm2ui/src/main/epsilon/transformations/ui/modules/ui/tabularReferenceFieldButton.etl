@@ -7,7 +7,8 @@ rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
-				and s.isAvailable() and s.isButton()
+				and s.isAvailable() 
+				and s.isButton()
 				
 
     	s.eContainer.uiContainer().children.add(t);

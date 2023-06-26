@@ -309,6 +309,7 @@ rule TabularReferenceTableAddSelectorOpenPageAction
     to t: UI!ui::Action {
  		t.name = s.fqName + "::TabularReferenceTableAddSelectorOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition");        
         log.debug("TabularReferenceTableAddSelectorOpenPageAction: " + t.name);    
 }
 
