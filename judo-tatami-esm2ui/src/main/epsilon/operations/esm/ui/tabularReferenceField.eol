@@ -21,7 +21,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	
 	var relation = self.relationFeature.getMember();
 	
-	var targetDataElement = self.relationFeature.getMember().mapRelationType(null); // self.relationFeature.getMember();
+	var targetDataElement = self.relationFeature.getMember().mapRelationType(self.getTransferObjectType().equivalent("ClassType")); // self.relationFeature.getMember();
 	
 	var disabled = isForm 
 		and not (targetDataElement.memberType == UI!ui::data::MemberType#STORED 
@@ -36,13 +36,15 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    tabularReferenceFieldButtonOpenPageAction.ownerDataElement = ownerDataElement;
 		actionsToAdd.add(tabularReferenceFieldButtonOpenPageAction);
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
-		var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
-			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
-			discriminator			    	
-		);
-	    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
-	    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
-		actionsToAdd.add(tabularReferenceFieldLinkViewAction);
+		if (not disabled) {
+			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
+				discriminator			    	
+			);
+		    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkViewAction);
+		}
 	
 		if (relation.isCreateSupported() and not disabled) {
 			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction",
@@ -86,13 +88,16 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == -1) {
 	
-		var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction",
-			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction", 
-			discriminator			    	
-		);
-	    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
-	    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;
-		actionsToAdd.add(tabularReferenceTableRowViewAction);
+	
+		if (not disabled) {
+			var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction", 
+				discriminator			    	
+			);
+		    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
+		    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceTableRowViewAction);
+		}
 
 		if (relation.isRefreshSupported() and not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
 			var tabularReferenceTableRefreshAction = self.equivalentDiscriminated("TabularReferenceTableRefreshAction",

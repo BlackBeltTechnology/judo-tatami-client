@@ -32,6 +32,8 @@ rule TabularReferenceFieldTargetDefinedLink
     	
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
     	
+    	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
+    	
         log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);        	
 }
 
@@ -56,6 +58,9 @@ rule TabularReferenceFieldRelationDefinedLink
     	t.name = s.name; //s.fqName() + "::table::link";
 
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
+    	
+    	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
+    	
         log.debug("TabularReferenceFieldRelationDefinedLink: " + t.name);        	
 }
 
