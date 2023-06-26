@@ -230,7 +230,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(5, actions.size());
         
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
-        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CustomActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
+        assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiAccess.get())));
 
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation.get())));
         assertTrue(actions.stream().anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation2.get())));

@@ -19,7 +19,7 @@ rule TabularReferenceFieldButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
 
-	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+    	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
 
         log.debug("TabularReferenceFieldButton: " + t.name);    
 }
