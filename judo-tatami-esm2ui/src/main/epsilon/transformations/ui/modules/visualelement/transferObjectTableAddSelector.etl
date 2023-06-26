@@ -1,10 +1,11 @@
 import "../ui/visualElement.etl";
 import "../ui/tabular.etl";
 
+@greedy
+@lazy
 rule TransferObjectTableAddSelectorPageContainer
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::PageContainer {    	
-        guard: actorType.getTransferObjects().includes(s.eContainer)
+    to t: UI!ui::PageContainer {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorPageContainer");
     	t.name = s.fqName() + "::AddSelector::PageContainer";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
@@ -165,6 +166,7 @@ rule TransferObjectTableAddSelectorVisualElement
 }
 
 @lazy
+@greedy
 rule TransferObjectTableAddSelectorTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t:  UI!ui::Table 

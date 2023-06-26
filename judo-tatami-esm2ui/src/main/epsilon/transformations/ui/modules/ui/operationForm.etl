@@ -2,13 +2,35 @@
 rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::CallOperationActionDefinition {    
-    	t.name = s.fqName() +"/ActionDefinition";
+    	t.name = s.fqName() +"/OperationFormCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-    	actorType.equivalent("Application").actionDefinitions.add(t);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
         log.debug("OperationFormCallActionDefinition: " + t.name);    
 }
+
+@lazy
+rule OperationFormOpenPageMappedInputActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenPageActionDefinition {    
+    	t.name = s.fqName() +"/OperationFormOpenPageSelectorActionDefinition";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageSelectorActionDefinition");
+        log.debug("OperationFormOpenPageSelectorActionDefinition: " + t.name);
+}
+
+@lazy
+rule OperationFormOpenPageUnmappedInputActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenPageActionDefinition {    
+    	t.name = s.fqName() +"/OperationFormOpenPageSelectorActionDefinition";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageSelectorActionDefinition");
+        log.debug("OperationFormOpenPageSelectorActionDefinition: " + t.name);
+}
+
 
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
@@ -49,6 +71,7 @@ rule OperationUnmappedInputPageDefinition
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 }
 
+
 @greedy
 rule OperationMappedInputPageDefinition
     transform s: ESM!esm::ui::OperationForm
@@ -58,7 +81,6 @@ rule OperationMappedInputPageDefinition
 				and s.getOperationReference().getMember().input.target.isMapped() 
 				and s.getOperationReference().getMember().input.target.isTableDefined()
 	
-        t.~type = "SelectionPage";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");// op.input.target.equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -97,7 +119,10 @@ rule OperationOutputPageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
 }
-
+ 
+ 
+// ================================================================================================================================
+// ================================================================================================================================
 @lazy
 @greedy
 rule OperationFormTableRowCallActionDefinition
@@ -107,7 +132,6 @@ rule OperationFormTableRowCallActionDefinition
     	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-    	actorType.equivalent("Application").actionDefinitions.add(t);
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
 }
 

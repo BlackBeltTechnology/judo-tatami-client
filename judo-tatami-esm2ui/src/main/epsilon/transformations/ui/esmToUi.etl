@@ -54,11 +54,14 @@ import "modules/ui/tabular.etl";
 import "modules/ui/tabularReferenceField.etl";
 import "modules/ui/tabularReferenceFieldButton.etl";
 import "modules/ui/tabularReferenceFieldTable.etl";
+import "modules/ui/tabularReferenceFieldTableAddSelector.etl";
 import "modules/ui/tabularReferenceFieldLink.etl";
+import "modules/ui/tabularReferenceFieldLinkSetSelector.etl";
 
 import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";
 import "modules/visualelement/transferObjectTableAddSelector.etl";
+import "modules/visualelement/transferObjectTableSetSelector.etl";
 import "modules/visualelement/transferObjectView.etl";
 
 pre {

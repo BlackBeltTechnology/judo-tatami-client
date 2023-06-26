@@ -4,7 +4,6 @@ rule AbstractVisualElementActionDefinition
     to t: UI!ui::ActionDefinition {
     	t.name = s.fqName() + "/" + t.resolveActionNameAnchor(null);
     	t.sourceId = s.getID();
-    	actorType.equivalent("Application").actionDefinitions.add(t);
 
 		/*
     	t.icon = s.equivalent("VisualElementIcon");
