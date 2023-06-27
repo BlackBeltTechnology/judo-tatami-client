@@ -48,6 +48,10 @@ import "modules/ui/group.etl";
 import "modules/ui/column.etl";
 import "modules/ui/dataField.etl";
 import "modules/ui/operationForm.etl";
+import "modules/ui/operationFormInput.etl";
+import "modules/ui/operationFormOutput.etl";
+import "modules/ui/operationFormTableRow.etl";
+import "modules/ui/operationFormCallOperationSelector.etl";
 
 import "modules/ui/visualElement.etl";
 import "modules/ui/tabular.etl";

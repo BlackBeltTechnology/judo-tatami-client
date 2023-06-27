@@ -28,8 +28,8 @@ rule RelationFeatureView
     	}
     	var targetView = s.target.view;
         for (operationForm in targetView.getAllOperationForms()) {
-	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormViewCallAction",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormViewCallAction", 
+	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
