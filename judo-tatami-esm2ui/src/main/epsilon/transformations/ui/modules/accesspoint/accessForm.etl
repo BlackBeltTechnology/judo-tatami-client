@@ -5,7 +5,7 @@ rule AccessFormPageDefinition
         guard: s.target.isFormDefined() 
         	and actorType.getExposedRelations().includes(s)
         	and s.isCreateSupported()
-        t.~type = "CreatePage";
+
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName.anchor("Access::Form::Page");
 	    t.container = s.target.form.equivalent("TransferObjectFormPageContainer");

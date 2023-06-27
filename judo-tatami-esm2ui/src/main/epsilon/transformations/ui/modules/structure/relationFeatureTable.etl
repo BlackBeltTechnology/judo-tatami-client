@@ -51,7 +51,6 @@ rule RelationFeatureTablePageDefinition
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
 
-
 @lazy
 @greedy
 rule RelationFeatureTableRefreshAction

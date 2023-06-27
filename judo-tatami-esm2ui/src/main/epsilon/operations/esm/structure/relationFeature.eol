@@ -71,7 +71,7 @@ operation ESM!esm::structure::RelationFeature mapRelationType(targetClassType : 
 			targetClassType.relations.add(relation);
 		}
 	} else {
-		relation =  originalClassType.relations.selectOne(r | r.name = self.name); // self.equivalent("RelationType"); //
+		relation =  originalClassType.relations.selectOne(r | r.name = self.name);
 		if (relation.isUndefined()) {
 			relation =  originalClassType.equivalent("RelationType");
 		}		

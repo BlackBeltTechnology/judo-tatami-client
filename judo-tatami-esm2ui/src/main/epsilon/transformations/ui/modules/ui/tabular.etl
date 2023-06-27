@@ -11,11 +11,11 @@ rule TabularTable
 	        t.rowsPerPage = s.rowsPerPage;
 	    }
     	 
-	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
-	        //var col = column.equivalent("TableColumn");
-	        t.columns.add(col);
-	    }
+//	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+//		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
+//	        //var col = column.equivalent("TableColumn");
+//	        t.columns.add(col);
+//	    }
 }
 
 
@@ -29,10 +29,10 @@ rule TabularLink
     	t.sourceId = s.getID();
         t.row = 12d;
     	 
-	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
-	        t.parts.add(col);
-	    }
+//	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+//		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+//	        t.parts.add(col);
+//	    }
 }
 
 
