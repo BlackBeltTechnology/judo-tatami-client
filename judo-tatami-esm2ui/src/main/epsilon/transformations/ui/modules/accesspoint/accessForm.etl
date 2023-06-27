@@ -19,8 +19,8 @@ rule AccessFormPageDefinition
 	    	var targetForm = s.target.form;
             for (operationForm in targetForm.getAllOperationForms()) {
             	if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
-			    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormFormCallAction",
-		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormFormCallAction", 
+			    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
+		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
 		            	t.getId()			    	
 			    	);
     		        operationCallAction.ownerDataElement = s.equivalent("Access");
