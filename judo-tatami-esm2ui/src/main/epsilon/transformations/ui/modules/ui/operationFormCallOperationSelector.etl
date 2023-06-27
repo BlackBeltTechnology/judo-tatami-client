@@ -40,6 +40,11 @@ rule OperationFormMappedInputSelectorCallOperationAction
         t.targetDataElement = uiOp;
 
         t.actionDefinition = s.getOperationReference().getMember().input.target.table.equivalent("TransferObjectTableMappedInputCallOperationSelectorFilterActionDefinition");
+		if (s.getOperationReference().getMember().input.isDefined() 
+			and s.getOperationReference().getMember().input.target.isFormDefined()) {
+				t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+		}
+
         log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
 }
 
