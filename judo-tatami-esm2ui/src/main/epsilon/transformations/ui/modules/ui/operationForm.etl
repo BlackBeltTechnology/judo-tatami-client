@@ -1,37 +1,3 @@
-@lazy
-rule OperationFormCallActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::CallOperationActionDefinition {    
-    	t.name = s.fqName() +"/OperationFormCallActionDefinition";
-	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
-        log.debug("OperationFormCallActionDefinition: " + t.name);    
-}
-
-@lazy
-rule OperationFormOpenPageMappedInputActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenPageActionDefinition {    
-    	t.name = s.fqName() +"/OperationFormOpenPageSelectorActionDefinition";
-	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageSelectorActionDefinition");
-        log.debug("OperationFormOpenPageSelectorActionDefinition: " + t.name);
-}
-
-@lazy
-rule OperationFormOpenPageUnmappedInputActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenPageActionDefinition {    
-    	t.name = s.fqName() +"/OperationFormOpenPageSelectorActionDefinition";
-	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageSelectorActionDefinition");
-        log.debug("OperationFormOpenPageSelectorActionDefinition: " + t.name);
-}
-
-
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
@@ -47,133 +13,38 @@ rule OperationFormVisualElement
         log.debug("OperationFormVisualElement: " + t.name);    
 }
 
-
-@greedy
-rule OperationUnmappedInputPageDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::PageDefinition {
-		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().input.isDefined() 
-				and not s.getOperationReference().getMember().input.target.isMapped() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()
-        t.~type = "OperationInputPage";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.input.target.equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-
-	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
-
-	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
-	    t.dataElement = uiOp.input;	    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
-	    t.label = op.input.target.form.label;
-        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
-}
-
-
-@greedy
-rule OperationMappedInputPageDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::PageDefinition {
-		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isMapped() 
-				and s.getOperationReference().getMember().input.target.isTableDefined()
-	
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");// op.input.target.equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-
-	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Table");	    
-	    t.container = op.input.target.table.equivalent("TransferObjectTablePageContainer");
-	    t.dataElement = uiOp.input;
-	       
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationMappedInputPageDefinition");
-	    t.label = op.input.target.table.label;
-        log.debug("Created OperationMappedInputPageDefinition [" + t.name + "]");	    
-
-}
-
-@greedy
-rule OperationOutputPageDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::PageDefinition {
-		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().output.isDefined() 
-				and s.getOperationReference().getMember().output.target.isViewDefined()
-        t.~type = "OperationResultPage";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-
-	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Output::View");	    
-	    
-	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
-	    t.dataElement = uiOp.output;
-	    
-	    t.label = op.output.target.view.label;
-	    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
-        log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
-}
- 
- 
-// ================================================================================================================================
-// ================================================================================================================================
 @lazy
 @greedy
-rule OperationFormTableRowCallActionDefinition
+rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::CallOperationActionDefinition {    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
-    	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
+    	t.name = s.fqName() +"/OperationFormCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
+        log.debug("OperationFormCallActionDefinition: " + t.name);    
 }
 
 @lazy
 @greedy
-rule OperationFormTableRowCallOperationButton
+rule OperationFormCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButton");
 	    t.setVisualProperties(s);
- 		t.name = s.fqName + "::TableRowCallOperation";
+ 		t.name = s.fqName + "::OperationFormCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        log.debug("OperationFormTableRowCallOperationButton: " + t.name);    
+        log.debug("OperationFormCallButton: " + t.name);    
 }
+
 
 @greedy
 @lazy
-rule OperationFormTableRowCallAction
+rule OperationFormCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
- 		t.name = s.fqName + "::OperationFormTableRowCallAction";
-        t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
-        log.debug("OperationFormTableRowCallAction: " + t.name);    
-}
-
-@greedy
-@lazy
-rule OperationFormViewCallAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
- 		t.name = s.fqName + "::OperationFormViewCallAction";
+ 		t.name = s.fqName + "::OperationFormCallAction";
         t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
-        log.debug("OperationFormViewCallAction: " + t.name);    
-}
-
-@greedy
-@lazy
-rule OperationFormFormCallAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
- 		t.name = s.fqName + "::OperationFormFormCallAction";
-        t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
-        log.debug("OperationFormFormCallAction: " + t.name);    
+        log.debug("OperationFormCallAction: " + t.name);    
 }

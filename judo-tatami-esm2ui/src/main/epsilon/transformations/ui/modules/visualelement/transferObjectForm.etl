@@ -12,7 +12,8 @@ rule TransferObjectFormPageContainer
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
-    		
+    	
+     		
         log.debug("TransferObjectFormPageContainer: " + t.name);
 }
 
@@ -36,6 +37,20 @@ rule TransferObjectFormButtonGroup
  		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
  		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
  		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
+ 		
+    	// Operation Forms which have this form as input parameter
+    	for (operationForm in s.getAllReferrerOperationForm()) {
+	    	var operationCallActionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition", 
+            	s.getId()			    	
+	    	);
+	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
+            	s.getId()			    	
+	    	);
+			operationCallButton.actionDefinition = operationCallActionDefinition;
+    		t.buttons.add(operationCallButton);    		
+    	}
         log.debug("TransferObjectFormButtonGroup: " + t.name);
 }
 

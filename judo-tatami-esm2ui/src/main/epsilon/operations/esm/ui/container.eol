@@ -42,3 +42,38 @@ operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
 
     return tabularReferenceFields;
 }
+
+
+/*
+rule OperationUnmappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and not s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.input.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
+
+	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
+	    t.dataElement = uiOp.input;	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.label = op.input.target.form.label;
+        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
+}
+*/
+
+@cached
+operation ESM!esm::ui::Container getAllReferrerOperationForm() : Set {
+	return ESM!esm::ui::OperationForm.all().select(s | 
+				actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and not s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()
+				and s.getOperationReference().getMember().input.target.form == self
+	).asSet();
+}
