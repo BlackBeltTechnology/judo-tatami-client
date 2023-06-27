@@ -94,5 +94,3 @@ rule OperationFormOutputDeleteAction
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("OperationFormOutputDeleteAction: " + t.name);    
 }
-
- 
