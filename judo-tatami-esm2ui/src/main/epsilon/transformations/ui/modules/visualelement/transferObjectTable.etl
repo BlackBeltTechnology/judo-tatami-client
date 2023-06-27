@@ -107,10 +107,23 @@ rule TransferObjectTableRowButtonGroup
 		            	"OperationFormTableRowCallOperationButton", 
 		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
 		            	t.getId());
-					button.actionDefinition = operationForm.equivalentDiscriminated(
-						"OperationFormTableRowCallActionDefinition", 
-						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
-						t.getId());
+		            	
+					if (operationForm.getOperationReference().getMember().input.isDefined() 
+							and operationForm.getOperationReference().getMember().input.target.isFormDefined()) {
+						if (operationForm.getOperationReference().getMember().input.target.isMapped()) {
+							button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+								t.getId());
+						} else {
+							button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+								t.getId());
+						}
+					} else {
+						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
+								t.getId());
+					}
 					t.buttons.add(button);
             	}
             }

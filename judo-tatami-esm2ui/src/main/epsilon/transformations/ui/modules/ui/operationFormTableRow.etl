@@ -1,10 +1,45 @@
 @lazy
 @greedy
+rule OperationFormTableRowCallOperationButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton");
+	    t.setVisualProperties(s);
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+
+        log.debug("OperationFormVisualElement: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenPageActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName + "::OperationFormTableRowCallButton";
+        log.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenPageActionDefinition {    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
+    	t.name = s.fqName() + "::OperationFormTableRowOpenPageUnmappedInputActionDefinition";
+        log.debug("OperationFormTableRowOpenPageUnmappedInputActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule OperationFormTableRowCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
-    	t.name = s.fqName() +"::OperationFormTableRowCallActionDefinition";
+    	t.name = s.fqName() + "::OperationFormTableRowCallActionDefinition";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
@@ -12,15 +47,15 @@ rule OperationFormTableRowCallActionDefinition
 
 @lazy
 @greedy
-rule OperationFormTableRowCallOperationButton
+rule OperationFormTableRowCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallButton");
 	    t.setVisualProperties(s);
- 		t.name = s.fqName + "::TableRowCallOperation";
+ 		t.name = s.fqName + "::OperationFormTableRowCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        log.debug("OperationFormTableRowCallOperationButton: " + t.name);    
+        log.debug("OperationFormTableRowCallButton: " + t.name);    
 }
 
 @greedy
@@ -29,6 +64,22 @@ rule OperationFormTableRowCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
  		t.name = s.fqName + "::OperationFormTableRowCallAction";
-        t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
+		if (s.getOperationReference().getMember().input.isDefined() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()) {
+			if (s.getOperationReference().getMember().input.target.isMapped()) {
+				t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
+				t.targetPageDefinition = s.equivalent("OperationFormTableRowMappedInputSelectorCallOperationPageDefinition");
+			} else {
+				t.actionDefinition = s.equivalent("OperationFormTableRowOpenPageUnmappedInputActionDefinition");
+				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
+			}
+		} else {
+			t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
+			if (s.getOperationReference().getMember().input.isDefined() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()) {
+					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+			}
+		}
+                
         log.debug("OperationFormTableRowCallAction: " + t.name);    
 }
