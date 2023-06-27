@@ -84,7 +84,10 @@ rule OperationFormCallAction
 			}
 		} else {
 			t.actionDefinition = s.equivalent("OperationFormCallActionDefinition");
-			// TODO Output
+			if (s.getOperationReference().getMember().input.isDefined() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()) {
+					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+				}
 		}
                 
         log.debug("OperationFormCallAction: " + t.name);    
