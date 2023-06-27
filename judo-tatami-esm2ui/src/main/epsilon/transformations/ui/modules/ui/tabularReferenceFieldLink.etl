@@ -11,6 +11,7 @@ rule TabularReferenceFieldTargetDefinedLink
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 
@@ -20,14 +21,13 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularLink", t.getId());
 	        t.parts.add(col);
 	    }
 
         t.setVisualProperties(s);
 		s.eContainer.uiContainer().children.add(t);        
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink");
     	t.name = s.name; // s.fqName() + "::table::link";
     	
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
@@ -48,13 +48,19 @@ rule TabularReferenceFieldRelationDefinedLink
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedLink");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 
     	s.eContainer.uiContainer().children.add(t);
+
+	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularLink", t.getId());
+	        t.parts.add(col);
+	    }
+
         t.setVisualProperties(s);
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedLink");
     	t.name = s.name; //s.fqName() + "::table::link";
 
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");

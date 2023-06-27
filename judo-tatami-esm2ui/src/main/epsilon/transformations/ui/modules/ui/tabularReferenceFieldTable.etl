@@ -11,6 +11,7 @@ rule TabularReferenceFieldTargetDefinedTable
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 
@@ -20,7 +21,7 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
 	            t.filters.add(col.createFilter());
@@ -35,7 +36,6 @@ rule TabularReferenceFieldTargetDefinedTable
         }
 
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
     	t.name = s.name; //s.fqName() + "::table::table";
 	    if (s.smallTable) {
 	        t.isSmallTable = true;
@@ -60,8 +60,18 @@ rule TabularReferenceFieldRelationDefinedTable
 				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable");
+
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
 
         t.setVisualProperties(s);
         if (t.isLabeled() or t.hasIcon()) {
@@ -70,8 +80,6 @@ rule TabularReferenceFieldRelationDefinedTable
 			s.eContainer.uiContainer().children.add(t);        
         }
 
-
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable");
     	t.name = s.name; // s.fqName() + "::table::table";
 	    if (s.smallTable) {
 	        t.isSmallTable = true;

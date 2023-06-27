@@ -15,8 +15,7 @@ rule AbstractContainerVisualElement
             t.frame = new UI!ui::Frame();
         }
     }
-    t.name = s.name; //s.fqName();    	
-    
+    t.name = s.name;
 
     if (s.frame) {
         t.frame = new UI!ui::Frame();

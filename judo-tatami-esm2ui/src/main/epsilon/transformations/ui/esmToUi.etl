@@ -66,6 +66,8 @@ import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";
 import "modules/visualelement/transferObjectTableAddSelector.etl";
 import "modules/visualelement/transferObjectTableSetSelector.etl";
+import "modules/visualelement/transferObjectTableMappedInputCallOperationSelector.etl";
+
 import "modules/visualelement/transferObjectView.etl";
 
 pre {
@@ -81,90 +83,8 @@ post {
 
 	var application = actorType.equivalent("Application");
 	
-	/*
-	for (pageDefinition : UI!ui::PageDefinition in application.pages) {
-        pageDefinition.calculateActions();
-    }
-	*/
-
-/*
-	// Remove empty dataelements
-	for (transfer in application.dataElements.select(t | not t.isActor and not t.isPrincipal).asSet()) {
-		if (transfer.attributes.size() == 0 
-			and transfer.relations.size() == 0
-			and transfer.operations.size() == 0) {
-			application.dataElements.remove(transfer);
-		}
-    }
-*/
-	// Remove abstract dataelements
-//	for (transfer in application.dataElements.select(t | t.~isAbstract).asSet()) {
-//		application.dataElements.remove(transfer);
-//  }
-
 	var navigation = actorType.equivalent("NavigationController");
     navigation.addMissingIcons();
-
-
-	/*
-    var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.clonePagesOfInheritedRelations();
-    }
-
-    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined() and p.dataElement.isKindOf(UI!ui::data::RelationType))) {
-        page.updateRelationPageContent();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        log.debug("==============================================================");
-        log.debug("APP ================== : " + application.name + " resolve custom operation pages");
-        log.debug("==============================================================");
-        application.resolveActionPageDefinitions(); //resolve custom operation pages
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        log.debug("==============================================================");
-        log.debug("APP ================== : " + application.name + " resolve generated actions");
-        log.debug("==============================================================");
-        application.calculatePageActions(false); //resolve generated actions
-    }
-
-    for (navigation : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
-        navigation.addMissingIcons();
-    }
-
-    for (classType : UI!ui::data::ClassType in UI!ui::data::ClassType.all()) {
-        classType.calculateRepresentation();
-    }
-
-    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined() and p.dataElement.isKindOf(UI!ui::data::RelationType))) {
-        if (page.dataElement.target.representation.isDefined()) {
-            page.addAttributeToMask(page.dataElement.target.representation);
-        }
-        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE and page.titleAttribute.isDefined()) {
-            page.addAttributeToMask(page.titleAttribute);
-        }
-    }
-
-    for (table : UI!ui::Table in UI!ui::Table.all().select(table | table.dataElement.isDefined() and table.pageDefinition.isDefined() and table.pageDefinition.mask.isDefined())) {
-        table.addEnabledByAndHiddenByToMaskRelation();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.removeUnexposedElements();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.setIsOptionalFlag();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.setIsForCreateOrUpdateTypeFlag();
-    }
-	*/
-	
 	
     for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
         navigationController.items = navigationController.items.sortBy(e | e.~pos);

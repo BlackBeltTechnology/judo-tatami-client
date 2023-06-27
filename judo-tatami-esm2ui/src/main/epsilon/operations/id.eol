@@ -31,9 +31,10 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
 	    if (f.isUndefined()) {
 	    	throw "No instance of transformation call: " + id + " / " + discriminator + " Transformation: " + transformation;
 	    }
-	    if (f.eContainer.isDefined()) {
+	    if (f.eContainer.isDefined() and f.getId() != targetId) {
 	        f = ecoreUtil.copy(f);
-	        r.contents.add(f);	    
+	        r.contents.add(f);
+	        __cacheMap.put(targetId, f);   
 	        // Store traceability links
 	        for (t in transTrace.transformations) {
 	            if (t.source == self and t.rule.name == transformation) {

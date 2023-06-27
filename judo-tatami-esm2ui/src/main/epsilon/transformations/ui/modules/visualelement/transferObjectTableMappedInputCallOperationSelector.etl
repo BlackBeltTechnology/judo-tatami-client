@@ -1,0 +1,170 @@
+import "../ui/visualElement.etl";
+import "../ui/tabular.etl";
+
+@greedy
+@lazy
+rule TransferObjectTableMappedInputCallOperationSelectorPageContainer
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::PageContainer {    	
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorPageContainer");
+    	t.name = s.fqName() + "::SetSelector::PageContainer";
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+    	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectTableMappedInputCallOperationSelectorButtonGroup");
+	    log.debug("TransferObjectTableMappedInputCallOperationSelectorPageContainer: " + t.name);
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorCallOperationActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::SetActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorCallOperationActionDefinition");
+ 		t.name = s.fqName + "::Set";
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorCallOperationActionDefinition: " + t.name);
+}
+
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorButtonGroup
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorButtonGroup");
+ 		t.name = s.fqName + "::PageActions";
+ 		t.label = "Actions";
+
+ 		t.buttons.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorBackButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorCallOperationButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorFilterButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorRefreshButton"));
+
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorButtonGroup: " + t.name);
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorCallOperationButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorSetButton");
+ 		t.name = s.fqName + "::Set";
+    	t.label = "Set";
+    	t.createIconForLabeledElement("link");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableMappedInputCallOperationSelectorCallOperationActionDefinition");
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorSetButton: " + t.name);    
+}
+
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorBackActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::BackActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorBackActionDefinition");
+ 		t.name = s.fqName + "::Back";
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorBackActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorBackButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorBackButton");
+ 		t.name = s.fqName + "::Back";
+    	t.label = "Back";
+    	t.createIconForLabeledElement("arrow_back");
+    	t.actionDefinition = s.equivalent("TransferObjectTableMappedInputCallOperationSelectorBackActionDefinition");
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorBackButton: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorRefreshActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::RefreshActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorRefreshActionDefinition");
+ 		t.name = s.fqName + "::Refresh";
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorRefreshActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorRefreshButton");
+ 		t.name = s.fqName + "::Refresh";
+    	t.label = "Refresh";
+    	t.createIconForLabeledElement("refresh");
+    	t.actionDefinition = s.equivalent("TransferObjectTableMappedInputCallOperationSelectorRefreshActionDefinition");
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorRefreshButton: " + t.name);    
+}
+
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorFilterActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::FilterActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorFilterActionDefinition");
+ 		t.name = s.fqName + "::Filter";
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorFilterActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorFilterButton");
+ 		t.name = s.fqName + "::Filter";
+    	t.label = "Add Filter";
+    	t.createIconForLabeledElement("filter_alt");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableMappedInputCallOperationSelectorFilterActionDefinition");
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorFilterButton: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorVisualElement
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Flex {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorVisualElement");
+ 		t.name = s.name;
+	    t.direction = UI!Axis#VERTICAL;
+	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+	    t.col = applicationColumns.asReal();
+		t.children.add(s.equivalent("TransferObjectTableMappedInputCallOperationSelectorTable"));        
+        log.debug("TransferObjectTableMappedInputCallOperationSelectorVisualElement: " + t.name);
+}
+
+@lazy
+@greedy
+rule TransferObjectTableMappedInputCallOperationSelectorTable
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t:  UI!ui::Table 
+    extends TabularTable {    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableMappedInputCallOperationSelectorTable");
+	    t.isSelectorTable = true;
+ 		t.name = s.name + "::CallOperation::Selector";
+ 		
+ 		for (column in s.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    } 	
+}
