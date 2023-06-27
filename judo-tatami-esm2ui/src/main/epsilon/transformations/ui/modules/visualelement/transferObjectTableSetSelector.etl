@@ -15,6 +15,7 @@ rule TransferObjectTableSetSelectorPageContainer
 	    log.debug("TransferObjectTableSetSelectorPageContainer: " + t.name);
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorSetActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -25,7 +26,7 @@ rule TransferObjectTableSetSelectorSetActionDefinition
         log.debug("TransferObjectTableSetSelectorSetActionDefinition: " + t.name);
 }
 
-
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorButtonGroup
     transform s: ESM!esm::ui::TransferObjectTable
@@ -42,7 +43,7 @@ rule TransferObjectTableSetSelectorButtonGroup
         log.debug("TransferObjectTableSetSelectorButtonGroup: " + t.name);
 }
 
-
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorSetActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -53,6 +54,7 @@ rule TransferObjectTableSetSelectorSetActionDefinition
         log.debug("TransferObjectTableSetSelectorSetActionDefinition: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorSetButton
     transform s: ESM!esm::ui::TransferObjectTable
@@ -66,7 +68,7 @@ rule TransferObjectTableSetSelectorSetButton
         log.debug("TransferObjectTableSetSelectorSetButton: " + t.name);    
 }
 
-
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorBackActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -77,6 +79,7 @@ rule TransferObjectTableSetSelectorBackActionDefinition
         log.debug("TransferObjectTableSetSelectorBackActionDefinition: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorBackButton
     transform s: ESM!esm::ui::TransferObjectTable
@@ -90,6 +93,7 @@ rule TransferObjectTableSetSelectorBackButton
         log.debug("TransferObjectTableSetSelectorBackButton: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorRefreshActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -100,6 +104,7 @@ rule TransferObjectTableSetSelectorRefreshActionDefinition
         log.debug("TransferObjectTableSetSelectorRefreshActionDefinition: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorRefreshButton
     transform s: ESM!esm::ui::TransferObjectTable
@@ -113,7 +118,7 @@ rule TransferObjectTableSetSelectorRefreshButton
         log.debug("TransferObjectTableSetSelectorRefreshButton: " + t.name);    
 }
 
-
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorFilterActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -124,6 +129,7 @@ rule TransferObjectTableSetSelectorFilterActionDefinition
         log.debug("TransferObjectTableSetSelectorFilterActionDefinition: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorFilterButton
     transform s: ESM!esm::ui::TransferObjectTable
@@ -137,6 +143,7 @@ rule TransferObjectTableSetSelectorFilterButton
         log.debug("TransferObjectTableSetSelectorFilterButton: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorPageContainer
     transform s: ESM!esm::ui::TransferObjectTable
@@ -150,6 +157,7 @@ rule TransferObjectTableSetSelectorPageContainer
 	    log.debug("TransferObjectTableSetSelectorPageContainer: " + t.name);
 }
 
+@greedy
 @lazy
 rule TransferObjectTableSetSelectorVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
@@ -173,4 +181,13 @@ rule TransferObjectTableSetSelectorTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTable");
 	    t.isSelectorTable = true;
  		t.name = s.name + "::Set::Selector";    	
+
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
+
 }

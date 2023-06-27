@@ -3,7 +3,6 @@ operation ESM!esm::structure::ReferenceTypedElement fqName() {
     return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;    
 }
 
-
 @cached
 operation ESM!esm::structure::ReferenceTypedElement isRefreshSupported() : Boolean {
     return self.target.mapping.isDefined();

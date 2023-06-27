@@ -4,7 +4,6 @@
 rule ClassType
     transform s: ESM!esm::structure::Class
     to t: UI!ui::data::ClassType {
-//		guard: actorType.getTransferObjects().includes(s)
 		
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ClassType");
 

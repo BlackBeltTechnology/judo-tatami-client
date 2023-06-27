@@ -23,6 +23,14 @@ rule TransferObjectTableTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
     	t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
  		t.name = s.name;    	
+
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
 }
 
 @lazy
