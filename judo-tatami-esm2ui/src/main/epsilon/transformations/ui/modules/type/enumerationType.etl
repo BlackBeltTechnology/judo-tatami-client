@@ -5,7 +5,7 @@ rule EnumerationType
     to t: UI!ui::data::EnumerationType
     extends DataType {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationType");
-	    t.operator = actorType.equivalent("EnumerationTypeOperation");
+	    t.operator = actorType.equivalent("EnumerationOperation");
 }
 
 rule EnumerationTypeMember
