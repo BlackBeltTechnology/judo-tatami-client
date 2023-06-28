@@ -5,5 +5,5 @@ rule DateType
     to t: UI!ui::data::DateType
     extends DataType {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DateType");
-	    t.operator = actorType.equivalent("NumericTypeOperation");
+	    t.operator = actorType.equivalent("NumericOperation");
 }

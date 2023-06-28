@@ -7,6 +7,6 @@ rule StringType
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringType");
 	    t.regExp = s.regExp;
 	    t.maxLength = s.maxLength;
-	    t.operator = actorType.equivalent("StringTypeOperation");
+	    t.operator = actorType.equivalent("StringOperation");
 
 }
