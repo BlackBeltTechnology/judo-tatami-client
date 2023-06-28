@@ -5,5 +5,5 @@ rule BooleanType
     to t: UI!ui::data::BooleanType
     extends DataType {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanType");
-	    t.operator = actorType.equivalent("BooleanTypeOperation");
+	    t.operator = actorType.equivalent("BooleanOperation");
 }

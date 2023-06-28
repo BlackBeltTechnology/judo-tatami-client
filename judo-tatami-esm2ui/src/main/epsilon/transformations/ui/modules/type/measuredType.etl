@@ -8,5 +8,5 @@ rule MeasuredType
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MeasuredType");
 	    t.precision = s.precision;
 	    t.scale = s.scale;
-	    t.operator = actorType.equivalent("NumericTypeOperation");
+	    t.operator = actorType.equivalent("NumericOperation");
 }

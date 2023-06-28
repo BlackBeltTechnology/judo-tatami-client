@@ -7,5 +7,5 @@ rule NumericType
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericType");
 	    t.precision = s.precision;
 	    t.scale = s.scale;
-	    t.operator = actorType.equivalent("NumericTypeOperation");
+	    t.operator = actorType.equivalent("NumericOperation");
 }

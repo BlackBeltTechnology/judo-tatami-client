@@ -1,22 +1,22 @@
 @greedy
-rule BooleanTypeOperation
+rule BooleanOperation
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::data::EnumerationType {
 	    guard: s = actorType
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeOperation");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanOperation");
 	    t.name = "BooleanOperation";
 	    actorType.equivalent("Application").dataTypes.add(t);
 }
 
 @greedy
-rule BooleanTypeOperationEquals
+rule BooleanOperationEquals
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::data::EnumerationMember {
 	    guard: s = actorType
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeOperationEquals");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanOperationEquals");
 	    t.ordinal = 0;
 	    t.name = "equals";
-	    s.equivalent("BooleanTypeOperation").members.add(t);
+	    s.equivalent("BooleanOperation").members.add(t);
 }
 
 @greedy
