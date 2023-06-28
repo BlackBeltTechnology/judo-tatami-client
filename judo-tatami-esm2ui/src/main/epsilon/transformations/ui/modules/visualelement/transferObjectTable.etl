@@ -123,6 +123,15 @@ rule TransferObjectTableRowButtonGroup
 						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
 								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
 								t.getId());
+								
+								
+						if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+							button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
+			            		t.getId()
+							);
+						}
+						
 					}
 					t.buttons.add(button);
             	}

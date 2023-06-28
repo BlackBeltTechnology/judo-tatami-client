@@ -55,7 +55,7 @@ rule OperationFormTableRowCallButton
  		t.name = s.fqName + "::OperationFormTableRowCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        log.debug("OperationFormTableRowCallButton: " + t.name);    
+        log.debug("OperationFormTableRowCallButton: " + t.name);            
 }
 
 @greedy
