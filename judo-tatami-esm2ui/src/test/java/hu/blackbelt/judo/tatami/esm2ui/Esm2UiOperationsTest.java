@@ -34,6 +34,7 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.ui.ConfirmationType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -415,6 +416,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .build();
 
         DataMember inputID = newDataMemberBuilder().withName("id").withDataType(str).build();
+
         final EntityType inputType = newEntityTypeBuilder()
                 .withName("input")
                 .withCreateable(true)
@@ -517,6 +519,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         DataMember e2ID = newDataMemberBuilder().withName("id").withDataType(str).build();
         DataMember e2Enabled = newDataMemberBuilder().withName("enabled").withDataType(bool).withMemberType(MemberType.STORED).build();
         DataMember e2Hidden = newDataMemberBuilder().withName("hidden").withDataType(bool).withMemberType(MemberType.STORED).build();
+
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
                 .withCreateable(false)
@@ -544,6 +547,9 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         .withOperation("op1")
                                         .withLabel("op1")
                                         .withEnabledBy(e2Enabled)
+                                        .withConfirmationMessage("Teszt")
+                                        .withConfirmationType(ConfirmationType.CONDITIONAL)
+                                        .withConfirmationCondition(e2Enabled)
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
