@@ -31,4 +31,3 @@ operation UI!ui::Flex wrapAndLabelFlex() : UI!ui::Flex {
     wrapper.children.add(self);
     return wrapper;
 }
-
