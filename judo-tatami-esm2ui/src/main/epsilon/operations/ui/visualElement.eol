@@ -38,6 +38,14 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     } else {
         self.stretch = UI!ui::Stretch#BOTH;
     }
+
+    if (component.isKindOf(ESM!esm::ui::TabBar)) {
+    	self.isInCard = component.eContainer.isInCard();
+    } else if (component.isKindOf(ESM!esm::ui::Container)) {
+	    self.isInCard = component.isInCard();
+    } else {
+    	self.isInCard = component.eContainer.isInCard();
+    }
 }
 
 
@@ -71,4 +79,3 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     wrapper.children.add(self);
     return wrapper;
 }
-
