@@ -51,7 +51,7 @@ operation ESM!esm::ui::VisualElement hasIcon() : Boolean {
 }
 
 
-operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::Container {
+operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::VisualElement {
 	if (self.isKindOf(ESM!esm::ui::TransferObjectForm)) {
 		return self.equivalent("TransferObjectFormVisualElement");
 	} else if (self.isKindOf(ESM!esm::ui::TransferObjectTable)) {
@@ -62,8 +62,9 @@ operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::Container {
 		return self.equivalent("GroupVisualElement");	
 	} else if (self.isKindOf(ESM!esm::ui::TabBar)) {
 		return self.equivalent("TabBarVisualElement");	
+	} else if (self.isKindOf(ESM!esm::ui::ActionGroup)) {
+		return self.equivalent("ButtonGroupVisualElement");	
 	}
-	log.error(">>> Missing ui container: " + self.name);
-	return null;
+	throw ">>> Missing ui container: " + self.name;
 }
 
