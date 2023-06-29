@@ -20,102 +20,37 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.TitleFrom;
 import hu.blackbelt.judo.meta.ui.*;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.EList;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.*;
 
-import java.io.File;
-import java.lang.Class;
-import java.util.List;
 import java.util.*;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Slf4j
-public class Esm2UiPageTitleTest {
-    private static final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private static final String TARGET_TEST_CLASSES = "target/test-classes";
-
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-    Esm2UiTransformationTrace esm2UiTransformationTrace;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // Loading ESM to isolated ResourceSet, because in Tatami
-        // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-
-        // Create empty UI model
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2ui.model";
-
-        // Saving trace map
-        esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Loading trace map
-        Esm2UiTransformationTrace esm2UiTransformationTraceLoaded = Esm2UiTransformationTrace
-                .fromModelsAndTrace(TEST, esmModel, uiModel, new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Resolve serialized URI's as EObject map
-        resolvedTrace = esm2UiTransformationTraceLoaded.getTransformationTrace();
-
-        // Printing trace
-        for (EObject e : resolvedTrace.keySet()) {
-            for (EObject t : resolvedTrace.get(e)) {
-                log.trace(e.toString() + " -> " + t.toString());
-            }
-        }
-
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-
-    }
+public class Esm2UiPageTitleTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
 
     @Test
     void testEntityPagesWithoutTitle() throws Exception {
-        testName = "testEntityPagesWithoutTitle";
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
@@ -189,11 +124,11 @@ public class Esm2UiPageTitleTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(4, pages.size());
+        assertEquals(3, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(PageDefinition::getIsPageTypeTable).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(PageDefinition::getIsPageTypeCreate).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -206,8 +141,6 @@ public class Esm2UiPageTitleTest {
 
     @Test
     void testEntityPageTitlesFromLabels() throws Exception {
-        testName = "testEntityPageTitlesFromLabels";
-
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -283,11 +216,11 @@ public class Esm2UiPageTitleTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(4, pages.size());
+        assertEquals(3, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(PageDefinition::getIsPageTypeTable).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(PageDefinition::getIsPageTypeCreate).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -300,8 +233,6 @@ public class Esm2UiPageTitleTest {
 
     @Test
     void testEntityViewTitleFromAttribute() throws Exception {
-        testName = "testEntityViewTitleFromAttribute";
-
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -360,22 +291,20 @@ public class Esm2UiPageTitleTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(2, pages.size());
+        assertEquals(1, pages.size());
 
-        Optional<PageDefinition> viewPage = pages.stream().filter(PageDefinition::getIsPageTypeView).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
 
         assertTrue(viewPage.isPresent());
 
         assertNull(viewPage.get().getLabel());
-        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getTitleFrom());
+        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getContainer().getTitleFrom());
         assertEquals("email", attribute2.getName());
-        assertEquals(attribute2.getName(), viewPage.get().getTitleAttribute().getName());
+        assertEquals(attribute2.getName(), viewPage.get().getContainer().getTitleAttribute().getName());
     }
 
     @Test
     void testOperationInputOutputFromLabelTitle() throws Exception {
-        testName = "testOperationInputOutputFromLabelTitle";
-
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
@@ -503,20 +432,18 @@ public class Esm2UiPageTitleTest {
         assertTrue(application.isPresent());
 
         final Optional<PageDefinition> e1op1InputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_INPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation1.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e1op1InputPage.isPresent());
         assertEquals("Input Table", e1op1InputPage.get().getLabel());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e1op2OutputPage.isPresent());
         assertEquals("Output View", e1op2OutputPage.get().getLabel());
     }
 
     @Test
     void testOperationOutputFromAttributeTitle() throws Exception {
-        testName = "testOperationOutputFromAttributeTitle";
-
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
@@ -647,43 +574,11 @@ public class Esm2UiPageTitleTest {
         assertTrue(application.isPresent());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
-                .filter(c -> c.getPageType().equals(PageType.OPERATION_OUTPUT) && c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
         assertTrue(e1op2OutputPage.isPresent());
-        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, e1op2OutputPage.get().getTitleFrom());
+        assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, e1op2OutputPage.get().getContainer().getTitleFrom());
         assertNull(e1op2OutputPage.get().getLabel());
         assertEquals("id", outputID.getName());
-        assertEquals(outputID.getName(), e1op2OutputPage.get().getTitleAttribute().getName());
-    }
-
-    private void transform() throws Exception {
-        log.info(esmModel.getDiagnosticsAsString());
-        assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
-        }
-        // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                .esmModel(esmModel)
-                .uiModel(uiModel)
-                .build());
-
-        log.info(uiModel.getDiagnosticsAsString());
-        assertTrue(uiModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
-        }
-    }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
+        assertEquals(outputID.getName(), e1op2OutputPage.get().getContainer().getTitleAttribute().getName());
     }
 }
