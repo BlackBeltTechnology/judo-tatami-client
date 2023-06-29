@@ -57,3 +57,31 @@ rule Authentication
 	    log.debug("Create authenticaton: " + t.realm);
 }
 
+
+
+rule EmptyDashboardPageDefinition
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::PageDefinition {
+        guard: s = actorType and not s.hasDashboard()
+        
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName.anchor("Dashboard::Page");
+	    t.container = s.equivalent("EmptyDashboardPageContainer");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageDefinition");
+		t.dashboard = true;
+		t.label = "Dashboard";
+		t.dataElement = s.equivalent("Actor");
+        log.debug("EmptyDashboardPageDefinition [" + t.name + "]");	    
+}
+
+rule EmptyDashboardPageContainer
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::PageContainer {
+        guard: s = actorType and not s.hasDashboard()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageContainer");
+    	t.name = s.fqName() + "::Dashboard";
+    	actorType.equivalent("Application").pageContainers.add(t);
+		t.dataElement = s.equivalent("Actor");
+	    log.debug("EmptyDashboardPageContainer: " + t.name);
+}
+        
