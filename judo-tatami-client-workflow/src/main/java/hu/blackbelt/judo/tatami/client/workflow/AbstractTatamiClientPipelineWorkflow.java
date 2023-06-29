@@ -21,6 +21,7 @@ package hu.blackbelt.judo.tatami.client.workflow;
  */
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngine;
 import hu.blackbelt.judo.tatami.core.workflow.flow.WorkFlow;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
@@ -73,6 +74,10 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
                 Optional.of(workflowHelper.createEsmValidateWork()) :
                 Optional.empty();
 
+        Optional<Work> validateUiWork = (parameters.getValidateModels() && verifier.verifyClassPresent(UiModel.class)) ?
+                Optional.of(workflowHelper.createUiValidateWork()) :
+                Optional.empty();
+
         Optional<Work> createUiWork = (parameters.getIgnoreEsm2Ui() || (workflowHelper.esm2UiOutputPredicate().get())) ?
                 Optional.empty() :
                 Optional.of(workflowHelper.createEsm2UiWork());
@@ -81,18 +86,18 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
         WorkFlow workflow;
 
         if (parameters.getRunInParallel()) {
-            workflow = aNewSequentialFlow()
+            workflow = aNewParallelFlow()
                     .named("Validate ESM and execute UI transformations")
                     .execute(
                             Optional.of(
-                                    aNewParallelFlow()
-                                            .named("Parallel Validations")
+                            		aNewSequentialFlow()
+                                            .named("Validations")
                                             .execute(Stream.of(validateEsmWork))
                                             .build()),
                             Optional.of(
-                                    aNewParallelFlow()
-                                            .named("Parallel ESM Transformations")
-                                            .execute(Stream.of(createUiWork))
+                            		aNewSequentialFlow()
+                                            .named("ESM Transformations")
+                                            .execute(Stream.of(createUiWork, validateUiWork))
                                             .build())
 
                     ).build();
@@ -100,7 +105,7 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
             workflow = aNewSequentialFlow()
                     .named("Run all transformations sequentially")
                     .execute(
-                                    Stream.of(validateEsmWork, createUiWork)
+                                    Stream.of(validateEsmWork, createUiWork, validateUiWork)
                     ).build();
         }
 
