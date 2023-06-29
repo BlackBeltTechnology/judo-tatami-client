@@ -12,8 +12,7 @@ rule TransferObjectFormPageContainer
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
-    	
-     		
+    	t.dataElement = s.eContainer.equivalent("ClassType");    	
         log.debug("TransferObjectFormPageContainer: " + t.name);
 }
 

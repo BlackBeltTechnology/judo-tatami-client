@@ -12,6 +12,7 @@ rule TransferObjectTableAddSelectorPageContainer
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
+    	t.dataElement = s.eContainer.equivalent("ClassType");
 	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
 }
 

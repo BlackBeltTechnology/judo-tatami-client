@@ -108,6 +108,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");
+    	t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");
 	    log.debug("OperationFormMappedInputCallOperationSelectorPageContainer: " + t.name);
 }
 
