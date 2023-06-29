@@ -7,7 +7,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::Table::Add::Selector::Page");
+	    t.name = s.fqName.anchor("Relation::Table::CallSelector");
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
@@ -103,7 +103,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageContainer {    	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorPageContainer");
-    	t.name = s.fqName() + "::CallOperation::PageContainer";
+    	t.name = s.fqName() + "::CallOperation";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
