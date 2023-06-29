@@ -43,6 +43,8 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     	self.isInCard = component.eContainer.isInCard();
     } else if (component.isKindOf(ESM!esm::ui::Container)) {
 	    self.isInCard = component.isInCard();
+    } else if (component.eContainer.isKindOf(ESM!esm::ui::ActionGroup)) {
+	    self.isInCard = component.eContainer.eContainer.isInCard();
     } else {
     	self.isInCard = component.eContainer.isInCard();
     }

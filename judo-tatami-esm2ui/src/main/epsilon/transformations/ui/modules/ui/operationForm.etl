@@ -4,7 +4,15 @@ rule OperationFormVisualElement
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
 	    t.setVisualProperties(s);
-    	s.eContainer.uiContainer().children.add(t);
+	    log.info(t.getId() + "-" + s.eContainer.uiContainer().getId());
+	    
+	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
+	    	s.eContainer.uiContainer().buttons.add(t);
+	    } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
+	    	s.eContainer.uiContainer().children.add(t);
+	    } else {
+	    	throw "Cannot find container for " + s.getId();
+	    }
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
