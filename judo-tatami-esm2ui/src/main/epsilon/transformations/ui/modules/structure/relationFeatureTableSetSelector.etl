@@ -14,7 +14,6 @@ rule RelationFeatureTableSetSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorFilterAction"));
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorPageDefinition");
-		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("RelationFeatureTableSetSelectorPageDefinition [" + t.name + "]");	    
 }
 
