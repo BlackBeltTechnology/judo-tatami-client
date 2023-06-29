@@ -2,6 +2,14 @@
 rule TabularTable
     transform s: ESM!esm::ui::Tabular
     to t:  UI!ui::Table {
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName);
+    	t.sourceId = s.getID();
+        t.row = 12d;
+	    if (s.rowsPerPage.isDefined()) {
+	        t.rowsPerPage = s.rowsPerPage;
+	    }
     	 
 //	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 //		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
