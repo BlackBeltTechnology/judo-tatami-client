@@ -7,7 +7,7 @@ rule TransferObjectTableSetSelectorPageContainer
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorPageContainer");
-    	t.name = s.fqName() + "::SetSelector::PageContainer";
+    	t.name = s.fqName() + "::SetSelector";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableSetSelectorVisualElement"));
@@ -141,20 +141,6 @@ rule TransferObjectTableSetSelectorFilterButton
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");
         log.debug("TransferObjectTableSetSelectorFilterButton: " + t.name);    
-}
-
-@greedy
-@lazy
-rule TransferObjectTableSetSelectorPageContainer
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::PageContainer {    	
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorPageContainer");
-    	t.name = s.fqName();
-	    t.titleFrom = UI!ui::TitleFrom#LABEL;
-    	actorType.equivalent("Application").pageContainers.add(t);
-    	t.children.add(s.equivalent("TransferObjectTableSetSelectorVisualElement"));
-    	t.actionButtonGroup = s.equivalent("TransferObjectTableSetSelectorButtonGroup");
-	    log.debug("TransferObjectTableSetSelectorPageContainer: " + t.name);
 }
 
 @greedy

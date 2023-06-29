@@ -7,7 +7,7 @@ rule TransferObjectTablePageContainer
     to t: UI!ui::PageContainer {    	
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTablePageContainer");
-    	t.name = s.fqName() + "::PageContainer" ;
+    	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
