@@ -38,6 +38,10 @@ operation ESM!esm::accesspoint::ActorType collectExposed(collectedRelations : Se
     }
 }
 
+@cached
+operation ESM!esm::accesspoint::ActorType hasDashboard() : Boolean {
+    return self.accesses.select(a | not a.isQuery and a.appliedAnnotations.exists(annotation | annotation.name == "dashboard")).asSet().size() > 0;
+}
 
 @cached
 operation ESM!esm::accesspoint::ActorType getTransferObjects() : Set {
