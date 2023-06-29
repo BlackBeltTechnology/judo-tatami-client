@@ -1,46 +1,37 @@
 import "../type/_importType.eol";
 
-operation ESM!esm::structure::DataFeature createAttributeTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::AttributeType {
-    var attribute = new UI!ui::data::AttributeType();
-    attribute.name = self.name;
 
-    if (self.memberType == ESM!esm::structure::MemberType#STORED) {
-        attribute.memberType = UI!ui::data::MemberType#STORED;
-    } else if (self.memberType == ESM!esm::structure::MemberType#DERIVED) {
-        attribute.memberType = UI!ui::data::MemberType#DERIVED;
-    } else if (self.memberType == ESM!esm::structure::MemberType#MAPPED) {
-        attribute.memberType = UI!ui::data::MemberType#MAPPED;
-    } else if (self.memberType == ESM!esm::structure::MemberType#TRANSIENT) {
-        attribute.memberType = UI!ui::data::MemberType#TRANSIENT;
-    } else {
-        attribute.memberType = UI!ui::data::MemberType#STORED;
-    }
-    attribute.isReadOnly = self.isReadOnly();
-    attribute.isRequired = self.required;
+operation ESM!esm::structure::DataFeature mapAttributeType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::AttributeType {
+	if (self.isQuery) {
+		throw "Attribute is query: " + self.name;
+	}
 
-    attribute.isFilterable = self.eContainer.mapping.isDefined() and
-                    self.memberType <> ESM!MemberType#TRANSIENT and
-                    (self.memberType == ESM!MemberType#MAPPED implies self.binding?.memberType <> ESM!MemberType#TRANSIENT) and
-                    (self.memberType == ESM!MemberType#DERIVED implies self.eContainer.mapping.isDefined()) and
-                    (self.dataType.isKindOf(ESM!StringType) or
-                        self.dataType.isKindOf(ESM!NumericType) or
-                        self.dataType.isKindOf(ESM!BooleanType) or
-                        self.dataType.isKindOf(ESM!DateType) or
-                        self.dataType.isKindOf(ESM!EnumerationType) or
-                        self.dataType.isKindOf(ESM!TimestampType) or
-                        self.dataType.isKindOf(ESM!TimeType));
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	var attribute = null;
+	if (targetClassType.isUndefined() or originalClassType == targetClassType) {
+		attribute =  originalClassType.attributes.selectOne(a | a.name = self.name);
+		if (attribute.isUndefined()) {
+			attribute = self.equivalent("AttributeType");
+		}	
+	} else if (originalClassType <> targetClassType) {
+		attribute = targetClassType.attributes.selectOne(r | r.name = self.name);
+		if (attribute.isUndefined()) {
+			attribute =  self.equivalentDiscriminated("CloneAttributeType", actorType.name + "/(esm/" + self.getId() + ")/AttributeType", targetClassType.getId());
+			if (attribute.isUndefined()) {
+				throw "Could not create attribute: " + self.name + " in " + targetClassType?.name;
+			}
+			attribute.originalAttributeType = originalClassType.attributes.selectOne(a | a.name = self.name);
+			targetClassType.attributes.add(attribute);
+		}
 
-    attribute.dataType = self.dataType.mapDataType(application);
-
-    clazz.attributes.add(attribute);
-    log.debug("Create attribute " + attribute.name + " in class type: " + clazz.name);
-    return attribute;
-}
-
-operation ESM!esm::structure::DataFeature mapAttributeType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::AttributeType {
-    var attribute = clazz.attributes.selectOne(r | r.name = self.name);
-    if (attribute.isUndefined()) {
-        attribute = self.createAttributeTypeForClass(application, clazz);
-    }
+	} else {
+		attribute =  originalClassType.attributes.selectOne(r | r.name = self.name);
+		if (attribute.isUndefined()) {
+			attribute =  self.equivalent("AttributeType");
+		}		
+	}
+	if (attribute.isUndefined()) {
+		throw "Could not find attribute: " + self.name + " in " + targetClassType?.name;
+	}
     return attribute;
 }
