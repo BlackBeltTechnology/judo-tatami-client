@@ -11,9 +11,6 @@ rule AbstractContainerVisualElement
         t.createIconForLabeledElement(s.iconName);
         t.col = applicationColumns.asReal();
         t.stretch = UI!ui::Stretch#BOTH;
-        if (s.frame) {
-            t.frame = new UI!ui::Frame();
-        }
     }
     t.name = s.name;
 

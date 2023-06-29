@@ -53,3 +53,16 @@ operation ESM!esm::ui::Container getAllReferrerOperationForm() : Set {
 				and s.getOperationReference().getMember().input.target.form == self
 	).asSet();
 }
+
+
+@cached
+operation ESM!esm::ui::Container isInCard() : Boolean {
+	if (self.frame) {
+		return true;
+	}
+	if (self.eContainer().isDefined() and self.eContainer.isKindOf(ESM!esm::ui::Container)) {
+		return self.eContainer.isInCard();
+	}
+	return false;
+}
+
