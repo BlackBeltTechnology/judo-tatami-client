@@ -35,8 +35,8 @@ operation ESM!esm::ui::VisualElement getID() : String {
 operation ESM!esm::ui::VisualElement fqName() : String {
 	var fqName = self.name;
 	if (self.eContainer.isDefined()) {
-		fqName = self.eContainer.fqName + "::" + self.name;
-	}
+		fqName = self.eContainer.fqName() + "::" + self.name;
+	}	
 	return fqName;
 }
 

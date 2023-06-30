@@ -118,7 +118,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
 
@@ -214,7 +214,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
 
@@ -293,7 +293,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
 
@@ -436,7 +436,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
 
@@ -578,7 +578,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
 

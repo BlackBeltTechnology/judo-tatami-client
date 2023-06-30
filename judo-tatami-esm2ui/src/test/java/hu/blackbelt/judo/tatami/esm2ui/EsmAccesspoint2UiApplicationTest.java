@@ -72,14 +72,12 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class)
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+                .findAny().orElseThrow();
 
-        final Optional<NavigationController> navigationController = allUi(NavigationController.class)
-                .findAny();
-        assertTrue(navigationController.isPresent());
-        assertEquals(navigationController.get(), application.get().getNavigationController());
+        final NavigationController navigationController = allUi(NavigationController.class)
+                .findAny().orElseThrow();
+        assertEquals(navigationController, application.getNavigationController());
     }
 
 
@@ -259,65 +257,52 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor))).findAny();
-        assertTrue(application.isPresent());
-        final Optional<ClassType> uiActor = application.get().getDataElements().stream()
-                .filter(d -> d instanceof  ClassType && d.getName().equals(actor.getFQName())).map(c -> (ClassType)c).findAny();
-        assertTrue(uiActor.isPresent());
-        final Optional<RelationType> uiRelation = uiActor.get().getRelations().stream()
-                .filter(r -> r.getName().equals(EXPOSED_GRAPH_SINGLE_NAME)).findAny();
-        assertTrue(uiRelation.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().equals("actor")).findAny().orElseThrow();
+        final ClassType uiActor = application.getDataElements().stream()
+                .filter(d -> d instanceof  ClassType && d.getName().equals("actor")).map(c -> (ClassType)c).findAny().orElseThrow();
 
-        final Optional<ClassType> uiEntity = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
-        assertTrue(uiEntity.isPresent());
+        final RelationType uiRelation = uiActor.getRelations().stream()
+                .filter(r -> r.getName().equals(EXPOSED_GRAPH_SINGLE_NAME)).findAny().orElseThrow();
 
-        final Optional<ClassType> uiEntityForCreateAndUpdate = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity2))).findAny();
-        assertTrue(uiEntityForCreateAndUpdate.isPresent());
-        assertTrue(uiEntityForCreateAndUpdate.get().isIsForCreateOrUpdateType());
+        final ClassType uiEntity = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME)).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard = application.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("::Access::View::Page") && d.isDashboard()).findAny();
-        assertTrue(uiDashboard.isPresent());
-        assertEquals(uiRelation.get(), uiDashboard.get().getDataElement());
-        assertTrue(uiDashboard.get().getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
+        final ClassType uiEntityForCreateAndUpdate = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME + "2")).findAny().orElseThrow();
+        assertTrue(uiEntityForCreateAndUpdate.isIsForCreateOrUpdateType());
 
-        final Optional<NavigationController> navigationController = allUi(NavigationController.class)
-                .findAny();
-        assertTrue(navigationController.isPresent());
-        assertEquals(navigationController.get(), application.get().getNavigationController());
-        assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "::" + exposedRelationSingle.getName() + "::NavigationItem")));
-        assertTrue(navigationController.get().getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "::" + exposedRelationMultiple.getName() + "::NavigationItem")));
+        final PageDefinition uiDashboard = application.getPages().stream()
+                .filter(d -> d.getName().equals("actor::ExposedGraphSingle::Access::View::Page") && d.isDashboard()).findAny().orElseThrow();
+        assertEquals(uiRelation, uiDashboard.getDataElement());
+        assertTrue(uiDashboard.getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
 
-        final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
-        assertTrue(application.isPresent());
+        final NavigationController navigationController = allUi(NavigationController.class)
+                .findAny().orElseThrow();
+        assertEquals(navigationController, application.getNavigationController());
+        assertTrue(navigationController.getItems().stream()
+                .anyMatch(item -> item.getName().equals( "actor::ExposedGraphSingle::NavigationItem")));
+        assertTrue(navigationController.getItems().stream()
+                .anyMatch(item -> item.getName().equals("actor::ExposedGraphMultiple::NavigationItem")));
 
-        final Optional<ClassType> uiEntity2 = application2.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
-        assertTrue(uiEntity2.isPresent());
+        final Application application2 = allUi(Application.class).filter(a -> a.getName().equals("actor2")).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard2 = application2.get().getPages().stream()
-                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "::Access::View::Page") && d.isDashboard()).findAny();
-        assertFalse(uiDashboard2.isPresent());
-        // assertNull(uiDashboard2.get().getDataElement());
+        final ClassType uiEntity2 = application2.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME)).findAny().orElseThrow();
+
+        assertFalse(application2.getPages().stream()
+                .filter(d -> d.getName().equals("actor2::Access::View::Page") && d.isDashboard()).findAny().isPresent());
 
 
-        final Optional<Application> application3 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor3))).findAny();
-        assertTrue(application3.isPresent());
-        final Optional<ClassType> uiActor3 = application3.get().getDataElements().stream()
-                .filter(d -> d instanceof ClassType && d.getName().equals(actor3.getFQName())).map(c -> (ClassType)c).findAny();
-        assertTrue(uiActor3.isPresent());
-        final Optional<RelationType> uiRelation3 = uiActor3.get().getRelations().stream()
-                .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny();
-        assertTrue(uiRelation3.isPresent());
+        final Application application3 = allUi(Application.class).filter(a -> a.getName().equals("actor3")).findAny().orElseThrow();
+        final ClassType uiActor3 = application3.getDataElements().stream()
+                .filter(d -> d instanceof ClassType && actor3.getFQName().endsWith(d.getName())).map(c -> (ClassType)c).findAny().orElseThrow();
+        final RelationType uiRelation3 = uiActor3.getRelations().stream()
+                .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard3 = application3.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("::Access::Table::Page") && d.isDashboard()).findAny();
-        assertTrue(uiDashboard3.isPresent());
-        assertEquals(uiRelation3.get(), uiDashboard3.get().getDataElement());
+        final PageDefinition uiDashboard3 = application3.getPages().stream()
+                .filter(d -> d.getName().equals("actor3::ExposedGraphMultiple::Access::Table::Page") && d.isDashboard()).findAny().orElseThrow();
+        assertEquals(uiRelation3, uiDashboard3.getDataElement());
 
     }
 }

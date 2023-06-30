@@ -4,7 +4,7 @@ rule RelationFeatureTableSetSelectorPageDefinition
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::Table::Set::Selector::Page");
+	    t.name = s.fqName().anchor("Relation::Table::Set::Selector::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    t.dataElement = s.equivalent("RelationType");
 	    
@@ -23,7 +23,7 @@ rule RelationFeatureTableSetSelectorSetAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorSetAction");
- 		t.name = s.fqName + "::Set";
+ 		t.name = s.fqName() + "::Set";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
@@ -36,7 +36,7 @@ rule RelationFeatureTableSetSelectorBackAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
@@ -49,7 +49,7 @@ rule RelationFeatureTableSetSelectorRefreshAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
@@ -62,7 +62,7 @@ rule RelationFeatureTableSetSelectorFilterAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorFilterAction");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");

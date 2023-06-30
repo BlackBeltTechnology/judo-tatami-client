@@ -1,6 +1,6 @@
 @cached
 operation ESM!esm::structure::RelationFeature fqName() {
-    return esmUtils.getNamespaceElementFQName(self.eContainer) + "::" + self.name;
+    return self.eContainer.namespaceElementFqName() + "::" + self.name;
 }
 
 @cached

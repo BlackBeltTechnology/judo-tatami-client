@@ -11,7 +11,7 @@ rule OperationUnmappedInputPageDefinition
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName + "::" + op.name.anchor("Input::Form");	    
+	    t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
 
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;	    
@@ -29,7 +29,7 @@ rule OperationUnmappedInputBackAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");

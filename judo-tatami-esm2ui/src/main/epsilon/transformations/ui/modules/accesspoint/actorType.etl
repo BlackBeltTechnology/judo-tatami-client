@@ -65,7 +65,7 @@ rule EmptyDashboardPageDefinition
         guard: s = actorType and not s.hasDashboard()
         
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Dashboard::Page");
+	    t.name = s.fqName().anchor("Dashboard::Page");
 	    t.container = s.equivalent("EmptyDashboardPageContainer");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageDefinition");
 		t.dashboard = true;

@@ -5,7 +5,7 @@ rule AccessViewPageDefinition
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Access::View::Page");
+	    t.name = s.fqName().anchor("Access::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition");
@@ -44,7 +44,7 @@ rule AccessViewBackAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
@@ -56,7 +56,7 @@ rule AccessViewRefreshAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
@@ -68,7 +68,7 @@ rule AccessViewUpdateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewUpdateAction");
- 		t.name = s.fqName + "::Update";
+ 		t.name = s.fqName() + "::Update";
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
@@ -80,7 +80,7 @@ rule AccessViewDeleteAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewDeleteAction");
- 		t.name = s.fqName + "::Delete";
+ 		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");

@@ -7,7 +7,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::Table::CallSelector");
+	    t.name = s.fqName().anchor("Relation::Table::CallSelector");
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
@@ -53,7 +53,7 @@ rule OperationFormMappedInputSelectorBackAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -69,7 +69,7 @@ rule OperationFormMappedInputSelectorRefreshAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -85,7 +85,7 @@ rule OperationFormMappedInputSelectorFilterAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorFilterAction");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -119,7 +119,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition
     to t: UI!ui::CallOperationActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
- 		t.name = s.fqName + "::CallOperation";
+ 		t.name = s.fqName() + "::CallOperation";
  		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -134,7 +134,7 @@ rule OperationFormMappedInputCallOperationSelectorButtonGroup
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::ButtonGroup { 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorButtonGroup");
- 		t.name = s.fqName + "::PageActions";
+ 		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
 
  		t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorBackButton"));
@@ -152,7 +152,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton");
- 		t.name = s.fqName + "::CallOperation";
+ 		t.name = s.fqName() + "::CallOperation";
     	t.label = "Call";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
@@ -175,7 +175,7 @@ rule OperationFormMappedInputCallOperationSelectorBackActionDefinition
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorBackActionDefinition");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         log.debug("OperationFormMappedInputCallOperationSelectorBackActionDefinition: " + t.name);    
 }
 
@@ -186,7 +186,7 @@ rule OperationFormMappedInputCallOperationSelectorBackButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorBackButton");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.createIconForLabeledElement("arrow_back");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
@@ -200,7 +200,7 @@ rule OperationFormMappedInputCallOperationSelectorRefreshActionDefinition
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         log.debug("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition: " + t.name);    
 }
 
@@ -211,7 +211,7 @@ rule OperationFormMappedInputCallOperationSelectorRefreshButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorRefreshButton");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
@@ -226,7 +226,7 @@ rule OperationFormMappedInputCallOperationSelectorFilterActionDefinition
     to t: UI!ui::FilterActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
         log.debug("OperationFormMappedInputCallOperationSelectorFilterActionDefinition: " + t.name);    
 }
 
@@ -237,7 +237,7 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterButton");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
     	t.label = "Add Filter";
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");

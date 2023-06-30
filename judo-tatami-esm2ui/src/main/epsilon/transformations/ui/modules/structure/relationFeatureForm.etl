@@ -11,7 +11,7 @@ rule RelationFeatureForm
         	and actorType.getTransferObjects().includes(s.eContainer)
         t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::Form::Page");
+	    t.name = s.fqName().anchor("Relation::Form::Page");
 		t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
@@ -33,7 +33,7 @@ rule RelationFeatureFormCreateAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormCreateAction");
- 		t.name = s.fqName + "::Create";
+ 		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.targetDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
@@ -46,7 +46,7 @@ rule RelationFeatureFormBackAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.targetDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormBackActionDefinition");

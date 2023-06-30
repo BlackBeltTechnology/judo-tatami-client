@@ -4,7 +4,7 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("TabularReferenceField::Link::Set::Selector::Page");
+	    t.name = s.fqName().anchor("TabularReferenceField::Link::Set::Selector::Page");
 	    t.container =  s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    
 	    t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -24,7 +24,7 @@ rule TabularReferenceFieldLinkSetSelectorSetAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorSetAction");
- 		t.name = s.fqName + "::Set";
+ 		t.name = s.fqName() + "::Set";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
@@ -37,7 +37,7 @@ rule TabularReferenceFieldLinkSetSelectorBackAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
@@ -50,7 +50,7 @@ rule TabularReferenceFieldLinkSetSelectorRefreshAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
@@ -63,7 +63,7 @@ rule TabularReferenceFieldLinkSetSelectorFilterAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorFilterAction");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");

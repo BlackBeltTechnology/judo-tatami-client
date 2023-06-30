@@ -171,7 +171,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Application application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny().orElseThrow();
         final RelationType uiAccess = allUi(RelationType.class).filter(r -> r.getName().equals(access1.getName()))
         		.findAny().orElseThrow();
@@ -628,16 +628,16 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Application application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny().orElseThrow();
         final ClassType uiE1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1)))
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1"))
                 .findAny().orElseThrow();
         final ClassType uiE2 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2)))
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E2"))
                 .findAny().orElseThrow();
         final ClassType uiE3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3)))
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3"))
                 .findAny().orElseThrow();
 
         final OperationType uiE2Op1 = uiE2.getOperations().stream()
@@ -657,13 +657,13 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .findAny().orElseThrow();
 
         final PageDefinition access2PageTable = application.getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access2.getName() + "::Access::Table::Page"))
+                .filter(c -> c.getName().equals("Actor::e2::Access::Table::Page"))
                 .findAny().orElseThrow();
         assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(2, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
 
         final PageDefinition access3PageTable = application.getPages().stream()
-                .filter(c -> c.getName().contains(actor.getName()) && c.getName().contains(access3.getName() + "::Access::Table::Page"))
+                .filter(c -> c.getName().equals("Actor::e3::Access::Table::Page"))
                 .findAny().orElseThrow();
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(3, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
@@ -963,15 +963,15 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Application application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Application application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny().orElseThrow();
 
         final ClassType uiT1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1)))
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("T1"))
                 .findAny().orElseThrow();
 
         final ClassType uiT3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3)))
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("T3"))
                 .findAny().orElseThrow();
 
         RelationType uiRelation1 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation1.getName()))
@@ -993,22 +993,22 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.findAny().orElseThrow();
 
         final PageDefinition rel1Page = application.getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation1.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation1.getName() + "::Relation::View::Page"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation1, rel1Page.getDataElement());
 
         final PageDefinition rel3Page = application.getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::Relation::View::Page"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation2, rel3Page.getDataElement());
 
         final PageDefinition rel3PageCreate = application.getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation3.getName() + "::Relation::Form::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::Relation::Form::Page"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation2, rel3PageCreate.getDataElement());
 
         final PageDefinition rel4Page = application.getPages().stream()
-                .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1) + "." + relation4.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation4.getName() + "::Relation::View::Page"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation3, rel4Page.getDataElement());
 

@@ -1,6 +1,6 @@
 @cached
 operation ESM!esm::accesspoint::ActorType fqName() {
-    return esmUtils.getNamespaceElementFQName(self);
+    return self.name;
 }
 
 @cached
