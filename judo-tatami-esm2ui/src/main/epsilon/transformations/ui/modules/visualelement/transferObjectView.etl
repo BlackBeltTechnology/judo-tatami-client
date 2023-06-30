@@ -43,7 +43,7 @@ rule TransferObjectViewButtonGroup
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::ButtonGroup { 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewButtonGroup");
- 		t.name = s.fqName + "::PageActions";
+ 		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
  		t.buttons.add(s.equivalent("TransferObjectViewBackButton"));
  		t.buttons.add(s.equivalent("TransferObjectViewRefreshButton"));
@@ -60,7 +60,7 @@ rule TransferObjectViewBackActionDefinition
         guard: s.components.size() > 0
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackActionDefinition");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         log.debug("TransferObjectViewBackActionDefinition: " + t.name);    
 }
 
@@ -70,7 +70,7 @@ rule TransferObjectViewBackButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.createIconForLabeledElement("arrow_back");
     	t.actionDefinition = s.equivalent("TransferObjectViewBackActionDefinition");
@@ -84,7 +84,7 @@ rule TransferObjectViewRefreshActionDefinition
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshActionDefinition");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         log.debug("TransferObjectViewRefreshActionDefinition: " + t.name);    
 }
 
@@ -94,7 +94,7 @@ rule TransferObjectViewRefreshButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshButton");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectViewRefreshActionDefinition");
@@ -107,7 +107,7 @@ rule TransferObjectViewDeleteActionDefinition
     to t: UI!ui::DeleteActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteActionDefinition");
- 		t.name = s.fqName + "::Delete";
+ 		t.name = s.fqName() + "::Delete";
         log.debug("TransferObjectViewDeleteActionDefinition: " + t.name);    
 }
 
@@ -117,7 +117,7 @@ rule TransferObjectViewDeleteButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteButton");
- 		t.name = s.fqName + "::Delete";
+ 		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
     	t.createIconForLabeledElement("delete_forever");
     	t.actionDefinition = s.equivalent("TransferObjectViewDeleteActionDefinition");
@@ -131,7 +131,7 @@ rule TransferObjectViewUpdateActionDefinition
     to t: UI!ui::UpdateActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateActionDefinition");
- 		t.name = s.fqName + "::Update";
+ 		t.name = s.fqName() + "::Update";
         log.debug("TransferObjectViewUpdateActionDefinition: " + t.name);    
 }
 
@@ -141,7 +141,7 @@ rule TransferObjectViewUpdateButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButton");
- 		t.name = s.fqName + "::Update";
+ 		t.name = s.fqName() + "::Update";
     	t.label = "Save";
     	t.createIconForLabeledElement("save");
     	t.actionDefinition = s.equivalent("TransferObjectViewUpdateActionDefinition");

@@ -57,7 +57,8 @@ import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class Esm2UiDataTest extends AbstractModelTest{
+
+public class Esm2UiDataTest extends AbstractModelTest {
 
 	@Override
 	public String getModelName() {
@@ -208,79 +209,79 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
-        final Optional<ClassType> uiActor = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.isIsActor()).findAny();
-        assertTrue(uiActor.isPresent());
-        final Optional<ClassType> uiT1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(t1.getFQName()))
-                .map(e -> (ClassType) e).findAny();
-        assertTrue(uiT1.isPresent());
-        final Optional<ClassType> uiT3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(t3.getFQName()))
-                .map(e -> (ClassType) e).findAny();
-        assertTrue(uiT3.isPresent());
-        final Optional<ClassType> uiT4 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(t4.getFQName()))
-                .map(e -> (ClassType) e).findAny();
-        assertTrue(uiT4.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
+        final ClassType uiActor = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.isIsActor()).findAny().orElseThrow();
+        final ClassType uiT1 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType && t1.getFQName().endsWith(e.getName()))
+                .map(e -> (ClassType) e).findAny().orElseThrow();
+        final ClassType uiT3 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType && t3.getFQName().endsWith(e.getName()))
+                .map(e -> (ClassType) e).findAny().orElseThrow();
+        final ClassType uiT4 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType && t4.getFQName().endsWith(e.getName()))
+                .map(e -> (ClassType) e).findAny().orElseThrow();
 
-        Optional<RelationType> uiAccess1 = uiActor.get().getRelations().stream().filter(r -> r.isIsAccess() && r.getTarget().equals(uiT1.get())).findAny();
-        assertTrue(uiAccess1.isPresent());
-        assertTrue(uiAccess1.get().isIsCollection());
-        assertTrue(uiAccess1.get().getName().equals("t1"));
-        assertTrue(uiAccess1.get().getBehaviours().contains(RelationBehaviourType.CREATE));
-        assertTrue(uiAccess1.get().getBehaviours().contains(RelationBehaviourType.VALIDATE_CREATE));
-        assertTrue(uiAccess1.get().getBehaviours().contains(RelationBehaviourType.LIST));
+        RelationType uiAccess1 = uiActor.getRelations().stream().filter(r -> r.isIsAccess() && r.getTarget().equals(uiT1)).findAny().orElseThrow();
+        assertTrue(uiAccess1.isIsCollection());
+        assertEquals(t1.getName().toLowerCase(), uiAccess1.getName());
+        
+        assertTrue(uiAccess1.getBehaviours().contains(RelationBehaviourType.CREATE));
+        assertTrue(uiAccess1.getBehaviours().contains(RelationBehaviourType.VALIDATE_CREATE));
+        assertTrue(uiAccess1.getBehaviours().contains(RelationBehaviourType.LIST));
 
-        Optional<RelationType> uiAccess2 = uiActor.get().getRelations().stream().filter(r -> r.isIsAccess() && r.getTarget().equals(uiT3.get())).findAny();
-        assertTrue(uiAccess2.isPresent());
-        assertTrue(uiAccess2.get().isIsCollection());
-        assertTrue(uiAccess2.get().getName().equals("t3"));
-        assertFalse(uiAccess2.get().getBehaviours().contains(RelationBehaviourType.CREATE));
-        assertFalse(uiAccess2.get().getBehaviours().contains(RelationBehaviourType.VALIDATE_CREATE));
-        assertTrue(uiAccess2.get().getBehaviours().contains(RelationBehaviourType.LIST));
+        RelationType uiAccess2 = uiActor.getRelations().stream().filter(r -> r.isIsAccess() && r.getTarget().equals(uiT3)).findAny().orElseThrow();
+        assertTrue(uiAccess2.isIsCollection());
+        assertEquals("t3", uiAccess2.getName());
+        assertFalse(uiAccess2.getBehaviours().contains(RelationBehaviourType.CREATE));
+        assertFalse(uiAccess2.getBehaviours().contains(RelationBehaviourType.VALIDATE_CREATE));
+        assertTrue(uiAccess2.getBehaviours().contains(RelationBehaviourType.LIST));
 
-        Optional<RelationType> uiRelation1 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
-        assertTrue(uiRelation1.isPresent());
-        assertTrue(uiRelation1.get().isIsCollection());
-        assertTrue(uiRelation1.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation1.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.TRANSIENT));
-        assertTrue(uiRelation1.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION));
+        RelationType uiRelation1 = uiT1.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation1.getName())).findAny().orElseThrow();
+        assertTrue(uiRelation1.isIsCollection());
+        assertEquals(uiT4, uiRelation1.getTarget());
+        assertEquals("transient", uiRelation1.getName());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.TRANSIENT, uiRelation1.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation1.getRelationKind());
 
-        Optional<RelationType> uiRelation2 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
-        assertTrue(uiRelation2.isPresent());
-        assertTrue(uiRelation2.get().isIsCollection());
-        assertTrue(uiRelation2.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation2.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.STORED));
-        assertTrue(uiRelation2.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.ASSOCIATION));
+        RelationType uiRelation2 = uiT1.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation3.getName())).findAny().orElseThrow();
+        assertTrue(uiRelation2.isIsCollection());
+        assertEquals(uiT4, uiRelation2.getTarget());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.STORED, uiRelation2.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.ASSOCIATION, uiRelation2.getRelationKind());
 
-        Optional<RelationType> uiRelation3 = uiT1.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
-        assertTrue(uiRelation3.isPresent());
-        assertFalse(uiRelation3.get().isIsCollection());
-        assertTrue(uiRelation3.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation3.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.DERIVED));
-        assertTrue(uiRelation3.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION));
+        RelationType uiRelation3 = uiT1.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation4.getName())).findAny().orElseThrow();
+        assertFalse(uiRelation3.isIsCollection());
+        assertEquals(uiT4, uiRelation3.getTarget());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.DERIVED, uiRelation3.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation3.getRelationKind());
 
-        Optional<RelationType> uiRelation1inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation1.getName())).findAny();
-        assertTrue(uiRelation1inherited.isPresent());
-        assertTrue(uiRelation1inherited.get().isIsCollection());
-        assertTrue(uiRelation1inherited.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation1inherited.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.TRANSIENT));
-        assertTrue(uiRelation1inherited.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION));
+        RelationType uiRelation1inherited = uiT3.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation1.getName())).findAny().orElseThrow();
+        assertTrue(uiRelation1inherited.isIsCollection());
+        assertEquals(uiT4, uiRelation1inherited.getTarget());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.TRANSIENT, uiRelation1inherited.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation1inherited.getRelationKind());
 
-        Optional<RelationType> uiRelation2inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation3.getName())).findAny();
-        assertTrue(uiRelation2inherited.isPresent());
-        assertTrue(uiRelation2inherited.get().isIsCollection());
-        assertTrue(uiRelation2inherited.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation2inherited.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.STORED));
-        assertTrue(uiRelation2inherited.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.ASSOCIATION));
+        RelationType uiRelation2inherited = uiT3.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation3.getName())).findAny().orElseThrow();
+        assertTrue(uiRelation2inherited.isIsCollection());
+        assertEquals(uiT4, uiRelation2inherited.getTarget());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.STORED, uiRelation2inherited.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.ASSOCIATION, uiRelation2inherited.getRelationKind());
 
-        Optional<RelationType> uiRelation3inherited = uiT3.get().getRelations().stream().filter(r -> r.getName().equals(relation4.getName())).findAny();
-        assertTrue(uiRelation3inherited.isPresent());
-        assertFalse(uiRelation3inherited.get().isIsCollection());
-        assertTrue(uiRelation3inherited.get().getTarget().equals(uiT4.get()));
-        assertTrue(uiRelation3inherited.get().getMemberType().equals(hu.blackbelt.judo.meta.ui.data.MemberType.DERIVED));
-        assertTrue(uiRelation3inherited.get().getRelationKind().equals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION));
+        RelationType uiRelation3inherited = uiT3.getRelations().stream()
+        		.filter(r -> r.getName().equals(relation4.getName())).findAny().orElseThrow();
+        assertFalse(uiRelation3inherited.isIsCollection());
+        assertEquals(uiT4, uiRelation3inherited.getTarget());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.DERIVED, uiRelation3inherited.getMemberType());
+        assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation3inherited.getRelationKind());
     }
 
     @Test
@@ -373,15 +374,14 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().equals(ACTOR_TYPE_NAME))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiActor = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.isIsActor()).findAny();
-        assertTrue(uiActor.isPresent());
-        assertTrue(uiActor.get().getName().equals(EsmUtils.getNamespaceElementFQName(actor)));
-        assertEquals(actor.getAccesses().size(), uiActor.get().getRelations().size());
+        final ClassType uiActor = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.isIsActor()).findAny().orElseThrow();
+        assertEquals(actor.getAccesses().size(), uiActor.getRelations().size());
     }
 
     @Test
@@ -514,33 +514,33 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().equals(ACTOR_TYPE_NAME))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
-        assertTrue(uiE3.isPresent());
-        assertEquals(3, uiE3.get().getOperations().size());
+        final ClassType uiE3 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_3)).findAny().orElseThrow();
+        assertEquals(3, uiE3.getOperations().size());
 
-        final Optional<OperationType> uiOp1 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation1.getName())).findFirst();
-        assertTrue(uiOp1.isPresent());
-        assertNotNull(uiOp1.get().getInput());
-        assertTrue(uiOp1.get().getInput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(inputType)));
-        assertNull(uiOp1.get().getOutput());
+        final OperationType uiOp1 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation1.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp1.getInput());
+        assertTrue(uiOp1.getInput().getTarget().getName().equals(inputType.getName()));
+        assertNull(uiOp1.getOutput());
 
-        final Optional<OperationType> uiOp2 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation2.getName())).findFirst();
-        assertTrue(uiOp2.isPresent());
-        assertNotNull(uiOp2.get().getOutput());
-        assertTrue(uiOp2.get().getOutput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(outputType)));
-        assertNull(uiOp2.get().getInput());
+        final OperationType uiOp2 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation2.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp2.getOutput());
+        assertTrue(uiOp2.getOutput().getTarget().getName().equals(outputType.getName()));
+        assertNull(uiOp2.getInput());
 
-        final Optional<OperationType> uiOp3 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation3.getName())).findFirst();
-        assertTrue(uiOp3.isPresent());
-        assertNotNull(uiOp3.get().getInput());
-        assertTrue(uiOp3.get().getInput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(inputType)));
-        assertNotNull(uiOp3.get().getOutput());
-        assertTrue(uiOp3.get().getOutput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(outputType)));
+        final OperationType uiOp3 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation3.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp3.getInput());
+        assertTrue(uiOp3.getInput().getTarget().getName().equals(inputType.getName()));
+        assertNotNull(uiOp3.getOutput());
+        assertTrue(uiOp3.getOutput().getTarget().getName().equals(outputType.getName()));
     }
 
     @Test
@@ -694,54 +694,53 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().endsWith(ACTOR_TYPE_NAME))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
-        assertTrue(uiE3.isPresent());
-        assertEquals(3, uiE3.get().getOperations().size());
+        final ClassType uiE3 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_3)).findAny().orElseThrow();
+        assertEquals(3, uiE3.getOperations().size());
 
-        final Optional<OperationType> uiOp1 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation1.getName())).findFirst();
-        assertTrue(uiOp1.isPresent());
-        assertNotNull(uiOp1.get().getInput());
-        assertTrue(uiOp1.get().getInput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(inputType)));
-        assertNull(uiOp1.get().getOutput());
+        final OperationType uiOp1 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation1.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp1.getInput());
+        assertEquals(inputType.getName(), uiOp1.getInput().getTarget().getName());
+        assertNull(uiOp1.getOutput());
 
-        final Optional<OperationType> uiOp2 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation2.getName())).findFirst();
-        assertTrue(uiOp2.isPresent());
-        assertNotNull(uiOp2.get().getOutput());
-        assertTrue(uiOp2.get().getOutput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(outputType)));
-        assertNull(uiOp2.get().getInput());
+        final OperationType uiOp2 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation2.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp2.getOutput());
+        assertEquals(outputType.getName(), uiOp2.getOutput().getTarget().getName());
+        assertNull(uiOp2.getInput());
 
-        final Optional<OperationType> uiOp3 = uiE3.get().getOperations().stream().filter(o -> o.getName().equals(operation3.getName())).findFirst();
-        assertTrue(uiOp3.isPresent());
-        assertNotNull(uiOp3.get().getInput());
-        assertTrue(uiOp3.get().getInput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(inputType)));
-        assertNotNull(uiOp3.get().getOutput());
-        assertTrue(uiOp3.get().getOutput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(outputType)));
+        final OperationType uiOp3 = uiE3.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation3.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp3.getInput());
+        assertEquals(inputType.getName(), uiOp3.getInput().getTarget().getName());
+        assertNotNull(uiOp3.getOutput());
+        assertEquals(outputType.getName(), uiOp3.getOutput().getTarget().getName());
 
-        final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
-        assertTrue(uiE2.isPresent());
-        assertEquals(2, uiE2.get().getOperations().size());
+        final ClassType uiE2 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(e2.getName())).findAny().orElseThrow();
+        assertEquals(2, uiE2.getOperations().size());
 
-        final Optional<OperationType> uiOp4 = uiE2.get().getOperations().stream().filter(o -> o.getName().equals(operation1.getName())).findFirst();
-        assertTrue(uiOp4.isPresent());
-        assertNotNull(uiOp4.get().getInput());
-        assertTrue(uiOp4.get().getInput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(inputType)));
-        assertNull(uiOp4.get().getOutput());
+        final OperationType uiOp4 = uiE2.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation1.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp4.getInput());
+        assertEquals(inputType.getName(), uiOp4.getInput().getTarget().getName());
+        assertNull(uiOp4.getOutput());
 
-        final Optional<OperationType> uiOp5 = uiE2.get().getOperations().stream().filter(o -> o.getName().equals(operation2.getName())).findFirst();
-        assertTrue(uiOp5.isPresent());
-        assertNotNull(uiOp5.get().getOutput());
-        assertTrue(uiOp5.get().getOutput().getTarget().getName().equals(EsmUtils.getNamespaceElementFQName(outputType)));
-        assertNull(uiOp5.get().getInput());
+        final OperationType uiOp5 = uiE2.getOperations().stream()
+        		.filter(o -> o.getName().equals(operation2.getName())).findFirst().orElseThrow();
+        assertNotNull(uiOp5.getOutput());
+        assertEquals(outputType.getName(), uiOp5.getOutput().getTarget().getName());
+        assertNull(uiOp5.getInput());
 
-        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertTrue(uiE1.isPresent());
+        final ClassType uiE1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_1)).findAny().orElseThrow();
     }
 
     @Test
@@ -901,59 +900,51 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().equals(ACTOR_TYPE_NAME))
+                .findAny().orElseThrow();
 
-        final Optional<ClassType> uiT1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t1))).findAny();
-        assertTrue(uiT1.isPresent());
-        assertTrue(uiT1.get().isIsMapped());
-        assertEquals(1, uiT1.get().getAttributes().size());
-        assertTrue(uiT1.get().getAttributes().get(0).getIsMemberTypeMapped());
-        assertTrue(uiT1.get().getAttributes().get(0).getName().equals(stored1mapping.getName()));
+        final ClassType uiT1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e)
+                .filter(c -> c.getName().equals(t1.getName())).findAny().orElseThrow();
+        assertTrue(uiT1.isIsMapped());
+        assertEquals(1, uiT1.getAttributes().size());
+        assertTrue(uiT1.getAttributes().get(0).getIsMemberTypeMapped());
+        assertTrue(uiT1.getAttributes().get(0).getName().equals("stored"));
 
-        final Optional<ClassType> uiT2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t2))).findAny();
-        assertFalse(uiT2.isPresent());
+        assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("T2")).findAny().isPresent());
 
-        final Optional<ClassType> uiT3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3))).findAny();
-        assertTrue(uiT3.isPresent());
-        assertTrue(uiT3.get().isIsMapped());
-        assertEquals(4, uiT3.get().getAttributes().size());
-        assertTrue(uiT3.get().getAttributes().stream().anyMatch(a -> a.getName().equals(stored1mapping.getName()) && a.getIsMemberTypeMapped()));
-        assertTrue(uiT3.get().getAttributes().stream().anyMatch(a -> a.getName().equals(stored2mapping.getName()) && a.getIsMemberTypeMapped()));
-        assertTrue(uiT3.get().getAttributes().stream().anyMatch(a -> a.getName().equals(derived2mapping.getName()) && a.getIsMemberTypeMapped()));
-        assertTrue(uiT3.get().getAttributes().stream().anyMatch(a -> a.getName().equals(transientMember.getName()) && a.getIsMemberTypeTransient()));
+        final ClassType uiT3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("T3")).findAny().orElseThrow();
+        assertTrue(uiT3.isIsMapped());
+        assertEquals(4, uiT3.getAttributes().size());
+        assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("stored") && a.getIsMemberTypeMapped()));
+        assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("stored2") && a.getIsMemberTypeMapped()));
+        assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("derived2") && a.getIsMemberTypeMapped()));
+        assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("transient") && a.getIsMemberTypeTransient()));
 
-        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e1))).findAny();
-        assertFalse(uiE1.isPresent());
+        assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1")).findAny().isPresent());
 
-        final Optional<ClassType> uiE2 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e2))).findAny();
-        assertFalse(uiE2.isPresent());
+        assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E2")).findAny().isPresent());
 
-        final Optional<ClassType> uiE3 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e3))).findAny();
-        assertFalse(uiE3.isPresent());
+        assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3")).findAny().isPresent());
 
-        final Optional<ClassType> uiE4 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e4))).findAny();
-        assertTrue(uiE4.isPresent());
-        assertTrue(uiE4.get().isIsMapped());
-        assertEquals(2, uiE4.get().getAttributes().size());
-        assertTrue(uiE4.get().getAttributes().stream().anyMatch(a -> a.getName().equals(stored3.getName()) && a.getIsMemberTypeStored()));
-        assertTrue(uiE4.get().getAttributes().stream().anyMatch(a -> a.getName().equals(derived3.getName()) && a.getIsMemberTypeDerived()));
+        final ClassType uiE4 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E4")).findAny().orElseThrow();
+        assertTrue(uiE4.isIsMapped());
+        assertEquals(2, uiE4.getAttributes().size());
+        assertTrue(uiE4.getAttributes().stream().anyMatch(a -> a.getName().equals("stored") && a.getIsMemberTypeStored()));
+        assertTrue(uiE4.getAttributes().stream().anyMatch(a -> a.getName().equals("derived") && a.getIsMemberTypeDerived()));
 
-        final Optional<ClassType> uiE5 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e5))).findAny();
-        assertTrue(uiE5.isPresent());
+        final ClassType uiE5 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E5")).findAny().orElseThrow();
 
-        final Optional<ClassType> uiE6 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(e6))).findAny();
-        assertFalse(uiE6.isPresent());
+        assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E6")).findAny().isPresent());
     }
 
     @Test
@@ -1057,74 +1048,70 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
 
-        Optional<DataType> uiPassword = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.PasswordType).findAny();
-        assertTrue(uiPassword.isPresent());
-        Optional<DataType> uiString = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.StringType).findAny();
-        assertTrue(uiString.isPresent());
-        assertEquals(string.getMaxLength(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString.get()).getMaxLength());
-        assertEquals(string.getRegExp(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString.get()).getRegExp());
-        Optional<DataType> uiNumeric = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.NumericType).findAny();
-        assertTrue(uiNumeric.isPresent());
-        assertEquals(numeric.getPrecision(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric.get()).getPrecision());
-        assertEquals(numeric.getScale(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric.get()).getScale());
-        Optional<DataType> uiBbooleanType = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BooleanType).findAny();
-        assertTrue(uiBbooleanType.isPresent());
-        Optional<DataType> uiDateType = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.DateType).findAny();
-        assertTrue(uiDateType.isPresent());
-        Optional<DataType> uiTimestamp = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.TimestampType).findAny();
-        assertTrue(uiTimestamp.isPresent());
-        Optional<DataType> uiEnumeration = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny();
-        assertTrue(uiEnumeration.isPresent());
-        Optional<DataType> uiBinary = application.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
-        assertTrue(uiBinary.isPresent());
-        assertEquals(1024l, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMaxFileSize());
-        Optional<BinaryTypeInput> binaryInput = allUi(BinaryTypeInput.class).filter(b -> b.getAttributeType().getDataType().equals(uiBinary.get())).findAny();
-        assertTrue(binaryInput.isPresent());
-        assertEquals("picture", binaryInput.get().getName());
-        assertEquals("image", binaryInput.get().getIcon().getName());
-        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().size());
-        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType1 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny();
-        assertTrue(uiMimeType1.isPresent());
-        assertEquals(application.get(), uiMimeType1.get().eContainer());
-        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType2 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
-        assertTrue(uiMimeType2.isPresent());
-        assertEquals(application.get(), uiMimeType2.get().eContainer());
+        DataType uiPassword = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.PasswordType).findAny().orElseThrow();
+        DataType uiString = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.StringType).findAny().orElseThrow();
+        assertEquals(string.getMaxLength(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString).getMaxLength());
+        assertEquals(string.getRegExp(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString).getRegExp());
+        DataType uiNumeric = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.NumericType).findAny().orElseThrow();
+        assertEquals(numeric.getPrecision(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric).getPrecision());
+        assertEquals(numeric.getScale(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric).getScale());
+        DataType uiBbooleanType = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BooleanType).findAny().orElseThrow();
+        DataType uiDateType = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.DateType).findAny().orElseThrow();
+        DataType uiTimestamp = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.TimestampType).findAny().orElseThrow();
+        DataType uiEnumeration = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny().orElseThrow();
+        DataType uiBinary = application.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny().orElseThrow();
+        assertEquals(1024l, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMaxFileSize());
+        BinaryTypeInput binaryInput = allUi(BinaryTypeInput.class)
+        		.filter(b -> b.getAttributeType().getDataType().equals(uiBinary)).findAny().orElseThrow();
+        assertEquals("picture", binaryInput.getName());
+        assertEquals("image", binaryInput.getIcon().getName());
+        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMimeTypes().size());
+        hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType1 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny().orElseThrow();
+        assertEquals(application, uiMimeType1.eContainer());
+        hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType2 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny().orElseThrow();
+        assertEquals(application, uiMimeType2.eContainer());
 
-        final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(actor2.getFQName()))
-                .findAny();
-        assertTrue(application2.isPresent());
+        final Application application2 = allUi(Application.class)
+        		.filter(a -> actor2.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
 
-        Optional<DataType> uiPassword2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.PasswordType).findAny();
-        assertTrue(uiPassword2.isPresent());
-        Optional<DataType> uiString2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.StringType).findAny();
-        assertTrue(uiString2.isPresent());
-        assertEquals(string.getMaxLength(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString2.get()).getMaxLength());
-        assertEquals(string.getRegExp(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString2.get()).getRegExp());
-        Optional<DataType> uiNumeric2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.NumericType).findAny();
-        assertTrue(uiNumeric2.isPresent());
-        assertEquals(numeric.getPrecision(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric2.get()).getPrecision());
-        assertEquals(numeric.getScale(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric2.get()).getScale());
-        Optional<DataType> uiBbooleanType2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BooleanType).findAny();
-        assertTrue(uiBbooleanType2.isPresent());
-        Optional<DataType> uiDateType2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.DateType).findAny();
-        assertTrue(uiDateType2.isPresent());
-        Optional<DataType> uiTimestamp2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.TimestampType).findAny();
-        assertTrue(uiTimestamp2.isPresent());
-        Optional<DataType> uiEnumeration2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny();
-        assertTrue(uiEnumeration2.isPresent());
-        Optional<DataType> uiBinary2 = application2.get().getDataTypes().stream().filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny();
-        assertTrue(uiBinary2.isPresent());
-        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().size());
-        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType3 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny();
-        assertTrue(uiMimeType3.isPresent());
-        assertEquals(application2.get(), uiMimeType3.get().eContainer());
-        Optional<hu.blackbelt.judo.meta.ui.data.MimeType> uiMimeType4 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2.get()).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny();
-        assertTrue(uiMimeType4.isPresent());
-        assertEquals(application2.get(), uiMimeType4.get().eContainer());
+        DataType uiPassword2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.PasswordType).findAny().orElseThrow();
+        DataType uiString2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.StringType).findAny().orElseThrow();
+        assertEquals(string.getMaxLength(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString2).getMaxLength());
+        assertEquals(string.getRegExp(), ((hu.blackbelt.judo.meta.ui.data.StringType) uiString2).getRegExp());
+        DataType uiNumeric2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.NumericType).findAny().orElseThrow();
+        assertEquals(numeric.getPrecision(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric2).getPrecision());
+        assertEquals(numeric.getScale(), ((hu.blackbelt.judo.meta.ui.data.NumericType) uiNumeric2).getScale());
+        DataType uiBbooleanType2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BooleanType).findAny().orElseThrow();
+        DataType uiDateType2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.DateType).findAny().orElseThrow();
+        DataType uiTimestamp2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.TimestampType).findAny().orElseThrow();
+        DataType uiEnumeration2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.EnumerationType).findAny().orElseThrow();
+        DataType uiBinary2 = application2.getDataTypes().stream()
+        		.filter(e -> e instanceof hu.blackbelt.judo.meta.ui.data.BinaryType).findAny().orElseThrow();
+        assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2).getMimeTypes().size());
+        hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType3 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny().orElseThrow();
+        assertEquals(application2, uiMimeType3.eContainer());
+        hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType4 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary2).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("png")).findAny().orElseThrow();
+        assertEquals(application2, uiMimeType4.eContainer());
     }
 
     @Test
@@ -1359,28 +1346,34 @@ public class Esm2UiDataTest extends AbstractModelTest{
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
 
-        final Optional<AttributeType> uiAttr1 = application.get().getDataElements().stream().filter(e -> e instanceof AttributeType)
-                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_1)).findAny();
-        assertFalse(uiAttr1.isPresent());
-        final Optional<AttributeType> uiAttr2 = application.get().getDataElements().stream().filter(e -> e instanceof AttributeType)
-                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_2)).findAny();
-        assertFalse(uiAttr2.isPresent());
-        final Optional<OperationParameterType> uiParam1 = application.get().getDataElements().stream().filter(e -> e instanceof OperationParameterType)
-                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_1)).findAny();
-        assertFalse(uiParam1.isPresent());
-        final Optional<OperationParameterType> uiParam2 = application.get().getDataElements().stream().filter(e -> e instanceof OperationParameterType)
-                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_2)).findAny();
-        assertFalse(uiParam2.isPresent());
-        final Optional<RelationType> uiRel = application.get().getDataElements().stream().filter(e -> e instanceof RelationType)
-                .map(e -> (RelationType) e).filter(c -> c.getName().equals(QUERY_RELATION_1)).findAny();
-        assertFalse(uiRel.isPresent());
-        final Optional<RelationType> uiAccess = application.get().getDataElements().stream().filter(e -> e instanceof RelationType)
-                .map(e -> (RelationType) e).filter(c -> c.getName().equals(access3.getName())).findAny();
-        assertFalse(uiAccess.isPresent());
+
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof AttributeType)
+                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_1)).findAny().isPresent());
+
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof AttributeType)
+                .map(e -> (AttributeType) e).filter(c -> c.getName().equals(QUERY_ATTRIBUTE_2)).findAny().isPresent());
+
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof OperationParameterType)
+                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_1)).findAny().isPresent());
+        
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof OperationParameterType)
+                .map(e -> (OperationParameterType) e).filter(c -> c.getName().equals(QUERY_PARAM_2)).findAny().isPresent());
+
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof RelationType)
+                .map(e -> (RelationType) e).filter(c -> c.getName().equals(QUERY_RELATION_1)).findAny().isPresent());
+
+        assertFalse(application.getDataElements().stream()
+        		.filter(e -> e instanceof RelationType)
+                .map(e -> (RelationType) e).filter(c -> c.getName().equals(access3.getName())).findAny().isPresent());
 
     }
 

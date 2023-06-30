@@ -162,12 +162,12 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(actor.getFQName()))
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
 
         assertTrue(application.isPresent());
 
-        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e.getName().equals(e1.getFQName()))
+        final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e1.getFQName().endsWith(e.getName()))
                 .map(e -> (ClassType) e).findAny();
         assertTrue(uiE1.isPresent());
 

@@ -31,7 +31,7 @@ rule TransferObjectFormButtonGroup
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::ButtonGroup { 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup");
- 		t.name = s.fqName + "::PageActions";
+ 		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
  		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
  		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
@@ -66,7 +66,7 @@ rule TransferObjectFormCreateActionDefinition
     to t: UI!ui::CreateActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
- 		t.name = s.fqName + "::Create";
+ 		t.name = s.fqName() + "::Create";
         log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
 }
 
@@ -76,7 +76,7 @@ rule TransferObjectFormCreateButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
- 		t.name = s.fqName + "::Create";
+ 		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.createIconForLabeledElement("save");  
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
@@ -90,7 +90,7 @@ rule TransferObjectFormSubmitActionDefinition
     to t: UI!ui::SubmitActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
- 		t.name = s.fqName + "::Submit";
+ 		t.name = s.fqName() + "::Submit";
         log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    
 }
 
@@ -100,7 +100,7 @@ rule TransferObjectFormSubmitButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
- 		t.name = s.fqName + "::Submit";
+ 		t.name = s.fqName() + "::Submit";
     	t.label = "Submit";
     	t.createIconForLabeledElement("save");  
     	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
@@ -114,7 +114,7 @@ rule TransferObjectFormBackActionDefinition
     to t: UI!ui::BackActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackActionDefinition");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         log.debug("TransferObjectFormBackActionDefinition: " + t.name);    
 }
 
@@ -124,7 +124,7 @@ rule TransferObjectFormBackButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.createIconForLabeledElement("arrow_back");
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");

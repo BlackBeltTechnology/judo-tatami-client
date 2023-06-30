@@ -7,11 +7,9 @@ rule RelationFeatureView
         	and s.target.isViewDefined()
         	and actorType.getTransferObjects().includes(s.eContainer)
 
-        t.~type = "ViewPage";        	
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::View::Page");
+	    t.name = s.fqName().anchor("Relation::View::Page");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
-	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");
         
@@ -48,7 +46,7 @@ rule RelationFeatureViewBackAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewBackAction");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("RelationFeature");
         t.targetDataElement = s.equivalent("RelationFeature");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
@@ -61,7 +59,7 @@ rule RelationFeatureViewRefreshAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("RelationFeature");
         t.targetDataElement = s.equivalent("RelationFeature");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
@@ -74,7 +72,7 @@ rule RelationFeatureViewUpdateAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewUpdateAction");
- 		t.name = s.fqName + "::Update";
+ 		t.name = s.fqName() + "::Update";
         t.ownerDataElement = s.equivalent("RelationFeature");
         t.targetDataElement = s.equivalent("RelationFeature");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
@@ -87,7 +85,7 @@ rule RelationFeatureViewDeleteAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewDeleteAction");
- 		t.name = s.fqName + "::Delete";
+ 		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.equivalent("RelationFeature");
         t.targetDataElement = s.equivalent("RelationFeature");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");

@@ -23,7 +23,7 @@ rule TransferObjectTableSetSelectorSetActionDefinition
     to t: UI!ui::SetActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetActionDefinition");
- 		t.name = s.fqName + "::Set";
+ 		t.name = s.fqName() + "::Set";
         log.debug("TransferObjectTableSetSelectorSetActionDefinition: " + t.name);
 }
 
@@ -33,7 +33,7 @@ rule TransferObjectTableSetSelectorButtonGroup
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ButtonGroup { 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorButtonGroup");
- 		t.name = s.fqName + "::PageActions";
+ 		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
 
  		t.buttons.add(s.equivalent("TransferObjectTableSetSelectorBackButton"));
@@ -51,7 +51,7 @@ rule TransferObjectTableSetSelectorSetActionDefinition
     to t: UI!ui::SetActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetActionDefinition");
- 		t.name = s.fqName + "::Set";
+ 		t.name = s.fqName() + "::Set";
         log.debug("TransferObjectTableSetSelectorSetActionDefinition: " + t.name);    
 }
 
@@ -62,7 +62,7 @@ rule TransferObjectTableSetSelectorSetButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetButton");
- 		t.name = s.fqName + "::Set";
+ 		t.name = s.fqName() + "::Set";
     	t.label = "Set";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
@@ -76,7 +76,7 @@ rule TransferObjectTableSetSelectorBackActionDefinition
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorBackActionDefinition");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
         log.debug("TransferObjectTableSetSelectorBackActionDefinition: " + t.name);    
 }
 
@@ -87,7 +87,7 @@ rule TransferObjectTableSetSelectorBackButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorBackButton");
- 		t.name = s.fqName + "::Back";
+ 		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.createIconForLabeledElement("arrow_back");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
@@ -101,7 +101,7 @@ rule TransferObjectTableSetSelectorRefreshActionDefinition
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorRefreshActionDefinition");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         log.debug("TransferObjectTableSetSelectorRefreshActionDefinition: " + t.name);    
 }
 
@@ -112,7 +112,7 @@ rule TransferObjectTableSetSelectorRefreshButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorRefreshButton");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
@@ -126,7 +126,7 @@ rule TransferObjectTableSetSelectorFilterActionDefinition
     to t: UI!ui::FilterActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorFilterActionDefinition");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
         log.debug("TransferObjectTableSetSelectorFilterActionDefinition: " + t.name);    
 }
 
@@ -137,7 +137,7 @@ rule TransferObjectTableSetSelectorFilterButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorFilterButton");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
     	t.label = "Add Filter";
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");

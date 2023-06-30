@@ -10,7 +10,7 @@ rule RelationFeatureTablePageDefinition
         	and actorType.getTransferObjects().includes(s.eContainer)
         t.~type = "TablePage";
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName.anchor("Relation::Table::Page");
+	    t.name = s.fqName().anchor("Relation::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
@@ -57,7 +57,7 @@ rule RelationFeatureTableRefreshAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRefreshAction");
- 		t.name = s.fqName + "::Refresh";
+ 		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
@@ -70,7 +70,7 @@ rule RelationFeatureTableFilterAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableFilterAction");
- 		t.name = s.fqName + "::Filter";
+ 		t.name = s.fqName() + "::Filter";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableFilterActionDefinition");
@@ -83,7 +83,7 @@ rule RelationFeatureTableCreateAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
- 		t.name = s.fqName + "::Create";
+ 		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateActionDefinition");
@@ -96,7 +96,7 @@ rule RelationFeatureTableClearAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableClearAction");
- 		t.name = s.fqName + "::Clear";
+ 		t.name = s.fqName() + "::Clear";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableClearActionDefinition");
@@ -109,7 +109,7 @@ rule RelationFeatureTableRowViewAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowViewAction");
- 		t.name = s.fqName + "::View";
+ 		t.name = s.fqName() + "::View";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
@@ -122,7 +122,7 @@ rule RelationFeatureTableRowDeleteAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowDeleteAction");
- 		t.name = s.fqName + "::Delete";
+ 		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
@@ -135,7 +135,7 @@ rule RelationFeatureTableAddSelectorOpenPageAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorOpenPageAction");
- 		t.name = s.fqName + "::Add";
+ 		t.name = s.fqName() + "::Add";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");

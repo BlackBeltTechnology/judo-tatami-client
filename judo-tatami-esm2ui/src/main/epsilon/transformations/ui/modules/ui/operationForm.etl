@@ -4,7 +4,6 @@ rule OperationFormVisualElement
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
 	    t.setVisualProperties(s);
-	    log.info(t.getId() + "-" + s.eContainer.uiContainer().getId());
 	    
 	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
 	    	s.eContainer.uiContainer().buttons.add(t);
@@ -39,7 +38,7 @@ rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenPageActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition");
- 		t.name = s.fqName + "::OperationFormCallButton";
+ 		t.name = s.fqName() + "::OperationFormCallButton";
         log.debug("OperationFormMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -72,7 +71,7 @@ rule OperationFormCallButton
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButton");
 	    t.setVisualProperties(s);
- 		t.name = s.fqName + "::OperationFormCallButton";
+ 		t.name = s.fqName() + "::OperationFormCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormCallButton: " + t.name);    
@@ -83,7 +82,7 @@ rule OperationFormCallButton
 rule OperationFormCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
- 		t.name = s.fqName + "::OperationFormCallAction";
+ 		t.name = s.fqName() + "::OperationFormCallAction";
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 			if (s.getOperationReference().getMember().input.target.isMapped()) {

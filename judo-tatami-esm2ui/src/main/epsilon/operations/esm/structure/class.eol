@@ -1,6 +1,6 @@
 @cached
 operation ESM!esm::structure::Class fqName() : String {
-    return esmUtils.getNamespaceElementFQName(self);
+    return self.namespaceElementFqName();
 }
 
 @cached
@@ -99,13 +99,13 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
 @cached
 operation ESM!esm::structure::Class transferObjectTypeName() : String {
     if (self.isKindOf(ESM!esm::structure::EntityType)) {
-        var fqName = esmUtils.getNamespaceElementFQName(self);
-        var splitAtFirstSeparator = fqName.split("::", 2);
-        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "_default_transferobjecttypes" + "::";
-        return defaultPackageName + splitAtFirstSeparator.get(1);
+        var fqName = self.namespaceElementFqName();
+//        var splitAtFirstSeparator = fqName.split("::", 2);
+//        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "default_transferobjecttypes" + "::";
+//        return defaultPackageName + splitAtFirstSeparator.get(1);
+		return "_default_transferobjecttypes::" + fqName;	
     }
-
-    return esmUtils.getNamespaceElementFQName(self);
+    return self.namespaceElementFqName();
 }
 
 @cached

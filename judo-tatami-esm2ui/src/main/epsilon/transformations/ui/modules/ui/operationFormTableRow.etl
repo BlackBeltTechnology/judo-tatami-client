@@ -19,7 +19,7 @@ rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenPageActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
- 		t.name = s.fqName + "::OperationFormTableRowCallButton";
+ 		t.name = s.fqName() + "::OperationFormTableRowCallButton";
         log.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -52,7 +52,7 @@ rule OperationFormTableRowCallButton
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallButton");
 	    t.setVisualProperties(s);
- 		t.name = s.fqName + "::OperationFormTableRowCallButton";
+ 		t.name = s.fqName() + "::OperationFormTableRowCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormTableRowCallButton: " + t.name);            
@@ -63,7 +63,7 @@ rule OperationFormTableRowCallButton
 rule OperationFormTableRowCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
- 		t.name = s.fqName + "::OperationFormTableRowCallAction";
+ 		t.name = s.fqName() + "::OperationFormTableRowCallAction";
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 			if (s.getOperationReference().getMember().input.target.isMapped()) {

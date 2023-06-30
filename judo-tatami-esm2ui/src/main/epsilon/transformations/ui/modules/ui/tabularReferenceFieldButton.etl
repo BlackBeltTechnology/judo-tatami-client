@@ -48,7 +48,7 @@ rule TabularReferenceFieldButtonOpenPageActionDefinition
 rule TabularReferenceFieldButtonOpenPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
- 		t.name = s.fqName + "::TabularReferenceFieldButtonOpenPageAction";
+ 		t.name = s.fqName() + "::TabularReferenceFieldButtonOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
         t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
         log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);
