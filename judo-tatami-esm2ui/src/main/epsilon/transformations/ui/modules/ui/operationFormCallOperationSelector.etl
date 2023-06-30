@@ -277,6 +277,7 @@ rule OperationFormMappedInputCallOperationSelectorTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable");
 	    t.isSelectorTable = true;
  		t.name = s.name + "::CallOperation::Selector";
+ 		t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");
  		
  		for (column in table.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());

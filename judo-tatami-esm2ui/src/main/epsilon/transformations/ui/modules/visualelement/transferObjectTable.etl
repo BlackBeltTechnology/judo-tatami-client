@@ -23,7 +23,8 @@ rule TransferObjectTableTable
     extends TabularTable {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
     	t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
- 		t.name = s.name;    	
+ 		t.name = s.name;
+ 		t.dataElement = s.eContainer.equivalent("ClassType"); 	
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
