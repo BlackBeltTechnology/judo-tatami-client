@@ -268,7 +268,7 @@ rule TabularReferenceFieldLinkUnsetActionDefinition
     to t: UI!ui::UnsetActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetActionDefinition");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::Unset";
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 
