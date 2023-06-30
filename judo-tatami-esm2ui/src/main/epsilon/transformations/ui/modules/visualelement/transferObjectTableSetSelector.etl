@@ -168,6 +168,7 @@ rule TransferObjectTableSetSelectorTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTable");
 	    t.isSelectorTable = true;
  		t.name = s.name + "::Set::Selector";    	
+ 		t.dataElement = s.eContainer.equivalent("ClassType"); 	
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());

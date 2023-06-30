@@ -682,6 +682,9 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(2, flexFromView3.getChildren().size());
         assertTrue(flexFromView3.getChildren().stream().allMatch(c -> c instanceof Flex));
 
+        final List<Table> e3ViewPageTables = e3ViewPage.get().getContainer().getTables();
+        assertEquals(2, e3ViewPageTables.size());        	
+
         Optional<VisualElement> uiTable1opt = flexFromView3.getChildren().stream().filter(c -> c.getName().startsWith(tabular7.getName())).findAny();
         Optional<VisualElement> uiTable2opt = flexFromView3.getChildren().stream().filter(c -> c.getName().startsWith(tabular8.getName())).findAny();
         assertTrue(uiTable1opt.isPresent());
