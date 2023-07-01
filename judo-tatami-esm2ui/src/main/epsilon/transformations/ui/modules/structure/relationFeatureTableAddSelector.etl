@@ -12,6 +12,8 @@ rule RelationFeatureTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorBackAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorRefreshAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorFilterAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRefreshAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableFilterAction"));
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorPageDefinition");
         log.debug("RelationFeatureTableAddSelectorPageDefinition [" + t.name + "]");	    
@@ -67,4 +69,30 @@ rule RelationFeatureTableAddSelectorFilterAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorFilterActionDefinition");
         log.debug("RelationFeatureTableAddSelectorFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorTableRefreshAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableRefreshAction");
+ 		t.name = s.fqName() + "::Table::Refresh";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableRefreshActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorTableRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorTableFilterAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorTableFilterAction: " + t.name);
 }
