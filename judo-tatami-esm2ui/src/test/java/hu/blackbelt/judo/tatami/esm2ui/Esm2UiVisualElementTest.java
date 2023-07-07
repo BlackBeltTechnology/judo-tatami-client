@@ -299,28 +299,28 @@ public class Esm2UiVisualElementTest {
                 .withFrame(true)
                 .withStretch(Stretch.NONE)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph1").build())
                 .build();
 
         Group group2 = newGroupBuilder().withName("group2").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.HORIZONTAL)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph2").build())
                 .build();
 
         Group group3 = newGroupBuilder().withName("group3").withCol(4).withRow(6)
                 .withFrame(true)
                 .withStretch(Stretch.VERTICAL)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph3").build())
                 .build();
 
         Group group4 = newGroupBuilder().withName("group4").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.BOTH)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph4").build())
                 .build();
 
         //direction HORIZONTAL / VERTICAL / DEFAULT (gets the root's direction, which is horizontal if default)
