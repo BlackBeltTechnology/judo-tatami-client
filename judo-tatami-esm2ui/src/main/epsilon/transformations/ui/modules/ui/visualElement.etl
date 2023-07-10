@@ -2,7 +2,7 @@
 rule AbstractVisualElementActionDefinition
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::ActionDefinition {
-    	t.name = s.fqName() + "/" + t.resolveActionNameAnchor(null);
+    	t.name = s.fqName() + "::" + t.resolveActionNameAnchor(null);
     	t.sourceId = s.getID();
 
 		/*
