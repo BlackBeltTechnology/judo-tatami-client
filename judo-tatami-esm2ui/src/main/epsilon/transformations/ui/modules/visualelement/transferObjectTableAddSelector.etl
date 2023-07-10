@@ -203,7 +203,7 @@ rule TransferObjectTableAddSelectorTableRefreshActionDefinition
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
+ 		t.name = s.fqName() + "::Table::Refresh";
         log.debug("TransferObjectTableAddSelectorTableRefreshActionDefinition: " + t.name);    
 }
 
@@ -214,7 +214,7 @@ rule TransferObjectTableAddSelectorTableRefreshButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshButton");
- 		t.name = s.fqName() + "::Refresh";
+ 		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRefreshActionDefinition");
@@ -228,7 +228,7 @@ rule TransferObjectTableAddSelectorTableFilterActionDefinition
     to t: UI!ui::FilterActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterActionDefinition");
- 		t.name = s.fqName() + "::Filter";
+ 		t.name = s.fqName() + "::Table::Filter";
         log.debug("TransferObjectTableAddSelectorTableFilterActionDefinition: " + t.name);    
 }
 
@@ -239,7 +239,7 @@ rule TransferObjectTableAddSelectorTableFilterButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButton");
- 		t.name = s.fqName() + "::Filter";
+ 		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Add Filter";
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
