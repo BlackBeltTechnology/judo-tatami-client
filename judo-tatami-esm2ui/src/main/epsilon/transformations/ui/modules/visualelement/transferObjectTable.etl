@@ -79,7 +79,7 @@ rule TransferObjectTableTableRefreshButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableRefreshButton");
- 		t.name = s.fqName() + "::Refresh";
+ 		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
@@ -92,7 +92,7 @@ rule TransferObjectTableTableRefreshActionDefinition
     to t: UI!ui::RefreshActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
+ 		t.name = s.fqName() + "::Table::Refresh";
         log.debug("TransferObjectTableTableRefreshActionDefinition: " + t.name);    
 }
 

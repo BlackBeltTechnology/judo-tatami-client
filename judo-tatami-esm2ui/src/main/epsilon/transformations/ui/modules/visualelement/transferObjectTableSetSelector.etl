@@ -228,7 +228,7 @@ rule TransferObjectTableSetSelectorTableFilterActionDefinition
     to t: UI!ui::FilterActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterActionDefinition");
- 		t.name = s.fqName() + "::Filter";
+ 		t.name = s.fqName() + "::Table::Filter";
         log.debug("TransferObjectTableSetSelectorTableFilterActionDefinition: " + t.name);    
 }
 
@@ -239,7 +239,7 @@ rule TransferObjectTableSetSelectorTableFilterButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton");
- 		t.name = s.fqName() + "::Filter";
+ 		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Add Filter";
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
