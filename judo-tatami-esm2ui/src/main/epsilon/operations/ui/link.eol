@@ -17,7 +17,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         }
 
         if (pageType == UI!ui::PageType#CREATE) {
-            if (not self.isReadOnly) {
+            if (relationType.relationKind <> UI!ui::data::RelationKind#COMPOSITION) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }

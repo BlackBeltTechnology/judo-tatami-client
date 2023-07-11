@@ -117,9 +117,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
     self.setVisualProperties(component, application, page);
-    self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE) implies
-        not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION))
-        and (page.pageType == UI!ui::PageType#OPERATION_INPUT implies relationType.memberType <> UI!ui::data::MemberType#TRANSIENT);
+    self.isReadOnly = relationType.memberType <> UI!ui::data::MemberType#STORED and relationType.memberType <> UI!ui::data::MemberType#MAPPED;
+    // self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE) implies
+    //     not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION))
+    //     and (page.pageType == UI!ui::PageType#OPERATION_INPUT implies relationType.memberType <> UI!ui::data::MemberType#TRANSIENT);
 }
 
 operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
