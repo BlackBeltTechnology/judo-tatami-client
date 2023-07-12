@@ -17,7 +17,7 @@ operation UI!ui::Link calculateActions(application : UI!ui::Application, preview
         }
 
         if (pageType == UI!ui::PageType#CREATE) {
-            if (relationType.relationKind <> UI!ui::data::RelationKind#COMPOSITION) {
+            if (relationType.relationKind <> UI!ui::data::RelationKind#COMPOSITION and relationType.memberType <> UI!ui::data::MemberType#DERIVED) {
                 self.createSetAction(relationType, pageDefinition);
                 self.createUnsetAction(relationType, pageDefinition);
             }
