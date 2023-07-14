@@ -1077,10 +1077,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateTimeInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiDateTimeInput.get().getStretch());
 
-        final Optional<Flex> uiEnumerationRadioWrapper = flexFromView.getChildren().stream().filter(c -> c instanceof Flex)
-                .map(f -> (Flex) f).filter(f -> f.getName().endsWith("#LabelWrapper")).findAny();
-        assertTrue(uiEnumerationRadioWrapper.isPresent());
-        final Optional<EnumerationRadio> uiEnumerationRadio = uiEnumerationRadioWrapper.get().getChildren().stream().filter(c -> c instanceof EnumerationRadio)
+        final Optional<EnumerationRadio> uiEnumerationRadio = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationRadio)
                 .map(f -> (EnumerationRadio) f).filter(f -> f.getName().equals(dataFieldRadio.getName())).findAny();
         assertTrue(uiEnumerationRadio.isPresent());
         assertEquals(3d, uiEnumerationRadio.get().getCol());
@@ -1089,7 +1086,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(enumerationAttribute1.getName(), uiEnumerationRadio.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiEnumerationRadio.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiEnumerationRadio.get().getFit());
-        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiEnumerationRadio.get().getStretch());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiEnumerationRadio.get().getStretch());
 
         final Optional<EnumerationCombo> uiEnumerationCombo = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationCombo)
                 .map(f -> (EnumerationCombo) f).filter(f -> f.getName().equals(dataFieldCombo.getName())).findAny();

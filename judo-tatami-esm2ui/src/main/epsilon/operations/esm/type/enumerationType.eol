@@ -11,10 +11,6 @@ operation ESM!esm::type::EnumerationType input(dataField : ESM!esm::ui::DataFiel
         }
 
         var inputRadio = radio.fillInput(dataField, attributeType, application, page);
-
-        if (inputRadio.isLabeled() or inputRadio.hasIcon()) {
-            return inputRadio.wrapAndLabelVisualElement();
-        }
         return inputRadio;
     } else {
         var combo = new UI!ui::EnumerationCombo();
