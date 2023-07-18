@@ -27,7 +27,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		and not (targetDataElement.memberType == UI!ui::data::MemberType#STORED 
 		and targetDataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
 
-	if (self.isButton()){
+	if (self.isButton() and not isForm){
 		var tabularReferenceFieldButtonOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction",
 			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonOpenPageAction", 
 			discriminator			    	
@@ -36,7 +36,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    tabularReferenceFieldButtonOpenPageAction.ownerDataElement = ownerDataElement;
 		actionsToAdd.add(tabularReferenceFieldButtonOpenPageAction);
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
-		if (not disabled) {
+		if (not disabled and not isForm) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
 				discriminator			    	
@@ -89,7 +89,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == -1) {
 	
 	
-		if (not disabled) {
+		if (not disabled and not isForm) {
 			var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction", 
 				discriminator			    	
