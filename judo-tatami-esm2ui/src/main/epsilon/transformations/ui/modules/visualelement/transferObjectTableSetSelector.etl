@@ -171,6 +171,9 @@ rule TransferObjectTableSetSelectorTable
  		t.dataElement = s.eContainer.equivalent("ClassType"); 	
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
 
+        t.events.add(s.equivalent("TransferObjectTableSetSelectorTableSortActionDefinition"));
+        t.events.add(s.equivalent("TransferObjectTableSetSelectorTablePaginateActionDefinition"));
+
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
@@ -244,4 +247,26 @@ rule TransferObjectTableSetSelectorTableFilterButton
     	t.createIconForLabeledElement("filter_alt");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableFilterTableButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTableSortActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::SortActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableSortActionDefinition");
+ 		t.name = s.fqName() + "::Table::Sort";
+        log.debug("TransferObjectTableSetSelectorTableSortActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTablePaginateActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::PaginateActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTablePaginateActionDefinition");
+ 		t.name = s.fqName() + "::Table::Paginate";
+        log.debug("TransferObjectTableSetSelectorTablePaginateActionDefinition: " + t.name);
 }

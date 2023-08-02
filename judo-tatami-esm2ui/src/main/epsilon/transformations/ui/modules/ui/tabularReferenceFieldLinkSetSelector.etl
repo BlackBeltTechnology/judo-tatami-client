@@ -15,6 +15,8 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorFilterAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterAction"));
+    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableSortAction"));
+    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTablePaginateAction"));
 		t.label = s.relationFeature.getMember().target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorPageDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorPageDefinition [" + t.name + "]");	    
@@ -96,4 +98,30 @@ rule TabularReferenceFieldLinkSetSelectorTableFilterAction
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldLinkSetSelectorTableSortAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableSortAction");
+ 		t.name = s.fqName() + "::Table::Sort";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorTableSortActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableSortAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldLinkSetSelectorTablePaginateAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTablePaginateAction");
+ 		t.name = s.fqName() + "::Table::Paginate";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorTablePaginateActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTablePaginateAction: " + t.name);
 }

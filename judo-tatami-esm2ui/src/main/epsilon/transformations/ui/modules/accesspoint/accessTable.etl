@@ -16,6 +16,8 @@ rule AccessTablePageDefinition
     	t.actions.add(s.equivalent("AccessTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableRefreshAction"));
     	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
+    	t.actions.add(s.equivalent("AccessTableTableSortAction"));
+    	t.actions.add(s.equivalent("AccessTableTablePaginateAction"));
         t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
     	if (s.isCreateAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
@@ -66,6 +68,32 @@ rule AccessTableTableFilterAction
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("AccessTableTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableTableSortAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableSortAction");
+ 		t.name = s.fqName() + "::Table::Sort";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableSortActionDefinition");
+        log.debug("AccessTableTableSortAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableTablePaginateAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTablePaginateAction");
+ 		t.name = s.fqName() + "::Table::Paginate";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTablePaginateActionDefinition");
+        log.debug("AccessTableTablePaginateAction: " + t.name);
 }
 
 @lazy

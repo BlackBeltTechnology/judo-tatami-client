@@ -20,6 +20,9 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.createIconForLabeledElement(s.iconName);
     	t.sourceId = s.getID();
 
+    	t.events.add(s.equivalent("TabularReferenceTableSortActionDefinition"));
+    	t.events.add(s.equivalent("TabularReferenceTablePaginateActionDefinition"));
+
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
@@ -64,6 +67,9 @@ rule TabularReferenceFieldRelationDefinedTable
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+	    t.events.add(s.equivalent("TabularReferenceTableSortActionDefinition"));
+        t.events.add(s.equivalent("TabularReferenceTablePaginateActionDefinition"));
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
@@ -204,6 +210,28 @@ rule TabularReferenceTableFilterActionDefinition
 
 @lazy
 @greedy
+rule TabularReferenceTableSortActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::SortActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSortActionDefinition");
+ 		t.name = s.fqName() + "::Sort";
+        log.debug("TabularReferenceTableSortActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTablePaginateActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::PaginateActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTablePaginateActionDefinition");
+ 		t.name = s.fqName() + "::Paginate";
+        log.debug("TabularReferenceTablePaginateActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableFilterButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -224,6 +252,26 @@ rule TabularReferenceTableFilterAction
  		t.name = s.fqName() + "::TabularReferenceTableFilterAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
         log.debug("TabularReferenceTableFilterAction: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableSortAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableSortAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableSortActionDefinition");
+        log.debug("TabularReferenceTableSortAction: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTablePaginateAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTablePaginateAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTablePaginateActionDefinition");
+        log.debug("TabularReferenceTablePaginateAction: " + t.name);
 }
 
 @lazy
