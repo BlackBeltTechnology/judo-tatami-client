@@ -18,9 +18,12 @@ rule RelationFeatureTablePageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableTableSortAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableTablePaginateAction"));
+
     	if (s.isRefreshSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableFilterAction"));
 	    	t.actions.add(s.equivalent("RelationFeatureTableRefreshAction"));
+
+	    	t.onInit = s.equivalent("RelationFeatureTableRefreshAction");
     	}
     	if (s.isCreateSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));

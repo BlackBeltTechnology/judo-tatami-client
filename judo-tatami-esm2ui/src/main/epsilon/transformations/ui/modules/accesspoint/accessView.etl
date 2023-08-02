@@ -12,6 +12,9 @@ rule AccessViewPageDefinition
 
     	t.actions.add(s.equivalent("AccessViewBackAction"));
     	t.actions.add(s.equivalent("AccessViewRefreshAction"));
+
+    	t.onInit = s.equivalent("AccessViewRefreshAction");
+
     	if (s.isUpdateSupported()) {
 	    	t.actions.add(s.equivalent("AccessViewUpdateAction"));
     	}

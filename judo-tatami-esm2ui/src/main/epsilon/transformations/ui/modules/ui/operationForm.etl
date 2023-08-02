@@ -66,6 +66,16 @@ rule OperationFormCallActionDefinition
 
 @lazy
 @greedy
+rule OperationFormGetTemplateActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::GetTemplateActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition");
+    	t.name = s.fqName() + "::GetTemplate";
+        log.debug("OperationFormGetTemplateActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule OperationFormCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
