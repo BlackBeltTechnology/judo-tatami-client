@@ -29,7 +29,7 @@ rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenPageActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
-    	t.name = s.fqName() + "::OperationFormTableRowOpenPageUnmappedInputActionDefinition";
+    	t.name = s.fqName();
         log.debug("OperationFormTableRowOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 
@@ -39,7 +39,7 @@ rule OperationFormTableRowCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
-    	t.name = s.fqName() + "::OperationFormTableRowCallActionDefinition";
+    	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    

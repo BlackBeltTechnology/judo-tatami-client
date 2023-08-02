@@ -14,6 +14,8 @@ rule RelationFeatureTableSetSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorFilterAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRefreshAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableFilterAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableSortAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTablePaginateAction"));
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorPageDefinition");
         log.debug("RelationFeatureTableSetSelectorPageDefinition [" + t.name + "]");	    
@@ -95,4 +97,30 @@ rule RelationFeatureTableSetSelectorTableFilterAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
         log.debug("RelationFeatureTableSetSelectorTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorTableSortAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorTableSortAction");
+ 		t.name = s.fqName() + "::Table::Sort";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableSortActionDefinition");
+        log.debug("RelationFeatureTableSetSelectorTableSortAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorTablePaginateAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorTablePaginateAction");
+ 		t.name = s.fqName() + "::Table::Paginate";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTablePaginateActionDefinition");
+        log.debug("RelationFeatureTableSetSelectorTablePaginateAction: " + t.name);
 }

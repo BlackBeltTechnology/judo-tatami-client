@@ -16,6 +16,8 @@ rule RelationFeatureTablePageDefinition
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         
     	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableTableSortAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableTablePaginateAction"));
     	if (s.isRefreshSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableFilterAction"));
 	    	t.actions.add(s.equivalent("RelationFeatureTableRefreshAction"));
@@ -75,6 +77,32 @@ rule RelationFeatureTableFilterAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableFilterActionDefinition");
         log.debug("RelationFeatureTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableTableSortAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableSortAction");
+ 		t.name = s.fqName() + "::Table::Sort";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableSortActionDefinition");
+        log.debug("RelationFeatureTableTableSortAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableTablePaginateAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTablePaginateAction");
+ 		t.name = s.fqName() + "::Table::Paginate";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTablePaginateActionDefinition");
+        log.debug("RelationFeatureTableTablePaginateAction: " + t.name);
 }
 
 @lazy

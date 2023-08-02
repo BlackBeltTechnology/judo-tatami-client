@@ -58,7 +58,7 @@ rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
-    	t.name = s.fqName() + "::OperationFormCallActionDefinition";
+    	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         log.debug("OperationFormCallActionDefinition: " + t.name);    
