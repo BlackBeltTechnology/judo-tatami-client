@@ -16,6 +16,9 @@ rule RelationFeatureTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableSortAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTablePaginateAction"));
+
+    	t.onInit = s.equivalent("RelationFeatureTableAddSelectorRefreshAction");
+
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorPageDefinition");
         log.debug("RelationFeatureTableAddSelectorPageDefinition [" + t.name + "]");	    

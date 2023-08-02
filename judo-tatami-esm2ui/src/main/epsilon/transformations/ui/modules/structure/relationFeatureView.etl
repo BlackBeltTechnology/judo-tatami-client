@@ -17,6 +17,8 @@ rule RelationFeatureView
     	t.actions.add(s.equivalent("RelationFeatureViewBackAction"));
 		if (s.isRefreshSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureViewRefreshAction"));
+
+	    	t.onInit = s.equivalent("RelationFeatureViewRefreshAction");
 		}
     	if (s.isUpdateSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureViewUpdateAction"));

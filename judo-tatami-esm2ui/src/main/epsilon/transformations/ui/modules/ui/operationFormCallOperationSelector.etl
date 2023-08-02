@@ -24,6 +24,9 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
         t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableSortAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTablePaginateAction"));
+
+    	t.onInit = s.equivalent("OperationFormMappedInputSelectorRefreshAction");
+
 		t.label = op.input.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
         log.debug("OperationFormMappedInputSelectorCallOperationPageDefinition [" + t.name + "]");

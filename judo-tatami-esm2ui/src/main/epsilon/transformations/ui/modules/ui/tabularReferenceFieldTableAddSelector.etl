@@ -17,6 +17,9 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableSortAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTablePaginateAction"));
+
+    	t.onInit = s.equivalent("TabularReferenceFieldTableAddSelectorRefreshAction");
+
 		t.label = s.relationFeature.getMember().target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorPageDefinition");
         log.debug("TabularReferenceFieldTableAddSelectorPageDefinition [" + t.name + "]");	    

@@ -20,6 +20,9 @@ rule OperationUnmappedInputPageDefinition
 	    
 	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));
 	    t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"));
+	    t.actions.add(s.equivalent("OperationUnmappedGetTemplateAction"));
+
+	    t.onInit = s.equivalent("OperationUnmappedGetTemplateAction");
 	    
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 }
@@ -39,6 +42,25 @@ rule OperationUnmappedInputBackAction
         t.targetDataElement = uiOp;
         t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("OperationUnmappedInputBackAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationUnmappedGetTemplateAction
+	transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
+        t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
+        t.ownerDataElement = uiOp;
+        t.targetDataElement = uiOp;
+
+        var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
+            actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
+            op.input.target.form.getId()
+        );
+
+        t.actionDefinition = operationGetTemplateActionDefinition;
+        log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
 }
 
 @lazy

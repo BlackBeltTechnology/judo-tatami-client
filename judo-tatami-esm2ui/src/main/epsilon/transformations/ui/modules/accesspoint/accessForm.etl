@@ -13,6 +13,9 @@ rule AccessFormPageDefinition
 
     	t.actions.add(s.equivalent("AccessFormBackAction"));
     	t.actions.add(s.equivalent("AccessFormCreateAction"));
+    	t.actions.add(s.equivalent("AccessFormGetTemplateAction"));
+
+    	t.onInit = s.equivalent("AccessFormGetTemplateAction");
 
 		/*
     	if (s.target.isFormDefined()) {
@@ -53,6 +56,19 @@ rule AccessFormCreateAction
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
         log.debug("AccessFormCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessFormGetTemplateAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormGetTemplateAction");
+ 		t.name = s.fqName() + "::GetTemplate";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
+        log.debug("AccessFormGetTemplateAction: " + t.name);
 }
 
 @lazy

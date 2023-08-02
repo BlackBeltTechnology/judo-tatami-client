@@ -19,6 +19,9 @@ rule AccessTablePageDefinition
     	t.actions.add(s.equivalent("AccessTableTableSortAction"));
     	t.actions.add(s.equivalent("AccessTableTablePaginateAction"));
         t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
+
+        t.onInit = s.equivalent("AccessTableRefreshAction");
+
     	if (s.isCreateAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
     	}
