@@ -29,6 +29,8 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.label = target.view.label;
     page.createIconForLabeledElement(target.view.iconName);
 
+    page.openInDialog = target.view.openInDialog;
+
     if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
         page.titleFrom = UI!ui::TitleFrom#LABEL;
     } else {
