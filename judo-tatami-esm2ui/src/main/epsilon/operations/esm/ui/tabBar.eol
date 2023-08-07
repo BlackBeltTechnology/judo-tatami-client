@@ -14,6 +14,14 @@ operation ESM!esm::ui::TabBar createTabController(application : UI!ui::Applicati
         ret.tabs.add(tab);
     }
 
+    if (self.orientation.isDefined()) {
+       if (self.orientation == ESM!esm::ui::TabOrientation#VERTICAL) {
+          ret.orientation = UI!ui::TabOrientation#VERTICAL;
+       } else {
+          ret.orientation = UI!ui::TabOrientation#HORIZONTAL;
+       }
+    }
+
     if (ret.isLabeled() or ret.hasIcon()) {
         return ret.wrapAndLabelVisualElement();
     }
