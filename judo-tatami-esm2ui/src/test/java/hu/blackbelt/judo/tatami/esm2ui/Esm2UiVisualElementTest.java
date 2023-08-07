@@ -38,6 +38,7 @@ import hu.blackbelt.judo.meta.esm.ui.Fit;
 import hu.blackbelt.judo.meta.esm.ui.Icon;
 import hu.blackbelt.judo.meta.esm.ui.Stretch;
 import hu.blackbelt.judo.meta.esm.ui.*;
+import hu.blackbelt.judo.meta.esm.ui.TabOrientation;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
@@ -1254,6 +1255,7 @@ public class Esm2UiVisualElementTest {
             .withComponents(icon, placeholder, textField).build();
 
         TabBar tabBar = newTabBarBuilder().withName("tabbar").withCol(8).withRow(10)
+                .withOrientation(TabOrientation.VERTICAL)
                 .withTabs(group1, group2, group3)
                 .build();
 
@@ -1291,6 +1293,7 @@ public class Esm2UiVisualElementTest {
         assertEquals(8d, tabController.get().getCol());
         assertEquals(10d, tabController.get().getRow());
         assertEquals(3, tabController.get().getTabs().size());
+        assertEquals(hu.blackbelt.judo.meta.ui.TabOrientation.VERTICAL, tabController.get().getOrientation());
 
         final Optional<Flex> tab1 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab1")).findAny();
