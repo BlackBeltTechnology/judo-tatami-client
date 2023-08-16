@@ -30,7 +30,7 @@
 
     <properties>
         <revision>1.1.0-SNAPSHOT</revision>
-        <maven>3.8.3</maven>
+        <maven>3.9.4</maven>
 
         <project-shortname>judo-tatami-client</project-shortname>
         <project-repositoryId>BlackBeltTechnology/judo-tatami-client</project-repositoryId>
@@ -50,7 +50,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
 
-        <tycho-version>1.4.0</tycho-version>
+        <tycho-version>4.0.1</tycho-version>
 
         <epsilon-runtime-version>1.5.1.20230816_013040_d3d50eb1_develop</epsilon-runtime-version>
 
