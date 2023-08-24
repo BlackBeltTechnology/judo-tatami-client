@@ -1,0 +1,14 @@
+@cached
+operation Any asUiDialogSize() : Any {
+    if (self == ESM!esm::ui::DialogSize#XS) {
+        return UI!ui::DialogSize#XS;
+    } else if (self == ESM!esm::ui::DialogSize#SM) {
+        return UI!ui::DialogSize#SM;
+    } else if (self == ESM!esm::ui::DialogSize#MD) {
+        return UI!ui::DialogSize#MD;
+    } else if (self == ESM!esm::ui::DialogSize#LG) {
+        return UI!ui::DialogSize#LG;
+    } else if (self == ESM!esm::ui::DialogSize#XL) {
+        return UI!ui::DialogSize#XL;
+    }	
+}

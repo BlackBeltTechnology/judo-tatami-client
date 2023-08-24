@@ -18,3 +18,5 @@ import "textField.eol";
 import "divider.eol";
 import "icon.eol";
 import "placeholder.eol";
+
+import "dialogSize.eol";
