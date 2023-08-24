@@ -30,6 +30,7 @@ operation ESM!esm::structure::ReferenceTypedElement createViewPage(application :
     page.createIconForLabeledElement(target.view.iconName);
 
     page.openInDialog = target.view.openInDialog;
+    page.setDialogSize(target.view);
 
     if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
         page.titleFrom = UI!ui::TitleFrom#LABEL;
@@ -84,6 +85,8 @@ operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application
     page.label = target.form.label;
     page.titleFrom = UI!ui::TitleFrom#LABEL;
     page.createIconForLabeledElement(target.form.iconName);
+
+    page.setDialogSize(target.form);
 
     var pageContainer = new UI!ui::PageContainer();
     pageContainer.transferPageName = target.name + "Form";

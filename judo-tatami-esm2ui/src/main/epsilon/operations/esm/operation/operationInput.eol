@@ -26,6 +26,7 @@ operation ESM!esm::`operation`::Operation createFormPageForOperationInput(applic
         pageContainer.children.add(flex);
         log.warn(self.input.target.fqName() + " has no form defined");
     } else {
+        page.setDialogSize(self.input.target.form);
         page.label = self.input.target.form.label;
         pageContainer.children.add(self.input.target.form.map(application, page));
         pageContainer.setTransferPackageNameTokens(self.input.target);
