@@ -28,6 +28,7 @@ operation ESM!esm::`operation`::Operation createViewPageForOperationOutput(appli
         page.label = self.output.target.view.label;
 
         page.openInDialog = self.output.target.view.openInDialog;
+        page.setDialogSize(self.output.target.view);
 
         if (self.output.target.view.titleFrom == null or self.output.target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
             page.titleFrom = UI!ui::TitleFrom#LABEL;

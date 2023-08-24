@@ -190,3 +190,21 @@ operation UI!ui::PageDefinition addAttributeToMask(attribute : UI!ui::data::Attr
     }
 
 }
+
+operation UI!ui::PageDefinition setDialogSize(transferViewOrForm : ESM!esm::ui::Container) {
+    if (transferViewOrForm.isKindOf(ESM!esm::ui::TransferObjectForm) or transferViewOrForm.isKindOf(ESM!esm::ui::TransferObjectView)) {
+        if (transferViewOrForm.dialogSize.isDefined()) {
+            if (transferViewOrForm.dialogSize == ESM!esm::ui::DialogSize#XS) {
+                self.dialogSize = UI!ui::DialogSize#XS;
+            } else if (transferViewOrForm.dialogSize == ESM!esm::ui::DialogSize#SM) {
+                self.dialogSize = UI!ui::DialogSize#SM;
+            } else if (transferViewOrForm.dialogSize == ESM!esm::ui::DialogSize#MD) {
+                self.dialogSize = UI!ui::DialogSize#MD;
+            } else if (transferViewOrForm.dialogSize == ESM!esm::ui::DialogSize#LG) {
+                self.dialogSize = UI!ui::DialogSize#LG;
+            } else if (transferViewOrForm.dialogSize == ESM!esm::ui::DialogSize#XL) {
+                self.dialogSize = UI!ui::DialogSize#XL;
+            }
+        }
+    }
+}
