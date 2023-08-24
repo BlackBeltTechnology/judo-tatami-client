@@ -108,6 +108,11 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
         page.addAttributeToMask(self.hiddenBy);
     }
+
+    if (component.requiredBy.isDefined() and not component.requiredBy.isQuery) {
+        self.requiredBy = component.requiredBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
+        page.addAttributeToMask(self.requiredBy);
+    }
 }
 
 operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, attributeType : UI!ui::data::AttributeType) {
