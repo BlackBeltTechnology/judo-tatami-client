@@ -23,7 +23,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
@@ -40,6 +40,7 @@ import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.eclipse.epsilon.emc.emf.EmfModel;
 
+import java.io.Closeable;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -85,7 +86,7 @@ public class Esm2Ui {
         Boolean organizeLayout = true;
 
 
-        Log log;
+        Logger log;
 
         @Builder.Default
         URI scriptDir = calculateEsm2UiTransformationScriptURI();
@@ -103,7 +104,7 @@ public class Esm2Ui {
         EsmUtils esmUtils = new EsmUtils();
 
         final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
-        Log log = Objects.requireNonNullElseGet(parameter.log,
+        Logger log = Objects.requireNonNullElseGet(parameter.log,
                                                 () -> {
                                                     loggerToBeClosed.set(true);
                                                     return new BufferedSlf4jLogger(Esm2Ui.log);
@@ -161,7 +162,14 @@ public class Esm2Ui {
             executionContext.close();
         } finally {
             if (loggerToBeClosed.get()) {
-                log.close();
+                try {
+                    if (log instanceof Closeable) {
+                        ((Closeable) log).close();
+                    }
+                } catch (Exception e) {
+                    //noinspection ThrowFromFinallyBlock
+                    throw new RuntimeException(e);
+                }
             }
         }
 
