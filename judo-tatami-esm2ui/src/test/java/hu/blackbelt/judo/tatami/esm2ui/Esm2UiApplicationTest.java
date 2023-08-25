@@ -29,7 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -146,7 +146,7 @@ public class Esm2UiApplicationTest {
     private void transform() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
         // Make transformation which returns the trace with the serialized URI's
@@ -157,7 +157,7 @@ public class Esm2UiApplicationTest {
 
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
         }
     }
