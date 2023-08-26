@@ -21,7 +21,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
  */
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
@@ -90,7 +90,7 @@ public class Esm2UiPreviewTest {
     private void validateEsmTestModel() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
     }
@@ -98,7 +98,7 @@ public class Esm2UiPreviewTest {
     private void validateUiTestModel() throws Exception {
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
         }
     }
@@ -111,7 +111,7 @@ public class Esm2UiPreviewTest {
 
         validateEsmTestModel();
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getViewForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getViewForTest().getName());
@@ -130,7 +130,7 @@ public class Esm2UiPreviewTest {
 
         validateEsmTestModel();
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getFormForTest().getName());
@@ -150,7 +150,7 @@ public class Esm2UiPreviewTest {
 
         validateEsmTestModel();
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getTableForTest().getName());
@@ -178,7 +178,7 @@ public class Esm2UiPreviewTest {
                 .map(e -> (TransferObjectView) e).filter(v -> v.getName().equals("InternationalOrderInfoView")).findAny();
 
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
@@ -202,7 +202,7 @@ public class Esm2UiPreviewTest {
                 .map(e -> (TransferObjectForm) e).filter(v -> v.getName().equals("InternationalOrderInfoForm")).findAny();
 
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
@@ -226,7 +226,7 @@ public class Esm2UiPreviewTest {
                 .map(e -> (TransferObjectTable) e).filter(v -> v.getName().equals("InternationalOrderInfoTable")).findAny();
 
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
@@ -302,7 +302,7 @@ public class Esm2UiPreviewTest {
         validateEsmTestModel();
 
         String json;
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view, "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testName);
