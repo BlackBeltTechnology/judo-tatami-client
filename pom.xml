@@ -52,13 +52,13 @@
 
         <tycho-version>4.0.1</tycho-version>
 
-        <epsilon-runtime-version>1.5.1.20230826_185131_a85b1c29_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20230826_194510_c3f1e0d5_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20230826_191620_4684bb70_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20230826_191519_a45c4f1e_feature_JNG_5144_ReplaceLogger</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20230826_193012_50e9f21a_feature_JNG_5144_ReplaceLogger</judo-tatami-version>
-        <judo-tatami-core-version>1.1.4.20230826_191156_8e2ddfcb_feature_JNG_5144_ReplaceLogger</judo-tatami-core-version>
+        <judo-meta-esm-version>1.2.0.20230826_204147_6df0bb78_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0.20230826_204155_bdd69566_feature_JNG_5144_ReplaceLogger</judo-meta-ui-version>
+        <judo-tatami-version>1.1.0.20230826_205623_d2776f1f_feature_JNG_5144_ReplaceLogger</judo-tatami-version>
+        <judo-tatami-core-version>1.1.4.20230826_202348_f54ba8e7_feature_JNG_5144_ReplaceLogger</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M7</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
