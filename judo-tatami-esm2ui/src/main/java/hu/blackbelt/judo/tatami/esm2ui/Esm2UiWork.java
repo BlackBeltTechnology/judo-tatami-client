@@ -20,7 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -29,6 +29,7 @@ import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.Builder;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.Closeable;
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
@@ -49,7 +50,7 @@ public class Esm2UiWork extends AbstractTransformationWork {
         @Builder.Default
         Integer applicationColumns = 12;
 
-        Log log;
+        Logger log;
 
         @Builder.Default
         Boolean createTrace = true;
@@ -87,8 +88,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
         /*
         getTransformationContext().get(URI.class, ESM_VALIDATION_SCRIPT_URI)
             .ifPresent(ThrowingConsumer.throwingConsumerWrapper(validationScriptUri ->
-                validateEsm( getTransformationContext().getByClass(Log.class).orElseGet(() ->
-                    new Slf4jLog(log)), esmModel.get(), validationScriptUri)));
+                validateEsm( getTransformationContext().getByClass(Logger.class).orElseGet(() ->
+                    log), esmModel.get(), validationScriptUri)));
          */
 
         UiModel uiModel = getTransformationContext().getByClass(UiModel.class)
@@ -99,7 +100,7 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 .orElseGet(() -> Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter().build());
 
         final AtomicBoolean loggerToBeClosed = new AtomicBoolean(false);
-        Log log = Objects.requireNonNullElseGet(workParam.log,
+        Logger log = Objects.requireNonNullElseGet(workParam.log,
                                                 () -> {
                                                     loggerToBeClosed.set(true);
                                                     return new BufferedSlf4jLogger(Esm2UiWork.log);
@@ -122,7 +123,14 @@ public class Esm2UiWork extends AbstractTransformationWork {
                             .build());
         } finally {
             if (loggerToBeClosed.get()) {
-                log.close();
+                try {
+                    if (log instanceof Closeable) {
+                        ((Closeable) log).close();
+                    }
+                } catch (Exception e) {
+                    //noinspection ThrowFromFinallyBlock
+                    throw new RuntimeException(e);
+                }
             }
         }
 
