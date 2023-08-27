@@ -20,6 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
@@ -55,6 +56,7 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
@@ -191,6 +193,7 @@ public class EsmAccesspoint2UiApplicationTest {
 
         // Create String DataType
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+        BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
 
         // Create Access Point
         final String MODEL_NAME = "Model";
@@ -213,9 +216,16 @@ public class EsmAccesspoint2UiApplicationTest {
                 .build();
         attribute.setBinding(attribute);
 
+        DataMember boolAttr = newDataMemberBuilder()
+                .withName("menuEnabler")
+                .withMemberType(MemberType.STORED)
+                .withDataType(bool)
+                .build();
+        boolAttr.setBinding(boolAttr);
+
         final EntityType exposedEntity = newEntityTypeBuilder()
                 .withName(EXPOSED_ENTITY_TYPE_NAME)
-                .withAttributes(attribute)
+                .withAttributes(attribute, boolAttr)
                 .build();
         exposedEntity.setMapping(newMappingBuilder().withTarget(exposedEntity).build());
 
@@ -287,9 +297,14 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectTable exposedEntityTable = newTransferObjectTableBuilder()
                 .withMasterDetail(true)
                 .withName(EXPOSED_GRAPH_TABLE_NAME)
-                .withColumns(newDataColumnBuilder()
-                        .withDataFeature(attribute)
-                        .build())
+                .withColumns(
+                        newDataColumnBuilder()
+                                .withDataFeature(attribute)
+                                .build(),
+                        newDataColumnBuilder()
+                                .withDataFeature(boolAttr)
+                                .build()
+                )
                 .build();
         exposedEntity.setTable(exposedEntityTable);
 
@@ -298,6 +313,7 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectView exposedEntityView = newTransferObjectViewBuilder()
                 .withName(EXPOSED_GRAPH_VIEW_NAME)
                 .withComponents(createContainerTree("group_view", attribute))
+                .withComponents(createContainerTree("group_view2", boolAttr))
                 .build();
         exposedEntity.setView(exposedEntityView);
 
@@ -306,10 +322,11 @@ public class EsmAccesspoint2UiApplicationTest {
         final TransferObjectForm exposedEntityForm = newTransferObjectFormBuilder()
                 .withName(EXPOSED_GRAPH_FORM_NAME)
                 .withComponents(createContainerTree("group_form", attribute))
+                .withComponents(createContainerTree("group_form2", boolAttr))
                 .build();
         exposedEntity.setForm(exposedEntityForm);
 
-        final MenuItemAccess menu1 = newMenuItemAccessBuilder().withName("menu1").withAccess(exposedRelationSingle).build();
+        final MenuItemAccess menu1 = newMenuItemAccessBuilder().withName("menu1").withHiddenBy(boolAttr).withAccess(exposedRelationSingle).build();
         final MenuItemAccess menu2 = newMenuItemAccessBuilder().withName("menu2").withAccess(exposedRelationMultiple).build();
 
         useActorType(actor).withMenuItems(menu1, menu2).build();
@@ -318,6 +335,7 @@ public class EsmAccesspoint2UiApplicationTest {
                 .withName("actor2")
                 .withRealm("sandbox")
                 .withKind(ActorKind.HUMAN)
+                .withPrincipal(exposedEntity)
                 .withClaims(newClaimBuilder().withAttribute(attribute).withClaimType(ClaimType.EMAIL).build())
                 .build();
         useTransferObjectType(exposedEntity).withActorType(actor2).build();
@@ -339,7 +357,7 @@ public class EsmAccesspoint2UiApplicationTest {
         useActorType(actor3).withAccesses(exposedRelationMultiple2).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(Arrays.asList(string, exposedEntity, exposedEntity2, actor, actor2, actor3))
+                .withElements(Arrays.asList(string, bool, exposedEntity, exposedEntity2, actor, actor2, actor3))
                 .withAnnotations(dashboardAnnotation)
                 .build();
 
