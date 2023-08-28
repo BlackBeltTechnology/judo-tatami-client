@@ -74,6 +74,11 @@ rule MenuItemGroup
             t.label = s.getUiLabel();
         }
 
-        s.eContainer.equivalent("NavigationController").items.add(t);
-        t.~pos = s.eContainer.getMenuItems().indexOf(s);
+        if (s.menuGroup.isDefined()) {
+            s.menuGroup.equivalent("MenuItemGroup").items.add(t);
+            t.~pos = s.menuGroup.getMenuItems().indexOf(s);
+        } else {
+            s.eContainer.equivalent("NavigationController").items.add(t);
+            t.~pos = s.eContainer.getMenuItems().indexOf(s);
+        }
 }
