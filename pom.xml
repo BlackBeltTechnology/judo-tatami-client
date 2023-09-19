@@ -15,7 +15,7 @@
             <email>jozsef.borcsok@blackbelt.hu</email>
             <url>https://bitbucket.org/borcsokj</url>
             <organization>BlackBelt Technology</organization>
-            <organizationUrl>http://www.blackbelt.hu</organizationUrl>
+            <organizationUrl>https://www.blackbelt.hu</organizationUrl>
         </developer>
 
         <developer>
@@ -24,7 +24,16 @@
             <email>robert.csakany@blackbelt.hu</email>
             <url>https://github.com/robertcsakany</url>
             <organization>BlackBelt Technology</organization>
-            <organizationUrl>http://www.blackbelt.hu</organizationUrl>
+            <organizationUrl>https://www.blackbelt.hu</organizationUrl>
+        </developer>
+
+        <developer>
+            <id>noherczeg</id>
+            <name>Norbert Herczeg</name>
+            <email>norbert.herczeg@blackbelt.hu</email>
+            <url>https://github.com/noherczeg</url>
+            <organization>BlackBelt Technology</organization>
+            <organizationUrl>https://www.blackbelt.hu</organizationUrl>
         </developer>
     </developers>
 
@@ -53,9 +62,8 @@
         <epsilon-runtime-version>1.5.1.20230914_115155_8ab2f00c_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20230914_115828_ffaafa18_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20230914_115818_0769fb6c_develop</judo-meta-ui-version>
-        <judo-tatami-version>1.1.0.20230914_121819_7c96f33f_develop</judo-tatami-version>
+        <judo-meta-esm-version>1.2.0-SNAPSHOT</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0-SNAPSHOT</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20230914_115356_5eff08c1_develop</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M7</surefire-version>
@@ -232,18 +240,6 @@
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-core</artifactId>
                 <version>${judo-tatami-core-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-workflow</artifactId>
-                <version>${judo-tatami-version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-esm-validation</artifactId>
-                <version>${judo-tatami-version}</version>
             </dependency>
 
             <dependency>

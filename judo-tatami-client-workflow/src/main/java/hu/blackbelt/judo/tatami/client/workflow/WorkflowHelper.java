@@ -30,7 +30,6 @@ import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
-import hu.blackbelt.judo.tatami.esm.validation.EsmValidationWork;
 
 import java.net.URI;
 import java.util.function.Supplier;
@@ -95,18 +94,6 @@ public class WorkflowHelper {
                 .uri(uiModel.getUri())
                 .build();
         return modelResourceSupport.getStreamOfUiApplication();
-    }
-
-    public Work createEsmValidateWork() {
-        return aNewConditionalFlow()
-                .named("Conditional when Esm model exists then Execute EsmValidation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(EsmModel.class),
-                        "Check ESM model in EsmValidate"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        new EsmValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
-                .otherwise(new NoOpWork())
-                .build();
     }
 
     public Supplier<Boolean> esm2UiOutputPredicate() {
