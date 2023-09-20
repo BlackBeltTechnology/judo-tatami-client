@@ -69,10 +69,6 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
 
         loadModels(workflowHelper, metrics, transformationContext, parameters);
 
-        Optional<Work> validateEsmWork = (parameters.getValidateModels() && verifier.verifyClassPresent(EsmModel.class)) ?
-                Optional.of(workflowHelper.createEsmValidateWork()) :
-                Optional.empty();
-
         Optional<Work> createUiWork = (parameters.getIgnoreEsm2Ui() || (workflowHelper.esm2UiOutputPredicate().get())) ?
                 Optional.empty() :
                 Optional.of(workflowHelper.createEsm2UiWork());
@@ -82,13 +78,8 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
 
         if (parameters.getRunInParallel()) {
             workflow = aNewSequentialFlow()
-                    .named("Validate ESM and execute UI transformations")
+                    .named("Execute UI transformations")
                     .execute(
-                            Optional.of(
-                                    aNewParallelFlow()
-                                            .named("Parallel Validations")
-                                            .execute(Stream.of(validateEsmWork))
-                                            .build()),
                             Optional.of(
                                     aNewParallelFlow()
                                             .named("Parallel ESM Transformations")
@@ -100,7 +91,7 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
             workflow = aNewSequentialFlow()
                     .named("Run all transformations sequentially")
                     .execute(
-                                    Stream.of(validateEsmWork, createUiWork)
+                                    Stream.of(createUiWork)
                     ).build();
         }
 

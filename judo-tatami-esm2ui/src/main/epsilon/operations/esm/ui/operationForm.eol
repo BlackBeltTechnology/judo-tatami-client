@@ -9,6 +9,10 @@ operation ESM!esm::ui::OperationForm createButtonFromOperationForm(application :
     var callAction = mapCallOperationAction(t.dataElement, page, t.label, t.icon?.name, UI!ui::ActionType#BUTTON, t.enabledBy, t.hiddenBy);
     callAction.`operation` = op.mapOperationType(application, self.getRoot().eContainer.mapClassType(application));
 
+    if (self.isBulk.isDefined()) {
+        callAction.isBulk = self.isBulk;
+    }
+
     // Deal the mapping later, to avoid endless loop
     callAction.~originalOperationForm = self;
     callAction.~application = application;

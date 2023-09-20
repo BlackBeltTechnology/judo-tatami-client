@@ -20,7 +20,6 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
@@ -547,6 +546,7 @@ public class Esm2UiOperationsTest {
                                         .withName("op1")
                                         .withOperation("op1")
                                         .withLabel("op1")
+                                        .withIsBulk(true)
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
@@ -704,6 +704,7 @@ public class Esm2UiOperationsTest {
         final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getAction().equals(callOp3.get()) && b.getDataElement().equals(uiE3Op1.get())).findAny();
         assertTrue(button3.isPresent());
         assertEquals(callOp3.get().eContainer(), button3.get().getPageDefinition());
+        assertTrue(callOp3.get().isIsBulk());
 
         final Optional<CallOperationAction> callOp4 = allUi(CallOperationAction.class).filter(o -> o.getOperation().equals(uiE3Op2.get()))
                 .findAny();
@@ -712,6 +713,7 @@ public class Esm2UiOperationsTest {
         final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getAction().equals(callOp4.get()) && b.getDataElement().equals(uiE3Op2.get())).findAny();
         assertTrue(button4.isPresent());
         assertEquals(callOp4.get().eContainer(), button4.get().getPageDefinition());
+        assertFalse(callOp4.get().isIsBulk());
 
         final Optional<CallOperationAction> callOp5 = allUi(CallOperationAction.class).filter(o -> o.getOperation().equals(uiE3Op3.get()))
                 .findAny();
