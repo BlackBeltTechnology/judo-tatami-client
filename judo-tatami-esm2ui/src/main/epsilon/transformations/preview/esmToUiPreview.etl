@@ -32,6 +32,8 @@ operation createBlankApplicationForPreview() : UI!ui::Application {
         relation.behaviours.add(b);
     }
 
+    application.theme = new UI!ui::Theme();
+
     return application;
 }
 

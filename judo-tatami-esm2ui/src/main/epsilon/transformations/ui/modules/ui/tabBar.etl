@@ -5,6 +5,13 @@ rule TabBarVisualElement
     to t: UI!ui::TabController {
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setVisualProperties(s);
+	    if (s.orientation.isDefined()) {
+           if (s.orientation == ESM!esm::ui::TabOrientation#VERTICAL) {
+              t.orientation = UI!ui::TabOrientation#VERTICAL;
+           } else {
+              t.orientation = UI!ui::TabOrientation#HORIZONTAL;
+           }
+        }
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
 	    } else {

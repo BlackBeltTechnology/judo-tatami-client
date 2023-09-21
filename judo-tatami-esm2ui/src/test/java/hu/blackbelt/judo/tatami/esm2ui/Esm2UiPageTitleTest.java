@@ -264,6 +264,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withView(
                         newTransferObjectViewBuilder()
                                 .withName("view")
+                                .withOpenInDialog(true)
                                 .withTitleFrom(TitleFrom.ATTRIBUTE)
                                 .withTitleAttribute(attribute2)
                                 .withComponents(
@@ -306,6 +307,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         assertTrue(viewPage.isPresent());
 
+        assertTrue(viewPage.get().isOpenInDialog());
         assertNull(viewPage.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getContainer().getTitleFrom());
         assertEquals("email", attribute2.getName());

@@ -20,7 +20,6 @@ package hu.blackbelt.judo.tatami.esm2ui.osgi;
  * #L%
  */
 
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
@@ -56,7 +55,7 @@ public class Esm2UiTransformationService {
                         .getEntry("/tatami/esm2ui/transformations/ui/esmToUi.etl")
                         .toURI()
                         .resolve(".");
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                     .esmModel(esmModel)
                     .applicationType(applicationType)

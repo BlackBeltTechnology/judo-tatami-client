@@ -35,6 +35,7 @@ import hu.blackbelt.judo.meta.esm.ui.Fit;
 import hu.blackbelt.judo.meta.esm.ui.Icon;
 import hu.blackbelt.judo.meta.esm.ui.Stretch;
 import hu.blackbelt.judo.meta.esm.ui.*;
+import hu.blackbelt.judo.meta.esm.ui.TabOrientation;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
@@ -212,28 +213,28 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withFrame(true)
                 .withStretch(Stretch.NONE)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph1").build())
                 .build();
 
         Group group2 = newGroupBuilder().withName("group2").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.HORIZONTAL)
                 .withFit(Fit.LOOSE)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph2").build())
                 .build();
 
         Group group3 = newGroupBuilder().withName("group3").withCol(4).withRow(6)
                 .withFrame(true)
                 .withStretch(Stretch.VERTICAL)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph3").build())
                 .build();
 
         Group group4 = newGroupBuilder().withName("group4").withCol(8).withRow(2)
                 .withFrame(false)
                 .withStretch(Stretch.BOTH)
                 .withFit(Fit.TIGHT)
-                .withComponents(newPlaceholderBuilder().withName("ph").build())
+                .withComponents(newPlaceholderBuilder().withName("ph4").build())
                 .build();
 
         //direction HORIZONTAL / VERTICAL / DEFAULT (gets the root's direction, which is horizontal if default)
@@ -1161,6 +1162,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
             .withComponents(icon, placeholder, textField).build();
 
         TabBar tabBar = newTabBarBuilder().withName("tabbar").withCol(8).withRow(10)
+                .withOrientation(TabOrientation.VERTICAL)
                 .withTabs(group1, group2, group3)
                 .build();
 
@@ -1197,6 +1199,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(8d, tabController.get().getCol());
         assertEquals(10d, tabController.get().getRow());
         assertEquals(3, tabController.get().getTabs().size());
+        assertEquals(hu.blackbelt.judo.meta.ui.TabOrientation.VERTICAL, tabController.get().getOrientation());
 
         final Optional<Flex> tab1 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab1")).findAny();
