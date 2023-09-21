@@ -48,6 +48,18 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     } else {
     	self.isInCard = component.eContainer.isInCard();
     }
+
+    if (component.enabledBy.isDefined() and not component.enabledBy.isQuery) {
+        self.enabledBy = component.enabledBy.getMember().mapAttributeType(component.enabledBy.eContainer.equivalent("ClassType"));
+    }
+
+    if (component.hiddenBy.isDefined() and not component.hiddenBy.isQuery) {
+        self.hiddenBy = component.hiddenBy.getMember().mapAttributeType(component.hiddenBy.eContainer.equivalent("ClassType"));
+    }
+
+    if (component.requiredBy.isDefined() and not component.requiredBy.isQuery) {
+        self.requiredBy = component.requiredBy.getMember().mapAttributeType(component.requiredBy.eContainer.equivalent("ClassType"));
+    }
 }
 
 

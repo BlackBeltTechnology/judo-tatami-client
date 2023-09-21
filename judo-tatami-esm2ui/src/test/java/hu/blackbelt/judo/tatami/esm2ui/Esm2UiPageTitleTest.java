@@ -265,8 +265,18 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                         newTransferObjectViewBuilder()
                                 .withName("view")
                                 .withOpenInDialog(true)
+                                .withDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.LG)
                                 .withTitleFrom(TitleFrom.ATTRIBUTE)
                                 .withTitleAttribute(attribute2)
+                                .withComponents(
+                                        newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
+                                )
+                                .build()
+                )
+                .withForm(
+                        newTransferObjectFormBuilder()
+                                .withName("form")
+                                .withDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.MD)
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
@@ -300,14 +310,18 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         EList<PageDefinition> pages = application.get().getPages();
 
-        assertEquals(2, pages.size());
+        assertEquals(3, pages.size());
 
         Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
+        Optional<PageDefinition> formPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
         Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::Dashboard::Page")).findFirst();
 
         assertTrue(viewPage.isPresent());
+        assertTrue(formPage.isPresent());
 
         assertTrue(viewPage.get().isOpenInDialog());
+        assertEquals(DialogSize.LG, viewPage.get().getDialogSize());
+        assertEquals(DialogSize.MD, formPage.get().getDialogSize());
         assertNull(viewPage.get().getLabel());
         assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getContainer().getTitleFrom());
         assertEquals("email", attribute2.getName());
