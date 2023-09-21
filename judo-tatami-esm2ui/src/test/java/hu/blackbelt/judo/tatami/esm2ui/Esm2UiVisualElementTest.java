@@ -786,6 +786,20 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withAttributes(passwordAttribute, stringAttribute1, stringAttribute2, stringAttribute3, stringAttribute4, numericAttribute, booleanAttribute, trinaryLogicAttribute)
                 .build();
         e1.setMappedEntity(e1);
+
+        OneWayRelationMember e0s = newOneWayRelationMemberBuilder()
+                .withName("e0s")
+                .withTarget(e0)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withLower(0)
+                .withUpper(1)
+                .build();
+        e0s.setBinding(e0s);
+
         e1.addGeneralization(e0);
 
         Access access1 = newAccessBuilder().withName("e1")
@@ -800,6 +814,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         DataField dataFieldTextInput = newDataFieldBuilder().withName("TextInput").withLabel(stringAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute1)).withDataFeature(stringAttribute1).withTextWidget(TextWidget.INPUT)
+                .withOnBlur(true)
                 .withTextMultiLine(false).withCol(2).withRow(4)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldText = newDataFieldBuilder().withName("Text").withLabel(stringAttribute2.getName().toUpperCase())
@@ -844,6 +859,20 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withLabel("operation")
                 .withRow(1).withCol(2).withFit(Fit.LOOSE).withStretch(Stretch.NONE)
                 .build();
+        TabularReferenceField tabular1 = newTabularReferenceFieldBuilder()
+                .withName("link")
+                .withLabel("Link E0")
+                .withOnBlur(true)
+                .withTargetDefinedTabular(false)
+                .withRelationFeature(e0s)
+                .withColumns(
+                        newDataColumnBuilder()
+                                .withName(enumerationAttribute1.getName())
+                                .withLabel(enumerationAttribute1.getName())
+                                .withDataFeature(enumerationAttribute1)
+                                .build()
+                )
+                .build();
 
         Divider divider = newDividerBuilder().withName("divider").withCustomImplementation(true).withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         Icon icon = newIconBuilder().withName("icon").withCol(2).withRow(2).withIconName("basket").withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -851,12 +880,12 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         TextField textField = newTextFieldBuilder().withName("textField").withText("hello").withCol(3).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
         Group group = newGroupBuilder().withName("group").withCol(12).withRow(1).withFrame(true).withCustomImplementation(true).withComponents(textField, placeholder).build();
 
-        useEntityType(e1).withView(
+        useEntityType(e1).withRelations(e0s).withView(
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldSwitch, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
-                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group)
+                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1)
                         .build()
                 ).build();
 
@@ -885,6 +914,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final Optional<Formatted> uiText1 = flexFromView.getChildren().stream().filter(c -> c instanceof Formatted)
                 .map(f -> (Formatted) f).filter(f -> f.getName().equals(dataFieldText.getName())).findAny();
         assertTrue(uiText1.isPresent());
+        assertNull(uiText1.get().getOnBlur());
         assertEquals(2d, uiText1.get().getCol());
         assertEquals(4d, uiText1.get().getRow());
         assertEquals(string.getName(), uiText1.get().getAttributeType().getDataType().getName());
@@ -908,6 +938,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final Optional<TextInput> uiText3 = flexFromView.getChildren().stream().filter(c -> c instanceof TextInput)
                 .map(f -> (TextInput) f).filter(f -> f.getName().equals(dataFieldTextInput.getName())).findAny();
         assertTrue(uiText3.isPresent());
+        assertTrue(uiText3.get().getOnBlur());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());
         assertEquals(string.getName(), uiText3.get().getAttributeType().getDataType().getName());
@@ -915,6 +946,11 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(uiE1.get(), uiText3.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText3.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.NONE, uiText3.get().getStretch());
+
+        final Optional<Link> uiLink = ((Flex) flexFromViewOpt.get()).getChildren().stream().filter(c -> c instanceof Link)
+                .map(f -> (Link) f).filter(f -> f.getName().equals("link")).findAny();
+        assertTrue(uiLink.isPresent());
+        assertTrue(uiLink.get().getOnBlur());
 
         final Optional<TextArea> uiText4 = flexFromView.getChildren().stream().filter(c -> c instanceof TextArea)
                 .map(f -> (TextArea) f).filter(f -> f.getName().equals(dataFieldTextAreaInput.getName())).findAny();

@@ -8,6 +8,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         self.customImplementation = component.customImplementation;
     }
 
+    if (component.onBlur.isDefined() and component.onBlur == true) {
+        self.onBlur = true;
+    }
+
     if ((self.isKindOf(UI!ui::Button) or
             self.isKindOf(UI!ui::BinaryTypeInput) or
             self.isKindOf(UI!ui::ButtonGroup) or
