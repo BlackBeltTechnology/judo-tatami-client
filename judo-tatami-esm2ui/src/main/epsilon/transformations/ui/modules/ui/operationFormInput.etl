@@ -16,6 +16,7 @@ rule OperationUnmappedInputPageDefinition
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.dialogSize = op.input.target.form?.dialogSize?.asUiDialogSize();
 	    t.label = op.input.target.form.label;
 	    
 	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));

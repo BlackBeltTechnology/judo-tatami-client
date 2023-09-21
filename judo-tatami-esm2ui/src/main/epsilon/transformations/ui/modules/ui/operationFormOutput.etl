@@ -19,6 +19,7 @@ rule OperationOutputPageDefinition
 	    t.label = op.output.target.view.label;
 
 	    t.openInDialog = op.output.target.view.openInDialog;
+	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
 	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
         

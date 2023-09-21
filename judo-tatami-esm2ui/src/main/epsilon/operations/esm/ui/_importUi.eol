@@ -6,3 +6,4 @@ import "tabularReferenceField.eol";
 import "dataColumn.eol";
 
 import "operationForm.eol";
+import "dialogSize.eol";
