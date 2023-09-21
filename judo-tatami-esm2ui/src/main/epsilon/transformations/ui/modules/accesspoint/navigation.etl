@@ -22,6 +22,10 @@ rule AccessMenuNavigationItem
 	        t.icon = s.equivalent("VisualElementIcon");
         }
 
+        if (s.hiddenBy.isDefined()) {
+            t.hiddenBy = s.hiddenBy.name;
+        }
+
         //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
             t.label = s.getUiLabel();
@@ -67,6 +71,10 @@ rule MenuItemGroup
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
         t.label = s.label;
         t.createIconForLabeledElement(s.iconName);
+
+        if (s.hiddenBy.isDefined()) {
+            t.hiddenBy = s.hiddenBy.name;
+        }
 
         //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
