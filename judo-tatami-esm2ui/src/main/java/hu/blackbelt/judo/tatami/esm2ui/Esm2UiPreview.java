@@ -26,23 +26,17 @@ import com.fasterxml.jackson.databind.*;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
-import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.data.AttributeType;
-import hu.blackbelt.judo.meta.ui.data.DataElement;
-import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMIResource;
 import org.eclipse.emfcloud.jackson.module.EMFModule;
 import org.eclipse.emfcloud.jackson.resource.JsonUuidResource;
@@ -52,7 +46,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
@@ -73,9 +66,11 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               uiModel, log,
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               uiModel, bufferedLog,
                                                calculateEsm2UiPreviewTransformationScriptURI());
+        }
     }
 
     /**
@@ -88,7 +83,7 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, Logger log) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, BufferedSlf4jLogger log) throws Exception {
         return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
     }
 
@@ -103,8 +98,10 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, URI scriptDir) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               uiModel, log, scriptDir);
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               uiModel, bufferedLog, scriptDir);
+        }
     }
 
     /**
@@ -118,7 +115,7 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns,
-            UiModel uiModel, Logger log, URI scriptDir) throws Exception {
+            UiModel uiModel, BufferedSlf4jLogger log, URI scriptDir) throws Exception {
 
         Set<PageDefinition> previewPage = new HashSet<>();
 

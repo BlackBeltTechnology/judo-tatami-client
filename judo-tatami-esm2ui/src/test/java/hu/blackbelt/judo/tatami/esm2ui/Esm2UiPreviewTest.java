@@ -20,48 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.judo.meta.esm.accesspoint.Access;
-import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.ui.*;
-import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.notify.Notifier;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.junit.jupiter.api.*;
-
-import java.io.*;
-import java.lang.Class;
-import java.util.*;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newAccessBuilder;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiPreview.executeEsm2UiTransformation;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
 public class Esm2UiPreviewTest extends AbstractModelTest {
@@ -74,7 +33,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
     private void validateEsmTestModel() throws Exception {
         log.info(esmModel.getDiagnosticsAsString());
         assertTrue(esmModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
         }
     }
@@ -82,7 +41,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
     private void validateUiTestModel() throws Exception {
         log.info(uiModel.getDiagnosticsAsString());
         assertTrue(uiModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
         }
     }
@@ -93,7 +52,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
 
         validateEsmTestModel();
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getViewForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getViewForTest().getName());
@@ -110,7 +69,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
 
         validateEsmTestModel();
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getFormForTest().getName());
@@ -128,7 +87,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
 
         validateEsmTestModel();
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getTableForTest().getName());
@@ -154,7 +113,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
                 .map(e -> (TransferObjectView) e).filter(v -> v.getName().equals("InternationalOrderInfoView")).findAny();
 
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
@@ -176,7 +135,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
                 .map(e -> (TransferObjectForm) e).filter(v -> v.getName().equals("InternationalOrderInfoForm")).findAny();
 
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
@@ -198,7 +157,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
                 .map(e -> (TransferObjectTable) e).filter(v -> v.getName().equals("InternationalOrderInfoTable")).findAny();
 
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
@@ -272,7 +231,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         validateEsmTestModel();
 
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view, "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());

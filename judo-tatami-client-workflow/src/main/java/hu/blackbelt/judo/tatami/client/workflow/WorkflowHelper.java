@@ -63,9 +63,7 @@ public class WorkflowHelper {
         if (esmModel == null && esmModelSourceURI == null) {
             return;
         }
-        transformationContext.put(ofNullable(esmModel).orElseGet(ThrowingSupplier.sneaky(
-        		() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
-        				.validateModel(false)
+        transformationContext.put(ofNullable(esmModel).orElseGet(ThrowingSupplier.sneaky(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
@@ -82,8 +80,7 @@ public class WorkflowHelper {
         }
         transformationContext.put(ofNullable(uiModel).orElseGet(ThrowingSupplier.sneaky(
                 () -> UiModel.loadUiModel(uiLoadArgumentsBuilder()
-                        .validateModel(false)
-                		.inputStream(
+                        .inputStream(
                                 of(uiModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("uiModel or uiModelSourceURI have to be defined"))
                                         .toURL().openStream())
@@ -121,17 +118,4 @@ public class WorkflowHelper {
                 .otherwise(new NoOpWork())
                 .build();
     }
-    
-    public Work createUiValidateWork() {
-        return aNewConditionalFlow()
-                .named("Conditional when UI model exists then Execute UiValidation")
-                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class),
-                        "Check UI model in UiValidate"))
-                .when(WorkReportPredicate.COMPLETED)
-                .then(
-                        new UiValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
-                .otherwise(new NoOpWork())
-                .build();
-    }
-
 }

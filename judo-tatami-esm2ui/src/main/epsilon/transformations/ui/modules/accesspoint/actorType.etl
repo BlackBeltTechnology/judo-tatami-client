@@ -27,6 +27,29 @@ rule Application
 	    if (s.principal.isDefined()) {
 	    	t.principal = s.principal.equivalent("ClassType");
 	    }
+
+	    var theme = new UI!ui::Theme();
+
+        if (s.textPrimaryColor.isDefined()) {
+            theme.textPrimaryColor = s.textPrimaryColor;
+        }
+        if (s.textSecondaryColor.isDefined()) {
+            theme.textSecondaryColor = s.textSecondaryColor;
+        }
+        if (s.primaryColor.isDefined()) {
+            theme.primaryColor = s.primaryColor;
+        }
+        if (s.subtitleColor.isDefined()) {
+            theme.subtitleColor = s.subtitleColor;
+        }
+        if (s.secondaryColor.isDefined()) {
+            theme.secondaryColor = s.secondaryColor;
+        }
+        if (s.backgroundColor.isDefined()) {
+            theme.backgroundColor = s.backgroundColor;
+        }
+
+        t.theme = theme;
 }
 
 rule Actor

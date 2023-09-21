@@ -12,7 +12,7 @@ rule RelationFeatureView
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");
-        
+	    t.openInDialog = s.target.view.openInDialog;
         
     	t.actions.add(s.equivalent("RelationFeatureViewBackAction"));
 		if (s.isRefreshSupported()) {
