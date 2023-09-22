@@ -36,6 +36,9 @@ import hu.blackbelt.judo.meta.ui.data.*;
 import org.junit.jupiter.api.*;
 
 
+import java.util.List;
+import java.util.Optional;
+
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
@@ -589,6 +592,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         .withName("op1")
                                         .withOperation("op1")
                                         .withLabel("op1")
+                                        .withIsBulk(true)
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
@@ -669,24 +673,17 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(3, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
 
-        
-        /*
-         * //!!!!
-         * 
-         */
-
-        /*
         final PageDefinition e2op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page"))
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
                 .findAny().orElseThrow();
-        assertTrue(e2op1InputPage.getDataElement() instanceof OperationParameterType);
-        OperationParameterType param1 = (OperationParameterType) e2op1InputPage.getDataElement();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
+        OperationParameterType param1 = ((OperationType) e2op1InputPage.getDataElement()).getInput();
         assertEquals(uiE2Op1.getInput(), param1);
         assertTrue(param1.isIsCollection());
         assertTrue(param1.isIsOptional());
 
         final PageDefinition e2op2OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page"))
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
                 .findAny().orElseThrow();
         assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
         OperationParameterType param2 = (OperationParameterType) e2op2OutputPage.getDataElement();
@@ -695,16 +692,16 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param2.isIsOptional());
 
         final PageDefinition e3op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Input::Table::Page"))
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
                 .findAny().orElseThrow();
-        assertTrue(e2op1InputPage.getDataElement() instanceof OperationParameterType);
-        OperationParameterType param3 = (OperationParameterType) e3op1InputPage.getDataElement();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
+        OperationParameterType param3 = ((OperationType) e3op1InputPage.getDataElement()).getInput();
         assertEquals(uiE3Op1.getInput(), param3);
         assertTrue(param3.isIsCollection());
         assertTrue(param3.isIsOptional());
 
         final PageDefinition e3op2OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View::Page"))
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
                 .findAny().orElseThrow();
         assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
         OperationParameterType param4 = (OperationParameterType) e3op2OutputPage.getDataElement();
@@ -713,71 +710,64 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(param4.isIsOptional());
 
         final PageDefinition e3op3InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Input::Table::Page"))
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Relation::Table::CallSelector"))
                 .findAny().orElseThrow();
-        assertTrue(e3op3InputPage.getDataElement() instanceof OperationParameterType);
-        OperationParameterType param5 = (OperationParameterType) e3op3InputPage.getDataElement();
+        assertTrue(e3op3InputPage.getDataElement() instanceof OperationType);
+        OperationParameterType param5 = ((OperationType) e3op3InputPage.getDataElement()).getInput();
         assertEquals(uiE3Op3.getInput(), param5);
         assertFalse(param5.isIsCollection());
         assertFalse(param5.isIsOptional());
 
         final PageDefinition e3op3OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View::Page"))
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View"))
                 .findAny().orElseThrow();
         assertTrue(e3op3OutputPage.getDataElement() instanceof OperationParameterType);
         OperationParameterType param6 = (OperationParameterType) e3op3OutputPage.getDataElement();
         assertEquals(uiE3Op3.getOutput(), param6);
         assertTrue(param6.isIsCollection());
         assertTrue(param6.isIsOptional());
-		*/
 
-        
-        /*
-         * //!!!!
-         * 
-         */
-        /*
-        final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1))
-                .findAny().orElseThrow();
+        final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1)).findFirst();
         assertTrue(callOp1.isPresent());
-        assertEquals(e2op1InputPage, callOp1.getInputParameterPage());
-        final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1) && b.getDataElement().equals(uiE2Op1)).findAny().orElseThrow();
+        List<Action> actions = allUi(Action.class).toList();
+        assertEquals(e2op1InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp1.get())).findFirst().get().getTargetPageDefinition());
+        final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1.get()) && b.getDataElement().equals(uiE2Op1)).findAny();
         assertTrue(button1.isPresent());
-//        assertEquals(callOp1.eContainer(), button1.getPageDefinition());
+        assertEquals(callOp1.get().eContainer(), button1.get().getPageContainer());
 
-        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2))
-                .findAny().orElseThrow();
-        assertTrue(callOp2.isPresent());
-        assertEquals(e2op2OutputPage, callOp2.getOutputParameterPage());
-        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2) && b.getDataElement().equals(uiE2Op2)).findAny().orElseThrow();
-        assertTrue(button2.isPresent());
+//        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2))
+//                .findAny().orElseThrow();
+//        assertTrue(callOp2.isPresent());
+//        assertEquals(e2op2OutputPage, callOp2.getOutputParameterPage());
+//        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2) && b.getDataElement().equals(uiE2Op2)).findAny();
+//        assertTrue(button2.isPresent());
 //        assertEquals(callOp2.eContainer(), button2.getPageDefinition());
-
-        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1))
-                .findAny().orElseThrow();
-        assertTrue(callOp3.isPresent());
-        assertEquals(e3op1InputPage, callOp3.getInputParameterPage());
-        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3) && b.getDataElement().equals(uiE3Op1)).findAny().orElseThrow();
-        assertTrue(button3.isPresent());
+//
+//        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1))
+//                .findAny().orElseThrow();
+//        assertTrue(callOp3.isPresent());
+//        assertEquals(e3op1InputPage, callOp3.getInputParameterPage());
+//        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3) && b.getDataElement().equals(uiE3Op1)).findAny();
+//        assertTrue(button3.isPresent());
 //        assertEquals(callOp3.eContainer(), button3.getPageDefinition());
-
-        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2))
-                .findAny().orElseThrow();
-        assertTrue(callOp4.isPresent());
-        assertEquals(e3op2OutputPage, callOp4.getOutputParameterPage());
-        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4) && b.getDataElement().equals(uiE3Op2)).findAny().orElseThrow();
-        assertTrue(button4.isPresent());
+//
+//        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2))
+//                .findAny().orElseThrow();
+//        assertTrue(callOp4.isPresent());
+//        assertEquals(e3op2OutputPage, callOp4.getOutputParameterPage());
+//        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4) && b.getDataElement().equals(uiE3Op2)).findAny();
+//        assertTrue(button4.isPresent());
 //        assertEquals(callOp4.eContainer(), button4.getPageDefinition());
-
-        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3))
-                .findAny().orElseThrow();
-        assertTrue(callOp5.isPresent());
-        assertEquals(e3op3OutputPage, callOp5.getOutputParameterPage());
-        assertEquals(e3op3InputPage, callOp5.getInputParameterPage());
-        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5) && b.getDataElement().equals(uiE3Op3)).findAny().orElseThrow();
-        assertTrue(button5.isPresent());
+//
+//        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3))
+//                .findAny().orElseThrow();
+//        assertTrue(callOp5.isPresent());
+//        assertEquals(e3op3OutputPage, callOp5.getOutputParameterPage());
+//        assertEquals(e3op3InputPage, callOp5.getInputParameterPage());
+//        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5) && b.getDataElement().equals(uiE3Op3)).findAny();
+//        assertTrue(button5.isPresent());
 //        assertEquals(callOp5.eContainer(), button5.getPageDefinition());
-         */
+
     }
 
     @Test
