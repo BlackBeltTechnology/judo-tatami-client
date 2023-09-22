@@ -71,7 +71,7 @@ rule TabularReferenceFieldRelationDefinedTable
 	    t.events.add(s.equivalent("TabularReferenceTableSortActionDefinition"));
         t.events.add(s.equivalent("TabularReferenceTablePaginateActionDefinition"));
 
-	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {

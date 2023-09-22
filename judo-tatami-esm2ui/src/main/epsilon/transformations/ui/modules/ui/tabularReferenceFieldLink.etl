@@ -54,7 +54,7 @@ rule TabularReferenceFieldRelationDefinedLink
 
     	s.eContainer.uiContainer().children.add(t);
 
-	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularLink", t.getId());
 	        t.parts.add(col);
 	    }

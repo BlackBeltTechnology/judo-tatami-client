@@ -789,16 +789,15 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         OneWayRelationMember e0s = newOneWayRelationMemberBuilder()
                 .withName("e0s")
-                .withTarget(e0)
-                .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.COMPOSITION)
+                .withTargetDefinedCRUD(false)
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withLower(0)
+                .withTarget(e0)
                 .withUpper(1)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withMemberType(MemberType.STORED)
                 .build();
-        e0s.setBinding(e0s);
 
         e1.addGeneralization(e0);
 
