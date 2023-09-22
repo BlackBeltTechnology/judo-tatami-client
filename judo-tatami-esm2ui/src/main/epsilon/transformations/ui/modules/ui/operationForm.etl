@@ -61,6 +61,11 @@ rule OperationFormCallActionDefinition
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+
+    	if (s.isBulk.isDefined()) {
+            t.isBulk = s.isBulk;
+        }
+
         log.debug("OperationFormCallActionDefinition: " + t.name);    
 }
 
