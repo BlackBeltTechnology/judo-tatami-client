@@ -112,9 +112,17 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         OneWayRelationMember relation4 = newOneWayRelationMemberBuilder().withName("e3sContainment").withTargetDefinedCRUD(false)
                 .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(-1)
                 .withRelationKind(RelationKind.COMPOSITION).withMemberType(MemberType.STORED).build();
-        OneWayRelationMember relation5 = newOneWayRelationMemberBuilder().withName("e3s_singleContainment").withTargetDefinedCRUD(false)
-                .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(1)
-                .withRelationKind(RelationKind.COMPOSITION).withMemberType(MemberType.STORED).build();
+        OneWayRelationMember relation5 = newOneWayRelationMemberBuilder()
+                .withName("e3s_singleContainment")
+                .withTargetDefinedCRUD(false)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withTarget(e3)
+                .withUpper(1)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .withMemberType(MemberType.STORED)
+                .build();
         OneWayRelationMember relation6 = newOneWayRelationMemberBuilder().withName("e3s_lazy_assoc").withTargetDefinedCRUD(false)
                 .withCreateable(false).withUpdateable(false).withDeleteable(false).withTarget(e3).withUpper(-1)
                 .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
