@@ -236,10 +236,24 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .build();
         exposedEntity.setForm(exposedEntityForm);
 
-        final MenuItemAccess menu1 = newMenuItemAccessBuilder().withName("menu1").withHiddenBy(boolAttr).withAccess(exposedRelationSingle).build();
-        final MenuItemAccess menu2 = newMenuItemAccessBuilder().withName("menu2").withAccess(exposedRelationMultiple).build();
+        final MenuItemGroup level1 = newMenuItemGroupBuilder().withName("level1").build();
+        final MenuItemGroup level2 = newMenuItemGroupBuilder().withName("level2").withMenuGroup(level1).build();
+        final MenuItemGroup level3 = newMenuItemGroupBuilder().withName("level3").withMenuGroup(level2).build();
 
-        useActorType(actor).withMenuItems(menu1, menu2).build();
+        final MenuItemAccess menu1 = newMenuItemAccessBuilder()
+                .withName("menu1")
+                .withAccess(exposedRelationSingle)
+                .withMenuGroup(level3)
+                .withHiddenBy(boolAttr)
+                .build();
+
+        final MenuItemAccess menu2 = newMenuItemAccessBuilder()
+                .withName("menu2")
+                .withAccess(exposedRelationMultiple)
+                .withMenuGroup(level3)
+                .build();
+
+        useActorType(actor).withMenuItems(menu1, menu2, level1, level2, level3).build();
 
         ActorType actor2 = newActorTypeBuilder()
                 .withName("actor2")
@@ -298,9 +312,17 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         final NavigationController navigationController = allUi(NavigationController.class)
                 .findAny().orElseThrow();
         assertEquals(navigationController, application.getNavigationController());
-        assertTrue(navigationController.getItems().stream()
+        assertEquals(1, navigationController.getItems().size());
+        NavigationItem navLevel1 = navigationController.getItems().get(0);
+        assertEquals(1, navLevel1.getItems().size());
+        NavigationItem navLevel2 = navLevel1.getItems().get(0);
+        assertEquals(1, navLevel2.getItems().size());
+        NavigationItem navLevel3 = navLevel2.getItems().get(0);
+        assertEquals(2, navLevel3.getItems().size());
+
+        assertTrue(navLevel3.getItems().stream()
                 .anyMatch(item -> item.getName().equals( "actor::ExposedGraphSingle::NavigationItem")));
-        assertTrue(navigationController.getItems().stream()
+        assertTrue(navLevel3.getItems().stream()
                 .anyMatch(item -> item.getName().equals("actor::ExposedGraphMultiple::NavigationItem")));
 
         final Application application2 = allUi(Application.class).filter(a -> a.getName().equals("actor2")).findAny().orElseThrow();
