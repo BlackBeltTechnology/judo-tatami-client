@@ -47,8 +47,8 @@ rule OperationFormMappedInputSelectorCallOperationAction
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
 		if (s.getOperationReference().getMember().input.isDefined() 
-			and s.getOperationReference().getMember().input.target.isFormDefined()) {
-				t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+			and s.getOperationReference().getMember().input.target.isTableDefined()) {
+				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 		}
 
         log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
@@ -193,6 +193,8 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
     	t.label = "Call";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
+    	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
     	    	
 		if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
 			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
