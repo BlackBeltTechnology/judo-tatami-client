@@ -22,15 +22,20 @@ rule OperationOutputPageDefinition
 	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
 	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
-        
+
+        if (op.output.target.isRefreshSupported()) {
+            t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
+
+            t.onInit = s.equivalent("OperationFormOutputRefreshAction");
+        }
+
     	// t.actions.add(s.equivalent("OperationFormOutputBackAction"));
-    	// t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
-    	//if (s.isUpdateSupported()) {
-	    t.actions.add(s.equivalent("OperationFormOutputUpdateAction"));
-    	//}
-    	//if (s.isDeleteSupported()) {
-	    t.actions.add(s.equivalent("OperationFormOutputDeleteAction"));
-    	//}
+    	if (op.output.target.isUpdateSupported()) {
+	        t.actions.add(s.equivalent("OperationFormOutputUpdateAction"));
+    	}
+    	if (op.output.target.isDeleteSupported()) {
+	        t.actions.add(s.equivalent("OperationFormOutputDeleteAction"));
+    	}
     	var targetView = s.getOperationReference().getMember().output.target.view;
 
         for (operationForm in targetView.getAllOperationForms()) {
