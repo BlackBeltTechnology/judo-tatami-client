@@ -729,45 +729,45 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1)).findFirst();
         assertTrue(callOp1.isPresent());
-        List<Action> actions = allUi(Action.class).toList();
         assertEquals(e2op1InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp1.get())).findFirst().get().getTargetPageDefinition());
         final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1.get()) && b.getDataElement().equals(uiE2Op1)).findAny();
         assertTrue(button1.isPresent());
-        assertEquals(callOp1.get().eContainer(), button1.get().getPageContainer());
+        assertEquals(((Button) callOp1.get().eContainer()).getPageContainer(), button1.get().getPageContainer());
 
-//        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2))
-//                .findAny().orElseThrow();
-//        assertTrue(callOp2.isPresent());
-//        assertEquals(e2op2OutputPage, callOp2.getOutputParameterPage());
-//        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2) && b.getDataElement().equals(uiE2Op2)).findAny();
-//        assertTrue(button2.isPresent());
-//        assertEquals(callOp2.eContainer(), button2.getPageDefinition());
-//
-//        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1))
-//                .findAny().orElseThrow();
-//        assertTrue(callOp3.isPresent());
-//        assertEquals(e3op1InputPage, callOp3.getInputParameterPage());
-//        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3) && b.getDataElement().equals(uiE3Op1)).findAny();
-//        assertTrue(button3.isPresent());
-//        assertEquals(callOp3.eContainer(), button3.getPageDefinition());
-//
-//        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2))
-//                .findAny().orElseThrow();
-//        assertTrue(callOp4.isPresent());
-//        assertEquals(e3op2OutputPage, callOp4.getOutputParameterPage());
-//        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4) && b.getDataElement().equals(uiE3Op2)).findAny();
-//        assertTrue(button4.isPresent());
-//        assertEquals(callOp4.eContainer(), button4.getPageDefinition());
-//
-//        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3))
-//                .findAny().orElseThrow();
-//        assertTrue(callOp5.isPresent());
-//        assertEquals(e3op3OutputPage, callOp5.getOutputParameterPage());
-//        assertEquals(e3op3InputPage, callOp5.getInputParameterPage());
-//        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5) && b.getDataElement().equals(uiE3Op3)).findAny();
-//        assertTrue(button5.isPresent());
-//        assertEquals(callOp5.eContainer(), button5.getPageDefinition());
+        final Optional<CallOperationActionDefinition> callOp2 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op2)).findFirst();
+        assertTrue(callOp2.isPresent());
+        assertEquals(e2op2OutputPage, application.getPages().stream()
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow());
+        final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2.get()) && b.getDataElement().equals(uiE2Op2)).findAny();
+        assertTrue(button2.isPresent());
+        assertEquals(((Button) callOp2.get().eContainer()).getPageContainer(), button2.get().getPageContainer());
 
+        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1)).findAny();
+        assertTrue(callOp3.isPresent());
+        assertEquals(e3op1InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp3.get())).findFirst().get().getTargetPageDefinition());
+        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3.get()) && b.getDataElement().equals(uiE3Op1)).findAny();
+        assertTrue(button3.isPresent());
+        assertEquals(((Button) callOp3.get().eContainer()).getPageContainer(), button3.get().getPageContainer());
+
+        final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2)).findAny();
+        assertTrue(callOp4.isPresent());
+        assertEquals(e3op2OutputPage, application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow());
+        final Optional<Button> button4 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp4.get()) && b.getDataElement().equals(uiE3Op2)).findAny();
+        assertTrue(button4.isPresent());
+        assertEquals(((Button) callOp4.get().eContainer()).getPageContainer(), button4.get().getPageContainer());
+
+        final Optional<CallOperationActionDefinition> callOp5 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op3)).findAny();
+        assertTrue(callOp5.isPresent());
+        assertEquals(e3op3OutputPage, application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View"))
+                .findAny().orElseThrow());
+        assertEquals(e3op3InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp5.get())).findFirst().get().getTargetPageDefinition());
+        final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5.get()) && b.getDataElement().equals(uiE3Op3)).findAny();
+        assertTrue(button5.isPresent());
+        assertEquals(((Button) callOp5.get().eContainer()).getPageContainer(), button5.get().getPageContainer());
     }
 
     @Test
