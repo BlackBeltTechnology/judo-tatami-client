@@ -33,6 +33,8 @@ import hu.blackbelt.judo.meta.ui.data.*;
 
 import org.junit.jupiter.api.*;
 
+import java.util.Optional;
+
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
@@ -259,47 +261,41 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         		.filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3")).findAny().orElseThrow();
 
-        /*
-         * //!!!!
-         * 
-         */
-        /*
         final PageDefinition e2op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Input::Table")).findAny().orElseThrow();
-        assertTrue(e2op1InputPage.isPresent());
-        assertTrue(e2op1InputPage.getDataElement() instanceof OperationParameterType);
-        assertTrue(e2op1InputPage.getDataElement().eContainer().eContainer().equals(uiE2));
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e2op1InputPage.getDataElement().eContainer().equals(uiE2));
 
         final PageDefinition e2op2OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View")).findAny().orElseThrow();
-        assertTrue(e2op2OutputPage.isPresent());
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow();
         assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e2op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE2));
 
         final PageDefinition e3op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Input::Table")).findAny().orElseThrow();
-        assertTrue(e3op1InputPage.isPresent());
-        assertTrue(e3op1InputPage.getDataElement() instanceof OperationParameterType);
-        assertTrue(e3op1InputPage.getDataElement().eContainer().eContainer().equals(uiE3));
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e3op1InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e3op1InputPage.getDataElement().eContainer().equals(uiE3));
 
         final PageDefinition e3op2OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View")).findAny().orElseThrow();
-        assertTrue(e3op2OutputPage.isPresent());
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow();
         assertTrue(e3op2OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e3op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE3));
 
         final PageDefinition e3op3InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Input::Table")).findAny().orElseThrow();
-        assertTrue(e3op3InputPage.isPresent());
-        assertTrue(e3op3InputPage.getDataElement() instanceof OperationParameterType);
-        assertTrue(e3op3InputPage.getDataElement().eContainer().eContainer().equals(uiE3));
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e3op3InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e3op3InputPage.getDataElement().eContainer().equals(uiE3));
 
         final PageDefinition e3op3OutputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View")).findAny().orElseThrow();
-        assertTrue(e3op3OutputPage.isPresent());
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View"))
+                .findAny().orElseThrow();
         assertTrue(e3op3OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e3op3OutputPage.getDataElement().eContainer().eContainer().equals(uiE3));
-        */
     }
 
     @Test
@@ -472,34 +468,25 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(mappedOperation.getName())).findAny().orElseThrow();
         assertTrue(e1op1OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e1op1OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
-        /*
-         * //!!!!
-         * 
-         */
-        // assertTrue(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
-        // assertFalse(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+
+         assertTrue(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+         assertFalse(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
 
         final PageDefinition e1op2OutputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny().orElseThrow();
         assertTrue(e1op2OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e1op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
-        /*
-         * //!!!!
-         * 
-         */
-        // assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
-        // assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+
+        assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+        assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
 
         final PageDefinition e1op3OutputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny().orElseThrow();
         assertTrue(e1op3OutputPage.getDataElement() instanceof OperationParameterType);
         assertTrue(e1op3OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
-        /*
-         * //!!!!
-         * 
-         */
-        // assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
-        // assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+
+        assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+        assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
     }
 
     @Test
