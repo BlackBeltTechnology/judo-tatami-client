@@ -490,7 +490,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
     }
 
     @Test
-    void testCreatePageDefinitionFromReferenceTypedElement() throws Exception {
+    void testSkipPageDefinitionForMissingViewsTablesAndForms() throws Exception {
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
 
         final String MODEL_NAME = "Model";
@@ -658,16 +658,13 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         //exposed stored creatable association: view, create, table
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation1::Relation::View::Page")).findAny().isPresent());
-        //assertTrue(uiE2.getRelations().contains(rel1Page.getDataElement()) && rel1Page.getDataElement().getName().equals(relation1.getName()));
 
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation1::::Relation::Form::Page")).findAny().isPresent());
-        //assertTrue(uiE2.getRelations().contains(rel1PageCreate.getDataElement()) && rel1PageCreate.getDataElement().getName().equals(relation1.getName()));
 
         //exposed stored composition: view
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation2::Relation::View::Page")).findAny().isPresent());
-        //assertTrue(uiE2.getRelations().contains(rel2Page.getDataElement()) && rel2Page.getDataElement().getName().equals(relation2.getName()));
 
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation2::Relation::Form::Page")).findAny().isPresent());
@@ -678,7 +675,6 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         //exposed derived deletable aggregation: view
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation3::Relation::View::Page")).findAny().isPresent());
-        //assertTrue(uiE2.getRelations().contains(rel3Page.getDataElement()) && rel3Page.getDataElement().getName().equals(relation3.getName()));
 
         assertFalse(application.getPages().stream()
                 .filter(c -> c.getName().equals("E2::relation3::Relation::Form::Page")).findAny().isPresent());
