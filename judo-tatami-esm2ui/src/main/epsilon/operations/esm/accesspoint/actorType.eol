@@ -25,9 +25,7 @@ operation ESM!esm::accesspoint::ActorType getExposedTransferObjects() : Set {
 
 
 operation ESM!esm::accesspoint::ActorType collectExposed(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
-	collectedRelations.addAll(self.accesses.select(a | not a.isQuery));
-	
-    if (self.principal.isDefined()) {
+	if (self.principal.isDefined()) {
 	    collectedTransferObjects.add(self.principal);
         self.principal.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
     }

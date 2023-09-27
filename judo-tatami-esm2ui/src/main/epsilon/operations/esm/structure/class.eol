@@ -30,9 +30,7 @@ operation ESM!esm::structure::Class isGetTemplateSupported() : Boolean {
 
 @cached
 operation ESM!esm::structure::Class getExposedTransferObjects() : Set {
-    var ret = new Set();		
-    ret.addAll(self.getExposedRelations().collect(r | r.eContainer).asSet());
-    return ret;
+    return self.getExposedRelations().collect(r | r.eContainer).asSet();
 }
 
 @cached
@@ -85,8 +83,7 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
 	collectedTransferObjects.addAll(transfers);
 	collectedTransferObjects.addAll(operations
 	        .collect(o | o.faults).flatten()
-	        .collect(f | f.target));        
-	collectedOperations.addAll(operations);
+	        .collect(f | f.target));
 	
     for (relation in relations) {
         if (not collectedRelations.includes(relation)) {

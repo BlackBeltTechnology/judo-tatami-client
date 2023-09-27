@@ -21,65 +21,29 @@ package hu.blackbelt.judo.tatami.client.workflow;
  */
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel.UiValidationException;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 
-import org.eclipse.emf.common.util.URI;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
 
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.LoadArguments.uiLoadArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.client.workflow.DefaultClientWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static hu.blackbelt.judo.tatami.client.workflow.EsmTestModel.*;
-import static java.util.Optional.of;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EsmDefaultWorkflowTest {
 
     public static final String UI_MODEL = "-ui.model";
     public static final String ESM_MODEL = "-esm.model";
-    public static final String ACTOR_NAME = "-SimpleOrder__actor";
-
-    //EsmDefaultWorkflowClient defaultWorkflow;
-
-    public static final File TARGET_TEST_CLASSES = new File(FILE_LOCATION);
-
-    public static final List<String> ACTOR_LIST = new ArrayList<>(Arrays.asList("SimpleOrder::actor"));
 
     private WorkReport workReport;
-
-    //private File uiModel;
-
-
-    /*
-    @BeforeEach
-    void setUp(TestInfo testInfo) throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI("urn:" + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-esm")).build();
-        uiModel = buildUiModel().uri(URI.createURI("urn: " + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-ui")).name(getModelName()).build();
-    }
-
-    public abstract String getModelName();
-    
-    @AfterEach
-    void tearDown(TestInfo testInfo) throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().validateModel(false).file(new File(TARGET_TEST_CLASSES, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-esm.model")));
-    }
-	*/
 
     @BeforeEach
     void setUp(TestInfo testInfo) throws IOException, EsmModel.EsmValidationException, UiValidationException {
