@@ -353,7 +353,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Add";
+ 		t.name = s.fqName() + "::Add::Open";
         log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 

@@ -38,7 +38,7 @@ rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenPageActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition");
- 		t.name = s.fqName();
+ 		t.name = s.fqName() + "::Open";
         log.debug("OperationFormMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -48,7 +48,7 @@ rule OperationFormOpenPageUnmappedInputActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenPageActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition");
-    	t.name = s.fqName();
+    	t.name = s.fqName() + "::Open";
         log.debug("OperationFormOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 
