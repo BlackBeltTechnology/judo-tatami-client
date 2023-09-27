@@ -18,18 +18,6 @@ rule TransferObjectTableAddSelectorPageContainer
 
 @greedy
 @lazy
-rule TransferObjectTableAddSelectorAddActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::AddActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddActionDefinition");
- 		t.name = s.fqName() + "::Add";
-        log.debug("TransferObjectTableAddSelectorAddActionDefinition: " + t.name);
-}
-
-
-@greedy
-@lazy
 rule TransferObjectTableAddSelectorButtonGroup
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ButtonGroup { 

@@ -234,7 +234,7 @@ rule TabularReferenceTableSetSelectorOpenPageActionDefinition
     to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Set";
+ 		t.name = s.fqName() + "::Set::Open";
         log.debug("TabularReferenceTableSetSelectorOpenPageActionDefinition: " + t.name);    
 }
 

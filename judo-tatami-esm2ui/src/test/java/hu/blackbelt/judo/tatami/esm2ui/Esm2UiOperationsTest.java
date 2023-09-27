@@ -35,8 +35,6 @@ import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import org.junit.jupiter.api.*;
 
-
-import java.util.List;
 import java.util.Optional;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
@@ -181,9 +179,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page"))
                 .findAny().orElseThrow();
 
-        
-        // List<Action> actions = e1ViewPage.getActions();
-
         assertEquals(21, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
@@ -260,7 +255,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page"))
                 .findAny().orElseThrow();
 
-        //actions = e1CreatePage.getActions();
         assertEquals(3, e1CreatePage.getActions().size());
         
         assertTrue(e1CreatePage.getActions().stream()
@@ -273,21 +267,21 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .anyMatch(a -> a.getActionDefinition() instanceof GetTemplateActionDefinition
                         && a.getTargetDataElement().equals(uiAccess)));
 
-        // assertTrue(e1CreatePage.getActions().stream(
-        // 		).anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        // 				&& a.getTargetDataElement().equals(uiRelation)));
-        // assertTrue(e1CreatePage.getActions().stream()
-        // 		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        // 				&& a.getTargetDataElement().equals(uiRelation2)));
-        // assertTrue(e1CreatePage.getActions().stream()
-        // 		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        // 				&& a.getTargetDataElement().equals(uiRelation3)));
+        // no navigation from create
+        assertFalse(e1CreatePage.getActions().stream()
+                .anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition
+         				&& a.getTargetDataElement().equals(uiRelation)));
+        assertFalse(e1CreatePage.getActions().stream()
+         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition
+         				&& a.getTargetDataElement().equals(uiRelation2)));
+        assertFalse(e1CreatePage.getActions().stream()
+         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition
+         				&& a.getTargetDataElement().equals(uiRelation3)));
 
         final PageDefinition e1TablePage = application.getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page"))
                 .findAny().orElseThrow();
 
-        //actions = e1TablePage.getActions();
         assertEquals(9, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
@@ -333,20 +327,12 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiTable5.getRowActionDefinitions().stream()
         		.anyMatch(a -> a instanceof RemoveActionDefinition));
 
-        //PageContainer pageContainer =  ((Table)uiTable5).getPageContainer();
-        //PageDefinition pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable5).getPageContainer())).findAny().orElseThrow();
-       
-        //actions = uiRelation2TablePage.getActions();
-
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation2)));
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation2)));
-//        assertTrue(uiRelation2TablePage.getActions().stream()
-//        		.anyMatch(a -> a.getActionDefinition() instanceof AddActionDefinition 
-//        				&& a.getTargetDataElement().equals(uiRelation2)));
 	    assertTrue(uiRelation2TablePage.getActions().stream()
 	    		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
 	    				&& a.getTargetDataElement().equals(uiRelation2)));
@@ -369,39 +355,11 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
         		.anyMatch(a -> a instanceof FilterActionDefinition));
 
-        final PageDefinition e2TablePage = application.getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(relation.getName()))
-                .findAny().orElseThrow();
-
-        /*
-        final PageDefinition uiRelation3TablePage = e1ViewPage.getActions().stream()
-            	.filter(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3))
-            	.map(a -> a.getTargetPageDefinition())
-            	.findFirst().orElseThrow();
-        
-        final Table uiTable6 = allUi(Table.class)
-        		.filter(a -> a.getPageContainer().equals(uiRelation3TablePage.getContainer()))
-//                .filter(a -> a.getName().equals(e3.getName()) && a.getRelationType().equals(uiRelation3))
-                .findAny().orElseThrow();
-        assertEquals(2, uiTable6.getRowActionDefinitions().size());
-        assertTrue(uiTable6.getRowActionDefinitions().stream().anyMatch(a -> a instanceof OpenPageActionDefinition));
-        assertTrue(uiTable6.getRowActionDefinitions().stream().anyMatch(a -> a instanceof DeleteActionDefinition));
-		
-
-        //pageContainer =  ((Table)uiTable6).getPageContainer();
-        //pageDefinition = allUi(PageDefinition.class).filter(p -> p.getContainer().equals(((Table)uiTable6).getPageContainer())).findAny().orElseThrow();        
-        //actions = pageDefinition.getActions().stream().collect(Collectors.toList());
-
-        assertEquals(6, uiRelation3TablePage.getActions().size());
-        assertTrue(uiRelation3TablePage.getActions().stream()
-        		.anyMatch(a -> a instanceof CreateActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
-        assertTrue(uiRelation3TablePage.getActions().stream()
-        		.anyMatch(a -> a instanceof UnsetActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
-        assertTrue(uiRelation3TablePage.getActions().stream()
-        		.anyMatch(a -> a instanceof RefreshActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
-        assertTrue(uiRelation3TablePage.getActions().stream()
-        		.anyMatch(a -> a instanceof FilterActionDefinition && a.getTargetDataElement().equals(uiRelation3)));
-		*/
+        final Optional<PageDefinition> uiRelation3ViewPage = e1ViewPage.getActions().stream()
+                .filter(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3))
+                .map(a -> a.getTargetPageDefinition())
+                .findFirst();
+        assertTrue(uiRelation3ViewPage.isPresent());
     }
 
     @Test
@@ -1002,26 +960,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(c -> c.getName().equals("T1::" + relation4.getName() + "::Relation::View::Page"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation3, rel4Page.getDataElement());
-
-        //final PageDefinition rel1PageInherited = application.getPages().stream()
-        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation1.getName() + "::Relation::View::Page"))
-        //        .findAny().orElseThrow();
-        //assertEquals(uiRelation1inherited, rel1PageInherited.getDataElement());
-
-        //final PageDefinition rel3PageInherited = application.getPages().stream()
-        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::View::Page"))
-        //        .findAny().orElseThrow();
-        //assertEquals(uiRelation2inherited, rel3PageInherited.getDataElement());
-
-        //final PageDefinition rel3PageInheritedCreate = application.getPages().stream()
-        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation3.getName() + "::Relation::Form::Page"))
-        //        .findAny().orElseThrow();
-        //assertEquals(uiRelation2inherited, rel3PageInheritedCreate.getDataElement());
-
-        //final PageDefinition rel4PageInherited = application.getPages().stream()
-        //        .filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(t3) + "." + relation4.getName() + "::Relation::View::Page"))
-        //        .findAny().orElseThrow();
-        //assertEquals(uiRelation3inherited, rel4PageInherited.getDataElement());
     }
 
 }
