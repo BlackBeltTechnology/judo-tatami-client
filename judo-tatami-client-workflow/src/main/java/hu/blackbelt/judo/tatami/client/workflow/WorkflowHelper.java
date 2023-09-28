@@ -64,7 +64,6 @@ public class WorkflowHelper {
             return;
         }
         transformationContext.put(ofNullable(esmModel).orElseGet(ThrowingSupplier.sneaky(() -> EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
-                        .validateModel(false)
                         .inputStream(
                                 of(esmModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("esmModel or esmModelSourceUri have to be defined"))
@@ -81,7 +80,6 @@ public class WorkflowHelper {
         }
         transformationContext.put(ofNullable(uiModel).orElseGet(ThrowingSupplier.sneaky(
                 () -> UiModel.loadUiModel(uiLoadArgumentsBuilder()
-                        .validateModel(false)
                         .inputStream(
                                 of(uiModelSourceURI).orElseThrow(() ->
                                         new IllegalArgumentException("uiModel or uiModelSourceURI have to be defined"))

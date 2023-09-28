@@ -12,7 +12,7 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
 	if (self.isUndefined()) {
 	    	throw "Transformation called in empty object: " + id + " / " + discriminator + " Transformation: " + transformation;		
 	}
-	var targetId = id + "/(discriminator:" + discriminator + ")";
+	var targetId = id + "/(discriminator/" + discriminator + ")";
     var r = actorType.equivalent("Application").eResource;
 
 	var f = __cacheMap.get(targetId);
