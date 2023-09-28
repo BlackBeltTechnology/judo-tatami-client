@@ -1,185 +1,62 @@
 @cached
 operation ESM!esm::structure::ReferenceTypedElement fqName() {
-    return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
+    return self.eContainer.namespaceElementFqName() + "::" + self.name;    
 }
 
-operation ESM!esm::structure::ReferenceTypedElement mapViewPage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#VIEW);
-    if (page.isDefined()) {
-        return page;
-    } else {
-        return self.createViewPage(application, target);
-    }
-}
-
-operation ESM!esm::structure::ReferenceTypedElement createViewPage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-
-    log.debug("Create page for relation for view: " + target.name + " (relation: " + self.fqName() + ")");
-
-    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
-    page.~application = application;
-    page.~originalRelation = self;
-
-    application.pages.add(page);
-
-    page.name = self.fqName().anchor("View");
-    page.pageType = UI!ui::PageType#VIEW;
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-
-    page.label = target.view.label;
-    page.createIconForLabeledElement(target.view.iconName);
-
-    page.openInDialog = target.view.openInDialog;
-    page.dialogSize = target.view?.dialogSize?.asUiDialogSize();
-    
-    if (target.view.titleFrom == null or target.view.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
-        page.titleFrom = UI!ui::TitleFrom#LABEL;
-    } else {
-        page.titleFrom = UI!ui::TitleFrom#ATTRIBUTE;
-    }
-
-    if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
-        page.titleAttribute = target.view.titleAttribute.getMember().mapAttributeType(application, target.view.titleAttribute.eContainer.mapClassType(application));
-    }
-
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.transferPageName = target.name + "View";
-    pageContainer.transferPageType = UI!ui::PageType#VIEW;
-    pageContainer.setTransferPackageNameTokens(target);
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    pageContainer.children.add(target.view.map(application, page));
-
-    return page;
-}
-
-operation ESM!esm::structure::ReferenceTypedElement mapCreatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#CREATE);
-    if (page.isDefined()) {
-        return page;
-    } else {
-        return self.createCreatePage(application, target);
-    }
-}
-
-operation ESM!esm::structure::ReferenceTypedElement createCreatePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-
-    log.debug("Create page for relation for create: " + target.name + " (relation: " + self.fqName() + ")");
-
-    var page : UI!ui::PageDefinition = new UI!ui::PageDefinition();
-    page.~application = application;
-    page.~originalRelation = self;
-
-    application.pages.add(page);
-
-    page.name = self.fqName().anchor("Create");
-    page.pageType = UI!ui::PageType#CREATE;
-    page.dataElement = self.mapRelationType(application, self.eContainer.mapClassType(application));
-
-    page.label = target.form.label;
-    page.titleFrom = UI!ui::TitleFrom#LABEL;
-    page.createIconForLabeledElement(target.form.iconName);
-
-    page.dialogSize = target.form?.dialogSize?.asUiDialogSize();
-
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.transferPageName = target.name + "Form";
-    pageContainer.transferPageType = UI!ui::PageType#CREATE;
-    pageContainer.setTransferPackageNameTokens(target);
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    pageContainer.children.add(target.form.map(application, page));
-    return page;
-}
-
-operation ESM!esm::structure::ReferenceTypedElement mapTablePage(application : UI!ui::Application, target : ESM!esm::structure::TransferObjectType) : UI!ui::PageDefinition {
-    var page = application.pages.selectOne(p | p.~originalRelation == self and p.pageType == UI!ui::PageType#TABLE);
-    if (page.isDefined()) {
-        return page;
-    }
-
-    log.debug("Create page for relation for table: " + target.name + " (relation: " + self.fqName() + ")");
-
-    page = new UI!ui::PageDefinition();
-    page.~application = application;
-    page.~originalRelation = self;
-
-    application.pages.add(page);
-
-    page.name = self.fqName().anchor("Table");
-    page.pageType = UI!ui::PageType#TABLE;
-    var relation = self.mapRelationType(application, self.eContainer.mapClassType(application));
-    page.dataElement = relation;
-
-    page.label = target.table.label;
-    page.titleFrom = UI!ui::TitleFrom#LABEL;
-    page.createIconForLabeledElement(target.table.iconName);
-
-    var pageContainer = new UI!ui::PageContainer();
-    pageContainer.transferPageName = target.name + "Table";
-    pageContainer.transferPageType = UI!ui::PageType#TABLE;
-    pageContainer.setTransferPackageNameTokens(target);
-    pageContainer.layoutType = application.layoutTypes.first;
-    pageContainer.name = "default";
-    pageContainer.direction = UI!Axis#VERTICAL;
-    pageContainer.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    pageContainer.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    pageContainer.col = applicationColumns.asReal();
-    page.containers.add(pageContainer);
-
-    var flex = new UI!ui::Flex();
-    flex.name = self.name;
-    flex.direction = UI!Axis#VERTICAL;
-    flex.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    flex.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    flex.col = applicationColumns.asReal();
-    pageContainer.children.add(flex);
-
-    if (target.isTableDefined()) {
-        var table = target.table.createTableFromTransferObjectTable(application, relation, page);
-        flex.children.add(table);
-    }
-
-    return page;
-}
-
+@cached
 operation ESM!esm::structure::ReferenceTypedElement isRefreshSupported() : Boolean {
     return self.target.mapping.isDefined();
 }
 
-operation ESM!esm::accesspoint::Access isUpdateSupported() : Boolean {
-    return self.target.mapping.isDefined() and self.isUpdateAllowed();
-}
-
+@cached
 operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() : Boolean {
     return self.isUpdateSupported();
 }
 
-operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined()
-        and self.isDeleteAllowed()
-        and (self.lower < self.upper or self.upper == -1);
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isCreateSupported() : Boolean {
+    return esmUtils.isCreateSupported(self);
 }
 
-operation ESM!esm::structure::RelationFeature isUpdateSupported() : Boolean {
-    return self.target.mapping.isDefined() and self.isUpdateAllowed() and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isValidateCreateSupported() : Boolean {
+    return esmUtils.isValidateCreateSupported(self);
 }
 
-operation ESM!esm::structure::RelationFeature isDeleteSupported() : Boolean {
-    return self.target.mapping.isDefined()
-        and self.isDeleteAllowed()
-        and (self.lower < self.upper or self.upper == -1)
-        and self.memberType <> ESM!esm::structure::MemberType#TRANSIENT;
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isListSupported() : Boolean {
+    return esmUtils.isListSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isOrderSupported() : Boolean {
+    return self.target.mapping.isDefined() and
+            self.target.getAllAttributes().exists(a |
+	                    a.memberType <> ESM!MemberType#TRANSIENT and
+	                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+	                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+	                    (a.dataType.isKindOf(ESM!StringType) or
+	                        a.dataType.isKindOf(ESM!NumericType) or
+	                        a.dataType.isKindOf(ESM!DateType) or
+	                        a.dataType.isKindOf(ESM!TimestampType) or
+	                        a.dataType.isKindOf(ESM!TimeType) or
+                            a.dataType.isKindOf(ESM!BooleanType)));
+}
+
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isFilterSupported() : Boolean {
+    return self.target.mapping.isDefined() and
+            self.target.getAllAttributes().exists(a |
+	                    a.memberType <> ESM!MemberType#TRANSIENT and
+	                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+	                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+	                    (a.dataType.isKindOf(ESM!StringType) or
+	                        a.dataType.isKindOf(ESM!NumericType) or
+	                        a.dataType.isKindOf(ESM!BooleanType) or
+	                        a.dataType.isKindOf(ESM!DateType) or
+	                        a.dataType.isKindOf(ESM!EnumerationType) or
+	                        a.dataType.isKindOf(ESM!TimestampType) or
+	                        a.dataType.isKindOf(ESM!TimeType) or
+                            a.dataType.isKindOf(ESM!BooleanType) or
+                            a.dataType.isKindOf(ESM!EnumerationType)));
 }
