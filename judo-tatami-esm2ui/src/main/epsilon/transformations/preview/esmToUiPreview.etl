@@ -15,6 +15,7 @@ operation createBlankApplicationForPreview() : UI!ui::Application {
 
     dashboardForPreview.container = pageContainerForPreview;
 
+    application.modelName = previewElement.getName().anchor("preview","model");
     application.name = previewElement.getName().anchor("preview","application");
     application.navigationController = new UI!ui::NavigationController();
     application.navigationController.name = previewElement.getName().anchor("preview","navigationController");
