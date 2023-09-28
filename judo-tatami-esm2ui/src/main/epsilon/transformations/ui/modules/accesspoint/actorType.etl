@@ -11,6 +11,7 @@ rule Application
         t.version = esmUtils.getModel(s).version;
 
         t.name = s.fqName();
+        t.modelName = s.eContainer.name;
         t.navigationController = s.equivalent("NavigationController");
         
         t.actor = s.equivalent("Actor");

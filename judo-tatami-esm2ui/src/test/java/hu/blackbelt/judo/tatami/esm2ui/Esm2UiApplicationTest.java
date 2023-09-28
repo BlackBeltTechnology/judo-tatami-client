@@ -73,5 +73,28 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
 
         assertEquals(application.get().getLogo(), "yolo.png");
     }
+
+    @Test
+    void testActorApplicationModelName() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        assertEquals(application.get().getModelName(), MODEL_NAME);
+    }
     
 }
