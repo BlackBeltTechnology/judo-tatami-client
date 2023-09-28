@@ -52,6 +52,9 @@ rule OperationUnmappedGetTemplateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
         t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
+        var op = s.getOperationReference().getMember();
+        var targetClass = s.getTransferObjectType().equivalent("ClassType");
+        var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
         t.targetDataElement = uiOp;
 
