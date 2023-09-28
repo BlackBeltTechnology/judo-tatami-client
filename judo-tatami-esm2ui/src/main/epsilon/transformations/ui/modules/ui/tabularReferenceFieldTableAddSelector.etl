@@ -20,6 +20,9 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
 
     	t.onInit = s.equivalent("TabularReferenceFieldTableAddSelectorRefreshAction");
 
+    	t.openInDialog = true;
+    	t.dialogSize = UI!ui::DialogSize#MD;
+
 		t.label = s.relationFeature.getMember().target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorPageDefinition");
         log.debug("TabularReferenceFieldTableAddSelectorPageDefinition [" + t.name + "]");	    

@@ -19,6 +19,9 @@ rule RelationFeatureTableAddSelectorPageDefinition
 
     	t.onInit = s.equivalent("RelationFeatureTableAddSelectorRefreshAction");
 
+    	t.openInDialog = true;
+    	t.dialogSize = UI!ui::DialogSize#MD;
+
 		t.label = s.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorPageDefinition");
         log.debug("RelationFeatureTableAddSelectorPageDefinition [" + t.name + "]");	    
