@@ -27,6 +27,9 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 
     	t.onInit = s.equivalent("OperationFormMappedInputSelectorRefreshAction");
 
+    	t.openInDialog = true;
+    	t.dialogSize = UI!ui::DialogSize#MD;
+
 		t.label = op.input.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
         log.debug("OperationFormMappedInputSelectorCallOperationPageDefinition [" + t.name + "]");
