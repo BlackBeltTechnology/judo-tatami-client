@@ -13,9 +13,7 @@ rule AccessTablePageDefinition
 	    
 
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
-    	t.actions.add(s.equivalent("AccessTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableRefreshAction"));
-    	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
         t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
 
         t.onInit = s.equivalent("AccessTableRefreshAction");
@@ -60,19 +58,6 @@ rule AccessTableTableRefreshAction
 
 @lazy
 @greedy
-rule AccessTableTableFilterAction
-    transform s: ESM!esm::accesspoint::Access
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableFilterAction");
- 		t.name = s.fqName() + "::Table::Filter";
-        t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
-        log.debug("AccessTableTableFilterAction: " + t.name);
-}
-
-@lazy
-@greedy
 rule AccessTableRefreshAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -82,19 +67,6 @@ rule AccessTableRefreshAction
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
         log.debug("AccessTableRefreshAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule AccessTableFilterAction
-    transform s: ESM!esm::accesspoint::Access
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableFilterAction");
- 		t.name = s.fqName() + "::Filter";
-        t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableFilterActionDefinition");
-        log.debug("AccessTableFilterAction: " + t.name);
 }
 
 @lazy
