@@ -160,9 +160,6 @@ rule TransferObjectTableSetSelectorTable
  		t.dataElement = s.eContainer.equivalent("ClassType"); 	
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
 
-        t.events.add(s.equivalent("TransferObjectTableSetSelectorTableSortActionDefinition"));
-        t.events.add(s.equivalent("TransferObjectTableSetSelectorTablePaginateActionDefinition"));
-
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
@@ -217,45 +214,23 @@ rule TransferObjectTableSetSelectorTableRefreshButton
 @lazy
 rule TransferObjectTableSetSelectorTableFilterActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::FilterActionDefinition 
+    to t: UI!ui::FilterActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterActionDefinition");
  		t.name = s.fqName() + "::Table::Filter";
-        log.debug("TransferObjectTableSetSelectorTableFilterActionDefinition: " + t.name);    
+        log.debug("TransferObjectTableSetSelectorTableFilterActionDefinition: " + t.name);
 }
 
 @greedy
 @lazy
 rule TransferObjectTableSetSelectorTableFilterButton
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::Button 
+    to t: UI!ui::Button
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");    	
+    	t.createIconForLabeledElement("filter_alt");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
-        log.debug("TransferObjectTableSetSelectorTableFilterTableButton: " + t.name);    
-}
-
-@greedy
-@lazy
-rule TransferObjectTableSetSelectorTableSortActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::SortActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableSortActionDefinition");
- 		t.name = s.fqName() + "::Table::Sort";
-        log.debug("TransferObjectTableSetSelectorTableSortActionDefinition: " + t.name);
-}
-
-@greedy
-@lazy
-rule TransferObjectTableSetSelectorTablePaginateActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::PaginateActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTablePaginateActionDefinition");
- 		t.name = s.fqName() + "::Table::Paginate";
-        log.debug("TransferObjectTableSetSelectorTablePaginateActionDefinition: " + t.name);
+        log.debug("TransferObjectTableSetSelectorTableFilterTableButton: " + t.name);
 }
