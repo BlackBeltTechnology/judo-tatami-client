@@ -21,9 +21,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorRefreshAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorFilterAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRefreshAction"));
-        t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableSortAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTablePaginateAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
 
     	t.onInit = s.equivalent("OperationFormMappedInputSelectorRefreshAction");
 
@@ -103,38 +101,6 @@ rule OperationFormMappedInputSelectorFilterAction
         t.targetDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
         log.debug("OperationFormMappedInputSelectorFilterAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputSelectorTableSortAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTableSortAction");
- 		t.name = s.fqName() + "::Table::Sort";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableSortActionDefinition");
-        log.debug("OperationFormMappedInputSelectorTableSortAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputSelectorTablePaginateAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTablePaginateAction");
- 		t.name = s.fqName() + "::Table::Paginate";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTablePaginateActionDefinition");
-        log.debug("OperationFormMappedInputSelectorTablePaginateAction: " + t.name);
 }
 
 @greedy
@@ -262,35 +228,13 @@ rule OperationFormMappedInputCallOperationSelectorRefreshButton
 
 @lazy
 @greedy
-rule OperationFormMappedInputCallOperationSelectorSortActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::SortActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorSortActionDefinition");
- 		t.name = s.fqName() + "::Sort";
-        log.debug("OperationFormMappedInputCallOperationSelectorSortActionDefinition: " + t.name);
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputCallOperationSelectorPaginateActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::PaginateActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorPaginateActionDefinition");
- 		t.name = s.fqName() + "::Paginate";
-        log.debug("OperationFormMappedInputCallOperationSelectorPaginateActionDefinition: " + t.name);
-}
-
-@lazy
-@greedy
 rule OperationFormMappedInputCallOperationSelectorFilterActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::FilterActionDefinition 
+    to t: UI!ui::FilterActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
  		t.name = s.fqName() + "::Filter";
-        log.debug("OperationFormMappedInputCallOperationSelectorFilterActionDefinition: " + t.name);    
+        log.debug("OperationFormMappedInputCallOperationSelectorFilterActionDefinition: " + t.name);
 }
 
 @lazy
@@ -342,9 +286,6 @@ rule OperationFormMappedInputCallOperationSelectorTable
  		t.name = s.name + "::CallOperation::Selector";
  		t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");		
      	t.tableActionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorTableButtonGroup");
-
-     	t.events.add(s.equivalent("OperationFormMappedInputCallOperationSelectorTableSortActionDefinition"));
-     	t.events.add(s.equivalent("OperationFormMappedInputCallOperationSelectorTablePaginateActionDefinition"));
 
  		for (column in table.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
@@ -412,52 +353,29 @@ rule OperationFormMappedInputCallOperationSelectorTableRefreshButton
         log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshButton: " + t.name);    
 }
 
-
 @lazy
 @greedy
 rule OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::FilterActionDefinition 
+    to t: UI!ui::FilterActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
  		t.name = s.fqName() + "::Table::Filter";
-        log.debug("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputCallOperationSelectorTableSortActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::SortActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableSortActionDefinition");
- 		t.name = s.fqName() + "::Table::Sort";
-        log.debug("OperationFormMappedInputCallOperationSelectorTableSortActionDefinition: " + t.name);
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputCallOperationSelectorTablePaginateActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::PaginateActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTablePaginateActionDefinition");
- 		t.name = s.fqName() + "::Table::Paginate";
-        log.debug("OperationFormMappedInputCallOperationSelectorTablePaginateActionDefinition: " + t.name);
+        log.debug("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition: " + t.name);
 }
 
 @lazy
 @greedy
 rule OperationFormMappedInputCallOperationSelectorTableFilterButton
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Button 
+    to t: UI!ui::Button
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");    	
+    	t.createIconForLabeledElement("filter_alt");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
-        log.debug("OperationFormMappedInputCallOperationSelectorTableFilterButton: " + t.name);    
+        log.debug("OperationFormMappedInputCallOperationSelectorTableFilterButton: " + t.name);
 }
 
 @lazy

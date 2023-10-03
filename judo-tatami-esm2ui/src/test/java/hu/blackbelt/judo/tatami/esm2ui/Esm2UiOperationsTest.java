@@ -179,7 +179,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page"))
                 .findAny().orElseThrow();
 
-        assertEquals(21, e1ViewPage.getActions().size());
+        assertEquals(19, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
@@ -224,12 +224,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RemoveActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation6)));
-        assertTrue(e1ViewPage.getActions().stream()
-                .anyMatch(a -> a.getActionDefinition() instanceof SortActionDefinition
-                        && a.getTargetDataElement().equals(uiRelation6)));
-        assertTrue(e1ViewPage.getActions().stream()
-                .anyMatch(a -> a.getActionDefinition() instanceof PaginateActionDefinition
-                        && a.getTargetDataElement().equals(uiRelation6)));
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
@@ -282,7 +276,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page"))
                 .findAny().orElseThrow();
 
-        assertEquals(9, e1TablePage.getActions().size());
+        assertEquals(7, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
@@ -293,12 +287,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof FilterActionDefinition 
         				&& a.getTargetDataElement().equals(uiAccess)));
-        assertTrue(e1TablePage.getActions().stream()
-                .anyMatch(a -> a.getActionDefinition() instanceof SortActionDefinition
-                        && a.getTargetDataElement().equals(uiAccess)));
-        assertTrue(e1TablePage.getActions().stream()
-                .anyMatch(a -> a.getActionDefinition() instanceof PaginateActionDefinition
-                        && a.getTargetDataElement().equals(uiAccess)));
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 

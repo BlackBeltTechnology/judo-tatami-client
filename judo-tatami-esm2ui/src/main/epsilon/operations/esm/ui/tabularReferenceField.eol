@@ -120,24 +120,6 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableFilterAction);
 		}
 
-		if (not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
-            var tabularReferenceTableSortAction = self.equivalentDiscriminated("TabularReferenceTableSortAction",
-                actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableSortAction",
-                discriminator
-            );
-            tabularReferenceTableSortAction.targetDataElement = targetDataElement;
-            tabularReferenceTableSortAction.ownerDataElement = ownerDataElement;
-            actionsToAdd.add(tabularReferenceTableSortAction);
-
-            var tabularReferenceTablePaginateAction = self.equivalentDiscriminated("TabularReferenceTablePaginateAction",
-                actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTablePaginateAction",
-                discriminator
-            );
-            tabularReferenceTablePaginateAction.targetDataElement = targetDataElement;
-            tabularReferenceTablePaginateAction.ownerDataElement = ownerDataElement;
-            actionsToAdd.add(tabularReferenceTablePaginateAction);
-        }
-
 		if (relation.isCreateSupported() and not disabled) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction", 
