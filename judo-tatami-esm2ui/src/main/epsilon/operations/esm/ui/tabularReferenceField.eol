@@ -110,16 +110,6 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableRefreshAction);
 		}
 
-		if (relation.isFilterSupported() and not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
-			var tabularReferenceTableFilterAction = self.equivalentDiscriminated("TabularReferenceTableFilterAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableFilterAction", 
-				discriminator			    	
-			);
-		    tabularReferenceTableFilterAction.targetDataElement = targetDataElement;  		        
-		    tabularReferenceTableFilterAction.ownerDataElement = ownerDataElement;
-			actionsToAdd.add(tabularReferenceTableFilterAction);
-		}
-
 		if (relation.isCreateSupported() and not disabled) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction", 

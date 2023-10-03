@@ -19,9 +19,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorRefreshAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorFilterAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRefreshAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
 
     	t.onInit = s.equivalent("OperationFormMappedInputSelectorRefreshAction");
 
@@ -85,22 +83,6 @@ rule OperationFormMappedInputSelectorRefreshAction
         t.targetDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
         log.debug("OperationFormMappedInputSelectorRefreshAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputSelectorFilterAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorFilterAction");
- 		t.name = s.fqName() + "::Filter";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
-        log.debug("OperationFormMappedInputSelectorFilterAction: " + t.name);
 }
 
 @greedy
@@ -393,21 +375,3 @@ rule OperationFormMappedInputSelectorTableRefreshAction
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableRefreshAction: " + t.name);
 }
-
-@lazy
-@greedy
-rule OperationFormMappedInputSelectorTableFilterAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTableFilterAction");
- 		t.name = s.fqName() + "::Table::Filter";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
-        log.debug("OperationFormMappedInputSelectorTableFilterAction: " + t.name);
-}
-
-

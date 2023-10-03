@@ -216,16 +216,6 @@ rule TabularReferenceTableFilterButton
         log.debug("TabularReferenceTableFilterButton: " + t.name);
 }
 
-@greedy
-@lazy
-rule TabularReferenceTableFilterAction
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Action {
- 		t.name = s.fqName() + "::TabularReferenceTableFilterAction";
-        t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
-        log.debug("TabularReferenceTableFilterAction: " + t.name);
-}
-
 @lazy
 @greedy
 rule TabularReferenceTableCreateActionDefinition
