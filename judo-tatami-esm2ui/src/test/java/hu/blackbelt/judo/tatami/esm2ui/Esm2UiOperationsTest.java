@@ -179,6 +179,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page"))
                 .findAny().orElseThrow();
 
+        assertFalse(e1ViewPage.getContainer().isIsCollection());
         assertEquals(18, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
@@ -246,6 +247,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page"))
                 .findAny().orElseThrow();
 
+        assertFalse(e1CreatePage.getContainer().isIsCollection());
         assertEquals(3, e1CreatePage.getActions().size());
         
         assertTrue(e1CreatePage.getActions().stream()
@@ -273,6 +275,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page"))
                 .findAny().orElseThrow();
 
+        assertTrue(e1TablePage.getContainer().isIsCollection());
         assertEquals(5, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
@@ -609,6 +612,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .findAny().orElseThrow();
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(3, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
+        assertTrue(access3PageTable.getContainer().isIsCollection());
 
         final PageDefinition e2op1InputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
@@ -618,6 +622,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(uiE2Op1.getInput(), param1);
         assertTrue(param1.isIsCollection());
         assertTrue(param1.isIsOptional());
+        assertTrue(e2op1InputPage.getContainer().isIsCollection());
 
         final PageDefinition e2op2OutputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
@@ -627,6 +632,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(uiE2Op2.getOutput(), param2);
         assertFalse(param2.isIsCollection());
         assertTrue(param2.isIsOptional());
+        assertFalse(e2op2OutputPage.getContainer().isIsCollection());
 
         final PageDefinition e3op1InputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))

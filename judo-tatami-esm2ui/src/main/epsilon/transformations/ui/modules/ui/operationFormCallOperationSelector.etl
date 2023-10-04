@@ -97,6 +97,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");
     	t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");
+    	t.isCollection = true;
 	    log.debug("OperationFormMappedInputCallOperationSelectorPageContainer: " + t.name);
 }
 
