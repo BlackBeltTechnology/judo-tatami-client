@@ -1,0 +1,17 @@
+import "container.etl";
+
+rule GroupVisualElement
+    transform s: ESM!esm::ui::Group
+    to t: UI!ui::Flex 
+    extends AbstractContainerVisualElement {
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
+		    if (t.isLabeled() or t.hasIcon()) {
+		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+		    } else {
+		    	s.eContainer.uiContainer().children.add(t);
+		    }
+		}
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement");
+        log.debug("GroupVisualElement: " + t.name);
+}

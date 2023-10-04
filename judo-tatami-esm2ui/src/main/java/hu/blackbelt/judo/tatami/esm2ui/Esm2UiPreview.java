@@ -26,13 +26,12 @@ import com.fasterxml.jackson.databind.*;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
-import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.DataElement;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
@@ -72,9 +71,11 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               uiModel, log,
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               uiModel, bufferedLog,
                                                calculateEsm2UiPreviewTransformationScriptURI());
+        }
     }
 
     /**
@@ -87,7 +88,7 @@ public class Esm2UiPreview {
      * @return The JSON String representation of the Page Definition as a result of the transformation of the preview element
      * @throws Exception
      */
-    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, Logger log) throws Exception {
+    public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, BufferedSlf4jLogger log) throws Exception {
         return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns, uiModel, log, calculateEsm2UiPreviewTransformationScriptURI());
     }
 
@@ -102,8 +103,10 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns, UiModel uiModel, URI scriptDir) throws Exception {
-        return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
-                                               uiModel, log, scriptDir);
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            return executeEsm2UiTransformation(esmModel, previewElement, applicationType, applicationColumns,
+                                               uiModel, bufferedLog, scriptDir);
+        }
     }
 
     /**
@@ -117,7 +120,7 @@ public class Esm2UiPreview {
      * @throws Exception
      */
     public static String executeEsm2UiTransformation(EsmModel esmModel, VisualElement previewElement, String applicationType, Integer applicationColumns,
-            UiModel uiModel, Logger log, URI scriptDir) throws Exception {
+            UiModel uiModel, BufferedSlf4jLogger log, URI scriptDir) throws Exception {
 
         Set<PageDefinition> previewPage = new HashSet<>();
 
@@ -191,55 +194,53 @@ public class Esm2UiPreview {
         module.configure(EMFModule.Feature.OPTION_SERIALIZE_DEFAULT_VALUE, true);
         module.configure(EMFModule.Feature.OPTION_USE_ID, true);
         module.setReferenceSerializer(new JsonSerializer<EObject>() {
-              @Override
-              public void serialize(EObject value, JsonGenerator gen, SerializerProvider serializers)
-              throws IOException {
-                  List<String> superTypeNames = value.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
-                  if (superTypeNames.contains("DataElement")) {
-                      if (value.eClass().getName().equals("AttributeType")) {
-                          Map<String, String> map  = new HashMap<>();
-                          map.put("name",((AttributeType)value).getName());
-                          map.put("dataType", EcoreUtil.getURI(((AttributeType)value).getDataType().eClass()).toString());
-                          mapper.writeValue(gen, map);
-                      } else {
-                          mapper.writeValue(gen, ((DataElement)value).getName());
-                      }
-                  } else if (superTypeNames.contains("Action")) {
-                      Action action = (Action) value;
-                      Map<String, Object> map  = new HashMap<>();
-                      map.put("eClass", EcoreUtil.getURI(action.eClass()).toString());
-                      map.put("@id", getXMIID(action));
-                      map.put("label", action.getLabel());
-                      map.put("name", action.getName());
-                      map.put("dataElement", action.getDataElement().getName());
-                      map.put("confirmationType", action.getConfirmationType().getName());
-                      map.put("type", action.getType().getName());
+            @Override
+            public void serialize(EObject value, JsonGenerator gen, SerializerProvider serializers)
+                    throws IOException {
+                List<String> superTypeNames = value.eClass().getEAllSuperTypes().stream().map(t -> t.getName()).collect(Collectors.toList());
+                if (superTypeNames.contains("DataElement")) {
+                    if (value.eClass().getName().equals("AttributeType")) {
+                        Map<String, String> map  = new HashMap<>();
+                        map.put("name",((AttributeType)value).getName());
+                        map.put("dataType", EcoreUtil.getURI(((AttributeType)value).getDataType().eClass()).toString());
+                        mapper.writeValue(gen, map);
+                    } else {
+                        mapper.writeValue(gen, ((DataElement)value).getName());
+                    }
+                } else if (superTypeNames.contains("ActionDefinition")) {
+                    ActionDefinition actionDefinition = (ActionDefinition) value;
+//                    Button button = ((Button) actionDefinition.eContainer());
+//                    DataElement dataElement = button.getDataElement();
+                    Map<String, Object> map  = new HashMap<>();
+                    map.put("eClass", EcoreUtil.getURI(actionDefinition.eClass()).toString());
+                    map.put("@id", getXMIID(actionDefinition));
+//                    map.put("label", button.getLabel());
+                    map.put("name", actionDefinition.getName());
+//                    map.put("dataElement", dataElement.getName());
+//                    map.put("confirmationType", button.getConfirmation().getConfirmationType().getName());
+                    map.put("type", actionDefinition.getClass().getName());
 
-                      if (action.getDataElement() instanceof RelationType) {
-                          RelationType relationType = (RelationType) action.getDataElement();
-                          map.put("isTransient", relationType.getIsMemberTypeTransient());
-                      }
+//                    if (dataElement instanceof RelationType) {
+//                        RelationType relationType = (RelationType) dataElement;
+//                        map.put("isTransient", relationType.getIsMemberTypeTransient());
+//                    }
+//
+//                    if (button.getIcon() != null) {
+//                        Map<String, Object> iconMap  = new HashMap<>();
+//                        iconMap.put("@id", getXMIID(actionDefinition.getIcon()));
+//                        iconMap.put("name", actionDefinition.getIcon().getName());
+//
+//                        map.put("icon", iconMap);
+//                    }
 
-                      if (action.getIcon() != null) {
-                          Map<String, Object> iconMap  = new HashMap<>();
-                          iconMap.put("@id", getXMIID(action.getIcon()));
-                          iconMap.put("name", action.getIcon().getName());
-
-                          map.put("icon", iconMap);
-                      }
-
-                      if (action.getDefinedOn() != null) {
-                          map.put("definedOn", getXMIID(action.getDefinedOn()));
-                      }
-
-                      mapper.writeValue(gen, map);
-                  } else if (value.eClass().getName().equals("PageDefinition")) {
-                      mapper.writeValue(gen, ((PageDefinition)value).getName());
-                  } else {
-                      mapper.writeValue(gen, value);
-                  }
-              }
-            });
+                    mapper.writeValue(gen, map);
+                } else if (value.eClass().getName().equals("PageDefinition")) {
+                    mapper.writeValue(gen, ((PageDefinition)value).getName());
+                } else {
+                    mapper.writeValue(gen, value);
+                }
+            }
+        });
         mapper.registerModule(module);
 
         Resource resource = new JsonUuidResource(org.eclipse.emf.common.util.URI.createFileURI("preview.json"), mapper);

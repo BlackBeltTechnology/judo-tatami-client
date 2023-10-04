@@ -1,0 +1,21 @@
+rule Claim
+    transform s: ESM!esm::accesspoint::Claim
+    to t: UI!ui::Claim {
+	    guard: s.eContainer = actorType
+	    		and actorType.principal.isDefined()
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Claim");
+
+        if (s.claimType == ESM!esm::accesspoint::ClaimType#EMAIL) {
+            t.type = UI!ui::ClaimType#EMAIL;
+        } else if (s.claimType == ESM!esm::accesspoint::ClaimType#USERNAME) {
+            t.type = UI!ui::ClaimType#USERNAME;
+        } else {
+            t.type = UI!ui::ClaimType#UNDEFINED;
+        }
+        t.attributeType = s.attribute.mapAttributeType(null);
+
+		actorType.equivalent("Authentication").claims.add(t);
+
+        log.debug("Claim: " + s.type);        
+}
