@@ -54,6 +54,9 @@ rule AbstractContainerVisualElement
     if (s.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and not s.components.isEmpty() and s.components.forAll(c | c.isHorizontalGrow())) {
         t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     }
+    if (t.~pos.isUndefined()) {
+        t.~pos = 0;
+    }
 
 	/*
     for (component in s.components) {

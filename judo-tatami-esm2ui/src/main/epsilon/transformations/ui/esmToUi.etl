@@ -73,10 +73,15 @@ import "modules/visualelement/transferObjectView.etl";
 pre {
 	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");	
 	var __cacheMap = new Map();
+
+	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
+        for (component in container.components) {
+            component.~pos = container.components.indexOf(component) + 1;
+        }
+	}
 }
 
 post {
-
 	for (tr in actorType.getTransferObjects()) {
 		tr.addMissedInheritedElements();
 	}
@@ -86,12 +91,27 @@ post {
 	var navigation = actorType.equivalent("NavigationController");
     navigation.addMissingIcons();
 	
-    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
+    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all().select(a | a.getRootApplication() == application)) {
         navigationController.items = navigationController.items.sortBy(e | e.~pos);
     }
 
-    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
+    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all().select(a | a.getRootApplication() == application)) {
         group.items = group.items.sortBy(e | e.~pos);
     }
-	
+
+    for (container : UI!ui::Container in UI!ui::Container.all().select(a | a.getRootApplication() == application)) {
+        var missingPos = false;
+        for (child in container.children) {
+            if (child.~pos.isUndefined()) {
+                missingPos = true;
+                log.error("Position is not defined: " + child.getId());
+            }
+        }
+        if (missingPos) {
+            throw "Missing position parameter(s)";
+        }
+        container.children = container.children.sortBy(e | e.~pos);
+    }
+
+
 }

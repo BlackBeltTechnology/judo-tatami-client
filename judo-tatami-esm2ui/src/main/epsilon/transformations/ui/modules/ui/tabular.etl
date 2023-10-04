@@ -10,7 +10,11 @@ rule TabularTable
 	    if (s.rowsPerPage.isDefined()) {
 	        t.rowsPerPage = s.rowsPerPage;
 	    }
-    	 
+        t.~pos = s.~pos;
+        if (t.~pos.isUndefined()) {
+            t.~pos = 0;
+        }
+
 //	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 //		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
 //	        //var col = column.equivalent("TableColumn");
@@ -28,7 +32,11 @@ rule TabularLink
     	t.createIconForLabeledElement(s.iconName);
     	t.sourceId = s.getID();
         t.row = 12d;
-    	 
+        t.~pos = s.~pos;
+        if (t.~pos.isUndefined()) {
+            t.~pos = 0;
+        }
+
 //	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 //		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
 //	        t.parts.add(col);

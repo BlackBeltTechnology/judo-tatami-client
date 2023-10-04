@@ -5,6 +5,7 @@ rule AbstractDataFieldVisualElement
 	    t.setVisualProperties(s);	    
 	    t.sourceId = s.getID();
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
+        t.~pos = s.~pos;
 }
 
 @greedy

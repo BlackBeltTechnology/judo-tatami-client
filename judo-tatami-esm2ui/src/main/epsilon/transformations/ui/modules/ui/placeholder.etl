@@ -2,6 +2,7 @@ rule PlaceholderVisualElement
     transform s: ESM!esm::ui::Placeholder
     to t: UI!ui::Spacer {
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        t.~pos = s.~pos;
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
 	    } else {
@@ -11,6 +12,6 @@ rule PlaceholderVisualElement
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PlaceholderVisualElement");
 	    t.sourceId = s.getID();
-        log.debug("PlaceholderVisualElement: " + t.name);    
+        log.debug("PlaceholderVisualElement: " + t.name);
 }
 

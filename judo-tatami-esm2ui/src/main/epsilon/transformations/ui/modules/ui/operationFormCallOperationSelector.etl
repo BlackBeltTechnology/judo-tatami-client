@@ -239,6 +239,7 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
 rule OperationFormMappedInputCallOperationSelectorVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Flex {
+        t.~pos = 0;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorVisualElement");
  		t.name = s.name;
 	    t.direction = UI!Axis#VERTICAL;
@@ -254,6 +255,7 @@ rule OperationFormMappedInputCallOperationSelectorVisualElement
 rule OperationFormMappedInputCallOperationSelectorTable
     transform s: ESM!esm::ui::OperationForm
     to t:  UI!ui::Table {
+        t.~pos = 0;
     	var table = s.getOperationReference().getMember().input.target.table;
     	t.col = applicationColumns.asReal();
     	t.label = table.label;
@@ -300,7 +302,7 @@ rule OperationFormMappedInputCallOperationSelectorButtonGroup
 @greedy
 rule OperationFormMappedInputCallOperationSelectorTableButtonGroup
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::ButtonGroup { 
+    to t: UI!ui::ButtonGroup {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableButtonGroup");
  		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";

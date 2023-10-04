@@ -101,6 +101,7 @@ rule TransferObjectTableTableRefreshActionDefinition
 rule TransferObjectTableEmpty
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Text {
+        t.~pos = 0;
 	    t.col = applicationColumns.asReal();
 	    t.label = s.label;
 	    t.createIconForLabeledElement(s.iconName);
@@ -114,6 +115,7 @@ rule TransferObjectTableEmpty
 rule TransferObjectTableVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
+        t.~pos = 0;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableVisualElement");
  		t.name = s.name;
 	    t.direction = UI!Axis#VERTICAL;

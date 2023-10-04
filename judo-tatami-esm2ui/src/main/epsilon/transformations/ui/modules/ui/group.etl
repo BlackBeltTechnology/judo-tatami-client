@@ -12,7 +12,6 @@ rule GroupVisualElement
 		    	s.eContainer.uiContainer().children.add(t);
 		    }
 		}
-    	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement");
         log.debug("GroupVisualElement: " + t.name);
 }

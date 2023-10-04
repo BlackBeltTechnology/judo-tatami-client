@@ -4,6 +4,8 @@ rule TabBarVisualElement
     transform s: ESM!esm::ui::TabBar
     to t: UI!ui::TabController {
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        t.~pos = s.~pos;
+
 	    t.setVisualProperties(s);
 	    if (s.orientation.isDefined()) {
            if (s.orientation == ESM!esm::ui::TabOrientation#VERTICAL) {
