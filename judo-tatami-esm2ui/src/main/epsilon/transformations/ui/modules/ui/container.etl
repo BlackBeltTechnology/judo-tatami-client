@@ -14,9 +14,6 @@ rule AbstractContainerVisualElement
     }
     t.name = s.name;
 
-    if (s.frame) {
-        t.frame = new UI!ui::Frame();
-    }
     t.sourceId = s.getID();
 
     if (s.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL) {

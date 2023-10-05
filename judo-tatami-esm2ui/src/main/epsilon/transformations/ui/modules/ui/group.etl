@@ -6,11 +6,11 @@ rule GroupVisualElement
     extends AbstractContainerVisualElement {
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 		if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
-		    if (t.isLabeled() or t.hasIcon()) {
-		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
-		    } else {
-		    	s.eContainer.uiContainer().children.add(t);
+		    var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement() : t;
+		    if (s.frame.isDefined() and s.frame) {
+		        holder.frame = new UI!ui::Frame();
 		    }
+		    s.eContainer.uiContainer().children.add(holder);
 		}
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement");
         log.debug("GroupVisualElement: " + t.name);
