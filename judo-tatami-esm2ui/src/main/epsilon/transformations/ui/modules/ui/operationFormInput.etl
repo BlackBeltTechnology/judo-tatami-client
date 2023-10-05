@@ -23,8 +23,6 @@ rule OperationUnmappedInputPageDefinition
 	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));
 	    t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"));
 	    t.actions.add(s.equivalent("OperationUnmappedGetTemplateAction"));
-
-	    t.onInit = s.equivalent("OperationUnmappedGetTemplateAction");
 	    
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 }

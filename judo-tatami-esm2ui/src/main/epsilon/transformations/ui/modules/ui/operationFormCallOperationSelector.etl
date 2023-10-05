@@ -21,8 +21,6 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorRefreshAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRefreshAction"));
 
-    	t.onInit = s.equivalent("OperationFormMappedInputSelectorRefreshAction");
-
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 
@@ -129,8 +127,6 @@ rule OperationFormMappedInputCallOperationSelectorButtonGroup
 
  		t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorBackButton"));
     	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"));
-    	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorFilterButton"));
-    	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshButton"));
 
         log.debug("OperationFormMappedInputCallOperationSelectorButtonGroup: " + t.name);
 }
@@ -229,8 +225,8 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterButton");
  		t.name = s.fqName() + "::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");    	
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorFilterButton: " + t.name);    
 }
@@ -280,23 +276,6 @@ rule OperationFormMappedInputCallOperationSelectorTable
 	            t.filters.add(col.createFilter());
 	        }
 	    } 	
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputCallOperationSelectorButtonGroup
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::ButtonGroup { 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorButtonGroup");
- 		t.name = s.fqName() + "::PageActions";
- 		t.label = "Actions";
-
- 		t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorBackButton"));
-    	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"));
-    	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorFilterButton"));
-    	t.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshButton"));
-
-        log.debug("OperationFormMappedInputCallOperationSelectorButtonGroup: " + t.name);
 }
 
 @lazy
@@ -358,8 +337,8 @@ rule OperationFormMappedInputCallOperationSelectorTableFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableFilterButton: " + t.name);
 }

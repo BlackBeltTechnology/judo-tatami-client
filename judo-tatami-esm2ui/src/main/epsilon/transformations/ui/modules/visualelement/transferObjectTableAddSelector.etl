@@ -29,8 +29,6 @@ rule TransferObjectTableAddSelectorButtonGroup
 
  		t.buttons.add(s.equivalent("TransferObjectTableAddSelectorBackButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorAddButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorFilterButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorRefreshButton"));
 
         log.debug("TransferObjectTableAddSelectorButtonGroup: " + t.name);
 }
@@ -129,8 +127,8 @@ rule TransferObjectTableAddSelectorFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterButton");
  		t.name = s.fqName() + "::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");    	
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorFilterActionDefinition");
         log.debug("TransferObjectTableAddSelectorFilterButton: " + t.name);    
 }
@@ -231,8 +229,8 @@ rule TransferObjectTableAddSelectorTableFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
         log.debug("TransferObjectTableAddSelectorTableFilterButton: " + t.name);
 }

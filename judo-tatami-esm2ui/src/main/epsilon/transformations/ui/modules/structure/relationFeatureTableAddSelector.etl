@@ -13,8 +13,6 @@ rule RelationFeatureTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorRefreshAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRefreshAction"));
 
-    	t.onInit = s.equivalent("RelationFeatureTableAddSelectorRefreshAction");
-
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 

@@ -212,8 +212,8 @@ rule TabularReferenceTableFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterButton");
  		t.name = s.fqName() + "::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
         log.debug("TabularReferenceTableFilterButton: " + t.name);
 }

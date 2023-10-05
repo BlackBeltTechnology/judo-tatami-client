@@ -14,8 +14,6 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorRefreshAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshAction"));
 
-    	t.onInit = s.equivalent("TabularReferenceFieldLinkSetSelectorRefreshAction");
-
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 

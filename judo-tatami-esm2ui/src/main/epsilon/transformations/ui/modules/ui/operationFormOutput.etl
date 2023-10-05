@@ -25,8 +25,6 @@ rule OperationOutputPageDefinition
 
         if (op.output.target.isRefreshSupported()) {
             t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
-
-            t.onInit = s.equivalent("OperationFormOutputRefreshAction");
         }
 
     	// t.actions.add(s.equivalent("OperationFormOutputBackAction"));

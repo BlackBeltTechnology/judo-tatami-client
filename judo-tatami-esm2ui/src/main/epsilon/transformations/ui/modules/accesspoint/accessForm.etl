@@ -17,8 +17,6 @@ rule AccessFormPageDefinition
     	t.actions.add(s.equivalent("AccessFormCreateAction"));
     	t.actions.add(s.equivalent("AccessFormGetTemplateAction"));
 
-    	t.onInit = s.equivalent("AccessFormGetTemplateAction");
-
 		/*
     	if (s.target.isFormDefined()) {
 	    	var targetForm = s.target.form;

@@ -47,6 +47,13 @@ rule TransferObjectTableTableButtonGroup
 
     	t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
+        //t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
+        t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
+
+        t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
+        t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
+        t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
 
         log.debug("TransferObjectTableTableButtonGroup: " + t.name);
 }
@@ -58,8 +65,8 @@ rule TransferObjectTableTableFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("TransferObjectTableTableFilterButton: " + t.name);
 }
@@ -141,15 +148,6 @@ rule TransferObjectTableButtonGroup
  		t.label = "Actions";
 
  		t.buttons.add(s.equivalent("TransferObjectTableBackButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableRefreshButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableFilterButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
-    	//t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
-
-    	t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
 
         log.debug("TransferObjectTableButtonGroup: " + t.name);
 }
@@ -232,30 +230,6 @@ rule TransferObjectTableBackButton
 }
 
 @lazy
-rule TransferObjectTableRefreshActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
-        log.debug("TransferObjectTableRefreshActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TransferObjectTableRefreshButton
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRefreshButton");
- 		t.name = s.fqName() + "::Refresh";
-    	t.label = "Refresh";
-    	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableRefreshActionDefinition");
-        log.debug("TransferObjectTableRefreshButton: " + t.name);    
-}
-
-
-@lazy
 rule TransferObjectTableFilterActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::FilterActionDefinition 
@@ -272,8 +246,8 @@ rule TransferObjectTableFilterButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFilterButton");
  		t.name = s.fqName() + "::Filter";
-    	t.label = "Add Filter";
-    	t.createIconForLabeledElement("filter_alt");    	
+    	t.label = "Set Filters";
+    	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TransferObjectTableFilterActionDefinition");
         log.debug("TransferObjectTableFilterButton: " + t.name);    
 }

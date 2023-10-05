@@ -21,8 +21,6 @@ rule RelationFeatureForm
 	    t.actions.add(s.equivalent("RelationFeatureFormBackAction"));
 	    t.actions.add(s.equivalent("RelationFeatureFormCreateAction"));
 	    t.actions.add(s.equivalent("RelationFeatureFormGetTemplateAction"));
-
-	    t.onInit = s.equivalent("RelationFeatureFormGetTemplateAction");
 	    
     	var targetForm = s.target.form;
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {

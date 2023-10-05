@@ -18,9 +18,8 @@ rule RelationFeatureTablePageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
 
     	if (s.isRefreshSupported()) {
-	    	t.actions.add(s.equivalent("RelationFeatureTableRefreshAction"));
-
-	    	t.onInit = s.equivalent("RelationFeatureTableRefreshAction");
+	    	t.actions.add(s.equivalent("RelationFeatureTableTableFilterAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableTableRefreshAction"));
     	}
     	if (s.isCreateSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
@@ -60,15 +59,28 @@ rule RelationFeatureTablePageDefinition
 
 @lazy
 @greedy
-rule RelationFeatureTableRefreshAction
+rule RelationFeatureTableTableFilterAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRefreshAction");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableFilterAction");
+ 		t.name = s.fqName() + "::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
+        log.debug("RelationFeatureTableTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableTableRefreshAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableRefreshAction");
  		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
-        log.debug("RelationFeatureTableRefreshAction: " + t.name);
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
+        log.debug("RelationFeatureTableTableRefreshAction: " + t.name);
 }
 
 @lazy

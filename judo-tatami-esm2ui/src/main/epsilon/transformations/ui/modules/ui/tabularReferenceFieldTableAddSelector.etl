@@ -14,8 +14,6 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorRefreshAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRefreshAction"));
 
-    	t.onInit = s.equivalent("TabularReferenceFieldTableAddSelectorRefreshAction");
-
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 

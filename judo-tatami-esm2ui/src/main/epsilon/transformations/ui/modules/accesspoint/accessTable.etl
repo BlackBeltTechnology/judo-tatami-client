@@ -12,10 +12,8 @@ rule AccessTablePageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
 
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
-    	t.actions.add(s.equivalent("AccessTableRefreshAction"));
+    	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
-
-        t.onInit = s.equivalent("AccessTableRefreshAction");
 
     	if (s.isCreateAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
@@ -45,15 +43,15 @@ rule AccessTablePageDefinition
 
 @lazy
 @greedy
-rule AccessTableRefreshAction
+rule AccessTableTableFilterAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRefreshAction");
- 		t.name = s.fqName() + "::Refresh";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
-        log.debug("AccessTableRefreshAction: " + t.name);
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
+        log.debug("AccessTableTableFilterAction: " + t.name);
 }
 
 @lazy

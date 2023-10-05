@@ -336,21 +336,9 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation2)));
 
-        assertEquals(8, uiRelation2TablePage.getContainer().getPageActionDefinitions().size());
+        assertEquals(1, uiRelation2TablePage.getContainer().getPageActionDefinitions().size());
         assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof CreateActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof ClearActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof OpenPageActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof RefreshActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof FilterActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-                .anyMatch(a -> a instanceof BulkRemoveActionDefinition));
-        assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()
-                .anyMatch(a -> a instanceof BulkDeleteActionDefinition));
+        		.anyMatch(a -> a instanceof BackActionDefinition));
 
         final Optional<PageDefinition> uiRelation3ViewPage = e1ViewPage.getActions().stream()
                 .filter(a -> a.getActionDefinition() instanceof OpenPageActionDefinition && a.getTargetDataElement().equals(uiRelation3))
