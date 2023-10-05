@@ -13,6 +13,7 @@ rule AccessTablePageDefinition
 
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
     	t.actions.add(s.equivalent("AccessTableRefreshAction"));
+    	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
 
         t.onInit = s.equivalent("AccessTableRefreshAction");
 
@@ -53,6 +54,19 @@ rule AccessTableRefreshAction
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRefreshActionDefinition");
         log.debug("AccessTableRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableTableRefreshAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableRefreshAction");
+ 		t.name = s.fqName() + "::Table::Refresh";
+        t.ownerDataElement = s.equivalent("Access");
+        t.targetDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
+        log.debug("AccessTableTableRefreshAction: " + t.name);
 }
 
 @lazy
