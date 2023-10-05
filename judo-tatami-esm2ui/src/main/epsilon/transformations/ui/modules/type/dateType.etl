@@ -1,0 +1,9 @@
+import "dataType.etl";
+
+rule DateType
+    transform s: ESM!esm::type::DateType
+    to t: UI!ui::data::DateType
+    extends DataType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DateType");
+	    t.operator = actorType.equivalent("NumericOperation");
+}
