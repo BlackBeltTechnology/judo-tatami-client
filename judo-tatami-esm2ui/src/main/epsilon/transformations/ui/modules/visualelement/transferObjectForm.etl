@@ -9,6 +9,7 @@ rule TransferObjectFormPageContainer
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormPageContainer");
     	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#FORM;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");

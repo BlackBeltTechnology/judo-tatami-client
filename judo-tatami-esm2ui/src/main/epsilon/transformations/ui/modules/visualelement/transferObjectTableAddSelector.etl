@@ -9,11 +9,12 @@ rule TransferObjectTableAddSelectorPageContainer
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorPageContainer");
     	t.name = s.fqName() + "::AddSelector";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#TABLE;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
-    	t.isCollection = true;
+    	t.isSelector = true;
 	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
 }
 

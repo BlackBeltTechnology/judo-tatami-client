@@ -107,6 +107,8 @@ rule TabularReferenceTableButtonGroup
 //    	t.buttons.add(s.equivalent("TabularReferenceTableAddButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
 
         log.debug("TabularReferenceTableButtonGroup: " + t.name);
 }
@@ -288,16 +290,6 @@ rule TabularReferenceTableAddAction
 }
 
 */
-@lazy
-@greedy
-rule TabularReferenceTableAddSelectorOpenPageActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenPageActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Add::Open";
-        log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);    
-}
 
 @lazy
 @greedy
@@ -313,6 +305,17 @@ rule TabularReferenceTableAddSelectorButton
         log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
 }
 
+@lazy
+@greedy
+rule TabularReferenceTableAddSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::Add::Open";
+        log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
+}
+
 @greedy
 @lazy
 rule TabularReferenceTableAddSelectorOpenPageAction
@@ -326,6 +329,20 @@ rule TabularReferenceTableAddSelectorOpenPageAction
 
 @lazy
 @greedy
+rule TabularReferenceTableClearButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearButton");
+ 		t.name = s.fqName() + "::Clear";
+    	t.label = "Clear";
+    	t.createIconForLabeledElement("link_off");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
+        log.debug("TabularReferenceTableClearButton: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableClearActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::ClearActionDefinition 
@@ -333,20 +350,6 @@ rule TabularReferenceTableClearActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearActionDefinition");
  		t.name = s.fqName() + "::Clear";
         log.debug("TabularReferenceTableClearActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TabularReferenceTableClearButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearButton");
- 		t.name = s.fqName() + "::Clear";
-    	t.label = "Clear";
-    	t.createIconForLabeledElement("link_off");   
-    	t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
-        log.debug("TabularReferenceTableClearButton: " + t.name);    
 }
 
 @greedy
@@ -361,6 +364,92 @@ rule TabularReferenceTableClearAction
 
 @lazy
 @greedy
+rule TabularReferenceTableBulkRemoveButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveButton");
+ 		t.name = s.fqName() + "::BulkRemove";
+    	t.label = "Remove";
+    	t.createIconForLabeledElement("link_off");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
+        log.debug("TabularReferenceTableBulkRemoveButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkRemoveActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::BulkRemoveActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveActionDefinition");
+ 		t.name = s.fqName() + "::BulkRemove";
+ 		t.isBulk = true;
+        log.debug("TabularReferenceTableBulkRemoveActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableBulkRemoveAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableBulkRemoveAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
+        log.debug("TabularReferenceTableBulkRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkDeleteButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteButton");
+ 		t.name = s.fqName() + "::BulkDelete";
+    	t.label = "Delete";
+    	t.createIconForLabeledElement("delete_forever");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
+        log.debug("TabularReferenceTableBulkDeleteButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkDeleteActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::BulkDeleteActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteActionDefinition");
+ 		t.name = s.fqName() + "::BulkDelete";
+ 		t.isBulk = true;
+        log.debug("TabularReferenceTableBulkDeleteActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableBulkDeleteAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableBulkDeleteAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
+        log.debug("TabularReferenceTableBulkDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowViewButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewButton");
+ 		t.name = s.fqName() + "::View";
+    	t.label = "View";
+    	t.createIconForLabeledElement("visibility");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
+        log.debug("TabularReferenceTableRowViewButton: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowViewActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenPageActionDefinition 
@@ -369,20 +458,6 @@ rule TabularReferenceTableRowViewActionDefinition
  		t.name = s.fqName() + "::View";
         log.debug("TabularReferenceTableRowViewActionDefinition: " + t.name);    
         // TODO targetNavigation        
-}
-
-@lazy
-@greedy
-rule TabularReferenceTableRowViewButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewButton");
- 		t.name = s.fqName() + "::View";
-    	t.label = "View";
-    	t.createIconForLabeledElement("visibility");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
-        log.debug("TabularReferenceTableRowViewButton: " + t.name);    
 }
 
 @greedy
@@ -397,6 +472,20 @@ rule TabularReferenceTableRowViewAction
 
 @lazy
 @greedy
+rule TabularReferenceTableRowDeleteButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton");
+ 		t.name = s.fqName() + "::Delete";
+    	t.label = "Delete";
+    	t.createIconForLabeledElement("delete_forever");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
+        log.debug("TabularReferenceTableRowDeleteButton: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowDeleteActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::DeleteActionDefinition 
@@ -404,20 +493,6 @@ rule TabularReferenceTableRowDeleteActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
         log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TabularReferenceTableRowDeleteButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton");
- 		t.name = s.fqName() + "::Delete";
-    	t.label = "Delete";
-    	t.createIconForLabeledElement("delete_forever");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
-        log.debug("TabularReferenceTableRowDeleteButton: " + t.name);    
 }
 
 @greedy
@@ -432,6 +507,20 @@ rule TabularReferenceTableRowDeleteAction
 
 @lazy
 @greedy
+rule TabularReferenceTableRowRemoveButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveButton");
+ 		t.name = s.fqName() + "::Remove";
+    	t.label = "Remove";
+    	t.createIconForLabeledElement("link_off");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
+        log.debug("TabularReferenceTableRowRemoveButton: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRowRemoveActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::RemoveActionDefinition 
@@ -439,20 +528,6 @@ rule TabularReferenceTableRowRemoveActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
         log.debug("TabularReferenceTableRowRemoveActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TabularReferenceTableRowRemoveButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveButton");
- 		t.name = s.fqName() + "::Remove";
-    	t.label = "Remove";
-    	t.createIconForLabeledElement("link_off");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
-        log.debug("TabularReferenceTableRowRemoveButton: " + t.name);    
 }
 
 @greedy

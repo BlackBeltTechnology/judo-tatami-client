@@ -93,11 +93,12 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorPageContainer");
     	t.name = s.fqName() + "::CallOperation";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#TABLE;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");
     	t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");
-    	t.isCollection = true;
+    	t.isSelector = true;
 	    log.debug("OperationFormMappedInputCallOperationSelectorPageContainer: " + t.name);
 }
 

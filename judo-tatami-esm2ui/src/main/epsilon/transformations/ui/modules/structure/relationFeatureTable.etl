@@ -31,8 +31,13 @@ rule RelationFeatureTablePageDefinition
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
 	    }
+	    if (s.isRemoveSupported()) {
+            t.actions.add(s.equivalent("RelationFeatureTableRowRemoveAction"));
+            t.actions.add(s.equivalent("RelationFeatureTableBulkRemoveAction"));
+        }
     	if (s.isDeleteSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableRowDeleteAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableBulkDeleteAction"));
     	}
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
@@ -107,6 +112,32 @@ rule RelationFeatureTableRowViewAction
 
 @lazy
 @greedy
+rule RelationFeatureTableRowRemoveAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowRemoveAction");
+ 		t.name = s.fqName() + "::Remove";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowRemoveActionDefinition");
+        log.debug("RelationFeatureTableRowRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBulkRemoveAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBulkRemoveAction");
+ 		t.name = s.fqName() + "::BulkRemove";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkRemoveActionDefinition");
+        log.debug("RelationFeatureTableBulkRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
 rule RelationFeatureTableRowDeleteAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -116,6 +147,19 @@ rule RelationFeatureTableRowDeleteAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("RelationFeatureTableRowDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBulkDeleteAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBulkDeleteAction");
+ 		t.name = s.fqName() + "::BulkDelete";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
+        log.debug("RelationFeatureTableBulkDeleteAction: " + t.name);
 }
 
 @lazy

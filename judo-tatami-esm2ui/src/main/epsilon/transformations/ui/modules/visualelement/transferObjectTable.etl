@@ -9,11 +9,11 @@ rule TransferObjectTablePageContainer
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTablePageContainer");
     	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#TABLE;
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
-    	t.isCollection = true;
 	    log.debug("TransferObjectTablePageContainer: " + t.name);
 }
 
@@ -46,7 +46,6 @@ rule TransferObjectTableTableButtonGroup
  		t.label = "Actions";
 
     	t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"));
 
         log.debug("TransferObjectTableTableButtonGroup: " + t.name);
 }
@@ -72,29 +71,6 @@ rule TransferObjectTableTableFilterActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableFilterActionDefinition");
  		t.name = s.fqName() + "::Table::Filter";
         log.debug("TransferObjectTableTableFilterActionDefinition: " + t.name);
-}
-
-@lazy
-rule TransferObjectTableTableRefreshButton
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableRefreshButton");
- 		t.name = s.fqName() + "::Table::Refresh";
-    	t.label = "Refresh";
-    	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
-        log.debug("TransferObjectTableTableRefreshButton: " + t.name);    
-}
-
-@lazy
-rule TransferObjectTableTableRefreshActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Table::Refresh";
-        log.debug("TransferObjectTableTableRefreshActionDefinition: " + t.name);    
 }
 
 @lazy
@@ -148,6 +124,8 @@ rule TransferObjectTableButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
 
     	t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
 
         log.debug("TransferObjectTableButtonGroup: " + t.name);
 }
@@ -392,6 +370,54 @@ rule TransferObjectTableClearButton
     	t.createIconForLabeledElement("link_off");   
     	t.actionDefinition = s.equivalent("TransferObjectTableClearActionDefinition");
         log.debug("TransferObjectTableClearButton: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableBulkRemoveActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::BulkRemoveActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkRemoveActionDefinition");
+ 		t.name = s.fqName() + "::BulkRemove";
+ 		t.isBulk = true;
+        log.debug("TransferObjectTableBulkRemoveActionDefinition: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableBulkRemoveButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkRemoveButton");
+ 		t.name = s.fqName() + "::BulkRemove";
+    	t.label = "Remove";
+    	t.createIconForLabeledElement("link_off");
+    	t.actionDefinition = s.equivalent("TransferObjectTableBulkRemoveActionDefinition");
+        log.debug("TransferObjectTableBulkRemoveButton: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableBulkDeleteActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::BulkDeleteActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkDeleteActionDefinition");
+ 		t.name = s.fqName() + "::BulkDelete";
+ 		t.isBulk = true;
+        log.debug("TransferObjectTableBulkDeleteActionDefinition: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableBulkDeleteButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkDeleteButton");
+ 		t.name = s.fqName() + "::BulkDelete";
+    	t.label = "Delete";
+    	t.createIconForLabeledElement("delete_forever");
+    	t.actionDefinition = s.equivalent("TransferObjectTableBulkDeleteActionDefinition");
+        log.debug("TransferObjectTableBulkDeleteButton: " + t.name);
 }
 
 @lazy

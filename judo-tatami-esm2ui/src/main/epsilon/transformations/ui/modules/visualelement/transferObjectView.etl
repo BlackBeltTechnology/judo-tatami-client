@@ -8,6 +8,7 @@ rule TransferObjectViewPageContainer
        		and actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewPageContainer");    
 		t.name = s.fqName();
+		t.type = UI!ui::PageContainerType#VIEW;
 		
     	actorType.equivalent("Application").pageContainers.add(t);		
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));

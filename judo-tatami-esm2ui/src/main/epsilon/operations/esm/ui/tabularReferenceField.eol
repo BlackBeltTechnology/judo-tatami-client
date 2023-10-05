@@ -150,6 +150,16 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableRowDeleteAction);
 		}
 
+		if (relation.isDeleteSupported() and not disabled) {
+            var tabularReferenceTableBulkDeleteAction = self.equivalentDiscriminated("TabularReferenceTableBulkDeleteAction",
+                actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableBulkDeleteAction",
+                discriminator
+            );
+            tabularReferenceTableBulkDeleteAction.targetDataElement = targetDataElement;
+            tabularReferenceTableBulkDeleteAction.ownerDataElement = ownerDataElement;
+            actionsToAdd.add(tabularReferenceTableBulkDeleteAction);
+        }
+
 		if (relation.isRemoveSupported() and not disabled) {		
 			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowRemoveAction", 
@@ -159,6 +169,16 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		    tabularReferenceTableRowRemoveAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceTableRowRemoveAction);
 		}
+
+		if (relation.isRemoveSupported() and not disabled) {
+            var tabularReferenceTableBulkRemoveAction = self.equivalentDiscriminated("TabularReferenceTableBulkRemoveAction",
+                actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableBulkRemoveAction",
+                discriminator
+            );
+            tabularReferenceTableBulkRemoveAction.targetDataElement = targetDataElement;
+            tabularReferenceTableBulkRemoveAction.ownerDataElement = ownerDataElement;
+            actionsToAdd.add(tabularReferenceTableBulkRemoveAction);
+        }
 	}
 	return actionsToAdd;
 }
