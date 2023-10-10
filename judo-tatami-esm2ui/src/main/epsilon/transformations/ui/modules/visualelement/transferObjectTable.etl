@@ -301,10 +301,10 @@ rule TransferObjectTableAddButton
 @lazy
 rule TransferObjectTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenPageActionDefinition
+    to t: UI!ui::OpenSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Add::Open";
+ 		t.name = s.fqName() + "::Add::Open::Selector";
         log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 

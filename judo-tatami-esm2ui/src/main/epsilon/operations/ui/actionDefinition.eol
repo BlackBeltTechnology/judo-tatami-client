@@ -16,6 +16,12 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::OpenPageActionDefinition)) {
         actionName = "OpenPage";
     }
+    if (self.isKindOf(UI!ui::OpenFormActionDefinition)) {
+        actionName = "OpenForm";
+    }
+    if (self.isKindOf(UI!ui::OpenSelectorActionDefinition)) {
+        actionName = "OpenSelector";
+    }
     if (self.isKindOf(UI!ui::AddActionDefinition)) {
         actionName = "Add";
     }

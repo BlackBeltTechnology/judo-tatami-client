@@ -309,10 +309,10 @@ rule TabularReferenceTableAddSelectorButton
 @greedy
 rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenPageActionDefinition
+    to t: UI!ui::OpenSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Add::Open";
+ 		t.name = s.fqName() + "::Add::Open::Selector";
         log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
 }
 

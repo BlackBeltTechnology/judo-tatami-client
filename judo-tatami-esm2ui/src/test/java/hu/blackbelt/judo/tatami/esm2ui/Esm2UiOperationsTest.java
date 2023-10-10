@@ -217,7 +217,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation6)));
         assertTrue(e1ViewPage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenSelectorActionDefinition
         				&& a.getName().endsWith("AddSelectorOpenPageAction") 
         				&& a.getTargetDataElement().equals(uiRelation6)));
         assertTrue(e1ViewPage.getActions().stream()
