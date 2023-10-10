@@ -78,7 +78,7 @@ rule TransferObjectTableSetSelectorBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
         log.debug("TransferObjectTableSetSelectorBackButton: " + t.name);    
 }

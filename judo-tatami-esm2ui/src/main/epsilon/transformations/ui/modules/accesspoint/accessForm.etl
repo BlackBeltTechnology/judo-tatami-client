@@ -134,7 +134,7 @@ rule TransferObjectFormBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("TransferObjectFormBackButton: " + t.name);    
 }

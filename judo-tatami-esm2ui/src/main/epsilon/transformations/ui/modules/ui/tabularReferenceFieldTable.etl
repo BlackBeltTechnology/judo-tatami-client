@@ -238,7 +238,7 @@ rule TabularReferenceTableCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateButton");
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
-    	t.createIconForLabeledElement("note_add");    	
+    	t.createIconForLabeledElement("note-add");
     	t.actionDefinition = s.equivalent("TabularReferenceTableCreateActionDefinition");
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
 }

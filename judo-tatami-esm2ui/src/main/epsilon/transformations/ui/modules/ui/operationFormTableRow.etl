@@ -17,9 +17,9 @@ rule OperationFormTableRowCallOperationButton
 @greedy
 rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenPageActionDefinition {
+    to t: UI!ui::OpenSelectorActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::OperationFormTableRowCallButton::Open";
+ 		t.name = s.fqName() + "::OperationFormTableRowCallButton::Open::Selector";
         log.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -27,9 +27,9 @@ rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
 @greedy
 rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenPageActionDefinition {    
+    to t: UI!ui::OpenFormActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
-    	t.name = s.fqName() + "::Open";
+    	t.name = s.fqName() + "::Open::Form";
         log.debug("OperationFormTableRowOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 

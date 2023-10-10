@@ -176,7 +176,7 @@ rule OperationFormMappedInputCallOperationSelectorBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorBackButton: " + t.name);    
 }

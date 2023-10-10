@@ -224,7 +224,7 @@ rule TransferObjectTableBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectTableBackActionDefinition");
         log.debug("TransferObjectTableBackButton: " + t.name);    
 }
@@ -270,7 +270,7 @@ rule TransferObjectTableCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton");
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
-    	t.createIconForLabeledElement("note_add");    	
+    	t.createIconForLabeledElement("note-add");
     	t.actionDefinition = s.equivalent("TransferObjectTableCreateActionDefinition");
         log.debug("TransferObjectTableCreateButton: " + t.name);    
 }

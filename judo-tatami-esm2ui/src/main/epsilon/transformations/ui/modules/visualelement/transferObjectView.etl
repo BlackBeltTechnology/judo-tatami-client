@@ -73,7 +73,7 @@ rule TransferObjectViewBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
-    	t.createIconForLabeledElement("arrow_back");
+    	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("TransferObjectViewBackButton: " + t.name);    
 }
