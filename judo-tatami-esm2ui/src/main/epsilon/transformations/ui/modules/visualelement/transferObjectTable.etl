@@ -425,6 +425,7 @@ rule TransferObjectTableRowViewActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowViewActionDefinition");
  		t.name = s.fqName() + "::View";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableRowViewActionDefinition: " + t.name);
         // TODO targetNavigation        
 }

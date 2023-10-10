@@ -456,6 +456,7 @@ rule TabularReferenceTableRowViewActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewActionDefinition");
  		t.name = s.fqName() + "::View";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableRowViewActionDefinition: " + t.name);    
         // TODO targetNavigation        
 }

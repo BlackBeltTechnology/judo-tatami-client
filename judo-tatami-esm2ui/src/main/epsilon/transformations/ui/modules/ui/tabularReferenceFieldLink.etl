@@ -129,6 +129,7 @@ rule TabularReferenceFieldLinkViewActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewActionDefinition");
  		t.name = s.fqName() + "::View";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkViewActionDefinition: " + t.name);
         // TODO targetNavigation
 }

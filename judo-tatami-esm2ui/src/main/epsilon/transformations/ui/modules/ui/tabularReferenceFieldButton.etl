@@ -39,6 +39,7 @@ rule TabularReferenceFieldButtonOpenPageActionDefinition
 		//t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
         
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButtonOpenPageActionDefinition");
+	    t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
     	//t.type = UI!ui::ActionType#BUTTON;
         log.debug("TabularReferenceFieldButtonOpenPageActionDefinition: " + t.name);    
 }
