@@ -109,7 +109,7 @@ rule TransferObjectFormSubmitButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
  		t.name = s.fqName() + "::Submit";
     	t.label = "Submit";
-    	t.createIconForLabeledElement("save");  
+    	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
         log.debug("TransferObjectFormSubmitButton: " + t.name);    
 }

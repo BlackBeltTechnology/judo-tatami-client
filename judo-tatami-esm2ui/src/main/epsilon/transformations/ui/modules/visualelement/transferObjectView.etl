@@ -9,6 +9,7 @@ rule TransferObjectViewPageContainer
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewPageContainer");    
 		t.name = s.fqName();
 		t.type = UI!ui::PageContainerType#VIEW;
+		t.onInit = s.equivalent("TransferObjectViewRefreshActionDefinition");
 		
     	actorType.equivalent("Application").pageContainers.add(t);		
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
@@ -144,7 +145,7 @@ rule TransferObjectViewUpdateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButton");
  		t.name = s.fqName() + "::Update";
     	t.label = "Save";
-    	t.createIconForLabeledElement("save");
+    	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("TransferObjectViewUpdateButton: " + t.name);    
 }

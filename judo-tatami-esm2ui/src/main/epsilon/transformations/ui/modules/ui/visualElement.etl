@@ -4,15 +4,6 @@ rule AbstractVisualElementActionDefinition
     to t: UI!ui::ActionDefinition {
     	t.name = s.fqName() + "::" + t.resolveActionNameAnchor(null);
     	t.sourceId = s.getID();
-
-		/*
-    	t.icon = s.equivalent("VisualElementIcon");
-	    t.label = s.getUiLabel();	
-	    if (t.label.isUndefined()) {
-	    	t.label = t.resolveActionNameAnchor(null);
-	    }
-		*/
-
 }
 
 @greedy

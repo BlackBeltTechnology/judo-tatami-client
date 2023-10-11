@@ -92,6 +92,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	t.name = s.fqName() + "::CallOperation";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
+	    t.onInit = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");

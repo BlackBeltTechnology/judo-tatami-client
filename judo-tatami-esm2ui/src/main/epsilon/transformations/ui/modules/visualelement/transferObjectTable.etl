@@ -10,6 +10,7 @@ rule TransferObjectTablePageContainer
     	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
+	    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");

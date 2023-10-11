@@ -10,6 +10,7 @@ rule TransferObjectFormPageContainer
     	t.name = s.fqName();
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#FORM;
+	    t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
@@ -89,7 +90,7 @@ rule TransferObjectFormCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
-    	t.createIconForLabeledElement("save");  
+    	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
         log.debug("TransferObjectFormCreateButton: " + t.name);    
 }
@@ -113,7 +114,7 @@ rule TransferObjectFormSubmitButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
  		t.name = s.fqName() + "::Submit";
     	t.label = "Submit";
-    	t.createIconForLabeledElement("save");  
+    	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
         log.debug("TransferObjectFormSubmitButton: " + t.name);    
 }
