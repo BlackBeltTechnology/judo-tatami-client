@@ -155,6 +155,7 @@ rule TabularReferenceFieldLinkViewAction
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::TabularReferenceFieldLinkViewAction";
         t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition");
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView");
         log.debug("TabularReferenceFieldLinkViewAction: " + t.name);    
 }
 

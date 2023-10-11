@@ -90,6 +90,7 @@ rule AccessTableRowViewAction
         t.ownerDataElement = s.equivalent("Access");
         t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
+        t.targetPageDefinition = s.equivalent("AccessViewPageDefinition");
         log.debug("AccessTableRowViewAction: " + t.name);
 }
 

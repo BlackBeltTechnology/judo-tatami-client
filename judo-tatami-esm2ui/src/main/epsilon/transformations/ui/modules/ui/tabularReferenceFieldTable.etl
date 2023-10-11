@@ -468,6 +468,7 @@ rule TabularReferenceTableRowViewAction
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::TabularReferenceTableRowViewAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView");
         log.debug("TabularReferenceTableRowViewAction: " + t.name);    
 }
 
