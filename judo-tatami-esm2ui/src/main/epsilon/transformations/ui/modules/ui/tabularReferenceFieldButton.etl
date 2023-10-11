@@ -1,0 +1,61 @@
+import "visualElement.etl";
+import "../ui/tabular.etl";
+
+
+@greedy
+rule TabularReferenceFieldButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable() 
+				and s.isButton()
+				
+
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    
+        if (s.buttonStyle.isDefined()) {
+    	    t.buttonStyle = s.buttonStyle;
+    	}
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
+
+    	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
+
+        log.debug("TabularReferenceFieldButton: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldButtonOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition
+    extends AbstractVisualElementActionDefinition {    
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable() and s.isButton()
+
+		// The transient field used to pass parameters to action itself.
+		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+		//t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
+        
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButtonOpenPageActionDefinition");
+	    t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+    	//t.type = UI!ui::ActionType#BUTTON;
+        log.debug("TabularReferenceFieldButtonOpenPageActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldButtonOpenPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceFieldButtonOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
+        if (s.relationFeature.getMember().upper == -1) {
+            t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureTablePageDefinition");
+        } else {
+            t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView");
+        }
+
+        log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);
+}
