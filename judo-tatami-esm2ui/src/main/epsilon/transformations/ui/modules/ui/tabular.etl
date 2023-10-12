@@ -1,7 +1,7 @@
 @abstract
 rule TabularTable
     transform s: ESM!esm::ui::Tabular
-    to t:  UI!ui::Table {
+    to t: UI!ui::Table {
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
     	t.createIconForLabeledElement(s.iconName);

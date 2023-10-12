@@ -20,6 +20,10 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.createIconForLabeledElement(s.iconName);
     	t.sourceId = s.getID();
 
+		if (relation.isAggregation()) {
+			t.isEager = true;
+		}
+
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
 	        t.columns.add(col);
@@ -64,6 +68,10 @@ rule TabularReferenceFieldRelationDefinedTable
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+
+		if (relation.isAggregation()) {
+			t.isEager = true;
+		}
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());

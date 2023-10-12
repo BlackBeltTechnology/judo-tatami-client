@@ -252,7 +252,7 @@ rule OperationFormMappedInputCallOperationSelectorVisualElement
 @greedy
 rule OperationFormMappedInputCallOperationSelectorTable
     transform s: ESM!esm::ui::OperationForm
-    to t:  UI!ui::Table {
+    to t: UI!ui::Table {
         t.~pos = 0;
     	var table = s.getOperationReference().getMember().input.target.table;
     	t.col = applicationColumns.asReal();

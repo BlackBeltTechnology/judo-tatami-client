@@ -154,13 +154,14 @@ rule TransferObjectTableAddSelectorVisualElement
 @greedy
 rule TransferObjectTableAddSelectorTable
     transform s: ESM!esm::ui::TransferObjectTable
-    to t:  UI!ui::Table 
+    to t: UI!ui::Table 
     extends TabularTable {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTable");
 	    t.isSelectorTable = true;
  		t.name = s.name + "::Add::Selector";
  		t.dataElement = s.eContainer.equivalent("ClassType");
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableAddSelectorTableButtonGroup");
+		t.isEager = true;
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());

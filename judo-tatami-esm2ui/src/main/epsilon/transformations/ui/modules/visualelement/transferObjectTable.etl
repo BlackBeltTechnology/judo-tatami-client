@@ -21,7 +21,7 @@ rule TransferObjectTablePageContainer
 @lazy
 rule TransferObjectTableTable
     transform s: ESM!esm::ui::TransferObjectTable
-    to t:  UI!ui::Table 
+    to t: UI!ui::Table 
     extends TabularTable {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
     	t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
