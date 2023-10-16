@@ -1,0 +1,12 @@
+import "dataType.etl";
+import "numericType.etl";
+
+rule MeasuredType
+    transform s: ESM!esm::measure::MeasuredType
+    to t: UI!ui::data::NumericType
+    extends NumericType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MeasuredType");
+	    t.precision = s.precision;
+	    t.scale = s.scale;
+	    t.operator = actorType.equivalent("NumericOperation");
+}
