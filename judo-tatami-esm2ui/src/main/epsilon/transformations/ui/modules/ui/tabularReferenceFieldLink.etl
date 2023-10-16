@@ -31,6 +31,8 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.name = s.name; // s.fqName() + "::table::link";
     	
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
+
+		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
     	
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
     	
@@ -64,12 +66,39 @@ rule TabularReferenceFieldRelationDefinedLink
     	t.name = s.name; //s.fqName() + "::table::link";
 
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
+
+		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
     	
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
     	
         log.debug("TabularReferenceFieldRelationDefinedLink: " + t.name);        	
 }
 
+@lazy
+rule TabularReferenceFieldLinkAutocompleteRangeActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteRangeActionDefinition
+    extends AbstractVisualElementActionDefinition {
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable()
+				and not s.isButton()
+				and s.relationFeature.getMember().upper == 1
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+ 		t.name = s.fqName() + "::Autocomplete";
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldLinkAutocompleteRangeActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkAutocompleteRangeAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceFieldLinkAutocompleteRangeAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+        log.debug("TabularReferenceFieldLinkAutocompleteRangeAction: " + t.name);    
+}
 
 @lazy
 rule TabularReferenceFieldLinkButtonGroup

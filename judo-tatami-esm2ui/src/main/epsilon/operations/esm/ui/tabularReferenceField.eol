@@ -78,6 +78,16 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableSetSelectorOpenPageAction);
 		}
 
+		if (relation.isSetSupported() and not disabled) {	
+			var tabularReferenceFieldLinkAutocompleteRangeAction = self.equivalentDiscriminated("TabularReferenceFieldLinkAutocompleteRangeAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkAutocompleteRangeAction", 
+				discriminator			    	
+			);
+		    tabularReferenceFieldLinkAutocompleteRangeAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkAutocompleteRangeAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkAutocompleteRangeAction);
+		}
+
 		if (relation.isUnsetSupported() and not disabled) {				
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkUnsetAction", 
