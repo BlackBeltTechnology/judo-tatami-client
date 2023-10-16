@@ -49,7 +49,6 @@ rule AccessViewBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewBackAction");
  		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("AccessViewBackAction: " + t.name);    
 }
@@ -61,7 +60,6 @@ rule AccessViewRefreshAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewRefreshAction");
  		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
         log.debug("AccessViewRefreshAction: " + t.name);    
 }
@@ -73,7 +71,6 @@ rule AccessViewUpdateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewUpdateAction");
  		t.name = s.fqName() + "::Update";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("AccessViewUpdateAction: " + t.name);    
 }
@@ -85,7 +82,6 @@ rule AccessViewDeleteAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewDeleteAction");
  		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("AccessViewDeleteAction: " + t.name);    
 }

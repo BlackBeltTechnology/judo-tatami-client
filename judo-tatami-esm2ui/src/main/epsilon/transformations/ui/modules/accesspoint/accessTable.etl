@@ -49,7 +49,6 @@ rule AccessTableTableFilterAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableFilterAction");
  		t.name = s.fqName() + "::Table::Filter";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("AccessTableTableFilterAction: " + t.name);
 }
@@ -62,7 +61,6 @@ rule AccessTableTableRefreshAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableRefreshAction");
  		t.name = s.fqName() + "::Table::Refresh";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("AccessTableTableRefreshAction: " + t.name);
 }
@@ -75,7 +73,6 @@ rule AccessTableCreateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableCreateAction");
  		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateActionDefinition");
         log.debug("AccessTableCreateAction: " + t.name);
 }
@@ -88,7 +85,6 @@ rule AccessTableRowViewAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowViewAction");
  		t.name = s.fqName() + "::View";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
         t.targetPageDefinition = s.equivalent("AccessViewPageDefinition");
         log.debug("AccessTableRowViewAction: " + t.name);
@@ -102,7 +98,6 @@ rule AccessTableRowDeleteAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowDeleteAction");
  		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("AccessTableRowDeleteAction: " + t.name);
 }
@@ -115,7 +110,6 @@ rule AccessTableBulkDeleteAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableBulkDeleteAction");
  		t.name = s.fqName() + "::BulkDelete";
         t.ownerDataElement = s.equivalent("Access");
-        t.targetDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
         log.debug("AccessTableBulkDeleteAction: " + t.name);
 }

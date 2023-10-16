@@ -195,6 +195,7 @@ rule TabularReferenceFieldLinkDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 
@@ -229,7 +230,8 @@ rule TabularReferenceFieldLinkSetActionDefinition
     to t: UI!ui::SetActionDefinition 
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetActionDefinition");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::Set";
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 
@@ -298,6 +300,7 @@ rule TabularReferenceFieldLinkUnsetActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetActionDefinition");
  		t.name = s.fqName() + "::Unset";
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 

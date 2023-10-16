@@ -181,33 +181,33 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         assertFalse(e1ViewPage.getContainer().isTable());
         assertTrue(e1ViewPage.getContainer().isView());
-        assertEquals(20, e1ViewPage.getActions().size());
+        assertEquals(22, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof UpdateActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation4)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation4)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation4)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
                 .anyMatch(a -> a.getActionDefinition() instanceof BulkDeleteActionDefinition
-                        && a.getTargetDataElement().equals(uiRelation4)));
+                                        && a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
@@ -215,7 +215,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         				&& a.getTargetDataElement().equals(uiRelation6)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation6)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenSelectorActionDefinition
         				&& a.getName().endsWith("AddSelectorOpenPageAction") 
@@ -238,7 +238,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         				&& a.getTargetDataElement().equals(uiRelation5)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation5)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
@@ -260,13 +260,13 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         
         assertTrue(e1CreatePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1CreatePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1CreatePage.getActions().stream()
                 .anyMatch(a -> a.getActionDefinition() instanceof GetTemplateActionDefinition
-                        && a.getTargetDataElement().equals(uiAccess)));
+                                        && a.getOwnerDataElement().equals(uiAccess)));
 
         // no navigation from create
         assertFalse(e1CreatePage.getActions().stream()
@@ -288,20 +288,20 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
-        				&& a.getTargetDataElement().equals(uiAccess)));
+        				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
                 .anyMatch(a -> a.getActionDefinition() instanceof BulkDeleteActionDefinition
-                        && a.getTargetDataElement().equals(uiAccess)));
+                                        && a.getOwnerDataElement().equals(uiAccess)));
         
 
         final PageDefinition uiRelation2TablePage = e1ViewPage.getActions().stream()
@@ -325,16 +325,16 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation2)));
+        				&& a.getOwnerDataElement().equals(uiRelation2)));
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation2)));
+        				&& a.getOwnerDataElement().equals(uiRelation2)));
 	    assertTrue(uiRelation2TablePage.getActions().stream()
 	    		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-	    				&& a.getTargetDataElement().equals(uiRelation2)));
+	    				&& a.getOwnerDataElement().equals(uiRelation2)));
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation2)));
+        				&& a.getOwnerDataElement().equals(uiRelation2)));
 
         assertEquals(1, uiRelation2TablePage.getContainer().getPageActionDefinitions().size());
         assertTrue(uiRelation2TablePage.getContainer().getPageActionDefinitions().stream()

@@ -451,6 +451,7 @@ rule TransferObjectTableRowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
+		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableRowDeleteActionDefinition: " + t.name);    
 }
 
@@ -474,6 +475,7 @@ rule TransferObjectTableRowRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
+		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableRowRemoveActionDefinition: " + t.name);    
 }
 

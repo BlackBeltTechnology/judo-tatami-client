@@ -226,6 +226,16 @@ rule TabularReferenceTableFilterButton
         log.debug("TabularReferenceTableFilterButton: " + t.name);
 }
 
+@greedy
+@lazy
+rule TabularReferenceTableFilterAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableFilterAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
+        log.debug("TabularReferenceTableFilterAction: " + t.name);    
+}
+
 @lazy
 @greedy
 rule TabularReferenceTableCreateActionDefinition
@@ -502,6 +512,7 @@ rule TabularReferenceTableRowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
 }
 

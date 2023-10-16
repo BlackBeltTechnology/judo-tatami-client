@@ -43,7 +43,6 @@ rule TabularReferenceFieldLinkSetSelectorBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackAction");
  		t.name = s.fqName() + "::Back";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorBackAction: " + t.name);
 }

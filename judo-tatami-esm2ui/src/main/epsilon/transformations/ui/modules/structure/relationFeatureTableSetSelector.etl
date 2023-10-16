@@ -29,7 +29,6 @@ rule RelationFeatureTableSetSelectorSetAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorSetAction");
  		t.name = s.fqName() + "::Set";
         t.ownerDataElement = s.equivalent("RelationType");
-        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("RelationFeatureTableSetSelectoraddAction: " + t.name);
 }
@@ -42,7 +41,6 @@ rule RelationFeatureTableSetSelectorBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorBackAction");
  		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("RelationType");
-        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
         log.debug("RelationFeatureTableSetSelectorBackAction: " + t.name);
 }
@@ -55,7 +53,6 @@ rule RelationFeatureTableSetSelectorRefreshAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorRefreshAction");
  		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.equivalent("RelationType");
-        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
         log.debug("RelationFeatureTableSetSelectorRefreshAction: " + t.name);
 }

@@ -39,7 +39,6 @@ rule OperationUnmappedInputBackAction
 		var uiOp = op.mapOperationType(targetClass);
 
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
         t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("OperationUnmappedInputBackAction: " + t.name);    
 }
@@ -55,7 +54,6 @@ rule OperationUnmappedGetTemplateAction
         var targetClass = s.getTransferObjectType().equivalent("ClassType");
         var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
 
         var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
             actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
@@ -77,7 +75,6 @@ rule OperationUnmappedCallOperationAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
        
     	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
         	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition", 

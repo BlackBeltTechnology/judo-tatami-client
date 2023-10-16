@@ -60,7 +60,6 @@ rule OperationFormOutputViewBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputViewBackAction");
  		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.targetDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("OperationFormOutputViewBackAction: " + t.name);    
 }
@@ -72,7 +71,6 @@ rule OperationFormOutputRefreshAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputRefreshAction");
  		t.name = s.fqName() + "::Refresh";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.targetDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
         log.debug("OperationFormOutputRefreshAction: " + t.name);    
 }
@@ -84,7 +82,6 @@ rule OperationFormOutputUpdateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputUpdateAction");
  		t.name = s.fqName() + "::Update";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.targetDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("OperationFormOutputUpdateAction: " + t.name);    
 }
@@ -96,7 +93,6 @@ rule OperationFormOutputDeleteAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputDeleteAction");
  		t.name = s.fqName() + "::Delete";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.targetDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("OperationFormOutputDeleteAction: " + t.name);    
 }

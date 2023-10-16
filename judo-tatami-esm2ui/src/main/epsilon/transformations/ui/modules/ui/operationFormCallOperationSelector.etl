@@ -40,7 +40,6 @@ rule OperationFormMappedInputSelectorCallOperationAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
 		if (s.getOperationReference().getMember().input.isDefined() 
@@ -62,7 +61,6 @@ rule OperationFormMappedInputSelectorBackAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
         log.debug("OperationFormMappedInputSelectorBackAction: " + t.name);
 }
@@ -78,7 +76,6 @@ rule OperationFormMappedInputSelectorRefreshAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
         log.debug("OperationFormMappedInputSelectorRefreshAction: " + t.name);
 }
@@ -355,7 +352,6 @@ rule OperationFormMappedInputSelectorTableRefreshAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.targetDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableRefreshAction: " + t.name);
 }

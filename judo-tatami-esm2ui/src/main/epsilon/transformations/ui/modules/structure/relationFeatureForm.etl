@@ -38,7 +38,6 @@ rule RelationFeatureFormCreateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormCreateAction");
  		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-        t.targetDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
         log.debug("RelationFeatureFormCreateAction: " + t.name);
 }
@@ -51,7 +50,6 @@ rule RelationFeatureFormGetTemplateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormGetTemplateAction");
  		t.name = s.fqName() + "::GetTemplate";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-        t.targetDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
 }
@@ -64,7 +62,6 @@ rule RelationFeatureFormBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormBackAction");
  		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-        t.targetDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("RelationFeatureFormBackAction: " + t.name);            
 }
