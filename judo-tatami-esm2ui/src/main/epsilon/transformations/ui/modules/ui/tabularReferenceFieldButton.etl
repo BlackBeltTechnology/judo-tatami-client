@@ -20,6 +20,10 @@ rule TabularReferenceFieldButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
 
+        if (s.relationFeature.getMember().upper == 1) {
+            t.preFetchActionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition");
+        }
+
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
 
         log.debug("TabularReferenceFieldButton: " + t.name);    
@@ -32,7 +36,8 @@ rule TabularReferenceFieldButtonOpenPageActionDefinition
     to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {    
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
-				and s.isAvailable() and s.isButton()
+				and s.isAvailable()
+                and s.isButton()
 
 		// The transient field used to pass parameters to action itself.
 		//t.~targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -58,4 +63,31 @@ rule TabularReferenceFieldButtonOpenPageAction
         }
 
         log.debug("TabularReferenceFieldButtonOpenPageAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldButtonPreFetchActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::PreFetchActionDefinition
+    extends AbstractVisualElementActionDefinition {    
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+				and s.isAvailable()
+                and s.isButton()
+                and s.relationFeature.getMember().upper == 1
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButtonPreFetchActionDefinition");
+	    t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldButtonPreFetchActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldButtonPreFetchAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceFieldButtonPreFetchAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition");
+
+        log.debug("TabularReferenceFieldButtonOpeTabularReferenceFieldButtonPreFetchActionnPageAction: " + t.name);
 }

@@ -54,6 +54,8 @@ rule RelationFeatureTablePageDefinition
             }
     	}
 
+		t.label = s.target.table.label;
+
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }

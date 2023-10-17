@@ -49,6 +49,7 @@ rule OperationOutputPageDefinition
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
         }
         
+		t.label = op.output?.target?.view?.label;
         
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
 }

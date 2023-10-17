@@ -54,7 +54,7 @@ rule TransferObjectTableAddSelectorAddButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TransferObjectTableAddSelectorAddButton: " + t.name);    
 }

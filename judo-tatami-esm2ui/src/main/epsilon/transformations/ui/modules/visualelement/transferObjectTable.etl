@@ -295,7 +295,7 @@ rule TransferObjectTableAddButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition");
         log.debug("TransferObjectTableAddButton: " + t.name);    
 }*/
@@ -317,7 +317,7 @@ rule TransferObjectTableAddSelectorButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
         log.debug("TransferObjectTableAddSelectorOpenButton: " + t.name);    
 }
@@ -341,7 +341,7 @@ rule TransferObjectTableAddButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition");
         log.debug("TransferObjectTableAddButton: " + t.name);    
 }

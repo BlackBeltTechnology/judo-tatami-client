@@ -293,7 +293,7 @@ rule TabularReferenceTableAddButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
         log.debug("TabularReferenceTableAddButton: " + t.name);    
 }
@@ -319,7 +319,7 @@ rule TabularReferenceTableAddSelectorButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
-    	t.createIconForLabeledElement("add_link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
 }

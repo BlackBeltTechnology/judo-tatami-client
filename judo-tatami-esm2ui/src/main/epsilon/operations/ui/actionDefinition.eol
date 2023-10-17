@@ -28,8 +28,14 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::RemoveActionDefinition)) {
         actionName = "Remove";
     }
+    if (self.isKindOf(UI!ui::BulkRemoveActionDefinition)) {
+        actionName = "BulkRemove";
+    }
     if (self.isKindOf(UI!ui::DeleteActionDefinition)) {
         actionName = "Delete";
+    }
+    if (self.isKindOf(UI!ui::BulkDeleteActionDefinition)) {
+        actionName = "BulkDelete";
     }
     if (self.isKindOf(UI!ui::SetActionDefinition)) {
         actionName = "Set";
@@ -48,6 +54,9 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     }
     if (self.isKindOf(UI!ui::CallOperationActionDefinition)) {
         actionName = "CallOperation";
+    }
+    if (self.isKindOf(UI!ui::PreFetchActionDefinition)) {
+        actionName = "PreFetch";
     }
     return typeName + actionName;
 }

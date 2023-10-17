@@ -36,6 +36,16 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    tabularReferenceFieldButtonOpenPageAction.targetDataElement = targetDataElement;
 	    tabularReferenceFieldButtonOpenPageAction.ownerDataElement = ownerDataElement;
 		actionsToAdd.add(tabularReferenceFieldButtonOpenPageAction);
+
+		if (self.relationFeature.getMember().upper == 1) {
+			var tabularReferenceFieldButtonPreFetchAction = self.equivalentDiscriminated("TabularReferenceFieldButtonPreFetchAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonPreFetchAction", 
+				discriminator			    	
+			);
+			tabularReferenceFieldButtonPreFetchAction.targetDataElement = targetDataElement;
+			tabularReferenceFieldButtonPreFetchAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldButtonPreFetchAction);
+		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
 		if (not disabled and not isForm) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
