@@ -11,6 +11,7 @@ rule TransferObjectFormPageContainer
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#FORM;
 	    t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
+		t.templateAction = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
@@ -79,6 +80,7 @@ rule TransferObjectFormGetTemplateActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormGetTemplateActionDefinition");
  		t.name = s.fqName() + "::GetTemplate";
+		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectFormGetTemplateActionDefinition: " + t.name);
 }
 

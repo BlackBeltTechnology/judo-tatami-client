@@ -10,7 +10,7 @@ rule TransferObjectTableAddSelectorPageContainer
     	t.name = s.fqName() + "::AddSelector";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
-	    t.onInit = s.equivalent("TransferObjectTableAddSelectorRefreshActionDefinition");
+	    t.onInit = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
@@ -86,17 +86,6 @@ rule TransferObjectTableAddSelectorBackButton
 
 @greedy
 @lazy
-rule TransferObjectTableAddSelectorRefreshActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
-        log.debug("TransferObjectTableAddSelectorRefreshActionDefinition: " + t.name);    
-}
-
-@greedy
-@lazy
 rule TransferObjectTableAddSelectorRefreshButton
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Button 
@@ -105,7 +94,7 @@ rule TransferObjectTableAddSelectorRefreshButton
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorRefreshActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableAddSelectorRefreshButton: " + t.name);    
 }
 
@@ -189,13 +178,14 @@ rule TransferObjectTableAddSelectorTableButtonGroup
 
 @greedy
 @lazy
-rule TransferObjectTableAddSelectorTableRefreshActionDefinition
+rule TransferObjectTableAddSelectorTableRangeActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
+    to t: UI!ui::SelectorRangeActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Table::Refresh";
-        log.debug("TransferObjectTableAddSelectorTableRefreshActionDefinition: " + t.name);    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRangeActionDefinition");
+ 		t.name = s.fqName() + "::Table::Range";
+		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectTableAddSelectorTableRangeActionDefinition: " + t.name);    
 }
 
 @greedy
@@ -208,7 +198,7 @@ rule TransferObjectTableAddSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRefreshActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableAddSelectorTableRefreshButton: " + t.name);    
 }
 

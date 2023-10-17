@@ -10,8 +10,7 @@ rule RelationFeatureTableAddSelectorPageDefinition
 	    
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorAddAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorBackAction"));
-    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorRefreshAction"));
-    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRefreshAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRangeAction"));
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
@@ -47,25 +46,13 @@ rule RelationFeatureTableAddSelectorBackAction
 
 @lazy
 @greedy
-rule RelationFeatureTableAddSelectorRefreshAction
+rule RelationFeatureTableAddSelectorTableRangeAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorRefreshAction");
- 		t.name = s.fqName() + "::Refresh";
-        t.ownerDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorRefreshActionDefinition");
-        log.debug("RelationFeatureTableAddSelectorRefreshAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule RelationFeatureTableAddSelectorTableRefreshAction
-	transform s: ESM!esm::structure::RelationFeature
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableRefreshAction");
- 		t.name = s.fqName() + "::Table::Refresh";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableRangeAction");
+ 		t.name = s.fqName() + "::Table::Range";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableRefreshActionDefinition");
-        log.debug("RelationFeatureTableAddSelectorTableRefreshAction: " + t.name);
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorTableRangeAction: " + t.name);
 }

@@ -76,6 +76,7 @@ rule OperationFormGetTemplateActionDefinition
     to t: UI!ui::GetTemplateActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition");
     	t.name = s.fqName() + "::GetTemplate";
+		t.targetType = s.getOperationReference().getMember().input.target.equivalent("ClassType");
         log.debug("OperationFormGetTemplateActionDefinition: " + t.name);
 }
 

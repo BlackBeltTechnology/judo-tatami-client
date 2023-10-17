@@ -66,7 +66,7 @@ rule RelationFeatureTableTableFilterAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableFilterAction");
- 		t.name = s.fqName() + "::Filter";
+ 		t.name = s.fqName() + "::Table::Filter";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("RelationFeatureTableTableFilterAction: " + t.name);
@@ -78,7 +78,7 @@ rule RelationFeatureTableTableRefreshAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableRefreshAction");
- 		t.name = s.fqName() + "::Refresh";
+ 		t.name = s.fqName() + "::Table::Refresh";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("RelationFeatureTableTableRefreshAction: " + t.name);

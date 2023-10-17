@@ -18,8 +18,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 	    
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorRefreshAction"));
-    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRefreshAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRangeAction"));
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
@@ -65,21 +64,6 @@ rule OperationFormMappedInputSelectorBackAction
         log.debug("OperationFormMappedInputSelectorBackAction: " + t.name);
 }
 
-@lazy
-@greedy
-rule OperationFormMappedInputSelectorRefreshAction
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorRefreshAction");
- 		t.name = s.fqName() + "::Refresh";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
-        log.debug("OperationFormMappedInputSelectorRefreshAction: " + t.name);
-}
-
 @greedy
 @lazy
 rule OperationFormMappedInputCallOperationSelectorPageContainer
@@ -89,7 +73,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	t.name = s.fqName() + "::CallOperation";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
-	    t.onInit = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
+	    t.onInit = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");
@@ -181,31 +165,6 @@ rule OperationFormMappedInputCallOperationSelectorBackButton
 
 @lazy
 @greedy
-rule OperationFormMappedInputCallOperationSelectorRefreshActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::RefreshActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
-        log.debug("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule OperationFormMappedInputCallOperationSelectorRefreshButton
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorRefreshButton");
- 		t.name = s.fqName() + "::Refresh";
-    	t.label = "Refresh";
-    	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorRefreshActionDefinition");
-        log.debug("OperationFormMappedInputCallOperationSelectorRefreshButton: " + t.name);    
-}
-
-@lazy
-@greedy
 rule OperationFormMappedInputCallOperationSelectorFilterActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::FilterActionDefinition
@@ -293,13 +252,14 @@ rule OperationFormMappedInputCallOperationSelectorTableButtonGroup
 
 @lazy
 @greedy
-rule OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition
+rule OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::RefreshActionDefinition 
+    to t: UI!ui::SelectorRangeActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Table::Refresh";
-        log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition: " + t.name);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
+ 		t.name = s.fqName() + "::Table::Range";
+		t.targetType = s.getOperationReference().getMember().input.target.equivalent("ClassType");
+        log.debug("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition: " + t.name);
 }
 
 @lazy
@@ -312,7 +272,7 @@ rule OperationFormMappedInputCallOperationSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition");
+    	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshButton: " + t.name);    
 }
 
@@ -343,15 +303,15 @@ rule OperationFormMappedInputCallOperationSelectorTableFilterButton
 
 @lazy
 @greedy
-rule OperationFormMappedInputSelectorTableRefreshAction
+rule OperationFormMappedInputSelectorTableRangeAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTableRefreshAction");
- 		t.name = s.fqName() + "::Table::Refresh";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTableRangeAction");
+ 		t.name = s.fqName() + "::Table::Range";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
-        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshActionDefinition");
-        log.debug("OperationFormMappedInputSelectorTableRefreshAction: " + t.name);
+        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
+        log.debug("OperationFormMappedInputSelectorTableRangeAction: " + t.name);
 }

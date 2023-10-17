@@ -49,6 +49,12 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::RefreshActionDefinition)) {
         actionName = "Refresh";
     }
+    if (self.isKindOf(UI!ui::SelectorRangeActionDefinition)) {
+        actionName = "Range";
+    }
+    if (self.isKindOf(UI!ui::AutocompleteRangeActionDefinition)) {
+        actionName = "AutocompleteRange";
+    }
     if (self.isKindOf(UI!ui::FilterActionDefinition)) {
         actionName = "Filter";
     }

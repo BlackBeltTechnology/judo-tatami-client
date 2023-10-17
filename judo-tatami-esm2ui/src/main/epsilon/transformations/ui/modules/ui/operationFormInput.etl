@@ -11,7 +11,7 @@ rule OperationUnmappedInputPageDefinition
 		var uiOp = op.mapOperationType(targetClass);
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
+		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
 
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;	    
@@ -55,12 +55,12 @@ rule OperationUnmappedGetTemplateAction
         var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
 
-        var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
+        /*var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
             actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
             op.input.target.form.getId()
-        );
+        );*/
 
-        t.actionDefinition = operationGetTemplateActionDefinition;
+        t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
 }
 

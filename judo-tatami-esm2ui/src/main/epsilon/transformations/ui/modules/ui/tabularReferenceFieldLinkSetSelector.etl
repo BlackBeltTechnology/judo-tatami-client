@@ -11,8 +11,7 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
 	    	   
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorSetAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorBackAction"));
-    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorRefreshAction"));
-    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshAction"));
+    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeAction"));
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
@@ -49,26 +48,13 @@ rule TabularReferenceFieldLinkSetSelectorBackAction
 
 @lazy
 @greedy
-rule TabularReferenceFieldLinkSetSelectorRefreshAction
+rule TabularReferenceFieldLinkSetSelectorTableRangeAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorRefreshAction");
- 		t.name = s.fqName() + "::Refresh";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRangeAction");
+ 		t.name = s.fqName() + "::Table::Range";
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorRefreshAction: " + t.name);
-}
-
-@lazy
-@greedy
-rule TabularReferenceFieldLinkSetSelectorTableRefreshAction
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRefreshAction");
- 		t.name = s.fqName() + "::Table::Refresh";
-	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorTableRefreshActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableRefreshAction: " + t.name);
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableRangeAction: " + t.name);
 }

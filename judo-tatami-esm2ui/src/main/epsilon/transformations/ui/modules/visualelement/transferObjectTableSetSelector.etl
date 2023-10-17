@@ -10,7 +10,7 @@ rule TransferObjectTableSetSelectorPageContainer
     	t.name = s.fqName() + "::SetSelector";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
-	    t.onInit = s.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
+	    t.onInit = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableSetSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableSetSelectorButtonGroup");
@@ -86,17 +86,6 @@ rule TransferObjectTableSetSelectorBackButton
 
 @greedy
 @lazy
-rule TransferObjectTableSetSelectorRefreshActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorRefreshActionDefinition");
- 		t.name = s.fqName() + "::Refresh";
-        log.debug("TransferObjectTableSetSelectorRefreshActionDefinition: " + t.name);    
-}
-
-@greedy
-@lazy
 rule TransferObjectTableSetSelectorRefreshButton
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Button 
@@ -105,7 +94,7 @@ rule TransferObjectTableSetSelectorRefreshButton
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorRefreshActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorRefreshButton: " + t.name);    
 }
 
@@ -198,17 +187,18 @@ rule TransferObjectTableSetSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRefreshActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);
 }
 
 @greedy
 @lazy
-rule TransferObjectTableSetSelectorTableRefreshActionDefinition
+rule TransferObjectTableSetSelectorTableRangeActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::RefreshActionDefinition 
+    to t: UI!ui::SelectorRangeActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRefreshActionDefinition");
- 		t.name = s.fqName() + "::Table::Refresh";
-        log.debug("TransferObjectTableSetSelectorTableRefreshActionDefinition: " + t.name);    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRangeActionDefinition");
+ 		t.name = s.fqName() + "::Table::Range";
+		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectTableSetSelectorTableRangeActionDefinition: " + t.name);    
 }
