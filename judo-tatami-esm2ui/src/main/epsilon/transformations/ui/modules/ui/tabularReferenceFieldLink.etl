@@ -124,10 +124,10 @@ rule TabularReferenceFieldLinkCreateButton
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButton");
- 		t.name = s.fqName() + "::Create";
+ 		t.name = s.fqName() + "::Create::Open";
     	t.label = "Create";
     	t.createIconForLabeledElement("note-add");
-    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateActionDefinition");
+    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition");
         log.debug("TabularReferenceFieldLinkCreateButton: " + t.name);    
 }
 
@@ -137,18 +137,18 @@ rule TabularReferenceFieldLinkCreateAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::TabularReferenceFieldLinkCreateAction";
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateActionDefinition");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition");
         log.debug("TabularReferenceFieldLinkCreateAction: " + t.name);    
 }
 
 @lazy
-rule TabularReferenceFieldLinkCreateActionDefinition
+rule TabularReferenceFieldLinkCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::CreateActionDefinition
+    to t: UI!ui::OpenFormActionDefinition
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateActionDefinition");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create";
-        log.debug("TabularReferenceFieldLinkCreateActionDefinition: " + t.name);
+        log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
 }
 
 @lazy

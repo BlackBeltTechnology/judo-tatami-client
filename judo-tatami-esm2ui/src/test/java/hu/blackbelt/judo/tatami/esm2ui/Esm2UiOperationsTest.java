@@ -197,7 +197,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         				&& a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1ViewPage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
@@ -231,7 +231,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                         && a.getTargetDataElement().equals(uiRelation6)));
 
         assertTrue(e1ViewPage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
         				&& a.getTargetDataElement().equals(uiRelation5)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition
@@ -287,7 +287,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(6, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
@@ -324,7 +324,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.anyMatch(a -> a instanceof RemoveActionDefinition));
 
         assertTrue(uiRelation2TablePage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
         				&& a.getOwnerDataElement().equals(uiRelation2)));
         assertTrue(uiRelation2TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition 

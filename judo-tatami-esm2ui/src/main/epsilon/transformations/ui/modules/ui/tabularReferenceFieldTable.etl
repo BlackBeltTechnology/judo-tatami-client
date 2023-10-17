@@ -238,13 +238,13 @@ rule TabularReferenceTableFilterAction
 
 @lazy
 @greedy
-rule TabularReferenceTableCreateActionDefinition
+rule TabularReferenceTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::CreateActionDefinition 
+    to t: UI!ui::OpenFormActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateActionDefinition");
- 		t.name = s.fqName() + "::Create";
-        log.debug("TabularReferenceTableCreateActionDefinition: " + t.name);    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateOpenActionDefinition");
+ 		t.name = s.fqName() + "::Create::Open";
+        log.debug("TabularReferenceTableCreateOpenActionDefinition: " + t.name);    
 }
 
 @lazy
@@ -257,7 +257,7 @@ rule TabularReferenceTableCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.createIconForLabeledElement("note-add");
-    	t.actionDefinition = s.equivalent("TabularReferenceTableCreateActionDefinition");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
 }
 
@@ -267,7 +267,8 @@ rule TabularReferenceTableCreateAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::TabularReferenceTableCreateAction";
-        t.actionDefinition = s.equivalent("TabularReferenceTableCreateActionDefinition");
+        t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
+		t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         log.debug("TabularReferenceTableCreateAction: " + t.name);    
 }
 

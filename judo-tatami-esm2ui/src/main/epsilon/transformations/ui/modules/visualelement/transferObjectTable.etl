@@ -254,13 +254,13 @@ rule TransferObjectTableFilterButton
 }
 
 @lazy
-rule TransferObjectTableCreateActionDefinition
+rule TransferObjectTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::CreateActionDefinition 
+    to t: UI!ui::OpenFormActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateActionDefinition");
- 		t.name = s.fqName() + "::Create";
-        log.debug("TransferObjectTableCreateActionDefinition: " + t.name);    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateOpenActionDefinition");
+ 		t.name = s.fqName() + "::Create::Open";
+        log.debug("TransferObjectTableCreateOpenActionDefinition: " + t.name);    
 }
 
 @lazy
@@ -272,7 +272,7 @@ rule TransferObjectTableCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.createIconForLabeledElement("note-add");
-    	t.actionDefinition = s.equivalent("TransferObjectTableCreateActionDefinition");
+    	t.actionDefinition = s.equivalent("TransferObjectTableCreateOpenActionDefinition");
         log.debug("TransferObjectTableCreateButton: " + t.name);    
 }
 
