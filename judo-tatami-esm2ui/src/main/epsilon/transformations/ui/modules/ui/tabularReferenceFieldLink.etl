@@ -138,6 +138,7 @@ rule TabularReferenceFieldLinkCreateAction
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::TabularReferenceFieldLinkCreateAction";
         t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition");
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         log.debug("TabularReferenceFieldLinkCreateAction: " + t.name);    
 }
 
