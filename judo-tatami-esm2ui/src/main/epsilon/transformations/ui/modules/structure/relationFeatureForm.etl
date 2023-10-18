@@ -51,7 +51,6 @@ rule RelationFeatureFormGetTemplateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormGetTemplateAction");
  		t.name = s.fqName() + "::GetTemplate";
-        t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
 }

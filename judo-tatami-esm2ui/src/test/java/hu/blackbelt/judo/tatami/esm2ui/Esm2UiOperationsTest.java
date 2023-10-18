@@ -265,8 +265,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.anyMatch(a -> a.getActionDefinition() instanceof CreateActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1CreatePage.getActions().stream()
-                .anyMatch(a -> a.getActionDefinition() instanceof GetTemplateActionDefinition
-                                        && a.getOwnerDataElement().equals(uiAccess)));
+                .anyMatch(a -> a.getActionDefinition() instanceof GetTemplateActionDefinition));
 
         // no navigation from create
         assertFalse(e1CreatePage.getActions().stream()

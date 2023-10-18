@@ -63,7 +63,6 @@ rule AccessFormGetTemplateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormGetTemplateAction");
  		t.name = s.fqName() + "::GetTemplate";
-        t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("AccessFormGetTemplateAction: " + t.name);
 }
