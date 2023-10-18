@@ -45,13 +45,13 @@ import static java.util.Arrays.asList;
 
 public class EsmTestModel {
 
-    public static final String MODEL_NAME = "test";
+    public static final String FILE_LOCATION = "target/test-classes/esm/";
+    public static final String ESM_NAME = "-esm.model";
 
-    public static final String FILE_LOCATION = "target/test-classes/esm/" + MODEL_NAME + "-esm.model";
+    
 
-
-    public static void createEsmModelAndSave() throws EsmModel.EsmValidationException, IOException {
-        EsmModel esmModel = buildEsmModel().uri(URI.createURI(FILE_LOCATION)).build();
+    public static void createEsmModelAndSave(String modelName) throws EsmModel.EsmValidationException, IOException {
+        EsmModel esmModel = buildEsmModel().uri(URI.createURI(FILE_LOCATION + modelName + ESM_NAME)).build();
 
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
         esmModel.saveEsmModel();
