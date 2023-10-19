@@ -54,6 +54,7 @@ rule TransferObjectTableSetSelectorSetButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetButton");
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TransferObjectTableSetSelectorSetButton: " + t.name);    
@@ -79,6 +80,7 @@ rule TransferObjectTableSetSelectorBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
         log.debug("TransferObjectTableSetSelectorBackButton: " + t.name);    
@@ -93,6 +95,7 @@ rule TransferObjectTableSetSelectorRefreshButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorRefreshButton");
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorRefreshButton: " + t.name);    
@@ -161,6 +164,7 @@ rule TransferObjectTableSetSelectorTableFilterButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableFilterButton: " + t.name);
@@ -186,6 +190,7 @@ rule TransferObjectTableSetSelectorTableRefreshButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRefreshButton");
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);

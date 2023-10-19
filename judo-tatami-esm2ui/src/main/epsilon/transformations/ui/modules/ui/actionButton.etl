@@ -46,8 +46,10 @@ rule ActionButtonVisualElement
 
 	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
 	        t.actionDefinition = s.equivalent("ActionButtonSubmitActionDefinition");
+	        t.buttonStyle = "contained";
 	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
 	        t.actionDefinition = s.equivalent("ActionButtonCancelActionDefinition");
+	        t.buttonStyle = "text";
 	    }
 		// TODO: Add ESM custom
 

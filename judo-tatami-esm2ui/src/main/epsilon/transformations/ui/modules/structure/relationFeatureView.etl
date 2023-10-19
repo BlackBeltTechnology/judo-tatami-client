@@ -20,6 +20,7 @@ rule RelationFeatureView
 	    	t.actions.add(s.equivalent("RelationFeatureViewRefreshAction"));
 		}
     	if (s.isUpdateSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureViewCancelAction"));
 	    	t.actions.add(s.equivalent("RelationFeatureViewUpdateAction"));
     	}
     	if (s.isDeleteSupported()) {
@@ -78,6 +79,18 @@ rule RelationFeatureViewUpdateAction
         t.ownerDataElement = s.equivalent("RelationFeature");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("RelationFeatureViewUpdateAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewCancelAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("RelationFeatureViewCancelAction: " + t.name);
 }
 
 @lazy

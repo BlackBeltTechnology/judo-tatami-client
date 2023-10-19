@@ -181,7 +181,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         assertFalse(e1ViewPage.getContainer().isTable());
         assertTrue(e1ViewPage.getContainer().isView());
-        assertEquals(23, e1ViewPage.getActions().size());
+        assertEquals(24, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
@@ -195,6 +195,9 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof UpdateActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
+        assertTrue(e1ViewPage.getActions().stream()
+                .anyMatch(a -> a.getActionDefinition() instanceof CancelActionDefinition
+                        && a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 

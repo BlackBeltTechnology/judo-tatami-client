@@ -109,8 +109,8 @@ rule TabularReferenceTableButtonGroup
  		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
 
-    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
 //    	t.buttons.add(s.equivalent("TabularReferenceTableAddButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
@@ -186,6 +186,7 @@ rule TabularReferenceTableRefreshButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshButton");
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
         log.debug("TabularReferenceTableRefreshButton: " + t.name);    
@@ -221,6 +222,7 @@ rule TabularReferenceTableFilterButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterButton");
  		t.name = s.fqName() + "::Filter";
     	t.label = "Set Filters";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
         log.debug("TabularReferenceTableFilterButton: " + t.name);
@@ -256,6 +258,7 @@ rule TabularReferenceTableCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateButton");
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("note-add");
     	t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
@@ -293,6 +296,7 @@ rule TabularReferenceTableAddButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
         log.debug("TabularReferenceTableAddButton: " + t.name);    
@@ -319,6 +323,7 @@ rule TabularReferenceTableAddSelectorButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
@@ -355,6 +360,7 @@ rule TabularReferenceTableClearButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearButton");
  		t.name = s.fqName() + "::Clear";
     	t.label = "Clear";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("link_off");
     	t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
         log.debug("TabularReferenceTableClearButton: " + t.name);
@@ -390,6 +396,7 @@ rule TabularReferenceTableBulkRemoveButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveButton");
  		t.name = s.fqName() + "::BulkRemove";
     	t.label = "Remove";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("link_off");
     	t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
         log.debug("TabularReferenceTableBulkRemoveButton: " + t.name);
@@ -426,6 +433,7 @@ rule TabularReferenceTableBulkDeleteButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteButton");
  		t.name = s.fqName() + "::BulkDelete";
     	t.label = "Delete";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("delete_forever");
     	t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
         log.debug("TabularReferenceTableBulkDeleteButton: " + t.name);
@@ -462,6 +470,7 @@ rule TabularReferenceTableRowViewButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewButton");
  		t.name = s.fqName() + "::View";
     	t.label = "View";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("visibility");
     	t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
         log.debug("TabularReferenceTableRowViewButton: " + t.name);
@@ -500,6 +509,7 @@ rule TabularReferenceTableRowDeleteButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton");
  		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("delete_forever");
     	t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
         log.debug("TabularReferenceTableRowDeleteButton: " + t.name);
@@ -536,6 +546,7 @@ rule TabularReferenceTableRowRemoveButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveButton");
  		t.name = s.fqName() + "::Remove";
     	t.label = "Remove";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link_off");
     	t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
         log.debug("TabularReferenceTableRowRemoveButton: " + t.name);

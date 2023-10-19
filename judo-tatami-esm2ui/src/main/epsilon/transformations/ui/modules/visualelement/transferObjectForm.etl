@@ -36,9 +36,9 @@ rule TransferObjectFormButtonGroup
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup");
  		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
+ 		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
  		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
  		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
- 		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
  		
     	// Operation Forms which have this form as input parameter
     	for (operationForm in s.getAllReferrerOperationForm()) {
@@ -92,6 +92,7 @@ rule TransferObjectFormCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
         log.debug("TransferObjectFormCreateButton: " + t.name);    
@@ -116,6 +117,7 @@ rule TransferObjectFormSubmitButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
  		t.name = s.fqName() + "::Submit";
     	t.label = "Submit";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("content-save");
     	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
         log.debug("TransferObjectFormSubmitButton: " + t.name);    
@@ -140,6 +142,7 @@ rule TransferObjectFormBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("TransferObjectFormBackButton: " + t.name);    

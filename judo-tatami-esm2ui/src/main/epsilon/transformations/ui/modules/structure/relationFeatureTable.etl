@@ -14,9 +14,9 @@ rule RelationFeatureTablePageDefinition
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-        
-    	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
 
+        t.actions.add(s.equivalent("RelationFeatureTableBackAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
 		t.actions.add(s.equivalent("RelationFeatureTableTableFilterAction"));
 
     	if (s.isRefreshSupported()) {
@@ -58,6 +58,18 @@ rule RelationFeatureTablePageDefinition
 
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
         log.debug("Created RelationFeatureTable [" + t.name + "]");
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBackAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
+        log.debug("RelationFeatureTableBackAction: " + t.name);
 }
 
 @lazy

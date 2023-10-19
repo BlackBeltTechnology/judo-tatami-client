@@ -126,6 +126,7 @@ rule TabularReferenceFieldLinkCreateButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButton");
  		t.name = s.fqName() + "::Create::Open";
     	t.label = "Create";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("note-add");
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition");
         log.debug("TabularReferenceFieldLinkCreateButton: " + t.name);    
@@ -172,6 +173,7 @@ rule TabularReferenceFieldLinkViewButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButton");
  		t.name = s.fqName() + "::View";
     	t.label = "View";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("visibility");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition");
         log.debug("TabularReferenceFieldLinkViewButton: " + t.name);    
@@ -208,6 +210,7 @@ rule TabularReferenceFieldLinkDeleteButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteButton");
  		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("delete_forever");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition");
         log.debug("TabularReferenceFieldLinkDeleteButton: " + t.name);    
@@ -244,6 +247,7 @@ rule TabularReferenceFieldLinkSetButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetButton");
  		t.name = s.fqName() + "::Set";
     	t.label = "Select";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetButton: " + t.name);    
@@ -278,6 +282,7 @@ rule TabularReferenceTableSetSelectorButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenButton");
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
@@ -313,6 +318,7 @@ rule TabularReferenceFieldLinkUnsetButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetButton");
  		t.name = s.fqName() + "::Unset";
     	t.label = "Unset";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("link_off");    	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition");
         log.debug("TabularReferenceFieldLinkUnsetButton: " + t.name);    

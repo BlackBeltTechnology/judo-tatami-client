@@ -122,6 +122,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton");
  		t.name = s.fqName() + "::CallOperation";
     	t.label = "Call";
+    	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link");    	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
     	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
@@ -158,6 +159,7 @@ rule OperationFormMappedInputCallOperationSelectorBackButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("arrow-left");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorBackButton: " + t.name);    
@@ -183,6 +185,7 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterButton");
  		t.name = s.fqName() + "::Filter";
     	t.label = "Set Filters";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorFilterButton: " + t.name);    
@@ -271,6 +274,7 @@ rule OperationFormMappedInputCallOperationSelectorTableRefreshButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableRefreshButton");
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("refresh");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshButton: " + t.name);    
@@ -296,6 +300,7 @@ rule OperationFormMappedInputCallOperationSelectorTableFilterButton
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableFilterButton");
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
+    	t.buttonStyle = "text";
     	t.createIconForLabeledElement("filter");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableFilterButton: " + t.name);

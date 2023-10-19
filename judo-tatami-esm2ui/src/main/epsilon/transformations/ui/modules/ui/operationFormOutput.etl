@@ -29,6 +29,7 @@ rule OperationOutputPageDefinition
 
     	// t.actions.add(s.equivalent("OperationFormOutputBackAction"));
     	if (op.output.target.isUpdateSupported()) {
+	        t.actions.add(s.equivalent("OperationFormOutputCancelAction"));
 	        t.actions.add(s.equivalent("OperationFormOutputUpdateAction"));
     	}
     	if (op.output.target.isDeleteSupported()) {
@@ -85,6 +86,17 @@ rule OperationFormOutputUpdateAction
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("OperationFormOutputUpdateAction: " + t.name);    
+}
+
+@lazy
+rule OperationFormOutputCancelAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("OperationFormOutputCancelAction: " + t.name);
 }
 
 @lazy

@@ -14,6 +14,7 @@ rule AccessViewPageDefinition
     	t.actions.add(s.equivalent("AccessViewRefreshAction"));
 
     	if (s.isUpdateSupported()) {
+	    	t.actions.add(s.equivalent("AccessViewCancelAction"));
 	    	t.actions.add(s.equivalent("AccessViewUpdateAction"));
     	}
     	if (s.isDeleteSupported()) {
@@ -73,6 +74,17 @@ rule AccessViewUpdateAction
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("AccessViewUpdateAction: " + t.name);    
+}
+
+@lazy
+rule AccessViewCancelAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("AccessViewCancelAction: " + t.name);
 }
 
 @lazy
