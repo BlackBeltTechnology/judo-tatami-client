@@ -24,30 +24,6 @@
             </plugin>
 
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>copy-scripts</id>
-                        <!-- here the phase you need -->
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2ui</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>src/main/epsilon</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
                <groupId>org.codehaus.mojo</groupId>
                <artifactId>build-helper-maven-plugin</artifactId>
                <executions>
@@ -59,10 +35,26 @@
                        </goals>
                        <configuration>
                            <sources>
-                               <source>${project.basedir}/src/main/epsilon/</source>
+                               <source>${project.basedir}/src/main/java/</source>
                            </sources>
                        </configuration>
                    </execution>
+                   <execution>
+                       <id>add-resource</id>
+                       <phase>generate-resources</phase>
+                       <goals>
+                           <goal>add-resource</goal>
+                       </goals>
+                       <configuration>
+                           <resources>
+                               <resource>
+                                   <directory>src/main/epsilon</directory>
+                                   <targetPath>${project.basedir}/target/classes/tatami/esm2ui</targetPath>
+                               </resource>
+                           </resources>
+                       </configuration>
+                   </execution>
+
                </executions>
             </plugin>
             <!--plugin>

@@ -1,0 +1,8 @@
+rule MimeType
+    transform s: ESM!esm::namespace::MimeType
+    to t: UI!ui::data::MimeType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MimeType");
+	    t.type = s.type;
+	    t.subType = s.subType;
+	    actorType.equivalent("Application").mimeTypes.add(t);
+}
