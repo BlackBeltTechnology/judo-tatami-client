@@ -16,6 +16,7 @@ rule TransferObjectTableSetSelectorPageContainer
     	t.actionButtonGroup = s.equivalent("TransferObjectTableSetSelectorButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
     	t.isSelector = true;
+    	t.isRelationSelector = true;
 	    log.debug("TransferObjectTableSetSelectorPageContainer: " + t.name);
 }
 
@@ -42,6 +43,7 @@ rule TransferObjectTableSetSelectorSetActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetActionDefinition");
  		t.name = s.fqName() + "::Set";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableSetSelectorSetActionDefinition: " + t.name);    
 }
 
@@ -125,10 +127,10 @@ rule TransferObjectTableSetSelectorTable
     extends TabularTable {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTable");
 	    t.isSelectorTable = true;
- 		t.name = s.name + "::Set::Selector";    	
+	    t.isRelationSelectorTable = true;
+ 		t.name = s.name + "::Set::Selector";
  		t.dataElement = s.eContainer.equivalent("ClassType"); 	
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
-		t.isEager = true;
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());

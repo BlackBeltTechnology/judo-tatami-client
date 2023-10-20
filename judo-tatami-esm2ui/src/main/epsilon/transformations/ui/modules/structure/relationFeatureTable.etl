@@ -190,6 +190,7 @@ rule RelationFeatureTableAddSelectorOpenPageAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorOpenPageAction");
  		t.name = s.fqName() + "::Add::Open";
         t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
         t.targetPageDefinition = s.equivalent("RelationFeatureTableAddSelectorPageDefinition");     
         log.debug("RelationFeatureTableAddSelectorOpenPageAction: " + t.name);

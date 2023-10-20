@@ -225,6 +225,7 @@ rule OperationFormMappedInputCallOperationSelectorTable
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable");
 	    t.isSelectorTable = true;
+	    t.allowSelectMultiple = true;
  		t.name = s.name + "::CallOperation::Selector";
  		t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");		
      	t.tableActionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorTableButtonGroup");

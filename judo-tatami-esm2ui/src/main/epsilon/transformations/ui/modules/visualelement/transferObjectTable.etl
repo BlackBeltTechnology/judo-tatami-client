@@ -289,6 +289,7 @@ rule TransferObjectTableAddActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddActionDefinition");
  		t.name = s.fqName() + "::Add";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
 }
 
@@ -337,6 +338,7 @@ rule TransferObjectTableAddActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddActionDefinition");
  		t.name = s.fqName() + "::Add";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
 }
 

@@ -284,6 +284,7 @@ rule TabularReferenceTableAddActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddActionDefinition");
  		t.name = s.fqName() + "::Add";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableAddActionDefinition: " + t.name);    
 }
 
