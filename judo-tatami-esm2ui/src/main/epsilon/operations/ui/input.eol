@@ -1,6 +1,0 @@
-operation UI!ui::Input fillInput(dataField : ESM!esm::ui::DataField, attributeType : UI!ui::data::AttributeType, application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Input{
-    self.setVisualProperties(dataField, application, page, attributeType);
-    self.attributeType = attributeType;
-    self.sourceId = dataField.getID();
-    return self;
-}

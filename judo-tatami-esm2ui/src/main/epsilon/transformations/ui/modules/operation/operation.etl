@@ -1,0 +1,38 @@
+@abstract
+rule AbstractOperationType
+	transform s: ESM!esm::`operation`::Operation
+    to t: UI!ui::data::OperationType {
+
+	    t.name = s.name;
+	    t.isStateful = s.stateful;
+	
+	    if (s.operationType == ESM!esm::`operation`::OperationType#MAPPED) {
+	        t.operationType = UI!ui::data::OperationTypeEnum#MAPPED;
+	    } else if (s.operationType == ESM!esm::`operation`::OperationType#STATIC) {
+	        t.operationType = UI!ui::data::OperationTypeEnum#STATIC;
+	    }		
+        log.debug("Created OperationType [" + s.name + "] into [" + s.eContainer.name + "]");
+}
+
+rule OperationType
+	transform s: ESM!esm::`operation`::Operation
+    to t: UI!ui::data::OperationType
+    extends AbstractOperationType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationType");
+        s.eContainer.equivalent("ClassType").operations.add(t);
+		s.mapParameterTypes(null);
+        log.debug("Created OperationType [" + s.name + "] into [" + s.eContainer.name + "]");
+
+}
+
+@lazy
+@greedy
+rule CloneOperationType
+	transform s: ESM!esm::`operation`::Operation
+    to t: UI!ui::data::OperationType
+    extends AbstractOperationType {
+        log.debug("Created OperationType [" + s.name + "]");
+
+}
+
+
