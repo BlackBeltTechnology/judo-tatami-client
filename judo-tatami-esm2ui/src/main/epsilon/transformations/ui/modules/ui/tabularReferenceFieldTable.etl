@@ -561,6 +561,7 @@ rule TabularReferenceTableRowRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableRowRemoveActionDefinition: " + t.name);    
 }
 
