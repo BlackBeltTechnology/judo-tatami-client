@@ -10,6 +10,7 @@ rule RelationFeatureTableSetSelectorPageDefinition
 	    
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorSetAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorBackAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRangeAction"));
 
     	t.openInDialog = true;
@@ -55,4 +56,17 @@ rule RelationFeatureTableSetSelectorTableRangeAction
         t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("RelationFeatureTableSetSelectorTableRangeAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorTableFilterAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
+        log.debug("RelationFeatureTableSetSelectorTableFilterAction: " + t.name);
 }
