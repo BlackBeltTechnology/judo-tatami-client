@@ -525,6 +525,7 @@ rule TabularReferenceTableRowDeleteActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
 }
 

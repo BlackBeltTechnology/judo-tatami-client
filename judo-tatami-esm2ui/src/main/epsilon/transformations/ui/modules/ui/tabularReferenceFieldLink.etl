@@ -199,6 +199,7 @@ rule TabularReferenceFieldLinkDeleteActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+		t.isContainedRelationAction = true;
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 
