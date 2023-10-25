@@ -18,6 +18,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 	    
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRangeAction"));
 
     	t.openInDialog = true;
@@ -318,4 +319,19 @@ rule OperationFormMappedInputSelectorTableRangeAction
         t.ownerDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableRangeAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputSelectorTableFilterAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+        t.ownerDataElement = uiOp;
+        t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
+        log.debug("OperationFormMappedInputSelectorTableFilterAction: " + t.name);
 }
