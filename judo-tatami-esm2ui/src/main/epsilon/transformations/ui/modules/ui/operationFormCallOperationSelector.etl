@@ -92,8 +92,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition
  		t.name = s.fqName() + "::CallOperation";
  		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
- 		t.`operation` = uiOp;
+ 		t.`operation` = op.mapOperationType(targetClass);
         log.debug("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition: " + t.name);
 }
 

@@ -43,7 +43,9 @@ rule OperationFormTableRowCallActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+    	var targetClass = s.getTransferObjectType().equivalent("ClassType");
+        t.`operation` = op.mapOperationType(targetClass);
+        t.targetType = targetClass;
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
 }
 

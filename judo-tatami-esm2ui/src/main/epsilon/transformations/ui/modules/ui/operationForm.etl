@@ -60,7 +60,8 @@ rule OperationFormCallActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.`operation` = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    var targetClass = s.getTransferObjectType().equivalent("ClassType");
+    	t.`operation` = op.mapOperationType(targetClass);
 
     	if (s.isBulk.isDefined()) {
             t.isBulk = s.isBulk;

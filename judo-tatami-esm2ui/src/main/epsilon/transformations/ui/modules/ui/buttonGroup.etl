@@ -6,6 +6,10 @@ rule ButtonGroupVisualElement
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ButtonGroupVisualElement");
 
+        if (s.featuredActions.isDefined() and s.featuredActions > 0) {
+            t.featuredActions = s.featuredActions;
+        }
+
 //	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
 //	        t.action = s.equivalent("ActionButtonSubmit");
 //	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
