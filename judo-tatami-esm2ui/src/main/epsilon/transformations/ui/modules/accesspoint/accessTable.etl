@@ -35,8 +35,7 @@ rule AccessTablePageDefinition
         		t.actions.add(operationCallAction);
 	        }
     	}
-	    
-		t.label = s.target.table.label;
+
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("AccessTablePageDefinition [" + t.name + "]");
 }

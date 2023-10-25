@@ -17,7 +17,6 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 
-		t.label = s.relationFeature.getMember().target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorPageDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorPageDefinition [" + t.name + "]");	    
 }

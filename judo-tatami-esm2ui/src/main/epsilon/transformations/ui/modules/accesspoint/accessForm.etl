@@ -33,7 +33,6 @@ rule AccessFormPageDefinition
     	}
 		*/
 
-		t.label = s.target.form.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormPageDefinition");
 	    
     	var targetForm = s.target.form;	    

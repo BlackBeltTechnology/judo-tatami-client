@@ -23,7 +23,6 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 
-		t.label = op.input.target.table.label;
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
         log.debug("OperationFormMappedInputSelectorCallOperationPageDefinition [" + t.name + "]");
 }
@@ -71,6 +70,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     to t: UI!ui::PageContainer {    	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorPageContainer");
     	t.name = s.fqName() + "::CallOperation";
+    	t.label = "Select Input";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
 	    t.onInit = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
@@ -120,9 +120,9 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton");
  		t.name = s.fqName() + "::CallOperation";
-    	t.label = "Call";
+    	t.label = "Submit";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("link");    	
+    	t.createIconForLabeledElement("rocket-launch");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
     	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -224,7 +224,6 @@ rule OperationFormMappedInputCallOperationSelectorTable
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable");
 	    t.isSelectorTable = true;
-	    t.allowSelectMultiple = true;
  		t.name = s.name + "::CallOperation::Selector";
  		t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");		
      	t.tableActionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorTableButtonGroup");

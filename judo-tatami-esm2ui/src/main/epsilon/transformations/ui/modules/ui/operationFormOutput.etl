@@ -15,8 +15,6 @@ rule OperationOutputPageDefinition
 	    
 	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = uiOp.output;
-	    
-	    t.label = op.output.target.view.label;
 
 	    t.openInDialog = true;
 	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
@@ -49,8 +47,6 @@ rule OperationOutputPageDefinition
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
         }
-        
-		t.label = op.output?.target?.view?.label;
         
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
 }

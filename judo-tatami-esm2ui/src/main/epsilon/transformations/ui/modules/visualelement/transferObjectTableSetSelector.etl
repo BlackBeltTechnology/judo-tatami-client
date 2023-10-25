@@ -8,6 +8,7 @@ rule TransferObjectTableSetSelectorPageContainer
     to t: UI!ui::PageContainer {    	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorPageContainer");
     	t.name = s.fqName() + "::SetSelector";
+    	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
 	    t.onInit = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");

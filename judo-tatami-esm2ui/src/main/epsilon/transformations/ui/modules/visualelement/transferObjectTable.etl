@@ -8,6 +8,7 @@ rule TransferObjectTablePageContainer
         guard: actorType.getTransferObjects().includes(s.eContainer)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTablePageContainer");
     	t.name = s.fqName();
+    	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
 	    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");

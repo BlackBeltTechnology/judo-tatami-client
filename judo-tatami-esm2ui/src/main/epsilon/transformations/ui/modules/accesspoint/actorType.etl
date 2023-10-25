@@ -93,7 +93,6 @@ rule EmptyDashboardPageDefinition
 	    t.container = s.equivalent("EmptyDashboardPageContainer");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageDefinition");
 		t.dashboard = true;
-		t.label = "Dashboard";
 		t.dataElement = s.equivalent("Actor");
         log.debug("EmptyDashboardPageDefinition [" + t.name + "]");	    
 }
@@ -104,6 +103,7 @@ rule EmptyDashboardPageContainer
         guard: s = actorType and not s.hasDashboard()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageContainer");
     	t.name = s.fqName() + "::Dashboard";
+    	t.label = "Dashboard";
     	t.type = UI!ui::PageContainerType#TABLE;
     	actorType.equivalent("Application").pageContainers.add(t);
 		t.dataElement = s.equivalent("Actor");

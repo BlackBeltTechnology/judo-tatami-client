@@ -40,8 +40,6 @@ rule RelationFeatureView
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
         }
 
-		t.label = s.target.view.label;
-
         log.debug("Created RelationFeatureView [" + t.name + "]");	    
 }
 

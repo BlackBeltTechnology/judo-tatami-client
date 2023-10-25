@@ -18,7 +18,6 @@ rule OperationUnmappedInputPageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
 	    t.openInDialog = true;
 	    t.dialogSize = op.input.target.form?.dialogSize?.asUiDialogSize();
-	    t.label = op.input.target.form.label;
 	    
 	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));
 	    t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"));

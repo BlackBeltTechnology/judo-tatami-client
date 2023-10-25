@@ -36,7 +36,6 @@ rule AccessViewPageDefinition
         }
 
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
-		t.label = s.target.view.label;
 		t.openInDialog = s.target.view.openInDialog;
 		t.dialogSize = s.target.view?.dialogSize?.asUiDialogSize();
         log.debug("AccessViewPageDefinition [" + t.name + "]");	    
