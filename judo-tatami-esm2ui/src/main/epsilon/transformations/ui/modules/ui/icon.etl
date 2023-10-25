@@ -1,0 +1,11 @@
+rule IconVisualElement
+    transform s: ESM!esm::ui::Icon
+    to t: UI!ui::IconImage {
+        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconVisualElement");
+	    t.sourceId = s.getID();
+        log.debug("IconVisualElement: " + t.name);    
+}
+
