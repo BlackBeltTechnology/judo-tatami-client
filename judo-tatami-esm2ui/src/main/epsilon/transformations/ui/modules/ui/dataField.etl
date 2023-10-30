@@ -72,7 +72,7 @@ rule EnumerationTypeRadio
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 
-	        for (m in s.dataFeature.getDataType().equivalent("EnumerationType").members) {
+	        for (m in s.dataFeature.getMember().getDataType().equivalent("EnumerationType").members) {
 	            var opt = new UI!ui::Option();
 	            opt.selected = false;
 	            opt.name = m.name;
