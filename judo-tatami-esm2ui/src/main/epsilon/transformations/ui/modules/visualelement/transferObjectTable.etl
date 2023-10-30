@@ -57,6 +57,38 @@ rule TransferObjectTableTableButtonGroup
         t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
 
+        /*
+        if (s.eContainer().isViewDefined()) {
+            var targetView = s.eContainer().view;
+            for (operationForm in targetView.getAllOperationForms()) {
+                if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
+                    if (operationForm.getOperationReference().getMember().input.isUndefined()) {
+                        if (operationForm.isBulk.isDefined() and operationForm.isBulk == true) {
+                            var button = operationForm.equivalentDiscriminated(
+                                "OperationFormTableRowBulkCallOperationButton",
+                                actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowBulkCallOperationButton",
+                                t.getId()
+                            );
+                            button.actionDefinition = operationForm.equivalentDiscriminated(
+                                "OperationFormTableRowBulkCallActionDefinition",
+                                actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowBulkCallActionDefinition",
+                                t.getId()
+                            );
+                            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                                button.confirmation = operationForm.equivalentDiscriminated(
+                                    "OperationFormConfirmation",
+                                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+                                    t.getId()
+                                );
+                            }
+                            t.buttons.add(button);
+                        }
+                    }
+                }
+            }
+        }
+        */
+
         log.debug("TransferObjectTableTableButtonGroup: " + t.name);
 }
 
@@ -391,6 +423,7 @@ rule TransferObjectTableBulkRemoveActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkRemoveActionDefinition");
  		t.name = s.fqName() + "::BulkRemove";
  		t.isBulk = true;
+ 		t.bulkOf = s.equivalent("TransferObjectTableRowRemoveActionDefinition");
         log.debug("TransferObjectTableBulkRemoveActionDefinition: " + t.name);
 }
 
@@ -416,6 +449,7 @@ rule TransferObjectTableBulkDeleteActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkDeleteActionDefinition");
  		t.name = s.fqName() + "::BulkDelete";
  		t.isBulk = true;
+ 		t.bulkOf = s.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("TransferObjectTableBulkDeleteActionDefinition: " + t.name);
 }
 
@@ -466,6 +500,7 @@ rule TransferObjectTableRowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
+ 		t.isBulkCapable = true;
 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableRowDeleteActionDefinition: " + t.name);    
 }
@@ -491,6 +526,7 @@ rule TransferObjectTableRowRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
+ 		t.isBulkCapable = true;
 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableRowRemoveActionDefinition: " + t.name);    
 }

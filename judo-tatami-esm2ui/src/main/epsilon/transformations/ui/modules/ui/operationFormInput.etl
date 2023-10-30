@@ -76,7 +76,7 @@ rule OperationUnmappedCallOperationAction
         t.ownerDataElement = uiOp;
        
     	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
-        	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition", 
+        	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
         	op.input.target.form.getId()			    	
     	);
 

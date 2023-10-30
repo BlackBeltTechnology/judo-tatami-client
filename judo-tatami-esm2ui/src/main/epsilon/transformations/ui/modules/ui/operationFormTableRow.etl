@@ -12,8 +12,27 @@ rule OperationFormTableRowCallOperationButton
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
 
-        log.debug("OperationFormVisualElement: " + t.name);    
+        log.debug("OperationFormVisualElement: " + t.name);
 }
+
+/*
+@lazy
+@greedy
+rule OperationFormTableRowBulkCallOperationButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType()) and s.isBulk.isDefined() and s.isBulk == true
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowBulkCallOperationButton");
+	    t.setVisualProperties(s);
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.label = op.name;
+	    t.buttonStyle = "text";
+
+        log.debug("OperationFormTableRowBulkCallOperationButton: " + t.name);
+}
+*/
 
 @lazy
 @greedy
@@ -44,12 +63,28 @@ rule OperationFormTableRowCallActionDefinition
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
     	t.name = s.fqName();
+    	t.isBulkCapable = true;
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         t.`operation` = op.mapOperationType(targetClass);
         t.targetType = targetClass;
-        log.debug("OperationFormTableRowCallActionDefinition: " + t.name);    
+        log.debug("OperationFormTableRowCallActionDefinition: " + t.name);
 }
+
+/*
+@lazy
+@greedy
+rule OperationFormTableRowBulkCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::BulkCallOperationActionDefinition {
+        guard: s.isBulk.isDefined() and s.isBulk == true
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowBulkCallActionDefinition");
+    	t.name = s.fqName() + "Bulk";
+    	t.isBulk = true;
+	    t.bulkOf = s.equivalent("OperationFormTableRowCallOperationActionDefinition");
+        log.debug("OperationFormTableRowBulkCallActionDefinition: " + t.name);
+}
+*/
 
 @lazy
 @greedy

@@ -44,7 +44,7 @@ rule TransferObjectFormButtonGroup
     	// Operation Forms which have this form as input parameter
     	for (operationForm in s.getAllReferrerOperationForm()) {
 	    	var operationCallActionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition", 
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
             	s.getId()			    	
 	    	);
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
