@@ -140,7 +140,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableRefreshAction);
 		}
 
-		if (relation.isCreateSupported() and not disabled) {
+		if (relation.isCreateSupported() and not disabled and not isForm) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction", 
 				discriminator			    	
