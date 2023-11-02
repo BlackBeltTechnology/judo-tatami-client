@@ -16,7 +16,10 @@ rule OperationOutputPageDefinition
 	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = uiOp.output;
 
-	    t.openInDialog = true;
+        if (op.output.target.view.openInDialog or not op.output.target.isMapped()) {
+            t.openInDialog = true;
+        }
+
 	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
 	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
