@@ -10,5 +10,5 @@ operation Any asUiDialogSize() : Any {
         return UI!ui::DialogSize#LG;
     } else if (self == ESM!esm::ui::DialogSize#XL) {
         return UI!ui::DialogSize#XL;
-    }	
+    }
 }

@@ -1,0 +1,8 @@
+@cached
+operation ESM!esm::type::Primitive fqName() {
+    if (self.eContainer.isKindOf(ESM!esm::namespace::NamespaceElement)) {
+        return self.eContainer.namespaceElementFqName() + "::" + self.name;
+    } else {
+        return self.name;
+    }
+}
