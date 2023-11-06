@@ -117,6 +117,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			);
 		    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
 		    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;
+		    tabularReferenceTableRowViewAction.targetPageDefinition = self.relationFeature.getMember().equivalent("RelationFeatureView");
 			actionsToAdd.add(tabularReferenceTableRowViewAction);
 		}
 
