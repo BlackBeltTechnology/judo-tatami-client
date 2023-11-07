@@ -47,7 +47,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldButtonPreFetchAction);
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
-		if (not disabled and not isForm) {
+		if (not disabled and not isForm and self.relationFeature.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
 				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
 				discriminator			    	
