@@ -44,10 +44,6 @@ rule AccessTablePageDefinition
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("Access");
-		       	operationCallAction.operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
-	            	t.getId()			    	
-		    	);
         		t.actions.add(operationCallAction);
 	        }
     	}
