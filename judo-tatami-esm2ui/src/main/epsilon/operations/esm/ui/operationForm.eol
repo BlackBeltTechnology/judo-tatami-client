@@ -3,3 +3,11 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
     var op : ESM!esm::`operation`::Operation = self.getOperationReference();
     return op.hasQueryParameters();
 }
+
+
+@cached
+operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
+	return self.getOperationReference().getMember().input.isUndefined() 
+        		and self.getOperationReference().getMember().output.isUndefined() 
+        		and self.isBulk ?: false;
+}

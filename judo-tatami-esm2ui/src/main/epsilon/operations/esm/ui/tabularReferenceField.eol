@@ -210,6 +210,36 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             tabularReferenceTableBulkRemoveAction.ownerDataElement = ownerDataElement;
             actionsToAdd.add(tabularReferenceTableBulkRemoveAction);
         }
+
+
+        
+    	if (relation.target.isViewDefined()) {
+	    	var targetView = relation.target.view;
+	    	var discriminatorId = actorType.name + "/(esm/" + self.getId() + ")/RelationFeatureTable";
+	    	// Single calls as row opereration call
+            for (operationForm in targetView.getAllOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
+	            	discriminatorId			    	
+		    	);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
+        		actionsToAdd.add(operationCallAction);
+            }
+
+            // All operations without input / output parameter have to mapped to table
+	        for (operationForm in targetView.getBulkOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
+	            	discriminatorId			    	
+		    	);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
+        		actionsToAdd.add(operationCallAction);
+            }
+    	}                
+
+        
 	}
 	return actionsToAdd;
 }

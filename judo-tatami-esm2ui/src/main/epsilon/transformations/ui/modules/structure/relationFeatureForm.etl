@@ -9,7 +9,6 @@ rule RelationFeatureForm
         	and s.target.isFormDefined()
         	and s.isCreateSupported()
         	and actorType.getTransferObjects().includes(s.eContainer)
-        t.~type = "CreatePage";
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Relation::Form::Page");
 		t.container = s.target.form.equivalent("TransferObjectFormPageContainer");

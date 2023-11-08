@@ -118,37 +118,34 @@ rule TabularReferenceTableButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
 
-        /*
     	if (s.relationFeature.getMember().target.isViewDefined()) {
             var targetView = s.relationFeature.getMember().target.view;
-            for (operationForm in targetView.getAllOperationForms()) {
-                if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
-                    if (operationForm.getOperationReference().getMember().input.isUndefined()) {
-                        if (operationForm.isBulk.isDefined() and operationForm.isBulk == true) {
-                            var button = operationForm.equivalentDiscriminated(
-                                "OperationFormTableRowBulkCallOperationButton",
-                                actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowBulkCallOperationButton",
-                                t.getId()
-                            );
-                            button.actionDefinition = operationForm.equivalentDiscriminated(
-                                "OperationFormTableRowBulkCallActionDefinition",
-                                actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowBulkCallActionDefinition",
-                                t.getId()
-                            );
-                            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-                                button.confirmation = operationForm.equivalentDiscriminated(
-                                    "OperationFormConfirmation",
-                                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-                                    t.getId()
-                                );
-                            }
-                            t.buttons.add(button);
-                        }
-                    }
+            for (operationForm in targetView.getBulkOperationForms()) {
+                var button = operationForm.equivalentDiscriminated(
+                    "OperationFormTableBulkCallOperationButton",
+                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationButton",
+                    t.getId()
+                );
+                button.actionDefinition = operationForm.equivalentDiscriminated(
+                    "OperationFormTableBulkCallActionDefinition",
+                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition",
+                    t.getId()
+                );
+                button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
+							actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowButtonGroup"
+				);
+
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                    button.confirmation = operationForm.equivalentDiscriminated(
+                        "OperationFormConfirmation",
+                        actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+                        t.getId()
+                    );
                 }
+                t.buttons.add(button);
             }
         }
-        */
 
         log.debug("TabularReferenceTableButtonGroup: " + t.name);
 }
@@ -169,30 +166,28 @@ rule TabularReferenceTableRowButtonGroup
     	if (s.relationFeature.getMember().target.isViewDefined()) {
 	    	var targetView = s.relationFeature.getMember().target.view;
             for (operationForm in targetView.getAllOperationForms()) {
-            	if (operationForm.isTypeOf(ESM!esm::ui::OperationForm)) {
-		            var button = operationForm.equivalentDiscriminated(
-		            	"OperationFormTableRowCallOperationButton", 
-		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
-		            	t.getId());
-		            	
-					if (operationForm.getOperationReference().getMember().input.isDefined() 
-							and operationForm.getOperationReference().getMember().input.target.isFormDefined()) {
-						if (operationForm.getOperationReference().getMember().input.target.isMapped()) {
-							button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-								t.getId());
-						} else {
-							button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-								t.getId());
-						}
+	            var button = operationForm.equivalentDiscriminated(
+	            	"OperationFormTableRowCallOperationButton", 
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
+	            	t.getId());
+	            	
+				if (operationForm.getOperationReference().getMember().input.isDefined() 
+						and operationForm.getOperationReference().getMember().input.target.isFormDefined()) {
+					if (operationForm.getOperationReference().getMember().input.target.isMapped()) {
+						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+							t.getId());
 					} else {
-						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
-								actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
-								t.getId());
+						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+							t.getId());
 					}
-					t.buttons.add(button);
-            	}
+				} else {
+					button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
+							t.getId());
+				}
+				t.buttons.add(button);
             }
     	}
         log.debug("TabularReferenceTableRowButtonGroup: " + t.name);
