@@ -71,21 +71,6 @@ rule OperationFormTableRowCallActionDefinition
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);
 }
 
-/*
-@lazy
-@greedy
-rule OperationFormTableRowBulkCallActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::BulkCallOperationActionDefinition {
-        guard: s.isBulk.isDefined() and s.isBulk == true
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowBulkCallActionDefinition");
-    	t.name = s.fqName() + "Bulk";
-    	t.isBulk = true;
-	    t.bulkOf = s.equivalent("OperationFormTableRowCallOperationActionDefinition");
-        log.debug("OperationFormTableRowBulkCallActionDefinition: " + t.name);
-}
-*/
-
 @lazy
 @greedy
 rule OperationFormTableRowCallButton

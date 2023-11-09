@@ -65,21 +65,6 @@ rule OperationFormCallActionDefinition
         log.debug("OperationFormCallActionDefinition: " + t.name);
 }
 
-/*
-@lazy
-@greedy
-rule OperationFormBulkCallActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::BulkCallOperationActionDefinition {
-        guard: s.isBulk.isDefined() and s.isBulk == true
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormBulkCallActionDefinition");
-    	t.name = s.fqName() + "Bulk";
-    	t.isBulk = true;
-    	t.bulkOf = s.equivalent("OperationFormCallActionDefinition");
-        log.debug("OperationFormBulkCallActionDefinition: " + t.name);
-}
-*/
-
 @lazy
 @greedy
 rule OperationFormGetTemplateActionDefinition

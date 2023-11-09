@@ -47,7 +47,7 @@ rule OperationFormTableBulkCallActionDefinition
     to t: UI!ui::BulkCallOperationActionDefinition {    
         guard: s.isBulkCallableOperationForm() 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
-    	t.name = s.fqName();
+    	t.name = s.fqName() + "::Bulk";
     	t.isBulk = true;
         log.debug("OperationFormTableBulkCallActionDefinition: " + t.name);
 }
