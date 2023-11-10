@@ -11,7 +11,7 @@ rule OperationFormTableBulkCallOperationButton
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.label = op.name;
-	    t.buttonStyle = "contained";
+	    t.buttonStyle = "text";
 
         log.debug("OperationFormVisualElement: " + t.name);
 }
