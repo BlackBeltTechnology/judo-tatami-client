@@ -1,10 +1,1 @@
-import "type.eol";
-import "booleanType.eol";
-import "dateType.eol";
-import "enumerationType.eol";
-import "numericType.eol";
-import "passwordType.eol";
-import "stringType.eol";
-import "timestampType.eol";
-import "timeType.eol";
-import "binaryType.eol";
+import "primitive.eol";
