@@ -46,8 +46,8 @@ rule RelationFeatureTablePageDefinition
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
-	            	t.getId()			    	
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable"
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
@@ -58,7 +58,7 @@ rule RelationFeatureTablePageDefinition
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	t.getId()			    	
+	            	actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable"
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");

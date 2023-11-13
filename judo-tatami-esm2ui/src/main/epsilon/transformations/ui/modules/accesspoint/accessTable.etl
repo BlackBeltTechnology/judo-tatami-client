@@ -28,7 +28,7 @@ rule AccessTablePageDefinition
 	    	// Single calls as row opereration call
 	        for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTableRowButtonGroup"
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));

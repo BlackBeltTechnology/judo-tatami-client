@@ -219,7 +219,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
 	            	discriminatorId
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
