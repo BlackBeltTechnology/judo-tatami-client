@@ -1,0 +1,82 @@
+@lazy
+@greedy
+rule OperationFormTableBulkCallOperationButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+		guard: actorType.getTransferObjects().includes(s.getTransferObjectType()) 
+		     and s.isBulkCallableOperationForm()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton");
+	    t.setVisualProperties(s);
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.label = op.name;
+	    t.buttonStyle = "text";
+
+        log.debug("OperationFormVisualElement: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkMappedInputCallSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenSelectorActionDefinition {
+        guard: s.isBulkCallableOperationForm()  
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkMappedInputCallSelectorOpenPageActionDefinition");
+        t.targetType = s.getTransferObjectType().equivalent("ClassType");
+ 		t.name = s.fqName() + "::OperationFormTableBulkCallButton::Open::Selector";
+ 		t.selectorFor = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
+        log.debug("OperationFormTableBulkMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkOpenPageUnmappedInputActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenFormActionDefinition {
+        guard: s.isBulkCallableOperationForm() 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkOpenPageUnmappedInputActionDefinition");
+    	t.targetType = s.getTransferObjectType().equivalent("ClassType");
+        t.name = s.fqName() + "::Open::Form";
+        t.formFor = s.equivalent("OperationFormCallActionDefinition");
+        log.debug("OperationFormTableBulkOpenPageUnmappedInputActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::BulkCallOperationActionDefinition {    
+        guard: s.isBulkCallableOperationForm() 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
+    	t.name = s.fqName() + "::Bulk";
+    	t.isBulk = true;
+        log.debug("OperationFormTableBulkCallActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkCallButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+        guard: s.isBulkCallableOperationForm() 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButton");
+	    t.setVisualProperties(s);
+ 		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.label = op.name;
+	    t.buttonStyle = "contained";
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        log.debug("OperationFormTableBulkCallButton: " + t.name);            
+}
+
+@greedy
+@lazy
+rule OperationFormTableBulkCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+        guard: s.isBulkCallableOperationForm() 
+ 		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
+		t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition");                
+        log.debug("OperationFormTableBulkCallAction: " + t.name);    
+}

@@ -21,14 +21,16 @@ package hu.blackbelt.judo.tatami.client.workflow;
  */
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiModel.UiValidationException;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
 
 import static hu.blackbelt.judo.tatami.client.workflow.DefaultClientWorkflowSave.saveModels;
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -40,75 +42,72 @@ public class EsmDefaultWorkflowTest {
 
     public static final String UI_MODEL = "-ui.model";
     public static final String ESM_MODEL = "-esm.model";
-    public static final String ACTOR_NAME = "-SimpleOrder__actor";
-
-    EsmDefaultWorkflowClient defaultWorkflow;
-
-    public static final File TARGET_TEST_CLASSES = new File("target/test-classes/esm");
-
-    public static final String TARGET_CLASSES = "target/test-classes/esm";
-
-    public static final List<String> ACTOR_LIST = new ArrayList<>(Arrays.asList("SimpleOrder::actor"));
 
     private WorkReport workReport;
 
-    private File uiModel;
-
-
     @BeforeEach
-    void setUp() throws IOException, EsmModel.EsmValidationException {
-        createEsmModelAndSave();
+    void setUp(TestInfo testInfo) throws IOException, EsmModel.EsmValidationException, UiValidationException {
+    	String modelName = testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName();
+    	createEsmModelAndSave(modelName);
 
-        uiModel = new File(TARGET_CLASSES, MODEL_NAME + UI_MODEL);
-        uiModel.delete();
+        File esmModelFile = new File(FILE_LOCATION, modelName + ESM_MODEL);
+        File uiModelFile = new File(FILE_LOCATION, modelName + UI_MODEL);
+        uiModelFile.delete();
 
-        defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
-                .esmModelSourceURI(new File(FILE_LOCATION).toURI())
-                .modelName(MODEL_NAME));
+        EsmDefaultWorkflowClient defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
+                .esmModelSourceURI(esmModelFile.toURI())
+                .modelName(modelName));
 
         workReport = defaultWorkflow.startDefaultWorkflow();
-        saveModels(defaultWorkflow.getTransformationContext(), TARGET_TEST_CLASSES);
+        saveModels(defaultWorkflow.getTransformationContext(), new File(FILE_LOCATION));    
     }
 
 
 
     @Test
-    void testDefaultWorkflow() {
+    void testDefaultWorkflow(TestInfo testInfo) {
+    	String modelName = testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName();
 
         assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
 
-        assertTrue(uiModel.exists());
+        assertTrue( new File(FILE_LOCATION, modelName + UI_MODEL).exists());
     }
 
     @Test
-    void testTrasformationContextLoad() {
-        // Test reload
-        defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
-                .esmModelSourceURI(new File(FILE_LOCATION).toURI())
-                .modelName(MODEL_NAME));
+    void testTrasformationContextLoad(TestInfo testInfo) {
+    	String modelName = testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName();
+
+    	// Test reload
+    	EsmDefaultWorkflowClient defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
+                .esmModelSourceURI(new File(FILE_LOCATION, modelName + ESM_MODEL).toURI())
+                .validateModels(true)
+                .modelName(modelName));
 
         WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-        workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + ESM_MODEL).toURI());
+        workflowHelper.loadEsmModel(modelName, null, new File(FILE_LOCATION, modelName + ESM_MODEL).toURI());
 
-        workflowHelper.loadUiModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + UI_MODEL).toURI());
+        workflowHelper.loadUiModel(modelName, null, new File(FILE_LOCATION, modelName + UI_MODEL).toURI());
 
         workReport = defaultWorkflow.startDefaultWorkflow();
     }
 
 
     @Test
-    void testTrasformationContextPartialLoad() {
-        // Test reload
-        defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
-                .esmModelSourceURI(new File(FILE_LOCATION).toURI())
-                .modelName(MODEL_NAME));
+    void testTrasformationContextPartialLoad(TestInfo testInfo) {
+    	String modelName = testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName();
+    	
+    	// Test reload
+    	EsmDefaultWorkflowClient defaultWorkflow = new EsmDefaultWorkflowClient(DefaultClientWorkflowSetupParameters.defaultClientWorkflowSetupParameters()
+                .esmModelSourceURI(new File(FILE_LOCATION, modelName + ESM_MODEL).toURI())
+                .validateModels(true)
+                .modelName(modelName));
 
         WorkflowHelper workflowHelper = new WorkflowHelper(defaultWorkflow);
 
-        workflowHelper.loadEsmModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + ESM_MODEL).toURI());
+        workflowHelper.loadEsmModel(modelName, null, new File(FILE_LOCATION, modelName + ESM_MODEL).toURI());
 
-        workflowHelper.loadUiModel(MODEL_NAME, null, new File(TARGET_CLASSES, MODEL_NAME + UI_MODEL).toURI());
+        workflowHelper.loadUiModel(modelName, null, new File(FILE_LOCATION, modelName + UI_MODEL).toURI());
 
         workReport = defaultWorkflow.startDefaultWorkflow();
     }

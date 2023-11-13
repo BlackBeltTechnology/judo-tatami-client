@@ -1,0 +1,90 @@
+@greedy
+rule OperationUnmappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.getOperationReference().getMember().input.isDefined() 
+				and not s.getOperationReference().getMember().input.target.isMapped() 
+				and s.getOperationReference().getMember().input.target.isFormDefined()
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
+
+	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
+	    t.dataElement = uiOp.input;	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+	    t.openInDialog = true;
+	    t.dialogSize = op.input.target.form?.dialogSize?.asUiDialogSize();
+	    
+	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));
+	    t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"));
+	    t.actions.add(s.equivalent("OperationUnmappedGetTemplateAction"));
+	    
+        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+rule OperationUnmappedInputBackAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputBackAction");
+ 		t.name = s.fqName() + "::Back";
+
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+        t.ownerDataElement = uiOp;
+        t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
+        log.debug("OperationUnmappedInputBackAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationUnmappedGetTemplateAction
+	transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
+        t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
+        var op = s.getOperationReference().getMember();
+        var targetClass = s.getTransferObjectType().equivalent("ClassType");
+        var uiOp = op.mapOperationType(targetClass);
+        t.ownerDataElement = uiOp;
+
+        /*var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
+            actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
+            op.input.target.form.getId()
+        );*/
+
+        t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
+        log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationUnmappedCallOperationAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction");
+    	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+        t.ownerDataElement = uiOp;
+       
+    	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
+        	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
+        	op.input.target.form.getId()			    	
+    	);
+
+        t.actionDefinition = operationCallActionDefinition;
+		if (s.getOperationReference().getMember().input.isDefined() 
+			and s.getOperationReference().getMember().input.target.isFormDefined()) {
+				t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+		}
+        
+        log.debug("OperationUnmappedCallOperationAction: " + t.name);    
+}
