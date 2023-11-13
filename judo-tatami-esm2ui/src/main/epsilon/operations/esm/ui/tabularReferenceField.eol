@@ -213,7 +213,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 
         
-    	if (relation.target.isViewDefined()) {
+    	if (relation.target.isViewDefined() and not isForm) {
 	    	var targetView = relation.target.view;
 	    	var discriminatorId = actorType.name + "/(esm/" + self.getId() + ")/RelationFeatureTable";
 	    	// Single calls as row opereration call
