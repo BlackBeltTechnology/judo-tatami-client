@@ -31,7 +31,7 @@ rule TabularReferenceFieldLinkSetSelectorSetAction
 	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectoraddAction: " + t.name);
+        log.debug("TabularReferenceFieldLinkSetSelectorSetAction: " + t.name);
 }
 
 @lazy

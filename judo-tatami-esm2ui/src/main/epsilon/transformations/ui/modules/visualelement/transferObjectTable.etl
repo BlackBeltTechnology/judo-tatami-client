@@ -291,6 +291,7 @@ rule TransferObjectTableCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";
+ 		t.formFor = s.eContainer.form.equivalent("TransferObjectFormCreateActionDefinition");
         log.debug("TransferObjectTableCreateOpenActionDefinition: " + t.name);    
 }
 
@@ -308,31 +309,6 @@ rule TransferObjectTableCreateButton
         log.debug("TransferObjectTableCreateButton: " + t.name);    
 }
 
-/*
-@lazy
-rule TransferObjectTableAddActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::AddActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddActionDefinition");
- 		t.name = s.fqName() + "::Add";
- 		t.targetType = s.eContainer.equivalent("ClassType");
-        log.debug("TransferObjectTableAddActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TransferObjectTableAddButton
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddButton");
- 		t.name = s.fqName() + "::Add";
-    	t.label = "Add";
-    	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("attachment-plus");    	
-    	t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition");
-        log.debug("TransferObjectTableAddButton: " + t.name);    
-}*/
 @lazy
 rule TransferObjectTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
@@ -340,6 +316,7 @@ rule TransferObjectTableAddSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
+ 		t.selectorFor = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 

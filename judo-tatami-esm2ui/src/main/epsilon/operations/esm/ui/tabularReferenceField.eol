@@ -79,13 +79,13 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	
 
 		if (relation.isSetSupported() and not disabled) {	
-			var tabularReferenceTableSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableSetSelectorOpenPageAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableSetSelectorOpenPageAction", 
+			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction",
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageAction",
 				discriminator			    	
 			);
-		    tabularReferenceTableSetSelectorOpenPageAction.targetDataElement = targetDataElement;
-		    tabularReferenceTableSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
-			actionsToAdd.add(tabularReferenceTableSetSelectorOpenPageAction);
+		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
+		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
+			actionsToAdd.add(tabularReferenceFieldLinkSetSelectorOpenPageAction);
 		}
 
 		if (relation.isSetSupported() and not disabled) {	
@@ -211,7 +211,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableBulkRemoveAction);
         }
 
-
+        var targetButtonGroup = self.equivalent("TabularReferenceTableRowButtonGroup");
         
     	if (relation.target.isViewDefined() and not isForm) {
 	    	var targetView = relation.target.view;
@@ -220,7 +220,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationAction", 
-	            	discriminatorId			    	
+	            	discriminatorId
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
@@ -231,7 +231,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	discriminatorId			    	
+	            	discriminatorId
 		    	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");

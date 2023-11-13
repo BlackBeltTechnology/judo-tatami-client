@@ -14,6 +14,7 @@ rule TabularReferenceFieldTargetDefinedTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
 
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
@@ -68,6 +69,7 @@ rule TabularReferenceFieldRelationDefinedTable
 
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
 
 		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
@@ -112,7 +114,6 @@ rule TabularReferenceTableButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-//    	t.buttons.add(s.equivalent("TabularReferenceTableAddButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
@@ -273,6 +274,7 @@ rule TabularReferenceTableCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";
+ 		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
         log.debug("TabularReferenceTableCreateOpenActionDefinition: " + t.name);    
 }
 
@@ -302,46 +304,6 @@ rule TabularReferenceTableCreateAction
         log.debug("TabularReferenceTableCreateAction: " + t.name);    
 }
 
-/*
-@lazy
-@greedy
-rule TabularReferenceTableAddActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::AddActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddActionDefinition");
- 		t.name = s.fqName() + "::Add";
- 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceTableAddActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TabularReferenceTableAddButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddButton");
- 		t.name = s.fqName() + "::Add";
-    	t.label = "Add";
-    	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("attachment-plus");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
-        log.debug("TabularReferenceTableAddButton: " + t.name);    
-}
-
-@greedy
-@lazy
-rule TabularReferenceTableAddAction
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Action {
- 		t.name = s.fqName() + "::TabularReferenceTableAddAction";
-        t.actionDefinition = s.equivalent("TabularReferenceTableAddActionDefinition");
-        log.debug("TabularReferenceTableAddAction: " + t.name);    
-}
-
-*/
-
 @lazy
 @greedy
 rule TabularReferenceTableAddSelectorButton
@@ -365,6 +327,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
+ 		t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
 }
 

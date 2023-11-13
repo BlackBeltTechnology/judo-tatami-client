@@ -10,9 +10,6 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::BackActionDefinition)) {
         actionName = "Back";
     }
-    if (self.isKindOf(UI!ui::CreateActionDefinition)) {
-        actionName = "Create";
-    }
     if (self.isKindOf(UI!ui::OpenPageActionDefinition)) {
         actionName = "OpenPage";
     }
