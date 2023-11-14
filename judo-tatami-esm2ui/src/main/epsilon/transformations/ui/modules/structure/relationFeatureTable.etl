@@ -43,12 +43,14 @@ rule RelationFeatureTablePageDefinition
     	    	
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
+	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTableRowButtonGroup";
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable"
+	            	discriminatorId
 		    	);
+		    	operationCallAction.actionDefinition = operationForm.getActionDefinition(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
         		t.actions.add(operationCallAction);
@@ -58,8 +60,12 @@ rule RelationFeatureTablePageDefinition
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable"
+	            	discriminatorId
 		    	);
+		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 
+	            	discriminatorId
+            	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
         		t.actions.add(operationCallAction);

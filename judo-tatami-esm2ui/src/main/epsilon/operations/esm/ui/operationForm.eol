@@ -11,3 +11,28 @@ operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
         		and self.getOperationReference().getMember().output.isUndefined() 
         		and self.isBulk ?: false;
 }
+
+operation ESM!esm::ui::OperationForm getActionDefinition(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+	
+	if (self.getOperationReference().getMember().input.isDefined() 
+				and self.getOperationReference().getMember().input.target.isFormDefined()) {
+		if (self.getOperationReference().getMember().input.target.isMapped()) {
+			ret = self.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+            	discriminatorId
+			);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+            	discriminatorId
+			);
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+			actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowCallActionDefinition",
+        	discriminatorId
+		);
+	}
+	return ret;                
+}

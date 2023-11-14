@@ -78,14 +78,14 @@ rule OperationFormTableRowCallAction
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 			if (s.getOperationReference().getMember().input.target.isMapped()) {
-				t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
+//				t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
 				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 			} else {
-				t.actionDefinition = s.equivalent("OperationFormTableRowOpenPageUnmappedInputActionDefinition");
+//				t.actionDefinition = s.equivalent("OperationFormTableRowOpenPageUnmappedInputActionDefinition");
 				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
 			}
 		} else {
-			t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
+//			t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
 			if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				

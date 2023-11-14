@@ -30,7 +30,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 	if (self.isButton() and not isForm){
 		var tabularReferenceFieldButtonOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction",
-			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonOpenPageAction", 
+			actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonOpenPageAction",
 			discriminator			    	
 		);
 	    tabularReferenceFieldButtonOpenPageAction.targetDataElement = targetDataElement;
@@ -39,7 +39,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (self.relationFeature.getMember().upper == 1) {
 			var tabularReferenceFieldButtonPreFetchAction = self.equivalentDiscriminated("TabularReferenceFieldButtonPreFetchAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonPreFetchAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldButtonPreFetchAction",
 				discriminator			    	
 			);
 			tabularReferenceFieldButtonPreFetchAction.targetDataElement = targetDataElement;
@@ -49,7 +49,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
 		if (not disabled and not isForm and self.relationFeature.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkViewAction",
 				discriminator			    	
 			);
 		    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
@@ -59,7 +59,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	
 		if (relation.isCreateSupported() and not isForm and not disabled) {
 			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkCreateAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkCreateAction",
 				discriminator			    	
 			);
 		    tabularReferenceFieldLinkCreateAction.targetDataElement = targetDataElement;
@@ -69,7 +69,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	
 		if (relation.isDeleteSupported() and not isForm and not disabled) {
 			var tabularReferenceFieldLinkDeleteAction = self.equivalentDiscriminated("TabularReferenceFieldLinkDeleteAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkDeleteAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkDeleteAction",
 				discriminator			    	
 			);
 		    tabularReferenceFieldLinkDeleteAction.targetDataElement = targetDataElement;
@@ -90,7 +90,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isSetSupported() and not disabled) {	
 			var tabularReferenceFieldLinkAutocompleteRangeAction = self.equivalentDiscriminated("TabularReferenceFieldLinkAutocompleteRangeAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkAutocompleteRangeAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkAutocompleteRangeAction",
 				discriminator			    	
 			);
 		    tabularReferenceFieldLinkAutocompleteRangeAction.targetDataElement = targetDataElement;
@@ -100,7 +100,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isUnsetSupported() and not disabled) {				
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkUnsetAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceFieldLinkUnsetAction",
 				discriminator			    	
 			);
 		    tabularReferenceFieldLinkUnsetAction.targetDataElement = targetDataElement;
@@ -112,7 +112,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	
 		if (not disabled and not isForm) {
 			var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowViewAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
@@ -123,7 +123,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (not disabled) {
 			var tabularReferenceTableFilterAction = self.equivalentDiscriminated("TabularReferenceTableFilterAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableFilterAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableFilterAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableFilterAction.targetDataElement = targetDataElement;  		        
@@ -133,7 +133,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isRefreshSupported() and not disabled and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
 			var tabularReferenceTableRefreshAction = self.equivalentDiscriminated("TabularReferenceTableRefreshAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRefreshAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRefreshAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableRefreshAction.targetDataElement = targetDataElement;  		        
@@ -143,7 +143,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isCreateSupported() and not disabled and not isForm) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableCreateAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableCreateAction.targetDataElement = targetDataElement;  		        
@@ -153,7 +153,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isAddSupported() and not disabled) {
 			var tabularReferenceTableAddSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableAddSelectorOpenPageAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableAddSelectorOpenPageAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableAddSelectorOpenPageAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableAddSelectorOpenPageAction.targetDataElement = targetDataElement;  		        
@@ -163,7 +163,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isSetSupported() and not disabled) {
 			var tabularReferenceTableClearAction = self.equivalentDiscriminated("TabularReferenceTableClearAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableClearAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableClearAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableClearAction.targetDataElement = targetDataElement;  		        
@@ -173,7 +173,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isDeleteSupported() and not disabled) {	
 			var tabularReferenceTableRowDeleteAction = self.equivalentDiscriminated("TabularReferenceTableRowDeleteAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowDeleteAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowDeleteAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableRowDeleteAction.targetDataElement = targetDataElement;  		        
@@ -193,7 +193,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 
 		if (relation.isRemoveSupported() and not disabled) {		
 			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction",
-				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowRemoveAction", 
+				actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowRemoveAction",
 				discriminator			    	
 			);
 		    tabularReferenceTableRowRemoveAction.targetDataElement = targetDataElement;  		        
@@ -211,17 +211,23 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableBulkRemoveAction);
         }
 
-        var targetButtonGroup = self.equivalent("TabularReferenceTableRowButtonGroup");
         
     	if (relation.target.isViewDefined() and not isForm) {
 	    	var targetView = relation.target.view;
-	    	var discriminatorId = actorType.name + "/(esm/" + self.getId() + ")/RelationFeatureTable";
+//	    	var discriminatorId = actorType.name + "/(esm/" + self.getId() + ")/RelationFeatureTable";
+//	    	var discriminatorId = actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceTableRowButtonGroup";	    	
+	    	//var discriminatorId = actorType.name + "/(esm/" + relation.getId() + ")/RelationFeatureTable";
+
+	    	var discriminatorId = actorType.name + "/(esm/" + self.relationFeature.getMember().getId() + "/RelationFeatureTable";
+
+
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
-	            	discriminatorId
+	            	discriminator
 		    	);
+		    	operationCallAction.actionDefinition = operationForm.getActionDefinition(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
         		actionsToAdd.add(operationCallAction);
@@ -230,9 +236,13 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             // All operations without input / output parameter have to mapped to table
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	discriminatorId
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction",
+	            	discriminator
 		    	);
+		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 
+	            	discriminatorId
+            	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
         		actionsToAdd.add(operationCallAction);

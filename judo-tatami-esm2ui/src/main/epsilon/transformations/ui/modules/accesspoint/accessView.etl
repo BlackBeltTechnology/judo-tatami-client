@@ -23,6 +23,7 @@ rule AccessViewPageDefinition
     	var targetView = s.target.view;
 
         for (operationForm in targetView.getAllOperationForms()) {
+            
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
