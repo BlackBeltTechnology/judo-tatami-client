@@ -205,30 +205,15 @@ rule TransferObjectTableRowButtonGroup
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
 	            	t.getId());
 	            	
-				if (operationForm.getOperationReference().getMember().input.isDefined() 
-						and operationForm.getOperationReference().getMember().input.target.isFormDefined()) {
-					if (operationForm.getOperationReference().getMember().input.target.isMapped()) {
-						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-							t.getId());
-					} else {
-						button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-							t.getId());
-					}
-				} else {
-					button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
-							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
-							t.getId());
-							
-							
+	            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowButtonGroup";
+	            button.actionDefinition = operationForm.getActionDefinition(discriminatorId);
+				if (not (operationForm.getOperationReference().getMember().input.isDefined() 
+						and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
 					if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
 						button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
 							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
-		            		t.getId()
-						);
+		            		discriminatorId);
 					}
-					
 				}
 				t.buttons.add(button);
             }

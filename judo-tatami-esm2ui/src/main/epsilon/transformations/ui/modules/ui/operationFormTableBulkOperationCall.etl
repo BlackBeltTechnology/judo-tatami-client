@@ -77,6 +77,6 @@ rule OperationFormTableBulkCallAction
     to t: UI!ui::Action {
         guard: s.isBulkCallableOperationForm() 
  		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
-		t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition");                
+		//t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition");                
         log.debug("OperationFormTableBulkCallAction: " + t.name);    
 }

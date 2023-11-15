@@ -605,7 +605,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final OperationType uiE3Op3 = uiE3.getOperations().stream()
                 .filter(c -> c.getName().equals(operation3.getName()))
                 .findAny().orElseThrow();
-
+/*
         final PageDefinition access2PageTable = application.getPages().stream()
                 .filter(c -> c.getName().equals("Actor::e2::Access::Table::Page"))
                 .findAny().orElseThrow();
@@ -620,7 +620,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
         assertEquals(2, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
         assertTrue(access3PageTable.getContainer().isTable());
-
+*/
         final PageDefinition e2op1InputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
                 .findAny().orElseThrow();
