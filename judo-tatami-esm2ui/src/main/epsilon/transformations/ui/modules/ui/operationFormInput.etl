@@ -75,9 +75,11 @@ rule OperationUnmappedCallOperationAction
 		var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
        
+        var discriminatorId = actorType.name + "/(esm/" + op.input.target.form.getId() + ")/TransferObjectForm";
+    	       
     	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
         	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
-        	op.input.target.form.getId()			    	
+        	discriminatorId			    	
     	);
 
         t.actionDefinition = operationCallActionDefinition;

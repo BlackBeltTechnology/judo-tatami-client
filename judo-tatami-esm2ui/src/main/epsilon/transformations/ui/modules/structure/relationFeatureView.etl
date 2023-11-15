@@ -27,11 +27,13 @@ rule RelationFeatureView
 	    	t.actions.add(s.equivalent("RelationFeatureViewDeleteAction"));
     	}
     	var targetView = s.target.view;
+    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView";
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
     		t.actions.add(operationCallAction);

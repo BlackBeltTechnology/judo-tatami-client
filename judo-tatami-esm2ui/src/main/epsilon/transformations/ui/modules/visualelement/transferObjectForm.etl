@@ -43,20 +43,27 @@ rule TransferObjectFormButtonGroup
  		
     	// Operation Forms which have this form as input parameter
     	for (operationForm in s.getAllReferrerOperationForm()) {
+	    	
+	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
+	    	
 	    	var operationCallActionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
-            	s.getId()			    	
+            	discriminatorId			    	
 	    	);
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
-            	s.getId()			    	
+            	discriminatorId			    	
 	    	);
 	    	
-			if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-            		s.getId()
-				);
+			if (not (operationForm.getOperationReference().getMember().input.isDefined() 
+				and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
+	    	
+				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+					operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+	            		discriminatorId
+					);
+				}
 			}
 			operationCallButton.actionDefinition = operationCallActionDefinition;
     		t.buttons.add(operationCallButton);    		

@@ -20,11 +20,17 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
     	f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
     	if (f.isDefined()) {
     		__cacheMap.put(targetId, f);
+    		if (f.getId() != targetId) {
+    			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;
+    		}
     		return f;
     	}
 	}
 	
     if (f.isDefined()) {
+        if (f.getId() != target) {
+			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;        
+        }
     	return f;
     } else {
 	    f = self.equivalent(transformation);

@@ -12,7 +12,7 @@ rule OperationFormTableRowCallOperationButton
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
 
-        log.debug("OperationFormVisualElement: " + t.name);
+        log.debug("OperationFormTableRowCallOperationButton: " + t.name);
 }
 
 @lazy
@@ -35,7 +35,13 @@ rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
     	t.targetType = s.getTransferObjectType().equivalent("ClassType");
         t.name = s.fqName() + "::Open::Form";
-        t.formFor = s.equivalent("OperationFormCallActionDefinition");
+        
+        var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition";    	
+    	t.formFor = s.equivalentDiscriminated("OperationFormCallActionDefinition",
+				actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId
+			);
+        
         log.debug("OperationFormTableRowOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 
@@ -74,6 +80,7 @@ rule OperationFormTableRowCallButton
 rule OperationFormTableRowCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallAction");
  		t.name = s.fqName() + "::OperationFormTableRowCallAction";
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {

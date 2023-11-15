@@ -39,10 +39,12 @@ rule OperationOutputPageDefinition
     	var targetView = s.getOperationReference().getMember().output.target.view;
 
         for (operationForm in targetView.getAllOperationForms()) {
+			var discriminatorId = actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm";
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
 	        operationCallAction.ownerDataElement = uiOp;
 	        operationCallAction.targetDataElement = uiOp;    		        
     		t.actions.add(operationCallAction);

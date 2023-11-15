@@ -12,7 +12,7 @@ operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
         		and self.isBulk ?: false;
 }
 
-operation ESM!esm::ui::OperationForm getActionDefinition(discriminatorId : String) : UI!ui::ActionDefinition {
+operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
 	var ret = null;
 	
 	if (self.getOperationReference().getMember().input.isDefined() 
@@ -33,6 +33,38 @@ operation ESM!esm::ui::OperationForm getActionDefinition(discriminatorId : Strin
 			actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowCallActionDefinition",
         	discriminatorId
 		);
+	}
+	if (ret.isUndefined()) {
+		throw "(getActionDefinitionForTableRow) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
+	}
+	return ret;                
+}
+
+
+operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+	
+	if (self.getOperationReference().getMember().input.isDefined() 
+		        and self.getOperationReference().getMember().input.target.isFormDefined()) {
+		if (self.getOperationReference().getMember().input.target.isMapped()) {
+			ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition",
+            	discriminatorId
+			);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition",
+            	discriminatorId
+			);
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormCallActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId
+			);
+	}
+	if (ret.isUndefined()) {
+		throw "(getActionDefinitionForView) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
 	}
 	return ret;                
 }

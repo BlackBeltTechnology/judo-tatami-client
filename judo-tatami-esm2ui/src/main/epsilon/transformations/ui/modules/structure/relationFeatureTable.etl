@@ -43,14 +43,14 @@ rule RelationFeatureTablePageDefinition
     	    	
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
-	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTableRowButtonGroup";
+	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
-	            	discriminatorId
+	            	t.getId()
 		    	);
-		    	operationCallAction.actionDefinition = operationForm.getActionDefinition(discriminatorId);
+		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
         		t.actions.add(operationCallAction);
@@ -60,7 +60,7 @@ rule RelationFeatureTablePageDefinition
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	discriminatorId
+	            	t.getId()
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 

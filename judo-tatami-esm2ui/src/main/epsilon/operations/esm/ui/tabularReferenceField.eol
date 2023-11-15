@@ -220,19 +220,22 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction(calculateActions)",
 	            	discriminator
 		    	);
-		    	operationCallAction.actionDefinition = operationForm.getActionDefinition(discriminatorId);
+		    	var actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);		    	
+		    	operationCallAction.actionDefinition = actionDefinition;
+		    	
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
         		actionsToAdd.add(operationCallAction);
             }
 
+
             // All operations without input / output parameter have to mapped to table
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
-	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction(calculateActions)",
 	            	discriminator
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
@@ -243,9 +246,13 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
         		actionsToAdd.add(operationCallAction);
             }
+
     	}                
 
         
 	}
 	return actionsToAdd;
 }
+
+
+
