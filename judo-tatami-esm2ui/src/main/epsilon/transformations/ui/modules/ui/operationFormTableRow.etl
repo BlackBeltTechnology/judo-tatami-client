@@ -23,7 +23,9 @@ rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
         t.targetType = s.getTransferObjectType().equivalent("ClassType");
  		t.name = s.fqName() + "::OperationFormTableRowCallButton::Open::Selector";
+/* TODO
  		t.selectorFor = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
+*/
         log.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -35,13 +37,14 @@ rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
     	t.targetType = s.getTransferObjectType().equivalent("ClassType");
         t.name = s.fqName() + "::Open::Form";
-        
+
+/* TODO        
         var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition";    	
     	t.formFor = s.equivalentDiscriminated("OperationFormCallActionDefinition",
 				actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
             	discriminatorId
 			);
-        
+*/        
         log.debug("OperationFormTableRowOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 

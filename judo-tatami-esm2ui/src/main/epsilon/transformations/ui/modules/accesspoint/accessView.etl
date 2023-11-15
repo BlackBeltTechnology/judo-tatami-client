@@ -36,6 +36,7 @@ rule AccessViewPageDefinition
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(discriminatorId, s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
         }
 
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;

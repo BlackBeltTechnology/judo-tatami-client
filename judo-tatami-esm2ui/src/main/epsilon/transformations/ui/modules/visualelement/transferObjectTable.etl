@@ -11,7 +11,9 @@ rule TransferObjectTablePageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
+/* TODO	    
 	    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
+*/
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
@@ -278,7 +280,9 @@ rule TransferObjectTableCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";
+/* TODO 		
  		t.formFor = s.eContainer.form.equivalent("TransferObjectFormCreateActionDefinition");
+*/
         log.debug("TransferObjectTableCreateOpenActionDefinition: " + t.name);    
 }
 
@@ -303,7 +307,9 @@ rule TransferObjectTableAddSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
+/* TODO
  		t.selectorFor = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+*/
         log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 

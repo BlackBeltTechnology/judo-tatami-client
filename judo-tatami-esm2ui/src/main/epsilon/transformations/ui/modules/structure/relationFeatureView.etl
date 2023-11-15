@@ -27,11 +27,15 @@ rule RelationFeatureView
 	    	t.actions.add(s.equivalent("RelationFeatureViewDeleteAction"));
     	}
     	var targetView = s.target.view;
-    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView";
+
+    	var relationDiscriminatorId = actorType.name + "/(esm/" + s.getId() + ")/RelationFeature";
+    	var containerDiscriminatorId = actorType.name + "/(esm/" + s.target.view.getId() + ")/TransferObjectView";
+    	var discriminatorId = containerDiscriminatorId + "(" + relationDiscriminatorId + ")";
+
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	t.getId()			    	
+            	"RelationFeatureView/" + discriminatorId			    	
 	    	);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
@@ -40,7 +44,8 @@ rule RelationFeatureView
         }
 
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateActions(discriminatorId, s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.eContainer.equivalent("ClassType")));
         }
 
         log.debug("Created RelationFeatureView [" + t.name + "]");	    

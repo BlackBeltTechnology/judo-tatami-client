@@ -12,6 +12,22 @@ operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
         		and self.isBulk ?: false;
 }
 
+@cached
+operation ESM!esm::ui::OperationForm getOperationDiscriminator() : String {
+	return actorType.name + "/(esm/" + self.getId() + ")/OperationForm";
+}
+
+@cached
+operation ESM!esm::ui::OperationForm getContainerDiscriminator() : String {
+	return actorType.name + "/(esm/" + self.getRoot().getId() + ")/" + self.getContainerType();
+}
+
+@cached
+operation ESM!esm::ui::OperationForm getDiscriminator() : String {
+	return self.getContainerDiscriminator() + "(" + self.getOperationDiscriminator() + ")";
+}
+
+
 operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
 	var ret = null;
 	

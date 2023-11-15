@@ -11,7 +11,9 @@ rule TransferObjectFormPageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#FORM;
+/* TODO	    
 	    t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
+*/
 		t.templateAction = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));

@@ -152,8 +152,10 @@ rule TabularReferenceFieldLinkCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create";
+ /* TODO
  		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
-        log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
+*/        
+		log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
 }
 
 @lazy
@@ -237,9 +239,11 @@ rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";
+/* TODO
  		if (s.relationFeature.isDefined()) {
  		    t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
  		}
+*/
         log.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: " + t.name);
 }
 

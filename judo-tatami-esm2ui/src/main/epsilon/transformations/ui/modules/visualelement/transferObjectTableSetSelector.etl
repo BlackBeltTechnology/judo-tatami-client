@@ -11,7 +11,9 @@ rule TransferObjectTableSetSelectorPageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
+/* TODO	    
 	    t.onInit = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
+*/
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableSetSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableSetSelectorButtonGroup");

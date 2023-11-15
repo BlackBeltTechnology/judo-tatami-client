@@ -28,7 +28,7 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
 	}
 	
     if (f.isDefined()) {
-        if (f.getId() != target) {
+        if (f.getId() != targetId) {
 			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;        
         }
     	return f;

@@ -38,6 +38,7 @@ rule OperationOutputPageDefinition
     	}
     	var targetView = s.getOperationReference().getMember().output.target.view;
 
+		/*
         for (operationForm in targetView.getAllOperationForms()) {
 			var discriminatorId = actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm";
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
@@ -51,7 +52,10 @@ rule OperationOutputPageDefinition
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(uiOp));
+
         }
+		*/
         
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
 }

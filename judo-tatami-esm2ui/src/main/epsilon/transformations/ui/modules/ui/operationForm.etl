@@ -18,8 +18,9 @@ rule OperationFormVisualElement
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
 
         // TODO: Refactor action definition
-        var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/OperationForm";
+        var discriminatorId = s.getDiscriminator(); //actorType.name + "/(esm/" + s.getId() + ")/OperationForm";
         t.actionDefinition = s.getActionDefinitionForView(discriminatorId);
+    	        
 		/*
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
@@ -65,11 +66,12 @@ rule OperationFormOpenPageUnmappedInputActionDefinition
 	    //t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition");
     	t.name = s.fqName() + "::Open::Form";
         var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition";
-    	
+/* TODO    	
     	t.formFor = s.equivalentDiscriminated("OperationFormCallActionDefinition",
 				actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
             	discriminatorId
 			);
+*/
         log.debug("OperationFormOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 
