@@ -130,11 +130,11 @@ rule TabularReferenceTableButtonGroup
                 button.actionDefinition = operationForm.equivalentDiscriminated(
                     "OperationFormTableBulkCallActionDefinition",
                     actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition",
-                    t.getId()
+                    s.getDiscriminator()
                 );
                 button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
 							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
-							actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowButtonGroup"
+							s.getDiscriminator()
 				);
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
@@ -169,12 +169,10 @@ rule TabularReferenceTableRowButtonGroup
 	    	var targetView = s.relationFeature.getMember().target.view;
 	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + "/TabularReferenceField";
             for (operationForm in targetView.getAllOperationForms()) {
-//     	    	var discriminatorId = actorType.name + "/(esm/" + operationForm.getId() + "/OperationForm";
 	            var button = operationForm.equivalentDiscriminated(
 	            	"OperationFormTableRowCallOperationButton", 
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
 	            	actorType.name + "/(esm/" + s.getId() + "/TabularReferenceField");
-//	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
 	            button.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
 
 				t.buttons.add(button);
@@ -188,17 +186,12 @@ rule TabularReferenceTableRowButtonGroup
 	    	var discriminatorId = s.getDiscriminator();
 	
 	        for (operationForm in targetView.getAllOperationForms()) {
-//		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
-//	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-//	            	discriminatorId			    	
-//		    	);
-
 	            var button = operationForm.equivalentDiscriminated(
 	            	"OperationFormTableRowCallOperationButton", 
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
-	            	discriminatorId);
+	            	t.getId());
 
-	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
 				t.buttons.add(button);
 	        }
 		}		

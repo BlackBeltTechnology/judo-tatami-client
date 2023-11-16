@@ -22,20 +22,18 @@ rule AccessViewPageDefinition
     	}
     	var targetView = s.target.view;
 
-        var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition";
-
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
-	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(discriminatorId, s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.equivalent("Access"), false));
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
         }
 

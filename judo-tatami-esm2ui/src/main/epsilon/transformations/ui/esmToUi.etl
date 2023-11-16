@@ -73,7 +73,8 @@ import "modules/visualelement/transferObjectView.etl";
 
 pre {
 	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");	
-	var __cacheMap = new Map();
+	var __cacheMap = new ConcurrentMap();
+	var __originalMap = new ConcurrentMap();
 
 	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
         for (component in container.components) {
