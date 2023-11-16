@@ -28,14 +28,18 @@ rule RelationFeatureView
     	}
     	var targetView = s.target.view;
 
-    	var relationDiscriminatorId = actorType.name + "/(esm/" + s.getId() + ")/RelationFeature";
-    	var containerDiscriminatorId = actorType.name + "/(esm/" + s.target.view.getId() + ")/TransferObjectView";
-    	var discriminatorId = containerDiscriminatorId + "(" + relationDiscriminatorId + ")";
+//    	var relationDiscriminatorId = actorType.name + "/(esm/" + s.getId() + ")/RelationFeature";
+//    	var containerDiscriminatorId = actorType.name + "/(esm/" + s.target.view.getId() + ")/TransferObjectView";
+//    	var discriminatorId = containerDiscriminatorId + "(" + relationDiscriminatorId + ")";
+    	
+    	//var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
+    	var discriminatorId = actorType.name + "/(esm/" + targetView.getId() + ")/" + targetView.getContainerType()  + "(" + actorType.name + "/(esm/" + s.getId() + ")/RelationFeature" + ")";
+    	
 
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	"RelationFeatureView/" + discriminatorId			    	
+            	discriminatorId			    	
 	    	);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));

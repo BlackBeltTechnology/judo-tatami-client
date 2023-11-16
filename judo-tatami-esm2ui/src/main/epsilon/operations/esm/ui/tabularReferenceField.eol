@@ -235,7 +235,9 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 	var relation = self.relationFeature.getMember();
 	if (not self.isButton() and relation.upper == -1 and relation.target.isViewDefined()) {
     	var targetView = relation.target.view;
+
 		var discriminatorId = self.getDiscriminator();
+
     	// Single calls as row opereration call
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
