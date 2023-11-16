@@ -14,6 +14,7 @@ rule TabularReferenceFieldTargetDefinedLink
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
 
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
@@ -53,6 +54,7 @@ rule TabularReferenceFieldRelationDefinedLink
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedLink");
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
 
     	s.eContainer.uiContainer().children.add(t);
 
@@ -112,7 +114,7 @@ rule TabularReferenceFieldLinkButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
     	//t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableSetSelectorButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"));
     	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
     	   	
         log.debug("TabularReferenceFieldLinkButtonGroup: " + t.name);
@@ -150,7 +152,8 @@ rule TabularReferenceFieldLinkCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create";
-        log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
+ 		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
+		log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
 }
 
 @lazy
@@ -227,56 +230,21 @@ rule TabularReferenceFieldLinkDeleteAction
         log.debug("TabularReferenceFieldLinkDeleteAction: " + t.name);    
 }
 
-/*
-
 @lazy
-rule TabularReferenceFieldLinkSetActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::SetActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetActionDefinition");
- 		t.name = s.fqName() + "::Set";
-		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TabularReferenceFieldLinkSetButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetButton");
- 		t.name = s.fqName() + "::Set";
-    	t.label = "Select";
-    	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("link");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetButton: " + t.name);    
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetAction
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Action {
- 		t.name = s.fqName() + "::TabularReferenceFieldLinkSetAction";
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetAction: " + t.name);    
-}
-
-*/
-@lazy
-rule TabularReferenceTableSetSelectorOpenPageActionDefinition
+rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableSetSelectorOpenPageActionDefinition");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";
-        log.debug("TabularReferenceTableSetSelectorOpenPageActionDefinition: " + t.name);    
+ 		if (s.relationFeature.isDefined()) {
+ 		    t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
+ 		}
+        log.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: " + t.name);
 }
 
 @lazy
-rule TabularReferenceTableSetSelectorButton
+rule TabularReferenceFieldLinkSetSelectorButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
     extends AbstractVisualElement {
@@ -285,19 +253,19 @@ rule TabularReferenceTableSetSelectorButton
     	t.label = "Set";
     	t.buttonStyle = "contained";
     	t.createIconForLabeledElement("link");    	
-    	t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
+    	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
 }
 
 @greedy
 @lazy
-rule TabularReferenceTableSetSelectorOpenPageAction
+rule TabularReferenceFieldLinkSetSelectorOpenPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
- 		t.name = s.fqName() + "::TabularReferenceTableSetSelectorOpenPageAction";
-        t.actionDefinition = s.equivalent("TabularReferenceTableSetSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::TabularReferenceFieldLinkSetSelectorOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
         t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition");
-        log.debug("TabularReferenceTableSetSelectorOpenPageAction: " + t.name);    
+        log.debug("TabularReferenceFieldLinkSetSelectorOpenPageAction: " + t.name);
 }
 
 @lazy

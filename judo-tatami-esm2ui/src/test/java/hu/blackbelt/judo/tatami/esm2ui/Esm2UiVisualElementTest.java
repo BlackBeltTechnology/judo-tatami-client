@@ -1080,7 +1080,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final Optional<IconImage> uiIconImage = flexFromView.getChildren().stream().filter(c -> c instanceof IconImage)
                 .map(f -> (IconImage) f).filter(f -> f.getName().equals(icon.getName())).findAny();
         assertTrue(uiIconImage.isPresent());
-        assertEquals(icon.getIconName(), uiIconImage.get().getIcon().getName());
+        assertEquals(icon.getIconName(), uiIconImage.get().getIcon().getIconName());
         assertEquals(2d, uiIconImage.get().getCol());
         assertEquals(2d, uiIconImage.get().getRow());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiIconImage.get().getFit());
@@ -1240,7 +1240,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .filter(t -> t.getName().equals("Tab1")).findAny();
         assertTrue(tab1.isPresent());
         assertNotNull(tab1.get().getIcon());
-        assertEquals(group1.getIconName(), tab1.get().getIcon().getName());
+        assertEquals(group1.getIconName(), tab1.get().getIcon().getIconName());
         assertEquals(4, tab1.get().getChildren().size());
         final Optional<Flex> tab2 = tabController.get().getTabs().stream().map(t -> (Flex) t.getElement())
                 .filter(t -> t.getName().equals("Tab2")).findAny();

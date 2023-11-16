@@ -51,6 +51,7 @@ import "modules/ui/operationForm.etl";
 import "modules/ui/operationFormInput.etl";
 import "modules/ui/operationFormOutput.etl";
 import "modules/ui/operationFormTableRow.etl";
+import "modules/ui/operationFormTableBulkOperationCall.etl";
 import "modules/ui/operationFormCallOperationSelector.etl";
 import "modules/ui/operationFormConfirmation.etl";
 
@@ -72,7 +73,8 @@ import "modules/visualelement/transferObjectView.etl";
 
 pre {
 	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");	
-	var __cacheMap = new Map();
+	var __cacheMap = new ConcurrentMap();
+	var __originalMap = new ConcurrentMap();
 
 	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
         for (component in container.components) {
@@ -111,6 +113,10 @@ post {
             throw "Missing position parameter(s)";
         }
         container.children = container.children.sortBy(e | e.~pos);
+    }
+
+    for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
+    	icon.name = icon.eContainer().name.anchor("Icon");
     }
 
 

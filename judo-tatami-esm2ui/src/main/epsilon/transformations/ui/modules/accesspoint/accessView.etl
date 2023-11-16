@@ -27,12 +27,14 @@ rule AccessViewPageDefinition
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
         }
 
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;

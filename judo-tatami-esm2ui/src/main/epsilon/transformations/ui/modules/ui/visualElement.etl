@@ -12,7 +12,7 @@ rule VisualElementIcon
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::Icon {
         guard: s.iconName.isDefined() and s.iconName.trim().length > 0
-	    	t.name = s.iconName;
+	    	t.iconName = s.iconName;
 }
 
 

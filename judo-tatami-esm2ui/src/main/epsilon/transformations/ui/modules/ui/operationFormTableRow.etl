@@ -12,27 +12,8 @@ rule OperationFormTableRowCallOperationButton
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
 
-        log.debug("OperationFormVisualElement: " + t.name);
+        log.debug("OperationFormTableRowCallOperationButton: " + t.name);
 }
-
-/*
-@lazy
-@greedy
-rule OperationFormTableRowBulkCallOperationButton
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType()) and s.isBulk.isDefined() and s.isBulk == true
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowBulkCallOperationButton");
-	    t.setVisualProperties(s);
-
-	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.label = op.name;
-	    t.buttonStyle = "text";
-
-        log.debug("OperationFormTableRowBulkCallOperationButton: " + t.name);
-}
-*/
 
 @lazy
 @greedy
@@ -42,6 +23,7 @@ rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
         t.targetType = s.getTransferObjectType().equivalent("ClassType");
  		t.name = s.fqName() + "::OperationFormTableRowCallButton::Open::Selector";
+ 		t.selectorFor = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
         log.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -63,28 +45,13 @@ rule OperationFormTableRowCallActionDefinition
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
     	t.name = s.fqName();
-    	t.isBulkCapable = true;
+    	t.isBulkCapable = s.isBulkCallableOperationForm();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         t.`operation` = op.mapOperationType(targetClass);
         t.targetType = targetClass;
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);
 }
-
-/*
-@lazy
-@greedy
-rule OperationFormTableRowBulkCallActionDefinition
-    transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::BulkCallOperationActionDefinition {
-        guard: s.isBulk.isDefined() and s.isBulk == true
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowBulkCallActionDefinition");
-    	t.name = s.fqName() + "Bulk";
-    	t.isBulk = true;
-	    t.bulkOf = s.equivalent("OperationFormTableRowCallOperationActionDefinition");
-        log.debug("OperationFormTableRowBulkCallActionDefinition: " + t.name);
-}
-*/
 
 @lazy
 @greedy
@@ -106,18 +73,16 @@ rule OperationFormTableRowCallButton
 rule OperationFormTableRowCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallAction");
  		t.name = s.fqName() + "::OperationFormTableRowCallAction";
 		if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 			if (s.getOperationReference().getMember().input.target.isMapped()) {
-				t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
 				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 			} else {
-				t.actionDefinition = s.equivalent("OperationFormTableRowOpenPageUnmappedInputActionDefinition");
 				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
 			}
 		} else {
-			t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition");
 			if (s.getOperationReference().getMember().input.isDefined() 
 				and s.getOperationReference().getMember().input.target.isFormDefined()) {
 					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				

@@ -27,17 +27,21 @@ rule RelationFeatureView
 	    	t.actions.add(s.equivalent("RelationFeatureViewDeleteAction"));
     	}
     	var targetView = s.target.view;
+
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
     		t.actions.add(operationCallAction);
         }
+
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.eContainer.equivalent("ClassType")));
         }
 
         log.debug("Created RelationFeatureView [" + t.name + "]");	    

@@ -26,6 +26,13 @@ operation ESM!esm::ui::Container getAllOperationForms() : Set {
 }
 
 @cached
+operation ESM!esm::ui::Container getBulkOperationForms() : Set {
+	var operationForms = new Set();
+    operationForms.addAll(self.getAllOperationForms().select(o | o.isBulkCallableOperationForm()));
+    return operationForms;
+}
+
+@cached
 operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
     var tabularReferenceFields = new Set();
 

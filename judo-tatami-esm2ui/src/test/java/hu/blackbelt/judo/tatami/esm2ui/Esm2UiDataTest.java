@@ -1075,7 +1075,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
         BinaryTypeInput binaryInput = allUi(BinaryTypeInput.class)
         		.filter(b -> b.getAttributeType().getDataType().equals(uiBinary)).findAny().orElseThrow();
         assertEquals("picture", binaryInput.getName());
-        assertEquals("image", binaryInput.getIcon().getName());
+        assertEquals("image", binaryInput.getIcon().getIconName());
         assertEquals(2, ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMimeTypes().size());
         hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType1 = ((hu.blackbelt.judo.meta.ui.data.BinaryType)uiBinary).getMimeTypes().stream().filter(m -> m.getType().equals("image") && m.getSubType().equals("jpeg")).findAny().orElseThrow();
         assertEquals(application, uiMimeType1.eContainer());

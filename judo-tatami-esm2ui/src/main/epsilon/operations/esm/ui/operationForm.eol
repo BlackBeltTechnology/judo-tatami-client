@@ -3,3 +3,92 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
     var op : ESM!esm::`operation`::Operation = self.getOperationReference();
     return op.hasQueryParameters();
 }
+
+
+@cached
+operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
+	return self.getOperationReference().getMember().input.isUndefined() 
+        		and self.getOperationReference().getMember().output.isUndefined() 
+        		and self.isBulk ?: false;
+}
+
+@cached
+operation ESM!esm::ui::OperationForm getOperationDiscriminator() : String {
+	return actorType.name + "/(esm/" + self.getId() + ")/OperationForm";
+}
+
+@cached
+operation ESM!esm::ui::OperationForm getContainerDiscriminator() : String {
+	return actorType.name + "/(esm/" + self.getRoot().getId() + ")/" + self.getContainerType();
+}
+
+@cached
+operation ESM!esm::ui::OperationForm getDiscriminator() : String {
+	return self.getContainerDiscriminator() + "(" + self.getOperationDiscriminator() + ")";
+}
+
+
+operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+	
+	if (self.getOperationReference().getMember().input.isDefined() 
+				and self.getOperationReference().getMember().input.target.isFormDefined()) {
+		if (self.getOperationReference().getMember().input.target.isMapped()) {
+			ret = self.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+            	discriminatorId
+			);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+            	discriminatorId
+			);
+    	    ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId
+			);
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+			actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowCallActionDefinition",
+        	discriminatorId
+		);
+	}
+	if (ret.isUndefined()) {
+		throw "(getActionDefinitionForTableRow) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
+	}
+	return ret;                
+}
+
+
+operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+	
+	if (self.getOperationReference().getMember().input.isDefined() 
+		        and self.getOperationReference().getMember().input.target.isFormDefined()) {
+		if (self.getOperationReference().getMember().input.target.isMapped()) {
+			ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition",
+            	discriminatorId
+			);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition",
+            	discriminatorId
+			);
+			ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId
+			);
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormCallActionDefinition",
+				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId
+			);
+	}
+	if (ret.isUndefined()) {
+		throw "(getActionDefinitionForView) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
+	}
+	return ret;                
+}
