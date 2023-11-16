@@ -115,5 +115,9 @@ post {
         container.children = container.children.sortBy(e | e.~pos);
     }
 
+    for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
+    	icon.name = icon.eContainer().name.anchor("Icon");
+    }
+
 
 }

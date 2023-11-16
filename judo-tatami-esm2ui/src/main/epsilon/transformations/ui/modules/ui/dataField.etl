@@ -29,8 +29,7 @@ rule BooleanTypeTrinaryLogicCombo
         guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BooleanType)
-    			and s.booleanWidget.isDefined()
-    			and s.booleanWidget == ESM!esm::ui::BooleanWidget#COMBO
+    			and (s.booleanWidget == ESM!esm::ui::BooleanWidget#COMBO)
 	    	s.eContainer.uiContainer().children.add(t);
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeTrinaryLogicCombo");
         	log.debug("BooleanTypeTrinaryLogicCombo: " + t.name);    
@@ -68,7 +67,8 @@ rule EnumerationTypeRadio
     transform s: ESM!esm::ui::DataField
     to t: UI!ui::EnumerationRadio
     extends AbstractDataFieldVisualElement {
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.enumWidget == ESM!esm::ui::EnumWidget#RADIO
+                and actorType.getTransferObjects().includes(s.getTransferObjectType())
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 
@@ -93,7 +93,8 @@ rule EnumerationTypeCombo
     transform s: ESM!esm::ui::DataField
     to t: UI!ui::EnumerationCombo
     extends AbstractDataFieldVisualElement {
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: (s.enumWidget.isUndefined() or s.enumWidget == ESM!esm::ui::EnumWidget#COMBO)
+                and actorType.getTransferObjects().includes(s.getTransferObjectType())
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 	    	s.eContainer.uiContainer().children.add(t);

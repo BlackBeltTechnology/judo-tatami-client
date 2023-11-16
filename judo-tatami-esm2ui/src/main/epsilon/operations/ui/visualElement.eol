@@ -92,7 +92,9 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
-        icon.name = self.icon.name;
+        icon.setId(self.getId() + ")/Icon");
+        label.name = self.name.anchor("Icon");
+        icon.iconName = self.icon.name;
         label.icon = icon;
     }
 
