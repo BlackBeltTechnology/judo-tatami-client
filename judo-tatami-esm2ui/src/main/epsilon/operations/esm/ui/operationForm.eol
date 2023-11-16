@@ -45,7 +45,7 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminato
 			);
     	    ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
 				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
-            	discriminatorId
+            	actorType.name + "/(esm/" + self.getOperationReference().getMember().input.target.form.getId() + ")/TransferObjectForm"
 			);
 		}
 	} else {
@@ -78,7 +78,7 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId 
 			);
 			ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
 				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
-            	discriminatorId
+            	actorType.name + "/(esm/" + self.getOperationReference().getMember().input.target.form.getId() + ")/TransferObjectForm"
 			);
 		}
 	} else {

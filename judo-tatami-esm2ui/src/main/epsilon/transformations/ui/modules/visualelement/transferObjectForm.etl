@@ -46,13 +46,13 @@ rule TransferObjectFormButtonGroup
 	    	
 	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
 	    	
-	    	var operationCallActionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
-            	discriminatorId			    	
-	    	);
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
             	t.getId()			    	
+	    	);
+	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId			    	
 	    	);
 	    	
 			if (not (operationForm.getOperationReference().getMember().input.isDefined() 
@@ -65,7 +65,6 @@ rule TransferObjectFormButtonGroup
 					);
 				}
 			}
-			operationCallButton.actionDefinition = operationCallActionDefinition;
     		t.buttons.add(operationCallButton);    		
     	}
         log.debug("TransferObjectFormButtonGroup: " + t.name);

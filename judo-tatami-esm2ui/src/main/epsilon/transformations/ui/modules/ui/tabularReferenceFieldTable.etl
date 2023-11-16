@@ -114,7 +114,9 @@ rule TabularReferenceTableButtonGroup
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
+    	if (s.relationFeature.getMember().target.isTableDefined()) {
+    		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
+    	}
     	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
     	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
@@ -313,7 +315,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
- 		t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+ 		t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
 }
 
