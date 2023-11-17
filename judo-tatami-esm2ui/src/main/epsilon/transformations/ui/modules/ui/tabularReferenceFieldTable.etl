@@ -111,15 +111,27 @@ rule TabularReferenceTableButtonGroup
  		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
 
+		var relation = s.relationFeature.getMember();
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-    	if (s.relationFeature.getMember().target.isTableDefined()) {
+    	if (relation.isRefreshSupported()) {	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
+    	}
+    	if (relation.isCreateSupported()) {	    	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+    	}
+    	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
     		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	}
-    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
+    	if (relation.isSetSupported()) {	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
+    	}
+	    if (relation.isRemoveSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
+    	}
+	    if (relation.isDeleteSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
+    	}
+
 
     	if (s.relationFeature.getMember().target.isViewDefined()) {
             var targetView = s.relationFeature.getMember().target.view;
@@ -163,8 +175,12 @@ rule TabularReferenceTableRowButtonGroup
  		t.label = "Actions";
 
     	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
+	    if (s.relationFeature.getMember().isRemoveSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
+    	}
+	    if (s.relationFeature.getMember().isDeleteSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
+    	}
 
 		if (s.relationFeature.getMember().target.isViewDefined()) {
 	    	var targetView = s.relationFeature.getMember().target.view;

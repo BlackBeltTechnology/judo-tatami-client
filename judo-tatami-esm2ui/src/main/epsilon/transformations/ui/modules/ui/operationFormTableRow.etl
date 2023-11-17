@@ -3,7 +3,6 @@
 rule OperationFormTableRowCallOperationButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton");
 	    t.setVisualProperties(s);
 
@@ -75,18 +74,14 @@ rule OperationFormTableRowCallAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallAction");
  		t.name = s.fqName() + "::OperationFormTableRowCallAction";
-		if (s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()) {
-			if (s.getOperationReference().getMember().input.target.isMapped()) {
+		if (s.hasInputParameter()) {
+			if (s.hasSelectorInput()) {
 				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 			} else {
 				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
 			}
-		} else {
-			if (s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()) {
-					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
-			}
+		} else if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
 		}
                 
         log.debug("OperationFormTableRowCallAction: " + t.name);    

@@ -31,7 +31,7 @@ rule TransferObjectTableSetSelectorButtonGroup
  		t.label = "Actions";
 
  		t.buttons.add(s.equivalent("TransferObjectTableSetSelectorBackButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"));
 
         log.debug("TransferObjectTableSetSelectorButtonGroup: " + t.name);
 }

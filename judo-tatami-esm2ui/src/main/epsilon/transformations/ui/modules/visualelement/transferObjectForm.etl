@@ -1,6 +1,12 @@
 import "../ui/container.etl";
 import "../ui/visualElement.etl";
 
+rule TransferObjectFormPageContainerDebug
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: Any {
+		log.info(s.fqName() + " - " + actorType.getTransferObjects().includes(s.eContainer));
+}
+
 rule TransferObjectFormPageContainer
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::PageContainer {
@@ -55,15 +61,11 @@ rule TransferObjectFormButtonGroup
             	discriminatorId			    	
 	    	);
 	    	
-			if (not (operationForm.getOperationReference().getMember().input.isDefined() 
-				and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
-	    	
-				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-					operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-	            		t.getId()
-					);
-				}
+			if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+            		t.getId()
+				);
 			}
     		t.buttons.add(operationCallButton);    		
     	}

@@ -109,14 +109,24 @@ rule TabularReferenceFieldLinkButtonGroup
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkButtonGroup");
  		t.name = s.fqName() + "::Actions";
  		t.label = "Actions";
+ 		var relation = s.relationFeature.getMember();
 
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
+ 		if (relation.target.isViewDefined() and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
+ 		    t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
+        }
+ 		if (relation.isCreateSupported() and relation.target.isViewDefined()) {
+       	    t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
+        }
+ 		if (relation.isDeleteSupported()) {
+    		t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
+    	}
     	//t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"));
-    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
-    	   	
+    	if (relation.isSetSupported() and relation.target.isTableDefined()) {
+    		t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"));
+    	}    	   	    	   	
+    	if (relation.isUnsetSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
+    	}
         log.debug("TabularReferenceFieldLinkButtonGroup: " + t.name);
 }
 
@@ -237,9 +247,7 @@ rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";
- 		if (s.relationFeature.isDefined()) {
- 		    t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
- 		}
+        t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: " + t.name);
 }
 

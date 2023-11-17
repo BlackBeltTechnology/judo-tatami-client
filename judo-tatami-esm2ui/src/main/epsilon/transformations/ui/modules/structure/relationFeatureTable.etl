@@ -28,6 +28,7 @@ rule RelationFeatureTablePageDefinition
     	}
     	if (s.isSetSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
+//	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
     	}
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
@@ -211,3 +212,19 @@ rule RelationFeatureTableAddSelectorOpenPageAction
         t.targetPageDefinition = s.equivalent("RelationFeatureTableAddSelectorPageDefinition");     
         log.debug("RelationFeatureTableAddSelectorOpenPageAction: " + t.name);
 }
+
+/*
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorOpenPageAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorOpenPageAction");
+ 		t.name = s.fqName() + "::Set::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureTableSetSelectorPageDefinition");     
+        log.debug("RelationFeatureTableSetSelectorOpenPageAction: " + t.name);
+}
+*/

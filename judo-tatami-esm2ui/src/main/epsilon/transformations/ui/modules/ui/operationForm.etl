@@ -2,6 +2,7 @@ rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
 		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		   and s.hasValidParameterPages()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
 	    t.setVisualProperties(s);
 	    
@@ -18,18 +19,13 @@ rule OperationFormVisualElement
 
         t.actionDefinition = s.getActionDefinitionForView(s.getDiscriminator());
     	        
-		if (not (s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isFormDefined())) {
-
-			if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
-				t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
-					actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
-        			t.getId()
-				);
-			}
+		if (not s.hasInputParameter() and s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
+			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
+				actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
+    			t.getId()
+			);
 		}
 		
-
         log.debug("OperationFormVisualElement: " + t.name);
 }
 
@@ -99,18 +95,14 @@ rule OperationFormCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::OperationFormCallAction";
-		if (s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()) {
-			if (s.getOperationReference().getMember().input.target.isMapped()) {
+		if (s.hasInputParameter()) {
+			if (s.hasSelectorInput()) {
 				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 			} else {
 				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
 			}
-		} else {
-			if (s.getOperationReference().getMember().input.isDefined() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()) {
-					t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
-				}
+		} else if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
 		}
                 
         log.debug("OperationFormCallAction: " + t.name);    

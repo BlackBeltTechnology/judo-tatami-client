@@ -3,9 +3,8 @@ rule OperationUnmappedInputPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
 		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().input.isDefined() 
-				and not s.getOperationReference().getMember().input.target.isMapped() 
-				and s.getOperationReference().getMember().input.target.isFormDefined()
+				and s.hasValidParameterPages()
+				and s.hasFormInput()
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass);
@@ -33,11 +32,7 @@ rule OperationUnmappedInputBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputBackAction");
  		t.name = s.fqName() + "::Back";
 
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-
-        t.ownerDataElement = uiOp;
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
         t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("OperationUnmappedInputBackAction: " + t.name);    
 }
@@ -49,10 +44,7 @@ rule OperationUnmappedGetTemplateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
         t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
-        var op = s.getOperationReference().getMember();
-        var targetClass = s.getTransferObjectType().equivalent("ClassType");
-        var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
 
         /*var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
             actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
@@ -70,22 +62,16 @@ rule OperationUnmappedCallOperationAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction");
     	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
-        t.ownerDataElement = uiOp;
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
        
-        var discriminatorId = actorType.name + "/(esm/" + op.input.target.form.getId() + ")/TransferObjectForm";
-    	       
     	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
         	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
-        	discriminatorId			    	
+        	s.getReferrerDiscriminator()			    	
     	);
 
         t.actionDefinition = operationCallActionDefinition;
-		if (s.getOperationReference().getMember().input.isDefined() 
-			and s.getOperationReference().getMember().input.target.isFormDefined()) {
-				t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+		if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
 		}
         
         log.debug("OperationUnmappedCallOperationAction: " + t.name);    

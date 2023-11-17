@@ -79,7 +79,7 @@ rule TransferObjectTableTableButtonGroup
 					discriminatorId
 				);
 							                
-                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated(
                         "OperationFormConfirmation",
                         actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
@@ -211,13 +211,10 @@ rule TransferObjectTableRowButtonGroup
 	            	discriminatorId);
 	            	
 	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-				if (not (operationForm.getOperationReference().getMember().input.isDefined() 
-						and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
-					if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-						button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
-		            		discriminatorId);
-					}
+				if (operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+					button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
+	            		discriminatorId);
 				}
 				t.buttons.add(button);
             }

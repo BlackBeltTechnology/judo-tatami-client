@@ -3,8 +3,8 @@ rule OperationOutputPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
 		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().output.isDefined() 
-				and s.getOperationReference().getMember().output.target.isViewDefined()
+				and s.hasValidParameterPages()
+				and s.hasOutputParameter()
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");

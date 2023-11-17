@@ -41,10 +41,7 @@ rule OperationFormMappedInputSelectorCallOperationAction
         t.ownerDataElement = uiOp;
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
-		if (s.getOperationReference().getMember().input.isDefined() 
-			and s.getOperationReference().getMember().input.target.isTableDefined()) {
-				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
-		}
+		t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 
         log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
 }

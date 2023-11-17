@@ -64,7 +64,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getViewForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
 
         final Optional<Application> application = allUi(Application.class).findAny();
@@ -83,7 +83,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getFormForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
 
         final Optional<Application> application = allUi(Application.class)
@@ -103,7 +103,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getTableForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
 
         final Optional<Application> application = allUi(Application.class)
@@ -130,7 +130,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
     }
 
@@ -154,7 +154,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
     }
 
@@ -177,7 +177,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
         }
     }
 /*

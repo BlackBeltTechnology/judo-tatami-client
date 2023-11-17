@@ -11,8 +11,9 @@ rule AccessViewPageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition");
 
     	t.actions.add(s.equivalent("AccessViewBackAction"));
-    	t.actions.add(s.equivalent("AccessViewRefreshAction"));
-
+    	if (s.isRefreshSupported()) {
+	    	t.actions.add(s.equivalent("AccessViewRefreshAction"));
+		}
     	if (s.isUpdateSupported()) {
 	    	t.actions.add(s.equivalent("AccessViewCancelAction"));
 	    	t.actions.add(s.equivalent("AccessViewUpdateAction"));
