@@ -28,7 +28,7 @@ rule RelationFeatureTablePageDefinition
     	}
     	if (s.isSetSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
-//	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
     	}
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
@@ -213,7 +213,6 @@ rule RelationFeatureTableAddSelectorOpenPageAction
         log.debug("RelationFeatureTableAddSelectorOpenPageAction: " + t.name);
 }
 
-/*
 @lazy
 @greedy
 rule RelationFeatureTableSetSelectorOpenPageAction
@@ -227,4 +226,3 @@ rule RelationFeatureTableSetSelectorOpenPageAction
         t.targetPageDefinition = s.equivalent("RelationFeatureTableSetSelectorPageDefinition");     
         log.debug("RelationFeatureTableSetSelectorOpenPageAction: " + t.name);
 }
-*/

@@ -26,16 +26,12 @@ operation ESM!esm::accesspoint::ActorType getExposedTransferObjects() : Set {
 
 operation ESM!esm::accesspoint::ActorType collectExposed(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
 	if (self.principal.isDefined()) {
-	    collectedTransferObjects.add(self.principal);
         self.principal.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
         for (ancestor in self.principal.getGeneralizations()) {
-            collectedTransferObjects.add(ancestor.target);
             ancestor.target.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
         }
     }
     for (access in self.accesses.select(a | not a.isQuery)) {
-	    collectedRelations.add(access);
-		collectedTransferObjects.add(access.target);
         access.target.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
     }
 }
@@ -67,3 +63,4 @@ operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::accesspo
         container = container.eContainer();
     }
 }
+

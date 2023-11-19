@@ -54,6 +54,7 @@ rule TransferObjectTableTableButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
         //t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
         t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
+        t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"));
 
         t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
@@ -311,15 +312,40 @@ rule TransferObjectTableAddSelectorButton
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Button 
     extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenButton");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
     	t.buttonStyle = "text";
     	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
-        log.debug("TransferObjectTableAddSelectorOpenButton: " + t.name);    
+        log.debug("TransferObjectTableAddSelectorButton: " + t.name);    
 }
 
+
+@lazy
+rule TransferObjectTableSetSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::OpenSelectorActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::Set::Open::Selector";
+ 		t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
+        log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableSetSelectorButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorButton");
+ 		t.name = s.fqName() + "::Set";
+    	t.label = "Set";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("attachment-plus");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
+        log.debug("TransferObjectTableSetSelectorButton: " + t.name);    
+}
 
 @lazy
 rule TransferObjectTableAddActionDefinition

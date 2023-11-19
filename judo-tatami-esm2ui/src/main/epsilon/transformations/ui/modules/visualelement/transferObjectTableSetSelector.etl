@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 @lazy
 rule TransferObjectTableSetSelectorPageContainer
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::PageContainer {    	
+    to t: UI!ui::PageContainer {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorPageContainer");
     	t.name = s.fqName() + "::SetSelector";
     	t.label = s.label;
@@ -31,7 +31,7 @@ rule TransferObjectTableSetSelectorButtonGroup
  		t.label = "Actions";
 
  		t.buttons.add(s.equivalent("TransferObjectTableSetSelectorBackButton"));
- 		t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"));
 
         log.debug("TransferObjectTableSetSelectorButtonGroup: " + t.name);
 }
@@ -58,7 +58,7 @@ rule TransferObjectTableSetSelectorSetButton
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("link");    	
+    	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TransferObjectTableSetSelectorSetButton: " + t.name);    
 }
@@ -106,6 +106,32 @@ rule TransferObjectTableSetSelectorRefreshButton
 
 @greedy
 @lazy
+rule TransferObjectTableSetSelectorFilterActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::FilterActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorFilterActionDefinition");
+ 		t.name = s.fqName() + "::Filter";
+        log.debug("TransferObjectTableSetSelectorFilterActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorFilterButton");
+ 		t.name = s.fqName() + "::Filter";
+    	t.label = "Set Filters";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("filter");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");
+        log.debug("TransferObjectTableSetSelectorFilterButton: " + t.name);    
+}
+
+@greedy
+@lazy
 rule TransferObjectTableSetSelectorVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
@@ -129,8 +155,9 @@ rule TransferObjectTableSetSelectorTable
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTable");
 	    t.isSelectorTable = true;
 	    t.isRelationSelectorTable = true;
+	    t.allowSelectMultiple = true;
  		t.name = s.name + "::Set::Selector";
- 		t.dataElement = s.eContainer.equivalent("ClassType"); 	
+ 		t.dataElement = s.eContainer.equivalent("ClassType");
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
@@ -140,7 +167,6 @@ rule TransferObjectTableSetSelectorTable
 	            t.filters.add(col.createFilter());
 	        }
 	    }
-
 }
 
 @greedy
@@ -160,17 +186,29 @@ rule TransferObjectTableSetSelectorTableButtonGroup
 
 @greedy
 @lazy
-rule TransferObjectTableSetSelectorTableFilterButton
+rule TransferObjectTableSetSelectorTableRangeActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::Button
+    to t: UI!ui::SelectorRangeActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRangeActionDefinition");
+ 		t.name = s.fqName() + "::Table::Range";
+		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectTableSetSelectorTableRangeActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTableRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
     extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton");
- 		t.name = s.fqName() + "::Table::Filter";
-    	t.label = "Set Filters";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRefreshButton");
+ 		t.name = s.fqName() + "::Table::Refresh";
+    	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("filter");
-    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
-        log.debug("TransferObjectTableSetSelectorTableFilterButton: " + t.name);
+    	t.createIconForLabeledElement("refresh");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
+        log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);    
 }
 
 @greedy
@@ -186,27 +224,15 @@ rule TransferObjectTableSetSelectorTableFilterActionDefinition
 
 @greedy
 @lazy
-rule TransferObjectTableSetSelectorTableRefreshButton
+rule TransferObjectTableSetSelectorTableFilterButton
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Button
     extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRefreshButton");
- 		t.name = s.fqName() + "::Table::Refresh";
-    	t.label = "Refresh";
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton");
+ 		t.name = s.fqName() + "::Table::Filter";
+    	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("refresh");
-    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
-        log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TransferObjectTableSetSelectorTableRangeActionDefinition
-    transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::SelectorRangeActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRangeActionDefinition");
- 		t.name = s.fqName() + "::Table::Range";
-		t.targetType = s.eContainer.equivalent("ClassType");
-        log.debug("TransferObjectTableSetSelectorTableRangeActionDefinition: " + t.name);    
+    	t.createIconForLabeledElement("filter");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
+        log.debug("TransferObjectTableSetSelectorTableFilterButton: " + t.name);
 }

@@ -61,6 +61,60 @@ operation ESM!esm::structure::Class collectExposedRelations(collected : Set) : S
 
 
 operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
+
+	if (collectedTransferObjects.includes(self)) {
+		return;
+	}
+	collectedTransferObjects.add(self);
+
+	log.info("==> Collect exposed class: " + self.fqName());
+    var relations = self.getAllRelations().select(r | not r.isQuery);
+    var operations = self.getAllOperations().select(op | not op.hasQueryParameters());
+
+    relations.addAll(operations
+        .select(o | o.input.isDefined())
+        .collect(o | o.input.target)
+        .collect(i | i.getAllRelations().select(r | not r.isQuery)).flatten());
+    relations.addAll(operations
+        .select(o | o.output.isDefined())
+        .collect(o | o.output.target)
+        .collect(o | o.getAllRelations().select(r | not r.isQuery)).flatten());
+
+	
+	var transfers = new Set();
+	transfers.addAll(relations.collect(r | r.target));
+	transfers.addAll(operations.select(o | o.input.isDefined()).collect(o | o.input.target));
+	transfers.addAll(operations.select(o | o.output.isDefined()).collect(o | o.output.target));
+	transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations()).flatten().collect(g | g.target));	
+	transfers.addAll(operations
+	        .collect(o | o.faults).flatten()
+	        .collect(f | f.target));
+
+    for (transfer in transfers) {
+        if (not collectedTransferObjects.includes(transfer)) {
+	        transfer.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
+        }
+    }
+    collectedRelations.addAll(relations);
+	collectedTransferObjects.addAll(transfers);
+ 	collectedOperations.addAll(operations);
+    
+}
+
+@cached
+operation ESM!esm::structure::Class transferObjectTypeName() : String {
+    if (self.isKindOf(ESM!esm::structure::EntityType)) {
+        var fqName = self.namespaceElementFqName();
+//        var splitAtFirstSeparator = fqName.split("::", 2);
+//        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "default_transferobjecttypes" + "::";
+//        return defaultPackageName + splitAtFirstSeparator.get(1);
+		return "_default_transferobjecttypes::" + fqName;	
+    }
+    return self.namespaceElementFqName();
+}
+
+/*
+operation ESM!esm::structure::Class collectVisibleExposedTransferObjects(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
     var relations = self.getAllRelations().select(r | not r.isQuery);
     var operations = self.getAllOperations().select(op | not op.hasQueryParameters());
 
@@ -79,7 +133,7 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
 	transfers.addAll(relations.collect(r | r.target));
 	transfers.addAll(operations.select(o | o.input.isDefined()).collect(o | o.input.target));
 	transfers.addAll(operations.select(o | o.output.isDefined()).collect(o | o.output.target));
-	// transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations().collect(g | g.target)).flatten());
+	transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations()).flatten().collect(g | g.target));
 	collectedTransferObjects.addAll(transfers);
 	collectedTransferObjects.addAll(operations
 	        .collect(o | o.faults).flatten()
@@ -92,19 +146,7 @@ operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, col
         }
     }
 }
-
-@cached
-operation ESM!esm::structure::Class transferObjectTypeName() : String {
-    if (self.isKindOf(ESM!esm::structure::EntityType)) {
-        var fqName = self.namespaceElementFqName();
-//        var splitAtFirstSeparator = fqName.split("::", 2);
-//        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "default_transferobjecttypes" + "::";
-//        return defaultPackageName + splitAtFirstSeparator.get(1);
-		return "_default_transferobjecttypes::" + fqName;	
-    }
-    return self.namespaceElementFqName();
-}
-
+*/
 @cached
 operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
 

@@ -240,6 +240,7 @@ rule TabularReferenceFieldLinkDeleteAction
         log.debug("TabularReferenceFieldLinkDeleteAction: " + t.name);    
 }
 
+@greedy
 @lazy
 rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
@@ -247,10 +248,11 @@ rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";
-        t.selectorFor = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
+        t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: " + t.name);
 }
 
+@greedy
 @lazy
 rule TabularReferenceFieldLinkSetSelectorButton
     transform s: ESM!esm::ui::TabularReferenceField
