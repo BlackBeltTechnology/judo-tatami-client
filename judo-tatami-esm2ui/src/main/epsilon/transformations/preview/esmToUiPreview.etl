@@ -39,6 +39,7 @@ operation createBlankApplicationForPreview() : UI!ui::Application {
 }
 
 pre {
+	var rootElementValidation = true;
     var rootElement = previewElement.getRoot();
     var application : UI!ui::Application = createBlankApplicationForPreview();
 }

@@ -10,10 +10,8 @@ rule TransferObjectViewPageContainer
 		t.name = s.fqName();
 		t.label = s.label;
 		t.type = UI!ui::PageContainerType#VIEW;
-/* TODO	    
 		t.onInit = s.equivalent("TransferObjectViewRefreshActionDefinition");
-*/		
-    	actorType.equivalent("Application").pageContainers.add(t);		
+    	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectViewButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");

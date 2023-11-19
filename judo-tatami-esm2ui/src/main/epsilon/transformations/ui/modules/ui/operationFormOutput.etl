@@ -3,8 +3,8 @@ rule OperationOutputPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
 		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
-				and s.getOperationReference().getMember().output.isDefined() 
-				and s.getOperationReference().getMember().output.target.isViewDefined()
+				and s.hasValidParameterPages()
+				and s.hasOutputParameter()
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
@@ -38,14 +38,12 @@ rule OperationOutputPageDefinition
     	}
     	var targetView = s.getOperationReference().getMember().output.target.view;
 
-		/*
         for (operationForm in targetView.getAllOperationForms()) {
-			var discriminatorId = actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm";
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
             	t.getId()			    	
 	    	);
-	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(discriminatorId);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = uiOp;
 	        operationCallAction.targetDataElement = uiOp;    		        
     		t.actions.add(operationCallAction);
@@ -53,9 +51,7 @@ rule OperationOutputPageDefinition
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(uiOp));
-
         }
-		*/
         
         log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
 }

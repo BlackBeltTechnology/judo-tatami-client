@@ -8,8 +8,8 @@ rule RelationFeatureTablePageDefinition
         	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
         	and s.upper == -1
         	and actorType.getTransferObjects().includes(s.eContainer)
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
-        
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
+
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Relation::Table::Page");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
@@ -28,6 +28,7 @@ rule RelationFeatureTablePageDefinition
     	}
     	if (s.isSetSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
     	}
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
@@ -44,7 +45,6 @@ rule RelationFeatureTablePageDefinition
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
 	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
-	    	//var discriminatorId = actorType.name + "/(esm/" + targetView.getId() + ")/" + targetView.getContainerType()  + "(" + actorType.name + "/(esm/" + s.getId() + ")/RelationFeature" + ")";
 	    	
 	    	// Single calls as row opereration call
             for (operationForm in targetView.getAllOperationForms()) {
@@ -66,7 +66,7 @@ rule RelationFeatureTablePageDefinition
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 
-	            	actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable"
+	            	discriminatorId
             	);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
@@ -211,4 +211,18 @@ rule RelationFeatureTableAddSelectorOpenPageAction
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
         t.targetPageDefinition = s.equivalent("RelationFeatureTableAddSelectorPageDefinition");     
         log.debug("RelationFeatureTableAddSelectorOpenPageAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorOpenPageAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorOpenPageAction");
+ 		t.name = s.fqName() + "::Set::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureTableSetSelectorPageDefinition");     
+        log.debug("RelationFeatureTableSetSelectorOpenPageAction: " + t.name);
 }

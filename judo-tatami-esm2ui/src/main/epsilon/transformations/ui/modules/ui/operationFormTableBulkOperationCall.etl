@@ -3,8 +3,6 @@
 rule OperationFormTableBulkCallOperationButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType()) 
-		     and s.isBulkCallableOperationForm()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton");
 	    t.setVisualProperties(s);
 
@@ -21,7 +19,6 @@ rule OperationFormTableBulkCallOperationButton
 rule OperationFormTableBulkCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::BulkCallOperationActionDefinition {    
-        guard: s.isBulkCallableOperationForm() 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
     	t.name = s.fqName() + "::Bulk";
     	t.isBulk = true;
@@ -33,7 +30,6 @@ rule OperationFormTableBulkCallActionDefinition
 rule OperationFormTableBulkCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-        guard: s.isBulkCallableOperationForm() 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButton");
 	    t.setVisualProperties(s);
  		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
@@ -49,7 +45,6 @@ rule OperationFormTableBulkCallButton
 rule OperationFormTableBulkCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
-        guard: s.isBulkCallableOperationForm() 
  		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
 		//t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition");                
         log.debug("OperationFormTableBulkCallAction: " + t.name);    

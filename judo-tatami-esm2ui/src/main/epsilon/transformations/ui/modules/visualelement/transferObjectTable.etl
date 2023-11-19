@@ -11,9 +11,9 @@ rule TransferObjectTablePageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
-/* TODO	    
-	    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
-*/
+	    if (s.eContainer.isTableDefined()) {
+		    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
+	    }
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
@@ -54,6 +54,7 @@ rule TransferObjectTableTableButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
         //t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
         t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
+        t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"));
 
         t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
@@ -79,7 +80,7 @@ rule TransferObjectTableTableButtonGroup
 					discriminatorId
 				);
 							                
-                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated(
                         "OperationFormConfirmation",
                         actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
@@ -211,13 +212,10 @@ rule TransferObjectTableRowButtonGroup
 	            	discriminatorId);
 	            	
 	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-				if (not (operationForm.getOperationReference().getMember().input.isDefined() 
-						and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
-					if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-						button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
-		            		discriminatorId);
-					}
+				if (operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+					button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation", 
+	            		discriminatorId);
 				}
 				t.buttons.add(button);
             }
@@ -280,9 +278,7 @@ rule TransferObjectTableCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";
-/* TODO 		
  		t.formFor = s.eContainer.form.equivalent("TransferObjectFormCreateActionDefinition");
-*/
         log.debug("TransferObjectTableCreateOpenActionDefinition: " + t.name);    
 }
 
@@ -307,9 +303,7 @@ rule TransferObjectTableAddSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
-/* TODO
- 		t.selectorFor = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
-*/
+ 		t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
 }
 
@@ -318,15 +312,40 @@ rule TransferObjectTableAddSelectorButton
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Button 
     extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenButton");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorButton");
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
     	t.buttonStyle = "text";
     	t.createIconForLabeledElement("attachment-plus");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
-        log.debug("TransferObjectTableAddSelectorOpenButton: " + t.name);    
+        log.debug("TransferObjectTableAddSelectorButton: " + t.name);    
 }
 
+
+@lazy
+rule TransferObjectTableSetSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::OpenSelectorActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::Set::Open::Selector";
+ 		t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
+        log.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableSetSelectorButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorButton");
+ 		t.name = s.fqName() + "::Set";
+    	t.label = "Set";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("attachment-plus");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
+        log.debug("TransferObjectTableSetSelectorButton: " + t.name);    
+}
 
 @lazy
 rule TransferObjectTableAddActionDefinition

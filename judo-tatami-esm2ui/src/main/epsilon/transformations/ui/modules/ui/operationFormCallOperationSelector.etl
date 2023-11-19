@@ -41,10 +41,7 @@ rule OperationFormMappedInputSelectorCallOperationAction
         t.ownerDataElement = uiOp;
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
-		if (s.getOperationReference().getMember().input.isDefined() 
-			and s.getOperationReference().getMember().input.target.isTableDefined()) {
-				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
-		}
+		t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
 
         log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
 }
@@ -74,9 +71,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	t.label = "Select Input";
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
-/* TODO	    
 	    t.onInit = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
-*/
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorVisualElement"));
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");

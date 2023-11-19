@@ -9,7 +9,9 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
 	    
 	    t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    	   
-    	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorAddAction"));
+    	if (s.relationFeature.getMember().isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
+    		t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorAddAction"));
+		}
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorBackAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRangeAction"));

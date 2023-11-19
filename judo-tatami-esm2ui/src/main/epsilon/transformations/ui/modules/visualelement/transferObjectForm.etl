@@ -11,9 +11,7 @@ rule TransferObjectFormPageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#FORM;
-/* TODO	    
 	    t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
-*/
 		t.templateAction = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
@@ -48,26 +46,21 @@ rule TransferObjectFormButtonGroup
 	    	
 	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
 	    	
-	    	var operationCallActionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
+	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
+            	t.getId()			    	
+	    	);
+	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
             	discriminatorId			    	
 	    	);
-	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
-            	discriminatorId			    	
-	    	);
 	    	
-			if (not (operationForm.getOperationReference().getMember().input.isDefined() 
-				and operationForm.getOperationReference().getMember().input.target.isFormDefined())) {
-	    	
-				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-					operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-						actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-	            		discriminatorId
-					);
-				}
+			if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+            		t.getId()
+				);
 			}
-			operationCallButton.actionDefinition = operationCallActionDefinition;
     		t.buttons.add(operationCallButton);    		
     	}
         log.debug("TransferObjectFormButtonGroup: " + t.name);
