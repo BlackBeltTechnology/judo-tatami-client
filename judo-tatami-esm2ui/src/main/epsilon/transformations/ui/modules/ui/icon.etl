@@ -1,7 +1,7 @@
 rule IconVisualElement
     transform s: ESM!esm::ui::Icon
     to t: UI!ui::IconImage {
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.getTransferObjectType().isGenerated()
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconVisualElement");

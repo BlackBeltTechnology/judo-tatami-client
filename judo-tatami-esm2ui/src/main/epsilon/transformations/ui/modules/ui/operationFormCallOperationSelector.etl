@@ -1,11 +1,18 @@
 import "../ui/visualElement.etl";
 import "../ui/tabular.etl";
 
-@lazy
 @greedy
 rule OperationFormMappedInputSelectorCallOperationPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
+		guard: s.getTransferObjectType().isGenerated()
+           and s.hasValidParameterPages()
+           and s.hasInputParameter()
+           and s.hasInputAndOutputTransferObjectGenerated()
+           and s.getOperationReference().getMember().input.target.isTableDefined()
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
+
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Relation::Table::CallSelector");
 

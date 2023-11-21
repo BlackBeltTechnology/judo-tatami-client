@@ -35,21 +35,40 @@ operation ESM!esm::ui::OperationForm getDiscriminator() : String {
 
 @cached
 operation ESM!esm::ui::OperationForm hasValidParameterPages() : Boolean {
-	return (not self.hasInputParameter() or 
-		(self.hasFormInput() and self.getOperationReference().getMember().input.target.isFormDefined()) or
-		(self.hasSelectorInput() and self.getOperationReference().getMember().input.target.isTableDefined()))
-		and (not self.hasOutputParameter() or self.getOperationReference().getMember().output.target.isViewDefined());
+	return 
+		(not self.hasInputParameter() or 
+			(self.hasFormInput() 
+				and self.getOperationReference().getMember().input.target.isFormDefined()) 
+		or
+			(self.hasSelectorInput() 
+				and self.getOperationReference().getMember().input.target.isTableDefined()))
+	and 
+		(not self.hasOutputParameter() or self.getOperationReference().getMember().output.target.isViewDefined());
+}
+
+@cached
+operation ESM!esm::ui::OperationForm hasInputAndOutputTransferObjectGenerated() : Boolean {
+	return 
+		(not self.hasInputParameter() 
+		or 
+		(
+			(not self.hasFormInput() and not self.hasSelectorInput())
+			 or self.getOperationReference().getMember().input.target.isGenerated())
+	 	)
+	and (not self.hasOutputParameter() 
+			or self.getOperationReference().getMember().output.target.isGenerated());
 }
 
 @cached
 operation ESM!esm::ui::OperationForm hasFormInput() : Boolean {
-	return self.hasInputParameter() and not self.getOperationReference().getMember().input.target.isMapped();
+	return self.hasInputParameter()
+	    and not self.getOperationReference().getMember().input.target.isMapped();
 }
 
 @cached
 operation ESM!esm::ui::OperationForm hasSelectorInput() : Boolean {
-	return self.hasInputParameter() and self.getOperationReference().getMember().input.target.isMapped();
-
+	return self.hasInputParameter() and
+	    self.getOperationReference().getMember().input.target.isMapped();
 }
 
 operation ESM!esm::ui::OperationForm hasInputParameter() : Boolean {

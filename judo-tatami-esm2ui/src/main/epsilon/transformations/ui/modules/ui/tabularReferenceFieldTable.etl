@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldTargetDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Table {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton() 
 				and s.targetDefinedTabular
@@ -59,7 +59,7 @@ rule TabularReferenceFieldRelationDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Table 
     extends TabularTable {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton()
 				and not s.targetDefinedTabular

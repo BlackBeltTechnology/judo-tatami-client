@@ -8,13 +8,11 @@ operation ESM!esm::ui::TabularReferenceField isAvailable() : Boolean {
 	return not self.relationFeature.getMember().isQuery and (
 				(self.targetDefinedTabular
 				    and self.relationFeature.getMember().target.isTableDefined()
-					and self.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() > 0)
 				or (
 				(not self.targetDefinedTabular
 					and self.columns.select(c | not c.isQueryComponent()).size() > 0)
-			
 				)
-			);
+			));
 }
 
 

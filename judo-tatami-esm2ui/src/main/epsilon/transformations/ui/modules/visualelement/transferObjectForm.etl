@@ -5,7 +5,7 @@ rule TransferObjectFormPageContainer
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::PageContainer {
         guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
+       		and s.eContainer.isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormPageContainer");
     	t.name = s.fqName();
     	t.label = s.label;
@@ -42,13 +42,13 @@ rule TransferObjectFormButtonGroup
  		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
  		
     	// Operation Forms which have this form as input parameter
-    	for (operationForm in s.getAllReferrerOperationForm()) {
+    	for (operationForm in s.getAllReferrerOperationFormForForm()) {
 	    	
 	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
 	    	
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
-            	t.getId()			    	
+            	t.getId()		    	
 	    	);
 	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",

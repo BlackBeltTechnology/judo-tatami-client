@@ -5,7 +5,7 @@ rule RelationFeatureView
         guard: s.eContainer != actorType
 			and not s.isQuery
         	and s.target.isViewDefined()
-        	and actorType.getTransferObjects().includes(s.eContainer)
+        	and s.eContainer.isGenerated()
 
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Relation::View::Page");

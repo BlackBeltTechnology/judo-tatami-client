@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldTargetDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Link {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton() 
 				and s.targetDefinedTabular
@@ -45,7 +45,7 @@ rule TabularReferenceFieldRelationDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Link 
     extends TabularLink {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton() 
 				and not s.targetDefinedTabular
@@ -81,7 +81,7 @@ rule TabularReferenceFieldLinkAutocompleteRangeActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::AutocompleteRangeActionDefinition
     extends AbstractVisualElementActionDefinition {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton()
 				and s.relationFeature.getMember().upper == 1

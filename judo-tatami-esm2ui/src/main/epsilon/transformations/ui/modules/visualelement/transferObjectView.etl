@@ -5,7 +5,7 @@ rule TransferObjectViewPageContainer
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::PageContainer {
         guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
+       		and s.eContainer.isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewPageContainer");    
 		t.name = s.fqName();
 		t.label = s.label;

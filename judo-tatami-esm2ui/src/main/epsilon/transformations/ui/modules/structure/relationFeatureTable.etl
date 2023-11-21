@@ -7,7 +7,7 @@ rule RelationFeatureTablePageDefinition
         	and s.target.isTableDefined() 
         	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
         	and s.upper == -1
-        	and actorType.getTransferObjects().includes(s.eContainer)
+        	and s.eContainer.isGenerated()
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
 
 	    actorType.equivalent("Application").pages.add(t);
@@ -23,7 +23,7 @@ rule RelationFeatureTablePageDefinition
     	if (s.isRefreshSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableTableRefreshAction"));
     	}
-    	if (s.isCreateSupported()) {
+    	if (s.isCreateSupported() and s.target.isFormDefined()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
     	}
     	if (s.isSetSupported()) {

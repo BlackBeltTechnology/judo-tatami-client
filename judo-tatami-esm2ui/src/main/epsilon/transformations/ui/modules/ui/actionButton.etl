@@ -5,7 +5,7 @@ rule ActionButtonSubmitActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::CustomActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT and actorType.getTransferObjects().includes(s.getTransferObjectType())        
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and s.getTransferObjectType().isGenerated()      
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmitActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
     	t.actionName="SUBMIT";
@@ -17,7 +17,7 @@ rule ActionButtonCancelActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::BackActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.action == ESM!esm::ui::Action#CANCEL and actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.action == ESM!esm::ui::Action#CANCEL and s.getTransferObjectType().isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
         log.debug("ActionButtonCancelActionDefinition: " + t.name);    
@@ -29,7 +29,7 @@ rule ActionButtonCancelActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::CustomActionDefinition 
     extends AbstractVisualElementActionDefinition {
-        guard: s.action == ESM!esm::ui::Action#CUSTOM and actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.action == ESM!esm::ui::Action#CUSTOM and s.getTransferObjectType().isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
         log.debug("ActionButtonCancelActionDefinition: " + t.name);    
@@ -39,7 +39,7 @@ rule ActionButtonCancelActionDefinition
 rule ActionButtonVisualElement
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");

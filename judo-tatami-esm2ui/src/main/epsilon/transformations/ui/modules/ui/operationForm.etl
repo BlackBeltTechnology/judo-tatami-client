@@ -1,8 +1,9 @@
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 		   and s.hasValidParameterPages()
+
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
 	    t.setVisualProperties(s);
 	    
@@ -94,6 +95,7 @@ rule OperationFormCallButton
 rule OperationFormCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
+   	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallAction");
  		t.name = s.fqName() + "::OperationFormCallAction";
 		if (s.hasInputParameter()) {
 			if (s.hasSelectorInput()) {

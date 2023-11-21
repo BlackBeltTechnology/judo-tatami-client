@@ -5,7 +5,7 @@ import "../ui/tabular.etl";
 rule TransferObjectTablePageContainer
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::PageContainer {    	
-        guard: actorType.getTransferObjects().includes(s.eContainer)
+        guard: s.eContainer.isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTablePageContainer");
     	t.name = s.fqName();
     	t.label = s.label;
@@ -51,7 +51,9 @@ rule TransferObjectTableTableButtonGroup
 
     	t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"));
-    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
+    	if (s.eContainer.isFormDefined()) {
+	    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
+    	}
         //t.buttons.add(s.equivalent("TransferObjectTableAddButton"));
         t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
         t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"));
