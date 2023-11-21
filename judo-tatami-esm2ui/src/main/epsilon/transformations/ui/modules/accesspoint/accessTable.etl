@@ -15,7 +15,7 @@ rule AccessTablePageDefinition
     	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
 
-    	if (s.isCreateAllowed()) {
+    	if (s.isCreateAllowed() and s.target.isFormDefined()) {
 	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
     	}
     	if (s.isDeleteAllowed()) {

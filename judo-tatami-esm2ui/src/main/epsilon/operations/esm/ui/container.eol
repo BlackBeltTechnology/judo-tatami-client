@@ -51,11 +51,20 @@ operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
 }
 
 @cached
-operation ESM!esm::ui::Container getAllReferrerOperationForm() : Set {
+operation ESM!esm::ui::Container getAllReferrerOperationFormForForm() : Set {
 	return ESM!esm::ui::OperationForm.all().select(s | 
 				actorType.getOperations().includes(s.getOperationReference().getMember())
 				and s.hasFormInput()
 				and s.getOperationReference().getMember().input.target.form == self
+	).asSet();
+}
+
+@cached
+operation ESM!esm::ui::Container getAllReferrerOperationFormForTable() : Set {
+	return ESM!esm::ui::OperationForm.all().select(s |
+				actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.hasSelectorInput()
+				and s.getOperationReference().getMember().input.target.table == self
 	).asSet();
 }
 

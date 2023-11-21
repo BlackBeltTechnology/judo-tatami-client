@@ -6,7 +6,7 @@ import "../ui/tabular.etl";
 rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button {
-		guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable() 
 				and s.isButton()
 				
@@ -35,7 +35,7 @@ rule TabularReferenceFieldButtonOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
                 and s.isButton()
 
@@ -71,7 +71,7 @@ rule TabularReferenceFieldButtonPreFetchActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::PreFetchActionDefinition
     extends AbstractVisualElementActionDefinition {    
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
                 and s.isButton()
                 and s.relationFeature.getMember().upper == 1

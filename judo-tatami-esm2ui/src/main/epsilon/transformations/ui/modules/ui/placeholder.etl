@@ -1,7 +1,7 @@
 rule PlaceholderVisualElement
     transform s: ESM!esm::ui::Placeholder
     to t: UI!ui::Spacer {
-        guard: actorType.getTransferObjects().includes(s.getTransferObjectType())
+        guard: s.getTransferObjectType().isGenerated()
         t.~pos = s.~pos;
 	    if (t.isLabeled() or t.hasIcon()) {
 	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
