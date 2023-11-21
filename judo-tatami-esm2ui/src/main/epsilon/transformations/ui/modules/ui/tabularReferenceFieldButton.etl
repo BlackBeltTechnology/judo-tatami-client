@@ -19,6 +19,7 @@ rule TabularReferenceFieldButton
     	}
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
+        t.relationName = s.relationFeature.getMember().name;
 
         if (s.relationFeature.getMember().upper == 1) {
             t.preFetchActionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition");
