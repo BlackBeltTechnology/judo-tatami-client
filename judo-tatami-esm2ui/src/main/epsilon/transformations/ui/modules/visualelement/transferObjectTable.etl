@@ -301,7 +301,7 @@ rule TransferObjectTableCreateButton
 @lazy
 rule TransferObjectTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenSelectorActionDefinition
+    to t: UI!ui::OpenAddSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Add::Open::Selector";
@@ -327,7 +327,7 @@ rule TransferObjectTableAddSelectorButton
 @lazy
 rule TransferObjectTableSetSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenSelectorActionDefinition
+    to t: UI!ui::OpenSetSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";

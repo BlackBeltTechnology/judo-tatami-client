@@ -243,7 +243,7 @@ rule TabularReferenceFieldLinkDeleteAction
 @lazy
 rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenSelectorActionDefinition
+    to t: UI!ui::OpenSetSelectorActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";

@@ -18,7 +18,7 @@ rule OperationFormTableRowCallOperationButton
 @greedy
 rule OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenSelectorActionDefinition {
+    to t: UI!ui::OpenOperationInputSelectorActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
         t.targetType = s.getTransferObjectType().equivalent("ClassType");
  		t.name = s.fqName() + "::OperationFormTableRowCallButton::Open::Selector";
