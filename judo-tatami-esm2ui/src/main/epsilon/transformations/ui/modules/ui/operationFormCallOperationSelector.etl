@@ -10,6 +10,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
            and s.hasInputParameter()
            and s.hasInputAndOutputTransferObjectGenerated()
            and s.getOperationReference().getMember().input.target.isTableDefined()
+           and s.getOperationReference().getMember().input.target.isMapped()
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
 
