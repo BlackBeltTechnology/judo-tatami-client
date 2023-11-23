@@ -1,0 +1,77 @@
+operation Any setId(id: String) {
+    if (__originalMap.containsKey(self)) {
+    	__originalMap.put(self, id);
+    }
+    if (__cacheMap.containsKey(self.getId())) {
+	    __cacheMap.remove(self.getId());
+	    __cacheMap.put(id, self);
+    }
+    self.eResource.setId(self, id);
+
+}
+
+@cached
+operation Any getId() : String {
+     return self.eResource.getId(self);
+}
+
+operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
+	if (self.isUndefined()) {
+	    	throw "Transformation called in empty object: " + id + " / " + discriminator + " Transformation: " + transformation;		
+	}
+	var targetId = id + "/(discriminator/" + discriminator + ")";
+    var r = actorType.equivalent("Application").eResource;
+
+	var f = __cacheMap.get(targetId);
+	if (f.isUndefined()) {
+    	f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
+    	if (f.isDefined()) {
+    		__cacheMap.put(targetId, f);
+    		return f;
+    	}
+	}
+	
+    if (f.isDefined()) {
+        if (f.getId() != targetId) {
+			//throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;    
+			f.setId(targetId);    
+        }
+    	return f;
+    } else {
+	    f = self.equivalent(transformation);
+	    if (f.isUndefined()) {
+	    	throw "No instance of transformation call: " + id + " / " + discriminator + " Transformation: " + transformation;
+	    }
+	    if (__originalMap.containsKey(f) and f.getId() != targetId) {
+	        f = ecoreUtil.copy(f);
+	        r.contents.add(f);
+	        __cacheMap.put(targetId, f);   
+	        // Store traceability links
+	        for (t in transTrace.transformations) {
+	            if (t.source == self and t.rule.name == transformation) {
+	                t.targets.add(f);
+	            }
+	        }
+        }
+		f.eResource.setId(f, targetId);
+		if (not __originalMap.containsKey(f)) {
+		    __originalMap.put(f, targetId);
+		}
+		__cacheMap.put(targetId, f); 
+		
+	    return f;
+    }
+}
+
+
+operation Any cloneWithDiscriminator(discriminator : String) : Any {
+    if (self.isDefined()) {
+		var targetId = self.getId() + "--" + discriminator;
+	    var r = actorType.equivalent("Application").eResource;
+        var f = ecoreUtil.copy(f);
+        r.contents.add(f);
+        f.setId(prefix + "--" + discriminator);    
+    } else {
+    	throw "Not defined";
+    }
+}

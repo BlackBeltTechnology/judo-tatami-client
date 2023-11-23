@@ -1,0 +1,16 @@
+rule DividerVisualElement
+    transform s: ESM!esm::ui::Divider
+    to t: UI!ui::Divider {
+        guard: s.getTransferObjectType().isGenerated()
+        t.~pos = s.~pos;
+	    if (t.isLabeled() or t.hasIcon()) {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    } else {
+	    	s.eContainer.uiContainer().children.add(t);
+	    }
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement");
+	    t.sourceId = s.getID();
+        log.debug("DividerVisualElement: " + t.name);    
+}
+
