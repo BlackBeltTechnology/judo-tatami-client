@@ -134,6 +134,7 @@ rule RelationFeatureTableClearAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableClearAction");
  		t.name = s.fqName() + "::Clear";
         t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableClearActionDefinition");
         log.debug("RelationFeatureTableClearAction: " + t.name);
 }
@@ -159,6 +160,7 @@ rule RelationFeatureTableRowRemoveAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowRemoveAction");
  		t.name = s.fqName() + "::Remove";
         t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowRemoveActionDefinition");
         log.debug("RelationFeatureTableRowRemoveAction: " + t.name);
 }
