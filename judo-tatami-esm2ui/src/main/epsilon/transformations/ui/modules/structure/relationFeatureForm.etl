@@ -1,0 +1,66 @@
+import "../ui/visualElement.etl";
+
+@greedy
+rule RelationFeatureForm
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+        guard: s.eContainer != actorType 
+			and not s.isQuery
+        	and s.target.isFormDefined()
+        	and s.isCreateSupported()
+        	and s.eContainer.isGenerated()
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("RelationFormPage");
+		t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+        t.openInDialog = true;
+        t.dialogSize = s.target.form?.dialogSize?.asUiDialogSize();
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm");
+	    t.actions.add(s.equivalent("RelationFeatureFormBackAction"));
+	    t.actions.add(s.equivalent("RelationFeatureFormCreateAction"));
+	    t.actions.add(s.equivalent("RelationFeatureFormGetTemplateAction"));
+
+    	var targetForm = s.target.form;
+        for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), true));
+        }
+	    
+        log.debug("Created RelationFeatureForm [" + t.name + "]");	    
+}
+
+@lazy
+@greedy
+rule RelationFeatureFormCreateAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormCreateAction");
+ 		t.name = s.fqName() + "::Create";
+        t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+        t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
+        log.debug("RelationFeatureFormCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureFormGetTemplateAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormGetTemplateAction");
+ 		t.name = s.fqName() + "::GetTemplate";
+        t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
+        log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureFormBackAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureFormBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+        t.actionDefinition = s.target.form.equivalent("TransferObjectFormBackActionDefinition");
+        log.debug("RelationFeatureFormBackAction: " + t.name);            
+}
+

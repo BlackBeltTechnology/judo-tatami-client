@@ -1,15 +1,20 @@
 operation UI!ui::LabeledElement createIconForLabeledElement(iconName : String) {
     if (iconName.isDefined() and iconName.trim().length() > 0) {
         var icon = new UI!ui::Icon();
-        icon.name = iconName;
+        icon.iconName = iconName;
+        if (self.name.isDefined()) {
+	        icon.name = self.name.anchor("Icon");
+        }
         self.icon = icon;
     }
 }
 
-operation UI!ui::LabeledElement isLabeled() : Boolean{
+@cached
+operation UI!ui::LabeledElement isLabeled() : Boolean {
     return self.label.isDefined() and self.label.trim().length() > 0;
 }
 
-operation UI!ui::LabeledElement hasIcon() : Boolean{
+@cached
+operation UI!ui::LabeledElement hasIcon() : Boolean {
     return self.icon.isDefined();
 }

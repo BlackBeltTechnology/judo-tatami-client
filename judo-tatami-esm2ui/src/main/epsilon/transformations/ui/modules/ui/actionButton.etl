@@ -1,0 +1,59 @@
+import "visualElement.etl";
+
+@lazy
+rule ActionButtonSubmitActionDefinition
+    transform s: ESM!esm::ui::ActionButton
+    to t: UI!ui::CustomActionDefinition
+    extends AbstractVisualElementActionDefinition {    
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and s.getTransferObjectType().isGenerated()      
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmitActionDefinition");
+    	//t.type = UI!ui::ActionType#BUTTON;
+    	t.actionName="SUBMIT";
+        log.debug("ActionButtonSubmitActionDefinition: " + t.name);    
+}
+
+@lazy
+rule ActionButtonCancelActionDefinition
+    transform s: ESM!esm::ui::ActionButton
+    to t: UI!ui::BackActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+        guard: s.action == ESM!esm::ui::Action#CANCEL and s.getTransferObjectType().isGenerated()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
+    	//t.type = UI!ui::ActionType#BUTTON;
+        log.debug("ActionButtonCancelActionDefinition: " + t.name);    
+}
+
+/* TODO: Add to ESM
+@lazy
+rule ActionButtonCancelActionDefinition
+    transform s: ESM!esm::ui::ActionButton
+    to t: UI!ui::CustomActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+        guard: s.action == ESM!esm::ui::Action#CUSTOM and s.getTransferObjectType().isGenerated()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
+    	//t.type = UI!ui::ActionType#BUTTON;
+        log.debug("ActionButtonCancelActionDefinition: " + t.name);    
+}
+*/
+
+rule ActionButtonVisualElement
+    transform s: ESM!esm::ui::ActionButton
+    to t: UI!ui::Button {
+		guard: s.getTransferObjectType().isGenerated()
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");
+
+	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
+	        t.actionDefinition = s.equivalent("ActionButtonSubmitActionDefinition");
+	        t.buttonStyle = "contained";
+	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
+	        t.actionDefinition = s.equivalent("ActionButtonCancelActionDefinition");
+	        t.buttonStyle = "text";
+	    }
+		// TODO: Add ESM custom
+
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+        log.debug("ActionButtonVisualElement: " + t.name);    
+}
