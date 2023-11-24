@@ -54,20 +54,8 @@ rule AbstractContainerVisualElement
     if (t.~pos.isUndefined()) {
         t.~pos = 0;
     }
-
-	/*
-    for (component in s.components) {
-        if(not component.isQueryComponent()) {
-            component.~isInCard = s.frame or (s.~isInCard.isDefined() and s.~isInCard);
-            var child = component.map(application, page);
-            child.isInCard = component.~isInCard;
-            if (child.~wrapper.isDefined()) {
-                for (ch in child.children) {
-                    ch.isInCard = child.isInCard;
-                }
-            }
-            t.children.add(child);
-        }
-    } */
+	if (s.frame) {
+		t.frame = new UI!ui::Frame();
+	}
 }
 

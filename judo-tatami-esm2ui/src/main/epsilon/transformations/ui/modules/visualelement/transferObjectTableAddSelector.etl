@@ -142,7 +142,8 @@ rule TransferObjectTableAddSelectorVisualElement
 	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
-		t.children.add(s.equivalent("TransferObjectTableAddSelectorTable"));        
+		t.children.add(s.equivalent("TransferObjectTableAddSelectorTable"));
+		t.frame = new UI!ui::Frame();		 
         log.debug("TransferObjectTableAddSelectorVisualElement: " + t.name);
 }
 

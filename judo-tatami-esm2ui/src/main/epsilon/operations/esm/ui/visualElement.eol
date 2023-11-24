@@ -79,3 +79,16 @@ operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::VisualElement {
 	throw ">>> Missing ui container: " + self.name;
 }
 
+@cached
+operation ESM!esm::ui::VisualElement isInCard() : Boolean {
+
+    if (self.isKindOf(ESM!esm::ui::TabBar)) {
+    	return self.eContainer.isInCard() or self.eContainer.frame;
+    } else if (self.eContainer.isKindOf(ESM!esm::ui::ActionGroup)) {
+	    return self.eContainer.eContainer.isInCard() or self.eContainer.eContainer.frame;
+    } else if (self.eContainer.isDefined() and self.eContainer.isKindOf(ESM!esm::ui::Container)) {
+    	return self.eContainer.isInCard() or self.eContainer.frame;
+    }
+    return false;
+}
+

@@ -208,8 +208,9 @@ rule OperationFormMappedInputCallOperationSelectorVisualElement
 	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
+	    t.frame = new UI!ui::Frame();
 		t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorTable"));        
-        log.debug("OperationFormMappedInputCallOperationSelectorVisualElement: " + t.name);
+        log.debug("OperationFormMappedInputCallOperationSelectorVisualElement: " + t.name);        
 }
 
 @lazy
