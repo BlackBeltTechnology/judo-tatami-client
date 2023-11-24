@@ -74,6 +74,11 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
                 Optional.of(workflowHelper.createEsm2UiWork());
 
 
+        Optional<Work> validateUiWork = (!parameters.getValidateModels()) ?
+                Optional.empty() :
+                Optional.of(workflowHelper.createUiValidateWork());
+
+
         WorkFlow workflow;
 
         if (parameters.getRunInParallel()) {
@@ -84,14 +89,15 @@ public abstract class AbstractTatamiClientPipelineWorkflow {
                                     aNewParallelFlow()
                                             .named("Parallel ESM Transformations")
                                             .execute(Stream.of(createUiWork))
-                                            .build())
+                                            .build()),
+                            validateUiWork
 
                     ).build();
         } else {
             workflow = aNewSequentialFlow()
                     .named("Run all transformations sequentially")
                     .execute(
-                                    Stream.of(createUiWork)
+                                    Stream.of(createUiWork, validateUiWork)
                     ).build();
         }
 
