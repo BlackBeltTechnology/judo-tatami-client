@@ -8,7 +8,7 @@ rule RelationFeatureView
         	and s.eContainer.isGenerated()
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Relation::View::Page");
+	    t.name = s.fqName().anchor("RelationViewPage");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");

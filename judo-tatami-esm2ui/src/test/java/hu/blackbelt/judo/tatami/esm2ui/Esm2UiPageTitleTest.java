@@ -126,10 +126,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         assertEquals(4, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
-        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::Dashboard::Page")).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::AccessTablePage")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::AccessFormPage")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::AccessViewPage")).findFirst();
+        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::DashboardPage")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -222,10 +222,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         assertEquals(4, pages.size());
 
-        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::Access::Table::Page")).findFirst();
-        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
-        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::Dashboard::Page")).findFirst();
+        Optional<PageDefinition> tablePage = pages.stream().filter(p -> p.getName().endsWith("::AccessTablePage")).findFirst();
+        Optional<PageDefinition> createPage = pages.stream().filter(p -> p.getName().endsWith("::AccessFormPage")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::AccessViewPage")).findFirst();
+        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::DashboardPage")).findFirst();
 
         assertTrue(tablePage.isPresent());
         assertTrue(createPage.isPresent());
@@ -312,9 +312,9 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         assertEquals(3, pages.size());
 
-        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::Access::View::Page")).findFirst();
-        Optional<PageDefinition> formPage = pages.stream().filter(p -> p.getName().endsWith("::Access::Form::Page")).findFirst();
-        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::Dashboard::Page")).findFirst();
+        Optional<PageDefinition> viewPage = pages.stream().filter(p -> p.getName().endsWith("::AccessViewPage")).findFirst();
+        Optional<PageDefinition> formPage = pages.stream().filter(p -> p.getName().endsWith("::AccessFormPage")).findFirst();
+        Optional<PageDefinition> dashboardPage = pages.stream().filter(p -> p.getName().endsWith("::DashboardPage")).findFirst();
 
         assertTrue(viewPage.isPresent());
         assertTrue(formPage.isPresent());

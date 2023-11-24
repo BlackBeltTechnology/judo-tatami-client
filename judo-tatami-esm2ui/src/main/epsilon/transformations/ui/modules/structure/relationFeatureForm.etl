@@ -10,7 +10,7 @@ rule RelationFeatureForm
         	and s.isCreateSupported()
         	and s.eContainer.isGenerated()
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Relation::Form::Page");
+	    t.name = s.fqName().anchor("RelationFormPage");
 		t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));

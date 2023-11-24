@@ -657,37 +657,37 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
 
         //exposed stored creatable association: view, create, table
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation1::Relation::View::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation1::RelationViewPage")).findAny().isPresent());
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation1::::Relation::Form::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation1::::RelationFormPage")).findAny().isPresent());
 
         //exposed stored composition: view
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation2::Relation::View::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation2::RelationViewPage")).findAny().isPresent());
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation2::Relation::Form::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation2::RelationFormPage")).findAny().isPresent());
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation2::Relation::Table::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation2::RelationTablePage")).findAny().isPresent());
 
         //exposed derived deletable aggregation: view
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation3::Relation::View::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation3::RelationViewPage")).findAny().isPresent());
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation3::Relation::Form::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation3::RelationFormPage")).findAny().isPresent());
 
         //exposed derived updateable association: view, create, update, table
         final PageDefinition rel4Page = application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation4::Relation::View::Page")).findAny().orElseThrow();
+                .filter(c -> c.getName().equals("E2::relation4::RelationViewPage")).findAny().orElseThrow();
         assertTrue(uiE2.getRelations().contains(rel4Page.getDataElement()) && rel4Page.getDataElement().getName().equals(relation4.getName()));
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation4::Relation::Form::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation4::RelationFormPage")).findAny().isPresent());
 
         assertFalse(application.getPages().stream()
-                .filter(c -> c.getName().equals("E2::relation4::Relation::Table::Page")).findAny().isPresent());
+                .filter(c -> c.getName().equals("E2::relation4::RelationTablePage")).findAny().isPresent());
     }
 }

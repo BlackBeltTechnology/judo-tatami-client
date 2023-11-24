@@ -4,7 +4,7 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("TabularReferenceField::Link::Set::Selector::Page");
+	    t.name = s.fqName().anchor("LinkSetSelectorPage");
 	    t.container =  s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    
 	    t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));

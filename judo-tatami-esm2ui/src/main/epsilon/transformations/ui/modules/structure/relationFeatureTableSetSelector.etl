@@ -4,7 +4,7 @@ rule RelationFeatureTableSetSelectorPageDefinition
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Relation::Table::Set::Selector::Page");
+	    t.name = s.fqName().anchor("SetSelectorPage");
 	    t.container = s.target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    t.dataElement = s.equivalent("RelationType");
 	    

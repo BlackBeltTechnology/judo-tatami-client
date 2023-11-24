@@ -5,7 +5,7 @@ rule AccessViewPageDefinition
         guard: s.target.isViewDefined() 
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Access::View::Page");
+	    t.name = s.fqName().anchor("AccessViewPage");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition");

@@ -305,7 +305,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         assertTrue(uiEntityForCreateAndUpdate.isIsForCreateOrUpdateType());
 
         final PageDefinition uiDashboard = application.getPages().stream()
-                .filter(d -> d.getName().equals("actor::ExposedGraphSingle::Access::View::Page") && d.isDashboard()).findAny().orElseThrow();
+                .filter(d -> d.getName().equals("actor::ExposedGraphSingle::AccessViewPage") && d.isDashboard()).findAny().orElseThrow();
         assertEquals(uiRelation, uiDashboard.getDataElement());
         assertTrue(uiDashboard.getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
 
@@ -331,7 +331,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME)).findAny().orElseThrow();
 
         assertFalse(application2.getPages().stream()
-                .filter(d -> d.getName().equals("actor2::Access::View::Page") && d.isDashboard()).findAny().isPresent());
+                .filter(d -> d.getName().equals("actor2::AccessViewPage") && d.isDashboard()).findAny().isPresent());
 
 
         final Application application3 = allUi(Application.class).filter(a -> a.getName().equals("actor3")).findAny().orElseThrow();
@@ -341,7 +341,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny().orElseThrow();
 
         final PageDefinition uiDashboard3 = application3.getPages().stream()
-                .filter(d -> d.getName().equals("actor3::ExposedGraphMultiple::Access::Table::Page") && d.isDashboard()).findAny().orElseThrow();
+                .filter(d -> d.getName().equals("actor3::ExposedGraphMultiple::AccessTablePage") && d.isDashboard()).findAny().orElseThrow();
         assertEquals(uiRelation3, uiDashboard3.getDataElement());
 
     }

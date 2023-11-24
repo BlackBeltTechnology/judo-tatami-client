@@ -11,7 +11,7 @@ rule RelationFeatureTablePageDefinition
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
 
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Relation::Table::Page");
+	    t.name = s.fqName().anchor("RelationTablePage");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    // t.dataElement = s.equivalent("RelationType");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));

@@ -116,7 +116,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .findAny();
         assertTrue(application.isPresent());
 
-        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::Form::Page") && p.getDataElement().getName().equals(access1.getName())).findAny();
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("FormPage") && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1FormPage.isPresent());
 
         final Optional<Button> uiButton1 = allUi(Button.class).filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getName().equals("action1")).findAny();
@@ -326,7 +326,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .findAny();
         assertTrue(application.isPresent());
 
-        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::View::Page") &&  p.getDataElement().getName().equals(access1.getName())).findAny();
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("ViewPage") &&  p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
         final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
@@ -399,7 +399,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN, uiGroup14.get().getMainAxisAlignment());
         assertEquals(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.CENTER, uiGroup14.get().getCrossAxisAlignment());
 
-        final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::View::Page") && p.getDataElement().getName().equals(access2.getName())).findAny();
+        final Optional<PageDefinition> e2ViewPage = application.get().getPages().stream().filter(p -> p.getName().endsWith("ViewPage") && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2ViewPage.isPresent());
         final PageContainer defaultContainer2 = e2ViewPage.get().getContainer();
         final Optional<VisualElement> flexFromView2 = defaultContainer2.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(view2.getName())).findAny();
@@ -431,7 +431,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiGroup4.get().getStretch());
 
 
-        final Optional<PageDefinition> e2CreatePage = application.get().getPages().stream().filter(p -> p.getName().endsWith("::Form::Page") && p.getDataElement().getName().equals(access2.getName())).findAny();
+        final Optional<PageDefinition> e2CreatePage = application.get().getPages().stream().filter(p -> p.getName().endsWith("FormPage") && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2CreatePage.isPresent());
         final PageContainer defaultContainer3 = e2CreatePage.get().getContainer();
         final Optional<VisualElement> flexFromForm = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(form2.getName())).findAny();
@@ -674,7 +674,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(2, flexFromView2.getChildren().size());
         assertTrue(flexFromView2.getChildren().stream().allMatch(c -> c instanceof Button));
 
-        final Optional<PageDefinition> e3ViewPage = application.get().getPages().stream().filter(p ->  p.getName().endsWith("::View::Page") && p.getDataElement().getName().equals(access3.getName())).findAny();
+        final Optional<PageDefinition> e3ViewPage = application.get().getPages().stream().filter(p ->  p.getName().endsWith("ViewPage") && p.getDataElement().getName().equals(access3.getName())).findAny();
         assertTrue(e3ViewPage.isPresent());
         final PageContainer defaultContainer3 = e3ViewPage.get().getContainer();
         final Optional<VisualElement> flexFromViewOpt3 = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e3.getView().getName())).findAny();

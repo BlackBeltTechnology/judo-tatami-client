@@ -6,7 +6,7 @@ rule AccessTablePageDefinition
         	and s.upper == -1
         	and actorType.getExposedRelations().includes(s)
 	    actorType.equivalent("Application").pages.add(t);
-	    t.name = s.fqName().anchor("Access::Table::Page");
+	    t.name = s.fqName().anchor("AccessTablePage");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = s.equivalent("Access");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");

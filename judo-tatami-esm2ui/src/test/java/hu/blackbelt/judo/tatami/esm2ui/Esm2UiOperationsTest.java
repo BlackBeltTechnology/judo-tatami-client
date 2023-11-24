@@ -176,7 +176,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.findAny().orElseThrow();
 
         final PageDefinition e1ViewPage = application.getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::View::Page"))
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("AccessViewPage"))
                 .findAny().orElseThrow();
 
         assertFalse(e1ViewPage.getContainer().isTable());
@@ -254,7 +254,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         				&& a.getTargetDataElement().equals(uiRelation3)));        
         
         final PageDefinition e1CreatePage = application.getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Form::Page"))
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("AccessFormPage"))
                 .findAny().orElseThrow();
 
         assertFalse(e1CreatePage.getContainer().isTable());
@@ -286,7 +286,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
          				&& a.getTargetDataElement().equals(uiRelation3)));
 
         final PageDefinition e1TablePage = application.getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("Access::Table::Page"))
+                .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("AccessTablePage"))
                 .findAny().orElseThrow();
 
         assertTrue(e1TablePage.getContainer().isTable());
@@ -611,14 +611,14 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .findAny().orElseThrow();
 
         final PageDefinition access2PageTable = application.getPages().stream()
-                .filter(c -> c.getName().equals("Actor::e2::Access::Table::Page"))
+                .filter(c -> c.getName().equals("Actor::e2::AccessTablePage"))
                 .findAny().orElseThrow();
         assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
         assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
 
         final PageDefinition access3PageTable = application.getPages().stream()
-                .filter(c -> c.getName().equals("Actor::e3::Access::Table::Page"))
+                .filter(c -> c.getName().equals("Actor::e3::AccessTablePage"))
                 .findAny().orElseThrow();
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
@@ -939,22 +939,22 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.findAny().orElseThrow();
 
         final PageDefinition rel1Page = application.getPages().stream()
-                .filter(c -> c.getName().equals("T1::" + relation1.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation1.getName() + "::RelationViewPage"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation1, rel1Page.getDataElement());
 
         final PageDefinition rel3Page = application.getPages().stream()
-                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::RelationViewPage"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation2, rel3Page.getDataElement());
 
         final PageDefinition rel3PageCreate = application.getPages().stream()
-                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::Relation::Form::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::RelationFormPage"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation2, rel3PageCreate.getDataElement());
 
         final PageDefinition rel4Page = application.getPages().stream()
-                .filter(c -> c.getName().equals("T1::" + relation4.getName() + "::Relation::View::Page"))
+                .filter(c -> c.getName().equals("T1::" + relation4.getName() + "::RelationViewPage"))
                 .findAny().orElseThrow();
         assertEquals(uiRelation3, rel4Page.getDataElement());
     }
