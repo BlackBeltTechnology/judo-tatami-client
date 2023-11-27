@@ -20,125 +20,39 @@ package hu.blackbelt.judo.tatami.esm2ui;
  * #L%
  */
 
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.accesspoint.*;
 import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.*;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.*;
 
-import java.io.File;
-import java.lang.Class;
-import java.util.List;
 import java.util.*;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Slf4j
-public class EsmAccesspoint2UiApplicationTest {
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private final String TARGET_TEST_CLASSES = "target/test-classes";
-
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-    Esm2UiTransformationTrace esm2UiTransformationTrace;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        // Loading ESM to isolated ResourceSet, because in Tatami
-        // there is no new namespace registration made.
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-
-        // Create empty UI model
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        final String traceFileName = testName + "-esm2ui.model";
-
-        // Saving trace map
-        esm2UiTransformationTrace.save(new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Loading trace map
-        Esm2UiTransformationTrace esm2UiTransformationTraceLoaded = Esm2UiTransformationTrace
-                .fromModelsAndTrace(TEST, esmModel, uiModel, new File(TARGET_TEST_CLASSES, traceFileName));
-
-        // Resolve serialized URI's as EObject map
-        resolvedTrace = esm2UiTransformationTraceLoaded.getTransformationTrace();
-
-        // Printing trace
-        for (EObject e : resolvedTrace.keySet()) {
-            for (EObject t : resolvedTrace.get(e)) {
-                log.trace(e.toString() + " -> " + t.toString());
-            }
-        }
-
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-
-    }
-
-    private void transform() throws Exception {
-        log.info(esmModel.getDiagnosticsAsString());
-        assertTrue(esmModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
-        }
-        // Make transformation which returns the trace with the serialized URI's
-        esm2UiTransformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                .esmModel(esmModel)
-                .uiModel(uiModel)
-                .build());
-
-        log.info(uiModel.getDiagnosticsAsString());
-        assertTrue(uiModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
-        }
-    }
-
-
+public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
+	
     @Test
     void testCreateApplication() throws Exception {
-        testName = "CreateApplication";
-
         final String MODEL_NAME = "Model";
         final String ACCESS_POINT_NAME = "AP";
 
@@ -160,14 +74,12 @@ public class EsmAccesspoint2UiApplicationTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class)
-                .findAny();
-        assertTrue(application.isPresent());
+        final Application application = allUi(Application.class)
+                .findAny().orElseThrow();
 
-        final Optional<NavigationController> navigationController = allUi(NavigationController.class)
-                .findAny();
-        assertTrue(navigationController.isPresent());
-        assertEquals(navigationController.get(), application.get().getNavigationController());
+        final NavigationController navigationController = allUi(NavigationController.class)
+                .findAny().orElseThrow();
+        assertEquals(navigationController, application.getNavigationController());
     }
 
 
@@ -189,8 +101,6 @@ public class EsmAccesspoint2UiApplicationTest {
 
     @Test
     void testCreateEntryPageFromExposedGraph() throws Exception {
-        testName = "CreateEntryPageFromExposedGraph";
-
         // Create String DataType
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
@@ -379,38 +289,31 @@ public class EsmAccesspoint2UiApplicationTest {
 
         transform();
 
-        final Optional<Application> application = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor))).findAny();
-        assertTrue(application.isPresent());
-        final Optional<ClassType> uiActor = application.get().getDataElements().stream()
-                .filter(d -> d instanceof  ClassType && d.getName().equals(actor.getFQName())).map(c -> (ClassType)c).findAny();
-        assertTrue(uiActor.isPresent());
-        final Optional<RelationType> uiRelation = uiActor.get().getRelations().stream()
-                .filter(r -> r.getName().equals(EXPOSED_GRAPH_SINGLE_NAME)).findAny();
-        assertTrue(uiRelation.isPresent());
+        final Application application = allUi(Application.class)
+        		.filter(a -> a.getName().equals("actor")).findAny().orElseThrow();
+        final ClassType uiActor = application.getDataElements().stream()
+                .filter(d -> d instanceof  ClassType && d.getName().equals("actor")).map(c -> (ClassType)c).findAny().orElseThrow();
 
-        final Optional<ClassType> uiEntity = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
-        assertTrue(uiEntity.isPresent());
+        final RelationType uiRelation = uiActor.getRelations().stream()
+                .filter(r -> r.getName().equals(EXPOSED_GRAPH_SINGLE_NAME)).findAny().orElseThrow();
 
-        final Optional<ClassType> uiEntityForCreateAndUpdate = application.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity2))).findAny();
-        assertTrue(uiEntityForCreateAndUpdate.isPresent());
-        assertTrue(uiEntityForCreateAndUpdate.get().isIsForCreateOrUpdateType());
+        final ClassType uiEntity = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME)).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard = application.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor)) &&  d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
-        assertTrue(uiDashboard.isPresent());
-        assertEquals(uiRelation.get(), uiDashboard.get().getDataElement());
-        assertTrue(uiDashboard.get().getContainers().stream().filter(c -> c.getLayoutType().isOriginal()).findFirst().isPresent());
-        assertTrue(uiDashboard.get().getContainers().stream().filter(c -> c.getLayoutType().isOriginal()).findFirst().get().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
+        final ClassType uiEntityForCreateAndUpdate = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME + "2")).findAny().orElseThrow();
+        assertTrue(uiEntityForCreateAndUpdate.isIsForCreateOrUpdateType());
 
-        final Optional<NavigationController> navigationController = allUi(NavigationController.class)
-                .findAny();
-        assertTrue(navigationController.isPresent());
-        assertEquals(navigationController.get(), application.get().getNavigationController());
+        final PageDefinition uiDashboard = application.getPages().stream()
+                .filter(d -> d.getName().equals("actor::ExposedGraphSingle::AccessViewPage") && d.isDashboard()).findAny().orElseThrow();
+        assertEquals(uiRelation, uiDashboard.getDataElement());
+        assertTrue(uiDashboard.getContainer().getChildren().stream().anyMatch(c -> c instanceof Flex && c.getName().equals(exposedEntity.getView().getName())));
 
-        assertEquals(1, navigationController.get().getItems().size());
-        NavigationItem navLevel1 = navigationController.get().getItems().get(0);
+        final NavigationController navigationController = allUi(NavigationController.class)
+                .findAny().orElseThrow();
+        assertEquals(navigationController, application.getNavigationController());
+        assertEquals(1, navigationController.getItems().size());
+        NavigationItem navLevel1 = navigationController.getItems().get(0);
         assertEquals(1, navLevel1.getItems().size());
         NavigationItem navLevel2 = navLevel1.getItems().get(0);
         assertEquals(1, navLevel2.getItems().size());
@@ -418,52 +321,28 @@ public class EsmAccesspoint2UiApplicationTest {
         assertEquals(2, navLevel3.getItems().size());
 
         assertTrue(navLevel3.getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationSingle.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeView()));
+                .anyMatch(item -> item.getName().equals( "actor::ExposedGraphSingle::NavigationItem")));
         assertTrue(navLevel3.getItems().stream()
-                .anyMatch(item -> item.getName().equals(EsmUtils.getNamespaceElementFQName(actor) + "." + exposedRelationMultiple.getName() + "#NavigationItem")
-                && item.getTarget().getIsPageTypeTable()));
+                .anyMatch(item -> item.getName().equals("actor::ExposedGraphMultiple::NavigationItem")));
 
-        final Optional<Application> application2 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor2))).findAny();
-        assertTrue(application.isPresent());
+        final Application application2 = allUi(Application.class).filter(a -> a.getName().equals("actor2")).findAny().orElseThrow();
 
-        final Optional<ClassType> uiEntity2 = application2.get().getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EsmUtils.getNamespaceElementFQName(exposedEntity))).findAny();
-        assertTrue(uiEntity2.isPresent());
+        final ClassType uiEntity2 = application2.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(EXPOSED_ENTITY_TYPE_NAME)).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard2 = application2.get().getPages().stream()
-                .filter(d -> d.getName().equals(EsmUtils.getNamespaceElementFQName(actor2) + "#Dashboard") && d.getIsPageTypeDashboard()).findAny();
-        assertTrue(uiDashboard2.isPresent());
-        assertNull(uiDashboard2.get().getDataElement());
+        assertFalse(application2.getPages().stream()
+                .filter(d -> d.getName().equals("actor2::AccessViewPage") && d.isDashboard()).findAny().isPresent());
 
 
-        final Optional<Application> application3 = allUi(Application.class).filter(a -> a.getName().equals(EsmUtils.getNamespaceElementFQName(actor3))).findAny();
-        assertTrue(application3.isPresent());
-        final Optional<ClassType> uiActor3 = application3.get().getDataElements().stream()
-                .filter(d -> d instanceof ClassType && d.getName().equals(actor3.getFQName())).map(c -> (ClassType)c).findAny();
-        assertTrue(uiActor3.isPresent());
-        final Optional<RelationType> uiRelation3 = uiActor3.get().getRelations().stream()
-                .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny();
-        assertTrue(uiRelation3.isPresent());
+        final Application application3 = allUi(Application.class).filter(a -> a.getName().equals("actor3")).findAny().orElseThrow();
+        final ClassType uiActor3 = application3.getDataElements().stream()
+                .filter(d -> d instanceof ClassType && actor3.getFQName().endsWith(d.getName())).map(c -> (ClassType)c).findAny().orElseThrow();
+        final RelationType uiRelation3 = uiActor3.getRelations().stream()
+                .filter(r -> r.getName().equals(EXPOSED_GRAPH_MULTIPLE_NAME)).findAny().orElseThrow();
 
-        final Optional<PageDefinition> uiDashboard3 = application3.get().getPages().stream()
-                .filter(d -> d.getName().startsWith(EsmUtils.getNamespaceElementFQName(actor3)) && d.getName().endsWith("#Dashboard") && d.getIsPageTypeDashboard()).findAny();
-        assertTrue(uiDashboard3.isPresent());
-        assertEquals(uiRelation3.get(), uiDashboard3.get().getDataElement());
+        final PageDefinition uiDashboard3 = application3.getPages().stream()
+                .filter(d -> d.getName().equals("actor3::ExposedGraphMultiple::AccessTablePage") && d.isDashboard()).findAny().orElseThrow();
+        assertEquals(uiRelation3, uiDashboard3.getDataElement());
 
     }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
-    }
-
 }

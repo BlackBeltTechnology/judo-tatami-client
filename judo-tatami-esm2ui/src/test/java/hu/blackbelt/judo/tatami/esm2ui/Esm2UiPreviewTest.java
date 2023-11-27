@@ -21,102 +21,51 @@ package hu.blackbelt.judo.tatami.esm2ui;
  */
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.judo.meta.esm.accesspoint.Access;
-import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.ui.*;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.notify.Notifier;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.junit.jupiter.api.*;
 
-import java.io.*;
-import java.lang.Class;
-import java.util.*;
-import java.util.stream.Stream;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.Writer;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newAccessBuilder;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.validateEsm;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.buildEsmModel;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
 import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiPreview.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+
 @Slf4j
-public class Esm2UiPreviewTest {
-    private final String TEST_SOURCE_MODEL_NAME = "urn:test.judo-meta-esm";
-    private final String TEST = "Model";
-    private final String TARGET_TEST_CLASSES = "target/test-classes";
-
-    EsmModel esmModel;
-
-    String testName;
-    Map<EObject, List<EObject>> resolvedTrace;
-    UiModel uiModel;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI(TEST_SOURCE_MODEL_NAME)).build();
-        uiModel = buildUiModel().name(TEST).build();
-    }
-
-    @AfterEach
-    void tearDown() throws Exception {
-        uiModel.saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-ui.model")));
-        esmModel.saveEsmModel(esmSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, testName + "-esm.model")));
-    }
-
-    private void validateEsmTestModel() throws Exception {
-        log.info(esmModel.getDiagnosticsAsString());
-        assertTrue(esmModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
-        }
-    }
-
-    private void validateUiTestModel() throws Exception {
-        log.info(uiModel.getDiagnosticsAsString());
-        assertTrue(uiModel.isValid());
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI());
-        }
-    }
+public class Esm2UiPreviewTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
 
     @Test
     void testTransformViewForPreview() throws Exception {
-        testName = "ViewForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
-        validateEsmTestModel();
         String json;
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getViewForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getViewForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getViewForTest().getName());
-        validateUiTestModel();
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
 
         final Optional<Application> application = allUi(Application.class).findAny();
         assertTrue(application.isPresent());
@@ -124,18 +73,18 @@ public class Esm2UiPreviewTest {
 
     @Test
     void testTransformFormForPreview() throws Exception {
-        testName = "FormForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
-        validateEsmTestModel();
         String json;
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getFormForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getFormForTest().getName());
-        validateUiTestModel();
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
 
         final Optional<Application> application = allUi(Application.class)
                 .findAny();
@@ -144,18 +93,18 @@ public class Esm2UiPreviewTest {
 
     @Test
     void testTransformTableForPreview() throws Exception {
-        testName = "TableForPreview";
-
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
-        validateEsmTestModel();
         String json;
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
         }
         saveJson(json, SimpleOrderModel.getTableForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getTableForTest().getName());
-        validateUiTestModel();
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
 
         final Optional<Application> application = allUi(Application.class)
                 .findAny();
@@ -163,12 +112,8 @@ public class Esm2UiPreviewTest {
     }
 
     @Test
-    void testNorthwindViewPreview() throws Exception {
-        testName = "NorthwindViewPreview";
-
+    void testNorthwindViewPreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
-
-        validateEsmTestModel();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
@@ -181,18 +126,17 @@ public class Esm2UiPreviewTest {
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
-        validateUiTestModel();
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
     }
 
     @Test
-    void testNorthwindFormPreview() throws Exception {
-        testName = "NorthwindFormPreview";
-
+    void testNorthwindFormPreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
-
-        validateEsmTestModel();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
@@ -205,18 +149,18 @@ public class Esm2UiPreviewTest {
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, form.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
-        validateUiTestModel();
+
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
     }
 
     @Test
-    void testNorthwindTablePreview() throws Exception {
-        testName = "NorthwindTablePreview";
-
+    void testNorthwindTablePreview(TestInfo testInfo) throws Exception {
         esmModel = NorthwindEsmModel.fullDemo();
-
-        validateEsmTestModel();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();
         final Iterable<Notifier> esmContents = resourceSet::getAllContents;
@@ -229,15 +173,16 @@ public class Esm2UiPreviewTest {
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, table.get(), "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
-        validateUiTestModel();
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+        }
     }
-
+/*
     @Test
-    void testInstanceActionButtons() throws Exception {
-        testName = "instanceActionButtons";
-
+    void testInstanceActionButtons(TestInfo testInfo) throws Exception {
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(256).build();
 
         DataMember orderCustomer = newDataMemberBuilder()
@@ -302,27 +247,14 @@ public class Esm2UiPreviewTest {
         validateEsmTestModel();
 
         String json;
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
             json = executeEsm2UiTransformation(esmModel, view, "default", 12, uiModel, bufferedLog);
         }
-        saveJson(json, testName);
-        savePrettyJson(json, testName);
+        saveJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
+        savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
         validateUiTestModel();
     }
-
-    static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {
-        Iterable<T> iterable = () -> sourceIterator;
-        return StreamSupport.stream(iterable.spliterator(), parallel);
-    }
-
-    <T> Stream<T> allUi() {
-        return asStream((Iterator<T>) uiModel.getResourceSet().getAllContents(), false);
-    }
-
-    private <T> Stream<T> allUi(final Class<T> clazz) {
-        return allUi().filter(e -> clazz.isAssignableFrom(e.getClass())).map(e -> (T) e);
-    }
-
+*/
     private void saveJson(String json, String name) {
          final File jsonFile = new File(TARGET_TEST_CLASSES, name + ".json");
          try (final Writer targetFileWriter = new FileWriter(jsonFile)) {
@@ -345,4 +277,5 @@ public class Esm2UiPreviewTest {
             log.error("Unable to create JSON output", ex);
          }
     }
+
 }

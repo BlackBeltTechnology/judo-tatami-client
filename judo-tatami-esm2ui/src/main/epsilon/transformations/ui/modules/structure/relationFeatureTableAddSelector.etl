@@ -1,0 +1,71 @@
+@greedy
+@lazy
+rule RelationFeatureTableAddSelectorPageDefinition
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("AddSelectorPage");
+	    t.container = s.target.table.equivalent("TransferObjectTableAddSelectorPageContainer");
+	    t.dataElement = s.equivalent("RelationType");
+	    
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorAddAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorBackAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableFilterAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRangeAction"));
+
+    	t.openInDialog = true;
+    	t.dialogSize = UI!ui::DialogSize#MD;
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorPageDefinition");
+        log.debug("RelationFeatureTableAddSelectorPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorAddAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorAddAction");
+ 		t.name = s.fqName() + "::Add";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorAddAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorBackAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorBackActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorBackAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorTableRangeAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableRangeAction");
+ 		t.name = s.fqName() + "::Table::Range";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorTableRangeAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorTableFilterAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
+        log.debug("RelationFeatureTableAddSelectorTableFilterAction: " + t.name);
+}
