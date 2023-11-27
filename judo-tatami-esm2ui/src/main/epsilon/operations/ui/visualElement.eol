@@ -68,6 +68,9 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 
     wrapper.stretch = self.stretch;
     self.stretch = UI!ui::Stretch#BOTH;
+	if (self.frame.isDefined()) {
+    	delete self.frame;
+    }
 
     wrapper.setId(self.getId() + ")/LabelWrapper");
 
