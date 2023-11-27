@@ -1,0 +1,14 @@
+import "dataType.etl";
+
+rule BinaryType
+    transform s: ESM!esm::type::BinaryType
+    to t: UI!ui::data::BinaryType
+    extends DataType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BinaryType");
+
+	    t.maxFileSize = s.maxFileSize;
+	
+	    for (m in s.mimeTypes) {
+	        t.mimeTypes.add(m.equivalent("MimeType"));
+	    }
+}

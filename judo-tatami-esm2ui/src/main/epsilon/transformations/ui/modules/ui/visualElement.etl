@@ -1,0 +1,38 @@
+@abstract
+rule AbstractVisualElementActionDefinition
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::ActionDefinition {
+    	t.name = s.fqName() + "::" + t.resolveActionNameAnchor(null);
+    	t.sourceId = s.getID();
+}
+
+@greedy
+@lazy
+rule VisualElementIcon
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.iconName.isDefined() and s.iconName.trim().length > 0
+	    	t.iconName = s.iconName;
+}
+
+
+@abstract
+rule AbstractVisualElement
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::VisualElement {
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.getUiLabel();
+	    t.name = s.name;	
+}
+
+
+/*
+@abstract
+rule AbstractVisualElementLabeledElement
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::LabeledElement {
+    	t.icon = s.equivalent("VisualElementIcon");
+    	s.name = s.eContainer.fqName() + "::" + s.name;
+	    t.label = s.label;	
+}
+*/

@@ -1,63 +1,9 @@
-operation UI!ui::VisualElement updateInheritedReferences(pageDef : UI!ui::PageDefinition) {
-
-    log.debug("Updating visual element: " + self.name);
-
-    var relation : UI!ui::data::RelationType = pageDef.dataElement;
-
-    if (self.isKindOf(UI!ui::Container)) {
-        for (child in self.children) {
-            child.updateInheritedReferences(pageDef);
-        }
-    } else if (self.isKindOf(UI!ui::TabController)) {
-        for (tab in self.tabs) {
-            tab.element.updateInheritedReferences(pageDef);
-        }
-    } else if (self.isKindOf(UI!ui::Table) or self.isKindOf(UI!ui::Link)) {
-
-        var old = self.dataElement;
-
-        if (pageDef.pageType == UI!ui::PageType#TABLE) {
-            if (relation <> self.dataElement) {
-                self.dataElement = relation;
-                var mask = pageDef.mapMask();
-                var maskRelation = mask.maskRelations.selectOne(maskRelation | maskRelation.relationType == old);
-                if (maskRelation.isDefined()) {
-                    maskRelation.relationType = relation;
-                } else {
-                    mask.maskRelations.add(createMaskRelation(self));
-                }
-
-                log.debug("Changed table page's data element from " + old.eContainer.name + "." + old.name + " to " + self.dataElement.eContainer.name + "." + self.dataElement.name );
-            }
-        }
-        if (self.isKindOf(UI!ui::Table)) {
-            for (col in self.columns) {
-                col.updateInheritedReferences(pageDef);
-            }
-        } else {
-            for (part in self.parts) {
-                part.updateInheritedReferences(pageDef);
-            }
-        }
-
-    } else if (self.isKindOf(UI!ui::Button)) {
-        if (self.action.isKindOf(UI!ui::PageAction)) {
-            if (self.dataElement <> self.action.target.dataElement) {
-                var application = self.action.target.~application;
-                var clonedPage = application.pages.selectOne(p | p.~original.isDefined() and p.~original == self.action.target and  relation.target == p.dataElement.eContainer());
-                if (clonedPage.isDefined()) {
-                    self.action.target = clonedPage;
-                }
-            }
-        }
-    }
-}
-
-operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition) {
+operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component) {
 
     self.name = component.name;
     self.label = component.label;
     self.createIconForLabeledElement(component.iconName);
+    self.~pos = component.~pos;
 
     if (component.customImplementation.isDefined()) {
         self.customImplementation = component.customImplementation;
@@ -69,12 +15,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     if ((self.isKindOf(UI!ui::Button) or
             self.isKindOf(UI!ui::BinaryTypeInput) or
-            self.isKindOf(UI!ui::ActionGroup) or
+            self.isKindOf(UI!ui::ButtonGroup) or
             component.eContainer().isKindOf(ESM!esm::ui::TabBar)) and
         (not self.isLabeled() and not self.hasIcon())) {
-
             self.label = component.getUiLabel();
-
     }
 
     if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
@@ -100,53 +44,42 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         self.stretch = UI!ui::Stretch#BOTH;
     }
 
-    self.isReadOnly = page.pageType <> UI!ui::PageType#CREATE and
-        page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+	self.isInCard = component.isInCard();
 
     if (component.enabledBy.isDefined() and not component.enabledBy.isQuery) {
-        self.enabledBy = component.enabledBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
-        page.addAttributeToMask(self.enabledBy);
+        self.enabledBy = component.enabledBy.getMember().mapAttributeType(component.enabledBy.eContainer.equivalent("ClassType"));
     }
 
     if (component.hiddenBy.isDefined() and not component.hiddenBy.isQuery) {
-        self.hiddenBy = component.hiddenBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
-        page.addAttributeToMask(self.hiddenBy);
+        self.hiddenBy = component.hiddenBy.getMember().mapAttributeType(component.hiddenBy.eContainer.equivalent("ClassType"));
     }
 
     if (component.requiredBy.isDefined() and not component.requiredBy.isQuery) {
-        self.requiredBy = component.requiredBy.mapAttributeType(application, component.getRoot().eContainer.mapClassType(application));
-        page.addAttributeToMask(self.requiredBy);
+        self.requiredBy = component.requiredBy.getMember().mapAttributeType(component.requiredBy.eContainer.equivalent("ClassType"));
     }
 }
 
-operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, attributeType : UI!ui::data::AttributeType) {
-    self.setVisualProperties(component, application, page);
-    self.isReadOnly = self.isReadOnly or attributeType.isReadOnly;
-}
-
-operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Component, application : UI!ui::Application, page : UI!ui::PageDefinition, relationType : UI!ui::data::RelationType) {
-    self.setVisualProperties(component, application, page);
-    self.isReadOnly = relationType.memberType <> UI!ui::data::MemberType#STORED and relationType.memberType <> UI!ui::data::MemberType#MAPPED;
-    // self.isReadOnly = ((page.pageType == UI!ui::PageType#CREATE) implies
-    //     not (relationType.memberType == UI!ui::data::MemberType#STORED and relationType.relationKind == UI!ui::data::RelationKind#AGGREGATION))
-    //     and (page.pageType == UI!ui::PageType#OPERATION_INPUT implies relationType.memberType <> UI!ui::data::MemberType#TRANSIENT);
-}
 
 operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
     wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
     wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+    wrapper.~pos = self.~pos;
 
     wrapper.stretch = self.stretch;
     self.stretch = UI!ui::Stretch#BOTH;
+	if (self.frame.isDefined()) {
+    	delete self.frame;
+    }
 
-    wrapper.~wrapper = true;
+    wrapper.setId(self.getId() + ")/LabelWrapper");
 
     var label : UI!ui::Label = new UI!ui::Label();
     label.row = 1d;
     label.col = self.col;
     label.stretch = UI!ui::Stretch#HORIZONTAL;
     label.name = self.name.anchor("Label");
+    label.setId(self.getId() + ")/Label");
 
     if (self.isLabeled()) {
         label.label = self.label;
@@ -154,11 +87,15 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
-        icon.name = self.icon.name;
+        icon.setId(self.getId() + ")/Icon");
+        label.name = self.name.anchor("Icon");
+        icon.iconName = self.icon.iconName;
         label.icon = icon;
     }
 
     wrapper.children.add(label);
     wrapper.children.add(self);
+    label.~pos = 0;
+    self.~pos = 1;
     return wrapper;
 }

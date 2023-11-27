@@ -1,0 +1,133 @@
+@greedy
+rule AccessTablePageDefinition
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isTableDefined()
+        	and s.upper == -1
+        	and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("AccessTablePage");
+	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
+	    t.dataElement = s.equivalent("Access");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
+
+    	t.actions.add(s.equivalent("AccessTableRowViewAction"));
+    	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
+    	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
+
+    	if (s.isCreateAllowed() and s.target.isFormDefined()) {
+	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
+    	}
+    	if (s.isDeleteAllowed()) {
+	    	t.actions.add(s.equivalent("AccessTableRowDeleteAction"));
+	    	t.actions.add(s.equivalent("AccessTableBulkDeleteAction"));
+    	}
+
+    	if (s.target.isViewDefined()) {
+	    	var targetView = s.target.view;
+	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
+	    	// Single calls as row opereration call
+	        for (operationForm in targetView.getAllOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
+	            	t.getId()
+		    	);
+		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = s.equivalent("Access");
+        		t.actions.add(operationCallAction);
+	        }
+
+            // All operations without input / output parameter have to mapped to table
+	        for (operationForm in targetView.getBulkOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
+	            	t.getId()
+		    	);
+		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 
+	            	discriminatorId
+            	);
+		    	
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = s.equivalent("Access");
+        		t.actions.add(operationCallAction);
+	        }
+    	}
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
+        log.debug("AccessTablePageDefinition [" + t.name + "]");
+}
+
+@lazy
+@greedy
+rule AccessTableTableFilterAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
+        log.debug("AccessTableTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableTableRefreshAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableTableRefreshAction");
+ 		t.name = s.fqName() + "::Table::Refresh";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
+        log.debug("AccessTableTableRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableCreateAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableCreateAction");
+ 		t.name = s.fqName() + "::Create::Open";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
+		t.targetPageDefinition = s.equivalent("AccessFormPageDefinition");
+        log.debug("AccessTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableRowViewAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowViewAction");
+ 		t.name = s.fqName() + "::View";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
+        t.targetPageDefinition = s.equivalent("AccessViewPageDefinition");
+        log.debug("AccessTableRowViewAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableRowDeleteAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowDeleteAction");
+ 		t.name = s.fqName() + "::Delete";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
+        log.debug("AccessTableRowDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableBulkDeleteAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableBulkDeleteAction");
+ 		t.name = s.fqName() + "::BulkDelete";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
+        log.debug("AccessTableBulkDeleteAction: " + t.name);
+}
