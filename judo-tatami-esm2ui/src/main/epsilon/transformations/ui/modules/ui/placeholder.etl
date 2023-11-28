@@ -1,0 +1,17 @@
+rule PlaceholderVisualElement
+    transform s: ESM!esm::ui::Placeholder
+    to t: UI!ui::Spacer {
+        guard: s.getTransferObjectType().isGenerated()
+        t.~pos = s.~pos;
+	    if (t.isLabeled() or t.hasIcon()) {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    } else {
+	    	s.eContainer.uiContainer().children.add(t);
+	    }
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/PlaceholderVisualElement");
+	    t.sourceId = s.getID();
+        log.debug("PlaceholderVisualElement: " + t.name);
+}
+

@@ -1,0 +1,578 @@
+import "visualElement.etl";
+import "../ui/tabular.etl";
+
+@greedy
+rule TabularReferenceFieldTargetDefinedTable
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Table {
+		guard: s.getTransferObjectType().isGenerated()
+				and s.isAvailable()
+				and not s.isButton() 
+				and s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == -1
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
+
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable/Icon");
+    	t.sourceId = s.getID();
+
+		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+			t.isEager = true;
+		}
+
+	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
+
+        t.setVisualProperties(s);
+        if (t.isLabeled() or t.hasIcon()) {
+            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+        } else {
+			s.eContainer.uiContainer().children.add(t);        
+        }
+
+
+    	t.name = s.name; //s.fqName() + "::table::table";
+	    if (s.smallTable) {
+	        t.isSmallTable = true;
+	    }
+
+    	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
+    	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
+
+		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
+
+        log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);        	
+}
+
+@greedy
+rule TabularReferenceFieldRelationDefinedTable
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Table 
+    extends TabularTable {
+		guard: s.getTransferObjectType().isGenerated()
+				and s.isAvailable()
+				and not s.isButton()
+				and not s.targetDefinedTabular
+				and s.relationFeature.getMember().upper == -1
+
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable";
+	    t.setId(id);
+
+     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
+	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.relationName = relation.name;
+
+		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+			t.isEager = true;
+		}
+
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", id);
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(col.createFilter());
+	        }
+	    }
+
+        t.setVisualProperties(s);
+        if (t.isLabeled() or t.hasIcon()) {
+            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+        } else {
+			s.eContainer.uiContainer().children.add(t);        
+        }
+
+    	t.name = s.name; // s.fqName() + "::table::table";
+	    if (s.smallTable) {
+	        t.isSmallTable = true;
+	    }
+
+    	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
+    	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
+
+		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
+
+        log.debug("TabularReferenceFieldRelationDefinedTable: " + t.name);        	
+}
+
+@lazy
+rule TabularReferenceTableButtonGroup
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::ButtonGroup { 
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableButtonGroup";
+	    t.setId(id);
+ 		t.name = s.fqName() + "::PageActions";
+ 		t.label = "Actions";
+
+		var relation = s.relationFeature.getMember();
+    	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
+    	if (relation.isRefreshSupported()) {	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
+    	}
+    	if (relation.isCreateSupported()) {	    	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+    	}
+    	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
+    		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
+    	}
+    	if (relation.isSetSupported()) {	
+	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
+    	}
+	    if (relation.isRemoveSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
+    	}
+	    if (relation.isDeleteSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
+    	}
+
+
+    	if (s.relationFeature.getMember().target.isViewDefined()) {
+            var targetView = s.relationFeature.getMember().target.view;
+            for (operationForm in targetView.getBulkOperationForms()) {
+                var button = operationForm.equivalentDiscriminated(
+                    "OperationFormTableBulkCallOperationButton",
+                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationButton",
+                    id
+                );
+                button.actionDefinition = operationForm.equivalentDiscriminated(
+                    "OperationFormTableBulkCallActionDefinition",
+                    actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition",
+                    s.getDiscriminator()
+                );
+                button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
+							actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallActionDefinition",
+							s.getDiscriminator()
+				);
+
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                    button.confirmation = operationForm.equivalentDiscriminated(
+                        "OperationFormConfirmation",
+                        actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+                        id
+                    );
+                }
+                t.buttons.add(button);
+            }
+        }
+
+        log.debug("TabularReferenceTableButtonGroup: " + t.name);
+}
+
+
+@lazy
+rule TabularReferenceTableRowButtonGroup
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::ButtonGroup { 
+   		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowButtonGroup";
+	    t.setId(id);
+ 		t.name = s.fqName() + "::RowActions";
+ 		t.label = "Actions";
+
+    	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
+	    if (s.relationFeature.getMember().isRemoveSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
+    	}
+	    if (s.relationFeature.getMember().isDeleteSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
+    	}
+
+		if (s.relationFeature.getMember().target.isViewDefined()) {
+	    	var targetView = s.relationFeature.getMember().target.view;
+	
+	        for (operationForm in targetView.getAllOperationForms()) {
+	            var button = operationForm.equivalentDiscriminated(
+	            	"OperationFormTableRowCallOperationButton", 
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
+	            	id);
+
+	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
+				t.buttons.add(button);
+	        }
+		}		
+        log.debug("TabularReferenceTableRowButtonGroup: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRefreshActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::RefreshActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshActionDefinition");
+ 		t.name = s.fqName() + "::Refresh";
+        log.debug("TabularReferenceTableRefreshActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRefreshButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshButton");
+ 		t.name = s.fqName() + "::Refresh";
+    	t.label = "Refresh";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
+        log.debug("TabularReferenceTableRefreshButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableRefreshAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableRefreshAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
+        log.debug("TabularReferenceTableRefreshAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableFilterActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::FilterActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterActionDefinition");
+ 		t.name = s.fqName() + "::Filter";
+        log.debug("TabularReferenceTableFilterActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableFilterButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterButton");
+ 		t.name = s.fqName() + "::Filter";
+    	t.label = "Set Filters";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
+        log.debug("TabularReferenceTableFilterButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableFilterAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableFilterAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
+        log.debug("TabularReferenceTableFilterAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableCreateOpenActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenFormActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateOpenActionDefinition");
+ 		t.name = s.fqName() + "::Create::Open";
+ 		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
+        log.debug("TabularReferenceTableCreateOpenActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableCreateButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateButton");
+ 		t.name = s.fqName() + "::Create";
+    	t.label = "Create";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("note-add", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
+        log.debug("TabularReferenceTableCreateButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableCreateAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableCreateAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
+		t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
+        log.debug("TabularReferenceTableCreateAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableAddSelectorButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenButton");
+ 		t.name = s.fqName() + "::Add";
+    	t.label = "Add";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorButton/Icon");    	
+    	t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        log.debug("TabularReferenceTableAddSelectorOpenButton: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableAddSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenAddSelectorActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::Add::Open::Selector";
+ 		t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableAddSelectorOpenPageAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableAddSelectorOpenPageAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition");        
+        log.debug("TabularReferenceTableAddSelectorOpenPageAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableClearButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearButton");
+ 		t.name = s.fqName() + "::Clear";
+    	t.label = "Clear";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
+        log.debug("TabularReferenceTableClearButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableClearActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::ClearActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearActionDefinition");
+ 		t.name = s.fqName() + "::Clear";
+        log.debug("TabularReferenceTableClearActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableClearAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableClearAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
+        log.debug("TabularReferenceTableClearAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkRemoveButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveButton");
+ 		t.name = s.fqName() + "::BulkRemove";
+    	t.label = "Remove";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
+        log.debug("TabularReferenceTableBulkRemoveButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkRemoveActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::BulkRemoveActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveActionDefinition");
+ 		t.name = s.fqName() + "::BulkRemove";
+ 		t.isBulk = true;
+ 		t.bulkOf = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
+        log.debug("TabularReferenceTableBulkRemoveActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableBulkRemoveAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableBulkRemoveAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
+        log.debug("TabularReferenceTableBulkRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkDeleteButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteButton");
+ 		t.name = s.fqName() + "::BulkDelete";
+    	t.label = "Delete";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
+        log.debug("TabularReferenceTableBulkDeleteButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableBulkDeleteActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::BulkDeleteActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteActionDefinition");
+ 		t.name = s.fqName() + "::BulkDelete";
+ 		t.isBulk = true;
+ 		t.bulkOf = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
+        log.debug("TabularReferenceTableBulkDeleteActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableBulkDeleteAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableBulkDeleteAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
+        log.debug("TabularReferenceTableBulkDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowViewButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewButton");
+ 		t.name = s.fqName() + "::View";
+    	t.label = "View";
+    	t.buttonStyle = "contained";
+    	t.createIconForLabeledElement("visibility", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
+        log.debug("TabularReferenceTableRowViewButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowViewActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::OpenPageActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewActionDefinition");
+ 		t.name = s.fqName() + "::View";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableRowViewActionDefinition: " + t.name);    
+        // TODO targetNavigation        
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableRowViewAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableRowViewAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView");
+        log.debug("TabularReferenceTableRowViewAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowDeleteButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton");
+ 		t.name = s.fqName() + "::Delete";
+    	t.label = "Delete";
+    	t.buttonStyle = "contained";
+    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
+        log.debug("TabularReferenceTableRowDeleteButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowDeleteActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::DeleteActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
+ 		t.name = s.fqName() + "::Delete";
+ 		t.isBulkCapable = true;
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+		t.isContainedRelationAction = true;
+        log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableRowDeleteAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableRowDeleteAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
+        log.debug("TabularReferenceTableRowDeleteAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowRemoveButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveButton");
+ 		t.name = s.fqName() + "::Remove";
+    	t.label = "Remove";
+    	t.buttonStyle = "contained";
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveButton/Icon");
+    	t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
+        log.debug("TabularReferenceTableRowRemoveButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableRowRemoveActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::RemoveActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveActionDefinition");
+ 		t.name = s.fqName() + "::Remove";
+ 		t.isBulkCapable = true;
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableRowRemoveActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableRowRemoveAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableRowRemoveAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
+        log.debug("TabularReferenceTableRowRemoveAction: " + t.name);    
+}

@@ -1,0 +1,48 @@
+@greedy
+@primary
+rule Access
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::data::RelationType {
+	    guard: s.eContainer == actorType and (not s.isQuery)
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Access");
+	
+	    t.name = s.name;
+	    t.isCollection = (s.upper == -1);
+	    t.isAccess = true;
+	    t.memberType = UI!ui::data::MemberType#ACCESS;
+	    t.relationKind = UI!ui::data::RelationKind#STATIC;
+	    t.target = s.target.equivalent("ClassType");
+	    
+	    if (s.isListSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
+	    }
+	    if (s.isCreateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isValidateCreateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isRefreshSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#REFRESH);
+	    }
+	    if (s.isUpdateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#UPDATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isValidateUpdateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_UPDATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isDeleteSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#DELETE);
+	    }
+	
+	    t.isOrderable = s.isOrderSupported();
+	    t.isFilterable = s.isFilterSupported();
+
+	    actorType.equivalent("Actor").relations.add(t);
+	    log.debug("Create relation " + t.name + " in class type: " + t.target.name);
+}

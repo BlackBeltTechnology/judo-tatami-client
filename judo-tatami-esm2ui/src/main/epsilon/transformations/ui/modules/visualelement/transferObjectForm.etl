@@ -1,0 +1,153 @@
+import "../ui/container.etl";
+import "../ui/visualElement.etl";
+
+rule TransferObjectFormPageContainer
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::PageContainer {
+        guard: s.components.size() > 0
+       		and s.eContainer.isGenerated()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormPageContainer");
+    	t.name = s.fqName();
+    	t.label = s.label;
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#FORM;
+	    t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
+		t.templateAction = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
+    	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
+    	t.dataElement = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectFormPageContainer: " + t.name);
+}
+
+@lazy
+rule TransferObjectFormVisualElement
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Flex 
+    extends AbstractContainerVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
+ 		t.name = s.name;
+        log.debug("TransferObjectFormVisualElement: " + t.name);
+}
+
+@lazy
+rule TransferObjectFormButtonGroup
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::ButtonGroup { 
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup";
+	    t.setId(id);
+ 		t.name = s.fqName() + "::PageActions";
+ 		t.label = "Actions";
+ 		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
+ 		t.buttons.add(s.equivalent("TransferObjectFormCreateButton"));
+ 		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
+ 		
+    	// Operation Forms which have this form as input parameter
+    	for (operationForm in s.getAllReferrerOperationFormForForm()) {
+	    	
+	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
+	    	
+	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
+            	id		    	
+	    	);
+	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
+            	discriminatorId			    	
+	    	);
+	    	
+			if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
+					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
+            		id
+				);
+			}
+    		t.buttons.add(operationCallButton);    		
+    	}
+        log.debug("TransferObjectFormButtonGroup: " + t.name);
+}
+
+@lazy
+rule TransferObjectFormCreateActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::CreateActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
+ 		t.name = s.fqName() + "::Create";
+        log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormGetTemplateActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::GetTemplateActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormGetTemplateActionDefinition");
+ 		t.name = s.fqName() + "::GetTemplate";
+		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectFormGetTemplateActionDefinition: " + t.name);
+}
+
+@lazy
+rule TransferObjectFormCreateButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton");
+ 		t.name = s.fqName() + "::Create";
+    	t.label = "Create";
+    	t.buttonStyle = "contained";
+    	t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton/Icon");
+    	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
+        log.debug("TransferObjectFormCreateButton: " + t.name);    
+}
+
+/*
+@lazy
+rule TransferObjectFormSubmitActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::SubmitActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
+ 		t.name = s.fqName() + "::Submit";
+        log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormSubmitButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
+ 		t.name = s.fqName() + "::Submit";
+    	t.label = "Submit";
+    	t.buttonStyle = "contained";
+    	t.createIconForLabeledElement("content-save");
+    	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
+        log.debug("TransferObjectFormSubmitButton: " + t.name);    
+}
+*/
+
+@lazy
+rule TransferObjectFormBackActionDefinition
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::BackActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackActionDefinition");
+ 		t.name = s.fqName() + "::Back";
+        log.debug("TransferObjectFormBackActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectFormBackButton
+    transform s: ESM!esm::ui::TransferObjectForm
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
+ 		t.name = s.fqName() + "::Back";
+    	t.label = "Back";
+    	t.buttonStyle = "text";
+    	t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton/Icon");
+    	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
+        log.debug("TransferObjectFormBackButton: " + t.name);    
+}

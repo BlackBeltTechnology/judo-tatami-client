@@ -1,0 +1,112 @@
+rule OperationFormVisualElement
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+		guard: s.getTransferObjectType().isGenerated()
+		   and s.hasValidParameterPages()
+
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
+	    t.setId(id);
+	    t.setVisualProperties(s);
+	    
+	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
+	    	s.eContainer.uiContainer().buttons.add(t);
+	    } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
+	    	s.eContainer.uiContainer().children.add(t);
+	    } else {
+	    	throw "Cannot find container for " + s.getId();
+	    }
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+
+        t.actionDefinition = s.getActionDefinitionForView(s.getDiscriminator());
+    	        
+		if (not s.hasInputParameter() and s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
+			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
+				actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
+    			id
+			);
+		}
+		
+        log.debug("OperationFormVisualElement: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenOperationInputSelectorActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition");
+ 		t.name = s.fqName() + "::Open::Selector";
+ 		t.selectorFor = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
+        log.debug("OperationFormMappedInputCallSelectorOpenPageActionDefinition: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationFormOpenPageUnmappedInputActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::OpenFormActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition");
+    	t.name = s.fqName() + "::Open::Form";
+        log.debug("OperationFormOpenPageUnmappedInputActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::CallOperationActionDefinition {    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
+    	t.name = s.fqName();
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    var targetClass = s.getTransferObjectType().equivalent("ClassType");
+    	t.`operation` = op.mapOperationType(targetClass);
+        log.debug("OperationFormCallActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormGetTemplateActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::GetTemplateActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition");
+    	t.name = s.fqName() + "::GetTemplate";
+		t.targetType = s.getOperationReference().getMember().input.target.equivalent("ClassType");
+        log.debug("OperationFormGetTemplateActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormCallButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButton");
+	    t.setVisualProperties(s);
+ 		t.name = s.fqName() + "::OperationFormCallButton";
+ 		t.label = "Submit";
+ 		t.buttonStyle = "contained";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        log.debug("OperationFormCallButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule OperationFormCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+   	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallAction");
+ 		t.name = s.fqName() + "::OperationFormCallAction";
+		if (s.hasInputParameter()) {
+			if (s.hasSelectorInput()) {
+				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+			} else {
+				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
+			}
+		} else if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+		}
+                
+        log.debug("OperationFormCallAction: " + t.name);    
+}

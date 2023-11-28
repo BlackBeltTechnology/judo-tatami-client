@@ -1,0 +1,15 @@
+@lazy
+rule TableColumn
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Column {
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableColumn");
+    	t.name = s.name;
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TableColumn/Icon");
+	    
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+}
