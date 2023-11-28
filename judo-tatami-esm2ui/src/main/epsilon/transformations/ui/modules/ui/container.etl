@@ -1,3 +1,13 @@
+@lazy
+rule ContainerVisualElementIcon
+    transform s: ESM!esm::ui::Container
+    to t: UI!ui::Icon {
+    	guard: s.hasIcon()
+    	t.iconName = s.iconName;
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/ContainerVisualElementIcon");
+}
+
 @abstract
 rule AbstractContainerVisualElement
     transform s: ESM!esm::ui::Container
@@ -8,8 +18,8 @@ rule AbstractContainerVisualElement
     } else {
         t.name = s.name;
         t.label = s.getUiLabel();
-        t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/AbstractContainerVisualElement/Icon");
-       
+        // t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/AbstractContainerVisualElement/Icon");  
+        t.icon = s.equivalent("ContainerVisualElementIcon");
         t.col = applicationColumns.asReal();
         t.stretch = UI!ui::Stretch#BOTH;
     }

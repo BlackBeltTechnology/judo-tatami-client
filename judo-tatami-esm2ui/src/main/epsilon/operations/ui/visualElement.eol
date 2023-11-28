@@ -2,7 +2,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     self.name = component.name;
     self.label = component.label;
-    self.createIconForLabeledElement(component.iconName, actorType.name + "/(esm/" + component.getId() + ")/setVisualProperties/Icon");
+    self.icon = self.equivalent("VisualElementIcon");
     self.~pos = component.~pos;
 
     if (component.customImplementation.isDefined()) {
@@ -19,10 +19,6 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
             component.eContainer().isKindOf(ESM!esm::ui::TabBar)) and
         (not self.isLabeled() and not self.hasIcon())) {
             self.label = component.getUiLabel();
-    }
-
-    if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
-        self.createIconForLabeledElement("texture", actorType.name + "/(esm/" + component.getId() + ")/setVisualProperties/IconImage/Icon");        
     }
 
     self.col = component.col.asReal();

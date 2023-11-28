@@ -1,6 +1,5 @@
 import "../ui/visualElement.etl";
 
-@greedy
 rule RelationFeatureForm
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {

@@ -1,5 +1,7 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+import com.fasterxml.jackson.databind.type.ReferenceType;
+
 /*-
  * #%L
  * Judo :: Tatami :: Esm2Ui
@@ -28,14 +30,27 @@ import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.support.EsmModelResourceSupport;
+import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.PageContainer;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.data.ApplicationType;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.DataElement;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
+import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.common.util.ECollections;
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.eclipse.epsilon.emc.emf.EmfModel;
 
@@ -158,6 +173,42 @@ public class Esm2Ui {
                 executionContext.commit();
                 executionContext.close();
             }            
+            
+            WrappedEmfModelContext uiModelContext = wrappedEmfModelContextBuilder()
+                    .log(log)
+                    .name("UIM")
+                    .resource(parameter.uiModel.getResource())
+                    .build();
+
+
+            UiModelResourceSupport uiResource = UiModelResourceSupport.uiModelResourceSupportBuilder()
+            		.resourceSet(parameter.uiModel.getResourceSet())
+            		.uri(parameter.uiModel.getUri()).build();
+
+            
+            for (Application application : uiResource.getStreamOfUiApplication().collect(Collectors.toList())) {            	
+            	ECollections.sort(application.getDataElements(), (p1, p2) -> p1.getName().compareTo(p2.getName()));
+            	ECollections.sort(application.getPages(), (p1, p2) -> p1.getName().compareTo(p2.getName()));
+            	ECollections.sort(application.getPageContainers(), (p1, p2) -> p1.getName().compareTo(p2.getName()));                           	
+            	ECollections.sort(application.getDataElements(), (o1, o2) -> o1.getName().compareTo(o2.getName()));  	
+            	application.getDataElements()
+            		.stream()
+            		.filter(e -> e instanceof DataElement)
+            		.map(e -> (DataElement) e)
+            		.forEach(e -> {
+            	    	if (e instanceof ClassType) {
+            	    		ClassType classType = (ClassType) e;
+            	    		ECollections.sort(classType.getRelations(), (r1, r2) -> r1.getName().compareTo(r2.getName()));
+            	    		ECollections.sort(classType.getAttributes(), (a1, a2) -> a1.getName().compareTo(a2.getName()));
+            	    		ECollections.sort(classType.getOperations(), (o1, o2) -> o1.getName().compareTo(o2.getName()));
+            	    	}    	
+            		});
+
+            	application.getPages()
+        			.stream()
+        			.forEach(p -> ECollections.sort(p.getActions(), (a1, a2) -> a1.getName().compareTo(a2.getName())));            		
+            }
+            		
         } finally {
             if (loggerToBeClosed.get()) {
                 try {
@@ -171,8 +222,9 @@ public class Esm2Ui {
             }
         }
 
-        final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
-
+        // final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
+        
+        
         /*
         StreamSupport.stream(contents.spliterator(), false)
                 .filter(e -> NamedElement.class.isAssignableFrom(e.getClass())).map(e -> (NamedElement) e)
@@ -212,5 +264,15 @@ public class Esm2Ui {
         }
         return uiRoot;
     }
+
+    public static void sortDataElements(DataElement dataElement) {
+    	if (dataElement instanceof ClassType) {
+    		ClassType classType = (ClassType) dataElement;
+    		ECollections.sort(classType.getRelations(), (r1, r2) -> r1.getName().compareTo(r2.getName()));
+    		ECollections.sort(classType.getAttributes(), (a1, a2) -> a1.getName().compareTo(a2.getName()));
+    		ECollections.sort(classType.getOperations(), (o1, o2) -> o1.getName().compareTo(o2.getName()));
+    	}    	
+    }
+
 
 }

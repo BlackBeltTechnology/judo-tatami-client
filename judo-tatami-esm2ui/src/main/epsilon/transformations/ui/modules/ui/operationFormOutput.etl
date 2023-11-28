@@ -1,4 +1,3 @@
-@greedy
 rule OperationOutputPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {

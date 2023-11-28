@@ -1,4 +1,3 @@
-@greedy
 rule AccessFormPageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
@@ -28,7 +27,6 @@ rule AccessFormPageDefinition
 }
 
 @lazy
-@greedy
 rule AccessFormCreateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -40,7 +38,6 @@ rule AccessFormCreateAction
 }
 
 @lazy
-@greedy
 rule AccessFormGetTemplateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -51,7 +48,6 @@ rule AccessFormGetTemplateAction
 }
 
 @lazy
-@greedy
 rule AccessFormBackAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -63,59 +59,4 @@ rule AccessFormBackAction
 }
 
 
-/*
 
-@lazy
-@greedy
-rule TransferObjectFormSubmitActionDefinition
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::SubmitActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-        guard: s.components.size() > 0
-       		and actorType.getTransferObjects().includes(s.eContainer)
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
- 		t.name = s.fqName() + "::Submit";
-        log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TransferObjectFormSubmitButton
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
- 		t.name = s.fqName() + "::Submit";
-    	t.label = "Submit";
-    	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("content-save");
-    	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");
-        log.debug("TransferObjectFormSubmitButton: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TransferObjectFormBackActionDefinition
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::BackActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackActionDefinition");
- 		t.name = s.fqName() + "::Back";
-        log.debug("TransferObjectFormBackActionDefinition: " + t.name);    
-}
-
-@lazy
-@greedy
-rule TransferObjectFormBackButton
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton");
- 		t.name = s.fqName() + "::Back";
-    	t.label = "Back";
-    	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("arrow-left");
-    	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
-        log.debug("TransferObjectFormBackButton: " + t.name);    
-}
-*/

@@ -4,7 +4,7 @@ rule TabularTable
     to t: UI!ui::Table {
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
-    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/Icon");
+    	// t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/Icon");
     	t.sourceId = s.getID();
         t.row = 12d;
 	    if (s.rowsPerPage.isDefined()) {
@@ -29,7 +29,7 @@ rule TabularLink
     to t:  UI!ui::Link {
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
-    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularLink/Icon");
+    	// t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularLink/Icon");
     	t.sourceId = s.getID();
         t.row = 12d;
         t.~pos = s.~pos;

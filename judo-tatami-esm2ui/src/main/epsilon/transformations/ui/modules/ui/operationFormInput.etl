@@ -44,7 +44,6 @@ rule OperationUnmappedInputBackAction
 }
 
 @lazy
-@greedy
 rule OperationUnmappedGetTemplateAction
 	transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
@@ -62,7 +61,6 @@ rule OperationUnmappedGetTemplateAction
 }
 
 @lazy
-@greedy
 rule OperationUnmappedCallOperationAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {

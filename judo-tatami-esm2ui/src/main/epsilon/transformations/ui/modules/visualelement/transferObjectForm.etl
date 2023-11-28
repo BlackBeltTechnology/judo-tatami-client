@@ -89,6 +89,15 @@ rule TransferObjectFormGetTemplateActionDefinition
 }
 
 @lazy
+rule TransferObjectFormCreateButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "content-save";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButtonIcon");
+}
+
+@lazy
 rule TransferObjectFormCreateButton
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::Button 
@@ -97,36 +106,12 @@ rule TransferObjectFormCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton/Icon");
+    	// t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton/Icon");
+    	t.icon = s.equivalent("TransferObjectFormCreateButtonIcon");    	
+    	
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
         log.debug("TransferObjectFormCreateButton: " + t.name);    
 }
-
-/*
-@lazy
-rule TransferObjectFormSubmitActionDefinition
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::SubmitActionDefinition 
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitActionDefinition");
- 		t.name = s.fqName() + "::Submit";
-        log.debug("TransferObjectFormSubmitActionDefinition: " + t.name);    
-}
-
-@lazy
-rule TransferObjectFormSubmitButton
-    transform s: ESM!esm::ui::TransferObjectForm
-    to t: UI!ui::Button 
-    extends AbstractVisualElement {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormSubmitButton");
- 		t.name = s.fqName() + "::Submit";
-    	t.label = "Submit";
-    	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("content-save");
-    	t.actionDefinition = s.equivalent("TransferObjectFormSubmitActionDefinition");    	 	
-        log.debug("TransferObjectFormSubmitButton: " + t.name);    
-}
-*/
 
 @lazy
 rule TransferObjectFormBackActionDefinition
@@ -139,6 +124,15 @@ rule TransferObjectFormBackActionDefinition
 }
 
 @lazy
+rule TransferObjectFormBackButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "arrow-left";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButtonIcon");
+}
+
+@lazy
 rule TransferObjectFormBackButton
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::Button 
@@ -147,7 +141,8 @@ rule TransferObjectFormBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton/Icon");
+    	// t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton/Icon");
+    	t.icon = s.equivalent("TransferObjectFormBackButtonIcon");    	    	
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("TransferObjectFormBackButton: " + t.name);    
 }

@@ -1,4 +1,3 @@
-@greedy
 rule RelationFeatureView
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
@@ -49,7 +48,6 @@ rule RelationFeatureView
 }
 
 @lazy
-@greedy
 rule RelationFeatureViewBackAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -61,7 +59,6 @@ rule RelationFeatureViewBackAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureViewRefreshAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -73,7 +70,6 @@ rule RelationFeatureViewRefreshAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureViewUpdateAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -85,7 +81,6 @@ rule RelationFeatureViewUpdateAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureViewCancelAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -97,7 +92,6 @@ rule RelationFeatureViewCancelAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureViewDeleteAction
     transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {

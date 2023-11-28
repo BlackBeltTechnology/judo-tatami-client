@@ -1,4 +1,3 @@
-@greedy
 rule AccessViewPageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {

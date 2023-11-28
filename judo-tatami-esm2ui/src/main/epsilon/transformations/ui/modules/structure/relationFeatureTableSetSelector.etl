@@ -1,5 +1,4 @@
 @lazy
-@greedy
 rule RelationFeatureTableSetSelectorPageDefinition
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::PageDefinition {
@@ -24,7 +23,6 @@ rule RelationFeatureTableSetSelectorPageDefinition
 }
 
 @lazy
-@greedy
 rule RelationFeatureTableSetSelectorSetAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -36,7 +34,6 @@ rule RelationFeatureTableSetSelectorSetAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureTableSetSelectorBackAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -48,7 +45,6 @@ rule RelationFeatureTableSetSelectorBackAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureTableSetSelectorTableRangeAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
@@ -61,7 +57,6 @@ rule RelationFeatureTableSetSelectorTableRangeAction
 }
 
 @lazy
-@greedy
 rule RelationFeatureTableSetSelectorTableFilterAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {

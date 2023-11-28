@@ -1,4 +1,3 @@
-@greedy
 rule AccessTablePageDefinition
 	transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::PageDefinition {
@@ -60,7 +59,6 @@ rule AccessTablePageDefinition
 }
 
 @lazy
-@greedy
 rule AccessTableTableFilterAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -72,7 +70,6 @@ rule AccessTableTableFilterAction
 }
 
 @lazy
-@greedy
 rule AccessTableTableRefreshAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -84,7 +81,6 @@ rule AccessTableTableRefreshAction
 }
 
 @lazy
-@greedy
 rule AccessTableCreateAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -97,7 +93,6 @@ rule AccessTableCreateAction
 }
 
 @lazy
-@greedy
 rule AccessTableRowViewAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -110,7 +105,6 @@ rule AccessTableRowViewAction
 }
 
 @lazy
-@greedy
 rule AccessTableRowDeleteAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
@@ -122,7 +116,6 @@ rule AccessTableRowDeleteAction
 }
 
 @lazy
-@greedy
 rule AccessTableBulkDeleteAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
