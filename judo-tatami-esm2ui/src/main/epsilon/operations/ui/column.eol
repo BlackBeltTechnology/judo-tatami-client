@@ -1,6 +1,7 @@
-operation UI!ui::Column createFilter(id : String) : UI!ui::Filter {
+// id : String
+operation UI!ui::Column createFilter() : UI!ui::Filter {
     var filter = new UI!ui::Filter();
-	filter.setId(id + "/createFilter");
+	//filter.setId(id + "/createFilter");
     filter.name = self.name.anchor("Filter");
     filter.sourceId = self.sourceId;
     filter.attributeType = self.attributeType;

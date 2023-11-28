@@ -324,7 +324,7 @@ rule OperationFormMappedInputCallOperationSelectorTableRefreshButton
     	t.label = "Refresh";
     	t.buttonStyle = "text";
     	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableRefreshButton/Icon");
-    	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshButton");
+    	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshButtonIcon");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshButton: " + t.name);    
 }

@@ -2,7 +2,6 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     self.name = component.name;
     self.label = component.label;
-    self.icon = self.equivalent("VisualElementIcon");
     self.~pos = component.~pos;
 
     if (component.customImplementation.isDefined()) {
@@ -21,6 +20,12 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
             self.label = component.getUiLabel();
     }
 
+    if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
+        self.createIconForLabeledElement("texture", actorType.name + "/(esm/" + component.getId() + ")/setVisualProperties/IconImage/Icon");        
+    } else {
+	    self.icon = self.equivalent("VisualElementIcon");
+    }
+    
     self.col = component.col.asReal();
     self.row = component.row.asReal();
 
