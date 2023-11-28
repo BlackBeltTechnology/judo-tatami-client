@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReportPredicate;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork;
+import hu.blackbelt.judo.tatami.ui.validation.UiValidationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.NoOpWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import hu.blackbelt.judo.tatami.core.workflow.work.Work;
@@ -118,4 +119,17 @@ public class WorkflowHelper {
                 .otherwise(new NoOpWork())
                 .build();
     }
+
+
+    public Work createUiValidateWork() {
+        return aNewConditionalFlow()
+                .named("Conditional when Psm model exists then Execute PsmValidation")
+                .execute(new CheckWork(() -> transformationContext.transformationContextVerifier.verifyClassPresent(UiModel.class), "Verify UI model is presented"))
+                .when(WorkReportPredicate.COMPLETED)
+                .then(
+                        new UiValidationWork(transformationContext).withMetricsCollector(workflowMetrics))
+                .otherwise(new NoOpWork())
+                .build();
+    }
+
 }

@@ -1,8 +1,8 @@
 rule NavigationController
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::NavigationController {
-        guard: s.kind = ESM!esm::accesspoint::ActorKind#HUMAN
-
+        guard: s == actorType 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NavigationController");
         log.debug("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
 }
@@ -11,13 +11,16 @@ rule NavigationController
 rule AccessMenuNavigationItem
     transform s: ESM!esm::ui::MenuItemAccess
     to t : UI!ui::NavigationItem {
-        guard: not s.hidden
+        guard: not s.hidden and s.eContainer == actorType
 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItem");
         log.debug("Create Access Navigation: " + s.access.fqName() );
 
         t.name = s.access.fqName().anchor("NavigationItem");
         t.label = s.label;
-        t.createIconForLabeledElement(s.iconName);
+        if (s.iconName.isDefined() and s.iconName.trim().length > 0) {
+	        t.icon = s.equivalent("VisualElementIcon");
+        }
 
         if (s.hiddenBy.isDefined()) {
             t.hiddenBy = s.hiddenBy.name;
@@ -41,35 +44,42 @@ rule AccessMenuNavigationItemTable
     transform s: ESM!esm::ui::MenuItemAccess
     to t : UI!ui::NavigationItem
         extends AccessMenuNavigationItem {
-        guard: s.access.target.isTableDefined() and s.access.upper <> 1
+        guard: s.eContainer == actorType and s.access.target.isTableDefined() and s.access.upper <> 1
 
-        var application = s.access.eContainer.equivalent("Application");
-        t.target = s.access.mapTablePage(application, s.access.target);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemTable");
+
+		t.target = s.access.equivalent("AccessTablePageDefinition");
 }
 
 rule AccessMenuNavigationItemView
     transform s: ESM!esm::ui::MenuItemAccess
     to t : UI!ui::NavigationItem
         extends AccessMenuNavigationItem {
-        guard: s.access.target.view.isDefined() and s.access.upper == 1
+        guard: s.access.target.isViewDefined() and s.access.upper == 1
 
-        var application = s.access.eContainer.equivalent("Application");
-        t.target = s.access.mapViewPage(application, s.access.target);
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessMenuNavigationItemView");
+
+		t.target = s.access.equivalent("AccessViewPageDefinition");
 }
 
 rule MenuItemGroup
     transform s: ESM!esm::ui::MenuItemGroup
     to t : UI!ui::NavigationItem {
+        guard: s.eContainer == actorType
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroup");
+
         log.debug("Create Navigation Group: " + s.name );
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
         t.label = s.label;
-        t.createIconForLabeledElement(s.iconName);
+        t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroup/Icon");
+        
 
         if (s.hiddenBy.isDefined()) {
             t.hiddenBy = s.hiddenBy.name;
         }
 
-       //navigation item must have a label or an icon
+        //navigation item must have a label or an icon
         if (not t.isLabeled() and not t.hasIcon()) {
             t.label = s.getUiLabel();
         }

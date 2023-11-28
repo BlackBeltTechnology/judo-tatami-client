@@ -13,7 +13,7 @@ operation UI!ui::Column createFilter() : UI!ui::Filter {
     filter.enabledBy = self.enabledBy;
 
     if (self.icon.isDefined()) {
-        filter.createIconForLabeledElement(self.icon.name);
+        filter.createIconForLabeledElement(self.icon.name, "(" + self.getId() + ")/Icon");
     }
 
     return filter;

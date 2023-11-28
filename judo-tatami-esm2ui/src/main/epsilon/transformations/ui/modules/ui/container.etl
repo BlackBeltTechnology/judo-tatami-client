@@ -1,0 +1,62 @@
+@abstract
+rule AbstractContainerVisualElement
+    transform s: ESM!esm::ui::Container
+    to t: UI!ui::Flex {
+
+    if (s.isKindOf(ESM!esm::ui::Component)) {
+        t.setVisualProperties(s);
+    } else {
+        t.name = s.name;
+        t.label = s.getUiLabel();
+        t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/AbstractContainerVisualElement/Icon");
+       
+        t.col = applicationColumns.asReal();
+        t.stretch = UI!ui::Stretch#BOTH;
+    }
+    t.name = s.name;
+
+    t.sourceId = s.getID();
+
+    if (s.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL) {
+        t.direction = UI!Axis#HORIZONTAL;
+    }
+    if (s.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL) {
+        t.direction = UI!Axis#VERTICAL;
+    }
+
+    if (s.getEffectiveJustify() == ESM!esm::ui::Justify#START) {
+        t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+    } else if (s.getEffectiveJustify() == ESM!esm::ui::Justify#END) {
+        t.mainAxisAlignment = UI!ui::MainAxisAlignment#END;
+    } else if (s.getEffectiveJustify() == ESM!esm::ui::Justify#SPACE_AROUND) {
+        t.mainAxisAlignment = UI!ui::MainAxisAlignment#SPACEAROUND;
+    } else if (s.getEffectiveJustify() == ESM!esm::ui::Justify#SPACE_BETWEEN) {
+        t.mainAxisAlignment = UI!ui::MainAxisAlignment#SPACEBETWEEN;
+    } else {
+        t.mainAxisAlignment = UI!ui::MainAxisAlignment#CENTER;
+    }
+
+    if (s.getEffectiveAlign() == ESM!esm::ui::Align#END) {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#END;
+    } else if (s.getEffectiveAlign() == ESM!esm::ui::Align#STRETCH) {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
+    } else if (s.getEffectiveAlign() == ESM!esm::ui::Align#CENTER) {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+    } else {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+    }
+
+    if (s.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL and not s.components.isEmpty() and s.components.forAll(c | c.isVerticalGrow())) {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
+    }
+    if (s.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and not s.components.isEmpty() and s.components.forAll(c | c.isHorizontalGrow())) {
+        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
+    }
+    if (t.~pos.isUndefined()) {
+        t.~pos = 0;
+    }
+	if (s.frame) {
+		t.frame = new UI!ui::Frame();
+	}
+}
+

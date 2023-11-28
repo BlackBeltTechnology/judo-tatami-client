@@ -1,10 +1,36 @@
+@cached
 operation ESM!esm::structure::Class fqName() : String {
-    return esmUtils.getNamespaceElementFQName(self);
+    return self.namespaceElementFqName();
+}
+
+@cached
+operation ESM!esm::structure::Class isRefreshSupported() : Boolean {
+    return esmUtils.isRefreshSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isUpdateSupported() : Boolean {
+    return esmUtils.isUpdateSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isDeleteSupported() : Boolean {
+    return esmUtils.isDeleteSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isValidateUpdateSupported() : Boolean {
+    return esmUtils.isValidateUpdateSupported(self);
+}
+
+@cached
+operation ESM!esm::structure::Class isGetTemplateSupported() : Boolean {
+    return esmUtils.isGetTemplateSupported(self);
 }
 
 @cached
 operation ESM!esm::structure::Class getExposedTransferObjects() : Set {
-    return self.getExposedRelations.collect(r | r.target).asSet();
+    return self.getExposedRelations().collect(r | r.eContainer).asSet();
 }
 
 @cached
@@ -33,94 +59,60 @@ operation ESM!esm::structure::Class collectExposedRelations(collected : Set) : S
     return collected;
 }
 
+
+operation ESM!esm::structure::Class collectExposed(collectedRelations : Set, collectedTransferObjects : Set, collectedOperations : Set) {
+
+	if (collectedTransferObjects.includes(self)) {
+		return;
+	}
+	collectedTransferObjects.add(self);
+
+    var relations = self.getAllRelations().select(r | not r.isQuery);
+    var operations = self.getAllOperations().select(op | not op.hasQueryParameters());
+
+    relations.addAll(operations
+        .select(o | o.input.isDefined())
+        .collect(o | o.input.target)
+        .collect(i | i.getAllRelations().select(r | not r.isQuery)).flatten());
+    relations.addAll(operations
+        .select(o | o.output.isDefined())
+        .collect(o | o.output.target)
+        .collect(o | o.getAllRelations().select(r | not r.isQuery)).flatten());
+
+	
+	var transfers = new Set();
+	transfers.addAll(relations.collect(r | r.target));
+	transfers.addAll(operations.select(o | o.input.isDefined()).collect(o | o.input.target));
+	transfers.addAll(operations.select(o | o.output.isDefined()).collect(o | o.output.target));
+	transfers.addAll(transfers.asSet().collect(t | t.getGeneralizations()).flatten().collect(g | g.target));	
+	transfers.addAll(operations
+	        .collect(o | o.faults).flatten()
+	        .collect(f | f.target));
+
+    for (transfer in transfers) {
+        if (not collectedTransferObjects.includes(transfer)) {
+	        transfer.collectExposed(collectedRelations, collectedTransferObjects, collectedOperations);
+        }
+    }
+    collectedRelations.addAll(relations);
+	collectedTransferObjects.addAll(transfers);
+ 	collectedOperations.addAll(operations);
+    
+}
+
 @cached
-operation ESM!esm::structure::Class getExposedOperations() : Set {
-    var ret = new Set();
-    for (cl in self.getExposedTransferObjects()) {
-        ret.addAll(cl.operations.select(op | not op.hasQueryParameters()));
-    }
-    return ret;
-}
-
-operation ESM!esm::structure::Class createClassType(application : UI!ui::Application) : UI!ui::data::ClassType {
-    var clazz = new UI!ui::data::ClassType();
-
-    clazz.~application = application;
-    clazz.~originalClass = self;
-
-    clazz.name = self.fqName();
-    clazz.transferObjectTypeName = self.transferObjectTypeName();
-    clazz.simpleName = self.name;
-    clazz.setPackageNameTokens(self);
-
-    clazz.isMapped = self.isMapped();
-    clazz.isOptional = self.isMapped();
-
-    if (esmUtils.isRefreshSupported(self)) {
-        clazz.behaviours.add(UI!ui::data::ClassBehaviourType#REFRESH);
-    }
-    if (esmUtils.isUpdateSupported(self)) {
-        clazz.behaviours.add(UI!ui::data::ClassBehaviourType#UPDATE);
-        clazz.isForCreateOrUpdateType = true;
-    }
-    if (esmUtils.isValidateUpdateSupported(self)) {
-        clazz.behaviours.add(UI!ui::data::ClassBehaviourType#VALIDATE_UPDATE);
-        clazz.isForCreateOrUpdateType = true;
-    }
-
-    if (esmUtils.isDeleteSupported(self)) {
-        clazz.behaviours.add(UI!ui::data::ClassBehaviourType#DELETE);
-    }
-
-    if (esmUtils.isGetTemplateSupported(self)) {
-        clazz.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
-        clazz.isOptional = true;
-    }
-
-    application.dataElements.add(clazz);
-    clazz.isPrincipal = self.actorType.isDefined() and self.actorType == application.~originalActorType;
-
-    for (attribute in self.getAllAttributes()) {
-        if (not attribute.isQuery) {
-            attribute.mapAttributeType(application, clazz);
-        }
-    }
-
-    for (relation in self.getAllRelations()) {
-        if (not relation.isQuery) {
-            relation.createRelationTypeForClass(application, clazz);
-        }
-    }
-
-    for (op in esmUtils.getAllOperations(self)) {
-        if (not op.hasQueryParameters()) {
-            op.createOperationTypeForClass(application, clazz);
-        }
-    }
-
-    log.debug("Create class type: " + clazz.name);
-    return clazz;
-}
-
-operation ESM!esm::structure::Class mapClassType(application : UI!ui::Application) : UI!ui::data::ClassType {
-    var clazz = application.dataElements.selectOne(r | r.name = self.fqName());
-    if (clazz.isUndefined()) {
-        clazz = self.createClassType(application);
-    }
-    return clazz;
-}
-
 operation ESM!esm::structure::Class transferObjectTypeName() : String {
     if (self.isKindOf(ESM!esm::structure::EntityType)) {
-        var fqName = esmUtils.getNamespaceElementFQName(self);
-        var splitAtFirstSeparator = fqName.split("::", 2);
-        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "_default_transferobjecttypes" + "::";
-        return defaultPackageName + splitAtFirstSeparator.get(1);
+        var fqName = self.namespaceElementFqName();
+//        var splitAtFirstSeparator = fqName.split("::", 2);
+//        var defaultPackageName = splitAtFirstSeparator.get(0) + "::" + "default_transferobjecttypes" + "::";
+//        return defaultPackageName + splitAtFirstSeparator.get(1);
+		return "_default_transferobjecttypes::" + fqName;	
     }
-
-    return esmUtils.getNamespaceElementFQName(self);
+    return self.namespaceElementFqName();
 }
 
+@cached
 operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
 
     var references : Set = ESM!esm::structure::RelationFeature.all()
@@ -130,13 +122,13 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
         .select(r | not r.isQuery);
     var behaviours : Set = new Set;
     for (ref in references) {
-        if (esmUtils.isListSupported(ref)) {
+        if (ref.isListSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
         }
-        if (esmUtils.isCreateSupported(ref)) {
+        if (ref.isCreateSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
         }
-        if (esmUtils.isValidateCreateSupported(ref)) {
+        if (ref.isValidateCreateSupported()) {
             behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
         }
         if (ref.isRefreshSupported()) {
@@ -153,19 +145,19 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
         }
 
         if (ref.isKindOf(ESM!esm::structure::RelationFeature)) {
-            if (esmUtils.isSetReferenceSupported(ref)) {
+            if (ref.isSetSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#SET);
             }
-            if (esmUtils.isUnsetReferenceSupported(ref)) {
+            if (ref.isUnsetSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#UNSET);
             }
-            if (esmUtils.isAddReferenceSupported(ref)) {
+            if (ref.isAddSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#ADD);
             }
-            if (esmUtils.isRemoveReferenceSupported(ref)) {
+            if (ref.isRemoveSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#REMOVE);
             }
-            if (esmUtils.isGetRangeSupported(ref)) {
+            if (ref.isGetRangeSupported()) {
                 behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
             }
         }
@@ -174,9 +166,21 @@ operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
     return behaviours;
 }
 
+@cached
 operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {
     return self.table.isDefined() and self.table.columns.select(c | not c.isQueryComponent()).size() > 0;
 }
+
+@cached
+operation ESM!esm::structure::TransferObjectType isFormDefined() : Boolean {
+    return self.form.isDefined() and self.form.components.size() > 0;
+}
+
+@cached
+operation ESM!esm::structure::TransferObjectType isViewDefined() : Boolean {
+    return self.view.isDefined() and self.view.components.size() > 0;
+}
+
 
 operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structure::TransferObjectType) {
     var container = source.eContainer();
@@ -186,3 +190,33 @@ operation UI!ui::data::ClassType setPackageNameTokens(source : ESM!esm::structur
     }
 }
 
+@cached
+operation ESM!esm::structure::TransferObjectType isGenerated() : Boolean {
+	return actorType.getTransferObjects().includes(self);
+}
+
+operation ESM!esm::structure::TransferObjectType addMissedInheritedElements() {
+	var t = self.equivalent("ClassType");
+	var s = self;
+
+	var inheritedAttributes = s.getAllAttributes().select(a | not a.isQuery).excludingAll(s.attributes);		
+	for (attribute in inheritedAttributes) {
+		if (not t.attributes.exists(a | a.name == attribute.name)) {
+			t.attributes.add(attribute.mapAttributeType(t));
+		}
+	}
+
+	var inheritedRelations = s.getAllRelations().select(r | not r.isQuery).excludingAll(s.relations);		
+    for (relation in inheritedRelations) {
+		if (not t.relations.exists(r | r.name == relation.name)) {
+			t.relations.add(relation.mapRelationType(t));
+		}
+	}
+
+	var inheritedOperations = s.getAllOperations().select(o | not o.hasQueryParameters()).excludingAll(s.operations);		
+    for (op in inheritedOperations) {
+		if (not t.operations.exists(o | o.name == op.name)) {
+			t.operations.add(op.mapOperationType(t));
+		}
+	}
+}

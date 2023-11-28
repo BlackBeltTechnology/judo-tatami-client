@@ -1,0 +1,232 @@
+@greedy
+rule RelationFeatureTablePageDefinition
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+        guard: s.eContainer != actorType 
+			and not s.isQuery
+        	and s.target.isTableDefined() 
+        	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
+        	and s.upper == -1
+        	and s.eContainer.isGenerated()
+        	
+    	var id = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable";
+        t.setId(id);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("RelationTablePage");
+	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
+	    // t.dataElement = s.equivalent("RelationType");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+
+        t.actions.add(s.equivalent("RelationFeatureTableBackAction"));
+    	t.actions.add(s.equivalent("RelationFeatureTableRowViewAction"));
+		t.actions.add(s.equivalent("RelationFeatureTableTableFilterAction"));
+
+    	if (s.isRefreshSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableTableRefreshAction"));
+    	}
+    	if (s.isCreateSupported() and s.target.isFormDefined()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
+    	}
+    	if (s.isSetSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
+    	}
+	    if (s.isAddSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
+	    }
+	    if (s.isRemoveSupported()) {
+            t.actions.add(s.equivalent("RelationFeatureTableRowRemoveAction"));
+            t.actions.add(s.equivalent("RelationFeatureTableBulkRemoveAction"));
+        }
+    	if (s.isDeleteSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureTableRowDeleteAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureTableBulkDeleteAction"));
+    	}
+    	    	
+    	if (s.target.isViewDefined()) {
+	    	var targetView = s.target.view;
+	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
+	    	
+	    	// Single calls as row opereration call
+            for (operationForm in targetView.getAllOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
+	            	id
+		    	);
+		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
+        		t.actions.add(operationCallAction);
+            }
+
+            // All operations without input / output parameter have to mapped to table
+	        for (operationForm in targetView.getBulkOperationForms()) {
+		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
+	            	id
+		    	);
+		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
+	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 
+	            	discriminatorId
+            	);
+		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
+        		t.actions.add(operationCallAction);
+            }
+    	}
+
+        log.debug("Created RelationFeatureTable [" + t.name + "]");
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBackAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
+        log.debug("RelationFeatureTableBackAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableTableFilterAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
+        log.debug("RelationFeatureTableTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableTableRefreshAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableTableRefreshAction");
+ 		t.name = s.fqName() + "::Table::Refresh";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
+        log.debug("RelationFeatureTableTableRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableCreateAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
+ 		t.name = s.fqName() + "::Create::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
+		t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        log.debug("RelationFeatureTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableClearAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableClearAction");
+ 		t.name = s.fqName() + "::Clear";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableClearActionDefinition");
+        log.debug("RelationFeatureTableClearAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableRowViewAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowViewAction");
+ 		t.name = s.fqName() + "::View";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowViewActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureView");
+        log.debug("RelationFeatureTableRowViewAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableRowRemoveAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowRemoveAction");
+ 		t.name = s.fqName() + "::Remove";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowRemoveActionDefinition");
+        log.debug("RelationFeatureTableRowRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBulkRemoveAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBulkRemoveAction");
+ 		t.name = s.fqName() + "::BulkRemove";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkRemoveActionDefinition");
+        log.debug("RelationFeatureTableBulkRemoveAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableRowDeleteAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowDeleteAction");
+ 		t.name = s.fqName() + "::Delete";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
+        log.debug("RelationFeatureTableRowDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableBulkDeleteAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBulkDeleteAction");
+ 		t.name = s.fqName() + "::BulkDelete";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
+        log.debug("RelationFeatureTableBulkDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorOpenPageAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorOpenPageAction");
+ 		t.name = s.fqName() + "::Add::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureTableAddSelectorPageDefinition");     
+        log.debug("RelationFeatureTableAddSelectorOpenPageAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableSetSelectorOpenPageAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorOpenPageAction");
+ 		t.name = s.fqName() + "::Set::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureTableSetSelectorPageDefinition");     
+        log.debug("RelationFeatureTableSetSelectorOpenPageAction: " + t.name);
+}
