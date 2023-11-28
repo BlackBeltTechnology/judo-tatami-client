@@ -1,0 +1,112 @@
+rule OperationOutputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.hasValidParameterPages()
+				and s.hasOutputParameter()
+
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.getRoot().fqName() + "::" + op.name.anchor("Output::View");	    
+	    
+	    t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer");
+	    t.dataElement = uiOp.output;
+
+        if (op.output.target.view.openInDialog or not op.output.target.isMapped()) {
+            t.openInDialog = true;
+        }
+
+	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
+	    
+	    var id = actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition";
+	    t.setId(id);
+
+        if (op.output.target.isRefreshSupported()) {
+            t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
+        }
+
+    	// t.actions.add(s.equivalent("OperationFormOutputBackAction"));
+    	if (op.output.target.isUpdateSupported()) {
+	        t.actions.add(s.equivalent("OperationFormOutputCancelAction"));
+	        t.actions.add(s.equivalent("OperationFormOutputUpdateAction"));
+    	}
+    	if (op.output.target.isDeleteSupported()) {
+	        t.actions.add(s.equivalent("OperationFormOutputDeleteAction"));
+    	}
+    	var targetView = s.getOperationReference().getMember().output.target.view;
+
+        for (operationForm in targetView.getAllOperationForms()) {
+	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
+            	id			    	
+	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
+	        operationCallAction.ownerDataElement = uiOp;
+	        operationCallAction.targetDataElement = uiOp;    		        
+    		t.actions.add(operationCallAction);
+        }
+        for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(uiOp));
+        }
+        
+        log.debug("Created OperationOutputPageDefinition [" + t.name + "]");
+}
+ 
+@lazy
+rule OperationFormOutputViewBackAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputViewBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition");
+        log.debug("OperationFormOutputViewBackAction: " + t.name);    
+}
+
+@lazy
+rule OperationFormOutputRefreshAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputRefreshAction");
+ 		t.name = s.fqName() + "::Refresh";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
+        log.debug("OperationFormOutputRefreshAction: " + t.name);    
+}
+
+@lazy
+rule OperationFormOutputUpdateAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputUpdateAction");
+ 		t.name = s.fqName() + "::Update";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
+        log.debug("OperationFormOutputUpdateAction: " + t.name);    
+}
+
+@lazy
+rule OperationFormOutputCancelAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("OperationFormOutputCancelAction: " + t.name);
+}
+
+@lazy
+rule OperationFormOutputDeleteAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputDeleteAction");
+ 		t.name = s.fqName() + "::Delete";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
+        log.debug("OperationFormOutputDeleteAction: " + t.name);    
+}

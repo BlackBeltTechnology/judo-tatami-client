@@ -1,0 +1,10 @@
+@cached
+operation ESM!esm::namespace::NamespaceElement namespaceElementFqName() : String {
+    var fqName = self.name;
+    var container = self.eContainer;
+    while (container.isTypeOf(ESM!esm::namespace::Package)) {
+        fqName = container.getName() + "::" + fqName;
+        container = container.eContainer;
+    }
+    return fqName;
+}

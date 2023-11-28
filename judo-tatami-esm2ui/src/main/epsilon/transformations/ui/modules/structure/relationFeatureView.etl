@@ -1,0 +1,110 @@
+@greedy
+rule RelationFeatureView
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::PageDefinition {
+        guard: s.eContainer != actorType
+			and not s.isQuery
+        	and s.target.isViewDefined()
+        	and s.eContainer.isGenerated()
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("RelationViewPage");
+	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
+        t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+        var id = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView"; 
+	    t.setId(id);
+	    t.openInDialog = s.target.view.openInDialog;
+	    t.dialogSize = s.target.view?.dialogSize?.asUiDialogSize();
+        
+    	t.actions.add(s.equivalent("RelationFeatureViewBackAction"));
+		if (s.isRefreshSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureViewRefreshAction"));
+		}
+    	if (s.isUpdateSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureViewCancelAction"));
+	    	t.actions.add(s.equivalent("RelationFeatureViewUpdateAction"));
+    	}
+    	if (s.isDeleteSupported()) {
+	    	t.actions.add(s.equivalent("RelationFeatureViewDeleteAction"));
+    	}
+    	var targetView = s.target.view;
+
+        for (operationForm in targetView.getAllOperationForms()) {
+	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
+            	id			    	
+	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
+	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
+	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
+    		t.actions.add(operationCallAction);
+        }
+
+        for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.eContainer.equivalent("ClassType")));
+        }
+
+        log.debug("Created RelationFeatureView [" + t.name + "]");	    
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewBackAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
+        log.debug("RelationFeatureViewBackAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewRefreshAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewRefreshAction");
+ 		t.name = s.fqName() + "::Refresh";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
+        log.debug("RelationFeatureViewRefreshAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewUpdateAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewUpdateAction");
+ 		t.name = s.fqName() + "::Update";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
+        log.debug("RelationFeatureViewUpdateAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewCancelAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("RelationFeatureViewCancelAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureViewDeleteAction
+    transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewDeleteAction");
+ 		t.name = s.fqName() + "::Delete";
+        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
+        log.debug("RelationFeatureViewDeleteAction: " + t.name);    
+}
+

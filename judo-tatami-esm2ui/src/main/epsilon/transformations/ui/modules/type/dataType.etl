@@ -1,0 +1,7 @@
+@abstract
+rule DataType
+    transform s: ESM!esm::type::DataType
+    to t: UI!ui::data::DataType {
+	    t.name = s.fqName();
+	    actorType.equivalent("Application").dataTypes.add(t);
+}
