@@ -80,7 +80,7 @@ rule EnumerationTypeRadio
 	            t.options.add(opt);
 	        }
 		    if (t.isLabeled() or t.hasIcon()) {
-		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio"));
 		    } else {
 		    	s.eContainer.uiContainer().children.add(t);
 		    }

@@ -5,8 +5,8 @@ operation UI!ui::LabeledElement createIconForLabeledElement(iconName : String, i
         if (self.name.isDefined()) {
 	        icon.name = self.name.anchor("Icon");
         }
-        icon.setId(id);
         self.icon = icon;
+        icon.setId(id);
     }
 }
 
@@ -17,5 +17,5 @@ operation UI!ui::LabeledElement isLabeled() : Boolean {
 
 @cached
 operation UI!ui::LabeledElement hasIcon() : Boolean {
-    return self.icon.isDefined();
+    return self.iconName.isDefined() and self.iconName().trim().length > 0;
 }

@@ -4,7 +4,7 @@ rule DividerVisualElement
         guard: s.getTransferObjectType().isGenerated()
         t.~pos = s.~pos;
 	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement"));
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }

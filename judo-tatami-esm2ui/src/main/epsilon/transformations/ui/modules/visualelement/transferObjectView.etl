@@ -70,13 +70,30 @@ rule TransferObjectViewBackActionDefinition
 @lazy
 rule TransferObjectViewBackButton
     transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    
+}
+
+@lazy
+rule TransferObjectViewBackButtonIcon
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    	t.iconName = "arrow-left";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButtonIcon");
+}
+
+@lazy
+rule TransferObjectViewBackButton
+    transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::Button 
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton");
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton/Icon");
+    	// t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewBackButton/Icon");
+    	t.icon = s.equivalent("TransferObjectViewBackButtonIcon");    	    	
     	t.actionDefinition = s.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("TransferObjectViewBackButton: " + t.name);    
 }
@@ -93,6 +110,15 @@ rule TransferObjectViewRefreshActionDefinition
 }
 
 @lazy
+rule TransferObjectViewRefreshButtonIcon
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    	t.iconName = "refresh";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshButtonIcon");
+}
+
+@lazy
 rule TransferObjectViewRefreshButton
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::Button 
@@ -101,7 +127,8 @@ rule TransferObjectViewRefreshButton
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshButton/Icon");
+    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewRefreshButton/Icon");
+    	t.icon = s.equivalent("TransferObjectViewRefreshButtonIcon");    	
     	t.actionDefinition = s.equivalent("TransferObjectViewRefreshActionDefinition");
         log.debug("TransferObjectViewRefreshButton: " + t.name);    
 }
@@ -117,6 +144,15 @@ rule TransferObjectViewDeleteActionDefinition
 }
 
 @lazy
+rule TransferObjectViewDeleteButtonIcon
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    	t.iconName = "delete_forever";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteButtonIcon");
+}
+
+@lazy
 rule TransferObjectViewDeleteButton
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::Button 
@@ -125,7 +161,8 @@ rule TransferObjectViewDeleteButton
  		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteButton/Icon");
+    	// t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewDeleteButton/Icon");
+    	t.icon = s.equivalent("TransferObjectViewDeleteButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("TransferObjectViewDeleteButton: " + t.name);    
 }
@@ -142,6 +179,15 @@ rule TransferObjectViewUpdateActionDefinition
 }
 
 @lazy
+rule TransferObjectViewUpdateButtonIcon
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    	t.iconName = "content-save";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButtonIcon");
+}
+
+@lazy
 rule TransferObjectViewUpdateButton
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::Button 
@@ -150,7 +196,8 @@ rule TransferObjectViewUpdateButton
  		t.name = s.fqName() + "::Update";
     	t.label = "Save";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButton/Icon");
+    	// t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateButton/Icon");
+    	t.icon = s.equivalent("TransferObjectViewUpdateButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("TransferObjectViewUpdateButton: " + t.name);    
 }
@@ -166,6 +213,15 @@ rule TransferObjectViewCancelActionDefinition
 }
 
 @lazy
+rule TransferObjectViewCancelButtonIcon
+    transform s: ESM!esm::ui::TransferObjectView
+    to t: UI!ui::Icon {
+    	t.iconName = "cancel";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewCancelButtonIcon");
+}
+
+@lazy
 rule TransferObjectViewCancelButton
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::Button
@@ -174,7 +230,8 @@ rule TransferObjectViewCancelButton
  		t.name = s.fqName() + "::Cancel";
     	t.label = "Cancel";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("cancel", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewCancelButton/Icon");
+    	// t.createIconForLabeledElement("cancel", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewCancelButton/Icon");
+    	t.icon = s.equivalent("TransferObjectViewCancelButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectViewCancelActionDefinition");
         log.debug("TransferObjectViewCancelButton: " + t.name);
 }

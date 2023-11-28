@@ -23,7 +23,7 @@ rule RelationFeatureForm
 
     	var targetForm = s.target.form;
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), true));
+        	t.actions.addAll(tabularReferenceField.calculateActions(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm", s.mapRelationType(s.eContainer.equivalent("ClassType")), true));
         }
 	    
         log.debug("Created RelationFeatureForm [" + t.name + "]");	    

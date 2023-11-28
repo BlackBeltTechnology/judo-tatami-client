@@ -76,13 +76,26 @@ rule OperationFormGetTemplateActionDefinition
         log.debug("OperationFormGetTemplateActionDefinition: " + t.name);
 }
 
+
+@lazy
+@greedy
+rule OperationFormCallButtonIcon
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Icon {
+    	guard: s.hasIcon()
+    	t.iconName = "refresh";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButtonIcon");
+}
+
 @lazy
 @greedy
 rule OperationFormCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButton");
-	    t.setVisualProperties(s);
+	    //t.setVisualProperties(s);
+	    t.icon = s.equivalent("OperationFormCallButtonIcon");
  		t.name = s.fqName() + "::OperationFormCallButton";
  		t.label = "Submit";
  		t.buttonStyle = "contained";

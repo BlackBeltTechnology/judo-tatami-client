@@ -117,24 +117,5 @@ post {
 
     for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
     	icon.name = icon.eContainer().name.anchor("Icon");
-
     }
-
-	// Order pages by name
-	application.dataElements = application.dataElements.sortBy(e | e.name);
-    for (dataElement in application.dataElements) {
-		dataElement.attributes = dataElement.attributes.sortBy(e | e.name);
-		dataElement.relations = dataElement.relations.sortBy(e | e.name);
-		dataElement.operations = dataElement.operations.sortBy(e | e.name);
-    }
-
-	// Order pages by name
-	application.pages = application.pages.sortBy(e | e.name);
-    for (page in application.pages) {
-		// Order actions by name
-    	page.actions = page.actions.sortBy(e | e.name);
-    }
-
-	application.pageContainers = application.pageContainers.sortBy(e | e.name);
-
 }

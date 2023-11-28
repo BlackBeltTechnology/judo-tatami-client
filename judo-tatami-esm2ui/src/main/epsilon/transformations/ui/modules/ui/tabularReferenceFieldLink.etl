@@ -18,7 +18,8 @@ rule TabularReferenceFieldTargetDefinedLink
 
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
-    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink/Icon");
+    	// t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink/Icon");
+    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
@@ -38,6 +39,17 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
     	
         log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);        	
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTargetDefinedLinkIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	guard: s.hasIcon()
+    	t.iconName = s.iconName;
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLinkIcon");
 }
 
 @greedy
@@ -132,6 +144,15 @@ rule TabularReferenceFieldLinkButtonGroup
 }
 
 @lazy
+rule TabularReferenceFieldLinkCreateButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "note-add";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButtonIcon");
+}
+
+@lazy
 rule TabularReferenceFieldLinkCreateButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -140,7 +161,8 @@ rule TabularReferenceFieldLinkCreateButton
  		t.name = s.fqName() + "::Create::Open";
     	t.label = "Create";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("note-add", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButton/Icon");
+    	// t.createIconForLabeledElement("note-add", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButton/Icon");
+    	t.icon = s.equivalent("TabularReferenceFieldLinkCreateButtonIcon");
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition");
         log.debug("TabularReferenceFieldLinkCreateButton: " + t.name);    
 }
@@ -179,6 +201,16 @@ rule TabularReferenceFieldLinkViewActionDefinition
         // TODO targetNavigation
 }
 
+
+@lazy
+rule TabularReferenceFieldLinkViewButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "visibility";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButtonIcon");
+}
+
 @lazy
 rule TabularReferenceFieldLinkViewButton
     transform s: ESM!esm::ui::TabularReferenceField
@@ -188,7 +220,8 @@ rule TabularReferenceFieldLinkViewButton
  		t.name = s.fqName() + "::View";
     	t.label = "View";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("visibility", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButton/Icon");   
+    	// t.createIconForLabeledElement("visibility", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButton/Icon");   
+    	t.icon = s.equivalent("TabularReferenceFieldLinkViewButtonIcon");
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition");
         log.debug("TabularReferenceFieldLinkViewButton: " + t.name);    
 }
@@ -217,6 +250,16 @@ rule TabularReferenceFieldLinkDeleteActionDefinition
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
 
+
+@lazy
+rule TabularReferenceFieldLinkDeleteButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "delete_forever";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteButtonIcon");
+}
+
 @lazy
 rule TabularReferenceFieldLinkDeleteButton
     transform s: ESM!esm::ui::TabularReferenceField
@@ -226,7 +269,8 @@ rule TabularReferenceFieldLinkDeleteButton
  		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteButton/Icon");    	
+    	// t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteButton/Icon");
+    	t.icon = s.equivalent("TabularReferenceFieldLinkDeleteButtonIcon");    	 	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition");
         log.debug("TabularReferenceFieldLinkDeleteButton: " + t.name);    
 }
@@ -253,6 +297,15 @@ rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
 }
 
 @lazy
+rule TabularReferenceFieldLinkSetSelectorButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "link";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorButtonIcon");
+}
+
+@lazy
 rule TabularReferenceFieldLinkSetSelectorButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -261,7 +314,8 @@ rule TabularReferenceFieldLinkSetSelectorButton
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("link", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorButton/Icon");    	
+    	// t.createIconForLabeledElement("link", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorButton/Icon");    	
+    	t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorButtonIcon");    	 	
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
         log.debug("TabularReferenceTableSetSelectorOpenButton: " + t.name);    
 }
@@ -289,6 +343,15 @@ rule TabularReferenceFieldLinkUnsetActionDefinition
 }
 
 @lazy
+rule TabularReferenceFieldLinkUnsetButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "link_off";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetButtonIcon");
+}
+
+@lazy
 rule TabularReferenceFieldLinkUnsetButton
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Button 
@@ -297,7 +360,8 @@ rule TabularReferenceFieldLinkUnsetButton
  		t.name = s.fqName() + "::Unset";
     	t.label = "Unset";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetButton/Icon");    	
+    	// t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetButton/Icon");    
+    	t.icon = s.equivalent("TabularReferenceFieldLinkUnsetButtonIcon");    	 	    		
     	t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition");
         log.debug("TabularReferenceFieldLinkUnsetButton: " + t.name);    
 }

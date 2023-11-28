@@ -11,8 +11,9 @@ rule AbstractVisualElementActionDefinition
 rule VisualElementIcon
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::Icon {
-        guard: s.iconName.isDefined() and s.iconName.trim().length > 0
+        guard: s.hasIcon()
 	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
 	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
 }
 

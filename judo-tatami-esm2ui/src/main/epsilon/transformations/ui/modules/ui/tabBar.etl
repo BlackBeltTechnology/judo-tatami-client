@@ -15,7 +15,7 @@ rule TabBarVisualElement
            }
         }
 	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement());
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/TabBarVisualElement"));
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }
