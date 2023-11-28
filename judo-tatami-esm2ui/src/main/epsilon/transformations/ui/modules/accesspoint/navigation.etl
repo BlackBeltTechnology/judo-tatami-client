@@ -72,7 +72,8 @@ rule MenuItemGroup
         log.debug("Create Navigation Group: " + s.name );
         t.name = s.eContainer.fqName().anchor("MenuItemGroup", s.name);
         t.label = s.label;
-        t.createIconForLabeledElement(s.iconName);
+        t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroup/Icon");
+        
 
         if (s.hiddenBy.isDefined()) {
             t.hiddenBy = s.hiddenBy.name;

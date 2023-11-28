@@ -66,7 +66,8 @@ rule OperationUnmappedGetTemplateAction
 rule OperationUnmappedCallOperationAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction";
+	    t.setId(id);
     	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
        

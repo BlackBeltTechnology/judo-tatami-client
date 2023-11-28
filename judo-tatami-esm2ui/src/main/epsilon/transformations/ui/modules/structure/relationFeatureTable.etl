@@ -8,7 +8,9 @@ rule RelationFeatureTablePageDefinition
         	and s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION
         	and s.upper == -1
         	and s.eContainer.isGenerated()
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable");
+        	
+    	var id = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTable";
+        t.setId(id);
 
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("RelationTablePage");
@@ -50,7 +52,7 @@ rule RelationFeatureTablePageDefinition
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
-	            	t.getId()
+	            	id
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
@@ -62,7 +64,7 @@ rule RelationFeatureTablePageDefinition
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	t.getId()
+	            	id
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 

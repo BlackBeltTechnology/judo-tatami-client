@@ -11,7 +11,8 @@ rule RelationFeatureView
 	    t.name = s.fqName().anchor("RelationViewPage");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
         t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView");
+        var id = actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureView"; 
+	    t.setId(id);
 	    t.openInDialog = s.target.view.openInDialog;
 	    t.dialogSize = s.target.view?.dialogSize?.asUiDialogSize();
         
@@ -31,7 +32,7 @@ rule RelationFeatureView
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	t.getId()			    	
+            	id			    	
 	    	);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
@@ -40,7 +41,7 @@ rule RelationFeatureView
         }
 
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.eContainer.equivalent("ClassType")));
         }
 

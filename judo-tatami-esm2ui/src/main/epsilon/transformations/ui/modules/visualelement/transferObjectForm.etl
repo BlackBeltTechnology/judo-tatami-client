@@ -34,7 +34,8 @@ rule TransferObjectFormVisualElement
 rule TransferObjectFormButtonGroup
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::ButtonGroup { 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormButtonGroup";
+	    t.setId(id);
  		t.name = s.fqName() + "::PageActions";
  		t.label = "Actions";
  		t.buttons.add(s.equivalent("TransferObjectFormBackButton"));
@@ -48,7 +49,7 @@ rule TransferObjectFormButtonGroup
 	    	
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
-            	t.getId()		    	
+            	id		    	
 	    	);
 	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
@@ -58,7 +59,7 @@ rule TransferObjectFormButtonGroup
 			if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
 				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
 					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-            		t.getId()
+            		id
 				);
 			}
     		t.buttons.add(operationCallButton);    		
@@ -96,7 +97,7 @@ rule TransferObjectFormCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("content-save");
+    	t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
         log.debug("TransferObjectFormCreateButton: " + t.name);    
 }
@@ -146,7 +147,7 @@ rule TransferObjectFormBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("arrow-left");
+    	t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("TransferObjectFormBackButton: " + t.name);    
 }

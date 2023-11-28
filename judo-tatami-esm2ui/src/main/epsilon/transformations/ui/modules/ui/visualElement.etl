@@ -13,6 +13,7 @@ rule VisualElementIcon
     to t: UI!ui::Icon {
         guard: s.iconName.isDefined() and s.iconName.trim().length > 0
 	    	t.iconName = s.iconName;
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
 }
 
 

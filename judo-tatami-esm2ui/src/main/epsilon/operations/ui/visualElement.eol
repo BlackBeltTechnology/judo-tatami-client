@@ -2,7 +2,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     self.name = component.name;
     self.label = component.label;
-    self.createIconForLabeledElement(component.iconName);
+    self.createIconForLabeledElement(component.iconName, "(" + component.getId() + ")/Icon");
     self.~pos = component.~pos;
 
     if (component.customImplementation.isDefined()) {
@@ -22,7 +22,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     }
 
     if (self.isKindOf(UI!ui::IconImage) and not self.hasIcon()) {
-        self.createIconForLabeledElement("texture");
+        self.createIconForLabeledElement("texture", "(" + component.getId() + ")/Icon");        
     }
 
     self.col = component.col.asReal();
@@ -72,7 +72,7 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
     	delete self.frame;
     }
 
-    wrapper.setId(self.getId() + ")/LabelWrapper");
+    wrapper.setId("(" + self.getId() + ")/LabelWrapper");
 
     var label : UI!ui::Label = new UI!ui::Label();
     label.row = 1d;
@@ -87,7 +87,7 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement() : UI!ui::Flex {
 
     if (self.hasIcon()) {
         var icon : UI!ui::Icon = new UI!ui::Icon();
-        icon.setId(self.getId() + ")/Icon");
+        icon.setId("(" + self.getId() + ")/Icon");
         label.name = self.name.anchor("Icon");
         icon.iconName = self.icon.iconName;
         label.icon = icon;

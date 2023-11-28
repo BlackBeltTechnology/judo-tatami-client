@@ -4,7 +4,8 @@ rule OperationFormVisualElement
 		guard: s.getTransferObjectType().isGenerated()
 		   and s.hasValidParameterPages()
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
+	    t.setId(id);
 	    t.setVisualProperties(s);
 	    
 	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
@@ -23,7 +24,7 @@ rule OperationFormVisualElement
 		if (not s.hasInputParameter() and s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
 			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
 				actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
-    			t.getId()
+    			id
 			);
 		}
 		

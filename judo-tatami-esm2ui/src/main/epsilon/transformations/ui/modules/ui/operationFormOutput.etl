@@ -22,7 +22,8 @@ rule OperationOutputPageDefinition
 
 	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
 	    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition");
+	    var id = actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition";
+	    t.setId(id);
 
         if (op.output.target.isRefreshSupported()) {
             t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
@@ -41,7 +42,7 @@ rule OperationOutputPageDefinition
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	t.getId()			    	
+            	id			    	
 	    	);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = uiOp;

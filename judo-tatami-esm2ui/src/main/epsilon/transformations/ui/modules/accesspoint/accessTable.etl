@@ -9,7 +9,8 @@ rule AccessTablePageDefinition
 	    t.name = s.fqName().anchor("AccessTablePage");
 	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = s.equivalent("Access");
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition");
+	    var id = actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition";
+	    t.setId(id);
 
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
     	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
@@ -30,7 +31,7 @@ rule AccessTablePageDefinition
 	        for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallAction",
-	            	t.getId()
+	            	id
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
@@ -42,7 +43,7 @@ rule AccessTablePageDefinition
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationAction", 
-	            	t.getId()
+	            	id
 		    	);
 		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition",
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallActionDefinition", 

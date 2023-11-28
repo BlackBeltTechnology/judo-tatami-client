@@ -26,14 +26,15 @@ rule TransferObjectTableTable
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Table 
     extends TabularTable {    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable";
+	    t.setId(id);
     	t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
  		t.name = s.name;
  		t.dataElement = s.eContainer.equivalent("ClassType");
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
 	            t.filters.add(col.createFilter());
@@ -45,7 +46,8 @@ rule TransferObjectTableTable
 rule TransferObjectTableTableButtonGroup
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::ButtonGroup { 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableButtonGroup");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableButtonGroup";
+	    t.setId(id);
  		t.name = s.fqName() + "::TableActions";
  		t.label = "Actions";
 
@@ -70,7 +72,7 @@ rule TransferObjectTableTableButtonGroup
                 var button = operationForm.equivalentDiscriminated(
                     "OperationFormTableBulkCallOperationButton",
                     actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableBulkCallOperationButton",
-                    t.getId()
+                    id
                 );
                 button.actionDefinition = operationForm.equivalentDiscriminated(
                     "OperationFormTableBulkCallActionDefinition",
@@ -86,7 +88,7 @@ rule TransferObjectTableTableButtonGroup
                     button.confirmation = operationForm.equivalentDiscriminated(
                         "OperationFormConfirmation",
                         actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-                        t.getId()
+                        id
                     );
                 }
                 t.buttons.add(button);
@@ -104,7 +106,7 @@ rule TransferObjectTableTableFilterButton
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("filter");
+    	t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableFilterButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("TransferObjectTableTableFilterButton: " + t.name);
 }
@@ -128,7 +130,7 @@ rule TransferObjectTableTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("refresh");
+    	t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTableRefreshButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("TransferObjectTableTableRefreshButton: " + t.name);
 }
@@ -150,7 +152,7 @@ rule TransferObjectTableEmpty
         t.~pos = 0;
 	    t.col = applicationColumns.asReal();
 	    t.label = s.label;
-	    t.createIconForLabeledElement(s.iconName);
+    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableEmpty/Icon");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableEmpty");
  		t.name = s.name;
         t.text = "No columns.";    	
@@ -245,7 +247,7 @@ rule TransferObjectTableBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("arrow-left");
+    	t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBackButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableBackActionDefinition");
         log.debug("TransferObjectTableBackButton: " + t.name);    
 }
@@ -269,7 +271,7 @@ rule TransferObjectTableFilterButton
  		t.name = s.fqName() + "::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("filter");
+    	t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFilterButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableFilterActionDefinition");
         log.debug("TransferObjectTableFilterButton: " + t.name);    
 }
@@ -294,7 +296,7 @@ rule TransferObjectTableCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("note-add");
+    	t.createIconForLabeledElement("note-add", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableCreateOpenActionDefinition");
         log.debug("TransferObjectTableCreateButton: " + t.name);    
 }
@@ -319,7 +321,7 @@ rule TransferObjectTableAddSelectorButton
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("attachment-plus");    	
+    	t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorButton/Icon");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition");
         log.debug("TransferObjectTableAddSelectorButton: " + t.name);    
 }
@@ -345,7 +347,7 @@ rule TransferObjectTableSetSelectorButton
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("attachment-plus");    	
+    	t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorButton/Icon");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition");
         log.debug("TransferObjectTableSetSelectorButton: " + t.name);    
 }
@@ -370,7 +372,7 @@ rule TransferObjectTableAddButton
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("attachment-plus");    	
+    	t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddButton/Icon");    
     	t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition");
         log.debug("TransferObjectTableAddButton: " + t.name);    
 }
@@ -396,7 +398,7 @@ rule TransferObjectTableClearButton
  		t.name = s.fqName() + "::Clear";
     	t.label = "Clear";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("link_off");   
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableClearButton/Icon");   
     	t.actionDefinition = s.equivalent("TransferObjectTableClearActionDefinition");
         log.debug("TransferObjectTableClearButton: " + t.name);    
 }
@@ -422,7 +424,7 @@ rule TransferObjectTableBulkRemoveButton
  		t.name = s.fqName() + "::BulkRemove";
     	t.label = "Remove";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("link_off");
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkRemoveButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableBulkRemoveActionDefinition");
         log.debug("TransferObjectTableBulkRemoveButton: " + t.name);
 }
@@ -448,7 +450,7 @@ rule TransferObjectTableBulkDeleteButton
  		t.name = s.fqName() + "::BulkDelete";
     	t.label = "Delete";
     	t.buttonStyle = "text";
-    	t.createIconForLabeledElement("delete_forever");
+    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableBulkDeleteButton/Icon");
     	t.actionDefinition = s.equivalent("TransferObjectTableBulkDeleteActionDefinition");
         log.debug("TransferObjectTableBulkDeleteButton: " + t.name);
 }
@@ -474,7 +476,7 @@ rule TransferObjectTableRowViewButton
  		t.name = s.fqName() + "::View";
     	t.label = "View";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("visibility");    	
+    	t.createIconForLabeledElement("visibility", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowViewButton/Icon");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableRowViewActionDefinition");
         log.debug("TransferObjectTableRowViewButton: " + t.name);    
 }
@@ -500,7 +502,7 @@ rule TransferObjectTableRowDeleteButton
  		t.name = s.fqName() + "::Delete";
     	t.label = "Delete";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("delete_forever");    	
+    	t.createIconForLabeledElement("delete_forever", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteButton/Icon");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("TransferObjectTableRowDeleteButton: " + t.name);    
 }
@@ -526,7 +528,7 @@ rule TransferObjectTableRowRemoveButton
  		t.name = s.fqName() + "::Remove";
     	t.label = "Remove";
     	t.buttonStyle = "contained";
-    	t.createIconForLabeledElement("link_off");    	
+    	t.createIconForLabeledElement("link_off", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowRemoveButton/Icon");  
     	t.actionDefinition = s.equivalent("TransferObjectTableRowRemoveActionDefinition");
         log.debug("TransferObjectTableRowRemoveButton: " + t.name);    
 }

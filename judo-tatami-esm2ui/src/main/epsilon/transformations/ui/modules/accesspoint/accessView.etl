@@ -8,7 +8,8 @@ rule AccessViewPageDefinition
 	    t.name = s.fqName().anchor("AccessViewPage");
 	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
 	    t.dataElement = s.equivalent("Access");
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition");
+	    var id = actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition";
+	    t.setId(id);
 
     	t.actions.add(s.equivalent("AccessViewBackAction"));
     	if (s.isRefreshSupported()) {
@@ -26,7 +27,7 @@ rule AccessViewPageDefinition
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
             	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	t.getId()			    	
+            	id			    	
 	    	);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");

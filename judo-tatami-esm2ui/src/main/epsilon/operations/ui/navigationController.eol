@@ -3,6 +3,7 @@ operation UI!ui::NavigationController addMissingIcons() {
         for (item in self.items) {
             if (not item.hasIcon()) {
                 var icon = new UI!ui::Icon();
+                item.setId("(" + item.getId() + ")/Icon");                
                 icon.iconName = "texture";
                 icon.name = "icon";
                 item.icon = icon;
@@ -21,6 +22,7 @@ operation UI!ui::NavigationItem addMissingIcons() {
         for (item in self.items) {
             if (not item.hasIcon()) {
                 var icon = new UI!ui::Icon();
+                item.setId("(" + item.getId() + ")/Icon");                
                 icon.iconName = "texture";
                 icon.name = "icon";
                 item.icon = icon;
