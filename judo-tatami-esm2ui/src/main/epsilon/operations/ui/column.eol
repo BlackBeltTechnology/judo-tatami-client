@@ -13,7 +13,7 @@ operation UI!ui::Column createFilter() : UI!ui::Filter {
     filter.enabledBy = self.enabledBy;
 
     if (self.icon.isDefined()) {
-        filter.createIconForLabeledElement(self.icon.name, "(" + self.getId() + ")/Icon");
+        filter.createIconForLabeledElement(self.icon.name, actorType.name + "/(esm/" + self.getId() + ")/createFilter/Icon");
     }
 
     return filter;
