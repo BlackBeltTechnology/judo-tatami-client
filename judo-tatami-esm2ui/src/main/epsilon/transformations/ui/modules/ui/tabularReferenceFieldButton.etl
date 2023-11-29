@@ -2,6 +2,16 @@ import "visualElement.etl";
 import "../ui/tabular.etl";
 
 
+@lazy
+rule TabularReferenceFieldButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButtonIcon");
+}
+
 @greedy
 rule TabularReferenceFieldButton
     transform s: ESM!esm::ui::TabularReferenceField
@@ -10,15 +20,15 @@ rule TabularReferenceFieldButton
 				and s.isAvailable() 
 				and s.isButton()
 				
-
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton";
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("TabularReferenceFieldButtonIcon");
 	    
         if (s.buttonStyle.isDefined()) {
     	    t.buttonStyle = s.buttonStyle;
     	}
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldButton");
+	    t.setId(id);
         t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition");
         t.relationName = s.relationFeature.getMember().name;
 

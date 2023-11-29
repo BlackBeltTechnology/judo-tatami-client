@@ -1,6 +1,5 @@
 
 @lazy
-@greedy
 rule OperationFormTableRowCallOperationButtonIcon
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Icon {
@@ -18,7 +17,8 @@ rule OperationFormTableRowCallOperationButton
     	var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallOperationButton";
 	    t.setId(id);
 	    t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("OperationFormTableRowCallOperationButtonIcon");
+	    
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.label = op.name;
@@ -66,13 +66,24 @@ rule OperationFormTableRowCallActionDefinition
 }
 
 @lazy
+rule OperationFormTableRowCallButtonIcon
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallButtonIcon");
+}
+
+@lazy
 @greedy
 rule OperationFormTableRowCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallButton");
+    	var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallButton";
+	    t.setId(id);
 	    t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("OperationFormTableRowCallButtonIcon");
  		t.name = s.fqName() + "::OperationFormTableRowCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.label = op.name;

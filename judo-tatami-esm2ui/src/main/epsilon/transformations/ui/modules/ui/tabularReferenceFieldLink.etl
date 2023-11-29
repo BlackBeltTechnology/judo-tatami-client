@@ -1,6 +1,16 @@
 import "visualElement.etl";
 import "../ui/tabular.etl";
 
+@lazy
+rule TabularReferenceFieldTargetDefinedLinkIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLinkIcon");
+}
+
 @greedy
 rule TabularReferenceFieldTargetDefinedLink
     transform s: ESM!esm::ui::TabularReferenceField
@@ -18,7 +28,6 @@ rule TabularReferenceFieldTargetDefinedLink
 
     	t.col = applicationColumns.asReal();
     	t.label = s.label;
-    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
     	t.sourceId = s.getID();
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
@@ -27,7 +36,9 @@ rule TabularReferenceFieldTargetDefinedLink
 	    }
 
         t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
+	    
+	  
 		s.eContainer.uiContainer().children.add(t);        
 
     	t.name = s.name; // s.fqName() + "::table::link";
@@ -77,7 +88,7 @@ rule TabularReferenceFieldRelationDefinedLink
 	    }
 
         t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+	    t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
 
     	t.name = s.name; //s.fqName() + "::table::link";
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");

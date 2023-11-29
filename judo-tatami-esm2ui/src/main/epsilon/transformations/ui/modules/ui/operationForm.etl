@@ -1,3 +1,13 @@
+@lazy
+rule OperationFormVisualElementIcon
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElementIcon");
+}
+
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
@@ -7,7 +17,7 @@ rule OperationFormVisualElement
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
 	    t.setId(id);
 	    t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("OperationFormVisualElementIcon");
 	    	    
 	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
 	    	s.eContainer.uiContainer().buttons.add(t);

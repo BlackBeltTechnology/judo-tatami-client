@@ -1,6 +1,16 @@
 import "visualElement.etl";
 import "../ui/tabular.etl";
 
+@lazy
+rule TabularReferenceFieldTargetDefinedTableIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTableIcon");
+}
+
 @greedy
 rule TabularReferenceFieldTargetDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
@@ -34,8 +44,9 @@ rule TabularReferenceFieldTargetDefinedTable
 	        }
 	    }
 
-        t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.setVisualProperties(s);
+     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
+        
         if (t.isLabeled() or t.hasIcon()) {
             s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
         } else {
@@ -96,7 +107,7 @@ rule TabularReferenceFieldRelationDefinedTable
 	    }
 
         t.setVisualProperties(s);
-	    t.icon = s.equivalent("VisualElementIcon");
+    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 
         if (t.isLabeled() or t.hasIcon()) {
             s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
