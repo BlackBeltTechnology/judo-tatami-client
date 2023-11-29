@@ -1,0 +1,9 @@
+import "dataType.etl";
+
+rule TimeType
+    transform s: ESM!esm::type::TimeType
+    to t: UI!ui::data::TimeType
+    extends DataType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TimeType");
+	    t.operator = actorType.equivalent("NumericOperation");
+}

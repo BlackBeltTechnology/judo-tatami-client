@@ -3,7 +3,7 @@ operation String anchor(anchor1 : String, anchor2 : String) : String {
         return self;
     } else {
         if (anchor2.isUndefined()) {
-            return self + "#" + anchor1;
+            return self + "::" + anchor1;
         } else {
             return self.anchor(anchor1, null) + "/" + anchor2;
         }
@@ -14,48 +14,6 @@ operation String anchor(anchor1 : String) : String {
     return self.anchor(anchor1, null);
 }
 
-operation createBlankApplicationForPreview() : UI!ui::Application {
-
-    var application : UI!ui::Application = new UI!ui::Application();
-
-    var defaultLayout = new UI!ui::LayoutType();
-    defaultLayout.cols = applicationColumns;
-    defaultLayout.name = "default";
-    defaultLayout.original = true;
-
-    var dashboardForPreview = new UI!ui::PageDefinition();
-    dashboardForPreview.name = previewElement.getName().anchor("preview","dashboard");
-    dashboardForPreview.pageType = UI!ui::PageType#DASHBOARD;
-
-    var pageContainerForPreview : UI!ui::PageContainer = new UI!ui::PageContainer();
-    pageContainerForPreview.name = previewElement.getName().anchor("preview","pageContainer");
-    pageContainerForPreview.layoutType = defaultLayout;
-
-    dashboardForPreview.containers.add(pageContainerForPreview);
-
-    application.layoutTypes.add(defaultLayout);
-    application.name = previewElement.getName().anchor("preview","application");
-    application.navigationController = new UI!ui::NavigationController();
-    application.navigationController.name = previewElement.getName().anchor("preview","navigationController");
-    application.dashboard = dashboardForPreview;
-    application.pages.add(dashboardForPreview);
-
-    application.actor = new UI!ui::data::ClassType();
-    application.actor.name = previewElement.getName().anchor("preview","classType");
-    application.dataElements.add(application.actor);
-
-    var relation : UI!ui::data::RelationType = new UI!ui::data::RelationType();
-    relation.name = "previewRelation";
-    application.actor.relations.add(relation);
-
-    for (b in rootElement.eContainer().getAllPossibleRelationBehaviours()){
-        relation.behaviours.add(b);
-    }
-
-    application.theme = new UI!ui::Theme();
-
-    return application;
-}
 
 operation createHorizontalFlex(name : String, col : Real, row : Real) : UI!ui::Flex {
     var ret : UI!ui::Flex = new UI!ui::Flex();
@@ -73,33 +31,4 @@ operation createVerticalFlex(name : String, col : Real, row : Real) : UI!ui::Fle
     ret.row = row;
     ret.direction = UI!ui::Axis#VERTICAL;
     return ret;
-}
-
-operation createGeneratedActionButton(name : String, label : String, icon : String, action : UI!ui::Action) : UI!ui::Button {
-    var ret : UI!ui::Button = new UI!ui::Button();
-    ret.name = name;
-    ret.col = 2d;
-    ret.row = 1d;
-    ret.action = action;
-    ret.stretch = UI!ui::Stretch#NONE;
-
-    ret.label = label;
-    ret.icon = new UI!ui::Icon();
-    ret.icon.name = icon;
-
-    return ret;
-}
-
-operation createGeneratedCreateAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::CreateAction {
-    var action = mapCreateAction(dataElement, owner, "Create", "note_add", type);
-    action.target = target;
-    action.isTransient = isTransient;
-    return action;
-}
-
-operation createGeneratedViewAction(owner : UI!ui::PageDefinition, target : UI!ui::PageDefinition, dataElement : UI!ui::data::DataElement, isTransient : Boolean, type : Any) : UI!ui::ViewAction {
-    var action = mapViewAction(dataElement, owner, "View", "visibility", type);
-    action.target = target;
-    action.isTransient = isTransient;
-    return action;
 }

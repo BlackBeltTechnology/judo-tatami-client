@@ -1,0 +1,76 @@
+@lazy
+@greedy
+rule OperationOutputParameterType
+    transform s: ESM!esm::`operation`::Parameter
+    to t: UI!ui::data::OperationParameterType {
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationOutputParameterType");
+        t.name = s.name;
+        
+        var targetClass = s.target.equivalent("ClassType");
+
+        t.isCollection = (s.upper > 1 or s.upper == -1);
+        t.isOptional = (s.lower == 0);
+        t.target = targetClass;
+
+        if (targetClass.getIsRefreshable()) {
+            t.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
+        }
+        if (s.isUpdateAllowed()) {
+            t.behaviours.add(UI!ui::data::OperationTargetBehaviourType#UPDATE);
+        }
+        if (s.isDeleteAllowed()) {
+            t.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
+        }
+}
+
+@lazy
+@greedy
+rule OperationInputParameterType
+    transform s: ESM!esm::`operation`::Parameter
+    to t: UI!ui::data::OperationParameterType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationInputParameterType");        
+        t.name = s.name;
+        var targetClass = s.target.equivalent("ClassType");
+        t.isCollection = (s.upper > 1 or s.upper == -1);
+        t.isOptional = (s.lower == 0);
+        t.target = targetClass;
+
+        t.isOrderable =
+            s.target.mapping.isDefined() and
+                    s.target.getAllAttributes().exists(a |
+                        a.memberType <> ESM!MemberType#TRANSIENT and
+                        (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+                        (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+                        (a.dataType.isKindOf(ESM!StringType) or
+                            a.dataType.isKindOf(ESM!NumericType) or
+                            a.dataType.isKindOf(ESM!DateType) or
+                            a.dataType.isKindOf(ESM!TimestampType) or
+                            a.dataType.isKindOf(ESM!TimeType)));
+
+        t.isFilterable = s.target.mapping.isDefined() and
+                s.target.getAllAttributes().exists(a |
+                    a.memberType <> ESM!MemberType#TRANSIENT and
+                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
+                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
+                    (a.dataType.isKindOf(ESM!StringType) or
+                        a.dataType.isKindOf(ESM!NumericType) or
+                        a.dataType.isKindOf(ESM!BooleanType) or
+                        a.dataType.isKindOf(ESM!DateType) or
+                        a.dataType.isKindOf(ESM!EnumerationType) or
+                        a.dataType.isKindOf(ESM!TimestampType) or
+                        a.dataType.isKindOf(ESM!TimeType)));
+}
+
+@lazy
+@greedy
+rule OperationFaultParameterType
+    transform s: ESM!esm::`operation`::Parameter
+    to t: UI!ui::data::OperationParameterType {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFaultParameterType");        
+        t.name = s.name;
+        var targetClass = s.target.equivalent("ClassType");
+        t.target = targetClass;
+        t.isCollection = (s.upper > 1 or s.upper == -1);
+        t.isOptional = (s.lower == 0);
+}

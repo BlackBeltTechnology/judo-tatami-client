@@ -63,7 +63,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.2.0.20231123_220051_56b34e43_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20231107_041319_cd61fc10_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.1.0.20231121_121658_18d322f9_feature_JNG_4838_SeparatePageContainerAndDefinition</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20231107_041032_332be90a_develop</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M7</surefire-version>
@@ -251,6 +251,12 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-esm2ui</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-ui-validation</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -617,6 +623,7 @@
             </activation>
             <modules>
                 <module>judo-tatami-esm2ui</module>
+                <module>judo-tatami-ui-validation</module>
                 <module>judo-tatami-client-workflow</module>
                 <module>judo-tatami-client-workflow-maven-plugin</module>
                 <module>judo-tatami-client-workflow-maven-plugin-docs</module>

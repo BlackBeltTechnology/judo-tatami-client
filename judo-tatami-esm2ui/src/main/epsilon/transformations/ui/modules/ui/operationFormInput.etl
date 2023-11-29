@@ -1,0 +1,77 @@
+@greedy
+rule OperationUnmappedInputPageDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.hasValidParameterPages()
+				and s.hasFormInput()
+		var op = s.getOperationReference().getMember();
+		var targetClass = s.getTransferObjectType().equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass);
+
+	    actorType.equivalent("Application").pages.add(t);
+		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
+
+	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
+	    t.dataElement = uiOp.input;	    
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition";
+	    t.setId(id);
+	    t.openInDialog = true;
+	    t.dialogSize = op.input.target.form?.dialogSize?.asUiDialogSize();
+	    
+	    t.actions.add(s.equivalent("OperationUnmappedInputBackAction"));
+	    t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"));
+	    t.actions.add(s.equivalent("OperationUnmappedGetTemplateAction"));
+
+    	var targetForm = op.input.target.form;
+
+        for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, true));
+        }
+        
+        log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+rule OperationUnmappedInputBackAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputBackAction");
+ 		t.name = s.fqName() + "::Back";
+
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
+        t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
+        log.debug("OperationUnmappedInputBackAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule OperationUnmappedGetTemplateAction
+	transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
+        t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
+        t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
+        log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationUnmappedCallOperationAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction";
+	    t.setId(id);
+    	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
+       
+    	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition", s.getReferrerDiscriminator());
+
+        t.actionDefinition = operationCallActionDefinition;
+		if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");				
+		}
+        
+        log.debug("OperationUnmappedCallOperationAction: " + t.name);    
+}
