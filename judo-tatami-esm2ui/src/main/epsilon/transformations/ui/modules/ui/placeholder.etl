@@ -4,7 +4,7 @@ rule PlaceholderVisualElement
         guard: s.getTransferObjectType().isGenerated()
         t.~pos = s.~pos;
 	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/PlaceholderVisualElement"));
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }

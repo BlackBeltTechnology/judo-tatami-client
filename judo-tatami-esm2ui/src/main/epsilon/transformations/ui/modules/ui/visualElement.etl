@@ -8,7 +8,29 @@ rule AbstractVisualElementActionDefinition
 
 @greedy
 @lazy
+rule VisualElementWrapperIcon
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
+}
+
+@greedy
+@lazy
 rule VisualElementIcon
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
+}
+
+@greedy
+@lazy
+rule VisualElementLabel
     transform s: ESM!esm::ui::VisualElement
     to t: UI!ui::Icon {
         guard: s.hasIcon()
@@ -38,3 +60,59 @@ rule AbstractVisualElementLabeledElement
 	    t.label = s.label;	
 }
 */
+
+/*
+@lazy
+@greedy
+rule LabeledElementWrapper
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Flex {
+
+		t.setVisualProperties(s);    
+	    t.name = s.name.anchor("LabelWrapper");
+	    t.col = col;
+	    t.row = s.row + 1d;
+	    .direction = UI!ui::Axis#VERTICAL;
+
+}
+*/
+/*
+operation ESM!esm::ui::VisualElement LabeledVisualElement() : UI!ui::Flex {
+    var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
+    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+    wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+    wrapper.~pos = self.~pos;
+
+    wrapper.stretch = self.stretch;
+    self.stretch = UI!ui::Stretch#BOTH;
+	if (self.frame.isDefined()) {
+    	delete self.frame;
+    }
+
+    wrapper.setId("(" + id + ")/LabelWrapper");
+
+    var label : UI!ui::Label = new UI!ui::Label();
+    label.row = 1d;
+    label.col = self.col;
+    label.stretch = UI!ui::Stretch#HORIZONTAL;
+    label.name = self.name.anchor("Label");
+    label.setId(id + ")/Label");
+
+    if (self.isLabeled()) {
+        label.label = self.label;
+    }
+
+    if (self.hasIcon()) {
+        var icon : UI!ui::Icon = new UI!ui::Icon();
+        icon.setId("(" + id + ")/Icon");
+        label.name = self.name.anchor("Icon");
+        icon.iconName = self.icon.iconName;
+        label.icon = icon;
+    }
+
+    wrapper.children.add(label);
+    wrapper.children.add(self);
+    label.~pos = 0;
+    self.~pos = 1;
+    return wrapper;
+} */

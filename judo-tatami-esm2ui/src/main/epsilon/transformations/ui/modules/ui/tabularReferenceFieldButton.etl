@@ -13,6 +13,7 @@ rule TabularReferenceFieldButton
 
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 	    
         if (s.buttonStyle.isDefined()) {
     	    t.buttonStyle = s.buttonStyle;

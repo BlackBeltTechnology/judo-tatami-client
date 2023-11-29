@@ -28,6 +28,7 @@ rule TabularReferenceFieldTargetDefinedLink
 	    }
 
         t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 		s.eContainer.uiContainer().children.add(t);        
 
     	t.name = s.name; // s.fqName() + "::table::link";
@@ -77,6 +78,7 @@ rule TabularReferenceFieldRelationDefinedLink
 	    }
 
         t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 
     	t.name = s.name; //s.fqName() + "::table::link";
 

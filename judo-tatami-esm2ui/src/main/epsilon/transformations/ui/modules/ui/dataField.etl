@@ -2,7 +2,8 @@
 rule AbstractDataFieldVisualElement
     transform s: ESM!esm::ui::DataField
     to t: UI!ui::VisualElement {
-	    t.setVisualProperties(s);	    
+	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");	        
 	    t.sourceId = s.getID();
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
         t.~pos = s.~pos;
@@ -80,7 +81,7 @@ rule EnumerationTypeRadio
 	        }
 
 		    if (t.isLabeled() or t.hasIcon()) {
-		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio"));
+		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
 		    } else {
 		    	s.eContainer.uiContainer().children.add(t);
 		    }

@@ -7,6 +7,7 @@ rule TabBarVisualElement
         t.~pos = s.~pos;
 
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 	    if (s.orientation.isDefined()) {
            if (s.orientation == ESM!esm::ui::TabOrientation#VERTICAL) {
               t.orientation = UI!ui::TabOrientation#VERTICAL;
@@ -15,7 +16,7 @@ rule TabBarVisualElement
            }
         }
 	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/TabBarVisualElement"));
+	    	s.eContainer.uiContainer().children.add(s);
 	    } else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }

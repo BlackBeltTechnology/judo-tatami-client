@@ -12,6 +12,40 @@ rule TableColumn
 	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
 }
 
+@lazy
+@greedy
+rule TableColumnFilter
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Filter {
+	    t.name = s.name.anchor("Filter");
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+  		t.label = s.getUiLabel();
+}
+
+/*
+operation UI!ui::Column createFilter() : UI!ui::Filter {
+    var filter = new UI!ui::Filter();
+	filter.setId(id + "/Filter");
+    filter.name = s.name.anchor("Filter");
+    filter.sourceId = self.sourceId;
+    filter.attributeType = self.attributeType;
+    filter.fit = self.fit;
+    filter.col = self.col;
+    filter.row = self.row;
+    filter.label = self.label;
+    filter.disabled = self.disabled;
+    filter.stretch = self.stretch;
+    filter.enabledBy = self.enabledBy;
+
+//    if (self.icon.isDefined()) {
+//        filter.createIconForLabeledElement(self.icon.name, id + "/createFilter/Icon");
+//    }
+
+    return filter;
+}
+*/
+
+
 /*
 @lazy
 @greedy

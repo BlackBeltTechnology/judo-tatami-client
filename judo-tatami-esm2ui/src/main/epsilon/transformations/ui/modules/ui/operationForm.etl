@@ -7,7 +7,8 @@ rule OperationFormVisualElement
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
 	    t.setId(id);
 	    t.setVisualProperties(s);
-	    
+	    t.icon = s.equivalent("VisualElementIcon");
+	    	    
 	    if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
 	    	s.eContainer.uiContainer().buttons.add(t);
 	    } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {

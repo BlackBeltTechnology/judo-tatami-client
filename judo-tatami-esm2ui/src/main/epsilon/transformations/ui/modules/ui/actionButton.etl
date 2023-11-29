@@ -42,6 +42,7 @@ rule ActionButtonVisualElement
 		guard: s.getTransferObjectType().isGenerated()
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");
 
 	    if (s.action == ESM!esm::ui::Action#SUBMIT) {

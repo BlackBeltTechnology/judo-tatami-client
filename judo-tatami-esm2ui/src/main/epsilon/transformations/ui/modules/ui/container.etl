@@ -24,6 +24,7 @@ rule AbstractContainerVisualElement
 
     if (s.isKindOf(ESM!esm::ui::Component)) {
         t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");        
     } else {
         t.name = s.name;
         t.label = s.getUiLabel();

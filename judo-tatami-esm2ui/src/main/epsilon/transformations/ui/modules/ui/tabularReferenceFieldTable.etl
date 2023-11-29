@@ -28,16 +28,19 @@ rule TabularReferenceFieldTargetDefinedTable
 		}
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", id);
+ 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
+		    var col = column.equivalentDiscriminated("TableColumn", columnId, id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(col.createFilter());
+	            // t.filters.add(col.createFilter(id));
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));	            
 	        }
 	    }
 
         t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
         if (t.isLabeled() or t.hasIcon()) {
-            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable"));
+            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
         } else {
 			s.eContainer.uiContainer().children.add(t);        
         }
@@ -89,16 +92,20 @@ rule TabularReferenceFieldRelationDefinedTable
 		}
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", id);
+ 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
+		    var col = column.equivalentDiscriminated("TableColumn", columnId, id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(col.createFilter());
+	           // t.filters.add(col.createFilter(id));
+   	           t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));	            	           
 	        }
 	    }
 
         t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
+
         if (t.isLabeled() or t.hasIcon()) {
-            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable"));
+            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
         } else {
 			s.eContainer.uiContainer().children.add(t);        
         }
@@ -205,7 +212,12 @@ rule TabularReferenceTableRowButtonGroup
 	            	"OperationFormTableRowCallOperationButton", 
 	            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButton", 
 	            	id);
-
+	            if (operationForm.hasIcon()) {
+		            button.icon = operationForm.equivalentDiscriminated(
+		            	"OperationFormTableRowCallOperationButtonIcon", 
+		            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormTableRowCallOperationButtonIcon", 
+		            	id);
+            	}
 	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
 				t.buttons.add(button);
 	        }

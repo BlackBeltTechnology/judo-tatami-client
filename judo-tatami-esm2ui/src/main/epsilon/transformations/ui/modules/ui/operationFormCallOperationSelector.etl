@@ -295,12 +295,12 @@ rule OperationFormMappedInputCallOperationSelectorTable
      	t.tableActionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorTableButtonGroup");
 
  		for (column in table.columns.select(c | not c.isQueryComponent())) {
- 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TabularTable";
+ 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
 		    var col = column.equivalentDiscriminated("TableColumn", columnId , id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            // t.filters.add(col.createFilter(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable/Icon"));
-				t.filters.add(col.createFilter());
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));
+				//t.filters.add(col.createFilter());
 	        }
 	    } 	
 }

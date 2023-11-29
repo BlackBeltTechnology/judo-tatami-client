@@ -4,6 +4,8 @@ rule TextFieldVisualElement
         guard: s.getTransferObjectType().isGenerated()
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
+
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TextFieldVisualElement");
 	    t.sourceId = s.getID();
     	t.text = s.text;

@@ -1,4 +1,5 @@
 operation Any setId(id: String) {
+	var st = System.nanoTime();    	        
     if (__originalMap.containsKey(self)) {
     	__originalMap.put(self, id);
     }
@@ -7,14 +8,19 @@ operation Any setId(id: String) {
 	    __cacheMap.put(id, self);
     }
     self.eResource.setId(self, id);
-
+    setIdTime += System.nanoTime() - st;
 }
 
 operation Any getId() : String {
-	return self.eResource.getId(self);
+	var st = System.nanoTime();    	        
+    var ret = self.eResource.getId(self);
+    getIdTime += System.nanoTime() - st;
+	return ret;
 }
 
 operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
+    var st = System.nanoTime();    	        
+
 	if (self.isUndefined()) {
 	    	throw "Transformation called in empty object: " + id + " / " + discriminator + " Transformation: " + transformation;		
 	}
@@ -29,6 +35,7 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
     	f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
     	if (f.isDefined()) {
     		__cacheMap.put(targetId, f);
+	        equivalentTime += System.nanoTime() - st;    		
     		return f;
     	}
 	}
@@ -38,32 +45,40 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
         if (f.getId() != targetId) {
 			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;    
         }
+        equivalentTime += System.nanoTime() - st;    		
     	return f;
     } else {
 		// When no model element with discriminated ID found, call equivalent to create original element or get it
+        var st2 = System.nanoTime();    	        
 	    f = self.equivalent(transformation);
+        equivalentOriginalTime += System.nanoTime() - st2;
+
 	    if (f.isUndefined()) {
 	    	throw "No instance of transformation call: " + id + " / " + discriminator + " Transformation: " + transformation;
 	    }
 	
 		// When discriminated ID not matches new clone have to be created
 	    if (__originalMap.containsKey(f) and f.getId() != targetId) {
-	        f = ecoreUtil.copy(f);
+	        var startTime = System.nanoTime();    	        
+	        f = ecoreUtil.copy(f);	        
 	        r.contents.add(f);
+	        ecoreCopyTime += System.nanoTime() - startTime;
+
 	        __cacheMap.put(targetId, f);   
 	        // Store traceability links
+	        /*
 	        for (t in transTrace.transformations) {
 	            if (t.source == self and t.rule.name == transformation) {
 	                t.targets.add(f);
 	            }
-	        }
+	        } */
         }
 		f.eResource.setId(f, targetId);
 		if (not __originalMap.containsKey(f)) {
 		    __originalMap.put(f, targetId);
 		}
 		__cacheMap.put(targetId, f); 
-		
+	    equivalentTime += System.nanoTime() - st;    				
 	    return f;
     }
 }

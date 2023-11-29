@@ -5,6 +5,7 @@ rule OperationFormTableBulkCallOperationButton
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton");
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -32,6 +33,7 @@ rule OperationFormTableBulkCallButton
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButton");
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
  		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.label = op.name;

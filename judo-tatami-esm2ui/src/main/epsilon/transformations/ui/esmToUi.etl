@@ -71,11 +71,26 @@ import "modules/visualelement/transferObjectTableSetSelector.etl";
 
 import "modules/visualelement/transferObjectView.etl";
 
+operation startTime(name : String) {
+
+
+}
+
 pre {
 	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");	
 	var __cacheMap = new ConcurrentMap();
 	var __originalMap = new ConcurrentMap();
+	var System = Native("java.lang.System");
 
+	var ecoreCopyTime = 0d;
+	var equivalentTime = 0d;
+	var equivalentTimeS1 = 0d;
+	var equivalentTimeS2 = 0d;
+	var equivalentTimeS3 = 0d;
+
+    var equivalentOriginalTime = 0d;
+    var setIdTime = 0d;
+    var getIdTime = 0d;
 	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
         for (component in container.components) {
             component.~pos = container.components.indexOf(component) + 1;
@@ -118,4 +133,14 @@ post {
     for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
     	icon.name = icon.eContainer().name.anchor("Icon");
     }
+    
+    log.info("==> ecoreCopyTime: " + ecoreCopyTime/1000000000);
+    log.info("==> equivalentOriginalTime: " + equivalentOriginalTime/1000000000);
+    log.info("==> setIdTime: " + setIdTime/1000000000);
+    log.info("==> getIdTime: " + getIdTime/1000000000);
+    log.info("==> equivalentTime: " + equivalentTime/1000000000);
+
+    log.info("==> equivalentTimeS1: " + equivalentTimeS1/1000000000);
+    log.info("==> equivalentTimeS2: " + equivalentTimeS2/1000000000);
+    log.info("==> equivalentTimeS3: " + equivalentTimeS3/1000000000);
 }

@@ -4,9 +4,21 @@ rule IconVisualElement
         guard: s.getTransferObjectType().isGenerated()
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");	        
+	    t.icon = s.equivalent("IconIcon");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconVisualElement");
 	    t.sourceId = s.getID();
 	    t.name = s.name;
         log.debug("IconVisualElement: " + t.name);    
+}
+
+@lazy
+rule IconIcon
+    transform s: ESM!esm::ui::Icon
+    to t: UI!ui::Icon {
+    	guard: s.hasIcon()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconIcon");
+        t.iconName = s.iconName;
+	    t.name = s.name.anchor("Icon");
 }
 

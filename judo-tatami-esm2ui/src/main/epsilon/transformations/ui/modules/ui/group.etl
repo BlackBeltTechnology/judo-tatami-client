@@ -13,7 +13,7 @@ rule GroupVisualElement
     extends AbstractContainerVisualElement {
         guard: s.getTransferObjectType().isGenerated()
 		if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
-		    var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement") : t;
+		    var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement(s) : t;
 		    if (s.frame) {
 		        holder.frame = s.equivalent("GroupFrame");
 		    }

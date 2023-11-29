@@ -20,15 +20,6 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
             self.label = component.getUiLabel();
     }
 
-    if (self.isKindOf(UI!ui::IconImage)) {
-    	var iconName = component.iconName;
-    	if (iconName.isUndefined or iconName.trim().size() == 0) {
-    		iconName = "texture";
-    	}
-    	self.createIconForLabeledElement(iconName, actorType.name + "/(esm/" + component.getId() + ")/setVisualProperties/IconImage/Icon");
-    } else {
-	    self.icon = component.equivalent("VisualElementIcon");
-    }
     self.col = component.col.asReal();
     self.row = component.row.asReal();
 
@@ -64,8 +55,9 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 }
 
 
-operation UI!ui::VisualElement wrapAndLabelVisualElement(id : String) : UI!ui::Flex {
+operation UI!ui::VisualElement wrapAndLabelVisualElement(s: ESM!esm::ui::VisualElement) : UI!ui::Flex {
     var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
+    var id = actorType.name + "/(esm/" + s.getId() + ")/WrapAndLabelVisualElement";
     wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
     wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
     wrapper.~pos = self.~pos;
@@ -85,18 +77,11 @@ operation UI!ui::VisualElement wrapAndLabelVisualElement(id : String) : UI!ui::F
     label.name = self.name.anchor("Label");
     label.setId(id + ")/Label");
 
-    if (self.isLabeled()) {
-        label.label = self.label;
+    if (s.hasLabel()) {
+        label.label = s.getUiLabel();
     }
 
-    if (self.hasIcon()) {
-        var icon : UI!ui::Icon = new UI!ui::Icon();
-        icon.setId("(" + id + ")/Icon");
-        label.name = self.name.anchor("Icon");
-        icon.iconName = self.icon.iconName;
-        label.icon = icon;
-    }
-
+    label.icon = s.equivalent("VisualElementWrapperIcon");
     wrapper.children.add(label);
     wrapper.children.add(self);
     label.~pos = 0;
