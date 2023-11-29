@@ -1,0 +1,115 @@
+rule Application
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Application {
+	    guard: s = actorType
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Application");
+
+        log.debug("Application: " + s.name);
+        
+        
+        t.version = esmUtils.getModel(s).version;
+
+        t.name = s.fqName();
+        t.modelName = esmUtils.getModel(s).name;
+        t.navigationController = s.equivalent("NavigationController");
+        
+        t.actor = s.equivalent("Actor");
+        t.dataElements.add(t.actor);
+
+        if (s.defaultLanguage.isDefined()) {
+        	t.defaultLanguage = s.defaultLanguage;
+        }
+
+        if (s.applicationLogo.isDefined()) {
+        	t.logo = s.applicationLogo;
+        }
+
+	    if (s.principal.isDefined()) {
+	    	t.principal = s.principal.equivalent("ClassType");
+	    }
+
+        t.theme = s.equivalent("Theme");
+}
+
+rule Theme
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Theme {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Theme");
+        if (s.textPrimaryColor.isDefined()) {
+            t.textPrimaryColor = s.textPrimaryColor;
+        }
+        if (s.textSecondaryColor.isDefined()) {
+            t.textSecondaryColor = s.textSecondaryColor;
+        }
+        if (s.primaryColor.isDefined()) {
+            t.primaryColor = s.primaryColor;
+        }
+        if (s.subtitleColor.isDefined()) {
+            t.subtitleColor = s.subtitleColor;
+        }
+        if (s.secondaryColor.isDefined()) {
+            t.secondaryColor = s.secondaryColor;
+        }
+        if (s.backgroundColor.isDefined()) {
+            t.backgroundColor = s.backgroundColor;
+        }
+}
+
+rule Actor
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::ClassType {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Actor");
+
+	    t.name = s.fqName();
+	    t.simpleName = s.name;
+	    t.setPackageNameTokens(s);
+	    t.isActor = true;
+		
+	    log.debug("Create class type (Actor): " + t.name);
+}
+
+rule Authentication
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Authentication {
+	    guard: s = actorType
+	    		and s.principal.isDefined()
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Authentication");
+        t.realm = s.realm;
+        
+        actorType.equivalent("Application").authentication = t;
+	
+	    log.debug("Create authenticaton: " + t.realm);
+}
+
+
+
+rule EmptyDashboardPageDefinition
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::PageDefinition {
+        guard: s = actorType and not s.hasDashboard()
+        
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("DashboardPage");
+	    t.container = s.equivalent("EmptyDashboardPageContainer");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageDefinition");
+		t.dashboard = true;
+		t.dataElement = s.equivalent("Actor");
+        log.debug("EmptyDashboardPageDefinition [" + t.name + "]");	    
+}
+
+rule EmptyDashboardPageContainer
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::PageContainer {
+        guard: s = actorType and not s.hasDashboard()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageContainer");
+    	t.name = s.fqName() + "::Dashboard";
+    	t.label = "Dashboard";
+    	t.type = UI!ui::PageContainerType#TABLE;
+    	actorType.equivalent("Application").pageContainers.add(t);
+		t.dataElement = s.equivalent("Actor");
+	    log.debug("EmptyDashboardPageContainer: " + t.name);
+}
+        

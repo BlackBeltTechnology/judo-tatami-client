@@ -1,20 +1,4 @@
-operation ESM!esm::ui::DataField createInputFromDataField(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
-    var dataType = self.dataFeature.getMember().getDataType();
-    var attributeType = self.dataFeature.getMember().mapAttributeType(application, self.getTransferObjectType().mapClassType(application));
-
-    page.addAttributeToMask(attributeType);
-
-    if (dataType.isKindOf(ESM!esm::type::StringType) and self.textWidget == ESM!esm::ui::TextWidget#TEXT) {
-            return dataType.formatted(self, attributeType, application, page);
-    } else {
-            return self.dataFeature.getMember().getDataType().input(self, attributeType, application, page);
-    }
-}
-
-operation ESM!esm::ui::DataField map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::VisualElement {
-    return self.createInputFromDataField(application, page);
-}
-
+@cached
 operation ESM!esm::ui::DataField isQueryComponent() : Boolean {
-    return self.dataFeature.getMember().isQuery;
+    return self.dataFeature.isQuery;
 }

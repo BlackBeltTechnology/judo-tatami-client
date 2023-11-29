@@ -1,0 +1,56 @@
+@abstract
+rule AbstractAttributeType
+    transform s: ESM!esm::structure::DataFeature
+    to t: UI!ui::data::AttributeType {
+	    t.name = s.name;
+	
+	    if (s.memberType == ESM!esm::structure::MemberType#STORED) {
+	        t.memberType = UI!ui::data::MemberType#STORED;
+	    } else if (s.memberType == ESM!esm::structure::MemberType#DERIVED) {
+	        t.memberType = UI!ui::data::MemberType#DERIVED;
+	    } else if (s.memberType == ESM!esm::structure::MemberType#MAPPED) {
+	        t.memberType = UI!ui::data::MemberType#MAPPED;
+	    } else if (s.memberType == ESM!esm::structure::MemberType#TRANSIENT) {
+	        t.memberType = UI!ui::data::MemberType#TRANSIENT;
+	    } else {
+	        t.memberType = UI!ui::data::MemberType#STORED;
+	    }
+	    t.isReadOnly = s.isReadOnly();
+	    t.isRequired = s.required;
+	
+	    t.isFilterable = s.eContainer.mapping.isDefined() and
+	                    s.memberType <> ESM!MemberType#TRANSIENT and
+	                    (s.memberType == ESM!MemberType#MAPPED implies s.binding?.memberType <> ESM!MemberType#TRANSIENT) and
+	                    (s.memberType == ESM!MemberType#DERIVED implies s.eContainer.mapping.isDefined()) and
+	                    (s.dataType.isKindOf(ESM!StringType) or
+	                        s.dataType.isKindOf(ESM!NumericType) or
+	                        s.dataType.isKindOf(ESM!BooleanType) or
+	                        s.dataType.isKindOf(ESM!DateType) or
+	                        s.dataType.isKindOf(ESM!EnumerationType) or
+	                        s.dataType.isKindOf(ESM!TimestampType) or
+	                        s.dataType.isKindOf(ESM!TimeType));
+	
+	    t.dataType = s.dataType.equivalent();
+}
+
+@greedy
+@primary
+rule AttributeType
+    transform s: ESM!esm::structure::DataFeature
+    to t: UI!ui::data::AttributeType
+    extends AbstractAttributeType {
+		guard: s.eContainer.isGenerated()
+			and not s.isQuery
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AttributeType");
+        s.eContainer.equivalent("ClassType").attributes.add(t);
+        log.debug("Created AttributeType [" + t.name + "] into [" + t.eContainer.name + "]");
+}
+
+@lazy
+@greedy
+rule CloneAttributeType
+    transform s: ESM!esm::structure::DataFeature
+    to t: UI!ui::data::AttributeType
+    extends AbstractAttributeType {
+        log.debug("Clone AttributeType [" + t.name + "]");
+}

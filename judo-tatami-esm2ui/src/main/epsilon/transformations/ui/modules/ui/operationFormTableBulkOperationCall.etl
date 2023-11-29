@@ -1,0 +1,52 @@
+@lazy
+@greedy
+rule OperationFormTableBulkCallOperationButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton");
+	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
+
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.label = op.name;
+	    t.buttonStyle = "text";
+
+        log.debug("OperationFormTableBulkCallOperationButton: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::BulkCallOperationActionDefinition {    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
+    	t.name = s.fqName() + "::Bulk";
+    	t.isBulk = true;
+        log.debug("OperationFormTableBulkCallActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule OperationFormTableBulkCallButton
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Button {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButton");
+	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
+ 		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+	    t.label = op.name;
+	    t.buttonStyle = "contained";
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        log.debug("OperationFormTableBulkCallButton: " + t.name);            
+}
+
+@greedy
+@lazy
+rule OperationFormTableBulkCallAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
+        log.debug("OperationFormTableBulkCallAction: " + t.name);    
+}

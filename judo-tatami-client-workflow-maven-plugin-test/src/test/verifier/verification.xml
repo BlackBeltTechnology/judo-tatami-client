@@ -4,23 +4,23 @@
     <files>
         <file>
             <location>target/classes/esm/northwind-ui.model</location>
-            <contains>Application@northwind/InternalUser</contains>
+            <contains>Application" name="InternalUser"</contains>
         </file>
         <file>
             <location>target/classes/esm/northwind-ui.model</location>
-            <contains>Application@northwind/ExternalUser</contains>
+            <contains>Application" name="ExternalUser"</contains>
         </file>
         <file>
             <location>target/classes/esm/northwind-ui.model</location>
-            <contains>Application@northwind/AuthInternalUser</contains>
+            <contains>Application" name="AuthInternalUser"</contains>
         </file>
         <file>
             <location>target/classes/esm/northwind-ui.model</location>
-            <contains>Application@northwind/Admin</contains>
+            <contains>Application" name="Admin"</contains>
         </file>
         <file>
             <location>target/classes/esm/northwind-ui.model</location>
-            <contains>Application@northwind/AuthExternalUser</contains>
+            <contains>Application" name="AuthExternalUser"</contains>
         </file>
     </files>
 </verifications>

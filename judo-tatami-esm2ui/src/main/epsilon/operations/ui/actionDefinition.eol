@@ -1,0 +1,74 @@
+operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : String {
+    var typeName : String = type;
+    if (typeName.isUndefined()) {
+    	typeName = "";
+    }
+    var actionName : String = "Action";
+    if (self.isKindOf(UI!ui::CreateActionDefinition)) {
+        actionName = "Create";
+    }
+    if (self.isKindOf(UI!ui::BackActionDefinition)) {
+        actionName = "Back";
+    }
+    if (self.isKindOf(UI!ui::OpenPageActionDefinition)) {
+        actionName = "OpenPage";
+    }
+    if (self.isKindOf(UI!ui::OpenFormActionDefinition)) {
+        actionName = "OpenForm";
+    }
+    if (self.isKindOf(UI!ui::OpenAddSelectorActionDefinition)) {
+        actionName = "OpenAddSelector";
+    }
+    if (self.isKindOf(UI!ui::OpenSetSelectorActionDefinition)) {
+        actionName = "OpenSetSelector";
+    }
+    if (self.isKindOf(UI!ui::OpenOperationInputSelectorActionDefinition)) {
+        actionName = "OpenOperationInputSelector";
+    }
+    if (self.isKindOf(UI!ui::OpenSelectorActionDefinition)) {
+        actionName = "OpenSelector";
+    }
+    if (self.isKindOf(UI!ui::AddActionDefinition)) {
+        actionName = "Add";
+    }
+    if (self.isKindOf(UI!ui::RemoveActionDefinition)) {
+        actionName = "Remove";
+    }
+    if (self.isKindOf(UI!ui::BulkRemoveActionDefinition)) {
+        actionName = "BulkRemove";
+    }
+    if (self.isKindOf(UI!ui::DeleteActionDefinition)) {
+        actionName = "Delete";
+    }
+    if (self.isKindOf(UI!ui::BulkDeleteActionDefinition)) {
+        actionName = "BulkDelete";
+    }
+    if (self.isKindOf(UI!ui::SetActionDefinition)) {
+        actionName = "Set";
+    }
+    if (self.isKindOf(UI!ui::ClearActionDefinition)) {
+        actionName = "Clear";
+    }
+    if (self.isKindOf(UI!ui::UnsetActionDefinition)) {
+        actionName = "Unset";
+    }
+    if (self.isKindOf(UI!ui::RefreshActionDefinition)) {
+        actionName = "Refresh";
+    }
+    if (self.isKindOf(UI!ui::SelectorRangeActionDefinition)) {
+        actionName = "Range";
+    }
+    if (self.isKindOf(UI!ui::AutocompleteRangeActionDefinition)) {
+        actionName = "AutocompleteRange";
+    }
+    if (self.isKindOf(UI!ui::FilterActionDefinition)) {
+        actionName = "Filter";
+    }
+    if (self.isKindOf(UI!ui::CallOperationActionDefinition)) {
+        actionName = "CallOperation";
+    }
+    if (self.isKindOf(UI!ui::PreFetchActionDefinition)) {
+        actionName = "PreFetch";
+    }
+    return typeName + actionName;
+}
