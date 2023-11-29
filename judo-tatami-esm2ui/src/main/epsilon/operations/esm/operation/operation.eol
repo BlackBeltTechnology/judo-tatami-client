@@ -30,16 +30,16 @@ operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI
 	    }		
 	} else {
 	    if (s.input.isDefined() and t.input.isUndefined()) {
-	        t.input = s.input.equivalentDiscriminated("OperationInputParameterType", actorType.name + "/(esm/" + s.input.getId() + ")/OperationInputParameterType", targetClassType.getId());        
+	        t.input = s.input.equivalentDiscriminated("OperationInputParameterType", targetClassType.getId());        
 	    }
 	
 	    if (s.output.isDefined() and t.output.isUndefined()) {
-	        t.output = s.output.equivalentDiscriminated("OperationOutputParameterType", actorType.name + "/(esm/" + s.output.getId() + ")/OperationOutputParameterType", targetClassType.getId());        
+	        t.output = s.output.equivalentDiscriminated("OperationOutputParameterType", targetClassType.getId());        
 	    }
 	
 	    for (f in s.faults) {
 			if (not t.faults.exists(a | a.name == f.name)) {
-		        t.faults.add(f.equivalentDiscriminated("OperationFaultParameterType", actorType.name + "/(esm/" + f.getId() + ")/OperationOutputParameterType", targetClassType.getId()));
+		        t.faults.add(f.equivalentDiscriminated("OperationFaultParameterType", targetClassType.getId()));
 	        }
 	    }	
 	}

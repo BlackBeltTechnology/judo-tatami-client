@@ -52,12 +52,6 @@ rule OperationUnmappedGetTemplateAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
         t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
-
-        /*var operationGetTemplateActionDefinition = s.equivalentDiscriminated("OperationFormGetTemplateActionDefinition",
-            actorType.name + "/(esm/" + s.getId() + ")/OperationFormGetTemplateActionDefinition",
-            op.input.target.form.getId()
-        );*/
-
         t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("RelationFeatureFormGetTemplateAction: " + t.name);
 }
@@ -72,10 +66,7 @@ rule OperationUnmappedCallOperationAction
     	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass);
        
-    	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition",
-        	actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition",
-        	s.getReferrerDiscriminator()			    	
-    	);
+    	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition", s.getReferrerDiscriminator());
 
         t.actionDefinition = operationCallActionDefinition;
 		if (s.hasOutputParameter()) {

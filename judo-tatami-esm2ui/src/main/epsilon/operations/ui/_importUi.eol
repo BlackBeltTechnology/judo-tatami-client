@@ -4,6 +4,5 @@ import "pageDefinition.eol";
 import "actionDefinition.eol";
 import "visualElement.eol";
 import "pageContainer.eol";
-import "column.eol";
 import "labeledElement.eol";
 import "navigationController.eol";

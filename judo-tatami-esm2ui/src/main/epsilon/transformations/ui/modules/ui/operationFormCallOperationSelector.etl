@@ -139,7 +139,6 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
  		t.name = s.fqName() + "::CallOperation";
     	t.label = "Submit";
     	t.buttonStyle = "contained";
-    	// t.createIconForLabeledElement("rocket-launch", actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
     	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
@@ -147,10 +146,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
     	t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
     	    	
 		if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
-			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
-			actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
-        		id
-			);
+			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation", id);
 		}    								
     	
         log.debug("OperationFormMappedInputCallOperationSelectorSetButton: " + t.name);
@@ -189,7 +185,6 @@ rule OperationFormMappedInputCallOperationSelectorBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	//t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorBackButton/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorBackButtonIcon");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorBackButton: " + t.name);    
@@ -226,7 +221,6 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
  		t.name = s.fqName() + "::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFilterButton/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterButtonIcon");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorFilterButton: " + t.name);    
@@ -278,7 +272,6 @@ rule OperationFormMappedInputCallOperationSelectorTable
     	var table = s.getOperationReference().getMember().input.target.table;
     	t.col = applicationColumns.asReal();
     	t.label = table.label;
-    	//t.createIconForLabeledElement(table.iconName, actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorTableIcon");
     	
     	t.sourceId = s.getID();
@@ -295,12 +288,10 @@ rule OperationFormMappedInputCallOperationSelectorTable
      	t.tableActionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorTableButtonGroup");
 
  		for (column in table.columns.select(c | not c.isQueryComponent())) {
- 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
-		    var col = column.equivalentDiscriminated("TableColumn", columnId , id);
+		    var col = column.equivalentDiscriminated("TableColumn", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));
-				//t.filters.add(col.createFilter());
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
 	        }
 	    } 	
 }
@@ -353,7 +344,6 @@ rule OperationFormMappedInputCallOperationSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTableRefreshButton/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRefreshButtonIcon");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableRefreshButton: " + t.name);    
@@ -390,7 +380,6 @@ rule OperationFormMappedInputCallOperationSelectorTableFilterButton
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/Icon");
     	t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterButtonIcon");
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorTableFilterButton: " + t.name);

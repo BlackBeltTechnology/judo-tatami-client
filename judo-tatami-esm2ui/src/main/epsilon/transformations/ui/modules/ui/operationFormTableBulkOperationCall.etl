@@ -48,6 +48,5 @@ rule OperationFormTableBulkCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
  		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
-		//t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition");                
         log.debug("OperationFormTableBulkCallAction: " + t.name);    
 }

@@ -14,12 +14,6 @@ rule TabularTable
         if (t.~pos.isUndefined()) {
             t.~pos = 0;
         }
-
-//	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-//		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularTable", column.getId());
-//	        //var col = column.equivalent("TableColumn");
-//	        t.columns.add(col);
-//	    }
 }
 
 
@@ -36,10 +30,5 @@ rule TabularLink
         if (t.~pos.isUndefined()) {
             t.~pos = 0;
         }
-
-//	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-//		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + s.getId() + ")/TabularLink", column.getId());
-//	        t.parts.add(col);
-//	    }
 }
 

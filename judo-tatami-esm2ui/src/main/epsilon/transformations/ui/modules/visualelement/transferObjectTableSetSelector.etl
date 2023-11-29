@@ -68,7 +68,6 @@ rule TransferObjectTableSetSelectorSetButton
  		t.name = s.fqName() + "::Set";
     	t.label = "Set";
     	t.buttonStyle = "contained";
-    	// t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorSetButton/Icon");  
     	t.icon = s.equivalent("TransferObjectTableSetSelectorSetButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TransferObjectTableSetSelectorSetButton: " + t.name);    
@@ -105,7 +104,6 @@ rule TransferObjectTableSetSelectorBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorBackButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableSetSelectorBackButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
         log.debug("TransferObjectTableSetSelectorBackButton: " + t.name);    
@@ -130,7 +128,6 @@ rule TransferObjectTableSetSelectorRefreshButton
  		t.name = s.fqName() + "::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorRefreshButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableSetSelectorRefreshButton");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorRefreshButton: " + t.name);    
@@ -167,7 +164,6 @@ rule TransferObjectTableSetSelectorFilterButton
  		t.name = s.fqName() + "::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorFilterButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableSetSelectorFilterButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorFilterActionDefinition");
         log.debug("TransferObjectTableSetSelectorFilterButton: " + t.name);    
@@ -214,12 +210,10 @@ rule TransferObjectTableSetSelectorTable
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
- 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
-		    var col = column.equivalentDiscriminated("TableColumn", columnId, id);
+		    var col = column.equivalentDiscriminated("TableColumn", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));
-	            // t.filters.add(col.createFilter(id));
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
 	        }
 	    }
 }
@@ -271,7 +265,6 @@ rule TransferObjectTableSetSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableRefreshButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableSetSelectorTableRefreshButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);    
@@ -308,7 +301,6 @@ rule TransferObjectTableSetSelectorTableFilterButton
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableFilterButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableSetSelectorTableFilterButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableFilterButton: " + t.name);

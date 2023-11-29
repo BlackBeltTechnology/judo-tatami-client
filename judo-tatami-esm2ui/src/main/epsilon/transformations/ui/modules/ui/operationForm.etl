@@ -23,10 +23,7 @@ rule OperationFormVisualElement
         t.actionDefinition = s.getActionDefinitionForView(s.getDiscriminator());
     	        
 		if (not s.hasInputParameter() and s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
-			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation",
-				actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation", 
-    			id
-			);
+			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation", id);
 		}
 		
         log.debug("OperationFormVisualElement: " + t.name);
@@ -95,7 +92,6 @@ rule OperationFormCallButton
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButton");
-	    //t.setVisualProperties(s);
 	    t.icon = s.equivalent("OperationFormCallButtonIcon");
  		t.name = s.fqName() + "::OperationFormCallButton";
  		t.label = "Submit";

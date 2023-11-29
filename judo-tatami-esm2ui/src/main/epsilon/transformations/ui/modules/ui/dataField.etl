@@ -75,9 +75,7 @@ rule EnumerationTypeRadio
 			var id = actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio";
 		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio");
 	        for (m in s.dataFeature.getMember().getDataType().members) {
-	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption",
-            		actorType.name + "/(esm/" + m.getId() + ")/EnumerationMemberOption", 
-            		id));	        	
+	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id));	        	
 	        }
 
 		    if (t.isLabeled() or t.hasIcon()) {
@@ -102,9 +100,7 @@ rule EnumerationTypeCombo
 		    t.setId(id);
 
 	        for (m in s.dataFeature.getMember().getDataType().members) {
-	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption",
-            		actorType.name + "/(esm/" + m.getId() + ")/EnumerationMemberOption", 
-            		id));	        	
+	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id));	        	
 	        }
 
         	log.debug("EnumerationTypeCombo: " + t.name);

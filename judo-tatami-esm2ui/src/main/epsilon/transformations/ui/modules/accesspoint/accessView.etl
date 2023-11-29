@@ -25,10 +25,7 @@ rule AccessViewPageDefinition
     	var targetView = s.target.view;
 
         for (operationForm in targetView.getAllOperationForms()) {
-	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
-            	id			    	
-	    	);
+	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        

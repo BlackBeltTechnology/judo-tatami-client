@@ -29,7 +29,6 @@ operation ESM!esm::ui::OperationForm getReferrerDiscriminator() : String {
 
 @cached
 operation ESM!esm::ui::OperationForm getDiscriminator() : String {
-//	return self.getContainerDiscriminator() + "(" + self.getOperationDiscriminator() + ")";
     return self.getOperationFormDiscriminator();
 }
 
@@ -85,25 +84,13 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminato
 	
 	if (self.hasInputParameter()) {
 		if (self.hasSelectorInput())  {
-			ret = self.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
-            	discriminatorId
-			);
+			ret = self.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
 		} else {
-			ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition",
-            	discriminatorId
-			);
-    	    ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
-            	self.getReferrerDiscriminator()
-			);
+			ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition", discriminatorId);
+    	    ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
 		}
 	} else {
-		ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition",
-			actorType.name + "/(esm/" + self.getId() + ")/OperationFormTableRowCallActionDefinition",
-        	discriminatorId
-		);
+		ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
 	}
 	if (ret.isUndefined()) {
 		throw "(getActionDefinitionForTableRow) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
@@ -117,25 +104,13 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId 
 	
 	if (self.hasInputParameter()) {
 		if (self.hasSelectorInput())  {
-			ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition",
-            	discriminatorId
-			);
+			ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
 		} else {
-			ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition",
-            	discriminatorId
-			);
-			ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
-            	self.getReferrerDiscriminator()
-			);
+			ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId);
+			ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
 		}
 	} else {
-		ret = self.equivalentDiscriminated("OperationFormCallActionDefinition",
-				actorType.name + "/(esm/" + self.getId() + ")/OperationFormCallActionDefinition",
-            	discriminatorId
-			);
+		ret = self.equivalentDiscriminated("OperationFormCallActionDefinition", discriminatorId);
 	}
 	if (ret.isUndefined()) {
 		throw "(getActionDefinitionForView) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;

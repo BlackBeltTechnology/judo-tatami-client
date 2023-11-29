@@ -67,7 +67,6 @@ rule TransferObjectTableAddSelectorAddButton
  		t.name = s.fqName() + "::Add";
     	t.label = "Add";
     	t.buttonStyle = "contained";
-    	// t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButton/Icon");    	
     	t.icon = s.equivalent("TransferObjectTableAddSelectorAddButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TransferObjectTableAddSelectorAddButton: " + t.name);    
@@ -212,12 +211,10 @@ rule TransferObjectTableAddSelectorTable
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableAddSelectorTableButtonGroup");
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
- 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
-		    var col = column.equivalentDiscriminated("TableColumn", columnId, id);
+		    var col = column.equivalentDiscriminated("TableColumn", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));	        
-	            // t.filters.add(col.createFilter(id));
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));	        
 	        }
 	    }
 }
@@ -269,7 +266,6 @@ rule TransferObjectTableAddSelectorTableRefreshButton
  		t.name = s.fqName() + "::Table::Refresh";
     	t.label = "Refresh";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableAddSelectorTableRefreshButtonIcon");    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableAddSelectorTableRefreshButton: " + t.name);    
@@ -306,7 +302,6 @@ rule TransferObjectTableAddSelectorTableFilterButton
  		t.name = s.fqName() + "::Table::Filter";
     	t.label = "Set Filters";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButton/Icon");
     	t.icon = s.equivalent("TransferObjectTableAddSelectorTableFilterButtonIcon");    	    	
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
         log.debug("TransferObjectTableAddSelectorTableFilterButton: " + t.name);

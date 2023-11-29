@@ -43,24 +43,16 @@ rule TransferObjectFormButtonGroup
  		//t.buttons.add(s.equivalent("TransferObjectFormSubmitButton"));
  		
     	// Operation Forms which have this form as input parameter
-    	for (operationForm in s.getAllReferrerOperationFormForForm()) {
-	    	
+    	for (operationForm in s.getAllReferrerOperationFormForForm()) {	    	
 	    	var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectForm";
 	    	
-	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallButton", 
-            	id		    	
-	    	);
-	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition",
-            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallActionDefinition",
-            	discriminatorId			    	
-	    	);
+	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton", id);
+	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition", discriminatorId);
 	    	
-			if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation",
-					actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormConfirmation",
-            		id
-				);
+			if (not operationForm.hasInputParameter() 
+				and operationForm.confirmationMessage.isDefined() 
+				and operationForm.confirmationMessage.trim().length() > 0) {
+				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
 			}
     		t.buttons.add(operationCallButton);    		
     	}
@@ -106,7 +98,6 @@ rule TransferObjectFormCreateButton
  		t.name = s.fqName() + "::Create";
     	t.label = "Create";
     	t.buttonStyle = "contained";
-    	// t.createIconForLabeledElement("content-save", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateButton/Icon");
     	t.icon = s.equivalent("TransferObjectFormCreateButtonIcon");    	
     	
     	t.actionDefinition = s.equivalent("TransferObjectFormCreateActionDefinition");    	 	
@@ -141,7 +132,6 @@ rule TransferObjectFormBackButton
  		t.name = s.fqName() + "::Back";
     	t.label = "Back";
     	t.buttonStyle = "text";
-    	// t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormBackButton/Icon");
     	t.icon = s.equivalent("TransferObjectFormBackButtonIcon");    	    	
     	t.actionDefinition = s.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("TransferObjectFormBackButton: " + t.name);    

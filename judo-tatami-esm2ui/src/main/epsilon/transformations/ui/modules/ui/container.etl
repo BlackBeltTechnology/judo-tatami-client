@@ -28,7 +28,6 @@ rule AbstractContainerVisualElement
     } else {
         t.name = s.name;
         t.label = s.getUiLabel();
-        //t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/AbstractContainerVisualElement/Icon");  
         t.icon = s.equivalent("ContainerVisualElementIcon");
         t.col = applicationColumns.asReal();
         t.stretch = UI!ui::Stretch#BOTH;
