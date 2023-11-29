@@ -1,0 +1,97 @@
+operation Any setId(id: String) {
+	var st = System.nanoTime();    	        
+    if (__originalMap.containsKey(self)) {
+    	__originalMap.put(self, id);
+    }
+    if (__cacheMap.containsKey(self.getId())) {
+	    __cacheMap.remove(self.getId());
+	    __cacheMap.put(id, self);
+    }
+    self.eResource.setId(self, id);
+    setIdTime += System.nanoTime() - st;
+}
+
+operation Any getId() : String {
+	var st = System.nanoTime();    	        
+    var ret = self.eResource.getId(self);
+    getIdTime += System.nanoTime() - st;
+	return ret;
+}
+
+operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
+    var st = System.nanoTime();    	        
+
+	if (self.isUndefined()) {
+	    	throw "Transformation called in empty object: " + id + " / " + discriminator + " Transformation: " + transformation;		
+	}
+	var targetId = id + "/(discriminator/" + discriminator + ")";
+    var r = actorType.equivalent("Application").eResource;
+
+    // Find the discriminated id in cahe first
+	var f = __cacheMap.get(targetId);
+
+    // Whenit is not found in cache, search from the model and put to cache when found
+	if (f.isUndefined()) {
+    	f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
+    	if (f.isDefined()) {
+    		__cacheMap.put(targetId, f);
+	        equivalentTime += System.nanoTime() - st;    		
+    		return f;
+    	}
+	}
+	
+	// When the element found, but ID is different, it is missused of discriminated API, error
+    if (f.isDefined()) {
+        if (f.getId() != targetId) {
+			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;    
+        }
+        equivalentTime += System.nanoTime() - st;    		
+    	return f;
+    } else {
+		// When no model element with discriminated ID found, call equivalent to create original element or get it
+        var st2 = System.nanoTime();    	        
+	    f = self.equivalent(transformation);
+        equivalentOriginalTime += System.nanoTime() - st2;
+
+	    if (f.isUndefined()) {
+	    	throw "No instance of transformation call: " + id + " / " + discriminator + " Transformation: " + transformation;
+	    }
+	
+		// When discriminated ID not matches new clone have to be created
+	    if (__originalMap.containsKey(f) and f.getId() != targetId) {
+	        var startTime = System.nanoTime();    	        
+	        f = ecoreUtil.copy(f);	        
+	        r.contents.add(f);
+	        ecoreCopyTime += System.nanoTime() - startTime;
+
+	        __cacheMap.put(targetId, f);   
+	        // Store traceability links
+	        /*
+	        for (t in transTrace.transformations) {
+	            if (t.source == self and t.rule.name == transformation) {
+	                t.targets.add(f);
+	            }
+	        } */
+        }
+		f.eResource.setId(f, targetId);
+		if (not __originalMap.containsKey(f)) {
+		    __originalMap.put(f, targetId);
+		}
+		__cacheMap.put(targetId, f); 
+	    equivalentTime += System.nanoTime() - st;    				
+	    return f;
+    }
+}
+
+
+operation Any cloneWithDiscriminator(discriminator : String) : Any {
+    if (self.isDefined()) {
+		var targetId = self.getId() + "--" + discriminator;
+	    var r = actorType.equivalent("Application").eResource;
+        var f = ecoreUtil.copy(f);
+        r.contents.add(f);
+        f.setId(prefix + "--" + discriminator);    
+    } else {
+    	throw "Not defined";
+    }
+}

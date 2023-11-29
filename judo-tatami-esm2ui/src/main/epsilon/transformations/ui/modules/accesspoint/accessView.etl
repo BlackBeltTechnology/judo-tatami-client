@@ -1,0 +1,103 @@
+@greedy
+rule AccessViewPageDefinition
+	transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::PageDefinition {
+        guard: s.target.isViewDefined() 
+        	and actorType.getExposedRelations().includes(s)
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("AccessViewPage");
+	    t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
+	    t.dataElement = s.equivalent("Access");
+	    var id = actorType.name + "/(esm/" + s.getId() + ")/AccessViewPageDefinition";
+	    t.setId(id);
+
+    	t.actions.add(s.equivalent("AccessViewBackAction"));
+    	if (s.isRefreshSupported()) {
+	    	t.actions.add(s.equivalent("AccessViewRefreshAction"));
+		}
+    	if (s.isUpdateSupported()) {
+	    	t.actions.add(s.equivalent("AccessViewCancelAction"));
+	    	t.actions.add(s.equivalent("AccessViewUpdateAction"));
+    	}
+    	if (s.isDeleteSupported()) {
+	    	t.actions.add(s.equivalent("AccessViewDeleteAction"));
+    	}
+    	var targetView = s.target.view;
+
+        for (operationForm in targetView.getAllOperationForms()) {
+	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction",
+            	actorType.name + "/(esm/" + operationForm.getId() + ")/OperationFormCallAction", 
+            	id			    	
+	    	);
+	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
+	        operationCallAction.ownerDataElement = s.equivalent("Access");
+	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
+    		t.actions.add(operationCallAction);
+        }
+        for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
+        }
+
+		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
+		t.openInDialog = s.target.view.openInDialog;
+		t.dialogSize = s.target.view?.dialogSize?.asUiDialogSize();
+        log.debug("AccessViewPageDefinition [" + t.name + "]");	    
+}
+
+
+@lazy
+rule AccessViewBackAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewBackAction");
+ 		t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
+        log.debug("AccessViewBackAction: " + t.name);    
+}
+
+@lazy
+rule AccessViewRefreshAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewRefreshAction");
+ 		t.name = s.fqName() + "::Refresh";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
+        log.debug("AccessViewRefreshAction: " + t.name);    
+}
+
+@lazy
+rule AccessViewUpdateAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewUpdateAction");
+ 		t.name = s.fqName() + "::Update";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
+        log.debug("AccessViewUpdateAction: " + t.name);    
+}
+
+@lazy
+rule AccessViewCancelAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewCancelAction");
+ 		t.name = s.fqName() + "::Cancel";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition");
+        log.debug("AccessViewCancelAction: " + t.name);
+}
+
+@lazy
+rule AccessViewDeleteAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessViewDeleteAction");
+ 		t.name = s.fqName() + "::Delete";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
+        log.debug("AccessViewDeleteAction: " + t.name);    
+}
+

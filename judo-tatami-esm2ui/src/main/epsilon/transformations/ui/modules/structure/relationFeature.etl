@@ -1,0 +1,111 @@
+@abstract
+rule AbstractRelationType
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::data::RelationType {
+
+	    t.name = s.name;
+	    t.isCollection = (s.upper == -1);
+	    t.isOptional = (s.lower == 0);
+	    t.isReadOnly = s.isReadOnly();
+	
+	    t.target = s.target.equivalent("ClassType");
+	
+	    if (s.memberType == ESM!esm::structure::MemberType#STORED) {
+	        t.memberType = UI!ui::data::MemberType#STORED;
+	    } else if (s.memberType == ESM!esm::structure::MemberType#DERIVED) {
+	        t.memberType = UI!ui::data::MemberType#DERIVED;
+	    } else if (s.memberType == ESM!esm::structure::MemberType#MAPPED) {
+	        if (s.binding.memberType == ESM!esm::structure::MemberType#STORED) {
+	            t.memberType = UI!ui::data::MemberType#STORED;
+	        }
+	        if (s.binding.memberType == ESM!esm::structure::MemberType#DERIVED) {
+	            t.memberType = UI!ui::data::MemberType#DERIVED;
+	        }
+	    } else if (s.memberType == ESM!esm::structure::MemberType#TRANSIENT) {
+	        t.memberType = UI!ui::data::MemberType#TRANSIENT;
+	    } else {
+	        t.memberType = UI!ui::data::MemberType#STORED;
+	    }
+	
+	    if (s.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+	        t.relationKind = UI!ui::data::RelationKind#ASSOCIATION;
+	    } else if (s.relationKind == ESM!esm::structure::RelationKind#COMPOSITION) {
+	        t.relationKind = UI!ui::data::RelationKind#COMPOSITION;
+	    } else if (s.relationKind == ESM!esm::structure::RelationKind#AGGREGATION) {
+	        if (s.memberType == ESM!esm::structure::MemberType#MAPPED and s.binding.relationKind == ESM!esm::structure::RelationKind#COMPOSITION) {
+	            t.relationKind = UI!ui::data::RelationKind#COMPOSITION;
+	        } else {
+	            t.relationKind = UI!ui::data::RelationKind#AGGREGATION;
+	        }
+	    } else {
+	        t.relationKind = UI!ui::data::RelationKind#ASSOCIATION;
+	    }
+	
+	    if (s.isListSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
+	    }
+	    if (s.isCreateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isSetSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#SET);
+	    }
+	    if (s.isUnsetSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#UNSET);
+	    }
+	    if (s.isAddSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#ADD);
+	    }
+	    if (s.isRemoveSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#REMOVE);
+	    }
+	    if (s.isGetRangeSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
+	        t.isOptional = true;
+	    }
+	    if (s.isValidateCreateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isRefreshSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#REFRESH);
+	    }
+	    if (s.isUpdateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#UPDATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isValidateUpdateSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_UPDATE);
+	        t.target.isForCreateOrUpdateType = true;
+	    }
+	    if (s.isDeleteSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#DELETE);
+	    }
+	    
+	    t.isOrderable = s.isOrderSupported();
+	    t.isFilterable = s.isFilterSupported();	
+}
+
+@greedy
+rule RelationType
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::data::RelationType 
+    extends AbstractRelationType {
+		guard: not s.isQuery
+				and actorType.getExposedRelations().includes(s)
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationType");
+        s.eContainer.equivalent("ClassType").relations.add(t);
+        log.debug("Created RelationType [" + t.name + "] into [" + t.eContainer.name + "]");
+}
+
+@lazy
+@greedy
+rule CloneRelationType
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::data::RelationType
+    extends AbstractRelationType {
+        log.debug("Created RelationType [" + t.name + "]");
+
+}

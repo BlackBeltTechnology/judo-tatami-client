@@ -1,0 +1,313 @@
+import "../ui/visualElement.etl";
+import "../ui/tabular.etl";
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorPageContainer
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::PageContainer {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorPageContainer");
+    	t.name = s.fqName() + "::AddSelector";
+    	t.label = s.label;
+	    t.titleFrom = UI!ui::TitleFrom#LABEL;
+	    t.type = UI!ui::PageContainerType#TABLE;
+	    t.onInit = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+    	actorType.equivalent("Application").pageContainers.add(t);
+    	t.children.add(s.equivalent("TransferObjectTableAddSelectorVisualElement"));
+    	t.actionButtonGroup = s.equivalent("TransferObjectTableAddSelectorButtonGroup");
+    	t.dataElement = s.eContainer.equivalent("ClassType");
+    	t.isSelector = true;
+    	t.isRelationSelector = true;
+	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorButtonGroup
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorButtonGroup");
+ 		t.name = s.fqName() + "::PageActions";
+ 		t.label = "Actions";
+
+ 		t.buttons.add(s.equivalent("TransferObjectTableAddSelectorBackButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorAddButton"));
+
+        log.debug("TransferObjectTableAddSelectorButtonGroup: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorAddActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::AddActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddActionDefinition");
+ 		t.name = s.fqName() + "::Add";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectTableAddSelectorAddActionDefinition: " + t.name);    
+}
+
+@lazy
+rule TransferObjectTableAddSelectorAddButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "attachment-plus";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButtonIcon");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorAddButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButton");
+ 		t.name = s.fqName() + "::Add";
+    	t.label = "Add";
+    	t.buttonStyle = "contained";
+    	// t.createIconForLabeledElement("attachment-plus", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorAddButton/Icon");    	
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorAddButtonIcon");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("TransferObjectTableAddSelectorAddButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorBackActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::BackActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackActionDefinition");
+ 		t.name = s.fqName() + "::Back";
+        log.debug("TransferObjectTableAddSelectorBackActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorBackButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "arrow-left";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackButtonIcon");
+}
+
+@lazy
+rule TransferObjectTableAddSelectorBackButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackButton");
+ 		t.name = s.fqName() + "::Back";
+    	t.label = "Back";
+    	t.buttonStyle = "text";
+    	// t.createIconForLabeledElement("arrow-left", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorBackButton/Icon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorBackButtonIcon");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorBackActionDefinition");
+        log.debug("TransferObjectTableAddSelectorBackButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorRefreshButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "refresh";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshButtonIcon");
+}
+
+@lazy
+rule TransferObjectTableAddSelectorRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshButton");
+ 		t.name = s.fqName() + "::Refresh";
+    	t.label = "Refresh";
+    	t.buttonStyle = "text";
+    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorRefreshButton/Icon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorRefreshButtonIcon");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+        log.debug("TransferObjectTableAddSelectorRefreshButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorFilterActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::FilterActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterActionDefinition");
+ 		t.name = s.fqName() + "::Filter";
+        log.debug("TransferObjectTableAddSelectorFilterActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorFilterButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "filter";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterButtonIcon");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterButton");
+ 		t.name = s.fqName() + "::Filter";
+    	t.label = "Set Filters";
+    	t.buttonStyle = "text";
+    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFilterButton/Icon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorFilterButtonIcon");
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorFilterActionDefinition");
+        log.debug("TransferObjectTableAddSelectorFilterButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorFrame
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Frame {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFrame");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorVisualElement
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Flex {
+        t.~pos = 0;
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorVisualElement");
+ 		t.name = s.name;
+	    t.direction = UI!Axis#VERTICAL;
+	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
+	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
+	    t.col = applicationColumns.asReal();
+		t.children.add(s.equivalent("TransferObjectTableAddSelectorTable"));
+		t.frame = s.equivalent("TransferObjectTableAddSelectorFrame");		 
+        log.debug("TransferObjectTableAddSelectorVisualElement: " + t.name);
+}
+
+@lazy
+@greedy
+rule TransferObjectTableAddSelectorTable
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Table 
+    extends TabularTable {    
+    	var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTable";
+	    t.setId(id);
+	    t.isSelectorTable = true;
+	    t.isRelationSelectorTable = true;
+	    t.allowSelectMultiple = true;
+ 		t.name = s.name + "::Add::Selector";
+ 		t.dataElement = s.eContainer.equivalent("ClassType");
+    	t.tableActionButtonGroup = s.equivalent("TransferObjectTableAddSelectorTableButtonGroup");
+
+	    for (column in s.columns.select(c | not c.isQueryComponent())) {
+ 			var columnId = actorType.name + "/(esm/" + column.getId() + ")/TableColumn";
+		    var col = column.equivalentDiscriminated("TableColumn", columnId, id);
+	        t.columns.add(col);
+	        if (col.attributeType.isFilterable) {
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", columnId + "Filter" , id));	        
+	            // t.filters.add(col.createFilter(id));
+	        }
+	    }
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableButtonGroup
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ButtonGroup { 
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableButtonGroup");
+ 		t.name = s.fqName() + "::TableActions";
+ 		t.label = "Actions";
+
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorTableFilterButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableAddSelectorTableRefreshButton"));
+
+        log.debug("TransferObjectTableAddSelectorTableButtonGroup: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableRangeActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::SelectorRangeActionDefinition 
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRangeActionDefinition");
+ 		t.name = s.fqName() + "::Table::Range";
+		t.targetType = s.eContainer.equivalent("ClassType");
+        log.debug("TransferObjectTableAddSelectorTableRangeActionDefinition: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableRefreshButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "refresh";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshButtonIcon");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableRefreshButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button 
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshButton");
+ 		t.name = s.fqName() + "::Table::Refresh";
+    	t.label = "Refresh";
+    	t.buttonStyle = "text";
+    	// t.createIconForLabeledElement("refresh", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableRefreshButton/Icon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorTableRefreshButtonIcon");    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+        log.debug("TransferObjectTableAddSelectorTableRefreshButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableFilterActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::FilterActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterActionDefinition");
+ 		t.name = s.fqName() + "::Table::Filter";
+        log.debug("TransferObjectTableAddSelectorTableFilterActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableFilterButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "filter";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButtonIcon");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableAddSelectorTableFilterButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButton");
+ 		t.name = s.fqName() + "::Table::Filter";
+    	t.label = "Set Filters";
+    	t.buttonStyle = "text";
+    	// t.createIconForLabeledElement("filter", actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableFilterButton/Icon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorTableFilterButtonIcon");    	    	
+    	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
+        log.debug("TransferObjectTableAddSelectorTableFilterButton: " + t.name);
+}

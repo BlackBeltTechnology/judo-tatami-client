@@ -1,95 +1,19 @@
-operation ESM!esm::ui::Container createFlexFromContainer(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
-    var ret = new UI!ui::Flex();
-
-    if (self.isKindOf(ESM!esm::ui::Component)) {
-        ret.setVisualProperties(self, application, page);
-    } else {
-        ret.name = self.name;
-        ret.label = self.getUiLabel();
-        ret.createIconForLabeledElement(self.iconName);
-        ret.col = applicationColumns.asReal();
-        ret.stretch = UI!ui::Stretch#BOTH;
-        if (self.frame) {
-            ret.frame = new UI!ui::Frame();
-        }
-    }
-
-    if (self.frame) {
-        ret.frame = new UI!ui::Frame();
-    }
-    ret.sourceId = self.getID();
-
-    if (self.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL) {
-        ret.direction = UI!Axis#HORIZONTAL;
-    }
-    if (self.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL) {
-        ret.direction = UI!Axis#VERTICAL;
-    }
-
-    if (self.getEffectiveJustify() == ESM!esm::ui::Justify#START) {
-        ret.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    } else if (self.getEffectiveJustify() == ESM!esm::ui::Justify#END) {
-        ret.mainAxisAlignment = UI!ui::MainAxisAlignment#END;
-    } else if (self.getEffectiveJustify() == ESM!esm::ui::Justify#SPACE_AROUND) {
-        ret.mainAxisAlignment = UI!ui::MainAxisAlignment#SPACEAROUND;
-    } else if (self.getEffectiveJustify() == ESM!esm::ui::Justify#SPACE_BETWEEN) {
-        ret.mainAxisAlignment = UI!ui::MainAxisAlignment#SPACEBETWEEN;
-    } else {
-        ret.mainAxisAlignment = UI!ui::MainAxisAlignment#CENTER;
-    }
-
-    if (self.getEffectiveAlign() == ESM!esm::ui::Align#END) {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#END;
-    } else if (self.getEffectiveAlign() == ESM!esm::ui::Align#STRETCH) {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
-    } else if (self.getEffectiveAlign() == ESM!esm::ui::Align#CENTER) {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
-    } else {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
-    }
-
-    if (self.getEffectiveLayout() == ESM!esm::ui::Layout#HORIZONTAL and not self.components.isEmpty() and self.components.forAll(c | c.isVerticalGrow())) {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
-    }
-    if (self.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and not self.components.isEmpty() and self.components.forAll(c | c.isHorizontalGrow())) {
-        ret.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
-    }
-
-    for (component in self.components) {
-        if(not component.isQueryComponent()) {
-            component.~isInCard = self.frame or (self.~isInCard.isDefined() and self.~isInCard);
-            var child = component.map(application, page);
-            child.isInCard = component.~isInCard;
-            if (child.~wrapper.isDefined()) {
-                for (ch in child.children) {
-                    ch.isInCard = child.isInCard;
-                }
-            }
-            ret.children.add(child);
-        }
-    }
-
-    return ret;
-}
-
-operation ESM!esm::ui::Container map(application : UI!ui::Application, page : UI!ui::PageDefinition) : UI!ui::Flex {
-    return self.createFlexFromContainer(application, page);
-}
-
+@cached
 operation ESM!esm::ui::Component isQueryComponent() : Boolean {
     return false;
 }
 
+@cached
 operation ESM!esm::ui::Container getAllOperationForms() : Set {
     var operationForms = new Set();
 
-    if (self.isKindOf(ESM!esm::ui::SwitchView)) {
-        for (tab in self.tabs) {
+	for (switchView in self.components.selectByKind(ESM!esm::ui::SwitchView)) {
+        for (tab in switchView.tabs) {
             operationForms.addAll(tab.getAllOperationForms());
         }
     }
 
-    operationForms.addAll(self.components.selectByKind(ESM!esm::ui::OperationForm));
+    operationForms.addAll(self.components.selectByKind(ESM!esm::ui::OperationForm).select(o | o.hasValidParameterPages()));
     for (container in self.components.select(c | c.isKindOf(ESM!esm::ui::Container) or c.isKindOf(ESM!esm::ui::ActionGroup))) {
         if (container.isKindOf(ESM!esm::ui::ActionGroup)) {
             operationForms.addAll(container.actions);
@@ -100,3 +24,59 @@ operation ESM!esm::ui::Container getAllOperationForms() : Set {
 
     return operationForms;
 }
+
+@cached
+operation ESM!esm::ui::Container getBulkOperationForms() : List {
+	var operationForms = new Set();
+    operationForms.addAll(self.getAllOperationForms().select(o | o.isBulkCallableOperationForm()));
+    return operationForms.sortBy(c | c.name);
+}
+
+@cached
+operation ESM!esm::ui::Container getAllTabularReferenceFields() : List {
+    var tabularReferenceFields = new Set();
+
+	for (switchView in self.components.selectByKind(ESM!esm::ui::SwitchView)) {
+        for (tab in switchView.tabs) {
+            tabularReferenceFields.addAll(tab.getAllTabularReferenceFields());
+        }
+    }
+
+    tabularReferenceFields.addAll(self.components.selectByKind(ESM!esm::ui::TabularReferenceField));
+    for (container in self.components.selectByKind(ESM!esm::ui::Container)) {
+        tabularReferenceFields.addAll(container.getAllTabularReferenceFields());
+    }
+
+    return tabularReferenceFields.sortBy(c | c.name);
+}
+
+@cached
+operation ESM!esm::ui::Container getAllReferrerOperationFormForForm() : List {
+	return ESM!esm::ui::OperationForm.all().select(s | 
+				actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.hasFormInput()
+				and s.getOperationReference().getMember().input.target.form == self
+	).asSet().sortBy(c | c.name);
+}
+
+@cached
+operation ESM!esm::ui::Container getAllReferrerOperationFormForTable() : List {
+	return ESM!esm::ui::OperationForm.all().select(s |
+				actorType.getOperations().includes(s.getOperationReference().getMember())
+				and s.hasSelectorInput()
+				and s.getOperationReference().getMember().input.target.table == self
+	).asSet().sortBy(c | c.name);
+}
+
+
+@cached
+operation ESM!esm::ui::Container isInCard() : Boolean {
+	if (self.eContainer().isDefined() and self.eContainer.isKindOf(ESM!esm::ui::Container)) {
+	    if (self.eContainer().frame) {
+	    	return true;
+	    }
+		return self.eContainer.isInCard();
+	}
+	return false;
+}
+

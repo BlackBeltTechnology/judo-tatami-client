@@ -1,73 +1,146 @@
 import "../../operations/_importAll.eol";
 
-import "modules/accesspoint/application.etl";
-import "modules/accesspoint/pageDefinition.etl";
+import "modules/namespace/mimeType.etl";
+
+import "modules/structure/class.etl";
+import "modules/structure/dataFeature.etl";
+import "modules/structure/relationFeature.etl";
+import "modules/structure/relationFeatureView.etl";
+import "modules/structure/relationFeatureForm.etl";
+import "modules/structure/relationFeatureTable.etl";
+import "modules/structure/relationFeatureTableAddSelector.etl";
+import "modules/structure/relationFeatureTableSetSelector.etl";
+
+import "modules/operation/operation.etl";
+import "modules/operation/parameter.etl";
+
+import "modules/type/measuredType.etl";
+import "modules/type/dataType.etl";
+import "modules/type/binaryType.etl";
+import "modules/type/booleanType.etl";
+import "modules/type/dateType.etl";
+import "modules/type/enumerationType.etl";
+import "modules/type/numericType.etl";
+import "modules/type/passwordType.etl";
+import "modules/type/stringType.etl";
+import "modules/type/timestampType.etl";
+import "modules/type/timeType.etl";
+
+import "modules/accesspoint/actorType.etl";
+import "modules/accesspoint/claim.etl";
+import "modules/accesspoint/access.etl";
 import "modules/accesspoint/navigation.etl";
+import "modules/accesspoint/dataTypeOperation.etl";
+import "modules/accesspoint/accessTable.etl";
+import "modules/accesspoint/accessView.etl";
+import "modules/accesspoint/accessForm.etl";
+
+
+import "modules/ui/actionButton.etl";
+import "modules/ui/buttonGroup.etl";
+import "modules/ui/divider.etl";
+import "modules/ui/icon.etl";
+import "modules/ui/placeholder.etl";
+import "modules/ui/textField.etl";
+import "modules/ui/tabBar.etl";
+import "modules/ui/container.etl";
+import "modules/ui/group.etl";
+import "modules/ui/column.etl";
+import "modules/ui/dataField.etl";
+import "modules/ui/operationForm.etl";
+import "modules/ui/operationFormInput.etl";
+import "modules/ui/operationFormOutput.etl";
+import "modules/ui/operationFormTableRow.etl";
+import "modules/ui/operationFormTableBulkOperationCall.etl";
+import "modules/ui/operationFormCallOperationSelector.etl";
+import "modules/ui/operationFormConfirmation.etl";
+
+import "modules/ui/visualElement.etl";
+import "modules/ui/tabular.etl";
+import "modules/ui/tabularReferenceField.etl";
+import "modules/ui/tabularReferenceFieldButton.etl";
+import "modules/ui/tabularReferenceFieldTable.etl";
+import "modules/ui/tabularReferenceFieldTableAddSelector.etl";
+import "modules/ui/tabularReferenceFieldLink.etl";
+import "modules/ui/tabularReferenceFieldLinkSetSelector.etl";
+
+import "modules/visualelement/transferObjectForm.etl";
+import "modules/visualelement/transferObjectTable.etl";
+import "modules/visualelement/transferObjectTableAddSelector.etl";
+import "modules/visualelement/transferObjectTableSetSelector.etl";
+
+import "modules/visualelement/transferObjectView.etl";
+
+operation startTime(name : String) {
+
+
+}
+
+pre {
+	var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");	
+	var __cacheMap = new ConcurrentMap();
+	var __originalMap = new ConcurrentMap();
+	var System = Native("java.lang.System");
+
+	var ecoreCopyTime = 0d;
+	var equivalentTime = 0d;
+	var equivalentTimeS1 = 0d;
+	var equivalentTimeS2 = 0d;
+	var equivalentTimeS3 = 0d;
+
+    var equivalentOriginalTime = 0d;
+    var setIdTime = 0d;
+    var getIdTime = 0d;
+	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
+        for (component in container.components) {
+            component.~pos = container.components.indexOf(component) + 1;
+        }
+	}
+}
 
 post {
+	for (tr in actorType.getTransferObjects()) {
+		tr.addMissedInheritedElements();
+	}
 
-    var ecoreUtil = new Native("org.eclipse.emf.ecore.util.EcoreUtil");
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.clonePagesOfInheritedRelations();
-    }
-
-    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined() and p.dataElement.isKindOf(UI!ui::data::RelationType))) {
-        page.updateRelationPageContent();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        log.debug("==============================================================");
-        log.debug("APP ================== : " + application.name + " resolve custom operation pages");
-        log.debug("==============================================================");
-        application.resolveActionPageDefinitions(); //resolve custom operation pages
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        log.debug("==============================================================");
-        log.debug("APP ================== : " + application.name + " resolve generated actions");
-        log.debug("==============================================================");
-        application.calculatePageActions(false); //resolve generated actions
-    }
-
-    for (navigation : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
-        navigation.addMissingIcons();
-    }
-
-    for (classType : UI!ui::data::ClassType in UI!ui::data::ClassType.all()) {
-        classType.calculateRepresentation();
-    }
-
-    for (page : UI!ui::PageDefinition in UI!ui::PageDefinition.all().select(p | p.dataElement.isDefined() and p.dataElement.isKindOf(UI!ui::data::RelationType))) {
-        if (page.dataElement.target.representation.isDefined()) {
-            page.addAttributeToMask(page.dataElement.target.representation);
-        }
-        if (page.titleFrom == UI!ui::TitleFrom#ATTRIBUTE and page.titleAttribute.isDefined()) {
-            page.addAttributeToMask(page.titleAttribute);
-        }
-    }
-
-    for (table : UI!ui::Table in UI!ui::Table.all().select(table | table.dataElement.isDefined() and table.pageDefinition.isDefined() and table.pageDefinition.mask.isDefined())) {
-        table.addEnabledByAndHiddenByToMaskRelation();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.removeUnexposedElements();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.setIsOptionalFlag();
-    }
-
-    for (application : UI!ui::Application in UI!ui::Application.all()) {
-        application.setIsForCreateOrUpdateTypeFlag();
-    }
-
-    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all()) {
+	var application = actorType.equivalent("Application");
+	
+	var navigation = actorType.equivalent("NavigationController");
+    navigation.addMissingIcons();
+	
+    for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all().select(a | a.getRootApplication() == application)) {
         navigationController.items = navigationController.items.sortBy(e | e.~pos);
     }
 
-    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all()) {
+    for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all().select(a | a.getRootApplication() == application)) {
         group.items = group.items.sortBy(e | e.~pos);
     }
+
+    for (container : UI!ui::Container in UI!ui::Container.all().select(a | a.getRootApplication() == application)) {
+        var missingPos = false;
+        for (child in container.children) {
+            if (child.~pos.isUndefined()) {
+                missingPos = true;
+                log.error("Position is not defined: " + child.getId());
+            }
+        }
+        if (missingPos) {
+            throw "Missing position parameter(s)";
+        }
+        container.children = container.children.sortBy(e | e.~pos);
+    }
+
+    for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
+    	icon.name = icon.eContainer().name.anchor("Icon");
+    }
+    
+    log.info("==> ecoreCopyTime: " + ecoreCopyTime/1000000000);
+    log.info("==> equivalentOriginalTime: " + equivalentOriginalTime/1000000000);
+    log.info("==> setIdTime: " + setIdTime/1000000000);
+    log.info("==> getIdTime: " + getIdTime/1000000000);
+    log.info("==> equivalentTime: " + equivalentTime/1000000000);
+
+    log.info("==> equivalentTimeS1: " + equivalentTimeS1/1000000000);
+    log.info("==> equivalentTimeS2: " + equivalentTimeS2/1000000000);
+    log.info("==> equivalentTimeS3: " + equivalentTimeS3/1000000000);
 }

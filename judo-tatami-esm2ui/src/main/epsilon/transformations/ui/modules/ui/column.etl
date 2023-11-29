@@ -1,0 +1,81 @@
+@lazy
+@greedy
+rule TableColumn
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Column {
+    	t.name = s.name;
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    //t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TableColumn/Icon");	    
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+}
+
+@lazy
+@greedy
+rule TableColumnFilter
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Filter {
+	    t.name = s.name.anchor("Filter");
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+  		t.label = s.getUiLabel();
+}
+
+/*
+operation UI!ui::Column createFilter() : UI!ui::Filter {
+    var filter = new UI!ui::Filter();
+	filter.setId(id + "/Filter");
+    filter.name = s.name.anchor("Filter");
+    filter.sourceId = self.sourceId;
+    filter.attributeType = self.attributeType;
+    filter.fit = self.fit;
+    filter.col = self.col;
+    filter.row = self.row;
+    filter.label = self.label;
+    filter.disabled = self.disabled;
+    filter.stretch = self.stretch;
+    filter.enabledBy = self.enabledBy;
+
+//    if (self.icon.isDefined()) {
+//        filter.createIconForLabeledElement(self.icon.name, id + "/createFilter/Icon");
+//    }
+
+    return filter;
+}
+*/
+
+
+/*
+@lazy
+@greedy
+rule TableColumnIcon
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Icon {
+    	t.name = s.name;
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    // t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TableColumn/Icon");	    
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+}
+
+@lazy
+@greedy
+rule TableColumnFilter
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Filter {
+
+    t.name = s.name.anchor("Filter");
+    t.sourceId = s.sourceId;
+    t.attributeType = s.attributeType;
+    t.fit = s.fit;
+    t.col = s.col;
+    t.row = s.row;
+    t.label = s.label;
+    t.disabled = s.disabled;
+    t.stretch = s.stretch;
+    t.enabledBy = s.enabledBy;
+}
+*/
