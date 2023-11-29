@@ -81,7 +81,7 @@ rule OperationFormCallButtonIcon
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Icon {
     	guard: s.hasIcon()
-    	t.iconName = "refresh";
+    	t.iconName = s.iconName;
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallButtonIcon");
 }

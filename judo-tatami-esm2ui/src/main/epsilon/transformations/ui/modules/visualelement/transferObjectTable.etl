@@ -326,7 +326,7 @@ rule TransferObjectTableCreateOpenActionDefinition
 rule TransferObjectTableCreateButtonIcon
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Icon {
-    	t.iconName = "filter";
+    	t.iconName = "note-add";
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton");
 }

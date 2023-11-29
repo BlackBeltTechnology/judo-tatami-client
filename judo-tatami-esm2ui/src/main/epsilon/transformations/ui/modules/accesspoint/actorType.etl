@@ -29,28 +29,31 @@ rule Application
 	    	t.principal = s.principal.equivalent("ClassType");
 	    }
 
-	    var theme = new UI!ui::Theme();
+        t.theme = s.equivalent("Theme");
+}
 
+rule Theme
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::Theme {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Theme");
         if (s.textPrimaryColor.isDefined()) {
-            theme.textPrimaryColor = s.textPrimaryColor;
+            t.textPrimaryColor = s.textPrimaryColor;
         }
         if (s.textSecondaryColor.isDefined()) {
-            theme.textSecondaryColor = s.textSecondaryColor;
+            t.textSecondaryColor = s.textSecondaryColor;
         }
         if (s.primaryColor.isDefined()) {
-            theme.primaryColor = s.primaryColor;
+            t.primaryColor = s.primaryColor;
         }
         if (s.subtitleColor.isDefined()) {
-            theme.subtitleColor = s.subtitleColor;
+            t.subtitleColor = s.subtitleColor;
         }
         if (s.secondaryColor.isDefined()) {
-            theme.secondaryColor = s.secondaryColor;
+            t.secondaryColor = s.secondaryColor;
         }
         if (s.backgroundColor.isDefined()) {
-            theme.backgroundColor = s.backgroundColor;
+            t.backgroundColor = s.backgroundColor;
         }
-
-        t.theme = theme;
 }
 
 rule Actor
