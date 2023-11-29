@@ -233,18 +233,26 @@ rule OperationFormMappedInputCallOperationSelectorFilterButton
 }
 
 @lazy
+rule OperationFormMappedInputCallOperationSelectorFrame
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Frame {
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorFrame");
+}
+
+@lazy
 @greedy
 rule OperationFormMappedInputCallOperationSelectorVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Flex {
         t.~pos = 0;
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorVisualElement");
+        var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorVisualElement";
+	    t.setId(id);
  		t.name = s.name;
 	    t.direction = UI!Axis#VERTICAL;
 	    t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
-	    t.frame = new UI!ui::Frame();
+	    t.frame = s.equivalent("OperationFormMappedInputCallOperationSelectorFrame");
 		t.children.add(s.equivalent("OperationFormMappedInputCallOperationSelectorTable"));        
         log.debug("OperationFormMappedInputCallOperationSelectorVisualElement: " + t.name);        
 }

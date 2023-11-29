@@ -1,5 +1,12 @@
 import "container.etl";
 
+@lazy
+rule GroupFrame
+    transform s: ESM!esm::ui::Group
+    to t: UI!ui::Frame {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupFrame");
+}
+
 rule GroupVisualElement
     transform s: ESM!esm::ui::Group
     to t: UI!ui::Flex 
@@ -8,7 +15,7 @@ rule GroupVisualElement
 		if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
 		    var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement") : t;
 		    if (s.frame) {
-		        holder.frame = new UI!ui::Frame();
+		        holder.frame = s.equivalent("GroupFrame");
 		    }
 		    s.eContainer.uiContainer().children.add(holder);
 		}

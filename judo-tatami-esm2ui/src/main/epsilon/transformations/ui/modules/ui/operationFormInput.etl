@@ -14,7 +14,8 @@ rule OperationUnmappedInputPageDefinition
 
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;	    
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition";
+	    t.setId(id);
 	    t.openInDialog = true;
 	    t.dialogSize = op.input.target.form?.dialogSize?.asUiDialogSize();
 	    
@@ -25,7 +26,7 @@ rule OperationUnmappedInputPageDefinition
     	var targetForm = op.input.target.form;
 
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, true));
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, true));
         }
         
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    

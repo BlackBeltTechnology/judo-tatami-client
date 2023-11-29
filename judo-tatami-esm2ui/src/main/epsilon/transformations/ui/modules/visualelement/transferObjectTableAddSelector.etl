@@ -173,6 +173,14 @@ rule TransferObjectTableAddSelectorFilterButton
 
 @greedy
 @lazy
+rule TransferObjectTableAddSelectorFrame
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Frame {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorFrame");
+}
+
+@greedy
+@lazy
 rule TransferObjectTableAddSelectorVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
@@ -184,7 +192,7 @@ rule TransferObjectTableAddSelectorVisualElement
 	    t.crossAxisAlignment = UI!ui::CrossAxisAlignment#START;
 	    t.col = applicationColumns.asReal();
 		t.children.add(s.equivalent("TransferObjectTableAddSelectorTable"));
-		t.frame = new UI!ui::Frame();		 
+		t.frame = s.equivalent("TransferObjectTableAddSelectorFrame");		 
         log.debug("TransferObjectTableAddSelectorVisualElement: " + t.name);
 }
 

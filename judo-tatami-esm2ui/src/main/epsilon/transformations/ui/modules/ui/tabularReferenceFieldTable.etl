@@ -11,7 +11,8 @@ rule TabularReferenceFieldTargetDefinedTable
 				and s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable";
+	    t.setId(id);
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
@@ -27,7 +28,7 @@ rule TabularReferenceFieldTargetDefinedTable
 		}
 
 	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", t.getId());
+		    var col = column.equivalentDiscriminated("TableColumn", actorType.name + "/(esm/" + column.getId() + ")/TabularTable", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
 	            t.filters.add(col.createFilter());

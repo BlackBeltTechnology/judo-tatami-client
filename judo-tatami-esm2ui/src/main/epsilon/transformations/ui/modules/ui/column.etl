@@ -8,7 +8,7 @@ rule TableColumn
 	    t.row = 1d;
 	    t.format = "%s";
   		t.label = s.getUiLabel();
-	    t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TableColumn/Icon");	    
+	    //t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TableColumn/Icon");	    
 	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
 }
 

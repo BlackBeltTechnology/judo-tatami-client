@@ -9,6 +9,14 @@ rule ContainerVisualElementIcon
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/ContainerVisualElementIcon");
 }
 
+@lazy
+@greedy
+rule ContainerFrame
+    transform s: ESM!esm::ui::Container
+    to t: UI!ui::Frame {
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/ContainerVContainerFrameisualElementIcon");    	
+}
+
 @abstract
 rule AbstractContainerVisualElement
     transform s: ESM!esm::ui::Container
@@ -67,7 +75,7 @@ rule AbstractContainerVisualElement
         t.~pos = 0;
     }
 	if (s.frame) {
-		t.frame = new UI!ui::Frame();
+		t.frame = s.equivalent("ContainerFrame");
 	}
 }
 

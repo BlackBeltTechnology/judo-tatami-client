@@ -71,20 +71,19 @@ rule EnumerationTypeRadio
                 and s.getTransferObjectType().isGenerated()
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
-
-	        for (m in s.dataFeature.getMember().getDataType().equivalent("EnumerationType").members) {
-	            var opt = new UI!ui::Option();
-	            opt.selected = false;
-	            opt.name = m.name;
-	            opt.enumerationMember = m;
-	            t.options.add(opt);
+			var id = actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio";
+		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio");
+	        for (m in s.dataFeature.getMember().getDataType().members) {
+	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption",
+            		actorType.name + "/(esm/" + m.getId() + ")/EnumerationMemberOption", 
+            		id));	        	
 	        }
+
 		    if (t.isLabeled() or t.hasIcon()) {
 		    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio"));
 		    } else {
 		    	s.eContainer.uiContainer().children.add(t);
 		    }
-		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeRadio");
         	log.debug("EnumerationTypeRadio: " + t.name);
 }
 
@@ -98,16 +97,15 @@ rule EnumerationTypeCombo
         		and not s.dataFeature.getMember().isQuery
     			and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
 	    	s.eContainer.uiContainer().children.add(t);
+	    	var id = actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeCombo";
+		    t.setId(id);
 
-	        for (m in s.dataFeature.getMember().getDataType().equivalent("EnumerationType").members) {
-	            var opt = new UI!ui::Option();
-	            opt.selected = false;
-	            opt.name = m.name;
-	            opt.enumerationMember = m;
-	            t.options.add(opt);
+	        for (m in s.dataFeature.getMember().getDataType().members) {
+	            t.options.add(m.equivalentDiscriminated("EnumerationMemberOption",
+            		actorType.name + "/(esm/" + m.getId() + ")/EnumerationMemberOption", 
+            		id));	        	
 	        }
 
-		    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeCombo");
         	log.debug("EnumerationTypeCombo: " + t.name);
 }
 

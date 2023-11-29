@@ -191,6 +191,13 @@ rule TransferObjectTableEmpty
 }
 
 @lazy
+rule TransferObjectTableFrame
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Frame {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableFrame");
+}
+
+@lazy
 rule TransferObjectTableVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
@@ -207,7 +214,7 @@ rule TransferObjectTableVisualElement
 	    } else {
 	        t.children.add(s.equivalent("TransferObjectTableEmpty"));
 	    }
-		t.frame = new UI!ui::Frame();
+		t.frame = s.equivalent("TransferObjectTableFrame");
 
         log.debug("TransferObjectTableVisualElement: " + t.name);
 }

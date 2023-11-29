@@ -10,9 +10,8 @@ operation Any setId(id: String) {
 
 }
 
-@cached
 operation Any getId() : String {
-     return self.eResource.getId(self);
+	return self.eResource.getId(self);
 }
 
 operation Any equivalentDiscriminated(transformation : String, id : String, discriminator : String) : Any {
@@ -22,7 +21,10 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
 	var targetId = id + "/(discriminator/" + discriminator + ")";
     var r = actorType.equivalent("Application").eResource;
 
+    // Find the discriminated id in cahe first
 	var f = __cacheMap.get(targetId);
+
+    // Whenit is not found in cache, search from the model and put to cache when found
 	if (f.isUndefined()) {
     	f = ecoreUtil.getAllContents(r, false).select(e | e.getId() == targetId).first;
     	if (f.isDefined()) {
@@ -31,17 +33,20 @@ operation Any equivalentDiscriminated(transformation : String, id : String, disc
     	}
 	}
 	
+	// When the element found, but ID is different, it is missused of discriminated API, error
     if (f.isDefined()) {
         if (f.getId() != targetId) {
-			//throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;    
-			f.setId(targetId);    
+			throw "ID does not match defined in cache: " + f.getId() + " Cache ID: " + targetId;    
         }
     	return f;
     } else {
+		// When no model element with discriminated ID found, call equivalent to create original element or get it
 	    f = self.equivalent(transformation);
 	    if (f.isUndefined()) {
 	    	throw "No instance of transformation call: " + id + " / " + discriminator + " Transformation: " + transformation;
 	    }
+	
+		// When discriminated ID not matches new clone have to be created
 	    if (__originalMap.containsKey(f) and f.getId() != targetId) {
 	        f = ecoreUtil.copy(f);
 	        r.contents.add(f);

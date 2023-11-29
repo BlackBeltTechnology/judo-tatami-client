@@ -26,14 +26,14 @@ operation ESM!esm::ui::Container getAllOperationForms() : Set {
 }
 
 @cached
-operation ESM!esm::ui::Container getBulkOperationForms() : Set {
+operation ESM!esm::ui::Container getBulkOperationForms() : List {
 	var operationForms = new Set();
     operationForms.addAll(self.getAllOperationForms().select(o | o.isBulkCallableOperationForm()));
-    return operationForms;
+    return operationForms.sortBy(c | c.name);
 }
 
 @cached
-operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
+operation ESM!esm::ui::Container getAllTabularReferenceFields() : List {
     var tabularReferenceFields = new Set();
 
 	for (switchView in self.components.selectByKind(ESM!esm::ui::SwitchView)) {
@@ -47,25 +47,25 @@ operation ESM!esm::ui::Container getAllTabularReferenceFields() : Set {
         tabularReferenceFields.addAll(container.getAllTabularReferenceFields());
     }
 
-    return tabularReferenceFields;
+    return tabularReferenceFields.sortBy(c | c.name);
 }
 
 @cached
-operation ESM!esm::ui::Container getAllReferrerOperationFormForForm() : Set {
+operation ESM!esm::ui::Container getAllReferrerOperationFormForForm() : List {
 	return ESM!esm::ui::OperationForm.all().select(s | 
 				actorType.getOperations().includes(s.getOperationReference().getMember())
 				and s.hasFormInput()
 				and s.getOperationReference().getMember().input.target.form == self
-	).asSet();
+	).asSet().sortBy(c | c.name);
 }
 
 @cached
-operation ESM!esm::ui::Container getAllReferrerOperationFormForTable() : Set {
+operation ESM!esm::ui::Container getAllReferrerOperationFormForTable() : List {
 	return ESM!esm::ui::OperationForm.all().select(s |
 				actorType.getOperations().includes(s.getOperationReference().getMember())
 				and s.hasSelectorInput()
 				and s.getOperationReference().getMember().input.target.table == self
-	).asSet();
+	).asSet().sortBy(c | c.name);
 }
 
 

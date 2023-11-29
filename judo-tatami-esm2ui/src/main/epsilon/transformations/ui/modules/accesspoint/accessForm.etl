@@ -17,11 +17,12 @@ rule AccessFormPageDefinition
     	t.actions.add(s.equivalent("AccessFormCreateAction"));
     	t.actions.add(s.equivalent("AccessFormGetTemplateAction"));
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessFormPageDefinition");
+		var id = actorType.name + "/(esm/" + s.getId() + ")/AccessFormPageDefinition";
+	    t.setId(id);
 	    
     	var targetForm = s.target.form;	    
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.equivalent("Access"), true));
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), true));
         }
 	    
         log.debug("AccessFormPageDefinition [" + t.name + "]");	    

@@ -49,7 +49,7 @@ rule OperationOutputPageDefinition
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), uiOp, false));
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, false));
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(uiOp));
         }
         

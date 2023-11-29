@@ -35,7 +35,7 @@ rule AccessViewPageDefinition
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(t.getId(), s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), false));
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
         }
 
