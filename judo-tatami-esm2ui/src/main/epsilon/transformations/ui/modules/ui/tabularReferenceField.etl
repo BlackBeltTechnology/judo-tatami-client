@@ -1,0 +1,24 @@
+import "visualElement.etl";
+import "../ui/tabular.etl";
+
+@greedy
+rule TabularReferenceFieldEmpty
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Text {
+		guard: s.getTransferObjectType().isGenerated()
+				and not s.isButton() 
+				and ((not s.targetDefinedTabular and s.columns.select(c | not c.isQueryComponent()).size() == 0)
+						or (s.targetDefinedTabular and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() == 0))
+
+	    t.icon = s.equivalent("VisualElementIcon");
+
+		s.eContainer.uiContainer().children.add(t);        
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldEmpty");
+        t.name = s.name; // s.fqName() + "::table::placeholder";
+        t.setVisualProperties(s);
+        t.text = "No columns.";
+    	
+        log.debug("TabularReferenceFieldEmpty: " + t.name);   	
+}
+

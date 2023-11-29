@@ -1,0 +1,23 @@
+@lazy
+@greedy
+rule TableColumn
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Column {
+    	t.name = s.name;
+    	t.col = 2d;
+	    t.row = 1d;
+	    t.format = "%s";
+  		t.label = s.getUiLabel();
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+}
+
+@lazy
+@greedy
+rule TableColumnFilter
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Filter {
+	    t.name = s.name.anchor("Filter");
+	    t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+  		t.label = s.getUiLabel();
+}
+

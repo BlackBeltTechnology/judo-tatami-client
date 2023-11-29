@@ -29,3 +29,66 @@ operation ESM!esm::ui::VisualElement getTransferObjectType() : ESM!esm::structur
 operation ESM!esm::ui::VisualElement getID() : String {
     return (self.eResource()).getID(self);
 }
+
+
+@cached
+operation ESM!esm::ui::VisualElement fqName() : String {
+	var fqName = self.name;
+	if (self.eContainer.isDefined()) {
+		fqName = self.eContainer.fqName() + "::" + self.name;
+	}	
+	return fqName;
+}
+
+@cached
+operation ESM!esm::ui::VisualElement hasLabel() : Boolean {
+	return self.label.isDefined() and self.label.trim().size() > 0;
+}
+
+@cached
+operation ESM!esm::ui::VisualElement hasIcon() : Boolean {
+	return self.iconName.isDefined() and self.iconName.trim().size() > 0;
+}
+
+@cached
+operation ESM!esm::ui::VisualElement getContainerType() : String {
+	if (self.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		return "TransferObjectForm";
+	} else if (self.getRoot().isTypeOf(ESM!esm::ui::TransferObjectView)) {
+		return "TransferObjectView";
+	} else if (self.getRoot().isTypeOf(ESM!esm::ui::TransferObjectTable)) {
+		return "TransferObjectTable";
+	}
+	return "----";
+}
+
+operation ESM!esm::ui::VisualElement uiContainer() : UI!ui::VisualElement {
+	if (self.isKindOf(ESM!esm::ui::TransferObjectForm)) {
+		return self.equivalent("TransferObjectFormVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::TransferObjectTable)) {
+		return self.equivalent("TransferObjectTableVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::TransferObjectView)) {
+		return self.equivalent("TransferObjectViewVisualElement");
+	} else if (self.isKindOf(ESM!esm::ui::Group)) {
+		return self.equivalent("GroupVisualElement");	
+	} else if (self.isKindOf(ESM!esm::ui::TabBar)) {
+		return self.equivalent("TabBarVisualElement");	
+	} else if (self.isKindOf(ESM!esm::ui::ActionGroup)) {
+		return self.equivalent("ButtonGroupVisualElement");	
+	}
+	throw ">>> Missing ui container: " + self.name;
+}
+
+@cached
+operation ESM!esm::ui::VisualElement isInCard() : Boolean {
+
+    if (self.isKindOf(ESM!esm::ui::TabBar)) {
+    	return self.eContainer.isInCard() or self.eContainer.frame;
+    } else if (self.eContainer.isKindOf(ESM!esm::ui::ActionGroup)) {
+	    return self.eContainer.eContainer.isInCard() or self.eContainer.eContainer.frame;
+    } else if (self.eContainer.isDefined() and self.eContainer.isKindOf(ESM!esm::ui::Container)) {
+    	return self.eContainer.isInCard() or self.eContainer.frame;
+    }
+    return false;
+}
+

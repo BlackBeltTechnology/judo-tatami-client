@@ -20,31 +20,21 @@ package hu.blackbelt.judo.tatami.esm2ui.osgi;
  * #L%
  */
 
-import com.google.common.collect.Maps;
-import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.judo.tatami.core.TransformationTrace;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
-import hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationTrace;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.Hashtable;
-import java.util.Map;
 
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
 
 @Component(immediate = true, service = Esm2UiTransformationService.class)
 @Slf4j
 public class Esm2UiTransformationService {
-
-    Map<EsmModel, ServiceRegistration<TransformationTrace>> esm2UiTransformationTraceRegistration = Maps.newHashMap();
 
     BundleContext bundleContext;
 
@@ -66,7 +56,7 @@ public class Esm2UiTransformationService {
                         .toURI()
                         .resolve(".");
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            Esm2UiTransformationTrace transformationTrace = executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+            executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                     .esmModel(esmModel)
                     .applicationType(applicationType)
                     .applicationColumns(applicationColumns)
@@ -74,20 +64,12 @@ public class Esm2UiTransformationService {
                     .log(bufferedLog)
                     .scriptDir(scriptUri)
                     .build());
-
-            esm2UiTransformationTraceRegistration.put(esmModel,
-                    bundleContext.registerService(TransformationTrace.class, transformationTrace, new Hashtable<>()));
         }
         return uiModel;
     }
 
 
     public void uninstall(EsmModel esmModel) {
-        if (esm2UiTransformationTraceRegistration.containsKey(esmModel)) {
-            esm2UiTransformationTraceRegistration.get(esmModel).unregister();
-        } else {
-            log.error("UI model is not installed: " + esmModel.toString());
-        }
     }
 
 }
