@@ -1,0 +1,40 @@
+import "../ui/container.etl";
+
+rule TabBarVisualElement
+    transform s: ESM!esm::ui::TabBar
+    to t: UI!ui::TabController {
+        guard: s.getTransferObjectType().isGenerated()
+        t.~pos = s.~pos;
+
+	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");
+	    if (s.orientation.isDefined()) {
+           if (s.orientation == ESM!esm::ui::TabOrientation#VERTICAL) {
+              t.orientation = UI!ui::TabOrientation#VERTICAL;
+           } else {
+              t.orientation = UI!ui::TabOrientation#HORIZONTAL;
+           }
+        }
+	    if (t.isLabeled() or t.hasIcon()) {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
+    	} else {
+	    	s.eContainer.uiContainer().children.add(t);
+	    }
+    	
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabBarVisualElement");
+        log.debug("TabBarVisualElement: " + t.name);
+}
+
+
+rule GroupTab
+    transform s: ESM!esm::ui::Group
+    to t: UI!ui::Tab {
+        guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and s.getTransferObjectType().isGenerated()
+    	s.eContainer.equivalent("TabBarVisualElement").tabs.add(t);
+        t.element = s.equivalent("GroupVisualElement");
+        t.name = t.element.name;
+        t.sourceId = s.getID();
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupTab");
+        log.debug("GroupTab: " + t.name);
+}
+

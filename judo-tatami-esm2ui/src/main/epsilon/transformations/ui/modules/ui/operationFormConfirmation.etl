@@ -1,0 +1,24 @@
+@lazy
+@greedy
+rule OperationFormConfirmation
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Confirmation {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormConfirmation");
+		t.confirmationMessage = s.confirmationMessage;
+        if (s.confirmationType == ESM!esm::ui::ConfirmationType#CONDITIONAL) {
+            t.confirmationType = UI!ui::ConfirmationType#CONDITIONAL;
+        } else if (s.confirmationType == ESM!esm::ui::ConfirmationType#MANDATORY) {
+            t.confirmationType = UI!ui::ConfirmationType#MANDATORY;
+        }
+
+		var clazz : UI!ui::data::ClassType = s.getRoot().eContainer().equivalent("ClassType");
+
+        if (s.confirmationCondition.isDefined()) {
+            var condition = clazz.attributes.selectOne(a | a.name == s.confirmationCondition.name);
+            if (condition.isDefined()) {
+                t.confirmationCondition = condition;
+            }
+        }
+}
+
+

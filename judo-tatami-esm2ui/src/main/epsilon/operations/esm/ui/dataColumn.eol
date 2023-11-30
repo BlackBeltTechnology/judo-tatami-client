@@ -1,32 +1,4 @@
-operation ESM!esm::ui::DataColumn createColumnFromDataColumn(application : UI!ui::Application, attributeType : UI!ui::data::AttributeType) : UI!ui::Column {
-    var column = new UI!ui::Column();
-    column.name = self.name;
-    column.col = 2d;
-    column.row = 1d;
-    column.format = "%s";
-    column.label = self.getUiLabel();
-    column.createIconForLabeledElement(self.iconName);
-    column.attributeType = attributeType;
-
-    if (self.width.isDefined()) {
-        column.width = self.width;
-    }
-
-    if (attributeType.isKindOf(UI!ui::data::EnumerationType) or attributeType.isKindOf(UI!ui::data::BinaryType)) {
-        column.sort = UI!ui::Sort#NONE;
-    } else {
-        if (self.sort == ESM!esm::ui::ColumnSort#ASC) {
-            column.sort = UI!ui::Sort#ASC;
-        } else if (self.sort == ESM!esm::ui::ColumnSort#DESC) {
-            column.sort = UI!ui::Sort#DESC;
-        } else {
-            column.sort = UI!ui::Sort#NONE;
-        }
-    }
-
-    return column;
-}
-
+@cached
 operation ESM!esm::ui::DataColumn isQueryComponent() : Boolean {
     return self.dataFeature.getMember().isQuery;
 }

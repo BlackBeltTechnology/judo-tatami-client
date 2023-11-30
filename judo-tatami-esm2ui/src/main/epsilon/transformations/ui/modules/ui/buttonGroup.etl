@@ -1,0 +1,24 @@
+rule ButtonGroupVisualElement
+    transform s: ESM!esm::ui::ActionGroup
+    to t: UI!ui::ButtonGroup {
+        guard: s.getTransferObjectType().isGenerated()
+    	s.eContainer.uiContainer().children.add(t);
+	    t.setVisualProperties(s);
+	    t.icon = s.equivalent("VisualElementIcon");	    
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ButtonGroupVisualElement");
+
+        if (s.featuredActions.isDefined() and s.featuredActions > 0) {
+            t.featuredActions = s.featuredActions;
+        }
+
+//	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
+//	        t.action = s.equivalent("ActionButtonSubmit");
+//	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
+//	        t.action = s.equivalent("ActionButtonCancel");
+//	    }
+
+	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
+
+        log.debug("ButtonGroupVisualElement: " + t.name);    
+}
+

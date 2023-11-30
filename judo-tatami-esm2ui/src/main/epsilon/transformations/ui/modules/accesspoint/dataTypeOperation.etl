@@ -1,0 +1,227 @@
+@greedy
+rule BooleanOperation
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationType {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanOperation");
+	    t.name = "BooleanOperation";
+	    actorType.equivalent("Application").dataTypes.add(t);
+}
+
+@greedy
+rule BooleanOperationEquals
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanOperationEquals");
+	    t.ordinal = 0;
+	    t.name = "equals";
+	    s.equivalent("BooleanOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperation
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationType {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperation");
+	    t.name = "NumericOperation";
+	    actorType.equivalent("Application").dataTypes.add(t);
+}
+
+@greedy
+rule NumericOperationLessThan
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationLessThan");
+	    t.ordinal = 0;
+	    t.name = "lessThan";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperationGreaterThan
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationGreaterThan");
+	    t.ordinal = 1;
+	    t.name = "greaterThan";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperationLessOrEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationLessOrEqual");
+	    t.ordinal = 2;
+	    t.name = "lessOrEqual";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperationGreaterOrEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationGreaterOrEqual");
+	    t.ordinal = 3;
+	    t.name = "greaterOrEqual";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperationEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationEqual");
+	    t.ordinal = 4;
+	    t.name = "equal";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule NumericOperationNotEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericOperationNotEqual");
+	    t.ordinal = 5;
+	    t.name = "notEqual";
+	    s.equivalent("NumericOperation").members.add(t);
+}
+
+@greedy
+rule EnumerationOperation
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationType {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationOperation");
+	    t.name = "EnumerationOperation";
+	    actorType.equivalent("Application").dataTypes.add(t);
+}
+
+@greedy
+rule EnumerationOperationEquals
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationOperationEquals");
+	    t.ordinal = 0;
+	    t.name = "equals";
+	    s.equivalent("EnumerationOperation").members.add(t);
+}
+
+@greedy
+rule EnumerationOperationNotEquals
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EnumerationOperationNotEquals");
+	    t.ordinal = 1;
+	    t.name = "notEquals";
+	    s.equivalent("EnumerationOperation").members.add(t);
+}
+
+
+@greedy
+rule StringOperation
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationType {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperation");
+	    t.name = "StringOperation";
+	    actorType.equivalent("Application").dataTypes.add(t);
+}
+
+@greedy
+rule StringOperationLessThan
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationLessThan");
+	    t.ordinal = 0;
+	    t.name = "lessThan";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationGreaterThan
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationGreaterThan");
+	    t.ordinal = 1;
+	    t.name = "greaterThan";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationLessOrEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationLessOrEqual");
+	    t.ordinal = 2;
+	    t.name = "lessOrEqual";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationGreaterOrEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationGreaterOrEqual");
+	    t.ordinal = 3;
+	    t.name = "greaterOrEqual";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationEqual");
+	    t.ordinal = 4;
+	    t.name = "equal";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationNotEqual
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationNotEqual");
+	    t.ordinal = 5;
+	    t.name = "notEqual";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationMatches
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationMatches");
+	    t.ordinal = 6;
+	    t.name = "matches";
+	    s.equivalent("StringOperation").members.add(t);
+}
+
+@greedy
+rule StringOperationLike
+    transform s: ESM!esm::accesspoint::ActorType
+    to t: UI!ui::data::EnumerationMember {
+	    guard: s = actorType
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringOperationLike");
+	    t.ordinal = 7;
+	    t.name = "like";
+	    s.equivalent("StringOperation").members.add(t);
+}

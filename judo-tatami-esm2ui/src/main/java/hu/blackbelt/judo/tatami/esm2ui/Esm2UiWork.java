@@ -59,12 +59,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
         Boolean parallel = true;
 
         @Builder.Default
-        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
-
-        @Builder.Default
-        Boolean organizeLayout = true;
-
-        @Builder.Default
         Boolean useCache = false;
     }
 
@@ -105,9 +99,8 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                                     loggerToBeClosed.set(true);
                                                     return new BufferedSlf4jLogger(Esm2UiWork.log);
                                                 });
-        Esm2UiTransformationTrace esm2UiTransformationTrace;
         try {
-            esm2UiTransformationTrace = executeEsm2UiTransformation(
+            executeEsm2UiTransformation(
                     Esm2Ui.Esm2UiParameter.esm2UiParameter()
                                           .esmModel(esmModel.get())
                                           .uiModel(uiModel)
@@ -117,8 +110,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
                                           .scriptDir(transformationScriptRoot)
                                           .createTrace(workParam.createTrace)
                                           .parallel(workParam.parallel)
-                                          .layoutTypeResolver(workParam.layoutTypeResolver)
-                                          .organizeLayout(workParam.organizeLayout)
                                           .useCache(workParam.useCache)
                             .build());
         } finally {
@@ -133,7 +124,5 @@ public class Esm2UiWork extends AbstractTransformationWork {
                 }
             }
         }
-
-        getTransformationContext().put(esm2UiTransformationTrace);
     }
 }

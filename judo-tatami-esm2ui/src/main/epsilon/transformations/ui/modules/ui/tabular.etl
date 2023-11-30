@@ -1,0 +1,34 @@
+@abstract
+rule TabularTable
+    transform s: ESM!esm::ui::Tabular
+    to t: UI!ui::Table {
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/Icon");
+    	t.sourceId = s.getID();
+        t.row = 12d;
+	    if (s.rowsPerPage.isDefined()) {
+	        t.rowsPerPage = s.rowsPerPage;
+	    }
+        t.~pos = s.~pos;
+        if (t.~pos.isUndefined()) {
+            t.~pos = 0;
+        }
+}
+
+
+@abstract
+rule TabularLink
+    transform s: ESM!esm::ui::Tabular
+    to t:  UI!ui::Link {
+    	t.col = applicationColumns.asReal();
+    	t.label = s.label;
+    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularLink/Icon");
+    	t.sourceId = s.getID();
+        t.row = 12d;
+        t.~pos = s.~pos;
+        if (t.~pos.isUndefined()) {
+            t.~pos = 0;
+        }
+}
+
