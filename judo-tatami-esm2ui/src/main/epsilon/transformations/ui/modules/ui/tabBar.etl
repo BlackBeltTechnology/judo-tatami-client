@@ -16,8 +16,8 @@ rule TabBarVisualElement
            }
         }
 	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(s);
-	    } else {
+	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
+    	} else {
 	    	s.eContainer.uiContainer().children.add(t);
 	    }
     	
