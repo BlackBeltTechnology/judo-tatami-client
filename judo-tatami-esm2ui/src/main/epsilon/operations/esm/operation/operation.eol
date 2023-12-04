@@ -1,101 +1,78 @@
 @cached
 operation ESM!esm::`operation`::Operation fqName() {
-    return esmUtils.getNamespaceElementFQName(self.eContainer) + "." + self.name;
+    return self.eContainer().namespaceElementFqName() + "::" + self.name;
 }
 
-operation ESM!esm::`operation`::Operation mapOperationType(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-    var operationType = clazz.operations.selectOne(o | o.name.equals(self.name));
-    if (operationType.isUndefined()) {
-        operationType = self.createOperationTypeForClass(application, clazz);
-    }
-    return operationType;
-}
-
-operation ESM!esm::`operation`::Operation createOperationTypeForClass(application : UI!ui::Application, clazz : UI!ui::data::ClassType) : UI!ui::data::OperationType {
-    var operationType = new UI!ui::data::OperationType();
-    operationType.name = self.name;
-    operationType.isStateful = self.stateful;
-
-    if (self.operationType == ESM!esm::`operation`::OperationType#MAPPED) {
-        operationType.operationType = UI!ui::data::OperationTypeEnum#MAPPED;
-    } else if (self.operationType == ESM!esm::`operation`::OperationType#STATIC) {
-        operationType.operationType = UI!ui::data::OperationTypeEnum#STATIC;
-    }
-
-    clazz.operations.add(operationType);
-
-    if (self.input.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-        type.name = self.input.name;
-        var targetClass = self.input.target.mapClassType(application);
-        type.isCollection = (self.input.upper > 1 or self.input.upper == -1);
-        type.isOptional = (self.input.lower == 0);
-        type.target = targetClass;
-        operationType.input = type;
-
-        operationType.input.isOrderable =
-            self.input.target.mapping.isDefined() and
-                    self.input.target.getAllAttributes().exists(a |
-                        a.memberType <> ESM!MemberType#TRANSIENT and
-                        (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-                        (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-                        (a.dataType.isKindOf(ESM!StringType) or
-                            a.dataType.isKindOf(ESM!NumericType) or
-                            a.dataType.isKindOf(ESM!DateType) or
-                            a.dataType.isKindOf(ESM!TimestampType) or
-                            a.dataType.isKindOf(ESM!TimeType)));
-
-        operationType.input.isFilterable = self.input.target.mapping.isDefined() and
-                self.input.target.getAllAttributes().exists(a |
-                    a.memberType <> ESM!MemberType#TRANSIENT and
-                    (a.memberType == ESM!MemberType#MAPPED implies (a.binding.isDefined() and a.binding.memberType <> ESM!MemberType#TRANSIENT)) and
-                    (a.memberType == ESM!MemberType#DERIVED implies a.eContainer.mapping.isDefined()) and
-                    (a.dataType.isKindOf(ESM!StringType) or
-                        a.dataType.isKindOf(ESM!NumericType) or
-                        a.dataType.isKindOf(ESM!BooleanType) or
-                        a.dataType.isKindOf(ESM!DateType) or
-                        a.dataType.isKindOf(ESM!EnumerationType) or
-                        a.dataType.isKindOf(ESM!TimestampType) or
-                        a.dataType.isKindOf(ESM!TimeType)));
-
-    }
-
-    if (self.output.isDefined()) {
-        var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-        type.name = self.output.name;
-        var targetClass = self.output.target.mapClassType(application);
-        type.isCollection = (self.output.upper > 1 or self.output.upper == -1);
-        type.isOptional = (self.output.lower == 0);
-        type.target = targetClass;
-        operationType.output = type;
-
-        if (targetClass.getIsRefreshable()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#REFRESH);
-        }
-        if (self.output.isUpdateAllowed()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#UPDATE);
-        }
-        if (self.output.isDeleteAllowed()) {
-            type.behaviours.add(UI!ui::data::OperationTargetBehaviourType#DELETE);
-        }
-    }
-
-    if (not self.faults.isEmpty()) {
-        for (f in self.faults) {
-            var type : UI!ui::data::OperationParameterType = new UI!ui::data::OperationParameterType();
-            type.name = f.name;
-            var targetClass = f.target.mapClassType(application);
-            type.isCollection = (f.upper > 1 or f.upper == -1);
-            type.isOptional = (f.lower == 0);
-            type.target = targetClass;
-            operationType.faults.add(type);
-        }
-    }
-
-    log.debug("Create operation " + operationType.name + " in class type: " + clazz.name);
-    return operationType;
-}
-
+@cached
 operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
     return (self.input.isDefined() and self.input.isQuery) or (self.output.isDefined() and self.output.isQuery);
+}
+
+
+operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI!ui::data::ClassType) {
+	var t = self.mapOperationType(targetClassType);
+	var s = self;
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	
+	if (targetClassType.isUndefined() or targetClassType == originalClassType) {
+	    if (s.input.isDefined() and t.input.isUndefined()) {
+	        t.input = s.input.equivalent("OperationInputParameterType");        
+	    }
+	
+	    if (s.output.isDefined() and t.output.isUndefined()) {
+	        t.output = s.output.equivalent("OperationOutputParameterType");        
+	    }
+	
+	    for (f in s.faults) {
+			if (not t.faults.exists(a | a.name == f.name)) {
+	        	t.faults.add(f.equivalent("OperationFaultParameterType"));
+        	}
+	    }		
+	} else {
+	    if (s.input.isDefined() and t.input.isUndefined()) {
+	        t.input = s.input.equivalentDiscriminated("OperationInputParameterType", targetClassType.getId());        
+	    }
+	
+	    if (s.output.isDefined() and t.output.isUndefined()) {
+	        t.output = s.output.equivalentDiscriminated("OperationOutputParameterType", targetClassType.getId());        
+	    }
+	
+	    for (f in s.faults) {
+			if (not t.faults.exists(a | a.name == f.name)) {
+		        t.faults.add(f.equivalentDiscriminated("OperationFaultParameterType", targetClassType.getId()));
+	        }
+	    }	
+	}
+}
+
+operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::OperationType {
+	if (not self.isKindOf(ESM!esm::`operation`::Operation)) {
+		throw "Given type is not Operation: " + self.name;
+	}
+	
+	var `operation` = null;
+	var originalClassType = self.eContainer.equivalent("ClassType");
+	
+	if (targetClassType.isUndefined() or originalClassType == targetClassType) {
+		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
+		if (`operation`.isUndefined()) {
+			`operation` =  self.equivalent("OperationType");
+		}	
+	} else if (originalClassType <> targetClassType) {
+		`operation` = targetClassType.operations.selectOne(r | r.name = self.name);
+		if (`operation`.isUndefined()) {
+			`operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", targetClassType.getId());
+			if (`operation`.isUndefined()) {
+				throw "Could not create operations: " + self.name + " in " + targetClassType?.name;
+			}
+			`operation`.originalOperationType = originalClassType.operations.selectOne(r | r.name = self.name);
+			targetClassType.operations.add(`operation`);
+			self.mapParameterTypes(targetClassType);
+		}
+	}
+	if (`operation`.isUndefined()) {
+		throw "Could not find operations: " + self.name + " in " + targetClassType?.name;
+	}
+	
+    return `operation`;
 }

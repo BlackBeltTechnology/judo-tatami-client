@@ -1,0 +1,50 @@
+@abstract
+rule AbstractVisualElementActionDefinition
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::ActionDefinition {
+    	t.name = s.fqName() + "::" + t.resolveActionNameAnchor(null);
+    	t.sourceId = s.getID();
+}
+
+@greedy
+@lazy
+rule VisualElementWrapperIcon
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
+}
+
+@greedy
+@lazy
+rule VisualElementIcon
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
+}
+
+@greedy
+@lazy
+rule VisualElementLabel
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::Icon {
+        guard: s.hasIcon()
+	    	t.iconName = s.iconName;
+	    	t.name = s.name.anchor("Icon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/VisualElementIcon");
+}
+
+
+@abstract
+rule AbstractVisualElement
+    transform s: ESM!esm::ui::VisualElement
+    to t: UI!ui::VisualElement {
+    	t.icon = s.equivalent("VisualElementIcon");
+	    t.label = s.getUiLabel();
+	    t.name = s.name;	
+}

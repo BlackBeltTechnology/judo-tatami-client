@@ -1,5 +1,7 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+import com.fasterxml.jackson.databind.type.ReferenceType;
+
 /*-
  * #%L
  * Judo :: Tatami :: Esm2Ui
@@ -27,34 +29,41 @@ import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
-import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.meta.esm.support.EsmModelResourceSupport;
+import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.PageContainer;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.data.ApplicationType;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.DataElement;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
+import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.notify.Notifier;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.xmi.XMLResource;
+import org.eclipse.emf.common.util.ECollections;
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.epsilon.common.util.UriUtil;
 import org.eclipse.epsilon.emc.emf.EmfModel;
 
 import java.io.Closeable;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.List;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.StreamSupport;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.judo.tatami.core.TransformationTraceUtil.getTransformationTraceFromEtlExecutionContext;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationTrace.ESM_2_UI_URI_POSTFIX;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationTrace.resolveEsm2UiTrace;
 
 @Slf4j
 public class Esm2Ui {
@@ -92,14 +101,11 @@ public class Esm2Ui {
         URI scriptDir = calculateEsm2UiTransformationScriptURI();
 
         @Builder.Default
-        LayoutTypeResolver layoutTypeResolver = LayoutDefaults.defaultLayouts();
-
-        @Builder.Default
         boolean useCache = false;
     }
 
 
-    public static Esm2UiTransformationTrace executeEsm2UiTransformation(Esm2UiParameter parameter) throws Exception {
+    public static void executeEsm2UiTransformation(Esm2UiParameter parameter) throws Exception {
 
         EsmUtils esmUtils = new EsmUtils();
 
@@ -118,48 +124,90 @@ public class Esm2Ui {
                     .resource(parameter.esmModel.getResource())
                     .build();
 
-            // Execution context
-            ExecutionContext executionContext = executionContextBuilder()
+
+            EsmModelResourceSupport esmResource = EsmModelResourceSupport.esmModelResourceSupportBuilder()
+            		.resourceSet(parameter.esmModel.getResourceSet())
+            		.uri(parameter.esmModel.getUri()).build();
+            
+            for (ActorType actorType : esmResource.getStreamOfEsmAccesspointActorType().collect(Collectors.toList())) {
+
+                // Execution context
+                ExecutionContext executionContext = executionContextBuilder()
+                        .log(log)
+                        .modelContexts(ImmutableList.of(
+                                wrappedEmfModelContextBuilder()
+                                        .log(log)
+                                        .name("ESM")
+                                        .resource(parameter.esmModel.getResource())
+                                        .build(),
+                                wrappedEmfModelContextBuilder()
+                                        .log(log)
+                                        .name("UI")
+                                        .resource(parameter.uiModel.getResource())
+                                        .build()))
+                        .injectContexts(ImmutableMap.<String, Object>builder()
+                        		                    .put("actorType", actorType)
+                                                    .put("esmUtils", new EsmUtils())
+                                                    .put("uiUtils", new UiUtils())
+                                                    .put("applicationType", parameter.applicationType)
+                                                    .put("applicationColumns", parameter.applicationColumns)
+                                                    .build())
+                        .build();
+
+                // run the model / metadata loading
+                executionContext.load();
+
+                // Use cache
+                if (parameter.useCache) {
+                    ((EmfModel) executionContext.getProjectModelRepository()
+                            .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+                }
+
+                etlExecutionContext = etlExecutionContextBuilder()
+                        .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
+                        .parallel(parameter.parallel)
+                        .build();
+
+                // Transformation script
+                executionContext.executeProgram(etlExecutionContext);
+                executionContext.commit();
+                executionContext.close();
+            }            
+            
+            WrappedEmfModelContext uiModelContext = wrappedEmfModelContextBuilder()
                     .log(log)
-                    .modelContexts(ImmutableList.of(
-                            wrappedEmfModelContextBuilder()
-                                    .log(log)
-                                    .name("ESM")
-                                    .resource(parameter.esmModel.getResource())
-                                    .build(),
-                            wrappedEmfModelContextBuilder()
-                                    .log(log)
-                                    .name("UI")
-                                    .resource(parameter.uiModel.getResource())
-                                    .build()))
-                    .injectContexts(ImmutableMap.<String, Object>builder()
-                                                .put("esmUtils", new EsmUtils())
-                                                .put("uiUtils", new UiUtils())
-                                                .put("applicationType", parameter.applicationType)
-                                                .put("applicationColumns", parameter.applicationColumns)
-                                                .put("layoutParameterResolver", parameter.layoutTypeResolver)
-                                                .put("organizeLayout", parameter.organizeLayout)
-                                                .build())
+                    .name("UIM")
+                    .resource(parameter.uiModel.getResource())
                     .build();
 
-            // run the model / metadata loading
-            executionContext.load();
 
-            // Use cache
-            if (parameter.useCache) {
-                ((EmfModel) executionContext.getProjectModelRepository()
-                        .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
+            UiModelResourceSupport uiResource = UiModelResourceSupport.uiModelResourceSupportBuilder()
+            		.resourceSet(parameter.uiModel.getResourceSet())
+            		.uri(parameter.uiModel.getUri()).build();
+
+            for (Application application : uiResource.getStreamOfUiApplication().collect(Collectors.toList())) {            	
+            	ECollections.sort(application.getDataElements(), (p1, p2) -> p1.getName().compareTo(p2.getName()));
+            	ECollections.sort(application.getPages(), (p1, p2) -> p1.getName().compareTo(p2.getName()));
+            	ECollections.sort(application.getPageContainers(), (p1, p2) -> p1.getName().compareTo(p2.getName()));                           	
+            	ECollections.sort(application.getDataElements(), (o1, o2) -> o1.getName().compareTo(o2.getName()));  	
+            	application.getDataElements()
+            		.stream()
+            		.filter(e -> e instanceof DataElement)
+            		.map(e -> (DataElement) e)
+            		.forEach(e -> {
+            	    	if (e instanceof ClassType) {
+            	    		ClassType classType = (ClassType) e;
+            	    		ECollections.sort(classType.getRelations(), (r1, r2) -> r1.getName().compareTo(r2.getName()));
+            	    		ECollections.sort(classType.getAttributes(), (a1, a2) -> a1.getName().compareTo(a2.getName()));
+            	    		ECollections.sort(classType.getOperations(), (o1, o2) -> o1.getName().compareTo(o2.getName()));
+            	    	}    	
+            		});
+
+            	application.getPages()
+        			.stream()
+        			.forEach(p -> ECollections.sort(p.getActions(), (a1, a2) -> a1.getName().compareTo(a2.getName())));            		
             }
-
-            etlExecutionContext = etlExecutionContextBuilder()
-                    .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
-                    .parallel(parameter.parallel)
-                    .build();
-
-            // Transformation script
-            executionContext.executeProgram(etlExecutionContext);
-            executionContext.commit();
-            executionContext.close();
+            		
         } finally {
             if (loggerToBeClosed.get()) {
                 try {
@@ -173,20 +221,23 @@ public class Esm2Ui {
             }
         }
 
-        final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
-
+        // final Iterable<Notifier> contents = parameter.uiModel.getResource().getResourceSet()::getAllContents;
+        
+        
+        /*
         StreamSupport.stream(contents.spliterator(), false)
                 .filter(e -> NamedElement.class.isAssignableFrom(e.getClass())).map(e -> (NamedElement) e)
                 .forEach(e -> ( (XMLResource) e.eResource()).setID(e,  e.eClass().getName() + "@" + e.getFQName().replaceAll("#", "/").replaceAll("::", "/")));
 
 
-        for (Class clazz : new Class[] {Icon.class, Frame.class, Size.class, SizeConstraint.class, Align.class, Mask.class, MaskRelation.class}) {
+        for (Class clazz : new Class[] {Icon.class, Frame.class, Size.class, SizeConstraint.class, Align.class}) {
             StreamSupport.stream(contents.spliterator(), false)
                     .filter(e -> clazz.isAssignableFrom(e.getClass()))
                     .map(e -> (EObject) e)
                     .forEach(e -> ((XMLResource) e.eResource()).setID(e, ((XMLResource) e.eResource()).getID(e.eContainer()) + "/" + e.eClass().getName()));
-        }
+        } */
 
+        /*
         Map<EObject, List<EObject>> traceMap = new ConcurrentHashMap<>();
         if (parameter.createTrace) {
             List<EObject> traceModel = getTransformationTraceFromEtlExecutionContext(ESM_2_UI_URI_POSTFIX, etlExecutionContext);
@@ -197,6 +248,7 @@ public class Esm2Ui {
                 .esmModel(parameter.esmModel)
                 .uiModel(parameter.uiModel)
                 .trace(traceMap).build();
+                */
     }
 
     @SneakyThrows(URISyntaxException.class)

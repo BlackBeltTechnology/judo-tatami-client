@@ -1,15 +1,8 @@
-import "data/_importData.eol";
+import "namedElement.eol";
 import "application.eol";
-import "callOperationAction.eol";
 import "pageDefinition.eol";
-import "table.eol";
-import "link.eol";
-import "action.eol";
-import "input.eol";
+import "actionDefinition.eol";
 import "visualElement.eol";
 import "pageContainer.eol";
-import "column.eol";
-import "flex.eol";
 import "labeledElement.eol";
 import "navigationController.eol";
-import "mask.eol";

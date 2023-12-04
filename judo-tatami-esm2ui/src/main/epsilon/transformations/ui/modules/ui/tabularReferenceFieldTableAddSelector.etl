@@ -1,0 +1,75 @@
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorPageDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::PageDefinition {
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("TableSetSelectorPage");
+	    t.container =  s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorPageContainer");
+	    
+	    t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    	   
+    	if (s.relationFeature.getMember().isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
+    		t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorAddAction"));
+		}
+    	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorBackAction"));
+    	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterAction"));
+    	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRangeAction"));
+
+    	t.openInDialog = true;
+    	t.dialogSize = UI!ui::DialogSize#MD;
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorPageDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorPageDefinition [" + t.name + "]");	    
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorAddAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorAddAction");
+ 		t.name = s.fqName() + "::Add";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectoraddAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorBackAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorBackAction");
+ 		t.name = s.fqName() + "::Back";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorBackActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorBackAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorTableRangeAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableRangeAction");
+ 		t.name = s.fqName() + "::Table::Range";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorTableRangeActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorTableRangeAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorTableFilterAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableFilterAction");
+ 		t.name = s.fqName() + "::Table::Filter";
+	    t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorTableFilterAction: " + t.name);
+}
