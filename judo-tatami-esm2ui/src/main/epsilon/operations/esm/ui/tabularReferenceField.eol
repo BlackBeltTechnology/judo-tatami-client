@@ -44,11 +44,10 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	var relationTargetActionsEnabled = not (isForm 
 		and not (targetDataElement.memberType == UI!ui::data::MemberType#STORED 
 		and targetDataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION));
-	
-	var isSelectionSupported = relation.isGetRangeSupported() and (
-			(isForm and relation.memberType == ESM!esm::structure::MemberType#TRANSIENT)
-			or (not isForm and relation.isSetSupported())
-		);
+
+	var isSelectionSupported = relation.target.isTableDefined()
+	    and relation.isSetSupported()
+	    and relation.isGetRangeSupported();
 
 	if (self.isButton() and not isForm){
 		var tabularReferenceFieldButtonOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction", discriminator);
@@ -85,14 +84,14 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkDeleteAction);
 		}
 	
-		if (relation.target.isTableDefined() and isSelectionSupported) {	
+		if (relationTargetActionsEnabled and isSelectionSupported) {
 			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction", discriminator);
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceFieldLinkSetSelectorOpenPageAction);
 		}
 
-		if (isSelectionSupported) {	
+		if (relationTargetActionsEnabled and isSelectionSupported) {
 			var tabularReferenceFieldLinkAutocompleteRangeAction = self.equivalentDiscriminated("TabularReferenceFieldLinkAutocompleteRangeAction", discriminator);
 		    tabularReferenceFieldLinkAutocompleteRangeAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkAutocompleteRangeAction.ownerDataElement = ownerDataElement;
