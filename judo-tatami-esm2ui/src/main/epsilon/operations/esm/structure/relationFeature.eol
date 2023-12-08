@@ -9,6 +9,7 @@ operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
         and self.memberType == ESM!esm::structure::MemberType#TRANSIENT
+        and self.target.isMapped()
     );
 }
 
@@ -28,6 +29,7 @@ operation ESM!esm::structure::RelationFeature isRemoveSupported() : Boolean {
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
         and self.memberType == ESM!esm::structure::MemberType#TRANSIENT
+        and self.target.isMapped()
     );
 }
 

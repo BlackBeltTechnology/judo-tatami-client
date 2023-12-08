@@ -163,6 +163,7 @@ rule TabularReferenceTableButtonGroup
             var targetView = s.relationFeature.getMember().target.view;
             for (operationForm in targetView.getBulkOperationForms()) {
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
+                button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
                 button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", s.getDiscriminator());
 
