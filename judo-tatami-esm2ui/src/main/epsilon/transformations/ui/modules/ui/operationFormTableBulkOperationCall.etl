@@ -16,7 +16,7 @@ rule OperationFormTableBulkCallOperationButton
     	var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton";
 	    t.setId(id);
 	    t.setVisualProperties(s);
-    	t.icon = s.equivalent("OperationFormTableBulkCallOperationButtonIcon");
+    	// t.icon = s.equivalent("OperationFormTableBulkCallOperationButtonIcon");
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
