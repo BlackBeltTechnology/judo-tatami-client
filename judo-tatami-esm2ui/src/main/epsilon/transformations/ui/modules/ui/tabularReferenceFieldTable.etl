@@ -187,10 +187,12 @@ rule TabularReferenceTableRowButtonGroup
  		t.label = "Actions";
 
     	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
-
+	    if (s.relationFeature.getMember().isRemoveSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
-
+    	}
+	    if (s.relationFeature.getMember().isDeleteSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
+    	}
 
 		if (s.relationFeature.getMember().target.isViewDefined()) {
 	    	var targetView = s.relationFeature.getMember().target.view;
