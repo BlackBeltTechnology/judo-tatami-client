@@ -135,7 +135,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableCreateAction);
 		}
 
-		if (relationTargetActionsEnabled and relation.isAddSupported()) {
+		if (relation.isAddSupported()) {
 			var tabularReferenceTableAddSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceTableAddSelectorOpenPageAction", discriminator);
 		    tabularReferenceTableAddSelectorOpenPageAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableAddSelectorOpenPageAction.ownerDataElement = ownerDataElement;
@@ -163,14 +163,14 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableBulkDeleteAction);
         }
 
-		if (relationTargetActionsEnabled and relation.isRemoveSupported()) {		
+		if (relation.isRemoveSupported()) {
 			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction", discriminator);
 		    tabularReferenceTableRowRemoveAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableRowRemoveAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceTableRowRemoveAction);
 		}
 
-		if (relationTargetActionsEnabled and relation.isRemoveSupported()) {
+		if (relation.isRemoveSupported()) {
             var tabularReferenceTableBulkRemoveAction = self.equivalentDiscriminated("TabularReferenceTableBulkRemoveAction", discriminator);
             tabularReferenceTableBulkRemoveAction.targetDataElement = targetDataElement;
             tabularReferenceTableBulkRemoveAction.ownerDataElement = ownerDataElement;
