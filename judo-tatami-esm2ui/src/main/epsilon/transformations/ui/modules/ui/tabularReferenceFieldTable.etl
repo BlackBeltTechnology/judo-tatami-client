@@ -138,29 +138,42 @@ rule TabularReferenceTableButtonGroup
  		t.label = "Actions";
 
 		var relation = s.relationFeature.getMember();
-    t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
-    t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
+    	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
+    	if (relation.isRefreshSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
+    	}
+    	if (relation.isCreateSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+    	}
+    	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
+    		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
+    	}
+    	if (relation.isSetSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
+    	}
+	    if (relation.isRemoveSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
+    	}
+	    if (relation.isDeleteSupported()) {
+	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
+    	}
 
-    if (s.relationFeature.getMember().target.isViewDefined()) {
-        var targetView = s.relationFeature.getMember().target.view;
-        for (operationForm in targetView.getBulkOperationForms()) {
-            var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
-            button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
-            button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", s.getDiscriminator());
 
-            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-                button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+    	if (s.relationFeature.getMember().target.isViewDefined()) {
+            var targetView = s.relationFeature.getMember().target.view;
+            for (operationForm in targetView.getBulkOperationForms()) {
+                var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
+                button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
+                button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", s.getDiscriminator());
+
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                    button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+                }
+                t.buttons.add(button);
             }
-            t.buttons.add(button);
         }
-    }
 
-    log.debug("TabularReferenceTableButtonGroup: " + t.name);
+        log.debug("TabularReferenceTableButtonGroup: " + t.name);
 }
 
 
