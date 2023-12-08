@@ -139,16 +139,16 @@ rule TabularReferenceTableButtonGroup
 
 		var relation = s.relationFeature.getMember();
     	t.buttons.add(s.equivalent("TabularReferenceTableFilterButton"));
-    	if (relation.isRefreshSupported()) {	
+    	if (relation.isRefreshSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	}
-    	if (relation.isCreateSupported()) {	    	
+    	if (relation.isCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
     	}
     	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
     		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	}
-    	if (relation.isSetSupported()) {	
+    	if (relation.isSetSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
     	}
 	    if (relation.isRemoveSupported()) {
