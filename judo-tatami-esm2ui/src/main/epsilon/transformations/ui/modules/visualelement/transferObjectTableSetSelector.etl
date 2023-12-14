@@ -204,7 +204,7 @@ rule TransferObjectTableSetSelectorTable
 	    t.setId(id);
 	    t.isSelectorTable = true;
 	    t.isRelationSelectorTable = true;
-	    t.allowSelectMultiple = true;
+	    t.allowSelectMultiple = false;
  		t.name = s.name + "::Set::Selector";
  		t.dataElement = s.eContainer.equivalent("ClassType");
     	t.tableActionButtonGroup = s.equivalent("TransferObjectTableSetSelectorTableButtonGroup");
