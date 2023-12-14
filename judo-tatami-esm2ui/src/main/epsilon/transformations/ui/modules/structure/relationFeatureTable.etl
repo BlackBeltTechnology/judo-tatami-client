@@ -30,7 +30,6 @@ rule RelationFeatureTablePageDefinition
     	}
     	if (s.isSetSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
-	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorOpenPageAction"));
     	}
 	    if (s.isAddSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorOpenPageAction"));
