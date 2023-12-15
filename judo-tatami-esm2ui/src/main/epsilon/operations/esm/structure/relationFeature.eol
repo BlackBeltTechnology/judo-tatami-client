@@ -8,19 +8,28 @@ operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
     return esmUtils.isAddReferenceSupported(self) or (
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
-        and self.memberType == ESM!esm::structure::MemberType#TRANSIENT
+        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and not self.isComposition()
         and self.target.isMapped()
     );
 }
 
 @cached
 operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
-    return esmUtils.isSetReferenceSupported(self);
+    return esmUtils.isSetReferenceSupported(self) or (
+        self.upper == 1
+        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and self.target.isMapped()
+    );
 }
 
 @cached
 operation ESM!esm::structure::RelationFeature isUnsetSupported() : Boolean {
-    return esmUtils.isUnsetReferenceSupported(self);
+    return esmUtils.isUnsetReferenceSupported(self) or (
+        self.upper == 1
+        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and self.target.isMapped()
+    );
 }
 
 @cached
@@ -28,7 +37,8 @@ operation ESM!esm::structure::RelationFeature isRemoveSupported() : Boolean {
     return esmUtils.isRemoveReferenceSupported(self) or (
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
-        and self.memberType == ESM!esm::structure::MemberType#TRANSIENT
+        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and not self.isComposition()
         and self.target.isMapped()
     );
 }

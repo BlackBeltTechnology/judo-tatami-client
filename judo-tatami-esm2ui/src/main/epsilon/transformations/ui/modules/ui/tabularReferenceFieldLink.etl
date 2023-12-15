@@ -141,8 +141,7 @@ rule TabularReferenceFieldLinkButtonGroup
  		if (relation.isDeleteSupported()) {
     		t.buttons.add(s.equivalent("TabularReferenceFieldLinkDeleteButton"));
     	}
-    	//t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetButton"));
-    	if (relation.target.isTableDefined()) {
+    	if (relation.target.isTableDefined() and relation.isSetSupported()) {
     		t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"));
     	}    	   	    	   	
     	if (relation.isUnsetSupported()) {
