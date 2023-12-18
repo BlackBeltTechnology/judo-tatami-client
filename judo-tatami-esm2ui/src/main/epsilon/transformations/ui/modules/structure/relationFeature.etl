@@ -82,6 +82,9 @@ rule AbstractRelationType
 	    if (s.isDeleteSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#DELETE);
 	    }
+	    if (s.upper == 1 and s.lower == 1) {
+	        t.isOptional = false;
+	    }
 	    
 	    t.isOrderable = s.isOrderSupported();
 	    t.isFilterable = s.isFilterSupported();	

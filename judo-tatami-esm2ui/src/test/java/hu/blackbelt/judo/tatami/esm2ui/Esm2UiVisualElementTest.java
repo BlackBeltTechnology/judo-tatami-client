@@ -778,6 +778,17 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .build();
         e0.setMappedEntity(e0);
 
+        useEntityType(e0).withTable(
+                newTransferObjectTableBuilder().withName(e0.getName() + "TABLE")
+                        .withColumns(
+                                newDataColumnBuilder().withName(dateAttribute.getName()).withDataFeature(dateAttribute).build(),
+                                newDataColumnBuilder().withName(timestampAttribute.getName()).withDataFeature(timestampAttribute).build(),
+                                newDataColumnBuilder().withName(enumerationAttribute1.getName()).withDataFeature(enumerationAttribute1).build(),
+                                newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build()
+                        )
+                        .build()
+        ).build();
+
         final EntityType e1 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_1)
                 .withCreateable(false)
@@ -950,6 +961,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .map(f -> (Link) f).filter(f -> f.getName().equals("link")).findAny();
         assertTrue(uiLink.isPresent());
         assertTrue(uiLink.get().getOnBlur());
+        assertTrue(uiLink.get().getRelationType().isIsOptional());
 
         final Optional<TextArea> uiText4 = flexFromView.getChildren().stream().filter(c -> c instanceof TextArea)
                 .map(f -> (TextArea) f).filter(f -> f.getName().equals(dataFieldTextAreaInput.getName())).findAny();
