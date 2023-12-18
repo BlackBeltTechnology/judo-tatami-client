@@ -7,15 +7,12 @@ rule RelationFeatureTableSetSelectorPageDefinition
 	    t.name = s.fqName().anchor("SetSelectorPage");
 	    t.container = s.target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    t.dataElement = s.equivalent("RelationType");
-	    
-    	if (s.target.isTableDefined()) {
-	    	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorSetAction"));
-    	}
+
+	    t.actions.add(s.equivalent("RelationFeatureTableSetSelectorSetAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorBackAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableFilterAction"));
-    	if (s.target.isTableDefined()) {
-    		t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRangeAction"));
-		}
+      t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRangeAction"));
+
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
 
