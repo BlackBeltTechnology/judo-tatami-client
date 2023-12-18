@@ -58,7 +58,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 operation UI!ui::VisualElement wrapAndLabelVisualElement(s: ESM!esm::ui::VisualElement) : UI!ui::Flex {
     var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
     var id = actorType.name + "/(esm/" + s.getId() + ")/WrapAndLabelVisualElement";
-    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#CENTER;
+    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
     wrapper.~pos = self.~pos;
 
