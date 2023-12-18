@@ -46,8 +46,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		and targetDataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION));
 
 	var isSelectionSupported = relation.target.isTableDefined()
-	    and relation.isSetSupported()
-	    and relation.isGetRangeSupported();
+	    and relation.isSetSupported();
 
 	if (self.isButton() and not isForm){
 		var tabularReferenceFieldButtonOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction", discriminator);
@@ -63,7 +62,8 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
         if (relationTargetActionsEnabled and relation.target.isViewDefined() 
-        		and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
+        		and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT
+        		and not isForm) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction", discriminator);
 		    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
@@ -84,7 +84,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkDeleteAction);
 		}
 	
-		if (relationTargetActionsEnabled and isSelectionSupported) {
+		if (relationTargetActionsEnabled and relation.isSetSupported()) {
 			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction", discriminator);
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
@@ -106,7 +106,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == -1) {
 		
-		if (relationTargetActionsEnabled and relation.target.isViewDefined()) {
+		if (relationTargetActionsEnabled and relation.target.isViewDefined() and not isForm) {
 			var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction", discriminator);
 		    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
 		    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;
