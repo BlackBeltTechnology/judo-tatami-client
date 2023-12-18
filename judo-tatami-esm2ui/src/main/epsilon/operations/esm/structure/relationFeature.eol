@@ -19,6 +19,7 @@ operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
     return esmUtils.isSetReferenceSupported(self) or (
         self.upper == 1
         and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and self.relationKind != ESM!esm::structure::RelationKind#COMPOSITION
         and self.target.isMapped()
     );
 }
@@ -50,7 +51,7 @@ operation ESM!esm::structure::RelationFeature isGetRangeSupported() : Boolean {
 
 @cached
 operation ESM!esm::structure::RelationFeature isTemplateSupported() : Boolean {
-    return esmUtils.isGetRangeSupported(self);
+    return esmUtils.isGetTemplateSupported(self);
 }
 
 @cached

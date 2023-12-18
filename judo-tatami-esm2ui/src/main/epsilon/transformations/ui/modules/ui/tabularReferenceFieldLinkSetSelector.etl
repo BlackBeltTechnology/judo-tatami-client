@@ -8,15 +8,11 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
 	    t.container =  s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
 	    
 	    t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-	    	   
-    	if (s.relationFeature.getMember().isSetSupported() and s.relationFeature.getMember().target.isTableDefined()) {
-    		t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorSetAction"));
-    	}
+
+    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorSetAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorBackAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterAction"));
-    	if (s.relationFeature.getMember().isSetSupported() and s.relationFeature.getMember().target.isTableDefined()) {
-	    	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeAction"));
-    	}
+	    t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeAction"));
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
