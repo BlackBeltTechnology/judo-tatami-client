@@ -1,4 +1,9 @@
 @cached
+operation ESM!esm::structure::RelationFeature isComposition() : Boolean {
+    return self.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or self.binding?.relationKind == ESM!esm::structure::RelationKind#COMPOSITION;
+}
+
+@cached
 operation ESM!esm::structure::RelationFeature fqName() {
     return self.eContainer.namespaceElementFqName() + "::" + self.name;
 }
@@ -16,21 +21,20 @@ operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
 
 @cached
 operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
-    return esmUtils.isSetReferenceSupported(self) or (
+    return not self.isComposition() and (esmUtils.isSetReferenceSupported(self) or (
         self.upper == 1
-        and self.memberType != ESM!esm::structure::MemberType#DERIVED
-        and self.relationKind != ESM!esm::structure::RelationKind#COMPOSITION
+        and self.memberType <> ESM!esm::structure::MemberType#DERIVED
         and self.target.isMapped()
-    );
+    ));
 }
 
 @cached
 operation ESM!esm::structure::RelationFeature isUnsetSupported() : Boolean {
-    return esmUtils.isUnsetReferenceSupported(self) or (
+    return not self.isComposition() and (esmUtils.isUnsetReferenceSupported(self) or (
         self.upper == 1
-        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and self.memberType <> ESM!esm::structure::MemberType#DERIVED
         and self.target.isMapped()
-    );
+    ));
 }
 
 @cached

@@ -84,7 +84,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkDeleteAction);
 		}
 	
-		if (relationTargetActionsEnabled and isSelectionSupported) {
+		if (relationTargetActionsEnabled and relation.isSetSupported()) {
 			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction", discriminator);
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
