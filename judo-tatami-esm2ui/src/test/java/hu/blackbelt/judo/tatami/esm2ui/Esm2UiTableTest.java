@@ -141,6 +141,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                                 .withName(emailAttribute.getName())
                                 .withLabel(emailAttribute.getName())
                                 .withDataFeature(emailAttribute)
+                                .withCustomImplementation(true)
                                 .build()
                 )
                 .build();

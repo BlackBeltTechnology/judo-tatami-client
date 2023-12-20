@@ -33,6 +33,7 @@ import hu.blackbelt.judo.meta.esm.ui.Action;
 import hu.blackbelt.judo.meta.esm.ui.Divider;
 import hu.blackbelt.judo.meta.esm.ui.Fit;
 import hu.blackbelt.judo.meta.esm.ui.Icon;
+import hu.blackbelt.judo.meta.esm.ui.Placement;
 import hu.blackbelt.judo.meta.esm.ui.Stretch;
 import hu.blackbelt.judo.meta.esm.ui.*;
 import hu.blackbelt.judo.meta.esm.ui.TabOrientation;
@@ -634,7 +635,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withLabel(compositionNotTargetDefined.getName().toUpperCase()).withRelationFeature(compositionNotTargetDefined).withCol(12)
                 .withTargetDefinedTabular(false)
                 .withColumns(newDataColumnBuilder().withName(idE4.getName()).withDataFeature(idE4).build(),
-                        newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).build())
+                        newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).withCustomImplementation(true).build())
                 .build();
         TabularReferenceField tabular8 = newTabularReferenceFieldBuilder().withName(compositionTargetDefined.getName())
                 .withLabel(compositionTargetDefined.getName().toUpperCase()).withRelationFeature(compositionTargetDefined).withCol(12)
@@ -644,7 +645,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         useEntityType(e4).withTable(
                 newTransferObjectTableBuilder().withName(e4.getName() + "TABLE")
                     .withColumns(newDataColumnBuilder().withName(idE4.getName()).withDataFeature(idE4).build(),
-                            newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).build())
+                            newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).withCustomImplementation(true).build())
                     .build()
                 ).build();
 
@@ -702,6 +703,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiTable2.getChildren().get(1) instanceof Table);
         assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
         assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
+        assertTrue(((Table)uiTable2.getChildren().get(1)).getColumns().stream().filter(c -> c.getAttributeType().getName().equals(nameE4.getName())).findFirst().get().isCustomImplementation());
     }
 
     @Test
@@ -843,8 +845,9 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldNumeric = newDataFieldBuilder().withName(numericAttribute.getName()).withLabel(numericAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(numericAttribute)).withDataFeature(numericAttribute).withCol(3)
                 .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
-        DataField dataFieldSwitch = newDataFieldBuilder().withName(booleanAttribute.getName()).withLabel(booleanAttribute.getName().toUpperCase())
+        DataField dataFieldCheckbox = newDataFieldBuilder().withName(booleanAttribute.getName()).withLabel(booleanAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(booleanAttribute)).withDataFeature(booleanAttribute).withCol(3)
+                .withValueLabelPlacement(Placement.END)
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldTrinaryLogicCombo = newDataFieldBuilder().withName(trinaryLogicAttribute.getName()).withLabel(trinaryLogicAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(trinaryLogicAttribute)).withDataFeature(trinaryLogicAttribute).withCol(3)
@@ -893,7 +896,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         useEntityType(e1).withRelations(e0s).withView(
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
-                                dataFieldTextArea, dataFieldNumeric, dataFieldSwitch, dataFieldDate,
+                                dataFieldTextArea, dataFieldNumeric, dataFieldCheckbox, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
                                 divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1)
                         .build()
@@ -986,16 +989,17 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiNumeric.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiNumeric.get().getStretch());
 
-        final Optional<Switch> uiSwitch = flexFromView.getChildren().stream().filter(c -> c instanceof Switch)
-                .map(f -> (Switch) f).filter(f -> f.getName().equals(dataFieldSwitch.getName())).findAny();
-        assertTrue(uiSwitch.isPresent());
-        assertEquals(3d, uiSwitch.get().getCol());
-        assertEquals(1d, uiSwitch.get().getRow());
-        assertEquals(booleanType.getName(), uiSwitch.get().getAttributeType().getDataType().getName());
-        assertEquals(booleanAttribute.getName(), uiSwitch.get().getAttributeType().getName());
-        assertEquals(uiE1.get(), uiSwitch.get().getAttributeType().eContainer());
-        assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiSwitch.get().getFit());
-        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiSwitch.get().getStretch());
+        final Optional<Checkbox> uiCheckbox = flexFromView.getChildren().stream().filter(c -> c instanceof Checkbox)
+                .map(f -> (Checkbox) f).filter(f -> f.getName().equals(dataFieldCheckbox.getName())).findAny();
+        assertTrue(uiCheckbox.isPresent());
+        assertEquals(3d, uiCheckbox.get().getCol());
+        assertEquals(1d, uiCheckbox.get().getRow());
+        assertEquals(booleanType.getName(), uiCheckbox.get().getAttributeType().getDataType().getName());
+        assertEquals(booleanAttribute.getName(), uiCheckbox.get().getAttributeType().getName());
+        assertEquals(uiE1.get(), uiCheckbox.get().getAttributeType().eContainer());
+        assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiCheckbox.get().getFit());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiCheckbox.get().getStretch());
+        assertEquals(hu.blackbelt.judo.meta.ui.Placement.END, uiCheckbox.get().getValueLabelPlacement());
 
         final Optional<TrinaryLogicCombo> uiTrinaryLogicCombo = flexFromView.getChildren().stream().filter(c -> c instanceof TrinaryLogicCombo)
                 .map(f -> (TrinaryLogicCombo) f).filter(f -> f.getName().equals(dataFieldTrinaryLogicCombo.getName())).findAny();
