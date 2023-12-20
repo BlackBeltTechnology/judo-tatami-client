@@ -1,0 +1,14 @@
+@cached
+operation Any asUiPlacement() : Any {
+    if (self == ESM!esm::ui::Placement#DEFAULT) {
+        return UI!ui::Placement#DEFAULT;
+    } else if (self == ESM!esm::ui::Placement#TOP) {
+        return UI!ui::Placement#TOP;
+    } else if (self == ESM!esm::ui::Placement#BOTTOM) {
+        return UI!ui::Placement#BOTTOM;
+    } else if (self == ESM!esm::ui::Placement#START) {
+        return UI!ui::Placement#START;
+    } else if (self == ESM!esm::ui::Placement#END) {
+        return UI!ui::Placement#END;
+    }
+}

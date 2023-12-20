@@ -7,3 +7,4 @@ import "dataColumn.eol";
 
 import "operationForm.eol";
 import "dialogSize.eol";
+import "placement.eol";
