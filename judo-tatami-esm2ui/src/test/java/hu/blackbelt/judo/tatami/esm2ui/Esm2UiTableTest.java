@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.*;
@@ -139,6 +140,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withRelationFeature(relation)
                 .withColumns(
                         newDataColumnBuilder()
+                                .withSort(ColumnSort.DESC)
                                 .withName(emailAttribute.getName())
                                 .withLabel(emailAttribute.getName())
                                 .withDataFeature(emailAttribute)
@@ -190,7 +192,9 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         assertTrue(((Table) uiTable1.getChildren().get(1)).isIsSmallTable());
 
-        assertEquals(25, ((Table) uiTable1.getChildren().get(1)).getRowsPerPage());
+        Table table1 = (Table) uiTable1.getChildren().get(1);
+        assertEquals(25, table1.getRowsPerPage());
+        assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
         
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
@@ -198,6 +202,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
         assertEquals(32, table2.getRowsPerPage());
+        assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());
     }
 }

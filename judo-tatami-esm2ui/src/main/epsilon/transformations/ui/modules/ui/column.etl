@@ -11,6 +11,9 @@ rule TableColumn
         if (s.customImplementation.isDefined()) {
             t.customImplementation = s.customImplementation;
         }
+        if (s.sort.isDefined()) {
+            t.sort = s.getUiSort();
+        }
         if (s.width.isDefined()) {
             t.width = s.width;
         }
@@ -26,4 +29,3 @@ rule TableColumnFilter
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
         t.label = s.getUiLabel();
 }
-
