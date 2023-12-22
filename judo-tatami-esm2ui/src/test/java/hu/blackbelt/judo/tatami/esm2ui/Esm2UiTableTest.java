@@ -89,6 +89,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                                         newDataColumnBuilder()
                                                 .withName("email")
                                                 .withLabel("email")
+                                                .withWidth("300")
                                                 .withDataFeature(emailAttribute)
                                                 .build()
                                 )
@@ -194,7 +195,9 @@ public class Esm2UiTableTest extends AbstractModelTest {
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2TablePage.isPresent());
-        
-        assertEquals(32, ((Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0)).getRowsPerPage());
+
+        Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
+        assertEquals(32, table2.getRowsPerPage());
+        assertEquals("300", table2.getColumns().get(0).getWidth());
     }
 }
