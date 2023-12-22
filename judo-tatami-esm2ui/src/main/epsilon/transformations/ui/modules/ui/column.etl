@@ -11,6 +11,9 @@ rule TableColumn
         if (s.customImplementation.isDefined()) {
             t.customImplementation = s.customImplementation;
         }
+        if (s.width.isDefined()) {
+            t.width = s.width;
+        }
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
 }
 
