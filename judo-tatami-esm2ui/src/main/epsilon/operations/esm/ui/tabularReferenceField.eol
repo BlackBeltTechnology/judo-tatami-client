@@ -84,21 +84,21 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkDeleteAction);
 		}
 	
-		if (relationTargetActionsEnabled and relation.isSetSupported()) {
+		if (relation.isSetSupported()) {
 			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction", discriminator);
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceFieldLinkSetSelectorOpenPageAction);
 		}
 
-		if (relationTargetActionsEnabled and isSelectionSupported) {
+		if (isSelectionSupported) {
 			var tabularReferenceFieldLinkAutocompleteRangeAction = self.equivalentDiscriminated("TabularReferenceFieldLinkAutocompleteRangeAction", discriminator);
 		    tabularReferenceFieldLinkAutocompleteRangeAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkAutocompleteRangeAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceFieldLinkAutocompleteRangeAction);
 		}
 
-		if (relationTargetActionsEnabled and relation.isUnsetSupported()) {				
+		if (relation.isUnsetSupported()) {
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction", discriminator);
 		    tabularReferenceFieldLinkUnsetAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkUnsetAction.ownerDataElement = ownerDataElement;
