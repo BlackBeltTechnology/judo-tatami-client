@@ -4,6 +4,11 @@ operation ESM!esm::structure::RelationFeature isComposition() : Boolean {
 }
 
 @cached
+operation ESM!esm::structure::RelationFeature isDerived() : Boolean {
+    return self.memberType == ESM!esm::structure::MemberType#DERIVED or self.binding?.memberType == ESM!esm::structure::MemberType#DERIVED;
+}
+
+@cached
 operation ESM!esm::structure::RelationFeature fqName() {
     return self.eContainer.namespaceElementFqName() + "::" + self.name;
 }
@@ -13,7 +18,7 @@ operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
     return esmUtils.isAddReferenceSupported(self) or (
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
-        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and not self.isDerived()
         and not self.isComposition()
         and self.target.isMapped()
     );
@@ -23,7 +28,7 @@ operation ESM!esm::structure::RelationFeature isAddSupported() : Boolean {
 operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
     return not self.isComposition() and (esmUtils.isSetReferenceSupported(self) or (
         self.upper == 1
-        and self.memberType <> ESM!esm::structure::MemberType#DERIVED
+        and not self.isDerived()
         and self.target.isMapped()
     ));
 }
@@ -32,7 +37,7 @@ operation ESM!esm::structure::RelationFeature isSetSupported() : Boolean {
 operation ESM!esm::structure::RelationFeature isUnsetSupported() : Boolean {
     return not self.isComposition() and (esmUtils.isUnsetReferenceSupported(self) or (
         self.upper == 1
-        and self.memberType <> ESM!esm::structure::MemberType#DERIVED
+        and not self.isDerived()
         and self.target.isMapped()
     ));
 }
@@ -42,7 +47,7 @@ operation ESM!esm::structure::RelationFeature isRemoveSupported() : Boolean {
     return esmUtils.isRemoveReferenceSupported(self) or (
         self.upper != 1
     	  and (self.lower < self.upper or self.upper == -1)
-        and self.memberType != ESM!esm::structure::MemberType#DERIVED
+        and not self.isDerived()
         and not self.isComposition()
         and self.target.isMapped()
     );
