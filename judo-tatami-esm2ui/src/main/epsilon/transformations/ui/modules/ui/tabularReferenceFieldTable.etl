@@ -32,7 +32,7 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
     	t.sourceId = s.getID();
 
-		if (relation.isAggregation() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
 		}
 
@@ -40,17 +40,17 @@ rule TabularReferenceFieldTargetDefinedTable
 		    var col = column.equivalentDiscriminated("TableColumn", id);
 	        t.columns.add(col);
 	        if (col.attributeType.isFilterable) {
-	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));	            
+	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
 	        }
 	    }
 
     	t.setVisualProperties(s);
      	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
-        
+
         if (t.isLabeled() or t.hasIcon()) {
             s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
         } else {
-			s.eContainer.uiContainer().children.add(t);        
+			      s.eContainer.uiContainer().children.add(t);
         }
 
     	t.name = s.name;
@@ -63,7 +63,7 @@ rule TabularReferenceFieldTargetDefinedTable
 
 		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
 
-        log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);        	
+        log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);
 }
 
 @lazy
@@ -79,7 +79,7 @@ rule TabularReferenceFieldTargetDefinedTableIcon
 @greedy
 rule TabularReferenceFieldRelationDefinedTable
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Table 
+    to t: UI!ui::Table
     extends TabularTable {
 		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
@@ -94,7 +94,7 @@ rule TabularReferenceFieldRelationDefinedTable
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
 
-		if (relation.isAggregation() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
 		}
 
