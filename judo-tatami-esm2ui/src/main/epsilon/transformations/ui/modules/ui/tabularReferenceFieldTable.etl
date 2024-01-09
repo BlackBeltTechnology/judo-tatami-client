@@ -32,7 +32,7 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
     	t.sourceId = s.getID();
 
-		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isAggregation() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
 		}
 
@@ -94,7 +94,7 @@ rule TabularReferenceFieldRelationDefinedTable
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
 
-		if (relation.isAggregation() or relation.isComposition() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isAggregation() or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
 		}
 
