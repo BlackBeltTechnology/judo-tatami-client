@@ -42,15 +42,20 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 rule OperationFormMappedInputSelectorCallOperationAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationAction");
-    	t.name = s.fqName() +"::OperationFormMappedInputSelectorCallOperationAction";
-		var op = s.getOperationReference().getMember();
-		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationAction");
+        t.name = s.fqName() +"::OperationFormMappedInputSelectorCallOperationAction";
+        var op = s.getOperationReference().getMember();
+        var targetClass = s.getTransferObjectType().equivalent("ClassType");
+        var uiOp = op.mapOperationType(targetClass);
         t.ownerDataElement = uiOp;
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
-		t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+        if (s.hasOutputParameter()) {
+            t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");
+        } else {
+            // This should only be considered as a placeholder, given mapped input selector call actions should not have inputs
+            t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+        }
 
         log.debug("OperationFormMappedInputSelectorCallOperationAction: " + t.name);    
 }

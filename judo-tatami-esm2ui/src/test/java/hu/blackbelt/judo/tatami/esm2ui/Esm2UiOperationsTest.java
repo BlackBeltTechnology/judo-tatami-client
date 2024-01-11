@@ -719,7 +719,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertEquals(e3op3OutputPage, application.getPages().stream()
                 .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View"))
                 .findAny().orElseThrow());
-        assertEquals(e3op3InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp5.get())).findFirst().get().getTargetPageDefinition());
+        assertEquals(e3op3OutputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp5.get())).findFirst().get().getTargetPageDefinition());
         final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5.get()) && b.getDataElement().equals(uiE3Op3)).findAny();
         assertTrue(button5.isPresent());
         assertEquals(((Button) callOp5.get().eContainer()).getPageContainer(), button5.get().getPageContainer());
