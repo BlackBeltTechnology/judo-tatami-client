@@ -23,13 +23,12 @@ rule OperationOutputPageDefinition
 	    
 	    var id = actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition";
 	    t.setId(id);
+	    t.actions.add(s.equivalent("OperationFormOutputBackAction"));
 	    if (op.output.target.isMapped()) {
 
 	        if (op.output.target.isRefreshSupported()) {
 	            t.actions.add(s.equivalent("OperationFormOutputRefreshAction"));
 	        }
-	
-	    	// t.actions.add(s.equivalent("OperationFormOutputBackAction"));
 	    	if (op.output.target.isUpdateSupported()) {
 		        t.actions.add(s.equivalent("OperationFormOutputCancelAction"));
 		        t.actions.add(s.equivalent("OperationFormOutputUpdateAction"));
@@ -87,6 +86,17 @@ rule OperationFormOutputUpdateAction
         t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("OperationFormOutputUpdateAction: " + t.name);    
+}
+
+@lazy
+rule OperationFormOutputBackAction
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::Action {
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputBackAction");
+ 		    t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+        t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition");
+        log.debug("OperationFormOutputBackAction: " + t.name);
 }
 
 @lazy
