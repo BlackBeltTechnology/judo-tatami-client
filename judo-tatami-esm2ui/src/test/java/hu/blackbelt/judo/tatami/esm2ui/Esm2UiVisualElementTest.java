@@ -788,6 +788,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                                 newDataColumnBuilder().withName(enumerationAttribute1.getName()).withDataFeature(enumerationAttribute1).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build()
                         )
+                        .withRowsPerPage(70)
+                        .withSelectorRowsPerPage(11)
                         .build()
         ).build();
 
@@ -886,6 +888,22 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                                 .build()
                 )
                 .build();
+        TabularReferenceField tabular2 = newTabularReferenceFieldBuilder()
+                .withName("link2")
+                .withLabel("Link E0 - 2")
+                .withOnBlur(true)
+                .withTargetDefinedTabular(false)
+                .withRelationFeature(e0s)
+                .withSelectorRowsPerPage(15)
+                .withAutocompleteRows(33)
+                .withColumns(
+                        newDataColumnBuilder()
+                                .withName(enumerationAttribute1.getName())
+                                .withLabel(enumerationAttribute1.getName())
+                                .withDataFeature(enumerationAttribute1)
+                                .build()
+                )
+                .build();
 
         Divider divider = newDividerBuilder().withName("divider").withCustomImplementation(true).withCol(4).withRow(2).withStretch(Stretch.HORIZONTAL).withFit(Fit.TIGHT).build();
         Icon icon = newIconBuilder().withName("icon").withCol(2).withRow(2).withIconName("basket").withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -898,7 +916,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldCheckbox, dataFieldDate,
                                 dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
-                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1)
+                                divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1, tabular2)
                         .build()
                 ).build();
 
@@ -965,6 +983,14 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiLink.isPresent());
         assertTrue(uiLink.get().getOnBlur());
         assertTrue(uiLink.get().getRelationType().isIsOptional());
+        assertEquals(11, uiLink.get().getSelectorRowsPerPage());
+        assertEquals(11, uiLink.get().getAutoCompleteRows());
+
+        final Optional<Link> uiLink2 = ((Flex) flexFromViewOpt.get()).getChildren().stream().filter(c -> c instanceof Link)
+                .map(f -> (Link) f).filter(f -> f.getName().equals("link2")).findAny();
+        assertTrue(uiLink2.isPresent());
+        assertEquals(15, uiLink2.get().getSelectorRowsPerPage());
+        assertEquals(33, uiLink2.get().getAutoCompleteRows());
 
         final Optional<TextArea> uiText4 = flexFromView.getChildren().stream().filter(c -> c instanceof TextArea)
                 .map(f -> (TextArea) f).filter(f -> f.getName().equals(dataFieldTextAreaInput.getName())).findAny();

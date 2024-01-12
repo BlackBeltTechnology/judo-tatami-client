@@ -217,6 +217,12 @@ rule TransferObjectTableAddSelectorTable
 	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));	        
 	        }
 	    }
+
+	    if (s.selectorRowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = s.selectorRowsPerPage;
+      } else if (s.rowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = s.rowsPerPage; // fallback
+      }
 }
 
 @greedy
