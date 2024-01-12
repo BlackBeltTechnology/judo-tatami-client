@@ -86,6 +86,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                         newTransferObjectTableBuilder()
                                 .withName("e2Table")
                                 .withRowsPerPage(32)
+                                .withSelectorRowsPerPage(15)
                                 .withColumns(
                                         newDataColumnBuilder()
                                                 .withName("email")
@@ -137,6 +138,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withSmallTable(true)
                 .withTargetDefinedTabular(false)
                 .withRowsPerPage(25)
+                .withSelectorRowsPerPage(10)
                 .withRelationFeature(relation)
                 .withColumns(
                         newDataColumnBuilder()
@@ -194,6 +196,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         Table table1 = (Table) uiTable1.getChildren().get(1);
         assertEquals(25, table1.getRowsPerPage());
+        assertEquals(10, table1.getSelectorRowsPerPage());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
         
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
@@ -202,6 +205,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
         assertEquals(32, table2.getRowsPerPage());
+        assertEquals(15, table2.getSelectorRowsPerPage());
         assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());
     }

@@ -106,6 +106,14 @@ rule TabularReferenceFieldRelationDefinedTable
 	        }
 	    }
 
+	    if (s.selectorRowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = s.selectorRowsPerPage;
+      } else if (relation.target.table.selectorRowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = relation.target.table.selectorRowsPerPage; // fallback
+      } else if (relation.target.table.rowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = relation.target.table.rowsPerPage; // fallback
+      }
+
         t.setVisualProperties(s);
     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 

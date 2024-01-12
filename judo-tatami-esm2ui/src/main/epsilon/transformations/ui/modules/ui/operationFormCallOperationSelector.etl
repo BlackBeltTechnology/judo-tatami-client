@@ -285,6 +285,11 @@ rule OperationFormMappedInputCallOperationSelectorTable
 	    if (table.rowsPerPage.isDefined()) {
 	        t.rowsPerPage = table.rowsPerPage;
 	    }
+	    if (table.selectorRowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = table.selectorRowsPerPage;
+      } else if (table.rowsPerPage.isDefined()) {
+          t.selectorRowsPerPage = table.rowsPerPage; // fallback
+      }
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable";
 	    t.setId(id);
