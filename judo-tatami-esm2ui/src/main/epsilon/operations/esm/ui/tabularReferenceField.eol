@@ -70,7 +70,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkViewAction);
 		}
 	
-		if (relationTargetActionsEnabled and relation.isCreateSupported() and relation.target.isViewDefined()) {
+		if ((relationTargetActionsEnabled and relation.isCreateSupported() and relation.target.isViewDefined()) or relation.isInlineCreateSupported()) {
 			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction", discriminator);
 		    tabularReferenceFieldLinkCreateAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkCreateAction.ownerDataElement = ownerDataElement;
@@ -98,7 +98,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkAutocompleteRangeAction);
 		}
 
-		if (relation.isUnsetSupported()) {
+		if (relation.isUnsetSupported() or relation.isInlineCreateSupported()) {
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction", discriminator);
 		    tabularReferenceFieldLinkUnsetAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkUnsetAction.ownerDataElement = ownerDataElement;
@@ -128,7 +128,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableRefreshAction);
 		}
 
-		if (relationTargetActionsEnabled and relation.isCreateSupported()) {
+		if ((relationTargetActionsEnabled and relation.isCreateSupported()) or relation.isInlineCreateSupported()) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction", discriminator);
 		    tabularReferenceTableCreateAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableCreateAction.ownerDataElement = ownerDataElement;
@@ -149,7 +149,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableClearAction);
 		}
 
-		if (relationTargetActionsEnabled and relation.isDeleteSupported()) {	
+		if (relationTargetActionsEnabled and relation.isDeleteSupported()) {
 			var tabularReferenceTableRowDeleteAction = self.equivalentDiscriminated("TabularReferenceTableRowDeleteAction", discriminator);
 		    tabularReferenceTableRowDeleteAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableRowDeleteAction.ownerDataElement = ownerDataElement;
@@ -163,14 +163,14 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableBulkDeleteAction);
         }
 
-		if (relation.isRemoveSupported()) {
+		if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
 			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction", discriminator);
 		    tabularReferenceTableRowRemoveAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableRowRemoveAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceTableRowRemoveAction);
 		}
 
-		if (relation.isRemoveSupported()) {
+		if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
             var tabularReferenceTableBulkRemoveAction = self.equivalentDiscriminated("TabularReferenceTableBulkRemoveAction", discriminator);
             tabularReferenceTableBulkRemoveAction.targetDataElement = targetDataElement;
             tabularReferenceTableBulkRemoveAction.ownerDataElement = ownerDataElement;

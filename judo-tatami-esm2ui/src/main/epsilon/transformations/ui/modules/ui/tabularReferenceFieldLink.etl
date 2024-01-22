@@ -163,7 +163,7 @@ rule TabularReferenceFieldLinkButtonGroup
  		if (relation.target.isViewDefined() and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
  		    t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
         }
- 		if (relation.isCreateSupported() and relation.target.isViewDefined()) {
+ 		if ((relation.isCreateSupported() and relation.target.isViewDefined()) or relation.isInlineCreateSupported()) {
        	    t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"));
         }
  		if (relation.isDeleteSupported()) {
@@ -172,7 +172,7 @@ rule TabularReferenceFieldLinkButtonGroup
     	if (relation.target.isTableDefined() and relation.isSetSupported()) {
     		t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"));
     	}    	   	    	   	
-    	if (relation.target.isTableDefined() and relation.isUnsetSupported()) {
+    	if ((relation.target.isTableDefined() and relation.isUnsetSupported()) or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"));
     	}
         log.debug("TabularReferenceFieldLinkButtonGroup: " + t.name);
