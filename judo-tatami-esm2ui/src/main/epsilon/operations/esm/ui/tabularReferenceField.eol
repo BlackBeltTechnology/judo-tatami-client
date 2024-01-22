@@ -106,7 +106,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == -1) {
 		
-		if (relationTargetActionsEnabled and relation.target.isViewDefined() and not isForm) {
+		if ((relationTargetActionsEnabled and relation.target.isViewDefined() and not isForm) or relation.isInlineCreateSupported()) {
 			var tabularReferenceTableRowViewAction = self.equivalentDiscriminated("TabularReferenceTableRowViewAction", discriminator);
 		    tabularReferenceTableRowViewAction.targetDataElement = targetDataElement;
 		    tabularReferenceTableRowViewAction.ownerDataElement = ownerDataElement;

@@ -160,7 +160,7 @@ rule TabularReferenceFieldLinkButtonGroup
  		t.label = "Actions";
  		var relation = s.relationFeature.getMember();
 
- 		if (relation.target.isViewDefined() and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) {
+ 		if ((relation.target.isViewDefined() and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) or relation.isInlineCreateSupported()) {
  		    t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"));
         }
  		if ((relation.isCreateSupported() and relation.target.isViewDefined()) or relation.isInlineCreateSupported()) {
