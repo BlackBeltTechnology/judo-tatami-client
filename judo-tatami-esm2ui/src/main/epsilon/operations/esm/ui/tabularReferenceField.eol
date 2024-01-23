@@ -61,9 +61,9 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldButtonPreFetchAction);
 		}
 	} else if (not self.isButton() and self.relationFeature.getMember().upper == 1) {
-        if (relationTargetActionsEnabled and relation.target.isViewDefined() 
+        if ((relationTargetActionsEnabled and relation.target.isViewDefined()
         		and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT
-        		and not isForm) {
+        		and not isForm) or relation.isInlineCreateSupported()) {
 			var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction", discriminator);
 		    tabularReferenceFieldLinkViewAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
