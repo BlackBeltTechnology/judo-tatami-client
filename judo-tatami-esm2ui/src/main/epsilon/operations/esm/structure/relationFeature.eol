@@ -15,10 +15,10 @@ operation ESM!esm::structure::RelationFeature fqName() {
 
 @cached
 operation ESM!esm::structure::RelationFeature isInlineCreateSupported() : Boolean {
-  if (self.relationKind == ESM!esm::structure::RelationKind#COMPOSITION) {
+  if (self.relationKind == ESM!esm::structure::RelationKind#COMPOSITION and esmUtils.isCreateSupported(self)) {
     return true;
   } else if (self.relationKind == ESM!esm::structure::RelationKind#AGGREGATION) {
-      if (self.memberType == ESM!esm::structure::MemberType#MAPPED and self.binding.relationKind == ESM!esm::structure::RelationKind#COMPOSITION) {
+      if (self.memberType == ESM!esm::structure::MemberType#MAPPED and self.binding.relationKind == ESM!esm::structure::RelationKind#COMPOSITION and esmUtils.isCreateSupported(self)) {
           return true;
       } else if (self.isInlineTransientRelation()) {
           return true;
