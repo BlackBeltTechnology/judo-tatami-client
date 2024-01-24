@@ -20,6 +20,8 @@ operation ESM!esm::structure::RelationFeature isInlineCreateSupported() : Boolea
   } else if (self.relationKind == ESM!esm::structure::RelationKind#AGGREGATION) {
       if (self.memberType == ESM!esm::structure::MemberType#MAPPED and self.binding.relationKind == ESM!esm::structure::RelationKind#COMPOSITION) {
           return true;
+      } else if (self.isInlineTransientRelation()) {
+          return true;
       }
   }
   return false;
