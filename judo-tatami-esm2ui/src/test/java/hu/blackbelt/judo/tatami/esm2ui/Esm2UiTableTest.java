@@ -109,6 +109,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withUpper(-1)
                 .withMemberType(MemberType.STORED)
                 .withRelationKind(RelationKind.AGGREGATION)
+                .withExportable(true)
                 .build();
         relation.setBinding(relation);
 
@@ -198,6 +199,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(25, table1.getRowsPerPage());
         assertEquals(10, table1.getSelectorRowsPerPage());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
+        assertTrue(table1.getTableActionButtonGroup().getButtons().stream().anyMatch(b -> b.getActionDefinition().getIsExportAction()));
         
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();

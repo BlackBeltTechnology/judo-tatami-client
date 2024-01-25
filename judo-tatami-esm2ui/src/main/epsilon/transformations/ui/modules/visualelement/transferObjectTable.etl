@@ -59,6 +59,7 @@ rule TransferObjectTableTableButtonGroup
 
     	t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableExportButton"));
     	if (s.eContainer.isFormDefined()) {
 	    	t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
     	}
@@ -69,7 +70,6 @@ rule TransferObjectTableTableButtonGroup
         t.buttons.add(s.equivalent("TransferObjectTableClearButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
-
 
         if (s.eContainer().isViewDefined()) {
             var targetView = s.eContainer().view;
@@ -538,6 +538,16 @@ rule TransferObjectTableBulkDeleteActionDefinition
 }
 
 @lazy
+rule TransferObjectTableExportActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::ExportActionDefinition
+    extends AbstractVisualElementActionDefinition {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableExportActionDefinition");
+        t.name = s.fqName() + "::Export";
+        log.debug("TransferObjectTableExportActionDefinition: " + t.name);
+}
+
+@lazy
 rule TransferObjectTableBulkDeleteButtonIcon
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Icon {
@@ -558,6 +568,29 @@ rule TransferObjectTableBulkDeleteButton
     	t.icon = s.equivalent("TransferObjectTableBulkDeleteButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableBulkDeleteActionDefinition");
         log.debug("TransferObjectTableBulkDeleteButton: " + t.name);
+}
+
+@lazy
+rule TransferObjectTableExportButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "file-export-outline";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableExportButtonIcon");
+}
+
+@lazy
+rule TransferObjectTableExportButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableExportButton");
+        t.name = s.fqName() + "::Export";
+        t.label = "Export";
+        t.buttonStyle = "text";
+        t.icon = s.equivalent("TransferObjectTableExportButtonIcon");
+        t.actionDefinition = s.equivalent("TransferObjectTableExportActionDefinition");
+        log.debug("TransferObjectTableExportButton: " + t.name);
 }
 
 @lazy

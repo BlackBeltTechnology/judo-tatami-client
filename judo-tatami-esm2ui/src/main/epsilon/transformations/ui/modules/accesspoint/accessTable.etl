@@ -46,6 +46,9 @@ rule AccessTablePageDefinition
         		t.actions.add(operationCallAction);
 	        }
     	}
+    	if (s.isExportSupported()) {
+        t.actions.add(s.equivalent("AccessTableExportAction"));
+    	}
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("AccessTablePageDefinition [" + t.name + "]");
 }
@@ -122,4 +125,16 @@ rule AccessTableBulkDeleteAction
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
         log.debug("AccessTableBulkDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableExportAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableExportAction");
+ 		    t.name = s.fqName() + "::Export";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableExportActionDefinition");
+        log.debug("AccessTableExportAction: " + t.name);
 }
