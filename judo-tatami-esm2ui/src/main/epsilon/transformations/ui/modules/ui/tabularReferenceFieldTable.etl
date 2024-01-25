@@ -150,7 +150,7 @@ rule TabularReferenceTableButtonGroup
     	if (relation.isRefreshSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	}
-    	if (relation.isCreateSupported()) {
+    	if (relation.isCreateSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
     	}
     	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
@@ -159,7 +159,7 @@ rule TabularReferenceTableButtonGroup
     	if (relation.isSetSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
     	}
-	    if (relation.isRemoveSupported()) {
+	    if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkRemoveButton"));
     	}
 	    if (relation.isDeleteSupported()) {
@@ -196,7 +196,7 @@ rule TabularReferenceTableRowButtonGroup
  		t.label = "Actions";
 
     	t.buttons.add(s.equivalent("TabularReferenceTableRowViewButton"));
-	    if (s.relationFeature.getMember().isRemoveSupported()) {
+	    if (s.relationFeature.getMember().isRemoveSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRowRemoveButton"));
     	}
 	    if (s.relationFeature.getMember().isDeleteSupported()) {
