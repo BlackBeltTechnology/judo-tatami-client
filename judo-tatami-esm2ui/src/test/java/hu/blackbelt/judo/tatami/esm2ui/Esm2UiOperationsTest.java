@@ -138,6 +138,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withUpdateable(true)
                 .withDeleteable(true)
                 .withTargetDefinedCRUD(false)
+                .withExportable(true)
                 .build();
 
         useActorType(actor).withAccesses(access1).build();
@@ -290,7 +291,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .findAny().orElseThrow();
 
         assertTrue(e1TablePage.getContainer().isTable());
-        assertEquals(6, e1TablePage.getActions().size());
+        assertEquals(7, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
@@ -298,6 +299,9 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof RefreshActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
+        assertTrue(e1TablePage.getActions().stream()
+                .anyMatch(a -> a.getActionDefinition() instanceof ExportActionDefinition
+                        && a.getOwnerDataElement().equals(uiAccess)));
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
@@ -868,6 +872,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withUpdateable(true)
                 .withDeleteable(true)
                 .withTargetDefinedCRUD(false)
+                .withExportable(true)
                 .build();
         OneWayRelationMember relation3 = newOneWayRelationMemberBuilder()
                 .withName("mapped")
@@ -923,10 +928,10 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         RelationType uiRelation1 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation1.getName()))
         		.findAny().orElseThrow();
 
-        RelationType uiRelation2 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation3.getName()))
+        RelationType uiRelation3 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation3.getName()))
         		.findAny().orElseThrow();
 
-        RelationType uiRelation3 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation4.getName()))
+        RelationType uiRelation4 = uiT1.getRelations().stream().filter(r -> r.getName().equals(relation4.getName()))
         		.findAny().orElseThrow();
 
         RelationType uiRelation1inherited = uiT3.getRelations().stream().filter(r -> r.getName().equals(relation1.getName()))
@@ -946,17 +951,22 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final PageDefinition rel3Page = application.getPages().stream()
                 .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::RelationViewPage"))
                 .findAny().orElseThrow();
-        assertEquals(uiRelation2, rel3Page.getDataElement());
+        assertEquals(uiRelation3, rel3Page.getDataElement());
 
         final PageDefinition rel3PageCreate = application.getPages().stream()
                 .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::RelationFormPage"))
                 .findAny().orElseThrow();
-        assertEquals(uiRelation2, rel3PageCreate.getDataElement());
+        assertEquals(uiRelation3, rel3PageCreate.getDataElement());
+
+        final PageDefinition rel3PageTable = application.getPages().stream()
+                .filter(c -> c.getName().equals("T1::" + relation3.getName() + "::RelationTablePage"))
+                .findAny().orElseThrow();
+        assertEquals(uiRelation3, rel3PageTable.getDataElement());
 
         final PageDefinition rel4Page = application.getPages().stream()
                 .filter(c -> c.getName().equals("T1::" + relation4.getName() + "::RelationViewPage"))
                 .findAny().orElseThrow();
-        assertEquals(uiRelation3, rel4Page.getDataElement());
+        assertEquals(uiRelation4, rel4Page.getDataElement());
     }
 
 }

@@ -129,6 +129,13 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceTableRefreshAction);
 		}
 
+		if (not isForm and relation.isExportSupported()) {
+      var tabularReferenceTableExportAction = self.equivalentDiscriminated("TabularReferenceTableExportAction", discriminator);
+      tabularReferenceTableExportAction.targetDataElement = targetDataElement;
+      tabularReferenceTableExportAction.ownerDataElement = ownerDataElement;
+      actionsToAdd.add(tabularReferenceTableExportAction);
+    }
+
 		if ((relationTargetActionsEnabled and relation.isCreateSupported()) or relation.isInlineCreateSupported()) {
 			var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction", discriminator);
 		    tabularReferenceTableCreateAction.targetDataElement = targetDataElement;  		        

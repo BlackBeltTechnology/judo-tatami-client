@@ -19,6 +19,11 @@ operation ESM!esm::structure::ReferenceTypedElement isCreateSupported() : Boolea
 }
 
 @cached
+operation ESM!esm::structure::ReferenceTypedElement isExportSupported() : Boolean {
+    return esmUtils.isExportSupported(self);
+}
+
+@cached
 operation ESM!esm::structure::ReferenceTypedElement isInlineTransientRelation() : Boolean {
     return not self.target.isMapped() and self.memberType == ESM!esm::structure::MemberType#TRANSIENT;
 }
