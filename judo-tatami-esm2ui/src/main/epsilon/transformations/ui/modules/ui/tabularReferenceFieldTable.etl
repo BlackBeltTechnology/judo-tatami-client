@@ -150,6 +150,9 @@ rule TabularReferenceTableButtonGroup
     	if (relation.isRefreshSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	}
+    	if (relation.isExportSupported()) {
+        t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
+      }
     	if (relation.isCreateSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
     	}
@@ -231,6 +234,17 @@ rule TabularReferenceTableRefreshActionDefinition
 
 @lazy
 @greedy
+rule TabularReferenceTableExportActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::ExportActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportActionDefinition");
+ 		    t.name = s.fqName() + "::Export";
+        log.debug("TabularReferenceTableExportActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableRefreshButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
@@ -261,6 +275,40 @@ rule TabularReferenceTableRefreshAction
  		t.name = s.fqName() + "::TabularReferenceTableRefreshAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
         log.debug("TabularReferenceTableRefreshAction: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableExportButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+    	t.iconName = "file-export-outline";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportButtonIcon");
+}
+
+@lazy
+rule TabularReferenceTableExportButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportButton");
+        t.name = s.fqName() + "::Export";
+        t.label = "Export";
+        t.buttonStyle = "text";
+        t.icon = s.equivalent("TabularReferenceTableExportButtonIcon");
+        t.actionDefinition = s.equivalent("TabularReferenceTableExportActionDefinition");
+        log.debug("TabularReferenceTableExportButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableExportAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableExportAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableExportActionDefinition");
+        log.debug("TabularReferenceTableExportAction: " + t.name);
 }
 
 @lazy

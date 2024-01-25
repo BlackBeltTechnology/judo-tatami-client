@@ -66,6 +66,10 @@ rule RelationFeatureTablePageDefinition
             }
     	}
 
+    	if (s.isExportSupported()) {
+        t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
+      }
+
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
 
@@ -191,6 +195,18 @@ rule RelationFeatureTableBulkDeleteAction
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkDeleteActionDefinition");
         log.debug("RelationFeatureTableBulkDeleteAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableExportAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableExportAction");
+ 		  t.name = s.fqName() + "::Export";
+      t.ownerDataElement = s.equivalent("RelationType");
+      t.actionDefinition = s.target.table.equivalent("TransferObjectTableExportActionDefinition");
+      log.debug("RelationFeatureTableExportAction: " + t.name);
 }
 
 @lazy
