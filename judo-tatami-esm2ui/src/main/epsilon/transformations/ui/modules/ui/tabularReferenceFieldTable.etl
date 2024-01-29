@@ -211,6 +211,9 @@ rule TabularReferenceTableRowButtonGroup
 	
 	        for (operationForm in targetView.getAllOperationForms()) {
 	            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id);
+	            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                  button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+              }
 	            if (operationForm.hasIcon()) {
 		            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", id);
             	}

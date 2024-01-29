@@ -49,8 +49,7 @@ rule TransferObjectFormButtonGroup
 	    	var operationCallButton = operationForm.equivalentDiscriminated("OperationFormCallButton", id);
 	    	operationCallButton.actionDefinition = operationForm.equivalentDiscriminated("OperationFormCallActionDefinition", discriminatorId);
 	    	
-			if (not operationForm.hasInputParameter() 
-				and operationForm.confirmationMessage.isDefined() 
+			if (operationForm.confirmationMessage.isDefined()
 				and operationForm.confirmationMessage.trim().length() > 0) {
 				operationCallButton.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
 			}
