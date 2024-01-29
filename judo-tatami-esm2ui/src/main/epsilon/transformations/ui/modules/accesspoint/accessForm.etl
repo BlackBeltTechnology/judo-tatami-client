@@ -37,6 +37,7 @@ rule AccessFormCreateAction
  		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
+        t.targetPageDefinition = s.equivalent("AccessViewPageDefinition");
         log.debug("AccessFormCreateAction: " + t.name);
 }
 
