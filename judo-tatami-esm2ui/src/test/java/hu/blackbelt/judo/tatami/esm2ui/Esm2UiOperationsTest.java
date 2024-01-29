@@ -302,6 +302,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(e1TablePage.getActions().stream()
                 .anyMatch(a -> a.getActionDefinition() instanceof ExportActionDefinition
                         && a.getOwnerDataElement().equals(uiAccess)));
+        assertTrue(e1TablePage.getRelationType().getIsExportable());
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
