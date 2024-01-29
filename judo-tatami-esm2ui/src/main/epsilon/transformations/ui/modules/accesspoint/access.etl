@@ -28,6 +28,9 @@ rule Access
 	    if (s.isRefreshSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#REFRESH);
 	    }
+	    if (s.isExportSupported()) {
+	        t.behaviours.add(UI!ui::data::RelationBehaviourType#EXPORT);
+	    }
 	    if (s.isUpdateSupported()) {
 	        t.behaviours.add(UI!ui::data::RelationBehaviourType#UPDATE);
 	        t.target.isForCreateOrUpdateType = true;
