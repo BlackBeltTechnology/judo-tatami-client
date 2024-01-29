@@ -32,7 +32,7 @@ rule OperationFormVisualElement
 
         t.actionDefinition = s.getActionDefinitionForView(s.getDiscriminator());
     	        
-		if (not s.hasInputParameter() and s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
+		if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
 			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation", id);
 		}
 		
