@@ -80,7 +80,7 @@ rule TransferObjectTableTableButtonGroup
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
 				button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
 							                
-                if (not operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
                 }
                 t.buttons.add(button);
@@ -243,7 +243,7 @@ rule TransferObjectTableRowButtonGroup
 		            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
             	}            	
 	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-				if (operationForm.hasInputParameter() and operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
 					button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", discriminatorId);
 				}
 				t.buttons.add(button);
