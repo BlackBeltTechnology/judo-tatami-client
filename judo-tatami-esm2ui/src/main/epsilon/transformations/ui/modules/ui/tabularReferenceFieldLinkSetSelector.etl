@@ -13,9 +13,6 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorBackAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterAction"));
 	    t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeAction"));
-	    if (s.relationFeature.getMember().isCreateSupported() and s.relationFeature.getMember().target.isFormDefined()) {
-            t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateOpenAction"));
-        }
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
