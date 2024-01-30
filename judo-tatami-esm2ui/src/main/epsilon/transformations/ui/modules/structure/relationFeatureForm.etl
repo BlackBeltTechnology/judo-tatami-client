@@ -41,6 +41,7 @@ rule RelationFeatureFormCreateAction
  		t.name = s.fqName() + "::Create";
         t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
         t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition");
+        t.targetPageDefinition = s.getMember().equivalent("RelationFeatureView");
         log.debug("RelationFeatureFormCreateAction: " + t.name);
 }
 
