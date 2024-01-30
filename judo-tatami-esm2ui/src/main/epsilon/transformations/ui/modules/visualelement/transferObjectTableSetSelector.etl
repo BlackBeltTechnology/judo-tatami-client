@@ -235,6 +235,7 @@ rule TransferObjectTableSetSelectorTableButtonGroup
 
     	t.buttons.add(s.equivalent("TransferObjectTableSetSelectorTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableSetSelectorTableRefreshButton"));
+    	t.buttons.add(s.equivalent("TransferObjectTableSetSelectorTableCreateButton"));
 
         log.debug("TransferObjectTableSetSelectorTableButtonGroup: " + t.name);
 }
@@ -274,6 +275,42 @@ rule TransferObjectTableSetSelectorTableRefreshButton
     	t.icon = s.equivalent("TransferObjectTableSetSelectorTableRefreshButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
         log.debug("TransferObjectTableSetSelectorTableRefreshButton: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTableCreateButtonIcon
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Icon {
+    	t.iconName = "note-add";
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableCreateButtonIcon");
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTableCreateButton
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableCreateButton");
+ 		t.name = s.fqName() + "::Table::Create";
+    	t.label = "Create";
+    	t.buttonStyle = "text";
+    	t.icon = s.equivalent("TransferObjectTableSetSelectorTableCreateButtonIcon");
+    	t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorTableCreateOpenActionDefinition");
+        log.debug("TransferObjectTableSetSelectorTableCreateButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TransferObjectTableSetSelectorTableCreateOpenActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::OpenFormActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableSetSelectorTableCreateOpenActionDefinition");
+ 		t.name = s.fqName() + "::Table::Create";
+        log.debug("TransferObjectTableSetSelectorTableCreateOpenActionDefinition: " + t.name);
 }
 
 @greedy

@@ -13,6 +13,9 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorBackAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRangeAction"));
+    	if (s.relationFeature.getMember().isCreateSupported() and s.relationFeature.getMember().target.isFormDefined()) {
+            t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableCreateOpenAction"));
+        }
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
@@ -70,4 +73,16 @@ rule TabularReferenceFieldTableAddSelectorTableFilterAction
 	    t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorTableFilterActionDefinition");
         log.debug("TabularReferenceFieldTableAddSelectorTableFilterAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorTableCreateOpenAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenAction");
+ 		t.name = s.fqName() + "::Table::Create::Open";
+	    t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorTableCreateOpenActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorTableCreateOpenAction: " + t.name);
 }
