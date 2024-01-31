@@ -14,6 +14,10 @@ rule TransferObjectTablePageContainer
 	    if (s.eContainer.isTableDefined()) {
 		    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
 	    }
+      for (dataFeature in s.additionalMaskFeatures) {
+          var attributeType = dataFeature.getMember().mapAttributeType(s.eContainer.equivalent("ClassType"));
+          t.additionalMaskAttributes.add(attributeType);
+      }
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
