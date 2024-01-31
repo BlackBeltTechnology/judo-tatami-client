@@ -172,6 +172,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                                 .withColumns(
                                         newDataColumnBuilder().withName("col").withDataFeature(attribute2).build()
                                 )
+                                .withAdditionalMaskFeatures(attribute2)
                                 .build()
                 )
                 .withView(
@@ -181,6 +182,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
+                                .withAdditionalMaskFeatures(attribute2)
                                 .build()
                 )
                 .withForm(
@@ -237,6 +239,13 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals("Label View", viewPage.get().getContainer().getLabel());
         assertEquals("Dashboard", dashboardPage.get().getContainer().getLabel());
 
+        Table table = (Table) tablePage.get().getContainer().getTables().get(0);
+
+        assertEquals(1, table.getAdditionalMaskAttributes().size());
+        assertEquals(attribute2.getName(), table.getAdditionalMaskAttributes().get(0).getName());
+
+        assertEquals(1, viewPage.get().getContainer().getAdditionalMaskAttributes().size());
+        assertEquals(attribute2.getName(), viewPage.get().getContainer().getAdditionalMaskAttributes().get(0).getName());
     }
 
     @Test

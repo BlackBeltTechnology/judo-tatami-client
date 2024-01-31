@@ -14,6 +14,11 @@ rule TabularTable
         if (t.~pos.isUndefined()) {
             t.~pos = 0;
         }
+
+    for (dataFeature in s.additionalMaskFeatures) {
+        var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
+        t.additionalMaskAttributes.add(attributeType);
+    }
 }
 
 
@@ -30,5 +35,10 @@ rule TabularLink
         if (t.~pos.isUndefined()) {
             t.~pos = 0;
         }
+
+    for (dataFeature in s.additionalMaskFeatures) {
+        var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
+        t.additionalMaskAttributes.add(attributeType);
+    }
 }
 

@@ -44,6 +44,11 @@ rule TabularReferenceFieldTargetDefinedTable
 	        }
 	    }
 
+	    for (dataFeature in s.additionalMaskFeatures) {
+          var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
+          t.additionalMaskAttributes.add(attributeType);
+      }
+
     	t.setVisualProperties(s);
      	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 

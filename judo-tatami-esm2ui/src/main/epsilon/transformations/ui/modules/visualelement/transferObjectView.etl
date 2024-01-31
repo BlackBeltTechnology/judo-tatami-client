@@ -24,6 +24,10 @@ rule TransferObjectViewPageContainer
 	    if (t.titleFrom == UI!ui::TitleFrom#ATTRIBUTE) {
 	        t.titleAttribute = s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"));
 	    }
+	    for (dataFeature in s.additionalMaskFeatures) {
+          var attributeType = dataFeature.getMember().mapAttributeType(s.eContainer.equivalent("ClassType"));
+          t.additionalMaskAttributes.add(attributeType);
+      }
 
 	    log.debug("TransferObjectViewPageContainer: " + t.name);
 }
