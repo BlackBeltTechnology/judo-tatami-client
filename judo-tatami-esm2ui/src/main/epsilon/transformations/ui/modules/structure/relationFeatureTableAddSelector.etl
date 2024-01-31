@@ -12,6 +12,9 @@ rule RelationFeatureTableAddSelectorPageDefinition
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorBackAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRangeAction"));
+    	if (s.getMember().isCreateSupported() and s.target.isFormDefined()) {
+            t.actions.add(s.equivalent("RelationFeatureTableAddSelectorCreateOpenAction"));
+        }
 
     	t.openInDialog = true;
     	t.dialogSize = UI!ui::DialogSize#MD;
@@ -30,6 +33,19 @@ rule RelationFeatureTableAddSelectorAddAction
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("RelationFeatureTableAddSelectorAddAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableAddSelectorCreateOpenAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableAddSelectorCreateOpenAction");
+ 		t.name = s.fqName() + "::Create::Open";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableCreateOpenActionDefinition");
+        t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        log.debug("RelationFeatureTableAddSelectorCreateOpenAction: " + t.name);
 }
 
 @lazy
