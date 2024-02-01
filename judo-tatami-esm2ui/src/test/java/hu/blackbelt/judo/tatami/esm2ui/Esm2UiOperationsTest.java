@@ -291,7 +291,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .findAny().orElseThrow();
 
         assertTrue(e1TablePage.getContainer().isTable());
-        assertEquals(7, e1TablePage.getActions().size());
+        assertEquals(8, e1TablePage.getActions().size());
 
         assertTrue(e1TablePage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenFormActionDefinition 
