@@ -12,6 +12,7 @@ rule AccessTablePageDefinition
 	    var id = actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition";
 	    t.setId(id);
 
+      t.actions.add(s.equivalent("AccessTableBackAction"));
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
     	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
@@ -88,6 +89,18 @@ rule AccessTableCreateAction
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
 		t.targetPageDefinition = s.equivalent("AccessFormPageDefinition");
         log.debug("AccessTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableBackAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableBackAction");
+ 		    t.name = s.fqName() + "::Back";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
+        log.debug("AccessTableBackAction: " + t.name);
 }
 
 @lazy
