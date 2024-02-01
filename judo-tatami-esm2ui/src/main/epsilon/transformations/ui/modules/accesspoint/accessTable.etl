@@ -100,7 +100,6 @@ rule AccessTableBackAction
  		    t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
-        t.targetPageDefinition = s.equivalent("AccessViewPageDefinition");
         log.debug("AccessTableBackAction: " + t.name);
 }
 
