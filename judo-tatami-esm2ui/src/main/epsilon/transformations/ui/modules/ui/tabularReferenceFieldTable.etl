@@ -49,6 +49,13 @@ rule TabularReferenceFieldTargetDefinedTable
           t.additionalMaskAttributes.add(attributeType);
       }
 
+      if (s.crudOperationsDisplayed.isDefined()) {
+          t.crudOperationsDisplayed = s.crudOperationsDisplayed;
+      }
+      if (s.transferOperationsDisplayed.isDefined()) {
+          t.transferOperationsDisplayed = s.transferOperationsDisplayed;
+      }
+
     	t.setVisualProperties(s);
      	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 
@@ -117,6 +124,13 @@ rule TabularReferenceFieldRelationDefinedTable
           t.selectorRowsPerPage = relation.target.table.selectorRowsPerPage; // fallback
       } else if (relation.target.table.rowsPerPage.isDefined()) {
           t.selectorRowsPerPage = relation.target.table.rowsPerPage; // fallback
+      }
+
+      if (s.crudOperationsDisplayed.isDefined()) {
+          t.crudOperationsDisplayed = s.crudOperationsDisplayed;
+      }
+      if (s.transferOperationsDisplayed.isDefined()) {
+          t.transferOperationsDisplayed = s.transferOperationsDisplayed;
       }
 
         t.setVisualProperties(s);
