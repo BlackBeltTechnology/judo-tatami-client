@@ -291,6 +291,13 @@ rule OperationFormMappedInputCallOperationSelectorTable
           t.selectorRowsPerPage = table.rowsPerPage; // fallback
       }
 
+      if (table.crudOperationsDisplayed.isDefined()) {
+          t.crudOperationsDisplayed = table.crudOperationsDisplayed;
+      }
+      if (table.transferOperationsDisplayed.isDefined()) {
+          t.transferOperationsDisplayed = table.transferOperationsDisplayed;
+      }
+
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable";
 	    t.setId(id);
 	    t.isSelectorTable = true;

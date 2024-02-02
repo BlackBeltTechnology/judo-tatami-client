@@ -223,6 +223,13 @@ rule TransferObjectTableAddSelectorTable
       } else if (s.rowsPerPage.isDefined()) {
           t.selectorRowsPerPage = s.rowsPerPage; // fallback
       }
+
+      if (s.crudOperationsDisplayed.isDefined()) {
+          t.crudOperationsDisplayed = s.crudOperationsDisplayed;
+      }
+      if (s.transferOperationsDisplayed.isDefined()) {
+          t.transferOperationsDisplayed = s.transferOperationsDisplayed;
+      }
 }
 
 @greedy

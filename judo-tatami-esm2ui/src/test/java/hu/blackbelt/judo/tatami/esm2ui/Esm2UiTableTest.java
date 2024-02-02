@@ -142,6 +142,8 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withSelectorRowsPerPage(10)
                 .withRelationFeature(relation)
                 .withAdditionalMaskFeatures(emailAttribute)
+                .withCrudOperationsDisplayed(3)
+                .withTransferOperationsDisplayed(3)
                 .withColumns(
                         newDataColumnBuilder()
                                 .withSort(ColumnSort.DESC)
@@ -197,6 +199,8 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(((Table) uiTable1.getChildren().get(1)).isIsSmallTable());
 
         Table table1 = (Table) uiTable1.getChildren().get(1);
+        assertEquals(3, table1.getCrudOperationsDisplayed());
+        assertEquals(3, table1.getTransferOperationsDisplayed());
         assertEquals(25, table1.getRowsPerPage());
         assertEquals(10, table1.getSelectorRowsPerPage());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
