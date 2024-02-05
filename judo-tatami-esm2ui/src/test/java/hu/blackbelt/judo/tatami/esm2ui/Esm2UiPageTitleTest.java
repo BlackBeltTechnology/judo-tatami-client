@@ -175,6 +175,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                                 .withCrudOperationsDisplayed(1)
                                 .withTransferOperationsDisplayed(1)
                                 .withAdditionalMaskFeatures(attribute2)
+                                .withCountRows(true)
                                 .build()
                 )
                 .withView(
@@ -248,6 +249,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 
         assertEquals(1, table.getAdditionalMaskAttributes().size());
         assertEquals(attribute2.getName(), table.getAdditionalMaskAttributes().get(0).getName());
+        assertTrue(table.isShowTotalCount());
 
         assertEquals(1, viewPage.get().getContainer().getAdditionalMaskAttributes().size());
         assertEquals(attribute2.getName(), viewPage.get().getContainer().getAdditionalMaskAttributes().get(0).getName());

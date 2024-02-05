@@ -19,6 +19,10 @@ rule TabularTable
         var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
         t.additionalMaskAttributes.add(attributeType);
     }
+
+    if (s.countRows.isDefined()) {
+        t.showTotalCount = s.countRows;
+    }
 }
 
 
