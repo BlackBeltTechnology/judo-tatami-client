@@ -49,6 +49,10 @@ rule TabularReferenceFieldTargetDefinedTable
           t.additionalMaskAttributes.add(attributeType);
       }
 
+      if (s.countRows.isDefined()) {
+          t.showTotalCount = s.countRows;
+      }
+
       if (s.crudOperationsDisplayed.isDefined()) {
           t.crudOperationsDisplayed = s.crudOperationsDisplayed;
       }
