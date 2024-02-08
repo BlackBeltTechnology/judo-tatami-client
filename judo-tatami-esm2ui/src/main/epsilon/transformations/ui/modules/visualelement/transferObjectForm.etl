@@ -63,8 +63,13 @@ rule TransferObjectFormCreateActionDefinition
     transform s: ESM!esm::ui::TransferObjectForm
     to t: UI!ui::CreateActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
- 		t.name = s.fqName() + "::Create";
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormCreateActionDefinition");
+ 		    t.name = s.fqName() + "::Create";
+
+ 		    if (s.autoOpenAfterCreate.isDefined()) {
+ 		        t.autoOpenAfterCreate = s.autoOpenAfterCreate;
+ 		    }
+
         log.debug("TransferObjectFormCreateActionDefinition: " + t.name);    
 }
 

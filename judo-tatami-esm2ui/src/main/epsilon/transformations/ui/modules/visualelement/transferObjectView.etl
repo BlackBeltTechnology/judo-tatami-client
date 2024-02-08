@@ -174,8 +174,13 @@ rule TransferObjectViewUpdateActionDefinition
     transform s: ESM!esm::ui::TransferObjectView
     to t: UI!ui::UpdateActionDefinition 
     extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateActionDefinition");
- 		t.name = s.fqName() + "::Update";
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectViewUpdateActionDefinition");
+ 		    t.name = s.fqName() + "::Update";
+
+ 		    if (s.autoCloseOnSave.isDefined()) {
+ 		        t.autoCloseOnSave = s.autoCloseOnSave;
+ 		    }
+
         log.debug("TransferObjectViewUpdateActionDefinition: " + t.name);    
 }
 
