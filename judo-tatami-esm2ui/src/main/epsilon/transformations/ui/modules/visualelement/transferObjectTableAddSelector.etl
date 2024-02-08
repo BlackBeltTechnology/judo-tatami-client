@@ -306,7 +306,7 @@ rule TransferObjectTableAddSelectorTableCreateButton
  		t.name = s.fqName() + "::Table::Create";
     	t.label = "Create";
     	t.buttonStyle = "text";
-    	t.icon = s.equivalent("TransferObjectTableSetSelectorTableCreateButtonIcon");
+    	t.icon = s.equivalent("TransferObjectTableAddSelectorTableCreateButtonIcon");
     	t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorTableCreateOpenActionDefinition");
         log.debug("TransferObjectTableAddSelectorTableCreateButton: " + t.name);
 }

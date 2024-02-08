@@ -347,7 +347,7 @@ rule TabularReferenceFieldTableAddSelectorTableFilterButton
 
 @greedy
 @lazy
-rule TTabularReferenceFieldTableAddSelectorTableFilterButtonIcon
+rule TabularReferenceFieldTableAddSelectorTableFilterButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
         t.iconName = "filter";
