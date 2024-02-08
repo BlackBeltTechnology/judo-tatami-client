@@ -282,6 +282,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                                 .withName("view")
                                 .withOpenInDialog(true)
                                 .withDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.LG)
+                                .withAutoCloseOnSave(true)
                                 .withTitleFrom(TitleFrom.ATTRIBUTE)
                                 .withTitleAttribute(attribute2)
                                 .withComponents(
@@ -293,6 +294,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                         newTransferObjectFormBuilder()
                                 .withName("form")
                                 .withDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.MD)
+                                .withAutoOpenAfterCreate(true)
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
@@ -306,7 +308,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withUpdateable(false)
+                .withUpdateable(true)
                 .withDeleteable(false)
                 .withTargetDefinedCRUD(false)
                 .build();
@@ -342,6 +344,22 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE, viewPage.get().getContainer().getTitleFrom());
         assertEquals("email", attribute2.getName());
         assertEquals(attribute2.getName(), viewPage.get().getContainer().getTitleAttribute().getName());
+
+        Optional<CreateActionDefinition> createActionDefinition = formPage.get().getActions().stream()
+                .map(Action::getActionDefinition)
+                .filter(ActionDefinition::getIsCreateAction)
+                .map(a -> ((CreateActionDefinition) a))
+                .findFirst();
+        assertTrue(createActionDefinition.isPresent());
+        assertTrue(createActionDefinition.get().isAutoOpenAfterCreate());
+
+        Optional<UpdateActionDefinition> updateActionDefinition = viewPage.get().getActions().stream()
+                .map(Action::getActionDefinition)
+                .filter(ActionDefinition::getIsUpdateAction)
+                .map(a -> ((UpdateActionDefinition) a))
+                .findFirst();
+        assertTrue(updateActionDefinition.isPresent());
+        assertTrue(updateActionDefinition.get().isAutoCloseOnSave());
     }
 
     @Test
