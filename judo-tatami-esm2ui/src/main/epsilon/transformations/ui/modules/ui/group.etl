@@ -12,13 +12,31 @@ rule GroupVisualElement
     to t: UI!ui::Flex 
     extends AbstractContainerVisualElement {
         guard: s.getTransferObjectType().isGenerated()
-		if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
-		    var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement(s) : t;
-		    if (s.frame) {
-		        holder.frame = s.equivalent("GroupFrame");
+		    if (not s.eContainer.isKindOf(ESM!esm::ui::SwitchView)) {
+            var holder = t.isLabeled() or t.hasIcon() ? t.wrapAndLabelVisualElement(s) : t;
+            if (s.frame) {
+                holder.frame = s.equivalent("GroupFrame");
+
+                if (s.performableActions.isDefined() and s.performableActions.size() > 0) {
+                    t.actionButtonGroup = s.equivalent("GroupButtonGroup");
+                }
+            }
+            s.eContainer.uiContainer().children.add(holder);
 		    }
-		    s.eContainer.uiContainer().children.add(holder);
-		}
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement");
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupVisualElement");
         log.debug("GroupVisualElement: " + t.name);
+}
+
+@lazy
+@greedy
+rule GroupButtonGroup
+    transform s: ESM!esm::ui::Group
+    to t: UI!ui::ButtonGroup {
+        guard: s.performableActions.isDefined() and s.performableActions.size() > 0
+
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/GroupButtonGroup");
+        t.name = s.fqName() + "::GroupActions";
+        t.label = "Actions";
+
+        log.debug("GroupButtonGroup: " + t.name);
 }
