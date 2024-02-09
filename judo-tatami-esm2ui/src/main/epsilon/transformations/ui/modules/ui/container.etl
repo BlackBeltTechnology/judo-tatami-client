@@ -14,7 +14,7 @@ rule ContainerVisualElementIcon
 rule ContainerFrame
     transform s: ESM!esm::ui::Container
     to t: UI!ui::Frame {
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/ContainerVContainerFrameisualElementIcon");    	
+    	  t.setId(actorType.name + "/(esm/" + s.getId() + ")/ContainerVContainerFrameisualElementIcon");
 }
 
 @abstract
@@ -78,4 +78,3 @@ rule AbstractContainerVisualElement
 		t.frame = s.equivalent("ContainerFrame");
 	}
 }
-
