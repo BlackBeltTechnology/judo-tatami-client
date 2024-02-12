@@ -114,11 +114,15 @@ rule RelationFeatureTableTableRefreshAction
 rule RelationFeatureTableCreateAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
- 		t.name = s.fqName() + "::Create::Open";
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
+ 		    t.name = s.fqName() + "::Create::Open";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
-		t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        if (s.staticCreateAccess.isDefined()) {
+            t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
+        } else {
+		        t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        }
         log.debug("RelationFeatureTableCreateAction: " + t.name);
 }
 

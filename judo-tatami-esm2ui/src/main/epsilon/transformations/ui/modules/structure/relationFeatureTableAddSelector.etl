@@ -45,6 +45,11 @@ rule RelationFeatureTableAddSelectorCreateOpenAction
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorTableCreateOpenActionDefinition");
         t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        if (s.staticCreateAccess.isDefined()) {
+            t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
+        } else {
+            t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        }
         log.debug("RelationFeatureTableAddSelectorCreateOpenAction: " + t.name);
 }
 
