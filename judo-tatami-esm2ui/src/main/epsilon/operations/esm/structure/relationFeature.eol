@@ -22,6 +22,8 @@ operation ESM!esm::structure::RelationFeature isInlineCreateSupported() : Boolea
           return true;
       } else if (self.isInlineTransientRelation()) {
           return true;
+      } else if (self.staticCreateAccess.isDefined() and self.staticCreateAccess.isCreateAllowed() and self.staticCreateAccess.target.isFormDefined()) {
+          return true;
       }
   }
   return false;
