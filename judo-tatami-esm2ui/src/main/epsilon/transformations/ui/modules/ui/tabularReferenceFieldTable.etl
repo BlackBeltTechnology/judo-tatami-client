@@ -63,11 +63,7 @@ rule TabularReferenceFieldTargetDefinedTable
     	t.setVisualProperties(s);
      	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 
-        if (t.isLabeled() or t.hasIcon()) {
-            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
-        } else {
-			      s.eContainer.uiContainer().children.add(t);
-        }
+      s.eContainer.uiContainer().children.add(t);
 
     	t.name = s.name;
 	    if (s.smallTable) {
@@ -140,11 +136,7 @@ rule TabularReferenceFieldRelationDefinedTable
         t.setVisualProperties(s);
     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
 
-        if (t.isLabeled() or t.hasIcon()) {
-            s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
-        } else {
-			s.eContainer.uiContainer().children.add(t);        
-        }
+      s.eContainer.uiContainer().children.add(t);
 
     	t.name = s.name;
 	    if (s.smallTable) {

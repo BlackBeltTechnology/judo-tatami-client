@@ -15,11 +15,7 @@ rule TabBarVisualElement
               t.orientation = UI!ui::TabOrientation#HORIZONTAL;
            }
         }
-	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
-    	} else {
-	    	s.eContainer.uiContainer().children.add(t);
-	    }
+	    s.eContainer.uiContainer().children.add(t);
     	
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabBarVisualElement");
         log.debug("TabBarVisualElement: " + t.name);

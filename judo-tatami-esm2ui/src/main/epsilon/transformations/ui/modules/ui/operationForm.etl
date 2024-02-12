@@ -27,7 +27,11 @@ rule OperationFormVisualElement
 	      } else if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectTable)) {
           s.actionContainer.equivalent("TransferObjectTablePageContainer").actionButtonGroup.buttons.add(t);
         } else if (s.actionContainer.isTypeOf(ESM!esm::ui::Group)) {
-          s.actionContainer.equivalent("GroupVisualElement").actionButtonGroup.buttons.add(t);
+          if (s.actionContainer.frame) {
+            s.actionContainer.equivalent("GroupVisualElement").actionButtonGroup.buttons.add(t);
+          } else {
+            throw "Cannot move button to container, because the target container is not a Frame! Button: " + s.getId();
+          }
 	      }
 
 	    } else {
