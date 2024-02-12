@@ -79,11 +79,7 @@ rule EnumerationTypeRadio
                 t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id));                
             }
 
-            if (t.isLabeled() or t.hasIcon()) {
-                s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
-            } else {
-                s.eContainer.uiContainer().children.add(t);
-            }
+            s.eContainer.uiContainer().children.add(t);
             log.debug("EnumerationTypeRadio: " + t.name);
 }
 

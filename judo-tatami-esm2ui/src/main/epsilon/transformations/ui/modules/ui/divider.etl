@@ -3,11 +3,7 @@ rule DividerVisualElement
     to t: UI!ui::Divider {
         guard: s.getTransferObjectType().isGenerated()
         t.~pos = s.~pos;
-	    if (t.isLabeled() or t.hasIcon()) {
-	    	s.eContainer.uiContainer().children.add(t.wrapAndLabelVisualElement(s));
-	    } else {
-	    	s.eContainer.uiContainer().children.add(t);
-	    }
+	    s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.icon = s.equivalent("VisualElementIcon");	        
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/DividerVisualElement");
