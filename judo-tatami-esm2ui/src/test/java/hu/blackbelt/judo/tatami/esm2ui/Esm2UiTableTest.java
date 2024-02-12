@@ -192,14 +192,15 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(flexFromViewOpt1.isPresent());
 
         Flex flexFromView1 = (Flex) flexFromViewOpt1.get();
-        Optional<VisualElement> uiTable1opt = flexFromView1.getChildren().stream().filter(c -> c.getName().startsWith(tabular1.getName())).findAny();
-        Flex uiTable1 = (Flex) uiTable1opt.get();
+        Optional<VisualElement> uiTable1 = flexFromView1.getChildren().stream().filter(c -> c.getName().startsWith(tabular1.getName())).findAny();
 
-        assertTrue(uiTable1.getChildren().get(1) instanceof Table);
+        assertTrue(uiTable1.isPresent());
+        assertTrue(uiTable1.get() instanceof Table);
 
-        assertTrue(((Table) uiTable1.getChildren().get(1)).isIsSmallTable());
+        Table table1 = (Table) uiTable1.get();
 
-        Table table1 = (Table) uiTable1.getChildren().get(1);
+        assertTrue(table1.isIsSmallTable());
+
         assertEquals(3, table1.getCrudOperationsDisplayed());
         assertEquals(3, table1.getTransferOperationsDisplayed());
         assertEquals(25, table1.getRowsPerPage());

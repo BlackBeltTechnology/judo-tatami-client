@@ -54,37 +54,3 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     }
 }
 
-
-operation UI!ui::VisualElement wrapAndLabelVisualElement(s: ESM!esm::ui::VisualElement) : UI!ui::Flex {
-    var wrapper = createVerticalFlex(self.name.anchor("LabelWrapper"), self.col, self.row + 1d);
-    var id = actorType.name + "/(esm/" + s.getId() + ")/WrapAndLabelVisualElement";
-    wrapper.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
-    wrapper.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-    wrapper.~pos = self.~pos;
-
-    wrapper.stretch = self.stretch;
-    self.stretch = UI!ui::Stretch#BOTH;
-	if (self.frame.isDefined()) {
-    	delete self.frame;
-    }
-
-    wrapper.setId("(" + id + ")/LabelWrapper");
-
-    var label : UI!ui::Label = new UI!ui::Label();
-    label.row = 1d;
-    label.col = self.col;
-    label.stretch = UI!ui::Stretch#HORIZONTAL;
-    label.name = self.name.anchor("Label");
-    label.setId(id + ")/Label");
-
-    if (s.hasLabel()) {
-        label.label = s.getUiLabel();
-    }
-
-    label.icon = s.equivalent("VisualElementWrapperIcon");
-    wrapper.children.add(label);
-    wrapper.children.add(self);
-    label.~pos = 0;
-    self.~pos = 1;
-    return wrapper;
-}
