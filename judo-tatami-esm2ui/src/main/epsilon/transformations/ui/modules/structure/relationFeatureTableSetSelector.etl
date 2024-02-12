@@ -44,7 +44,11 @@ rule RelationFeatureTableSetSelectorCreateOpenAction
  		t.name = s.fqName() + "::Create::Open";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableCreateOpenActionDefinition");
-        t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        if (s.staticCreateAccess.isDefined()) {
+            t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
+        } else {
+            t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        }
         log.debug("RelationFeatureTableSetSelectorCreateOpenAction: " + t.name);
 }
 

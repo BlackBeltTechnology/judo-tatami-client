@@ -15,7 +15,7 @@ operation ESM!esm::structure::ReferenceTypedElement isValidateUpdateSupported() 
 
 @cached
 operation ESM!esm::structure::ReferenceTypedElement isCreateSupported() : Boolean {
-    return esmUtils.isCreateSupported(self) or self.isInlineTransientRelation();
+    return esmUtils.isCreateSupported(self) or self.isInlineTransientRelation() or self.staticCreateAccess.isDefined();
 }
 
 @cached
