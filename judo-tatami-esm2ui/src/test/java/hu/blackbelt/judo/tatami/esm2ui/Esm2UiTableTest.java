@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
@@ -38,9 +39,9 @@ import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBui
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class Esm2UiTableTest extends AbstractModelTest {
 	@Override
@@ -58,6 +59,10 @@ public class Esm2UiTableTest extends AbstractModelTest {
         StringType string = newStringTypeBuilder().withName("string")
                 .withMaxLength(256)
                 .build();
+        NumericType numeric = newNumericTypeBuilder().withName("numeric")
+                .withPrecision(9)
+                .withScale(2)
+                .build();
 
         DataMember emailAttribute = newDataMemberBuilder()
                 .withName("email")
@@ -65,6 +70,13 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withDataType(string)
                 .build();
         emailAttribute.setBinding(emailAttribute);
+
+        DataMember someNumberAttribute = newDataMemberBuilder()
+                .withName("someNumber")
+                .withMemberType(MemberType.STORED)
+                .withDataType(numeric)
+                .build();
+        someNumberAttribute.setBinding(someNumberAttribute);
 
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
@@ -81,7 +93,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
-                .withAttributes(emailAttribute)
+                .withAttributes(emailAttribute, someNumberAttribute)
                 .withTable(
                         newTransferObjectTableBuilder()
                                 .withName("e2Table")
@@ -93,6 +105,13 @@ public class Esm2UiTableTest extends AbstractModelTest {
                                                 .withLabel("email")
                                                 .withWidth("300")
                                                 .withDataFeature(emailAttribute)
+                                                .build(),
+                                        newDataColumnBuilder()
+                                                .withName("someNumber")
+                                                .withLabel("someNumber")
+                                                .withWidth("100")
+                                                .withFormatValue(false)
+                                                .withDataFeature(someNumberAttribute)
                                                 .build()
                                 )
                 )
@@ -152,6 +171,11 @@ public class Esm2UiTableTest extends AbstractModelTest {
                                 .withLabel(emailAttribute.getName())
                                 .withDataFeature(emailAttribute)
                                 .withCustomImplementation(true)
+                                .build(),
+                        newDataColumnBuilder()
+                                .withName(someNumberAttribute.getName())
+                                .withLabel(someNumberAttribute.getName())
+                                .withDataFeature(someNumberAttribute)
                                 .build()
                 )
                 .build();
@@ -167,7 +191,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         useEntityType(e1).withView(viewForE1).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(actor, e1, e2, string).build();
+                .withElements(actor, e1, e2, string, numeric).build();
 
         esmModel.addContent(model);
 
@@ -211,6 +235,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(1, table1.getAdditionalMaskAttributes().size());
         assertTrue(table1.isShowTotalCount());
         assertEquals(emailAttribute.getName(), table1.getAdditionalMaskAttributes().get(0).getName());
+        assertTrue(table1.getColumns().get(1).isFormatValue());
 
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
@@ -221,5 +246,6 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(15, table2.getSelectorRowsPerPage());
         assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());
+        assertFalse(table2.getColumns().get(1).isFormatValue());
     }
 }
