@@ -844,7 +844,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withStretch(Stretch.VERTICAL).withFit(Fit.TIGHT).build();
         DataField dataFieldNumeric = newDataFieldBuilder().withName(numericAttribute.getName()).withLabel(numericAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(numericAttribute)).withDataFeature(numericAttribute).withCol(3)
-                .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
+                .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).withFormatValue(false).build();
         DataField dataFieldCheckbox = newDataFieldBuilder().withName(booleanAttribute.getName()).withLabel(booleanAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(booleanAttribute)).withDataFeature(booleanAttribute).withCol(3)
                 .withValueLabelPlacement(Placement.END)
@@ -1005,6 +1005,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .map(f -> (NumericInput) f).filter(f -> f.getName().equals(dataFieldNumeric.getName())).findAny();
         assertTrue(uiNumeric.isPresent());
         assertFalse(uiNumeric.get().isCustomImplementation());
+        assertFalse(uiNumeric.get().isFormatValue());
         assertEquals(3d, uiNumeric.get().getCol());
         assertEquals(1d, uiNumeric.get().getRow());
         assertEquals(numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());

@@ -17,6 +17,9 @@ rule TableColumn
         if (s.width.isDefined()) {
             t.width = s.width;
         }
+        if (s.formatValue.isDefined()) {
+            t.formatValue = s.formatValue;
+        }
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
 }
 
