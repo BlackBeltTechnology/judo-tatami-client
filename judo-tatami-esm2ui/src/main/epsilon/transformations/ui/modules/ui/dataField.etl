@@ -113,6 +113,9 @@ rule MeasuredTypeInput
                 and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::measure::MeasuredType)
             s.eContainer.uiContainer().children.add(t);
             t.setId(actorType.name + "/(esm/" + s.getId() + ")/MeasuredTypeInput");
+            if (s.formatValue.isDefined()) {
+                t.formatValue = s.formatValue;
+            }
             log.debug("MeasuredTypeInput: " + t.name);
 }
 
@@ -126,6 +129,9 @@ rule NumericTypeVisualInput
                 and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::NumericType)
             s.eContainer.uiContainer().children.add(t);
             t.setId(actorType.name + "/(esm/" + s.getId() + ")/NumericTypeVisualInput");
+            if (s.formatValue.isDefined()) {
+                t.formatValue = s.formatValue;
+            }
             log.debug("NumericTypeVisualInput: " + t.name);
 }
 
