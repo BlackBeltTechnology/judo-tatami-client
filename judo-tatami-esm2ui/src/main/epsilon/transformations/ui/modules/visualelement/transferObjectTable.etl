@@ -332,7 +332,7 @@ rule TransferObjectTableFilterButton
 @lazy
 rule TransferObjectTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenFormActionDefinition 
+    to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";

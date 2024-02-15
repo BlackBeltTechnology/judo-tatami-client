@@ -71,9 +71,9 @@ rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
 @greedy
 rule OperationFormOpenPageUnmappedInputActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::OpenFormActionDefinition {
+    to t: UI!ui::OpenOperationInputFormActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOpenPageUnmappedInputActionDefinition");
-    	t.name = s.fqName() + "::Open::Form";
+    	t.name = s.fqName() + "::Open::Operation::Form";
         log.debug("OperationFormOpenPageUnmappedInputActionDefinition: " + t.name);
 }
 
