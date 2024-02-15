@@ -379,7 +379,7 @@ rule TabularReferenceTableFilterAction
 @greedy
 rule TabularReferenceTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenFormActionDefinition 
+    to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";

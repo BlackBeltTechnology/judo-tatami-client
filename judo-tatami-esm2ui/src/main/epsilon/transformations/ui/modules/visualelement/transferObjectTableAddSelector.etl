@@ -315,7 +315,7 @@ rule TransferObjectTableAddSelectorTableCreateButton
 @lazy
 rule TransferObjectTableAddSelectorTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::OpenFormActionDefinition
+    to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Table::Create";

@@ -137,7 +137,7 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateOpenAction
 @lazy
 rule TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenFormActionDefinition
+    to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
 	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
  		    t.name = s.fqName() + "::Table::Create";
