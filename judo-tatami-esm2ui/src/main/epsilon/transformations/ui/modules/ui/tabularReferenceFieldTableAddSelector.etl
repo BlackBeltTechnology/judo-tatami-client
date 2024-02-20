@@ -276,7 +276,7 @@ rule TabularReferenceFieldTableAddSelectorTable
         t.setId(id);
         t.isSelectorTable = true;
         t.isRelationSelectorTable = true;
-        t.allowSelectMultiple = false;
+        t.allowSelectMultiple = true;
         t.name = s.name + "::Add::Selector";
         t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.tableActionButtonGroup = s.equivalent("TabularReferenceFieldTableAddSelectorTableButtonGroup");
