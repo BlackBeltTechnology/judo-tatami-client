@@ -981,8 +981,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiLink.isPresent());
         assertTrue(uiLink.get().getOnBlur());
         assertTrue(uiLink.get().getRelationType().isIsOptional());
-        assertEquals(11, uiLink.get().getSelectorRowsPerPage());
-        assertEquals(11, uiLink.get().getAutoCompleteRows());
+        assertEquals(10, uiLink.get().getSelectorRowsPerPage());
+        assertEquals(10, uiLink.get().getAutoCompleteRows());
 
         final Optional<Link> uiLink2 = ((Flex) flexFromViewOpt.get()).getChildren().stream().filter(c -> c instanceof Link)
                 .map(f -> (Link) f).filter(f -> f.getName().equals("link2")).findAny();
