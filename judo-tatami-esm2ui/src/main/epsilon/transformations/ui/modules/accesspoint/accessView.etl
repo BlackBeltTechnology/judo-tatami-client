@@ -23,7 +23,7 @@ rule AccessViewPageDefinition
 	    	t.actions.add(s.equivalent("AccessViewDeleteAction"));
     	}
     	if (s.hasProfile()) {
-        s.eContainer.equivalent("Application").profilePage = t;
+          s.eContainer.equivalent("Application").profilePage = t;
     	}
     	var targetView = s.target.view;
 
