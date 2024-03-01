@@ -25,3 +25,7 @@ operation ESM!esm::accesspoint::Access isDeleteSupported() : Boolean {
         and (self.lower < self.upper or self.upper == -1);
 }
 
+@cached
+operation ESM!esm::accesspoint::Access hasProfile() : Boolean {
+    return self.appliedAnnotations.exists(annotation | annotation.name == "profile");
+}

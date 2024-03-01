@@ -22,6 +22,9 @@ rule AccessViewPageDefinition
     	if (s.isDeleteSupported()) {
 	    	t.actions.add(s.equivalent("AccessViewDeleteAction"));
     	}
+    	if (s.hasProfile()) {
+        s.eContainer.equivalent("Application").profilePage = t;
+    	}
     	var targetView = s.target.view;
 
         for (operationForm in targetView.getAllOperationForms()) {
