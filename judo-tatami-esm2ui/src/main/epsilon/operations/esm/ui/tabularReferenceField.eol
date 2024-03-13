@@ -116,7 +116,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			actionsToAdd.add(tabularReferenceFieldLinkAutocompleteRangeAction);
 		}
 
-		if (relation.isUnsetSupported() or relation.isInlineCreateSupported()) {
+		if (relation.isUnsetSupported() or (relation.isInlineCreateSupported() and isForm)) {
 			var tabularReferenceFieldLinkUnsetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkUnsetAction", discriminator);
 		    tabularReferenceFieldLinkUnsetAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkUnsetAction.ownerDataElement = ownerDataElement;
