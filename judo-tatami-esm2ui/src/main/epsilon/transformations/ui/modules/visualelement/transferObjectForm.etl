@@ -27,6 +27,7 @@ rule TransferObjectFormVisualElement
     extends AbstractContainerVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectFormVisualElement");
  		t.name = s.name;
+ 		t.label = null; // we don't need labels for root visual elements
         log.debug("TransferObjectFormVisualElement: " + t.name);
 }
 
