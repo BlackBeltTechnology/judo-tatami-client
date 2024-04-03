@@ -245,7 +245,7 @@ rule TabularReferenceFieldLinkViewActionDefinition
 rule TabularReferenceFieldLinkViewButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
-    	t.iconName = "visibility";
+    	t.iconName = "eye";
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewButtonIcon");
 }
