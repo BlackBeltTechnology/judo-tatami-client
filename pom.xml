@@ -62,7 +62,7 @@
         <epsilon-runtime-version>1.5.1.20240414_020123_4ed0f7e3_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20240414_042436_bf1f92cd_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20240423_041444_e97ec6a0_develop</judo-meta-esm-version>
         <judo-meta-ui-version>1.1.0.20240414_042431_d835a8fa_develop</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20240414_042056_ec303c5b_develop</judo-tatami-core-version>
 
