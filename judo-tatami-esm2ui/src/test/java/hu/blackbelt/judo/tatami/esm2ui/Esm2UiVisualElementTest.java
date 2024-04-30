@@ -828,6 +828,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute1)).withDataFeature(stringAttribute1).withTextWidget(TextWidget.INPUT)
                 .withOnBlur(true)
                 .withTextMultiLine(false).withCol(2).withRow(4)
+                .withIsTypeAheadField(true)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldText = newDataFieldBuilder().withName("Text").withLabel(stringAttribute2.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute2)).withDataFeature(stringAttribute2).withTextWidget(TextWidget.TEXT)
@@ -968,6 +969,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .map(f -> (TextInput) f).filter(f -> f.getName().equals(dataFieldTextInput.getName())).findAny();
         assertTrue(uiText3.isPresent());
         assertTrue(uiText3.get().getOnBlur());
+        assertTrue(uiText3.get().isIsTypeAheadField());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());
         assertEquals(string.getName(), uiText3.get().getAttributeType().getDataType().getName());
