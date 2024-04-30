@@ -298,6 +298,10 @@ rule OperationFormMappedInputCallOperationSelectorTable
           t.transferOperationsDisplayed = table.transferOperationsDisplayed;
       }
 
+        if (table.countRows.isDefined()) {
+            t.showTotalCount = table.countRows;
+        }
+
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable";
 	    t.setId(id);
 	    t.isSelectorTable = true;
