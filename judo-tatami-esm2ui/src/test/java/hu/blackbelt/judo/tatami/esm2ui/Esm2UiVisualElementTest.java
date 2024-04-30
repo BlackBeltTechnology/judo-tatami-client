@@ -480,7 +480,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256)
                 .withRegExp(".*").build();
         NumericType numeric = newNumericTypeBuilder().withName("numeric")
-                .withPrecision(2).withScale(1).build();
+                .withPrecision(2).withScale(0).build();
 
         final EntityType e1 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_1)
