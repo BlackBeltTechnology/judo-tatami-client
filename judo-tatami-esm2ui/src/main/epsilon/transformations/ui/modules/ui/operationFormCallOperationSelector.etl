@@ -302,6 +302,10 @@ rule OperationFormMappedInputCallOperationSelectorTable
             t.showTotalCount = table.countRows;
         }
 
+        if (table.checkboxSelection.isDefined()) {
+            t.checkboxSelection = table.getCheckboxSelection();
+        }
+
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorTable";
 	    t.setId(id);
 	    t.isSelectorTable = true;
