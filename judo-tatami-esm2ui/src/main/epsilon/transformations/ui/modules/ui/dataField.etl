@@ -160,6 +160,9 @@ rule StringTypeTextInput
                 and s.textWidget <> ESM!esm::ui::TextWidget#TEXT                
             s.eContainer.uiContainer().children.add(t);
             t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringTypeTextInput");
+            if (s.isTypeAheadField.isDefined() and s.isTypeAheadField == true) {
+                t.isTypeAheadField = true;
+            }
             log.debug("StringTypeTextInput: " + t.name);
 }
 

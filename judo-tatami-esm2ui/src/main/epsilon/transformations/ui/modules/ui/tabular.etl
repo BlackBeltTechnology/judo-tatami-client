@@ -23,6 +23,10 @@ rule TabularTable
     if (s.countRows.isDefined()) {
         t.showTotalCount = s.countRows;
     }
+
+    if (s.checkboxSelection.isDefined()) {
+        t.checkboxSelection = s.getCheckboxSelection();
+    }
 }
 
 

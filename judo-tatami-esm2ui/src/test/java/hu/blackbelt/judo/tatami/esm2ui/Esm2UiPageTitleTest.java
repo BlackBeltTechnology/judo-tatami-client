@@ -176,6 +176,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                                 .withTransferOperationsDisplayed(1)
                                 .withAdditionalMaskFeatures(attribute2)
                                 .withCountRows(true)
+                                .withCheckboxSelection(hu.blackbelt.judo.meta.esm.ui.CheckboxSelection.DISABLED)
                                 .build()
                 )
                 .withView(
@@ -250,6 +251,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals(1, table.getAdditionalMaskAttributes().size());
         assertEquals(attribute2.getName(), table.getAdditionalMaskAttributes().get(0).getName());
         assertTrue(table.isShowTotalCount());
+        assertEquals(CheckboxSelection.DISABLED, table.getCheckboxSelection());
 
         assertEquals(1, viewPage.get().getContainer().getAdditionalMaskAttributes().size());
         assertEquals(attribute2.getName(), viewPage.get().getContainer().getAdditionalMaskAttributes().get(0).getName());
