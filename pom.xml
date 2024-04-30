@@ -63,7 +63,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.2.0.20240430_142958_4eb2790c_feature_JNG_5710_validation_for_identifiers_cannot_be_decimal_numbers</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20240430_125036_faab8820_feature_JNG_5703_typeahead_text_and_table_checkbox_selection</judo-meta-ui-version>
+        <judo-meta-ui-version>1.1.0.20240414_042431_d835a8fa_develop</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20240414_042056_ec303c5b_develop</judo-tatami-core-version>
 
         <surefire-version>3.0.0-M7</surefire-version>
