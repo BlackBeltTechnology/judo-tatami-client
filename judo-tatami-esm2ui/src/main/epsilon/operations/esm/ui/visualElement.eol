@@ -92,3 +92,13 @@ operation ESM!esm::ui::VisualElement isInCard() : Boolean {
     return false;
 }
 
+@cached
+operation ESM!esm::ui::Tabular getCheckboxSelection() : Any {
+    if (self.checkboxSelection == ESM!esm::ui::CheckboxSelection#ENABLED) {
+        return UI!CheckboxSelection#ENABLED;
+    } else if (self.checkboxSelection == ESM!esm::ui::CheckboxSelection#DISABLED) {
+        return UI!CheckboxSelection#DISABLED;
+    } else if (self.checkboxSelection == ESM!esm::ui::CheckboxSelection#AUTO) {
+        return UI!CheckboxSelection#AUTO;
+    }
+}
