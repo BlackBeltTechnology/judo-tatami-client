@@ -7,9 +7,14 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
 
 @cached
 operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
-	return self.getOperationReference().getMember().input.isUndefined() 
-        		and self.getOperationReference().getMember().output.isUndefined() 
+    // Keeping the original code for potential future use
+    // --------------------------------------------------
+    /*
+	return self.getOperationReference().getMember().input.isUndefined()
+        		and self.getOperationReference().getMember().output.isUndefined()
         		and self.isBulk ?: false;
+    */
+    return self.isBulk;
 }
 
 @cached
