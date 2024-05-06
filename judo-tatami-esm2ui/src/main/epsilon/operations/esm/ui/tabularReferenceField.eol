@@ -233,7 +233,7 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 
 		var discriminatorId = self.getDiscriminator();
 
-    	// Single calls as row opereration call
+    	// Single calls as row operation call
         for (operationForm in targetView.getAllOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
 	    	
@@ -245,10 +245,10 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
         }
 
 
-        // All operations without input / output parameter have to mapped to table
+        // Bulk variant of actions
         for (operationForm in targetView.getBulkOperationForms()) {
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
-	    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+	    	operationCallAction.actionDefinition = operationForm.getBulkActionDefinitionForTableRow(discriminatorId);
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
 	        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
 	        operationCallAction.name += "::" + self.name;

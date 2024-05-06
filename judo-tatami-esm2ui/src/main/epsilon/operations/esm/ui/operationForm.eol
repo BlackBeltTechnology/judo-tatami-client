@@ -7,9 +7,14 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
 
 @cached
 operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
-	return self.getOperationReference().getMember().input.isUndefined() 
-        		and self.getOperationReference().getMember().output.isUndefined() 
+    // Keeping the original code for potential future use
+    // --------------------------------------------------
+    /*
+	return self.getOperationReference().getMember().input.isUndefined()
+        		and self.getOperationReference().getMember().output.isUndefined()
         		and self.isBulk ?: false;
+    */
+    return self.isBulk;
 }
 
 @cached
@@ -78,6 +83,26 @@ operation ESM!esm::ui::OperationForm hasOutputParameter() : Boolean {
 	return self.getOperationReference().getMember().output.isDefined();
 }
 
+operation ESM!esm::ui::OperationForm getBulkActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+
+	if (self.hasInputParameter()) {
+		if (self.hasSelectorInput())  {
+			ret = self.equivalentDiscriminated("OperationFormTableBulkOpenInputSelectorActionDefinition", discriminatorId);
+			ret.bulkOf = self.getActionDefinitionForTableRow(discriminatorId);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormTableBulkOpenInputFormActionDefinition", discriminatorId);
+    	    ret.bulkOf = self.getActionDefinitionForTableRow(discriminatorId);
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+		ret.bulkOf = self.getActionDefinitionForTableRow(discriminatorId);
+	}
+	if (ret.isUndefined()) {
+		throw "(getBulkActionDefinitionForTableRow) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
+	}
+	return ret;
+}
 
 operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
 	var ret = null;
