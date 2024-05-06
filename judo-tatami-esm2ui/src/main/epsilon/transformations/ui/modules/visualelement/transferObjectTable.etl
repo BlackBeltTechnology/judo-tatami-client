@@ -88,9 +88,8 @@ rule TransferObjectTableTableButtonGroup
                 var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
-                button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-				button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
-							                
+                button.actionDefinition = operationForm.getBulkActionDefinitionForTableRow(discriminatorId);
+
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
                 }

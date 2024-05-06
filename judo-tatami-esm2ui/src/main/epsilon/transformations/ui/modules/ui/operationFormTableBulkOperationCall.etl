@@ -16,7 +16,6 @@ rule OperationFormTableBulkCallOperationButton
     	var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallOperationButton";
 	    t.setId(id);
 	    t.setVisualProperties(s);
-    	// t.icon = s.equivalent("OperationFormTableBulkCallOperationButtonIcon");
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
@@ -38,30 +37,25 @@ rule OperationFormTableBulkCallActionDefinition
 }
 
 @lazy
-rule OperationFormTableBulkCallButtonIcon
+@greedy
+rule OperationFormTableBulkOpenInputSelectorActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Icon {
-        guard: s.hasIcon()
-	    	t.iconName = s.iconName;
-	    	t.name = s.name.anchor("Icon");
-	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButtonIcon");
+    to t: UI!ui::BulkOpenOperationInputSelectorActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkOpenInputSelectorActionDefinition");
+    	t.name = s.fqName() + "::Bulk";
+    	t.isBulk = true;
+        log.debug("OperationFormTableBulkOpenInputSelectorActionDefinition: " + t.name);
 }
 
 @lazy
 @greedy
-rule OperationFormTableBulkCallButton
+rule OperationFormTableBulkOpenInputFormActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::Button {
-    	var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallButton";
-	    t.setId(id);
-	    t.setVisualProperties(s);
-    	t.icon = s.equivalent("OperationFormTableBulkCallButtonIcon");
- 		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
-	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.label = op.name;
-	    t.buttonStyle = "contained";
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
-        log.debug("OperationFormTableBulkCallButton: " + t.name);            
+    to t: UI!ui::BulkOpenOperationInputFormActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkOpenInputFormActionDefinition");
+    	t.name = s.fqName() + "::Bulk";
+    	t.isBulk = true;
+        log.debug("OperationFormTableBulkOpenInputFormActionDefinition: " + t.name);
 }
 
 @greedy
@@ -69,6 +63,17 @@ rule OperationFormTableBulkCallButton
 rule OperationFormTableBulkCallAction
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallAction");
  		t.name = s.fqName() + "::OperationFormTableBulkCallAction";
-        log.debug("OperationFormTableBulkCallAction: " + t.name);    
+		if (s.hasInputParameter()) {
+			if (s.hasSelectorInput()) {
+				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+			} else {
+				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
+			}
+		} else if (s.hasOutputParameter()) {
+			t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition");
+		}
+
+        log.debug("OperationFormTableBulkCallAction: " + t.name);
 }

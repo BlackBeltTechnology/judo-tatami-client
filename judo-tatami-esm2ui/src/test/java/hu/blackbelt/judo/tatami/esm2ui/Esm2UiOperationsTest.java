@@ -546,6 +546,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         .withName("op1")
                                         .withOperation("op1")
                                         .withLabel("op1")
+                                        .withIsBulk(true)
                                         .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")

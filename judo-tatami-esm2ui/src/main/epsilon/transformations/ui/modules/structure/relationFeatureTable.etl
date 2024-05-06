@@ -47,7 +47,7 @@ rule RelationFeatureTablePageDefinition
 	    	var targetView = s.target.view;
 	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
 	    	
-	    	// Single calls as row opereration call
+	    	// Single calls as row operation call
             for (operationForm in targetView.getAllOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id);
 		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
@@ -56,10 +56,10 @@ rule RelationFeatureTablePageDefinition
         		t.actions.add(operationCallAction);
             }
 
-            // All operations without input / output parameter have to mapped to table
+            // Bulk variant of actions
 	        for (operationForm in targetView.getBulkOperationForms()) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
-		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+		    	operationCallAction.actionDefinition = operationForm.getBulkActionDefinitionForTableRow(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
 		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
         		t.actions.add(operationCallAction);
@@ -67,8 +67,8 @@ rule RelationFeatureTablePageDefinition
     	}
 
     	if (s.isExportSupported()) {
-        t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
-      }
+            t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
+        }
 
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
