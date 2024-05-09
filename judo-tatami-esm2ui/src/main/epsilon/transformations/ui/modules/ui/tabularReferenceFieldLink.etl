@@ -65,6 +65,10 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
 
 		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+
+        if (relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+            t.refreshActionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
+        }
     	
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
     	
@@ -409,4 +413,25 @@ rule TabularReferenceFieldLinkUnsetAction
  		t.name = s.fqName() + "::TabularReferenceFieldLinkUnsetAction";
         t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition");
         log.debug("TabularReferenceFieldLinkUnsetAction: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkRefreshAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceFieldLinkRefreshAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
+        log.debug("TabularReferenceFieldLinkRefreshAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldLinkRefreshActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::RefreshActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkRefreshActionDefinition");
+ 		t.name = s.fqName() + "::Refresh";
+        log.debug("TabularReferenceFieldLinkRefreshActionDefinition: " + t.name);
 }
