@@ -752,6 +752,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiTable2.getColumns().stream().filter(c -> c.getAttributeType().getName().equals(nameE4.getName())).findFirst().get().isCustomImplementation());
 
         assertTrue(uiLink1.getActionDefinitions().stream().anyMatch(e -> e instanceof RefreshActionDefinition));
+        assertTrue(uiLink1.getActionDefinitions().stream().anyMatch(e -> e instanceof AutocompleteSetActionDefinition));
     }
 
     @Test

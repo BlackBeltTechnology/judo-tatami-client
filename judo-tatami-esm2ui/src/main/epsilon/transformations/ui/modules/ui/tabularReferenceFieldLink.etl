@@ -65,9 +65,14 @@ rule TabularReferenceFieldTargetDefinedLink
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
 
 		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+		t.autocompleteSetActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition");
 
         if (relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
             t.refreshActionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
+        }
+
+        if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+            t.isEager = true;
         }
     	
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
@@ -131,9 +136,14 @@ rule TabularReferenceFieldRelationDefinedLink
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
 
 		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+		t.autocompleteSetActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition");
 
         if (relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
             t.refreshActionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
+        }
+
+        if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+            t.isEager = true;
         }
 
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
@@ -440,4 +450,26 @@ rule TabularReferenceFieldLinkRefreshActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkRefreshActionDefinition");
  		t.name = s.fqName() + "::Refresh";
         log.debug("TabularReferenceFieldLinkRefreshActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkAutocompleteSetAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceFieldLinkAutocompleteSetAction";
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition");
+        log.debug("TabularReferenceFieldLinkAutocompleteSetAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceFieldLinkAutocompleteSetActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteSetActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAutocompleteSetActionDefinition");
+ 		t.name = s.fqName() + "::AutocompleteSet";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldLinkAutocompleteSetActionDefinition: " + t.name);
 }
