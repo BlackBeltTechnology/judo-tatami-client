@@ -69,6 +69,13 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		    tabularReferenceFieldLinkViewAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceFieldLinkViewAction);
 		}
+
+		if (not isForm and relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+            var tabularReferenceFieldLinkRefreshAction = self.equivalentDiscriminated("TabularReferenceFieldLinkRefreshAction", discriminator);
+            tabularReferenceFieldLinkRefreshAction.targetDataElement = targetDataElement;
+            tabularReferenceFieldLinkRefreshAction.ownerDataElement = ownerDataElement;
+            actionsToAdd.add(tabularReferenceFieldLinkRefreshAction);
+        }
 	
 		if ((relationTargetActionsEnabled and relation.isCreateSupported() and relation.target.isViewDefined()) or relation.isInlineCreateSupported()) {
 			var tabularReferenceFieldLinkCreateAction = self.equivalentDiscriminated("TabularReferenceFieldLinkCreateAction", discriminator);

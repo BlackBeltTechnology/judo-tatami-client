@@ -609,6 +609,21 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                     .withComponents(tabular5, tabular6)
                 ).build();
 
+        final TransferObjectType t3 = newTransferObjectTypeBuilder()
+                .withName("transfer3")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        useTransferObjectType(t3).withMappedEntity(e3).build();
+        final TransferObjectType t4 = newTransferObjectTypeBuilder()
+                .withName("transfer4")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        useTransferObjectType(t4).withMappedEntity(e4).build();
+
         /*
          * 3. if the relation represented by the tabular ref field is composition / aggregation - table is created - target defined / not target defined
          */
@@ -620,6 +635,23 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withMemberType(MemberType.STORED)
                 .withRelationKind(RelationKind.COMPOSITION)
                 .build();
+        OneWayRelationMember associationSingleNotTargetDefined = newOneWayRelationMemberBuilder()
+                .withName("associationSingleNotTargetDefined")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(e4)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+        OneWayRelationMember associationSingleNotTargetDefinedMapped = newOneWayRelationMemberBuilder()
+                .withName("associationSingleNotTargetDefinedMapped")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(t4)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withBinding(associationSingleNotTargetDefined)
+                .build();
         OneWayRelationMember compositionTargetDefined = newOneWayRelationMemberBuilder()
                 .withName("compositionTargetDefined")
                 .withLower(0)
@@ -629,7 +661,9 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withRelationKind(RelationKind.COMPOSITION)
                 .build();
 
-        useEntityType(e3).withRelations(compositionNotTargetDefined, compositionTargetDefined).build();
+        useEntityType(e3).withRelations(compositionNotTargetDefined, associationSingleNotTargetDefined, compositionTargetDefined).build();
+
+        useTransferObjectType(t3).withRelations(associationSingleNotTargetDefinedMapped).build();
 
         TabularReferenceField tabular7 = newTabularReferenceFieldBuilder().withName(compositionNotTargetDefined.getName())
                 .withLabel(compositionNotTargetDefined.getName().toUpperCase()).withRelationFeature(compositionNotTargetDefined).withCol(12)
@@ -641,6 +675,15 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withLabel(compositionTargetDefined.getName().toUpperCase()).withRelationFeature(compositionTargetDefined).withCol(12)
                 .withTargetDefinedTabular(true)
                 .build();
+        TabularReferenceField tabular9 = newTabularReferenceFieldBuilder().withName(associationSingleNotTargetDefined.getName())
+                .withLabel(associationSingleNotTargetDefined.getName().toUpperCase())
+                .withRelationFeature(associationSingleNotTargetDefined)
+                .withCol(12)
+                .withTargetDefinedTabular(false)
+                .withRepresentationComponent("table")
+                .withColumns(newDataColumnBuilder().withName(idE4.getName()).withDataFeature(idE4).build(),
+                        newDataColumnBuilder().withName(nameE4.getName()).withDataFeature(nameE4).build())
+                .build();
 
         useEntityType(e4).withTable(
                 newTransferObjectTableBuilder().withName(e4.getName() + "TABLE")
@@ -651,13 +694,13 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         useEntityType(e3).withView(
                 newTransferObjectViewBuilder().withName(e3.getName() + "VIEW")
-                    .withComponents(tabular7, tabular8)
+                    .withComponents(tabular7, tabular8, tabular9)
                 ).build();
 
         useActorType(actor).withAccesses(access1, access2, access3).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(actor, e1, e2, e3, e4, e5, e6, string, numeric).build();
+                .withElements(actor, e1, e2, e3, e4, e5, e6, t3, t4, string, numeric).build();
 
         esmModel.addContent(model);
 
@@ -681,20 +724,25 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final Optional<VisualElement> flexFromViewOpt3 = defaultContainer3.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e3.getView().getName())).findAny();
         assertTrue(flexFromViewOpt3.isPresent());
         Flex flexFromView3 = (Flex) flexFromViewOpt3.get();
-        assertEquals(2, flexFromView3.getChildren().size());
-        assertTrue(flexFromView3.getChildren().stream().allMatch(c -> c instanceof Table));
+        assertEquals(3, flexFromView3.getChildren().size());
+        assertTrue(flexFromView3.getChildren().stream().anyMatch(c -> c instanceof Table));
+        assertTrue(flexFromView3.getChildren().stream().anyMatch(c -> c instanceof Link));
 
         final List<Table> e3ViewPageTables = e3ViewPage.get().getContainer().getTables();
         assertEquals(2, e3ViewPageTables.size());        	
 
         Optional<VisualElement> uiTable1opt = flexFromView3.getChildren().stream().filter(c -> c.getName().startsWith(tabular7.getName())).findAny();
         Optional<VisualElement> uiTable2opt = flexFromView3.getChildren().stream().filter(c -> c.getName().startsWith(tabular8.getName())).findAny();
+        Optional<VisualElement> uiField1opt = flexFromView3.getChildren().stream().filter(c -> c.getName().startsWith(tabular9.getName())).findAny();
         assertTrue(uiTable1opt.isPresent());
         assertTrue(uiTable1opt.get() instanceof Table);
         Table uiTable1 = (Table) uiTable1opt.get();
         assertTrue(uiTable2opt.isPresent());
         assertTrue(uiTable2opt.get() instanceof Table);
         Table uiTable2 = (Table) uiTable2opt.get();
+        assertTrue(uiField1opt.isPresent());
+        assertTrue(uiField1opt.get() instanceof Link);
+        Link uiLink1 = (Link) uiField1opt.get();
 
         assertTrue(uiTable1.getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
         assertTrue(uiTable1.getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
@@ -702,6 +750,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiTable2.getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(idE4.getName())));
         assertTrue(uiTable2.getColumns().stream().anyMatch(c -> c.getAttributeType().getName().equals(nameE4.getName())));
         assertTrue(uiTable2.getColumns().stream().filter(c -> c.getAttributeType().getName().equals(nameE4.getName())).findFirst().get().isCustomImplementation());
+
+        assertTrue(uiLink1.getActionDefinitions().stream().anyMatch(e -> e instanceof RefreshActionDefinition));
     }
 
     @Test
