@@ -97,6 +97,11 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 		}
 	
 		if (relation.isSetSupported()) {
+            var tabularReferenceFieldLinkAutocompleteSetAction = self.equivalentDiscriminated("TabularReferenceFieldLinkAutocompleteSetAction", discriminator);
+            tabularReferenceFieldLinkAutocompleteSetAction.targetDataElement = targetDataElement;
+            tabularReferenceFieldLinkAutocompleteSetAction.ownerDataElement = ownerDataElement;
+            actionsToAdd.add(tabularReferenceFieldLinkAutocompleteSetAction);
+
 			var tabularReferenceFieldLinkSetSelectorOpenPageAction = self.equivalentDiscriminated("TabularReferenceFieldLinkSetSelectorOpenPageAction", discriminator);
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.targetDataElement = targetDataElement;
 		    tabularReferenceFieldLinkSetSelectorOpenPageAction.ownerDataElement = ownerDataElement;
