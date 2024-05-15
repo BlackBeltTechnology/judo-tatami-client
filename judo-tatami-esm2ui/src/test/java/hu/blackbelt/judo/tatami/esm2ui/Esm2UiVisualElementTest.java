@@ -609,6 +609,21 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                     .withComponents(tabular5, tabular6)
                 ).build();
 
+        final TransferObjectType t3 = newTransferObjectTypeBuilder()
+                .withName("transfer3")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        useTransferObjectType(t3).withMappedEntity(e3).build();
+        final TransferObjectType t4 = newTransferObjectTypeBuilder()
+                .withName("transfer4")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        useTransferObjectType(t4).withMappedEntity(e4).build();
+
         /*
          * 3. if the relation represented by the tabular ref field is composition / aggregation - table is created - target defined / not target defined
          */
@@ -628,6 +643,15 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withMemberType(MemberType.STORED)
                 .withRelationKind(RelationKind.ASSOCIATION)
                 .build();
+        OneWayRelationMember associationSingleNotTargetDefinedMapped = newOneWayRelationMemberBuilder()
+                .withName("associationSingleNotTargetDefinedMapped")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(t4)
+                .withMemberType(MemberType.MAPPED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withBinding(associationSingleNotTargetDefined)
+                .build();
         OneWayRelationMember compositionTargetDefined = newOneWayRelationMemberBuilder()
                 .withName("compositionTargetDefined")
                 .withLower(0)
@@ -638,6 +662,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .build();
 
         useEntityType(e3).withRelations(compositionNotTargetDefined, associationSingleNotTargetDefined, compositionTargetDefined).build();
+
+        useTransferObjectType(t3).withRelations(associationSingleNotTargetDefinedMapped).build();
 
         TabularReferenceField tabular7 = newTabularReferenceFieldBuilder().withName(compositionNotTargetDefined.getName())
                 .withLabel(compositionNotTargetDefined.getName().toUpperCase()).withRelationFeature(compositionNotTargetDefined).withCol(12)
@@ -674,7 +700,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         useActorType(actor).withAccesses(access1, access2, access3).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
-                .withElements(actor, e1, e2, e3, e4, e5, e6, string, numeric).build();
+                .withElements(actor, e1, e2, e3, e4, e5, e6, t3, t4, string, numeric).build();
 
         esmModel.addContent(model);
 

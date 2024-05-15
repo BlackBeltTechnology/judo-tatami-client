@@ -129,7 +129,13 @@ rule TabularReferenceFieldRelationDefinedLink
 
     	t.name = s.name; //s.fqName() + "::table::link";
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
+
 		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+
+        if (relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
+            t.refreshActionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
+        }
+
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
         log.debug("TabularReferenceFieldRelationDefinedLink: " + t.name);        	
 }
