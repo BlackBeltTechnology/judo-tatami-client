@@ -430,6 +430,13 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .build();
         useEntityType(outputType).withMappedEntity(outputType).build();
 
+        Access access6 = newAccessBuilder().withName("access6")
+                .withTarget(outputType)
+                .withLower(0)
+                .withUpper(1)
+                .withTargetDefinedCRUD(true)
+                .build();
+
         Operation operation1 = newOperationBuilder().withName("op1")
                 .withInput(newParameterBuilder().withName("input").withTarget(inputType).withLower(0).withUpper(-1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
@@ -468,6 +475,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         .withName("op2")
                                         .withOperation("op2")
                                         .withLabel("op2")
+                                        .withPostCallAccessNavigation(access6)
                                         .build())
                                 .build()))
                 .build();
@@ -578,7 +586,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withTargetDefinedCRUD(false)
                 .build();
 
-        useActorType(actor).withAccesses(access2, access3).build();
+        useActorType(actor).withAccesses(access2, access3, access6).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withElements(actor, e1, e2, e3, inputType, outputType, str, bool).build();
@@ -598,6 +606,13 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final ClassType uiE3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3"))
                 .findAny().orElseThrow();
+
+        final OperationType uiE1Op2 = uiE1.getOperations().stream()
+                    .filter(c -> c.getName().equals(operation2.getName()))
+                    .findAny().orElseThrow();
+        assertTrue(uiE1Op2.getPostCallAccessNavigation() != null);
+        assertEquals("Actor::access6::AccessViewPage", uiE1Op2.getPostCallAccessNavigation().getPageDefinition().getName());
+        assertEquals("access6", uiE1Op2.getPostCallAccessNavigation().getAccessRelation().getName());
 
         final OperationType uiE2Op1 = uiE2.getOperations().stream()
                     .filter(c -> c.getName().equals(operation1.getName()))

@@ -147,3 +147,26 @@ rule OperationFormCallAction
                 
         log.debug("OperationFormCallAction: " + t.name);    
 }
+
+
+@greedy
+rule OperationFormPostCallAccessNavigation
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::data::AccessBasedNavigation {
+		guard: s.postCallAccessNavigation.isDefined()
+
+		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormPostCallAccessNavigation";
+	    t.setId(id);
+
+		// We are interested in the table relation because the UI has to filter with the _identifier for an access-valid instance.
+		t.accessRelation = s.postCallAccessNavigation.equivalent("Access");
+
+		t.pageDefinition = s.postCallAccessNavigation.equivalent("AccessViewPageDefinition");
+
+		var op = s.getOperationReference().getMember();
+	    var opType = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+
+		opType.postCallAccessNavigation = t;
+		
+        log.debug("OperationFormPostCallAccessNavigation: " + s.name);
+}

@@ -168,12 +168,15 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withColumns(
                         newDataColumnBuilder()
                                 .withSort(ColumnSort.DESC)
+                                .withSortPrecedence(5)
                                 .withName(emailAttribute.getName())
                                 .withLabel(emailAttribute.getName())
                                 .withDataFeature(emailAttribute)
                                 .withCustomImplementation(true)
                                 .build(),
                         newDataColumnBuilder()
+                                .withSort(ColumnSort.ASC)
+                                .withSortPrecedence(1)
                                 .withName(someNumberAttribute.getName())
                                 .withLabel(someNumberAttribute.getName())
                                 .withDataFeature(someNumberAttribute)
@@ -231,6 +234,9 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(25, table1.getRowsPerPage());
         assertEquals(10, table1.getSelectorRowsPerPage());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
+        assertEquals(5, table1.getColumns().get(0).getSortPrecedence());
+        assertEquals(Sort.ASC, table1.getColumns().get(1).getSort());
+        assertEquals(1, table1.getColumns().get(1).getSortPrecedence());
         assertTrue(table1.getTableActionButtonGroup().getButtons().stream().anyMatch(b -> b.getActionDefinition().getIsExportAction()));
         assertTrue(table1.getRelationType().getIsExportable());
         assertEquals(1, table1.getAdditionalMaskAttributes().size());
