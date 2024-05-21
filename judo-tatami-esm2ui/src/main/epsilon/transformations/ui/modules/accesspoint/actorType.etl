@@ -54,6 +54,9 @@ rule Theme
         if (s.backgroundColor.isDefined()) {
             t.backgroundColor = s.backgroundColor;
         }
+        if (s.paperBackgroundColor.isDefined()) {
+            t.paperBackgroundColor = s.paperBackgroundColor;
+        }
 }
 
 rule Actor
