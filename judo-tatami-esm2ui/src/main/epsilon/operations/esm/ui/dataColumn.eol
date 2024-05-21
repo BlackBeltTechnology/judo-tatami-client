@@ -9,7 +9,6 @@ operation ESM!esm::ui::DataColumn getUiSort() : Any {
         return UI!ui::Sort#ASC;
     } else if (self.sort == ESM!esm::ui::ColumnSort#DESC) {
         return UI!ui::Sort#DESC;
-    } else if (self.sort == ESM!esm::ui::ColumnSort#NONE) {
-        return UI!ui::Sort#NONE;
     }
+    return UI!ui::Sort#NONE;
 }
