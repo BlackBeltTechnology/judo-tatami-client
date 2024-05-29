@@ -32,10 +32,10 @@ rule TransferObjectTableTable
     extends TabularTable {    
 		var id = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableTable";
 	    t.setId(id);
-    	t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
  		t.name = s.name;
  		t.dataElement = s.eContainer.equivalent("ClassType");
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
+ 		t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);
@@ -82,20 +82,17 @@ rule TransferObjectTableTableButtonGroup
         t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"));
         t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"));
 
-        if (s.eContainer().isViewDefined()) {
-            var targetView = s.eContainer().view;
-            for (operationForm in targetView.getBulkOperationForms()) {
-                var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
-                var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
-                button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
-                button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-				button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
-							                
-                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-                    button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
-                }
-                t.buttons.add(button);
+        for (operationForm in s.tableOperations) {
+            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
+            var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
+            button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
+            button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+            button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
+
+            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
             }
+            t.buttons.add(button);
         }
         log.debug("TransferObjectTableTableButtonGroup: " + t.name);
 }
@@ -244,23 +241,20 @@ rule TransferObjectTableRowButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowRemoveButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowDeleteButton"));
-    	
-    	if (s.eContainer().isViewDefined()) {
-	    	var targetView = s.eContainer().view;
-            for (operationForm in targetView.getAllOperationForms()) {
-	            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
-	            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
-	            if (operationForm.hasIcon()) {
-		            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
-            	}            	
-	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-					button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", discriminatorId);
-				}
-				t.buttons.add(button);
-            }
-    	}
-        log.debug("TransferObjectTableRowButtonGroup: " + t.name);
+
+      for (operationForm in s.rowOperations) {
+          var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
+          var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
+          if (operationForm.hasIcon()) {
+            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
+          }
+          button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+          if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+            button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", discriminatorId);
+          }
+          t.buttons.add(button);
+      }
+      log.debug("TransferObjectTableRowButtonGroup: " + t.name);
 }
 
 @lazy
