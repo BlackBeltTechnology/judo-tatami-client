@@ -183,7 +183,7 @@ rule RelationFeatureTableRowDeleteAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableRowDeleteAction");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::RowDelete";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("RelationFeatureTableRowDeleteAction: " + t.name);

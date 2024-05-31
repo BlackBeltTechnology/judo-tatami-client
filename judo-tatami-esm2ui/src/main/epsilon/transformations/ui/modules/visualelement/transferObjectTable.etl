@@ -641,7 +641,7 @@ rule TransferObjectTableRowViewButton
 @lazy
 rule TransferObjectTableRowDeleteActionDefinition
     transform s: ESM!esm::ui::TransferObjectTable
-    to t: UI!ui::DeleteActionDefinition 
+    to t: UI!ui::RowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
