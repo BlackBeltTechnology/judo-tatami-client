@@ -677,7 +677,7 @@ rule TabularReferenceTableRowDeleteButton
     to t: UI!ui::Button
     extends AbstractVisualElement {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteButton");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::RowDelete";
     	t.label = "Delete";
     	t.buttonStyle = "contained";
     	t.icon = s.equivalent("TabularReferenceTableRowDeleteButtonIcon");    	
@@ -689,7 +689,7 @@ rule TabularReferenceTableRowDeleteButton
 @greedy
 rule TabularReferenceTableRowDeleteActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::DeleteActionDefinition 
+    to t: UI!ui::RowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";

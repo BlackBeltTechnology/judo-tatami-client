@@ -122,7 +122,7 @@ rule AccessTableRowDeleteAction
     transform s: ESM!esm::accesspoint::Access
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableRowDeleteAction");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::RowDelete";
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableRowDeleteActionDefinition");
         log.debug("AccessTableRowDeleteAction: " + t.name);
