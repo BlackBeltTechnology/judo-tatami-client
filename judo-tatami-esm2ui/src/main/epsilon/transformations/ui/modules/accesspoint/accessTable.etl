@@ -28,8 +28,8 @@ rule AccessTablePageDefinition
     	if (s.target.isViewDefined()) {
 	    	var targetView = s.target.view;
 	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
-	    	// Single calls as row opereration call
-	        for (operationForm in targetView.getAllOperationForms()) {
+
+	        for (operationForm in s.rowOperations.collect(r | r.operationForm)) {
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id);
 		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
 		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
@@ -37,18 +37,21 @@ rule AccessTablePageDefinition
         		t.actions.add(operationCallAction);
 	        }
 
-            // All operations without input / output parameter have to mapped to table
-	        for (operationForm in targetView.getBulkOperationForms()) {
-		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
-		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-		    	
-		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
-		        operationCallAction.ownerDataElement = s.equivalent("Access");
-        		t.actions.add(operationCallAction);
-	        }
+            for (tableOperation in self.tableOperations) {
+                var operationForm = tableOperation.operationForm;
+
+                if (tableOperation.isBulk) {
+                    var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
+                    operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+
+                    operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+                    operationCallAction.ownerDataElement = s.equivalent("Access");
+                    t.actions.add(operationCallAction);
+                }
+            }
     	}
     	if (s.isExportSupported()) {
-        t.actions.add(s.equivalent("AccessTableExportAction"));
+            t.actions.add(s.equivalent("AccessTableExportAction"));
     	}
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("AccessTablePageDefinition [" + t.name + "]");

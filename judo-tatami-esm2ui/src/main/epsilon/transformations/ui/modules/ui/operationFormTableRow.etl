@@ -57,7 +57,6 @@ rule OperationFormTableRowCallActionDefinition
     to t: UI!ui::CallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
     	t.name = s.fqName();
-    	t.isBulkCapable = s.isBulkCallableOperationForm();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         t.`operation` = op.mapOperationType(targetClass);

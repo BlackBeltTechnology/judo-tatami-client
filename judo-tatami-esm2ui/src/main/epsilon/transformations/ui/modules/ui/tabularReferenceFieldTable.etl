@@ -166,8 +166,8 @@ rule TabularReferenceTableButtonGroup
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	}
     	if (relation.isExportSupported()) {
-        t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
-      }
+            t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
+        }
     	if (relation.isCreateSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
     	}
@@ -184,10 +184,10 @@ rule TabularReferenceTableButtonGroup
 	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
     	}
 
+        for (tableOperation in s.tableOperations) {
+            var operationForm = tableOperation.operationForm;
 
-    	if (s.relationFeature.getMember().target.isViewDefined()) {
-            var targetView = s.relationFeature.getMember().target.view;
-            for (operationForm in targetView.getBulkOperationForms()) {
+            if (tableOperation.isBulk) {
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
@@ -221,21 +221,17 @@ rule TabularReferenceTableRowButtonGroup
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRowDeleteButton"));
     	}
 
-		if (s.relationFeature.getMember().target.isViewDefined()) {
-	    	var targetView = s.relationFeature.getMember().target.view;
-	
-	        for (operationForm in targetView.getAllOperationForms()) {
-	            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id);
-	            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-                  button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
-              }
-	            if (operationForm.hasIcon()) {
-		            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", id);
-            	}
-	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
-				t.buttons.add(button);
-	        }
-		}		
+        for (operationForm in s.rowOperations.collect(r | r.operationForm)) {
+            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id);
+            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+            }
+            if (operationForm.hasIcon()) {
+                button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", id);
+            }
+            button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
+            t.buttons.add(button);
+        }
         log.debug("TabularReferenceTableRowButtonGroup: " + t.name);
 }
 

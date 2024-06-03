@@ -25,23 +25,23 @@ rule OperationFormVisualElement
 	      } else if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectView)) {
 	        s.actionContainer.equivalent("TransferObjectViewPageContainer").actionButtonGroup.buttons.add(t);
 	      } else if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectTable)) {
-          s.actionContainer.equivalent("TransferObjectTablePageContainer").actionButtonGroup.buttons.add(t);
-        } else if (s.actionContainer.isTypeOf(ESM!esm::ui::Group)) {
-          if (s.actionContainer.frame) {
-            s.actionContainer.equivalent("GroupVisualElement").actionButtonGroup.buttons.add(t);
-          } else {
-            throw "Cannot move button to container, because the target container is not a Frame! Button: " + s.getId();
-          }
+            s.actionContainer.equivalent("TransferObjectTablePageContainer").actionButtonGroup.buttons.add(t);
+          } else if (s.actionContainer.isTypeOf(ESM!esm::ui::Group)) {
+            if (s.actionContainer.frame) {
+              s.actionContainer.equivalent("GroupVisualElement").actionButtonGroup.buttons.add(t);
+            } else {
+              throw "Cannot move button to container, because the target container is not a Frame! Button: " + s.getId();
+            }
 	      }
 
 	    } else {
-	      if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
-          s.eContainer.uiContainer().buttons.add(t);
-        } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
-          s.eContainer.uiContainer().children.add(t);
-        } else {
-          throw "Cannot find container for " + s.getId();
-        }
+	        if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
+                s.eContainer.uiContainer().buttons.add(t);
+            } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
+                s.eContainer.uiContainer().children.add(t);
+            } else {
+                throw "Cannot find container for " + s.getId();
+            }
 	    }
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
