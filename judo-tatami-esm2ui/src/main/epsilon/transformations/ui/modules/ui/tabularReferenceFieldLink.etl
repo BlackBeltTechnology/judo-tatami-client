@@ -299,10 +299,10 @@ rule TabularReferenceFieldLinkViewAction
 @lazy
 rule TabularReferenceFieldLinkDeleteActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::DeleteActionDefinition 
+    to t: UI!ui::RowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteActionDefinition");
- 		t.name = s.fqName() + "::Delete";
+ 		t.name = s.fqName() + "::RowDelete";
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    

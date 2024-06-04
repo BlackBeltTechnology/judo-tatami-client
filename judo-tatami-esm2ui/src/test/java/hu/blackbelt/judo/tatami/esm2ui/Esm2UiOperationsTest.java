@@ -308,7 +308,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
         				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
-        		.anyMatch(a -> a.getActionDefinition() instanceof DeleteActionDefinition 
+        		.anyMatch(a -> a.getActionDefinition() instanceof RowDeleteActionDefinition
         				&& a.getOwnerDataElement().equals(uiAccess)));
         assertTrue(e1TablePage.getActions().stream()
                 .anyMatch(a -> a.getActionDefinition() instanceof BulkDeleteActionDefinition
@@ -330,7 +330,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiTable5.getRowActionDefinitions().stream()
         		.anyMatch(a -> a instanceof OpenPageActionDefinition));
         assertTrue(uiTable5.getRowActionDefinitions().stream()
-        		.anyMatch(a -> a instanceof DeleteActionDefinition));
+        		.anyMatch(a -> a instanceof RowDeleteActionDefinition));
         assertTrue(uiTable5.getRowActionDefinitions().stream()
         		.anyMatch(a -> a instanceof RemoveActionDefinition));
 
