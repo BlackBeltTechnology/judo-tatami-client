@@ -42,33 +42,34 @@ rule RelationFeatureTablePageDefinition
 	    	t.actions.add(s.equivalent("RelationFeatureTableRowDeleteAction"));
 	    	t.actions.add(s.equivalent("RelationFeatureTableBulkDeleteAction"));
     	}
-    	    	
-    	if (s.target.isViewDefined()) {
-	    	var targetView = s.target.view;
-	    	var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
-	    	
-	    	// Single calls as row opereration call
-            for (operationForm in targetView.getAllOperationForms()) {
-		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id);
-		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
-		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
-        		t.actions.add(operationCallAction);
-            }
 
-            // All operations without input / output parameter have to mapped to table
-	        for (operationForm in targetView.getBulkOperationForms()) {
-		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
-		    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-		        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
-		        operationCallAction.ownerDataElement = s.equivalent("RelationType");
-        		t.actions.add(operationCallAction);
+        for (tableOperation in s.target.table.rowOperations) {
+            var operationForm = tableOperation.operationForm;
+            var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
+
+            var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id);
+            operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+            operationCallAction.ownerDataElement = s.equivalent("RelationType");
+            t.actions.add(operationCallAction);
+        }
+
+        for (tableOperation in s.target.table.tableOperations) {
+            var operationForm = tableOperation.operationForm;
+            var discriminatorId = actorType.name + "/(esm/" + s.target.table.getId() + ")/TransferObjectTable";
+
+            if (tableOperation.isBulk) {
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
+                operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+                operationCallAction.ownerDataElement = s.equivalent("RelationType");
+                t.actions.add(operationCallAction);
             }
-    	}
+        }
 
     	if (s.isExportSupported()) {
-        t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
-      }
+            t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
+        }
 
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }

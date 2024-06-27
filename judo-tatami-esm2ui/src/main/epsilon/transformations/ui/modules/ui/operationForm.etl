@@ -81,7 +81,7 @@ rule OperationFormOpenPageUnmappedInputActionDefinition
 @greedy
 rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::CallOperationActionDefinition {    
+    to t: UI!ui::InputFormCallOperationActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();

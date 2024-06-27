@@ -4,14 +4,6 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
     return op.hasQueryParameters();
 }
 
-
-@cached
-operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
-	return self.getOperationReference().getMember().input.isUndefined() 
-        		and self.getOperationReference().getMember().output.isUndefined() 
-        		and self.isBulk ?: false;
-}
-
 @cached
 operation ESM!esm::ui::OperationForm getOperationFormDiscriminator() : String {
 	return actorType.name + "/(esm/" + self.getId() + ")/OperationForm";

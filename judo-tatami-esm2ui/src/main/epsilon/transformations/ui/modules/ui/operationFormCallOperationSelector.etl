@@ -98,7 +98,7 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
 @greedy
 rule OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::CallOperationActionDefinition 
+    to t: UI!ui::InputSelectorCallOperationActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
  		t.name = s.fqName() + "::CallOperation";

@@ -184,20 +184,21 @@ rule TabularReferenceTableButtonGroup
 	    	t.buttons.add(s.equivalent("TabularReferenceTableBulkDeleteButton"));
     	}
 
+        for (tableOperation in s.tableOperations) {
+            var operationForm = tableOperation.operationForm;
 
-    	if (s.relationFeature.getMember().target.isViewDefined()) {
-            var targetView = s.relationFeature.getMember().target.view;
-            for (operationForm in targetView.getBulkOperationForms()) {
+            if (tableOperation.isBulk) {
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
-                button.actionDefinition.bulkOf = operationForm.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", s.getDiscriminator());
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
                 }
                 t.buttons.add(button);
             }
+
+            // TODO handle non-bulk
         }
 
         log.debug("TabularReferenceTableButtonGroup: " + t.name);
@@ -550,8 +551,8 @@ rule TabularReferenceTableBulkRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveActionDefinition");
  		t.name = s.fqName() + "::BulkRemove";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
  		t.isBulk = true;
- 		t.bulkOf = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
         log.debug("TabularReferenceTableBulkRemoveActionDefinition: " + t.name);
 }
 
@@ -597,8 +598,8 @@ rule TabularReferenceTableBulkDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteActionDefinition");
  		t.name = s.fqName() + "::BulkDelete";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
  		t.isBulk = true;
- 		t.bulkOf = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
         log.debug("TabularReferenceTableBulkDeleteActionDefinition: " + t.name);
 }
 
@@ -693,7 +694,6 @@ rule TabularReferenceTableRowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
- 		t.isBulkCapable = true;
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
@@ -742,7 +742,6 @@ rule TabularReferenceTableRowRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
- 		t.isBulkCapable = true;
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableRowRemoveActionDefinition: " + t.name);    
 }

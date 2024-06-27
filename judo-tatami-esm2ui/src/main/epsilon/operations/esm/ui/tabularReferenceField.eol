@@ -245,8 +245,8 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 
 		var discriminatorId = self.getDiscriminator();
 
-    	// Single calls as row opereration call
-        for (operationForm in targetView.getAllOperationForms()) {
+        for (tableOperation in self.rowOperations) {
+            var operationForm = tableOperation.operationForm;
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
 	    	
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);		    	
@@ -256,17 +256,20 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
     		actionsToAdd.add(operationCallAction);
         }
 
+        for (tableOperation in self.tableOperations) {
+            var operationForm = tableOperation.operationForm;
 
-        // All operations without input / output parameter have to mapped to table
-        for (operationForm in targetView.getBulkOperationForms()) {
-	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
-	    	operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
-	        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
-	        operationCallAction.name += "::" + self.name;
-    		actionsToAdd.add(operationCallAction);
+            if (tableOperation.isBulk) {
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
+                operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+                operationCallAction.ownerDataElement = relation.equivalent("RelationType");
+                operationCallAction.name += "::" + self.name;
+                actionsToAdd.add(operationCallAction);
+            }
+
+            // TODO handle non-bulk
         }
-
 	}               
 	return actionsToAdd;
 }
