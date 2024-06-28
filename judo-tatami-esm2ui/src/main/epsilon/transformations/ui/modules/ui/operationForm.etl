@@ -13,6 +13,7 @@ rule OperationFormVisualElement
     to t: UI!ui::Button {
 		guard: s.getTransferObjectType().isGenerated()
 		   and s.hasValidParameterPages()
+		   and not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
 	    t.setId(id);
@@ -37,6 +38,8 @@ rule OperationFormVisualElement
 	    } else {
 	      if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
           s.eContainer.uiContainer().buttons.add(t);
+        } else if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation)) {
+          s.eContainer.uiContainer().children.add(t);
         } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
           s.eContainer.uiContainer().children.add(t);
         } else {

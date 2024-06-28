@@ -73,7 +73,7 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::InputFormCallOperationActionDefinition)) {
         actionName = "InputFormCallOperation";
     }
-    if (self.isKindOf(self.isKindOf(UI!ui::ParameterlessCallOperationActionDefinition)) {
+    if (self.isKindOf(UI!ui::ParameterlessCallOperationActionDefinition)) {
         actionName = "ParameterlessCallOperation";
     }
     if (self.isKindOf(UI!ui::PreFetchActionDefinition)) {

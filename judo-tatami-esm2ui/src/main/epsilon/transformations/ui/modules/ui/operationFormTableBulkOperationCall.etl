@@ -33,6 +33,9 @@ rule OperationFormTableBulkCallActionDefinition
     to t: UI!ui::BulkCallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
     	t.name = s.fqName() + "::Bulk";
+    	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+      var targetClass = s.getTransferObjectType().equivalent("ClassType");
+      t.`operation` = op.mapOperationType(targetClass);
     	t.isBulk = true;
         log.debug("OperationFormTableBulkCallActionDefinition: " + t.name);
 }

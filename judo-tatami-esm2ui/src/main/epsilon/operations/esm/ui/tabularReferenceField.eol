@@ -247,13 +247,14 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 
         for (tableOperation in self.rowOperations) {
             var operationForm = tableOperation.operationForm;
-	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
+	    	    var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
 	    	
-	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);		    	
-	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
-	        operationCallAction.ownerDataElement = relation.equivalent("RelationType");
-	        operationCallAction.name += "::" + self.name;
-    		actionsToAdd.add(operationCallAction);
+	    	    operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+	          operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+            operationCallAction.ownerDataElement = relation.equivalent("RelationType");
+            operationCallAction.name += "::" + self.name;
+
+            actionsToAdd.add(operationCallAction);
         }
 
         for (tableOperation in self.tableOperations) {

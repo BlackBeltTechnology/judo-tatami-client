@@ -247,22 +247,22 @@ rule TransferObjectTableRowButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowRemoveButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableRowDeleteButton"));
-    	
-    	if (s.eContainer().isViewDefined()) {
-	    	var targetView = s.eContainer().view;
-            for (operationForm in targetView.getAllOperationForms()) {
-	            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
-	            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
-	            if (operationForm.hasIcon()) {
-		            button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
-            	}            	
-	            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-				if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
-					button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", discriminatorId);
-				}
-				t.buttons.add(button);
+
+        for (tableOperation in s.rowOperations) {
+            var operationForm = tableOperation.operationForm;
+
+            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
+            var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
+            if (operationForm.hasIcon()) {
+              button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
             }
-    	}
+            button.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+            if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+              button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", discriminatorId);
+            }
+            t.buttons.add(button);
+        }
+
         log.debug("TransferObjectTableRowButtonGroup: " + t.name);
 }
 

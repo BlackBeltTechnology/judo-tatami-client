@@ -438,7 +438,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .build();
 
         Operation operation1 = newOperationBuilder().withName("op1")
-                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withLower(0).withUpper(-1).build())
+//                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withLower(0).withUpper(-1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op1")
                 .build();
@@ -500,7 +500,22 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         newDataColumnBuilder()
                                                 .withName("id")
                                                 .withLabel("id")
-                                                .withDataFeature(e2ID).build()))
+                                                .withDataFeature(e2ID).build())
+                                .withTableOperations(
+                                        newTableOperationBuilder()
+                                                .withName("tableop1")
+                                                .withIsBulk(true)
+                                                .withOperationForm(newOperationFormBuilder()
+                                                        .withName("op1")
+                                                        .withOperation("op1")
+                                                        .withLabel("op1")
+                                                        .withConfirmationType(ConfirmationType.NONE)
+                                                        .build())
+                                                .withOperation(operation1)
+                                                .build()
+                                )
+                )
+
                 .withView(
                         newTransferObjectViewBuilder()
                         .withName("e2View")
@@ -542,7 +557,21 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         newDataColumnBuilder()
                                                 .withName("name")
                                                 .withLabel("name")
-                                                .withDataFeature(e3ID).build()))
+                                                .withDataFeature(e3ID).build()
+                                )
+                                .withRowOperations(
+                                        newTableOperationBuilder()
+                                                .withName("tableop3")
+                                                .withOperationForm(newOperationFormBuilder()
+                                                        .withName("op3")
+                                                        .withOperation("op3")
+                                                        .withLabel("op3")
+                                                        .withConfirmationType(ConfirmationType.NONE)
+                                                        .build())
+                                                .withOperation(operation3)
+                                                .build()
+                                )
+                )
                 .withView(
                         newTransferObjectViewBuilder()
                         .withName("e3View")
@@ -550,11 +579,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                 newGroupBuilder()
                                 .withName("g")
                                 .withComponents(
-                                        newOperationFormBuilder()
-                                        .withName("op1")
-                                        .withOperation("op1")
-                                        .withLabel("op1")
-                                        .build(),
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
@@ -619,9 +643,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final OperationType uiE2Op2 = uiE2.getOperations().stream()
                 .filter(c -> c.getName().equals(operation2.getName()))
                 .findAny().orElseThrow();
-        final OperationType uiE3Op1 = uiE3.getOperations().stream()
-                .filter(c -> c.getName().equals(operation1.getName()))
-                .findAny().orElseThrow();
         final OperationType uiE3Op2 = uiE3.getOperations().stream()
                 .filter(c -> c.getName().equals(operation2.getName()))
                 .findAny().orElseThrow();
@@ -632,28 +653,17 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final PageDefinition access2PageTable = application.getPages().stream()
                 .filter(c -> c.getName().equals("Actor::e2::AccessTablePage"))
                 .findAny().orElseThrow();
-        assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
+        assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsBulkCallOperationAction).count());
         assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
-        assertEquals(1, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
+        assertEquals(0, (int) access2PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
 
         final PageDefinition access3PageTable = application.getPages().stream()
                 .filter(c -> c.getName().equals("Actor::e3::AccessTablePage"))
                 .findAny().orElseThrow();
-        assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
+        assertEquals(0, (int) access3PageTable.getActions().stream().filter(Action::getIsCallOperationAction).count());
         assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenPageAction).count());
-        assertEquals(2, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
+        assertEquals(1, (int) access3PageTable.getActions().stream().filter(Action::getIsOpenSelectorAction).count());
         assertTrue(access3PageTable.getContainer().isTable());
-
-        final PageDefinition e2op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
-                .findAny().orElseThrow();
-        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
-        OperationParameterType param1 = ((OperationType) e2op1InputPage.getDataElement()).getInput();
-        assertEquals(uiE2Op1.getInput(), param1);
-        assertTrue(param1.isIsCollection());
-        assertTrue(param1.isIsOptional());
-        assertTrue(e2op1InputPage.getContainer().isTable());
-        assertTrue(e2op1InputPage.getContainer().isIsSelector());
 
         final PageDefinition e2op2OutputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
@@ -664,15 +674,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertFalse(param2.isIsCollection());
         assertTrue(param2.isIsOptional());
         assertFalse(e2op2OutputPage.getContainer().isTable());
-
-        final PageDefinition e3op1InputPage = application.getPages().stream()
-                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
-                .findAny().orElseThrow();
-        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
-        OperationParameterType param3 = ((OperationType) e3op1InputPage.getDataElement()).getInput();
-        assertEquals(uiE3Op1.getInput(), param3);
-        assertTrue(param3.isIsCollection());
-        assertTrue(param3.isIsOptional());
 
         final PageDefinition e3op2OutputPage = application.getPages().stream()
                 .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
@@ -703,7 +704,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         final Optional<CallOperationActionDefinition> callOp1 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE2Op1)).findFirst();
         assertTrue(callOp1.isPresent());
-        assertEquals(e2op1InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp1.get())).findFirst().get().getTargetPageDefinition());
         final Optional<Button> button1 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp1.get()) && b.getDataElement().equals(uiE2Op1)).findAny();
         assertTrue(button1.isPresent());
         assertEquals(((Button) callOp1.get().eContainer()).getPageContainer(), button1.get().getPageContainer());
@@ -716,13 +716,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final Optional<Button> button2 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp2.get()) && b.getDataElement().equals(uiE2Op2)).findAny();
         assertTrue(button2.isPresent());
         assertEquals(((Button) callOp2.get().eContainer()).getPageContainer(), button2.get().getPageContainer());
-
-        final Optional<CallOperationActionDefinition> callOp3 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op1)).findAny();
-        assertTrue(callOp3.isPresent());
-        assertEquals(e3op1InputPage, allUi(Action.class).filter(a -> a.getIsCallOperationAction() && a.getActionDefinition().equals(callOp3.get())).findFirst().get().getTargetPageDefinition());
-        final Optional<Button> button3 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp3.get()) && b.getDataElement().equals(uiE3Op1)).findAny();
-        assertTrue(button3.isPresent());
-        assertEquals(((Button) callOp3.get().eContainer()).getPageContainer(), button3.get().getPageContainer());
 
         final Optional<CallOperationActionDefinition> callOp4 = allUi(CallOperationActionDefinition.class).filter(o -> o.getOperation().equals(uiE3Op2)).findAny();
         assertTrue(callOp4.isPresent());
