@@ -31,7 +31,7 @@ rule AccessTablePageDefinition
 
     	    var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id);
             operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm, "AccessTablePageDefinition ROW");
             operationCallAction.ownerDataElement = s.equivalent("Access");
             t.actions.add(operationCallAction);
     	}
@@ -43,13 +43,16 @@ rule AccessTablePageDefinition
             if (tableOperation.isBulk) {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-
-                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm, "AccessTablePageDefinition BULK");
+                operationCallAction.ownerDataElement = s.equivalent("Access");
+                t.actions.add(operationCallAction);
+            } else {
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", id);
+                operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm, "AccessTablePageDefinition non bulk");
                 operationCallAction.ownerDataElement = s.equivalent("Access");
                 t.actions.add(operationCallAction);
             }
-
-            // TODO handle non-bulk
     	}
 
     	if (s.isExportSupported()) {

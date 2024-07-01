@@ -241,16 +241,15 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 	
 	var relation = self.relationFeature.getMember();
 	if (not self.isButton() and relation.upper == -1 and relation.target.isViewDefined()) {
-    	var targetView = relation.target.view;
-
 		var discriminatorId = self.getDiscriminator();
 
         for (tableOperation in self.rowOperations) {
             var operationForm = tableOperation.operationForm;
-	    	    var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
+            var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
 	    	
-	    	    operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
-	          operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+            operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions");
+            // operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions ROW");
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
             operationCallAction.name += "::" + self.name;
 
@@ -263,17 +262,19 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
             if (tableOperation.isBulk) {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
-                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"));
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions is bulk");
+                operationCallAction.ownerDataElement = relation.equivalent("RelationType");
+                operationCallAction.name += "::" + self.name;
+                actionsToAdd.add(operationCallAction);
+            } else {
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminatorId);
+                operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions not bulk");
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
                 operationCallAction.name += "::" + self.name;
                 actionsToAdd.add(operationCallAction);
             }
-
-            // TODO handle non-bulk
         }
 	}               
 	return actionsToAdd;
 }
-
-
-

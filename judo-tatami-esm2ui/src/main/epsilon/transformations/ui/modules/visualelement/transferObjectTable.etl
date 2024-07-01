@@ -84,9 +84,9 @@ rule TransferObjectTableTableButtonGroup
 
         for (tableOperation in s.tableOperations) {
             var operationForm = tableOperation.operationForm;
+            var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
 
             if (tableOperation.isBulk) {
-                var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
@@ -95,9 +95,16 @@ rule TransferObjectTableTableButtonGroup
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
                 }
                 t.buttons.add(button);
-            }
+            } else {
+                var button = operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id);
+                button.icon = operationForm.equivalent("OperationFormTableTableCallOperationButtonIcon", id);
+                button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
 
-            // TODO handle non-bulk
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                    button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+                }
+                t.buttons.add(button);
+            }
         }
 
         log.debug("TransferObjectTableTableButtonGroup: " + t.name);
@@ -253,6 +260,8 @@ rule TransferObjectTableRowButtonGroup
 
             var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
             var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
+            var op : ESM!esm::`operation`::Operation = operationForm.getOperationReference().getMember();
+            button.dataElement = op.mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "TransferObjectTableRowButtonGroup ROW");
             if (operationForm.hasIcon()) {
               button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
             }

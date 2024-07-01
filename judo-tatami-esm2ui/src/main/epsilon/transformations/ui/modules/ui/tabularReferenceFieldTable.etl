@@ -196,9 +196,16 @@ rule TabularReferenceTableButtonGroup
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
                 }
                 t.buttons.add(button);
-            }
+            } else {
+                var button = operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id);
+                button.icon = operationForm.equivalent("OperationFormTableTableCallOperationButtonIcon", id);
+                button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(s.getDiscriminator());
 
-            // TODO handle non-bulk
+                if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
+                    button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
+                }
+                t.buttons.add(button);
+            }
         }
 
         log.debug("TabularReferenceTableButtonGroup: " + t.name);
@@ -226,6 +233,9 @@ rule TabularReferenceTableRowButtonGroup
             var operationForm = tableOperation.operationForm;
 
             var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id);
+            var op : ESM!esm::`operation`::Operation = operationForm.getOperationReference().getMember();
+            button.dataElement = op.mapOperationType(s.relationFeature.getMember().target.equivalent("ClassType"), operationForm, "TabularReferenceTableRowButtonGroup ROW");
+            // button.dataElement = op.mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "TabularReferenceTableRowButtonGroup ROW");
             if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                 button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
             }

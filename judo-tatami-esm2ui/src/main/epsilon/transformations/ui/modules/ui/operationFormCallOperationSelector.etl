@@ -20,7 +20,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
+		var uiOp = op.mapOperationType(targetClass, s, "OperationFormMappedInputSelectorCallOperationPageDefinition");
 
 	    t.container = s.equivalent("OperationFormMappedInputCallOperationSelectorPageContainer");
 	    t.dataElement = uiOp;
@@ -46,7 +46,7 @@ rule OperationFormMappedInputSelectorCallOperationAction
         t.name = s.fqName() +"::OperationFormMappedInputSelectorCallOperationAction";
         var op = s.getOperationReference().getMember();
         var targetClass = s.getTransferObjectType().equivalent("ClassType");
-        var uiOp = op.mapOperationType(targetClass);
+        var uiOp = op.mapOperationType(targetClass, s, "OperationFormMappedInputSelectorCallOperationAction");
         t.ownerDataElement = uiOp;
 
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
@@ -69,7 +69,7 @@ rule OperationFormMappedInputSelectorBackAction
  		t.name = s.fqName() + "::Back";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
+		var uiOp = op.mapOperationType(targetClass, s, "OperationFormMappedInputSelectorBackAction");
         t.ownerDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorBackActionDefinition");
         log.debug("OperationFormMappedInputSelectorBackAction: " + t.name);
@@ -104,7 +104,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition
  		t.name = s.fqName() + "::CallOperation";
  		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
- 		t.`operation` = op.mapOperationType(targetClass);
+ 		t.`operation` = op.mapOperationType(targetClass, s, "OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
         log.debug("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition: " + t.name);
 }
 
@@ -149,7 +149,7 @@ rule OperationFormMappedInputCallOperationSelectorCallOperationButton
     	
     	t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
     	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-    	t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+    	t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormMappedInputCallOperationSelectorCallOperationButton");
     	    	
 		if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
 			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation", id);
@@ -420,7 +420,7 @@ rule OperationFormMappedInputSelectorTableRangeAction
  		t.name = s.fqName() + "::Table::Range";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
+		var uiOp = op.mapOperationType(targetClass, s, "OperationFormMappedInputSelectorTableRangeAction");
         t.ownerDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableRangeActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableRangeAction: " + t.name);
@@ -435,7 +435,7 @@ rule OperationFormMappedInputSelectorTableFilterAction
  		t.name = s.fqName() + "::Table::Filter";
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass);
+		var uiOp = op.mapOperationType(targetClass, s, "OperationFormMappedInputSelectorTableFilterAction");
         t.ownerDataElement = uiOp;
         t.actionDefinition = s.equivalent("OperationFormMappedInputCallOperationSelectorTableFilterActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableFilterAction: " + t.name);
