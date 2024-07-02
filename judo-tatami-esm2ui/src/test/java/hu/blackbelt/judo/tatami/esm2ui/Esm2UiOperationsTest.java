@@ -480,7 +480,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                 .build()))
                 .build();
         useEntityType(e1).withMappedEntity(e1).build();
-        useEntityType(e1).withOperations(operation1,operation2).build();
+        useEntityType(e1).withOperations(operation1, operation2).build();
 
         DataMember e2ID = newDataMemberBuilder().withName("id").withDataType(str).build();
         DataMember e2Enabled = newDataMemberBuilder().withName("enabled").withDataType(bool).withMemberType(MemberType.STORED).build();

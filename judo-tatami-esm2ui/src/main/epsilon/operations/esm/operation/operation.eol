@@ -72,13 +72,13 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 	} else if (originalClassType <> effectiveTarget) {
 		`operation` = effectiveTarget.operations.selectOne(r | r.name = self.name);
 		if (`operation`.isUndefined()) {
-			// `operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", effectiveTarget.getId());
+			`operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/CloneOperationType", effectiveTarget.getId());
 			if (`operation`.isUndefined()) {
-				throw "Could not create operations: " + self.name + " in " + effectiveTarget?.name + " from: " + originalClassType?.name + "(debug: " + debugString + ")";
+				throw "Could not create operations: " + self.name + " in target: " + effectiveTarget?.name + " from original: " + originalClassType?.name + "(debug: " + debugString + ")";
 			}
 			`operation`.originalOperationType = originalClassType.operations.selectOne(r | r.name = self.name);
 			effectiveTarget.operations.add(`operation`);
-			self.mapParameterTypes(effectiveTarget);
+			self.mapParameterTypes(effectiveTarget, form);
 		}
 	}
 	if (`operation`.isUndefined()) {
