@@ -162,6 +162,7 @@ rule TabularReferenceFieldLinkAutocompleteRangeActionDefinition
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
  		t.name = s.fqName() + "::Autocomplete";
+ 		t.isContainedRelationAction = true;
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkAutocompleteRangeActionDefinition: " + t.name);
 }
@@ -244,6 +245,7 @@ rule TabularReferenceFieldLinkCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create";
+ 		t.isContainedRelationAction = true;
  		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
 		log.debug("TabularReferenceFieldLinkCreateOpenActionDefinition: " + t.name);
 }
@@ -255,6 +257,7 @@ rule TabularReferenceFieldLinkViewActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkViewActionDefinition");
  		t.name = s.fqName() + "::View";
+ 		t.isContainedRelationAction = true;
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkViewActionDefinition: " + t.name);
         // TODO targetNavigation
@@ -303,6 +306,7 @@ rule TabularReferenceFieldLinkDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkDeleteActionDefinition");
  		t.name = s.fqName() + "::RowDelete";
+ 		t.isContainedRelationAction = true;
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
@@ -349,6 +353,7 @@ rule TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
  		t.name = s.fqName() + "::Set::Open::Selector";
+ 		t.isContainedRelationAction = true;
         t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: " + t.name);
 }
@@ -394,6 +399,7 @@ rule TabularReferenceFieldLinkUnsetActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkUnsetActionDefinition");
  		t.name = s.fqName() + "::Unset";
+ 		t.isContainedRelationAction = true;
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkDeleteActionDefinition: " + t.name);    
 }
@@ -449,6 +455,7 @@ rule TabularReferenceFieldLinkRefreshActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkRefreshActionDefinition");
  		t.name = s.fqName() + "::Refresh";
+ 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceFieldLinkRefreshActionDefinition: " + t.name);
 }
 
@@ -470,6 +477,7 @@ rule TabularReferenceFieldLinkAutocompleteSetActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkAutocompleteSetActionDefinition");
  		t.name = s.fqName() + "::AutocompleteSet";
+ 		t.isContainedRelationAction = true;
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkAutocompleteSetActionDefinition: " + t.name);
 }

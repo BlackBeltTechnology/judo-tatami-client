@@ -61,6 +61,7 @@ rule RelationFeatureTablePageDefinition
             if (tableOperation.isBulk) {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                operationCallAction.actionDefinition.targetType = s.target.equivalent("ClassType");
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm, "RelationFeatureTablePageDefinition BULK");
                 operationCallAction.ownerDataElement = s.equivalent("RelationType");
                 t.actions.add(operationCallAction);
@@ -180,6 +181,7 @@ rule RelationFeatureTableBulkRemoveAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBulkRemoveAction");
  		t.name = s.fqName() + "::BulkRemove";
         t.ownerDataElement = s.equivalent("RelationType");
+        t.targetDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBulkRemoveActionDefinition");
         log.debug("RelationFeatureTableBulkRemoveAction: " + t.name);
 }

@@ -41,6 +41,15 @@ operation ESM!esm::ui::VisualElement fqName() : String {
 }
 
 @cached
+operation ESM!esm::ui::TableOperation fqName() : String {
+	var fqName = self.name;
+	if (self.eContainer.isDefined()) {
+		fqName = self.eContainer.fqName();
+	}
+	return "";
+}
+
+@cached
 operation ESM!esm::ui::VisualElement hasLabel() : Boolean {
 	return self.label.isDefined() and self.label.trim().size() > 0;
 }

@@ -120,7 +120,7 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId 
 			ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
 		}
 	} else {
-		ret = self.equivalentDiscriminated("OperationFormCallActionDefinition", discriminatorId);
+		ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
 	}
 	if (ret.isUndefined()) {
 		throw "(getActionDefinitionForView) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;

@@ -60,14 +60,15 @@ rule OperationFormTableRowCallActionDefinition
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         var uiOp : UI!ui::data::OperationType;
+        var relation : ESM!esm::structure::RelationFeature;
         if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation)) {
-            var relation = s.eContainer.eContainer.relationFeature.getMember();
+            relation = s.eContainer.eContainer.relationFeature.getMember();
             uiOp = op.mapOperationType(relation.target.equivalent("ClassType"), s, "OperationOutputPageDefinition TABULAR");
         } else {
             uiOp = op.mapOperationType(targetClass, s, "OperationOutputPageDefinition non tabular " + s.id);
         }
         t.`operation` = uiOp;
-        t.targetType = targetClass;
+        t.targetType = relation.isDefined() ? relation.target.equivalent("ClassType") : targetClass;
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);
 }
 

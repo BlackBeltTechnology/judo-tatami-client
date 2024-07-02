@@ -43,6 +43,7 @@ rule AccessTablePageDefinition
             if (tableOperation.isBulk) {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id);
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                operationCallAction.actionDefinition.targetType = s.target.equivalent("ClassType");
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm, "AccessTablePageDefinition BULK");
                 operationCallAction.ownerDataElement = s.equivalent("Access");
                 t.actions.add(operationCallAction);

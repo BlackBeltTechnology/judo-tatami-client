@@ -90,6 +90,7 @@ rule TransferObjectTableTableButtonGroup
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                button.actionDefinition.targetType = s.eContainer.equivalent("ClassType");
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);

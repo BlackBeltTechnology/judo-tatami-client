@@ -248,10 +248,11 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
             var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
 	    	
             operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+            operationCallAction.actionDefinition.isContainedRelationAction = true;
             operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions");
             // operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions ROW");
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
-            operationCallAction.name += "::" + self.name;
+            operationCallAction.name += "::" + relation.name;
 
             actionsToAdd.add(operationCallAction);
         }
@@ -262,16 +263,19 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
             if (tableOperation.isBulk) {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                operationCallAction.actionDefinition.targetType = relation.target.equivalent("ClassType");
+                operationCallAction.actionDefinition.isContainedRelationAction = true;
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions is bulk");
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
-                operationCallAction.name += "::" + self.name;
+                operationCallAction.name += "::" + relation.name;
                 actionsToAdd.add(operationCallAction);
             } else {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminatorId);
                 operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
+                operationCallAction.actionDefinition.isContainedRelationAction = false;
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions not bulk");
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
-                operationCallAction.name += "::" + self.name;
+                operationCallAction.name += "::" + relation.name;
                 actionsToAdd.add(operationCallAction);
             }
         }

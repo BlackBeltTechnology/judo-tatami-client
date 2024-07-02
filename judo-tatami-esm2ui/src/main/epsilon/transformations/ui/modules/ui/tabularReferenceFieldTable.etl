@@ -191,6 +191,8 @@ rule TabularReferenceTableButtonGroup
                 var button = operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator());
+                button.actionDefinition.isContainedRelationAction = true;
+                button.actionDefinition.targetType = relation.target.equivalent("ClassType");
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
@@ -200,6 +202,7 @@ rule TabularReferenceTableButtonGroup
                 var button = operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id);
                 button.icon = operationForm.equivalent("OperationFormTableTableCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(s.getDiscriminator());
+                button.actionDefinition.isContainedRelationAction = false;
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                     button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
@@ -243,6 +246,7 @@ rule TabularReferenceTableRowButtonGroup
               button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", id);
             }
             button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator());
+            button.actionDefinition.isContainedRelationAction = true;
             t.buttons.add(button);
         }
 
@@ -257,6 +261,7 @@ rule TabularReferenceTableRefreshActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshActionDefinition");
  		t.name = s.fqName() + "::Refresh";
+ 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableRefreshActionDefinition: " + t.name);    
 }
 
@@ -268,6 +273,7 @@ rule TabularReferenceTableExportActionDefinition
     extends AbstractVisualElementActionDefinition {
 	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportActionDefinition");
  		    t.name = s.fqName() + "::Export";
+ 		    t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableExportActionDefinition: " + t.name);
 }
 
@@ -347,6 +353,7 @@ rule TabularReferenceTableFilterActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterActionDefinition");
  		t.name = s.fqName() + "::Filter";
+ 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableFilterActionDefinition: " + t.name);
 }
 
@@ -393,6 +400,7 @@ rule TabularReferenceTableCreateOpenActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateOpenActionDefinition");
  		t.name = s.fqName() + "::Create::Open";
+ 		t.isContainedRelationAction = true;
  		t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition");
         log.debug("TabularReferenceTableCreateOpenActionDefinition: " + t.name);    
 }
@@ -463,10 +471,11 @@ rule TabularReferenceTableAddSelectorButton
 rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenAddSelectorActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
- 		t.name = s.fqName() + "::Add::Open::Selector";
- 		t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
+        extends AbstractVisualElementActionDefinition {
+	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        t.name = s.fqName() + "::Add::Open::Selector";
+        t.isContainedRelationAction = true;
+        t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
         log.debug("TabularReferenceTableAddSelectorOpenPageActionDefinition: " + t.name);
 }
 
@@ -475,7 +484,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
 rule TabularReferenceTableAddSelectorOpenPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
- 		t.name = s.fqName() + "::TabularReferenceTableAddSelectorOpenPageAction";
+ 		    t.name = s.fqName() + "::TabularReferenceTableAddSelectorOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
         t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition");        
         log.debug("TabularReferenceTableAddSelectorOpenPageAction: " + t.name);    
@@ -514,6 +523,7 @@ rule TabularReferenceTableClearActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearActionDefinition");
  		t.name = s.fqName() + "::Clear";
+ 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableClearActionDefinition: " + t.name);    
 }
 
@@ -561,6 +571,7 @@ rule TabularReferenceTableBulkRemoveActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveActionDefinition");
  		t.name = s.fqName() + "::BulkRemove";
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+ 		t.isContainedRelationAction = true;
  		t.isBulk = true;
         log.debug("TabularReferenceTableBulkRemoveActionDefinition: " + t.name);
 }
@@ -608,6 +619,7 @@ rule TabularReferenceTableBulkDeleteActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteActionDefinition");
  		t.name = s.fqName() + "::BulkDelete";
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+ 		t.isContainedRelationAction = true;
  		t.isBulk = true;
         log.debug("TabularReferenceTableBulkDeleteActionDefinition: " + t.name);
 }
@@ -655,6 +667,7 @@ rule TabularReferenceTableRowViewActionDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewActionDefinition");
  		t.name = s.fqName() + "::View";
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+ 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableRowViewActionDefinition: " + t.name);    
         // TODO targetNavigation        
 }
@@ -703,6 +716,7 @@ rule TabularReferenceTableRowDeleteActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteActionDefinition");
  		t.name = s.fqName() + "::Delete";
+ 		t.isContainedRelationAction = true;
 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
 		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableRowDeleteActionDefinition: " + t.name);    
@@ -751,6 +765,7 @@ rule TabularReferenceTableRowRemoveActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveActionDefinition");
  		t.name = s.fqName() + "::Remove";
+ 		t.isContainedRelationAction = true;
  		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceTableRowRemoveActionDefinition: " + t.name);    
 }
