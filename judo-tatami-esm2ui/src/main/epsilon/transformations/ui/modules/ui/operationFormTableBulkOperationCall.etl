@@ -19,7 +19,7 @@ rule OperationFormTableBulkCallOperationButton
     	// t.icon = s.equivalent("OperationFormTableBulkCallOperationButtonIcon");
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableBulkCallOperationButton");
 	    t.label = op.name;
 	    t.buttonStyle = "text";
 
@@ -33,6 +33,9 @@ rule OperationFormTableBulkCallActionDefinition
     to t: UI!ui::BulkCallOperationActionDefinition {    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableBulkCallActionDefinition");
     	t.name = s.fqName() + "::Bulk";
+    	var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+      var targetClass = s.getTransferObjectType().equivalent("ClassType");
+      t.`operation` = op.mapOperationType(targetClass, s, "OperationFormTableBulkCallActionDefinition");
     	t.isBulk = true;
         log.debug("OperationFormTableBulkCallActionDefinition: " + t.name);
 }
@@ -60,7 +63,7 @@ rule OperationFormTableBulkCallButton
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableBulkCallButton");
         log.debug("OperationFormTableBulkCallButton: " + t.name);            
 }
 

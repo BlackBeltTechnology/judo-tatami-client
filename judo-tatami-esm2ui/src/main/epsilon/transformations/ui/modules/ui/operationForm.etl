@@ -13,6 +13,7 @@ rule OperationFormVisualElement
     to t: UI!ui::Button {
 		guard: s.getTransferObjectType().isGenerated()
 		   and s.hasValidParameterPages()
+		   and not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement";
 	    t.setId(id);
@@ -37,6 +38,8 @@ rule OperationFormVisualElement
 	    } else {
 	      if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
           s.eContainer.uiContainer().buttons.add(t);
+        } else if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation)) {
+          s.eContainer.uiContainer().children.add(t);
         } else if (s.eContainer.isKindOf(ESM!esm::ui::Container)) {
           s.eContainer.uiContainer().children.add(t);
         } else {
@@ -45,7 +48,7 @@ rule OperationFormVisualElement
 	    }
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormVisualElement");
 
         t.actionDefinition = s.getActionDefinitionForView(s.getDiscriminator());
     	        
@@ -81,12 +84,12 @@ rule OperationFormOpenPageUnmappedInputActionDefinition
 @greedy
 rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::CallOperationActionDefinition {    
+    to t: UI!ui::InputFormCallOperationActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormCallActionDefinition");
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    var targetClass = s.getTransferObjectType().equivalent("ClassType");
-    	t.`operation` = op.mapOperationType(targetClass);
+    	t.`operation` = op.mapOperationType(targetClass, s, "OperationFormCallActionDefinition");
         log.debug("OperationFormCallActionDefinition: " + t.name);
 }
 
@@ -124,7 +127,7 @@ rule OperationFormCallButton
  		t.label = "Submit";
  		t.buttonStyle = "contained";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormCallButton");
         log.debug("OperationFormCallButton: " + t.name);    
 }
 
@@ -164,7 +167,7 @@ rule OperationFormPostCallAccessNavigation
 		t.pageDefinition = s.postCallAccessNavigation.equivalent("AccessViewPageDefinition");
 
 		var op = s.getOperationReference().getMember();
-	    var opType = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    var opType = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormPostCallAccessNavigation");
 
 		opType.postCallAccessNavigation = t;
 		

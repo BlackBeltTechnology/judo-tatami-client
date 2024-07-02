@@ -825,7 +825,6 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withUpdateable(false)
                 .withDeleteable(false)
                 .withAttributes(dateAttribute, timestampAttribute, enumerationAttribute1, enumerationAttribute2)
-                .withOperations(operation)
                 .build();
         e0.setMappedEntity(e0);
 
@@ -848,6 +847,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withUpdateable(false)
                 .withDeleteable(false)
                 .withAttributes(passwordAttribute, stringAttribute1, stringAttribute2, stringAttribute3, stringAttribute4, numericAttribute, booleanAttribute, trinaryLogicAttribute)
+                .withOperations(operation)
                 .build();
         e1.setMappedEntity(e1);
 

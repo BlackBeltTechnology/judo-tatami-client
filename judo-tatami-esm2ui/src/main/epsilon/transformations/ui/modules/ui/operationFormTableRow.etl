@@ -20,7 +20,7 @@ rule OperationFormTableRowCallOperationButton
     	t.icon = s.equivalent("OperationFormTableRowCallOperationButtonIcon");
 	    
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableRowCallOperationButton");
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
 
@@ -54,13 +54,19 @@ rule OperationFormTableRowOpenPageUnmappedInputActionDefinition
 @greedy
 rule OperationFormTableRowCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
-    to t: UI!ui::CallOperationActionDefinition {    
+    to t: UI!ui::ParameterlessCallOperationActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
     	t.name = s.fqName();
-    	t.isBulkCapable = s.isBulkCallableOperationForm();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
-        t.`operation` = op.mapOperationType(targetClass);
+        var uiOp : UI!ui::data::OperationType;
+        if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation)) {
+            var relation = s.eContainer.eContainer.relationFeature.getMember();
+            uiOp = op.mapOperationType(relation.target.equivalent("ClassType"), s, "OperationOutputPageDefinition TABULAR");
+        } else {
+            uiOp = op.mapOperationType(targetClass, s, "OperationOutputPageDefinition non tabular " + s.id);
+        }
+        t.`operation` = uiOp;
         t.targetType = targetClass;
         log.debug("OperationFormTableRowCallActionDefinition: " + t.name);
 }
@@ -88,7 +94,7 @@ rule OperationFormTableRowCallButton
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"));
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableRowCallButton");
         log.debug("OperationFormTableRowCallButton: " + t.name);            
 }
 

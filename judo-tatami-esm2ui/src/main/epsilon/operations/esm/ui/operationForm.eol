@@ -4,14 +4,6 @@ operation ESM!esm::ui::OperationForm isQueryComponent() : Boolean {
     return op.hasQueryParameters();
 }
 
-
-@cached
-operation ESM!esm::ui::OperationForm isBulkCallableOperationForm() : Boolean {
-	return self.getOperationReference().getMember().input.isUndefined() 
-        		and self.getOperationReference().getMember().output.isUndefined() 
-        		and self.isBulk ?: false;
-}
-
 @cached
 operation ESM!esm::ui::OperationForm getOperationFormDiscriminator() : String {
 	return actorType.name + "/(esm/" + self.getId() + ")/OperationForm";
@@ -98,6 +90,24 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminato
 	return ret;                
 }
 
+operation ESM!esm::ui::OperationForm getActionDefinitionForTableNonBulk(discriminatorId : String) : UI!ui::ActionDefinition {
+	var ret = null;
+
+	if (self.hasInputParameter()) {
+		if (self.hasSelectorInput())  {
+			ret = self.equivalentDiscriminated("OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
+		} else {
+			ret = self.equivalentDiscriminated("OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition", discriminatorId);
+    	    ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
+		}
+	} else {
+		ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+	}
+	if (ret.isUndefined()) {
+		throw "(getActionDefinitionForTableNonBulk) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
+	}
+	return ret;
+}
 
 operation ESM!esm::ui::OperationForm getActionDefinitionForView(discriminatorId : String) : UI!ui::ActionDefinition {
 	var ret = null;

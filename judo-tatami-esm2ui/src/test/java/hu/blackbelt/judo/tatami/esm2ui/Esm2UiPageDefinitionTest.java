@@ -161,7 +161,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                                 .build()))
                 .build();
         useEntityType(e1).withMappedEntity(e1).build();
-        useEntityType(e1).withOperations(operation1,operation2).build();
+        useEntityType(e1).withOperations(operation1, operation2).build();
 
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
