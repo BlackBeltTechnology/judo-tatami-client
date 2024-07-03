@@ -42,9 +42,8 @@ operation ESM!esm::ui::VisualElement fqName() : String {
 
 @cached
 operation ESM!esm::ui::TableOperation fqName() : String {
-	var fqName = self.name;
 	if (self.eContainer.isDefined()) {
-		fqName = self.eContainer.fqName();
+		return self.eContainer.fqName();
 	}
 	return "";
 }
