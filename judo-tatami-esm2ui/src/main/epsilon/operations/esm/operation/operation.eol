@@ -9,8 +9,8 @@ operation ESM!esm::`operation`::Operation hasQueryParameters() : Boolean {
 }
 
 
-operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI!ui::data::ClassType) {
-	var t = self.mapOperationType(targetClassType);
+operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI!ui::data::ClassType, form: ESM!esm::ui::OperationForm) {
+	var t = self.mapOperationType(targetClassType, form, "mapParameterTypes");
 	var s = self;
 	var originalClassType = self.eContainer.equivalent("ClassType");
 	
@@ -45,33 +45,44 @@ operation ESM!esm::`operation`::Operation mapParameterTypes(targetClassType : UI
 	}
 }
 
-operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType) : UI!ui::data::OperationType {
+operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!ui::data::ClassType, form: ESM!esm::ui::OperationForm, debugString : String) : UI!ui::data::OperationType {
 	if (not self.isKindOf(ESM!esm::`operation`::Operation)) {
 		throw "Given type is not Operation: " + self.name;
 	}
-	
+
+	var effectiveTarget : UI!ui::data::ClassType = targetClassType;
+    if (form.isDefined()
+            and form.eContainer.isKindOf(ESM!esm::ui::TableOperation)
+            and (form.eContainer.isRowOperation() or form.eContainer.isBulk)
+            and form.eContainer.eContainer.isKindOf(ESM!esm::ui::TabularReferenceField)
+    ) {
+        var relation = form.eContainer.eContainer.relationFeature.getMember();
+        effectiveTarget = relation.target.equivalent("ClassType");
+        log.debug("Re-assigning effectiveTarget of mapOperationType() to: " + effectiveTarget?.name);
+	}
+
 	var `operation` = null;
 	var originalClassType = self.eContainer.equivalent("ClassType");
 	
-	if (targetClassType.isUndefined() or originalClassType == targetClassType) {
+	if (effectiveTarget.isUndefined() or originalClassType == effectiveTarget) {
 		`operation` =  originalClassType.operations.selectOne(r | r.name = self.name);
 		if (`operation`.isUndefined()) {
 			`operation` =  self.equivalent("OperationType");
 		}	
-	} else if (originalClassType <> targetClassType) {
-		`operation` = targetClassType.operations.selectOne(r | r.name = self.name);
+	} else if (originalClassType <> effectiveTarget) {
+		`operation` = effectiveTarget.operations.selectOne(r | r.name = self.name);
 		if (`operation`.isUndefined()) {
-			`operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/OperationType", targetClassType.getId());
+			`operation` =  self.equivalentDiscriminated("CloneOperationType", actorType.name + "/(esm/" + self.getId() + ")/CloneOperationType", effectiveTarget.getId());
 			if (`operation`.isUndefined()) {
-				throw "Could not create operations: " + self.name + " in " + targetClassType?.name;
+				throw "Could not create operations: " + self.name + " in target: " + effectiveTarget?.name + " from original: " + originalClassType?.name + "(debug: " + debugString + ")";
 			}
 			`operation`.originalOperationType = originalClassType.operations.selectOne(r | r.name = self.name);
-			targetClassType.operations.add(`operation`);
-			self.mapParameterTypes(targetClassType);
+			effectiveTarget.operations.add(`operation`);
+			self.mapParameterTypes(effectiveTarget, form);
 		}
 	}
 	if (`operation`.isUndefined()) {
-		throw "Could not find operations: " + self.name + " in " + targetClassType?.name;
+		throw "Could not find operations: " + self.name + " in " + effectiveTarget?.name;
 	}
 	
     return `operation`;

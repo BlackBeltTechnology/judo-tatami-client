@@ -476,7 +476,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withBinding("op3")
                 .build();
 
-        useEntityType(e1).withOperations(operation1, operation2).build();
+        useEntityType(e1).withOperations().build();
 
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
@@ -494,7 +494,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withGeneralizations(newGeneralizationBuilder().withTarget(e2).build())
                 .build();
         useEntityType(e3).withMappedEntity(e3).build();
-        useEntityType(e3).withOperations(operation3).build();
+        useEntityType(e3).withOperations(operation1, operation2, operation3).build();
 
         Access access2 = newAccessBuilder().withName("t3")
                 .withTarget(e3)
@@ -648,7 +648,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withBinding("op2")
                 .build();
 
-        useEntityType(e1).withOperations(operation1, operation2).build();
+        useEntityType(e1).withOperations().build();
 
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
@@ -658,7 +658,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withAbstract_(true)
                 .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
                 .build();
-        useEntityType(e2).withMappedEntity(e2).build();
+        useEntityType(e2).withMappedEntity(e2).withOperations(operation1, operation2).build();
         final EntityType e3 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_3)
                 .withCreateable(false)
@@ -739,7 +739,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertNull(uiOp5.getInput());
 
         final ClassType uiE1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
-                .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_1)).findAny().orElseThrow();
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_2)).findAny().orElseThrow();
     }
 
     @Test
@@ -1213,9 +1213,9 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withDeleteable(false)
                 .withAttributes(queryAttr1, queryAttr2, attribute3, attribute4)
                 .withRelations(relation1, relation2)
-                .withOperations(operation1, operation2, operation3)
+                .withOperations(operation2, operation3)
                 .build();
-        useEntityType(e1).withMappedEntity(e1).build();
+        useEntityType(e1).withMappedEntity(e1).withOperations(operation1).build();
 
         final EntityType e1child = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_1_CHILD)
