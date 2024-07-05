@@ -20,7 +20,7 @@ rule OperationFormTableRowCallOperationButton
     	t.icon = s.equivalent("OperationFormTableRowCallOperationButtonIcon");
 	    
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableRowCallOperationButton");
+	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
 
@@ -63,9 +63,9 @@ rule OperationFormTableRowCallActionDefinition
         var relation : ESM!esm::structure::RelationFeature;
         if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation) and s.eContainer.eContainer.isKindOf(ESM!esm::ui::ReferenceField)) {
             relation = s.eContainer.eContainer.relationFeature.getMember();
-            uiOp = op.mapOperationType(relation.target.equivalent("ClassType"), s, "OperationOutputPageDefinition TABULAR");
+            uiOp = op.mapOperationType(relation.target.equivalent("ClassType"), s);
         } else {
-            uiOp = op.mapOperationType(targetClass, s, "OperationOutputPageDefinition non tabular " + s.id);
+            uiOp = op.mapOperationType(targetClass, s);
         }
         t.`operation` = uiOp;
         t.targetType = relation.isDefined() ? relation.target.equivalent("ClassType") : targetClass;
@@ -95,7 +95,7 @@ rule OperationFormTableRowCallButton
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.label = op.name;
 	    t.buttonStyle = "contained";
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableRowCallButton");
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         log.debug("OperationFormTableRowCallButton: " + t.name);            
 }
 

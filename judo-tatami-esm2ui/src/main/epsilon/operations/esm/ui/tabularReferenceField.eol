@@ -249,8 +249,7 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
 	    	
             operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
             operationCallAction.actionDefinition.isContainedRelationAction = true;
-            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions");
-            // operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions ROW");
+            operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
             operationCallAction.name += "::" + relation.name;
 
@@ -265,7 +264,7 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
                 operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
                 operationCallAction.actionDefinition.targetType = relation.target.equivalent("ClassType");
                 operationCallAction.actionDefinition.isContainedRelationAction = true;
-                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions is bulk");
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
                 operationCallAction.name += "::" + relation.name;
                 actionsToAdd.add(operationCallAction);
@@ -273,7 +272,7 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminatorId);
                 operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
                 operationCallAction.actionDefinition.isContainedRelationAction = false;
-                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm, "calculateReferencedRelationTableRowActions not bulk");
+                operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
                 operationCallAction.name += "::" + relation.name;
                 actionsToAdd.add(operationCallAction);

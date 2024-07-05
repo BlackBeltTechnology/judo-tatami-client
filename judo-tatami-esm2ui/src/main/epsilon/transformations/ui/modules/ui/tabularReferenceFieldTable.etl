@@ -237,8 +237,7 @@ rule TabularReferenceTableRowButtonGroup
 
             var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id);
             var op : ESM!esm::`operation`::Operation = operationForm.getOperationReference().getMember();
-            button.dataElement = op.mapOperationType(s.relationFeature.getMember().target.equivalent("ClassType"), operationForm, "TabularReferenceTableRowButtonGroup ROW");
-            // button.dataElement = op.mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "TabularReferenceTableRowButtonGroup ROW");
+            button.dataElement = op.mapOperationType(s.relationFeature.getMember().target.equivalent("ClassType"), operationForm);
             if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {
                 button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id);
             }

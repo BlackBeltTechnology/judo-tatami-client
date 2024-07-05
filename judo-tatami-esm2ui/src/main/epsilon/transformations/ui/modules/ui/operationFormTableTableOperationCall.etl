@@ -50,7 +50,7 @@ rule OperationFormTableNonBulkCallActionDefinition
     	t.name = s.fqName();
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
-        t.`operation` = op.mapOperationType(targetClass, s, "OperationFormTableNonBulkCallActionDefinition");
+        t.`operation` = op.mapOperationType(targetClass, s);
         t.targetType = targetClass;
         log.debug("OperationFormTableNonBulkCallActionDefinition: " + t.name);
 }
@@ -76,7 +76,7 @@ rule OperationFormTableNonBulkCallOperationButton
     	t.icon = s.equivalent("OperationFormTableNonBulkCallOperationButtonIcon");
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormTableNonBulkCallOperationButton");
+	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
 	    t.label = op.name;
 	    t.buttonStyle = "text";
 

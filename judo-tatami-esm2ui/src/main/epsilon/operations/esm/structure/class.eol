@@ -214,7 +214,7 @@ operation ESM!esm::structure::TransferObjectType addMissedInheritedElements() {
 	var inheritedOperations = s.getAllOperations().select(o | not o.hasQueryParameters()).excludingAll(s.operations);		
     for (op in inheritedOperations) {
 		if (not t.operations.exists(o | o.name == op.name)) {
-			t.operations.add(op.mapOperationType(t, null, "addMissedInheritedElements"));
+			t.operations.add(op.mapOperationType(t, null));
 		}
 	}
 }

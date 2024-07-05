@@ -262,7 +262,7 @@ rule TransferObjectTableRowButtonGroup
             var discriminatorId = actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTable";
             var button = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", discriminatorId);
             var op : ESM!esm::`operation`::Operation = operationForm.getOperationReference().getMember();
-            button.dataElement = op.mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm, "TransferObjectTableRowButtonGroup ROW");
+            button.dataElement = op.mapOperationType(operationForm.getTransferObjectType().equivalent("ClassType"), operationForm);
             if (operationForm.hasIcon()) {
               button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", discriminatorId);
             }

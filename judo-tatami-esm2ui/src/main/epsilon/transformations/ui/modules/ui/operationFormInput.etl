@@ -7,7 +7,7 @@ rule OperationUnmappedInputPageDefinition
 				and s.hasFormInput()
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass, s, "OperationUnmappedInputPageDefinition");
+		var uiOp = op.mapOperationType(targetClass, s);
 
 	    actorType.equivalent("Application").pages.add(t);
 		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
@@ -39,7 +39,7 @@ rule OperationUnmappedInputBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputBackAction");
  		t.name = s.fqName() + "::Back";
 
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s, "OperationUnmappedInputBackAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s);
         t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition");
         log.debug("OperationUnmappedInputBackAction: " + t.name);    
 }
@@ -51,7 +51,7 @@ rule OperationUnmappedGetTemplateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedGetTemplateAction");
         t.name = s.fqName() + "::OperationUnmappedGetTemplateAction";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s, "OperationUnmappedGetTemplateAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s);
         t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition");
         log.debug("OperationUnmappedGetTemplateAction: " + t.name);
 }
@@ -64,7 +64,7 @@ rule OperationUnmappedCallOperationAction
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedCallOperationAction";
 	    t.setId(id);
     	t.name = s.fqName() +"::OperationUnmappedCallOperationAction";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s, "OperationUnmappedCallOperationAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(targetClass, s);
        
     	var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition", s.getReferrerDiscriminator());
 

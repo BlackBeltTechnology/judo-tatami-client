@@ -7,7 +7,7 @@ rule OperationOutputPageDefinition
 
 		var op = s.getOperationReference().getMember();
 		var targetClass = s.getTransferObjectType().equivalent("ClassType"); // op.output.target.equivalent("ClassType");
-		var uiOp = op.mapOperationType(targetClass, s, "OperationOutputPageDefinition");
+		var uiOp = op.mapOperationType(targetClass, s);
 
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.getRoot().fqName() + "::" + op.name.anchor("Output::View");	    
@@ -61,7 +61,7 @@ rule OperationFormOutputViewBackAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputViewBackAction");
  		t.name = s.fqName() + "::Back";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormOutputViewBackAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("OperationFormOutputViewBackAction: " + t.name);    
 }
@@ -72,7 +72,7 @@ rule OperationFormOutputRefreshAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputRefreshAction");
  		t.name = s.fqName() + "::Refresh";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormOutputRefreshAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
         log.debug("OperationFormOutputRefreshAction: " + t.name);    
 }
@@ -83,7 +83,7 @@ rule OperationFormOutputUpdateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputUpdateAction");
  		t.name = s.fqName() + "::Update";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormOutputUpdateAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("OperationFormOutputUpdateAction: " + t.name);    
 }
@@ -94,7 +94,7 @@ rule OperationFormOutputBackAction
     to t: UI!ui::Action {
 	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputBackAction");
  		    t.name = s.fqName() + "::Back";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormOutputBackAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("OperationFormOutputBackAction: " + t.name);
 }
@@ -115,7 +115,7 @@ rule OperationFormOutputDeleteAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormOutputDeleteAction");
  		t.name = s.fqName() + "::Delete";
-        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s, "OperationFormOutputDeleteAction");
+        t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("OperationFormOutputDeleteAction: " + t.name);    
 }
