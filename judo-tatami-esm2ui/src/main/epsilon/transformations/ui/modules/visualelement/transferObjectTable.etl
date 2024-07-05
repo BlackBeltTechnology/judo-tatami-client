@@ -98,7 +98,7 @@ rule TransferObjectTableTableButtonGroup
                 t.buttons.add(button);
             } else {
                 var button = operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id);
-                button.icon = operationForm.equivalent("OperationFormTableTableCallOperationButtonIcon", id);
+                button.icon = operationForm.equivalent("OperationFormTableNonBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
 
                 if (operationForm.confirmationMessage.isDefined() and operationForm.confirmationMessage.trim().length() > 0) {

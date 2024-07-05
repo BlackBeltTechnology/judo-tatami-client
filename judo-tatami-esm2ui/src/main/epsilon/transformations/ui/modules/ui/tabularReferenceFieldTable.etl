@@ -200,7 +200,7 @@ rule TabularReferenceTableButtonGroup
                 t.buttons.add(button);
             } else {
                 var button = operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id);
-                button.icon = operationForm.equivalent("OperationFormTableTableCallOperationButtonIcon", id);
+                button.icon = operationForm.equivalent("OperationFormTableNonBulkCallOperationButtonIcon", id);
                 button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(s.getDiscriminator());
                 button.actionDefinition.isContainedRelationAction = false;
 
