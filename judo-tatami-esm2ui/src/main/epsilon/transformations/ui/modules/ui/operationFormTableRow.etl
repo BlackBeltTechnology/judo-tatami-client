@@ -61,7 +61,7 @@ rule OperationFormTableRowCallActionDefinition
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         var uiOp : UI!ui::data::OperationType;
         var relation : ESM!esm::structure::RelationFeature;
-        if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation)) {
+        if (s.eContainer.isKindOf(ESM!esm::ui::TableOperation) and s.eContainer.eContainer.isKindOf(ESM!esm::ui::ReferenceField)) {
             relation = s.eContainer.eContainer.relationFeature.getMember();
             uiOp = op.mapOperationType(relation.target.equivalent("ClassType"), s, "OperationOutputPageDefinition TABULAR");
         } else {
