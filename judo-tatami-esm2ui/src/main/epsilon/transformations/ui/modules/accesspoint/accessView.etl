@@ -31,7 +31,7 @@ rule AccessViewPageDefinition
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");
-	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
+	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
