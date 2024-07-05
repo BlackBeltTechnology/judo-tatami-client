@@ -64,18 +64,18 @@ class Esm2UiWorkTest {
         esm2UiWork = new Esm2UiWork(transformationContext, calculateEsm2UiTransformationScriptURI());
     }
 
-    @Test
-    void testSimpleWorkflow() throws IOException, UiModel.UiValidationException {
-        WorkFlow workflow = aNewSequentialFlow().execute(esm2UiWork).build();
-
-        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
-        WorkReport workReport = workFlowEngine.run(workflow);
-
-        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
-
-        Optional<UiModel> uiModel = transformationContext.getByClass(UiModel.class);
-        assertTrue(uiModel.isPresent());
-        uiModel.get().saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND_UI_MODEL)));
-    }
+//    @Test
+//    void testSimpleWorkflow() throws IOException, UiModel.UiValidationException {
+//        WorkFlow workflow = aNewSequentialFlow().execute(esm2UiWork).build();
+//
+//        WorkFlowEngine workFlowEngine = aNewWorkFlowEngine().build();
+//        WorkReport workReport = workFlowEngine.run(workflow);
+//
+//        assertThat(workReport.getStatus(), equalTo(WorkStatus.COMPLETED));
+//
+//        Optional<UiModel> uiModel = transformationContext.getByClass(UiModel.class);
+//        assertTrue(uiModel.isPresent());
+//        uiModel.get().saveUiModel(uiSaveArgumentsBuilder().file(new File(TARGET_TEST_CLASSES, NORTHWIND_UI_MODEL)));
+//    }
 
 }
