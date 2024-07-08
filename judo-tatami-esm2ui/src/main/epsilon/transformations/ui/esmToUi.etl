@@ -51,6 +51,7 @@ import "modules/ui/operationForm.etl";
 import "modules/ui/operationFormInput.etl";
 import "modules/ui/operationFormOutput.etl";
 import "modules/ui/operationFormTableRow.etl";
+import "modules/ui/operationFormTableTableOperationCall.etl";
 import "modules/ui/operationFormTableBulkOperationCall.etl";
 import "modules/ui/operationFormCallOperationSelector.etl";
 import "modules/ui/operationFormConfirmation.etl";

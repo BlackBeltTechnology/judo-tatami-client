@@ -33,7 +33,7 @@ rule RelationFeatureView
 	    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"));
-	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"));    		        
+	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
     		t.actions.add(operationCallAction);
         }
 
