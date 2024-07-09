@@ -229,14 +229,12 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
         Access access2 = newAccessBuilder().withName("e2")
                 .withTarget(e2)
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access2, access3).build();
@@ -394,17 +392,17 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .build();
 
         Operation mappedOperation = newOperationBuilder().withName("op1")
-                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op1")
                 .build();
         Operation mappedDeletableUpdatableOperation = newOperationBuilder().withName("op2")
-                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withDeleteable(true).withLower(0).withUpper(1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op2")
                 .build();
         Operation unmappedOperation = newOperationBuilder().withName("op3")
-                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).withTargetDefinedCRUD(true).build())
+                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).build())
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("op3")
                 .build();
@@ -445,7 +443,6 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .withTarget(e1)
                 .withLower(0)
                 .withUpper(-1)
-                .withTargetDefinedCRUD(true)
                 .build();
 
         useActorType(actor).withAccesses(access1).build();
@@ -585,7 +582,6 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()

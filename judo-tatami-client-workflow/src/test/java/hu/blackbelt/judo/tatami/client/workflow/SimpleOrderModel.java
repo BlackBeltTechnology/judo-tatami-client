@@ -586,7 +586,6 @@ public class SimpleOrderModel {
 
                 TabularReferenceField tabular = newTabularReferenceFieldBuilder().withName(r.getName())
                         .withLabel(r.getName().toUpperCase()).withRelationFeature(r).withCol(12)
-                        .withTargetDefinedTabular(false)
                         .build();
                 TransferObjectType target = (TransferObjectType) (r.getTarget());
 
