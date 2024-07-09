@@ -35,8 +35,8 @@ rule AccessViewPageDefinition
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), false));
-        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.equivalent("Access")));        	
+          t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableAndRowActions(id, s.equivalent("Access")));
         }
 
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard") and s.upper <> -1;
