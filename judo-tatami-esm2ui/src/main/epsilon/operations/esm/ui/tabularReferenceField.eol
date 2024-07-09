@@ -236,18 +236,18 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 	return actionsToAdd;
 }
 
-operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRowActions(ownerDataElement : UI!ui::data::DataElement) : List {
+operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableAndRowActions(discriminator : String, ownerDataElement : UI!ui::data::DataElement) : List {
 	var actionsToAdd = new List();
 	
 	var relation = self.relationFeature.getMember();
 	if (not self.isButton() and relation.upper == -1 and relation.target.isViewDefined()) {
-		var discriminatorId = self.getDiscriminator();
-
-        for (tableOperation in self.rowOperations) {
-            var operationForm = tableOperation.operationForm;
-            var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminatorId);
+	    // Actions must always point to the same ActionDefinition, therefore we should be using `tabularDiscriminatorId` for ActionDefinitions
+	    var tabularDiscriminatorId = self.getDiscriminator();
+        for (rowOperation in self.rowOperations) {
+            var operationForm = rowOperation.operationForm;
+            var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminator);
 	    	
-            operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
+            operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(tabularDiscriminatorId);
             operationCallAction.actionDefinition.isContainedRelationAction = true;
             operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
@@ -260,8 +260,8 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
             var operationForm = tableOperation.operationForm;
 
             if (tableOperation.isBulk) {
-                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminatorId);
-                operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId);
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", discriminator);
+                operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", tabularDiscriminatorId);
                 operationCallAction.actionDefinition.targetType = relation.target.equivalent("ClassType");
                 operationCallAction.actionDefinition.isContainedRelationAction = true;
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
@@ -269,8 +269,8 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableRow
                 operationCallAction.name += "::" + relation.name;
                 actionsToAdd.add(operationCallAction);
             } else {
-                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminatorId);
-                operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
+                var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminator);
+                operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(tabularDiscriminatorId);
                 operationCallAction.actionDefinition.isContainedRelationAction = false;
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
