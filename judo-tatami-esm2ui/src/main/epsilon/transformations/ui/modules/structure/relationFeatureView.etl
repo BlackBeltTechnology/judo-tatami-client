@@ -38,8 +38,8 @@ rule RelationFeatureView
         }
 
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
-        	t.actions.addAll(tabularReferenceField.calculateActions(id, s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
-        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableRowActions(s.eContainer.equivalent("ClassType")));
+          t.actions.addAll(tabularReferenceField.calculateActions(id, s.mapRelationType(s.eContainer.equivalent("ClassType")), false));
+        	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableAndRowActions(id, s.eContainer.equivalent("ClassType")));
         }
 
         log.debug("Created RelationFeatureView [" + t.name + "]");	    
