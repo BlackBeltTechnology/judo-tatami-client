@@ -1,95 +1,18 @@
 import "visualElement.etl";
 import "../ui/tabular.etl";
 
+
+
 @lazy
-rule TabularReferenceFieldTargetDefinedLinkIcon
+rule TabularReferenceFieldLinkIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
         guard: s.hasIcon()
 	    	t.iconName = s.iconName;
 	    	t.name = s.name.anchor("Icon");
-	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLinkIcon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkIcon");
 }
 
-@greedy
-rule TabularReferenceFieldTargetDefinedLink
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Link {
-		guard: s.getTransferObjectType().isGenerated()
-				and s.isAvailable()
-				and not s.isButton() 
-				and s.targetDefinedTabular
-				and s.relationFeature.getMember().upper == 1
-		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLink";
-	    t.setId(id);
-     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
-	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.relationName = relation.name;
-
-    	t.col = applicationColumns.asReal();
-    	t.label = s.label;
-    	t.sourceId = s.getID();
-
-	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", id);
-	        t.parts.add(col);
-	    }
-
-	    for (dataFeature in s.additionalMaskFeatures) {
-          var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
-          t.additionalMaskAttributes.add(attributeType);
-      }
-
-	    if (s.selectorRowsPerPage.isDefined()) {
-          t.selectorRowsPerPage = s.selectorRowsPerPage;
-      } else if (relation.target.table.selectorRowsPerPage.isDefined()) {
-          t.selectorRowsPerPage = relation.target.table.selectorRowsPerPage; // fallback
-      } else if (relation.target.table.rowsPerPage.isDefined()) {
-          t.selectorRowsPerPage = relation.target.table.rowsPerPage; // fallback
-      }
-
-      if (s.autoCompleteRows.isDefined()) {
-          t.autoCompleteRows = s.autoCompleteRows;
-      } else if (t.selectorRowsPerPage.isDefined()) {
-          t.autoCompleteRows = t.selectorRowsPerPage; // fallback
-      }
-
-        t.setVisualProperties(s);
-    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
-	    
-	  
-		s.eContainer.uiContainer().children.add(t);        
-
-    	t.name = s.name; // s.fqName() + "::table::link";
-    	
-    	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");
-
-		t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
-		t.autocompleteSetActionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition");
-
-        if (relation.isRefreshSupported() and relation.relationKind == ESM!esm::structure::RelationKind#ASSOCIATION) {
-            t.refreshActionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition");
-        }
-
-        if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
-            t.isEager = true;
-        }
-    	
-    	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
-    	
-        log.debug("TabularReferenceFieldTargetDefinedLink: " + t.name);        	
-}
-
-@lazy
-@greedy
-rule TabularReferenceFieldTargetDefinedLinkIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-    	guard: s.hasIcon()
-    	t.iconName = s.iconName;
-    	t.name = s.name.anchor("Icon");
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedLinkIcon");
-}
 
 @greedy
 rule TabularReferenceFieldRelationDefinedLink
@@ -99,7 +22,6 @@ rule TabularReferenceFieldRelationDefinedLink
 		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton() 
-				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == 1
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedLink";
@@ -130,7 +52,7 @@ rule TabularReferenceFieldRelationDefinedLink
       }
 
         t.setVisualProperties(s);
-	    t.icon = s.equivalent("TabularReferenceFieldTargetDefinedLinkIcon");
+	    t.icon = s.equivalent("TabularReferenceFieldLinkIcon");
 
     	t.name = s.name; //s.fqName() + "::table::link";
     	t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkButtonGroup");

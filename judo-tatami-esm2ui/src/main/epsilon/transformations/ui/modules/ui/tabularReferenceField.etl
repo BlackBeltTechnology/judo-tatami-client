@@ -18,8 +18,7 @@ rule TabularReferenceFieldEmpty
     to t: UI!ui::Text {
 		guard: s.getTransferObjectType().isGenerated()
 				and not s.isButton() 
-				and ((not s.targetDefinedTabular and s.columns.select(c | not c.isQueryComponent()).size() == 0)
-						or (s.targetDefinedTabular and s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent()).size() == 0))
+				and s.columns.select(c | not c.isQueryComponent()).size() == 0
 
 
 		s.eContainer.uiContainer().children.add(t);        
