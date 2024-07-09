@@ -56,7 +56,7 @@ rule OperationFormTableRowCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::ParameterlessCallOperationActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableRowCallActionDefinition");
-    	t.name = s.fqName();
+    	t.name = s.fqName() + "::RowOperation";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         var uiOp : UI!ui::data::OperationType;

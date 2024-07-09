@@ -47,7 +47,7 @@ rule OperationFormTableNonBulkCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::ParameterlessCallOperationActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableNonBulkCallActionDefinition");
-    	t.name = s.fqName();
+    	t.name = s.fqName() + "::TableOperation";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
     	var targetClass = s.getTransferObjectType().equivalent("ClassType");
         t.`operation` = op.mapOperationType(targetClass, s);
