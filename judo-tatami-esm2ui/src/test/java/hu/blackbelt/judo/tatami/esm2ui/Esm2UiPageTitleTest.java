@@ -106,7 +106,6 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access).build();
@@ -208,7 +207,6 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access).build();
@@ -312,7 +310,6 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access).build();

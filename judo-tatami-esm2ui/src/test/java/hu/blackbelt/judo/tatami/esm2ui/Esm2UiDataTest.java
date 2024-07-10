@@ -151,7 +151,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         Access access2 = newAccessBuilder().withName("t3")
@@ -159,7 +158,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
@@ -353,7 +351,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         Access access2 = newAccessBuilder().withName("t3")
@@ -361,7 +358,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access1, access2).build();
@@ -501,7 +497,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access2).build();
@@ -674,14 +669,12 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
         Access access2 = newAccessBuilder().withName("e2")
                 .withTarget(e2)
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access2, access3).build();
@@ -871,7 +864,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         Access access2 = newAccessBuilder().withName("t3")
@@ -879,7 +871,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         Access access3 = newAccessBuilder().withName("e4")
@@ -887,7 +878,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access1, access2, access3).build();
@@ -1027,7 +1017,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true).withUpdateable(true).withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
         useActorType(actor).withAccesses(access1).build();
         Access access2 = newAccessBuilder().withName("e1")
@@ -1035,7 +1024,6 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true).withUpdateable(true).withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
         useActorType(actor2).withAccesses(access2).build();
 
@@ -1316,21 +1304,18 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
         Access access2 = newAccessBuilder().withName("e1s")
                 .withTarget(e1child)
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
         Access access3 = newAccessBuilder().withName("query_e1s")
                 .withTarget(e1child)
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .withIsQuery(true)
                 .withInput(e1child)
                 .build();

@@ -139,7 +139,6 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
         
         Access access2 = newAccessBuilder().withName("e2")
@@ -147,7 +146,6 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access1, access2).build();
@@ -156,7 +154,6 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withName("TestTable")
                 .withLabel("E2s Table")
                 .withSmallTable(true)
-                .withTargetDefinedTabular(false)
                 .withRowsPerPage(25)
                 .withSelectorRowsPerPage(10)
                 .withRelationFeature(relation)

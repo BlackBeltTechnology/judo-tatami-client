@@ -197,7 +197,6 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .withUpper(1)
                 .withAppliedAnnotations(dashboardAnnotation)
                 .withCreateable(true).withUpdateable(false).withDeleteable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
         useActorType(actor).withAccesses(exposedRelationForEntity2).build();
 

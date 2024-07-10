@@ -2,90 +2,13 @@ import "visualElement.etl";
 import "../ui/tabular.etl";
 
 @lazy
-rule TabularReferenceFieldTargetDefinedTableIcon
+rule TabularReferenceFieldTableIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
         guard: s.hasIcon()
 	    	t.iconName = s.iconName;
 	    	t.name = s.name.anchor("Icon");
-	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTableIcon");
-}
-
-@greedy
-rule TabularReferenceFieldTargetDefinedTable
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Table {
-		guard: s.getTransferObjectType().isGenerated()
-				and s.isAvailable()
-				and not s.isButton() 
-				and s.targetDefinedTabular
-				and s.relationFeature.getMember().upper == -1
-
-		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTable";
-	    t.setId(id);
-     	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
-	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-	    t.relationName = relation.name;
-
-    	t.col = applicationColumns.asReal();
-    	t.label = s.label;
-    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
-    	t.sourceId = s.getID();
-
-		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
-			t.isEager = true;
-		}
-
-	    for (column in relation.target.table.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", id);
-	        t.columns.add(col);
-	        if (col.attributeType.isFilterable) {
-	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
-	        }
-	    }
-
-	    for (dataFeature in s.additionalMaskFeatures) {
-          var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
-          t.additionalMaskAttributes.add(attributeType);
-      }
-
-      if (s.countRows.isDefined()) {
-          t.showTotalCount = s.countRows;
-      }
-
-      if (s.crudOperationsDisplayed.isDefined()) {
-          t.crudOperationsDisplayed = s.crudOperationsDisplayed;
-      }
-      if (s.transferOperationsDisplayed.isDefined()) {
-          t.transferOperationsDisplayed = s.transferOperationsDisplayed;
-      }
-
-    	t.setVisualProperties(s);
-     	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
-
-      s.eContainer.uiContainer().children.add(t);
-
-    	t.name = s.name;
-	    if (s.smallTable) {
-	        t.isSmallTable = true;
-	    }
-
-    	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
-    	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
-
-		t.disabled = not (t.dataElement.memberType == UI!ui::data::MemberType#STORED and t.dataElement.relationKind == UI!ui::data::RelationKind#AGGREGATION);
-
-        log.debug("TabularReferenceFieldTargetDefinedTable: " + t.name);
-}
-
-@lazy
-rule TabularReferenceFieldTargetDefinedTableIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-    	guard: s.hasIcon()
-    	t.iconName = s.iconName;
-    	t.name = s.name.anchor("Icon");
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTargetDefinedTableIcon");
+	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableIcon");
 }
 
 @greedy
@@ -96,7 +19,6 @@ rule TabularReferenceFieldRelationDefinedTable
 		guard: s.getTransferObjectType().isGenerated()
 				and s.isAvailable()
 				and not s.isButton()
-				and not s.targetDefinedTabular
 				and s.relationFeature.getMember().upper == -1
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldRelationDefinedTable";
@@ -134,7 +56,7 @@ rule TabularReferenceFieldRelationDefinedTable
       }
 
         t.setVisualProperties(s);
-    	t.icon = s.equivalent("TabularReferenceFieldTargetDefinedTableIcon");
+    	t.icon = s.equivalent("TabularReferenceFieldTableIcon");
 
       s.eContainer.uiContainer().children.add(t);
 

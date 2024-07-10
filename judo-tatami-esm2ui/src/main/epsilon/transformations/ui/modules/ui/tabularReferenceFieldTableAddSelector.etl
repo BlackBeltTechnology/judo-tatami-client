@@ -281,21 +281,11 @@ rule TabularReferenceFieldTableAddSelectorTable
         t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.tableActionButtonGroup = s.equivalent("TabularReferenceFieldTableAddSelectorTableButtonGroup");
 
-        if (s.targetDefinedTabular) {
-            for (column in s.relationFeature.getMember().target.table.columns.select(c | not c.isQueryComponent())) {
-                var col = column.equivalentDiscriminated("TableColumn", id);
-                t.columns.add(col);
-                if (col.attributeType.isFilterable) {
-                    t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
-                }
-            }
-        } else {
-            for (column in s.columns.select(c | not c.isQueryComponent())) {
-                var col = column.equivalentDiscriminated("TableColumn", id);
-                t.columns.add(col);
-                if (col.attributeType.isFilterable) {
-                    t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
-                }
+        for (column in s.columns.select(c | not c.isQueryComponent())) {
+            var col = column.equivalentDiscriminated("TableColumn", id);
+            t.columns.add(col);
+            if (col.attributeType.isFilterable) {
+                t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
             }
         }
 

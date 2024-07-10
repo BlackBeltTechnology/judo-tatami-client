@@ -90,7 +90,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .build();
         useEntityType(e2).withMappedEntity(e2).build();
 
-        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s").withTargetDefinedCRUD(false)
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder().withName("e2s")
                 .withCreateable(false).withUpdateable(false).withDeleteable(false).withTarget(e2).withUpper(-1)
                 .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
 
@@ -103,19 +103,18 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .build();
         useEntityType(e3).withMappedEntity(e3).build();
 
-        OneWayRelationMember relation2 = newOneWayRelationMemberBuilder().withName("e3s").withTargetDefinedCRUD(false)
+        OneWayRelationMember relation2 = newOneWayRelationMemberBuilder().withName("e3s")
                 .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(-1)
                 .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
-        OneWayRelationMember relation3 = newOneWayRelationMemberBuilder().withName("e3s_single").withTargetDefinedCRUD(false)
+        OneWayRelationMember relation3 = newOneWayRelationMemberBuilder().withName("e3s_single")
                 .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(1)
                 .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
 
-        OneWayRelationMember relation4 = newOneWayRelationMemberBuilder().withName("e3sContainment").withTargetDefinedCRUD(false)
+        OneWayRelationMember relation4 = newOneWayRelationMemberBuilder().withName("e3sContainment")
                 .withCreateable(true).withUpdateable(true).withDeleteable(true).withTarget(e3).withUpper(-1)
                 .withRelationKind(RelationKind.COMPOSITION).withMemberType(MemberType.STORED).build();
         OneWayRelationMember relation5 = newOneWayRelationMemberBuilder()
                 .withName("e3s_singleContainment")
-                .withTargetDefinedCRUD(false)
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
@@ -124,7 +123,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withRelationKind(RelationKind.COMPOSITION)
                 .withMemberType(MemberType.STORED)
                 .build();
-        OneWayRelationMember relation6 = newOneWayRelationMemberBuilder().withName("e3s_lazy_assoc").withTargetDefinedCRUD(false)
+        OneWayRelationMember relation6 = newOneWayRelationMemberBuilder().withName("e3s_lazy_assoc")
                 .withCreateable(false).withUpdateable(false).withDeleteable(false).withTarget(e3).withUpper(-1)
                 .withRelationKind(RelationKind.ASSOCIATION).withMemberType(MemberType.STORED).build();
 
@@ -137,7 +136,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .withExportable(true)
                 .build();
 
@@ -154,7 +152,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .filter(c -> c.getName().equals("e3s_lazy_assoc"))
                 .forEach(t -> {
                     t.setRepresentationComponent("table");
-                    t.setTargetDefinedTabular(false);
                 });
 
         transform();
@@ -434,7 +431,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withTarget(outputType)
                 .withLower(0)
                 .withUpper(1)
-                .withTargetDefinedCRUD(true)
                 .build();
 
         Operation operation1 = newOperationBuilder().withName("op1")
@@ -599,14 +595,12 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
         Access access2 = newAccessBuilder().withName("e2")
                 .withTarget(e2)
                 .withLower(0)
                 .withUpper(-1)
                 .withCreateable(false)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         useActorType(actor).withAccesses(access2, access3, access6).build();
@@ -848,7 +842,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         Access access2 = newAccessBuilder().withName("t3")
@@ -858,7 +851,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .build();
 
         OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
@@ -879,7 +871,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .withExportable(true)
                 .build();
         OneWayRelationMember relation3 = newOneWayRelationMemberBuilder()
@@ -892,7 +883,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .withBinding(relation2)
                 .build();
         OneWayRelationMember relation4 = newOneWayRelationMemberBuilder()
@@ -905,7 +895,6 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                 .withCreateable(true)
                 .withUpdateable(true)
                 .withDeleteable(true)
-                .withTargetDefinedCRUD(false)
                 .withGetterExpression("self.mapped!head()")
                 .build();
         useEntityType(e1).withRelations(relation2).build();
