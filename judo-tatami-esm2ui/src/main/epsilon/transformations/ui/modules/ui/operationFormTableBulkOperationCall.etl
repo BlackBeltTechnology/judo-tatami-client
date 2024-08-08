@@ -20,7 +20,6 @@ rule OperationFormTableBulkCallOperationButton
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
-	    t.label = op.name;
 	    t.buttonStyle = "text";
 
         log.debug("OperationFormTableBulkCallOperationButton: " + t.name);
@@ -62,7 +61,6 @@ rule OperationFormTableBulkCallButton
     	t.icon = s.equivalent("OperationFormTableBulkCallButtonIcon");
  		t.name = s.fqName() + "::OperationFormTableBulkCallButton";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
-	    t.label = op.name;
 	    t.buttonStyle = "contained";
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         log.debug("OperationFormTableBulkCallButton: " + t.name);            
