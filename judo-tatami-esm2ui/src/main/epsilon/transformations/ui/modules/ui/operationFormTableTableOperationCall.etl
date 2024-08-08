@@ -77,7 +77,6 @@ rule OperationFormTableNonBulkCallOperationButton
 
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
-	    t.label = op.name;
 	    t.buttonStyle = "text";
 
         log.debug("OperationFormTableNonBulkCallOperationButton: " + t.name);
