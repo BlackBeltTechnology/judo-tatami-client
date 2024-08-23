@@ -8,6 +8,9 @@ rule TableColumn
         t.row = 1d;
         t.format = "%s";
         t.label = s.getUiLabel();
+        if (s.hasIcon()) {
+            t.icon = s.equivalent("TableColumnIcon");
+        }
         if (s.customImplementation.isDefined()) {
             t.customImplementation = s.customImplementation;
         }
@@ -34,4 +37,14 @@ rule TableColumnFilter
         t.name = s.name.anchor("Filter");
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
         t.label = s.getUiLabel();
+}
+
+@lazy
+@greedy
+rule TableColumnIcon
+    transform s: ESM!esm::ui::DataColumn
+    to t: UI!ui::Icon {
+        t.iconName = s.iconName;
+        t.name = s.name.anchor("Icon");
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TableColumnIcon");
 }
