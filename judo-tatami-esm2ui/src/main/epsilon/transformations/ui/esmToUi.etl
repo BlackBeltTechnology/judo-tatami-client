@@ -58,7 +58,6 @@ import "modules/ui/operationFormConfirmation.etl";
 
 import "modules/ui/visualElement.etl";
 import "modules/ui/tabular.etl";
-import "modules/ui/tabularReferenceField.etl";
 import "modules/ui/tabularReferenceFieldButton.etl";
 import "modules/ui/tabularReferenceFieldTable.etl";
 import "modules/ui/tabularReferenceFieldTableAddSelector.etl";
