@@ -162,6 +162,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withCheckboxSelection(hu.blackbelt.judo.meta.esm.ui.CheckboxSelection.DISABLED)
                 .withCrudOperationsDisplayed(3)
                 .withTransferOperationsDisplayed(3)
+                .withRepresentationComponent("tag")
                 .withColumns(
                         newDataColumnBuilder()
                                 .withSort(ColumnSort.DESC)
@@ -237,6 +238,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(table1.getTableActionButtonGroup().getButtons().stream().anyMatch(b -> b.getActionDefinition().getIsExportAction()));
         assertTrue(table1.getRelationType().getIsExportable());
         assertEquals(1, table1.getAdditionalMaskAttributes().size());
+        assertEquals(TableRepresentation.TAG, table1.getRepresentationComponent());
         assertTrue(table1.isShowTotalCount());
         assertEquals(CheckboxSelection.DISABLED, table1.getCheckboxSelection());
         assertEquals(emailAttribute.getName(), table1.getAdditionalMaskAttributes().get(0).getName());

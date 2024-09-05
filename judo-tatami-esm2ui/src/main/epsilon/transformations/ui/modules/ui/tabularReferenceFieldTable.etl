@@ -30,6 +30,10 @@ rule TabularReferenceFieldRelationDefinedTable
 
 		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
+
+			if (s.representationComponent == "tag") {
+                t.representationComponent = UI!ui::TableRepresentation#TAG;
+            }
 		}
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
