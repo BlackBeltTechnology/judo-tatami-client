@@ -135,11 +135,13 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertTrue(viewPage.isPresent());
         assertTrue(dashboardPage.isPresent());
 
+        Table table = (Table) tablePage.get().getContainer().getTables().get(0);
+
         assertNull(tablePage.get().getLabel());
         assertNull(createPage.get().getLabel());
         assertNull(viewPage.get().getLabel());
         assertEquals("Dashboard", dashboardPage.get().getContainer().getLabel());
-
+        assertEquals(TableRepresentation.TABLE, table.getRepresentationComponent());
     }
 
     @Test

@@ -30,6 +30,10 @@ rule TabularReferenceFieldRelationDefinedTable
 
 		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
+
+			if (s.representationComponent == "tag") {
+                t.representationComponent = UI!ui::TableRepresentation#TAG;
+            }
 		}
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
@@ -64,6 +68,11 @@ rule TabularReferenceFieldRelationDefinedTable
 	    if (s.smallTable) {
 	        t.isSmallTable = true;
 	    }
+
+	    if (s.representationComponent == "tag") {
+            t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceTableAutocompleteRangeActionDefinition");
+            t.autocompleteAddActionDefinition = s.equivalent("TabularReferenceTableAutocompleteAddActionDefinition");
+        }
 
     	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
     	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
@@ -699,4 +708,49 @@ rule TabularReferenceTableRowRemoveAction
  		t.name = s.fqName() + "::TabularReferenceTableRowRemoveAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
         log.debug("TabularReferenceTableRowRemoveAction: " + t.name);    
+}
+
+@lazy
+rule TabularReferenceTableAutocompleteRangeActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteRangeActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteRangeActionDefinition");
+ 		t.name = s.fqName() + "::Autocomplete";
+ 		t.isContainedRelationAction = true;
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableAutocompleteRangeActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableAutocompleteAddActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteAddActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteAddActionDefinition");
+ 		t.name = s.fqName() + "::AutocompleteAdd";
+ 		t.isContainedRelationAction = true;
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableAutocompleteAddActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableAutocompleteRangeAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableAutocompleteRangeAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteRangeActionDefinition");
+        log.debug("TabularReferenceTableAutocompleteRangeAction: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableAutocompleteAddAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+ 		t.name = s.fqName() + "::TabularReferenceTableAutocompleteAddAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteAddActionDefinition");
+        log.debug("TabularReferenceTableAutocompleteAddAction: " + t.name);
 }
