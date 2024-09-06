@@ -156,7 +156,7 @@ rule OperationFormCallAction
 rule OperationFormPostCallAccessNavigation
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::data::AccessBasedNavigation {
-		guard: s.postCallAccessNavigation.isDefined()
+		guard: actorType.getOperations().includes(s.getOperationReference().getMember()) and s.postCallAccessNavigation.isDefined()
 
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormPostCallAccessNavigation";
 	    t.setId(id);
