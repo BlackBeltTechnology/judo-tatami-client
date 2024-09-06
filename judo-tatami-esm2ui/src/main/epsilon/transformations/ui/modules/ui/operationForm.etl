@@ -162,10 +162,6 @@ rule OperationFormPostCallAccessNavigation
 	    t.setId(id);
 
 		// We are interested in the table relation because the UI has to filter with the _identifier for an access-valid instance.
-		if(s.postCallAccessNavigation.equivalent("Access").isUndefined()) {
-		    log.info("NOOOOOOOOOOOOOOO " + s.postCallAccessNavigation.getId());
-		}
-
 		t.accessRelation = s.postCallAccessNavigation.equivalent("Access");
 
 		t.pageDefinition = s.postCallAccessNavigation.equivalent("AccessViewPageDefinition");
