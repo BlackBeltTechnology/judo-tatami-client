@@ -243,6 +243,8 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(CheckboxSelection.DISABLED, table1.getCheckboxSelection());
         assertEquals(emailAttribute.getName(), table1.getAdditionalMaskAttributes().get(0).getName());
         assertTrue(table1.getColumns().get(1).isFormatValue());
+        assertNotNull(table1.getAutocompleteAddActionDefinition());
+        assertNotNull(table1.getAutocompleteRangeActionDefinition());
 
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
