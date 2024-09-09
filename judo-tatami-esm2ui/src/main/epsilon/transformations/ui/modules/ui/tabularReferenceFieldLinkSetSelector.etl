@@ -17,8 +17,10 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
         t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterAction"));
         t.actions.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeAction"));
 
+        var dialogSize = s.selectorDialogSize?.asUiDialogSize();
+
         t.openInDialog = true;
-        t.dialogSize = UI!ui::DialogSize#MD;
+        t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorPageDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorPageDefinition [" + t.name + "]");	    
