@@ -31,6 +31,10 @@ rule TabularReferenceFieldRelationDefinedTable
 
 		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
+
+			if (s.representationComponent == "tag") {
+                t.representationComponent = UI!ui::TableRepresentation#TAG;
+            }
 		}
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
@@ -65,6 +69,11 @@ rule TabularReferenceFieldRelationDefinedTable
 	    if (s.smallTable) {
 	        t.isSmallTable = true;
 	    }
+
+	    if (s.representationComponent == "tag") {
+            t.autocompleteRangeActionDefinition = s.equivalent("TabularReferenceTableAutocompleteRangeActionDefinition");
+            t.autocompleteAddActionDefinition = s.equivalent("TabularReferenceTableAutocompleteAddActionDefinition");
+        }
 
     	t.tableActionButtonGroup = s.equivalent("TabularReferenceTableButtonGroup");
     	t.rowActionButtonGroup = s.equivalent("TabularReferenceTableRowButtonGroup");
@@ -193,9 +202,9 @@ rule TabularReferenceTableExportActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::ExportActionDefinition
     extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportActionDefinition");
- 		    t.name = s.fqName() + "::Export";
- 		    t.isContainedRelationAction = true;
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportActionDefinition");
+        t.name = s.fqName() + "::Export";
+        t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableExportActionDefinition: " + t.name);
 }
 
@@ -228,6 +237,7 @@ rule TabularReferenceTableRefreshButton
 rule TabularReferenceTableRefreshAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRefreshAction");
  		t.name = s.fqName() + "::TabularReferenceTableRefreshAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition");
         log.debug("TabularReferenceTableRefreshAction: " + t.name);    
@@ -262,6 +272,7 @@ rule TabularReferenceTableExportButton
 rule TabularReferenceTableExportAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableExportAction");
  		t.name = s.fqName() + "::TabularReferenceTableExportAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableExportActionDefinition");
         log.debug("TabularReferenceTableExportAction: " + t.name);
@@ -309,6 +320,7 @@ rule TabularReferenceTableFilterButton
 rule TabularReferenceTableFilterAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableFilterAction");
  		t.name = s.fqName() + "::TabularReferenceTableFilterAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition");
         log.debug("TabularReferenceTableFilterAction: " + t.name);    
@@ -357,6 +369,7 @@ rule TabularReferenceTableCreateButton
 rule TabularReferenceTableCreateAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateAction");
  		t.name = s.fqName() + "::TabularReferenceTableCreateAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
 		t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
@@ -394,7 +407,7 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenAddSelectorActionDefinition
         extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
         t.name = s.fqName() + "::Add::Open::Selector";
         t.isContainedRelationAction = true;
         t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition");
@@ -406,7 +419,8 @@ rule TabularReferenceTableAddSelectorOpenPageActionDefinition
 rule TabularReferenceTableAddSelectorOpenPageAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
- 		    t.name = s.fqName() + "::TabularReferenceTableAddSelectorOpenPageAction";
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAddSelectorOpenPageAction");
+        t.name = s.fqName() + "::TabularReferenceTableAddSelectorOpenPageAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableAddSelectorOpenPageActionDefinition");
         t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition");        
         log.debug("TabularReferenceTableAddSelectorOpenPageAction: " + t.name);    
@@ -454,6 +468,7 @@ rule TabularReferenceTableClearActionDefinition
 rule TabularReferenceTableClearAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableClearAction");
  		t.name = s.fqName() + "::TabularReferenceTableClearAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition");
         log.debug("TabularReferenceTableClearAction: " + t.name);    
@@ -503,6 +518,7 @@ rule TabularReferenceTableBulkRemoveActionDefinition
 rule TabularReferenceTableBulkRemoveAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkRemoveAction");
  		t.name = s.fqName() + "::TabularReferenceTableBulkRemoveAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition");
         log.debug("TabularReferenceTableBulkRemoveAction: " + t.name);
@@ -551,6 +567,7 @@ rule TabularReferenceTableBulkDeleteActionDefinition
 rule TabularReferenceTableBulkDeleteAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableBulkDeleteAction");
  		t.name = s.fqName() + "::TabularReferenceTableBulkDeleteAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition");
         log.debug("TabularReferenceTableBulkDeleteAction: " + t.name);
@@ -599,6 +616,7 @@ rule TabularReferenceTableRowViewActionDefinition
 rule TabularReferenceTableRowViewAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowViewAction");
  		t.name = s.fqName() + "::TabularReferenceTableRowViewAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition");
         t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView");
@@ -649,6 +667,7 @@ rule TabularReferenceTableRowDeleteActionDefinition
 rule TabularReferenceTableRowDeleteAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowDeleteAction");
  		t.name = s.fqName() + "::TabularReferenceTableRowDeleteAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition");
         log.debug("TabularReferenceTableRowDeleteAction: " + t.name);    
@@ -697,7 +716,55 @@ rule TabularReferenceTableRowRemoveActionDefinition
 rule TabularReferenceTableRowRemoveAction
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableRowRemoveAction");
  		t.name = s.fqName() + "::TabularReferenceTableRowRemoveAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition");
         log.debug("TabularReferenceTableRowRemoveAction: " + t.name);    
+}
+
+@lazy
+rule TabularReferenceTableAutocompleteRangeActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteRangeActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteRangeActionDefinition");
+ 		t.name = s.fqName() + "::Autocomplete";
+ 		t.isContainedRelationAction = true;
+		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableAutocompleteRangeActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableAutocompleteAddActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::AutocompleteAddActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteAddActionDefinition");
+ 		t.name = s.fqName() + "::AutocompleteAdd";
+ 		t.isContainedRelationAction = true;
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceTableAutocompleteAddActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableAutocompleteRangeAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteRangeAction");
+ 		t.name = s.fqName() + "::TabularReferenceTableAutocompleteRangeAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteRangeActionDefinition");
+        log.debug("TabularReferenceTableAutocompleteRangeAction: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableAutocompleteAddAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableAutocompleteAddAction");
+ 		t.name = s.fqName() + "::TabularReferenceTableAutocompleteAddAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteAddActionDefinition");
+        log.debug("TabularReferenceTableAutocompleteAddAction: " + t.name);
 }
