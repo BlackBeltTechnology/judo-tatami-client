@@ -159,6 +159,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withRelationFeature(relation)
                 .withAdditionalMaskFeatures(emailAttribute)
                 .withCountRows(true)
+                .withIsInlineEditable(true)
                 .withCheckboxSelection(hu.blackbelt.judo.meta.esm.ui.CheckboxSelection.DISABLED)
                 .withCrudOperationsDisplayed(3)
                 .withTransferOperationsDisplayed(3)
@@ -230,6 +231,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(3, table1.getCrudOperationsDisplayed());
         assertEquals(3, table1.getTransferOperationsDisplayed());
         assertEquals(25, table1.getRowsPerPage());
+        assertEquals(true, table1.isIsInlineEditable());
         assertEquals(10, table1.getSelectorRowsPerPage());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
         assertEquals(5, table1.getColumns().get(0).getSortPrecedence());
@@ -252,6 +254,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
         assertEquals(32, table2.getRowsPerPage());
+        assertEquals(false, table2.isIsInlineEditable());
         assertEquals(15, table2.getSelectorRowsPerPage());
         assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());

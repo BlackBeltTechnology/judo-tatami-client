@@ -27,6 +27,7 @@ rule TabularReferenceFieldRelationDefinedTable
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
+	    t.isInlineEditable = s.isInlineEditable;
 
 		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
