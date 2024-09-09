@@ -11,13 +11,15 @@ rule RelationFeatureTableSetSelectorPageDefinition
 	    t.actions.add(s.equivalent("RelationFeatureTableSetSelectorSetAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorBackAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableFilterAction"));
-      t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRangeAction"));
+        t.actions.add(s.equivalent("RelationFeatureTableSetSelectorTableRangeAction"));
         if (s.getMember().isCreateSupported() and s.target.isFormDefined()) {
             t.actions.add(s.equivalent("RelationFeatureTableSetSelectorCreateOpenAction"));
         }
 
+        var dialogSize = s.target.table.selectorDialogSize?.asUiDialogSize();
+
     	t.openInDialog = true;
-    	t.dialogSize = UI!ui::DialogSize#MD;
+    	t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorPageDefinition");
         log.debug("RelationFeatureTableSetSelectorPageDefinition [" + t.name + "]");	    
