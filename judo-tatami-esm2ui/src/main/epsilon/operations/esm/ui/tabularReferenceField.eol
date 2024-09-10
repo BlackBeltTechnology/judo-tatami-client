@@ -24,7 +24,6 @@ operation ESM!esm::ui::TabularReferenceField getDiscriminator() : String {
 	return actorType.name + "/(esm/" + self.getId() + ")/TabularReferenceField";
 }
 
-
 operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : String, ownerDataElement : UI!ui::data::DataElement, isForm : Boolean) : List {
 	var actionsToAdd = new List();
 	if (not self.isAvailable()) {

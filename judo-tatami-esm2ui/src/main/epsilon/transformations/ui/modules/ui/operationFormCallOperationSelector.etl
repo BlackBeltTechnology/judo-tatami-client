@@ -30,8 +30,11 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRangeAction"));
 
+        var table = s.getOperationReference().getMember().input.target.table;
+        var dialogSize = table.selectorDialogSize?.asUiDialogSize();
+
     	t.openInDialog = true;
-    	t.dialogSize = UI!ui::DialogSize#MD;
+    	t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
         log.debug("OperationFormMappedInputSelectorCallOperationPageDefinition [" + t.name + "]");

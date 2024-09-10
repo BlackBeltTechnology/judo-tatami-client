@@ -154,6 +154,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withName("TestTable")
                 .withLabel("E2s Table")
                 .withSmallTable(true)
+                .withSelectorDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.LG)
                 .withRowsPerPage(25)
                 .withSelectorRowsPerPage(10)
                 .withRelationFeature(relation)
@@ -212,6 +213,12 @@ public class Esm2UiTableTest extends AbstractModelTest {
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
+
+        final Optional<PageDefinition> e2sAddSelector = application.get().getPages().stream()
+                .filter(p -> p.getName().equals("E1::viewForE1::TestTable::TableAddSelectorPage")).findAny();
+        assertTrue(e2sAddSelector.isPresent());
+
+        assertEquals(DialogSize.LG, e2sAddSelector.get().getDialogSize());
 
         final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
         

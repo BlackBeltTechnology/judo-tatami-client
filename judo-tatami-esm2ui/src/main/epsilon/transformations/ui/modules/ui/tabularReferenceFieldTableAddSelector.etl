@@ -17,8 +17,10 @@ rule TabularReferenceFieldTableAddSelectorPageDefinition
         t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterAction"));
         t.actions.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRangeAction"));
 
+        var dialogSize = s.selectorDialogSize?.asUiDialogSize();
+
         t.openInDialog = true;
-        t.dialogSize = UI!ui::DialogSize#MD;
+        t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorPageDefinition");
         log.debug("TabularReferenceFieldTableAddSelectorPageDefinition [" + t.name + "]");
