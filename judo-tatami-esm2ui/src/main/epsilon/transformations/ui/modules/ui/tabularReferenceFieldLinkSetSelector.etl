@@ -135,15 +135,39 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateOpenAction
         log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenAction: " + t.name);
 }
 
+@lazy
+@greedy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction: " + t.name);
+}
+
 @greedy
 @lazy
 rule TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
- 		    t.name = s.fqName() + "::Table::Create";
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
+        t.name = s.fqName() + "::Table::Create";
         log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::InlineCreateRowActionDefinition
+    extends AbstractVisualElementActionDefinition {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition: " + t.name);
 }
 
 @greedy

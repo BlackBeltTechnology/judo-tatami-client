@@ -135,15 +135,39 @@ rule TabularReferenceFieldTableAddSelectorTableCreateOpenAction
         log.debug("TabularReferenceFieldTableAddSelectorTableCreateOpenAction: " + t.name);
 }
 
+@lazy
+@greedy
+rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction: " + t.name);
+}
+
 @greedy
 @lazy
 rule TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition");
- 		    t.name = s.fqName() + "::Table::Create";
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition");
+        t.name = s.fqName() + "::Table::Create";
         log.debug("TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::InlineCreateRowActionDefinition
+    extends AbstractVisualElementActionDefinition {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition: " + t.name);
 }
 
 @greedy
