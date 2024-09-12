@@ -36,6 +36,7 @@ rule TransferObjectTableTable
  		t.name = s.name;
  		t.dataElement = s.eContainer.equivalent("ClassType");
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
+ 		t.isInlineEditable = s.isInlineEditable;
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);
@@ -329,6 +330,16 @@ rule TransferObjectTableCreateOpenActionDefinition
 }
 
 @lazy
+rule TransferObjectTableInlineCreateRowActionDefinition
+    transform s: ESM!esm::ui::TransferObjectTable
+    to t: UI!ui::InlineCreateRowActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableInlineCreateRowActionDefinition");
+ 		t.name = s.fqName() + "::Inline::Create::Row";
+        log.debug("TransferObjectTableInlineCreateRowActionDefinition: " + t.name);
+}
+
+@lazy
 rule TransferObjectTableCreateButtonIcon
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Icon {
@@ -347,7 +358,11 @@ rule TransferObjectTableCreateButton
     	t.label = "Create";
     	t.buttonStyle = "text";
     	t.icon = s.equivalent("TransferObjectTableCreateButtonIcon");
-    	t.actionDefinition = s.equivalent("TransferObjectTableCreateOpenActionDefinition");
+    	if (s.isInlineEditable) {
+    	    t.actionDefinition = s.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
+    	} else {
+    	    t.actionDefinition = s.equivalent("TransferObjectTableCreateOpenActionDefinition");
+    	}
         log.debug("TransferObjectTableCreateButton: " + t.name);    
 }
 

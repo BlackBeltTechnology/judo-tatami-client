@@ -27,6 +27,7 @@ rule TabularReferenceFieldRelationDefinedTable
      	var relation : ESM!esm::structure::ReferenceTypedElement = s.relationFeature.getMember();
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
+	    t.isInlineEditable = s.isInlineEditable;
 
 		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
 			t.isEager = true;
@@ -340,6 +341,18 @@ rule TabularReferenceTableCreateOpenActionDefinition
 
 @lazy
 @greedy
+rule TabularReferenceTableInlineCreateRowActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::InlineCreateRowActionDefinition
+    extends AbstractVisualElementActionDefinition {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateRowActionDefinition");
+ 		t.name = s.fqName() + "::Inline::Create::Row";
+ 		t.isContainedRelationAction = true;
+        log.debug("TabularReferenceTableInlineCreateRowActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule TabularReferenceTableCreateButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
@@ -359,7 +372,11 @@ rule TabularReferenceTableCreateButton
     	t.label = "Create";
     	t.buttonStyle = "text";
     	t.icon = s.equivalent("TabularReferenceTableCreateButtonIcon");
-    	t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
+    	if (s.isInlineEditable) {
+            t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition");
+        } else {
+            t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
+        }
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
 }
 
@@ -373,6 +390,17 @@ rule TabularReferenceTableCreateAction
         t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
 		t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         log.debug("TabularReferenceTableCreateAction: " + t.name);    
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableInlineCreateRowAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateRowAction");
+ 		t.name = s.fqName() + "::TabularReferenceTableInlineCreateRowAction";
+        t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceTableInlineCreateRowAction: " + t.name);
 }
 
 @lazy
