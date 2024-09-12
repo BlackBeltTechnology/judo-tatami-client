@@ -12,13 +12,17 @@ rule AccessTablePageDefinition
 	    var id = actorType.name + "/(esm/" + s.getId() + ")/AccessTablePageDefinition";
 	    t.setId(id);
 
-      t.actions.add(s.equivalent("AccessTableBackAction"));
+        t.actions.add(s.equivalent("AccessTableBackAction"));
     	t.actions.add(s.equivalent("AccessTableRowViewAction"));
     	t.actions.add(s.equivalent("AccessTableTableFilterAction"));
     	t.actions.add(s.equivalent("AccessTableTableRefreshAction"));
 
     	if (s.isCreateAllowed() and s.target.isFormDefined()) {
-	    	t.actions.add(s.equivalent("AccessTableCreateAction"));
+    	    if (s.target.table.isInlineEditable) {
+    	        t.actions.add(s.equivalent("AccessTableInlineCreateRowAction"));
+    	    } else {
+    	        t.actions.add(s.equivalent("AccessTableCreateAction"));
+    	    }
     	}
     	if (s.isDeleteAllowed()) {
 	    	t.actions.add(s.equivalent("AccessTableRowDeleteAction"));
@@ -99,6 +103,18 @@ rule AccessTableCreateAction
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
 		t.targetPageDefinition = s.equivalent("AccessFormPageDefinition");
         log.debug("AccessTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule AccessTableInlineCreateRowAction
+    transform s: ESM!esm::accesspoint::Access
+    to t: UI!ui::Action {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AccessTableInlineCreateRowAction");
+ 		t.name = s.fqName() + "::Inline::Create::Row";
+        t.ownerDataElement = s.equivalent("Access");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
+        log.debug("AccessTableInlineCreateRowAction: " + t.name);
 }
 
 @lazy

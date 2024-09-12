@@ -254,6 +254,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(table1.getColumns().get(1).isFormatValue());
         assertNotNull(table1.getAutocompleteAddActionDefinition());
         assertNotNull(table1.getAutocompleteRangeActionDefinition());
+        assertNotNull(table1.getTableActionButtonGroup().getButtons().stream().map(Button::getActionDefinition).filter(ActionDefinition::getIsInlineCreateRowAction).findFirst());
 
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
