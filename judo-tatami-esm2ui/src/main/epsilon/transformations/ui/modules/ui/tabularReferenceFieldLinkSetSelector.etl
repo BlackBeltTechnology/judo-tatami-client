@@ -142,6 +142,7 @@ rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction
     to t: UI!ui::Action {
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction");
         t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction: " + t.name);
 }
@@ -165,6 +166,7 @@ rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition
     extends AbstractVisualElementActionDefinition {
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
         t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition: " + t.name);
 }
 

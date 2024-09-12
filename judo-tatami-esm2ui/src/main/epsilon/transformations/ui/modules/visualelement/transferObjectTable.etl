@@ -336,6 +336,7 @@ rule TransferObjectTableInlineCreateRowActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableInlineCreateRowActionDefinition");
  		t.name = s.fqName() + "::Inline::Create::Row";
+ 		t.targetType = s.eContainer.equivalent("ClassType");
         log.debug("TransferObjectTableInlineCreateRowActionDefinition: " + t.name);
 }
 

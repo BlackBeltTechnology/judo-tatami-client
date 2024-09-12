@@ -147,6 +147,11 @@ rule RelationFeatureTableInlineCreateRowAction
         t.name = s.fqName() + "::Inline::Create::Row";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
+        if (s.staticCreateAccess.isDefined()) {
+            t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
+        } else {
+            t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        }
         log.debug("RelationFeatureTableInlineCreateRowAction: " + t.name);
 }
 

@@ -105,6 +105,11 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
                     var inlineCreateRowAction = self.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction");
                     inlineCreateRowAction.targetDataElement = targetDataElement;
                     inlineCreateRowAction.ownerDataElement = ownerDataElement;
+                    if (relation.staticCreateAccess.isDefined()) {
+                        inlineCreateRowAction.targetPageDefinition = relation.staticCreateAccess.equivalent("AccessFormPageDefinition");
+                    } else {
+                        inlineCreateRowAction.targetPageDefinition = relation.equivalent("RelationFeatureForm");
+                    }
                     setterPage.actions.add(inlineCreateRowAction);
                 } else {
                     var createOpenAction = self.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateOpenAction");
@@ -169,7 +174,12 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
                 var tabularReferenceTableInlineCreateRowAction = self.equivalentDiscriminated("TabularReferenceTableInlineCreateRowAction", discriminator);
                 tabularReferenceTableInlineCreateRowAction.targetDataElement = targetDataElement;
                 tabularReferenceTableInlineCreateRowAction.ownerDataElement = ownerDataElement;
-                setterPage.actions.add(tabularReferenceTableInlineCreateRowAction);
+                if (relation.staticCreateAccess.isDefined()) {
+                    tabularReferenceTableInlineCreateRowAction.targetPageDefinition = relation.staticCreateAccess.equivalent("AccessFormPageDefinition");
+                } else {
+                    tabularReferenceTableInlineCreateRowAction.targetPageDefinition = relation.equivalent("RelationFeatureForm");
+                }
+                actionsToAdd.add(tabularReferenceTableInlineCreateRowAction);
             } else {
                 var tabularReferenceTableCreateAction = self.equivalentDiscriminated("TabularReferenceTableCreateAction", discriminator);
                 tabularReferenceTableCreateAction.targetDataElement = targetDataElement;
@@ -207,6 +217,11 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			        var inlineCreateRowAction = self.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction");
                     inlineCreateRowAction.targetDataElement = targetDataElement;
                     inlineCreateRowAction.ownerDataElement = ownerDataElement;
+                    if (relation.staticCreateAccess.isDefined()) {
+                      inlineCreateRowAction.targetPageDefinition = relation.staticCreateAccess.equivalent("AccessFormPageDefinition");
+                    } else {
+                      inlineCreateRowAction.targetPageDefinition = relation.equivalent("RelationFeatureForm");
+                    }
                     setterPage.actions.add(inlineCreateRowAction);
 			    } else {
                     var createOpenAction = self.equivalent("TabularReferenceFieldTableAddSelectorTableCreateOpenAction");

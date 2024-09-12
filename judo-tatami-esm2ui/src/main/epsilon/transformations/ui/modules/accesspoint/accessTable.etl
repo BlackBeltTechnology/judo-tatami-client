@@ -114,6 +114,7 @@ rule AccessTableInlineCreateRowAction
  		t.name = s.fqName() + "::Inline::Create::Row";
         t.ownerDataElement = s.equivalent("Access");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
+        t.targetPageDefinition = s.equivalent("AccessFormPageDefinition");
         log.debug("AccessTableInlineCreateRowAction: " + t.name);
 }
 

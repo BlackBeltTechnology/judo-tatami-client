@@ -142,6 +142,7 @@ rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction
     to t: UI!ui::Action {
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction");
         t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         t.actionDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
         log.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction: " + t.name);
 }
@@ -165,6 +166,7 @@ rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition
     extends AbstractVisualElementActionDefinition {
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
         t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
         log.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition: " + t.name);
 }
 

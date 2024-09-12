@@ -347,6 +347,7 @@ rule TabularReferenceTableInlineCreateRowActionDefinition
     extends AbstractVisualElementActionDefinition {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateRowActionDefinition");
  		t.name = s.fqName() + "::Inline::Create::Row";
+ 		t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
  		t.isContainedRelationAction = true;
         log.debug("TabularReferenceTableInlineCreateRowActionDefinition: " + t.name);
 }
@@ -400,6 +401,7 @@ rule TabularReferenceTableInlineCreateRowAction
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateRowAction");
  		t.name = s.fqName() + "::TabularReferenceTableInlineCreateRowAction";
         t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition");
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
         log.debug("TabularReferenceTableInlineCreateRowAction: " + t.name);
 }
 
