@@ -26,7 +26,11 @@ rule RelationFeatureTablePageDefinition
 	    	t.actions.add(s.equivalent("RelationFeatureTableTableRefreshAction"));
     	}
     	if (s.isCreateSupported() and s.target.isFormDefined()) {
-	    	t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
+    	    if (s.target.table.isInlineEditable) {
+                t.actions.add(s.equivalent("RelationFeatureTableInlineCreateRowAction"));
+            } else {
+	    	    t.actions.add(s.equivalent("RelationFeatureTableCreateAction"));
+            }
     	}
     	if (s.isSetSupported()) {
 	    	t.actions.add(s.equivalent("RelationFeatureTableClearAction"));
@@ -122,16 +126,33 @@ rule RelationFeatureTableTableRefreshAction
 rule RelationFeatureTableCreateAction
 	transform s: ESM!esm::structure::RelationFeature
     to t: UI!ui::Action {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
- 		    t.name = s.fqName() + "::Create::Open";
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableCreateAction");
+        t.name = s.fqName() + "::Create::Open";
         t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
         if (s.staticCreateAccess.isDefined()) {
             t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
         } else {
-		        t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+            t.targetPageDefinition = s.equivalent("RelationFeatureForm");
         }
         log.debug("RelationFeatureTableCreateAction: " + t.name);
+}
+
+@lazy
+@greedy
+rule RelationFeatureTableInlineCreateRowAction
+	transform s: ESM!esm::structure::RelationFeature
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableInlineCreateRowAction");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.ownerDataElement = s.equivalent("RelationType");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
+        if (s.staticCreateAccess.isDefined()) {
+            t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
+        } else {
+            t.targetPageDefinition = s.equivalent("RelationFeatureForm");
+        }
+        log.debug("RelationFeatureTableInlineCreateRowAction: " + t.name);
 }
 
 @lazy

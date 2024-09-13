@@ -135,15 +135,39 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateOpenAction
         log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenAction: " + t.name);
 }
 
+@lazy
+@greedy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Action {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction: " + t.name);
+}
+
 @greedy
 @lazy
 rule TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::OpenCreateFormActionDefinition
     extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
- 		    t.name = s.fqName() + "::Table::Create";
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
+        t.name = s.fqName() + "::Table::Create";
         log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::InlineCreateRowActionDefinition
+    extends AbstractVisualElementActionDefinition {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition: " + t.name);
 }
 
 @greedy
@@ -317,7 +341,11 @@ rule TabularReferenceFieldLinkSetSelectorTableButtonGroup
 
         t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterButton"));
         t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshButton"));
-        t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButton"));
+        if (s.isInlineEditable) {
+            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton"));
+        } else {
+            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButton"));
+        }
 
         log.debug("TabularReferenceFieldLinkSetSelectorTableButtonGroup: " + t.name);
 }
@@ -395,4 +423,29 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon
         t.iconName = "note-add";
         t.name = s.name.anchor("Icon");
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon");
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.label = "Create";
+        t.buttonStyle = "text";
+        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        t.iconName = "note-add";
+        t.name = s.name.anchor("Icon");
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
 }
