@@ -16,6 +16,9 @@ operation UI!ui::ActionDefinition resolveActionNameAnchor(type : String) : Strin
     if (self.isKindOf(UI!ui::OpenCreateFormActionDefinition)) {
         actionName = "OpenCreateForm";
     }
+    if (self.isKindOf(UI!ui::InlineCreateRowActionDefinition)) {
+        actionName = "InlineCreateRow";
+    }
     if (self.isKindOf(UI!ui::OpenOperationInputFormActionDefinition)) {
         actionName = "OpenOperationInputForm";
     }
