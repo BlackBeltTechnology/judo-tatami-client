@@ -341,7 +341,12 @@ rule TabularReferenceFieldTableAddSelectorTableButtonGroup
 
         t.buttons.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableFilterButton"));
         t.buttons.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableRefreshButton"));
-        t.buttons.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableCreateButton"));
+        if (s.isInlineEditable) {
+            t.buttons.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowButton"));
+        } else {
+            t.buttons.add(s.equivalent("TabularReferenceFieldTableAddSelectorTableCreateButton"));
+        }
+
 
         log.debug("TabularReferenceFieldTableAddSelectorTableButtonGroup: " + t.name);
 }
@@ -419,4 +424,29 @@ rule TabularReferenceFieldTableAddSelectorTableCreateButtonIcon
         t.iconName = "note-add";
         t.name = s.name.anchor("Icon");
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableCreateButtonIcon");
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowButton");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.label = "Create";
+        t.buttonStyle = "text";
+        t.icon = s.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowButtonIcon");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldTableAddSelectorTableInlineCreateRowButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        t.iconName = "note-add";
+        t.name = s.name.anchor("Icon");
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowButtonIcon");
 }

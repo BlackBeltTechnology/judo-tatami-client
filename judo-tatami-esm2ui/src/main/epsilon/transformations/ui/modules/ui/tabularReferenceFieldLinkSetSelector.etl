@@ -341,7 +341,11 @@ rule TabularReferenceFieldLinkSetSelectorTableButtonGroup
 
         t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterButton"));
         t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshButton"));
-        t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButton"));
+        if (s.isInlineEditable) {
+            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton"));
+        } else {
+            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButton"));
+        }
 
         log.debug("TabularReferenceFieldLinkSetSelectorTableButtonGroup: " + t.name);
 }
@@ -419,4 +423,29 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon
         t.iconName = "note-add";
         t.name = s.name.anchor("Icon");
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon");
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton");
+        t.name = s.fqName() + "::Inline::Create::Row";
+        t.label = "Create";
+        t.buttonStyle = "text";
+        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
+        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton: " + t.name);
+}
+
+@greedy
+@lazy
+rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        t.iconName = "note-add";
+        t.name = s.name.anchor("Icon");
+        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
 }
