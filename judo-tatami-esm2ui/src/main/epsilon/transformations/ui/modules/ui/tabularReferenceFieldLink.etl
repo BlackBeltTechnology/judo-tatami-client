@@ -130,7 +130,7 @@ rule TabularReferenceFieldLinkButtonGroup
 rule TabularReferenceFieldLinkCreateButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
-    	t.iconName = "note-add";
+    	t.iconName = s.getCreateButtonIconName();
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkCreateButtonIcon");
 }

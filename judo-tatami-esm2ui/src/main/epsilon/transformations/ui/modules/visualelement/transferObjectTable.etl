@@ -344,11 +344,7 @@ rule TransferObjectTableInlineCreateRowActionDefinition
 rule TransferObjectTableCreateButtonIcon
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Icon {
-    	if (s.isInlineEditable) {
-            t.iconName = "table-plus";
-        } else {
-            t.iconName = "note-add";
-        }
+        t.iconName = s.getCreateButtonIconName();
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton");
 }

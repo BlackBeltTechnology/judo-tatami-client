@@ -110,3 +110,11 @@ operation ESM!esm::ui::Tabular getCheckboxSelection() : Any {
         return UI!CheckboxSelection#AUTO;
     }
 }
+
+@cached
+operation ESM!esm::ui::Tabular getCreateButtonIconName() : String {
+    if (self.isInlineEditable) {
+        return "table-plus";
+    }
+    return "note-add";
+}
