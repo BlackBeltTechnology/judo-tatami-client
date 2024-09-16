@@ -291,7 +291,11 @@ rule TransferObjectTableAddSelectorTableRefreshButton
 rule TransferObjectTableAddSelectorTableCreateButtonIcon
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Icon {
-    	t.iconName = "note-add";
+    	if (s.isInlineEditable) {
+            t.iconName = "table-plus";
+        } else {
+            t.iconName = "note-add";
+        }
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorTableCreateButtonIcon");
 }

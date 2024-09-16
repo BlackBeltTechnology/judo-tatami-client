@@ -445,7 +445,7 @@ rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton
 rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
-        t.iconName = "note-add";
+        t.iconName = "table-plus";
         t.name = s.name.anchor("Icon");
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
 }

@@ -357,7 +357,11 @@ rule TabularReferenceTableInlineCreateRowActionDefinition
 rule TabularReferenceTableCreateButtonIcon
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Icon {
-    	t.iconName = "note-add";
+        if (s.isInlineEditable) {
+            t.iconName = "table-plus";
+        } else {
+            t.iconName = "note-add";
+        }
     	t.name = s.name.anchor("Icon");
     	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableCreateButtonIcon");
 }
