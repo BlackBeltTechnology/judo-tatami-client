@@ -33,7 +33,7 @@ rule TabularReferenceFieldRelationDefinedTable
             t.representationComponent = UI!ui::TableRepresentation#TAG;
         }
 
-		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isEager(s.getRoot())) {
 			t.isEager = true;
 		}
 

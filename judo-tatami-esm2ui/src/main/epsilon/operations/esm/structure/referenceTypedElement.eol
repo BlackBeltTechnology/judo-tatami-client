@@ -70,3 +70,9 @@ operation ESM!esm::structure::ReferenceTypedElement isFilterSupported() : Boolea
                             a.dataType.isKindOf(ESM!BooleanType) or
                             a.dataType.isKindOf(ESM!EnumerationType)));
 }
+
+@cached
+operation ESM!esm::structure::ReferenceTypedElement isEager(root : Any) : Boolean {
+    return self.isAggregation() or self.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or (root.isDefined() and root.isTypeOf(ESM!esm::ui::TransferObjectForm));
+}
+

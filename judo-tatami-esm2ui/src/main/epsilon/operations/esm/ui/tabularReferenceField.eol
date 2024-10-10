@@ -258,14 +258,14 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableBulkDeleteAction);
         }
 
-		if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
+		if (relation.isRemoveSupported() or (relation.isInlineCreateSupported() and isForm)) {
 			var tabularReferenceTableRowRemoveAction = self.equivalentDiscriminated("TabularReferenceTableRowRemoveAction", discriminator);
 		    tabularReferenceTableRowRemoveAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableRowRemoveAction.ownerDataElement = ownerDataElement;
 			actionsToAdd.add(tabularReferenceTableRowRemoveAction);
 		}
 
-		if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
+		if (relation.isRemoveSupported() or (relation.isInlineCreateSupported() and isForm)) {
             var tabularReferenceTableBulkRemoveAction = self.equivalentDiscriminated("TabularReferenceTableBulkRemoveAction", discriminator);
             tabularReferenceTableBulkRemoveAction.targetDataElement = targetDataElement;
             tabularReferenceTableBulkRemoveAction.ownerDataElement = ownerDataElement;
