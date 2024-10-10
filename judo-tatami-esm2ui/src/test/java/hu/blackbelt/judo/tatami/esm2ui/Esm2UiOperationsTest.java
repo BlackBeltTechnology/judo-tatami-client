@@ -179,7 +179,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         assertFalse(e1ViewPage.getContainer().isTable());
         assertTrue(e1ViewPage.getContainer().isView());
-        assertEquals(24, e1ViewPage.getActions().size());
+        assertEquals(27, e1ViewPage.getActions().size());
 
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof BackActionDefinition 
@@ -249,8 +249,12 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         				&& a.getTargetDataElement().equals(uiRelation2)));
         assertTrue(e1ViewPage.getActions().stream()
         		.anyMatch(a -> a.getActionDefinition() instanceof OpenPageActionDefinition 
-        				&& a.getTargetDataElement().equals(uiRelation3)));        
-        
+        				&& a.getTargetDataElement().equals(uiRelation3)));
+        assertTrue(e1ViewPage.getActions().stream()
+                .anyMatch(a -> a.getActionDefinition() instanceof BulkRemoveActionDefinition));
+        assertTrue(e1ViewPage.getActions().stream()
+                .anyMatch(a -> a.getActionDefinition() instanceof ClearActionDefinition));
+
         final PageDefinition e1CreatePage = application.getPages().stream()
                 .filter(p -> p.getDataElement().getName().equals(access1.getName()) && p.getName().endsWith("AccessFormPage"))
                 .findAny().orElseThrow();
