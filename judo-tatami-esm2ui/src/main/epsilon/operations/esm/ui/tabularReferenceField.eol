@@ -237,7 +237,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
 			}
 		}
 
-		if (relationTargetActionsEnabled and relation.isSetSupported()) {
+		if (relationTargetActionsEnabled and (relation.isSetSupported() or relation.isInlineCreateSupported())) {
 			var tabularReferenceTableClearAction = self.equivalentDiscriminated("TabularReferenceTableClearAction", discriminator);
 		    tabularReferenceTableClearAction.targetDataElement = targetDataElement;  		        
 		    tabularReferenceTableClearAction.ownerDataElement = ownerDataElement;
