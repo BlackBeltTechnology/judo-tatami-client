@@ -33,7 +33,7 @@ rule TabularReferenceFieldRelationDefinedTable
             t.representationComponent = UI!ui::TableRepresentation#TAG;
         }
 
-		if (relation.isAggregation() or relation.relationKind == ESM!esm::structure::RelationKind#COMPOSITION or s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm)) {
+		if (relation.isEager(s.getRoot())) {
 			t.isEager = true;
 		}
 
@@ -106,7 +106,7 @@ rule TabularReferenceTableButtonGroup
     	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
     		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
     	}
-    	if (relation.isSetSupported()) {
+    	if (relation.isSetSupported() or relation.isInlineCreateSupported()) {
 	    	t.buttons.add(s.equivalent("TabularReferenceTableClearButton"));
     	}
 	    if (relation.isRemoveSupported() or relation.isInlineCreateSupported()) {
