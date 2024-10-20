@@ -306,6 +306,7 @@ rule TabularReferenceFieldLinkSetSelectorTable
         t.name = s.name + "::Set::Selector";
         t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.tableActionButtonGroup = s.equivalent("TabularReferenceFieldLinkSetSelectorTableButtonGroup");
+        t.isInlineEditable = s.isInlineEditable;
 
         for (column in s.columns.select(c | not c.isQueryComponent())) {
             var col = column.equivalentDiscriminated("TableColumn", id);
