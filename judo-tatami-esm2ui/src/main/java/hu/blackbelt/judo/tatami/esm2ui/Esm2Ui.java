@@ -112,6 +112,7 @@ public class Esm2Ui {
             WrappedEmfModelContext esmModelContext = wrappedEmfModelContextBuilder()
                     .log(log)
                     .name("ESM")
+                    .useCache(parameter.useCache)
                     .resource(parameter.esmModel.getResource())
                     .build();
 
@@ -147,12 +148,6 @@ public class Esm2Ui {
 
                 // run the model / metadata loading
                 executionContext.load();
-
-                // Use cache
-                if (parameter.useCache) {
-                    ((EmfModel) executionContext.getProjectModelRepository()
-                            .getModelByName(esmModelContext.getName())).setCachingEnabled(true);
-                }
 
                 etlExecutionContext = etlExecutionContextBuilder()
                         .source(UriUtil.resolve("esmToUi.etl", parameter.scriptDir))
