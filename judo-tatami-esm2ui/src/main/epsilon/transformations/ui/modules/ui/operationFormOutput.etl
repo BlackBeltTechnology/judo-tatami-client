@@ -44,7 +44,7 @@ rule OperationOutputPageDefinition
 		        operationCallAction.ownerDataElement = uiOp;
 		        operationCallAction.targetDataElement = uiOp;
 
-		        if (op?.output?.target == operationForm?.getOperationReference()?.getMember()?.output?.target) {
+		        if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
                     operationCallAction.targetPageDefinition = t;
                 }
 
