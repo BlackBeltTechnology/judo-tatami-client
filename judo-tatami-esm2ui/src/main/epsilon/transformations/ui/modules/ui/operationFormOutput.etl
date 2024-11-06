@@ -42,7 +42,12 @@ rule OperationOutputPageDefinition
 		    	var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
 		    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 		        operationCallAction.ownerDataElement = uiOp;
-		        operationCallAction.targetDataElement = uiOp;    		        
+		        operationCallAction.targetDataElement = uiOp;
+
+		        if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
+                    operationCallAction.targetPageDefinition = t;
+                }
+
 	    		t.actions.add(operationCallAction);
         	}
 
