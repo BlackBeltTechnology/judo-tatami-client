@@ -118,3 +118,21 @@ operation ESM!esm::ui::Tabular getCreateButtonIconName() : String {
     }
     return "note-add";
 }
+
+@cached
+operation ESM!esm::ui::TabularReferenceField getTableRepresentation() : Any {
+    if (self.representationComponent == "tag") {
+        return UI!ui::TableRepresentation#TAG;
+    } else if (self.representationComponent == "card") {
+        return UI!ui::TableRepresentation#CARD;
+    }
+    return UI!ui::TableRepresentation#TABLE;
+}
+
+@cached
+operation ESM!esm::ui::TransferObjectTable getTableRepresentation() : Any {
+    if (self.representationComponent == "card") {
+        return UI!ui::TableRepresentation#CARD;
+    }
+    return UI!ui::TableRepresentation#TABLE;
+}
