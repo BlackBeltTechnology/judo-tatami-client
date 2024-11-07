@@ -202,7 +202,9 @@ rule TransferObjectTableVisualElement
 			t.children.add(s.equivalent("TransferObjectTableTable"));        
 	    }
 
-		t.frame = s.equivalent("TransferObjectTableFrame");
+        if (s.getTableRepresentation() != UI!ui::TableRepresentation#CARD) {
+            t.frame = s.equivalent("TransferObjectTableFrame");
+        }
 
         log.debug("TransferObjectTableVisualElement: " + t.name);
 }
