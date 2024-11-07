@@ -788,13 +788,15 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         e0.setMappedEntity(e0);
 
         useEntityType(e0).withTable(
-                newTransferObjectTableBuilder().withName(e0.getName() + "TABLE")
+                newTransferObjectTableBuilder()
+                        .withName(e0.getName() + "TABLE")
                         .withColumns(
                                 newDataColumnBuilder().withName(dateAttribute.getName()).withDataFeature(dateAttribute).build(),
                                 newDataColumnBuilder().withName(timestampAttribute.getName()).withDataFeature(timestampAttribute).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute1.getName()).withDataFeature(enumerationAttribute1).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build()
                         )
+                        .withRepresentationComponent("card")
                         .withRowsPerPage(70)
                         .withSelectorRowsPerPage(11)
                         .build()
@@ -1152,6 +1154,11 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .map(f -> (Flex) f).filter(f -> f.getName().equals(group.getName())).findAny();
         assertTrue(uiGroup.isPresent());
         assertTrue(uiGroup.get().isCustomImplementation());
+
+        Table e0table = (Table) application.get().getTables().stream().filter(t -> ((Table) t).getName().equals(e0.getName() + "TABLE")).findFirst().orElse(null);
+
+        assertNotNull(e0table);
+        assertEquals(TableRepresentation.CARD, e0table.getRepresentationComponent());
     }
 
     @Test

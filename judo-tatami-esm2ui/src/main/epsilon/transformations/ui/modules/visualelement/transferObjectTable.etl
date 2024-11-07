@@ -37,6 +37,7 @@ rule TransferObjectTableTable
  		t.dataElement = s.eContainer.equivalent("ClassType");
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
  		t.isInlineEditable = s.isInlineEditable;
+ 		t.representationComponent = s.getTableRepresentation();
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);

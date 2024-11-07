@@ -185,10 +185,45 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 )
                 .build();
 
+        TabularReferenceField tabular2 = newTabularReferenceFieldBuilder()
+                .withName("TestTableCard")
+                .withLabel("E2s Table Card")
+                .withSmallTable(true)
+                .withSelectorDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.LG)
+                .withRowsPerPage(25)
+                .withSelectorRowsPerPage(10)
+                .withRelationFeature(relation)
+                .withAdditionalMaskFeatures(emailAttribute)
+                .withCountRows(true)
+                .withIsInlineEditable(true)
+                .withCheckboxSelection(hu.blackbelt.judo.meta.esm.ui.CheckboxSelection.DISABLED)
+                .withCrudOperationsDisplayed(3)
+                .withTransferOperationsDisplayed(3)
+                .withRepresentationComponent("card")
+                .withColumns(
+                        newDataColumnBuilder()
+                                .withSort(ColumnSort.DESC)
+                                .withSortPrecedence(5)
+                                .withName(emailAttribute.getName())
+                                .withLabel(emailAttribute.getName())
+                                .withDataFeature(emailAttribute)
+                                .withCustomImplementation(true)
+                                .build(),
+                        newDataColumnBuilder()
+                                .withSort(ColumnSort.ASC)
+                                .withSortPrecedence(1)
+                                .withName(someNumberAttribute.getName())
+                                .withLabel(someNumberAttribute.getName())
+                                .withDataFeature(someNumberAttribute)
+                                .build()
+                )
+                .build();
+
         TransferObjectView viewForE1 = newTransferObjectViewBuilder()
                 .withName("viewForE1")
                 .withComponents(
-                        tabular1
+                        tabular1,
+                        tabular2
                 )
                 .build();
 
@@ -228,11 +263,16 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         Flex flexFromView1 = (Flex) flexFromViewOpt1.get();
         Optional<VisualElement> uiTable1 = flexFromView1.getChildren().stream().filter(c -> c.getName().startsWith(tabular1.getName())).findAny();
+        Optional<VisualElement> uiTable3 = flexFromView1.getChildren().stream().filter(c -> c.getName().startsWith(tabular2.getName())).findAny();
 
         assertTrue(uiTable1.isPresent());
         assertTrue(uiTable1.get() instanceof Table);
 
+        assertTrue(uiTable3.isPresent());
+        assertTrue(uiTable3.get() instanceof Table);
+
         Table table1 = (Table) uiTable1.get();
+        Table table3 = (Table) uiTable3.get();
 
         assertTrue(table1.isIsSmallTable());
 
@@ -268,5 +308,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());
         assertFalse(table2.getColumns().get(1).isFormatValue());
+
+        assertEquals(TableRepresentation.CARD, table3.getRepresentationComponent());
     }
 }

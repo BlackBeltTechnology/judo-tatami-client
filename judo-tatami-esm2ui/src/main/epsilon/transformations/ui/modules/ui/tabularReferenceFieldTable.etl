@@ -28,10 +28,7 @@ rule TabularReferenceFieldRelationDefinedTable
 	    t.dataElement = relation.mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 	    t.relationName = relation.name;
 	    t.isInlineEditable = s.isInlineEditable;
-
-        if (s.representationComponent == "tag") {
-            t.representationComponent = UI!ui::TableRepresentation#TAG;
-        }
+        t.representationComponent = s.getTableRepresentation();
 
 		if (relation.isEager(s.getRoot())) {
 			t.isEager = true;
