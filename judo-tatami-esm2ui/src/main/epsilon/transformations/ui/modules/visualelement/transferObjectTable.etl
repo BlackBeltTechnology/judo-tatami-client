@@ -37,6 +37,7 @@ rule TransferObjectTableTable
  		t.dataElement = s.eContainer.equivalent("ClassType");
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
  		t.isInlineEditable = s.isInlineEditable;
+ 		t.representationComponent = s.getTableRepresentation();
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);
@@ -201,7 +202,9 @@ rule TransferObjectTableVisualElement
 			t.children.add(s.equivalent("TransferObjectTableTable"));        
 	    }
 
-		t.frame = s.equivalent("TransferObjectTableFrame");
+        if (s.getTableRepresentation() != UI!ui::TableRepresentation#CARD) {
+            t.frame = s.equivalent("TransferObjectTableFrame");
+        }
 
         log.debug("TransferObjectTableVisualElement: " + t.name);
 }
