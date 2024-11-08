@@ -37,7 +37,7 @@ rule TabularReferenceFieldButton
         }
 
     	t.disabled = s.getRoot().isTypeOf(ESM!esm::ui::TransferObjectForm);
-
+        __pos.put(t, 0);
         log.debug("TabularReferenceFieldButton: " + t.name);    
 }
 
