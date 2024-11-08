@@ -71,8 +71,8 @@ rule AbstractContainerVisualElement
     if (s.getEffectiveLayout() == ESM!esm::ui::Layout#VERTICAL and not s.components.isEmpty() and s.components.forAll(c | c.isHorizontalGrow())) {
         t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
     }
-    if (t.~pos.isUndefined()) {
-        t.~pos = 0;
+    if (__pos(get, t).isUndefined()) {
+        __pos.put(t, 0);
     }
 	if (s.frame) {
 		t.frame = s.equivalent("ContainerFrame");

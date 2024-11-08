@@ -6,7 +6,7 @@ rule AbstractDataFieldVisualElement
         t.icon = s.equivalent("VisualElementIcon");            
         t.sourceId = s.getID();
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
-        t.~pos = s.~pos;
+        __pos.put(t, __pos.get(s));
 }
 
 @greedy
