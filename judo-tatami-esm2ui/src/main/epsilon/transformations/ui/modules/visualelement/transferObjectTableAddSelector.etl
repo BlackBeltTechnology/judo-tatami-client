@@ -183,7 +183,7 @@ rule TransferObjectTableAddSelectorFrame
 rule TransferObjectTableAddSelectorVisualElement
     transform s: ESM!esm::ui::TransferObjectTable
     to t: UI!ui::Flex {
-        t.~pos = 0;
+        __pos.put(t, 0);
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableAddSelectorVisualElement");
  		t.name = s.name;
 	    t.direction = UI!Axis#VERTICAL;

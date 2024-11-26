@@ -4,7 +4,7 @@ rule TabBarVisualElement
     transform s: ESM!esm::ui::TabBar
     to t: UI!ui::TabController {
         guard: s.getTransferObjectType().isGenerated()
-        t.~pos = s.~pos;
+        __pos.put(t, __pos.get(s));
 
 	    t.setVisualProperties(s);
 	    t.icon = s.equivalent("VisualElementIcon");

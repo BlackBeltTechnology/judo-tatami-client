@@ -92,7 +92,8 @@ public class Esm2Ui {
         URI scriptDir = calculateEsm2UiTransformationScriptURI();
 
         @Builder.Default
-        boolean useCache = false;
+        boolean useCache = true;
+
     }
 
 
