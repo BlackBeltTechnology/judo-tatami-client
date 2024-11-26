@@ -10,9 +10,10 @@ rule TabularTable
 	    if (s.rowsPerPage.isDefined()) {
 	        t.rowsPerPage = s.rowsPerPage;
 	    }
-        t.~pos = s.~pos;
-        if (t.~pos.isUndefined()) {
-            t.~pos = 0;
+	    if (__pos.get(s).isDefined()) {
+            __pos.put(t, __pos.get(s));
+        } else {
+            __pos.put(t, 0);
         }
 
     for (dataFeature in s.additionalMaskFeatures) {
@@ -39,9 +40,10 @@ rule TabularLink
     	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularLink/Icon");
     	t.sourceId = s.getID();
         t.row = 12d;
-        t.~pos = s.~pos;
-        if (t.~pos.isUndefined()) {
-            t.~pos = 0;
+        if (__pos.get(s).isDefined()) {
+            __pos.put(t, __pos.get(s));
+        } else {
+            __pos.put(t, 0);
         }
 
     for (dataFeature in s.additionalMaskFeatures) {

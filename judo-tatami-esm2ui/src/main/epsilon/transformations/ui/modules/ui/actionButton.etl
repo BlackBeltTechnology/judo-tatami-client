@@ -56,5 +56,6 @@ rule ActionButtonVisualElement
 
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
+        __pos.put(t, 0);
         log.debug("ActionButtonVisualElement: " + t.name);    
 }

@@ -59,7 +59,7 @@ public class Esm2UiWork extends AbstractTransformationWork {
         Boolean parallel = true;
 
         @Builder.Default
-        Boolean useCache = false;
+        Boolean useCache = true;
     }
 
 

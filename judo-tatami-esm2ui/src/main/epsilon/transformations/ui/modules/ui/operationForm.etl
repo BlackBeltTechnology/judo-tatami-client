@@ -57,6 +57,7 @@ rule OperationFormVisualElement
 		}
 		
         log.debug("OperationFormVisualElement: " + t.name);
+        __pos.put(t, 0);
 }
 
 @lazy
