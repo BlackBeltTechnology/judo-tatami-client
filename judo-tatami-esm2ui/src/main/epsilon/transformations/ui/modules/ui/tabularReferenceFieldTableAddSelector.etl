@@ -272,7 +272,7 @@ rule TabularReferenceFieldTableAddSelectorTableRangeActionDefinition
 rule TabularReferenceFieldTableAddSelectorVisualElement
     transform s: ESM!esm::ui::TabularReferenceField
     to t: UI!ui::Flex {
-        t.~pos = 0;
+        __pos.put(t, 0);
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldTableAddSelectorVisualElement");
         t.name = s.name;
         t.direction = UI!Axis#VERTICAL;

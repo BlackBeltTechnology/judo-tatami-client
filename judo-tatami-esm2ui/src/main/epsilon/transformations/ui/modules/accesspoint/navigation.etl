@@ -31,10 +31,10 @@ rule AccessMenuNavigationItem
 
         if (s.menuGroup.isDefined()) {
             s.menuGroup.equivalent("MenuItemGroup").items.add(t);
-            t.~pos = s.menuGroup.getMenuItems().indexOf(s);
+            __pos.put(t, s.menuGroup.getMenuItems().indexOf(s));
         } else {
             s.eContainer.equivalent("NavigationController").items.add(t);
-            t.~pos = s.eContainer.getMenuItems().indexOf(s);
+            __pos.put(t, s.eContainer.getMenuItems().indexOf(s));
         }
 }
 
@@ -94,9 +94,9 @@ rule MenuItemGroup
 
         if (s.menuGroup.isDefined()) {
             s.menuGroup.equivalent("MenuItemGroup").items.add(t);
-            t.~pos = s.menuGroup.getMenuItems().indexOf(s);
+            __pos.put(t, s.menuGroup.getMenuItems().indexOf(s));
         } else {
             s.eContainer.equivalent("NavigationController").items.add(t);
-            t.~pos = s.eContainer.getMenuItems().indexOf(s);
+            __pos.put(t, s.eContainer.getMenuItems().indexOf(s));
         }
 }

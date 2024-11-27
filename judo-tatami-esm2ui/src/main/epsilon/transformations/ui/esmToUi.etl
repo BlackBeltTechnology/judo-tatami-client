@@ -76,10 +76,10 @@ pre {
 	var __cacheMap = new ConcurrentMap();
 	var __originalMap = new ConcurrentMap();
 	var System = Native("java.lang.System");
-
+	var __pos = new ConcurrentMap();
 	for (container : ESM!esm::ui::Container in ESM!esm::ui::Container.all()) {
         for (component in container.components) {
-            component.~pos = container.components.indexOf(component) + 1;
+            __pos.put(component, container.components.indexOf(component) + 1);
         }
 	}
 }
@@ -95,17 +95,17 @@ post {
     navigation.addMissingIcons();
 	
     for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all().select(a | a.getRootApplication() == application)) {
-        navigationController.items = navigationController.items.sortBy(e | e.~pos);
+        navigationController.items = navigationController.items.sortBy(e | __pos.get(e));
     }
 
     for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all().select(a | a.getRootApplication() == application)) {
-        group.items = group.items.sortBy(e | e.~pos);
+        group.items = group.items.sortBy(e | __pos.get(e));
     }
 
     for (container : UI!ui::Container in UI!ui::Container.all().select(a | a.getRootApplication() == application)) {
         var missingPos = false;
         for (child in container.children) {
-            if (child.~pos.isUndefined()) {
+            if (__pos.get(child).isUndefined()) {
                 missingPos = true;
                 log.error("Position is not defined: " + child.getId());
             }
@@ -113,7 +113,7 @@ post {
         if (missingPos) {
             throw "Missing position parameter(s)";
         }
-        container.children = container.children.sortBy(e | e.~pos);
+        container.children = container.children.sortBy(e | __pos.get(e));
     }
 
     for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
