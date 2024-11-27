@@ -2,7 +2,7 @@ rule PlaceholderVisualElement
     transform s: ESM!esm::ui::Placeholder
     to t: UI!ui::Spacer {
         guard: s.getTransferObjectType().isGenerated()
-        t.~pos = s.~pos;
+        __pos.put(t, __pos.get(s) ?: 0);
 	    s.eContainer.uiContainer().children.add(t);
     	s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);

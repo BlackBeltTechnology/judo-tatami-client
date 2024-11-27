@@ -2,7 +2,7 @@ rule DividerVisualElement
     transform s: ESM!esm::ui::Divider
     to t: UI!ui::Divider {
         guard: s.getTransferObjectType().isGenerated()
-        t.~pos = s.~pos;
+        __pos.put(t, __pos.get(s) ?: 0);
 	    s.eContainer.uiContainer().children.add(t);
 	    t.setVisualProperties(s);
 	    t.icon = s.equivalent("VisualElementIcon");	        
