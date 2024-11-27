@@ -10,11 +10,7 @@ rule TabularTable
 	    if (s.rowsPerPage.isDefined()) {
 	        t.rowsPerPage = s.rowsPerPage;
 	    }
-	    if (__pos.get(s).isDefined()) {
-            __pos.put(t, __pos.get(s));
-        } else {
-            __pos.put(t, 0);
-        }
+        __pos.put(t, __pos.get(s) ?: 0);
 
     for (dataFeature in s.additionalMaskFeatures) {
         var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));
@@ -40,11 +36,7 @@ rule TabularLink
     	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularLink/Icon");
     	t.sourceId = s.getID();
         t.row = 12d;
-        if (__pos.get(s).isDefined()) {
-            __pos.put(t, __pos.get(s));
-        } else {
-            __pos.put(t, 0);
-        }
+        __pos.put(t, __pos.get(s) ?: 0);
 
     for (dataFeature in s.additionalMaskFeatures) {
         var attributeType = dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"));

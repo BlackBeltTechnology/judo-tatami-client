@@ -2,7 +2,7 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
 
     self.name = component.name;
     self.label = component.label;
-    self.~pos = component.~pos;
+    __pos.put(self, __pos.get(component) ?: 0);
 
     if (component.customImplementation.isDefined()) {
         self.customImplementation = component.customImplementation;

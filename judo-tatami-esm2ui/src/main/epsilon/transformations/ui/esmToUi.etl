@@ -95,26 +95,17 @@ post {
     navigation.addMissingIcons();
 	
     for (navigationController : UI!ui::NavigationController in UI!ui::NavigationController.all().select(a | a.getRootApplication() == application)) {
-        for (item in navigationController.items) {
-            item.~pos = __pos.get(item);
-        }
-        navigationController.items = navigationController.items.sortBy(e | e.~pos);
+        navigationController.items = navigationController.items.sortBy(e | __pos.get(e));
     }
 
     for (group : UI!ui::NavigationItem in UI!ui::NavigationItem.all().select(a | a.getRootApplication() == application)) {
-        for (item in group.items) {
-            item.~pos = __pos.get(item);
-        }
-        group.items = group.items.sortBy(e | e.~pos);
+        group.items = group.items.sortBy(e | __pos.get(e));
     }
 
     for (container : UI!ui::Container in UI!ui::Container.all().select(a | a.getRootApplication() == application)) {
         var missingPos = false;
-        for (item in container.children) {
-            item.~pos = __pos.get(item);
-        }
         for (child in container.children) {
-            if (child.~pos.isUndefined()) {
+            if (__pos.get(child).isUndefined()) {
                 missingPos = true;
                 log.error("Position is not defined: " + child.getId());
             }
@@ -122,7 +113,7 @@ post {
         if (missingPos) {
             throw "Missing position parameter(s)";
         }
-        container.children = container.children.sortBy(e | e.~pos);
+        container.children = container.children.sortBy(e | __pos.get(e));
     }
 
     for (icon : UI!ui::Icon in UI!ui::Icon.all().select(i | i.name.isUndefined())) {
