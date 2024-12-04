@@ -19,6 +19,10 @@ rule OperationOutputPageDefinition
             t.openInDialog = true;
         }
 
+        if (op.output.target.view.generateActionsHook.isDefined() and op.output.target.view.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
 	    t.dialogSize = op.output.target.view?.dialogSize?.asUiDialogSize();
 	    
 	    var id = actorType.name + "/(esm/" + s.getId() + ")/OperationOutputPageDefinition";

@@ -48,7 +48,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
     }
     
     @Test
-    void testActorApplicationLogo() throws Exception {
+    void testActorApplicationExtras() throws Exception {
 
         final String REALM_NAME = "sandbox";
         final String MODEL_NAME = "Model";
@@ -58,6 +58,9 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
                 .withName(ACTOR_TYPE_NAME)
                 .withRealm(REALM_NAME)
                 .withApplicationLogo("yolo.png")
+                .withApplicationIcon("icon.png")
+                .withApplicationTitle("The Title")
+                .withApplicationBackgroundImage("cat.gif")
                 .build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
@@ -72,6 +75,9 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         assertTrue(application.isPresent());
 
         assertEquals(application.get().getLogo(), "yolo.png");
+        assertEquals(application.get().getIcon(), "icon.png");
+        assertEquals(application.get().getTitle(), "The Title");
+        assertEquals(application.get().getBackgroundImage(), "cat.gif");
     }
 
     @Test

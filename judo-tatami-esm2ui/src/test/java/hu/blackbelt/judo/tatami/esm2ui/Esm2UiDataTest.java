@@ -41,6 +41,7 @@ import hu.blackbelt.judo.meta.esm.type.TimestampType;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
+import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.data.DataType;
 import hu.blackbelt.judo.meta.ui.data.*;
 import org.junit.jupiter.api.*;
@@ -403,6 +404,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withAttributes(inputID)
                 .withTable(
                         newTransferObjectTableBuilder()
+                                .withGenerateVisualPropertiesHook(true)
                                 .withName("inputTable")
                                 .withColumns(
                                         newDataColumnBuilder()
@@ -411,6 +413,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                                                 .withDataFeature(inputID).build()))
                 .withForm(
                         newTransferObjectFormBuilder()
+                                .withGenerateVisualPropertiesHook(true)
                                 .withName("inputForm")
                                 .withComponents(
                                         newGroupBuilder()
@@ -440,6 +443,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withView(
                         newTransferObjectViewBuilder()
                                 .withName("outputView")
+                                .withGenerateVisualPropertiesHook(true)
                                 .withComponents(
                                         newGroupBuilder()
                                                 .withName("g")
@@ -512,6 +516,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         		.filter(a -> a.getName().equals(ACTOR_TYPE_NAME))
                 .findAny().orElseThrow();
 
+        final PageContainer tableContainer = application.getPageContainers().stream().filter(c -> c.getName().equals("input::inputTable")).findAny().get();
+        final PageContainer formContainer = application.getPageContainers().stream().filter(c -> c.getName().equals("input::inputForm")).findAny().get();
+        final PageContainer viewContainer = application.getPageContainers().stream().filter(c -> c.getName().equals("output::outputView")).findAny().get();
+
         final ClassType uiE3 = application.getDataElements().stream()
         		.filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_3)).findAny().orElseThrow();
@@ -535,6 +543,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertTrue(uiOp3.getInput().getTarget().getName().equals(inputType.getName()));
         assertNotNull(uiOp3.getOutput());
         assertTrue(uiOp3.getOutput().getTarget().getName().equals(outputType.getName()));
+
+        assertTrue(tableContainer.isGenerateVisualPropertiesHook());
+        assertTrue(formContainer.isGenerateVisualPropertiesHook());
+        assertTrue(viewContainer.isGenerateVisualPropertiesHook());
     }
 
     @Test

@@ -15,6 +15,9 @@ rule RelationFeatureTableSetSelectorPageDefinition
         if (s.getMember().isCreateSupported() and s.target.isFormDefined()) {
             t.actions.add(s.equivalent("RelationFeatureTableSetSelectorCreateOpenAction"));
         }
+        if (s.target.table.generateActionsHook.isDefined() and s.target.table.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
 
         var dialogSize = s.target.table.selectorDialogSize?.asUiDialogSize();
 

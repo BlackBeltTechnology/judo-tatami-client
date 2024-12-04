@@ -837,6 +837,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldTextInput = newDataFieldBuilder().withName("TextInput").withLabel(stringAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute1)).withDataFeature(stringAttribute1).withTextWidget(TextWidget.INPUT)
                 .withOnBlur(true)
+                .withTooltipText("text tooltip")
                 .withTextMultiLine(false).withCol(2).withRow(4)
                 .withIsTypeAheadField(true)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -854,6 +855,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withCustomImplementation(true)
                 .withStretch(Stretch.VERTICAL).withFit(Fit.TIGHT).build();
         DataField dataFieldNumeric = newDataFieldBuilder().withName(numericAttribute.getName()).withLabel(numericAttribute.getName().toUpperCase())
+                .withTooltipText("numeric tooltip")
                 .withIconName(SimpleOrderModel.getIconName(numericAttribute)).withDataFeature(numericAttribute).withCol(3)
                 .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).withFormatValue(false).build();
         DataField dataFieldCheckbox = newDataFieldBuilder().withName(booleanAttribute.getName()).withLabel(booleanAttribute.getName().toUpperCase())
@@ -863,12 +865,15 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldTrinaryLogicCombo = newDataFieldBuilder().withName(trinaryLogicAttribute.getName()).withLabel(trinaryLogicAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(trinaryLogicAttribute)).withDataFeature(trinaryLogicAttribute).withCol(3)
                 .withBooleanWidget(BooleanWidget.COMBO)
+                .withTooltipText("trinary tooltip")
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldDate = newDataFieldBuilder().withName(dateAttribute.getName()).withLabel(dateAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(dateAttribute)).withDataFeature(dateAttribute).withCol(3)
+                .withTooltipText("date tooltip")
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldDateTime = newDataFieldBuilder().withName(timestampAttribute.getName()).withLabel(timestampAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(timestampAttribute)).withDataFeature(timestampAttribute).withCol(3)
+                .withTooltipText("timestamp tooltip")
                 .withStretch(Stretch.BOTH).withFit(Fit.LOOSE).build();
         DataField dataFieldRadio = newDataFieldBuilder().withName("radio").withLabel(enumerationAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(enumerationAttribute1)).withDataFeature(enumerationAttribute1).withEnumWidget(EnumWidget.RADIO).withCol(3)
@@ -978,6 +983,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText3.isPresent());
         assertTrue(uiText3.get().getOnBlur());
         assertTrue(uiText3.get().isIsTypeAheadField());
+        assertEquals("text tooltip", uiText3.get().getTooltipText());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());
         assertEquals(string.getName(), uiText3.get().getAttributeType().getDataType().getName());
@@ -1016,6 +1022,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiNumeric.isPresent());
         assertFalse(uiNumeric.get().isCustomImplementation());
         assertFalse(uiNumeric.get().isFormatValue());
+        assertEquals("numeric tooltip", uiNumeric.get().getTooltipText());
         assertEquals(3d, uiNumeric.get().getCol());
         assertEquals(1d, uiNumeric.get().getRow());
         assertEquals(numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());
@@ -1042,6 +1049,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertFalse(uiTrinaryLogicCombo.get().isCustomImplementation());
         assertEquals(3d, uiTrinaryLogicCombo.get().getCol());
         assertEquals(1d, uiTrinaryLogicCombo.get().getRow());
+        assertEquals("trinary tooltip", uiTrinaryLogicCombo.get().getTooltipText());
         assertEquals(booleanType.getName(), uiTrinaryLogicCombo.get().getAttributeType().getDataType().getName());
         assertEquals(trinaryLogicAttribute.getName(), uiTrinaryLogicCombo.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiTrinaryLogicCombo.get().getAttributeType().eContainer());
@@ -1053,6 +1061,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiDateInput.isPresent());
         assertEquals(3d, uiDateInput.get().getCol());
         assertEquals(1d, uiDateInput.get().getRow());
+        assertEquals("date tooltip", uiDateInput.get().getTooltipText());
         assertEquals(dateType.getName(), uiDateInput.get().getAttributeType().getDataType().getName());
         assertEquals(dateAttribute.getName(), uiDateInput.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiDateInput.get().getAttributeType().eContainer());
@@ -1064,6 +1073,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiDateTimeInput.isPresent());
         assertEquals(3d, uiDateTimeInput.get().getCol());
         assertEquals(1d, uiDateTimeInput.get().getRow());
+        assertEquals("timestamp tooltip", uiDateTimeInput.get().getTooltipText());
         assertEquals(timestamp.getName(), uiDateTimeInput.get().getAttributeType().getDataType().getName());
         assertEquals(timestampAttribute.getName(), uiDateTimeInput.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiDateTimeInput.get().getAttributeType().eContainer());
