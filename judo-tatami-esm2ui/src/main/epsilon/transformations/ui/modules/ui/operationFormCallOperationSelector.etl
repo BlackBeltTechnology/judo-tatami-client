@@ -33,6 +33,10 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
         var table = s.getOperationReference().getMember().input.target.table;
         var dialogSize = table.selectorDialogSize?.asUiDialogSize();
 
+        if (table.generateActionsHook.isDefined() and table.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
     	t.openInDialog = true;
     	t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
@@ -94,6 +98,11 @@ rule OperationFormMappedInputCallOperationSelectorPageContainer
     	t.actionButtonGroup = s.equivalent("OperationFormMappedInputCallOperationSelectorButtonGroup");
     	t.dataElement = s.getOperationReference().getMember().input.target.equivalent("ClassType");
     	t.isSelector = true;
+    	var op = s.getOperationReference().getMember();
+    	var table = op.input.target.table;
+    	if (table.generateVisualPropertiesHook.isDefined() and table.generateVisualPropertiesHook) {
+            t.generateVisualPropertiesHook = true;
+        }
 	    log.debug("OperationFormMappedInputCallOperationSelectorPageContainer: " + t.name);
 }
 

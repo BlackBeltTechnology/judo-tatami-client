@@ -22,6 +22,9 @@ rule TransferObjectTablePageContainer
     	t.children.add(s.equivalent("TransferObjectTableVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectTableButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
+        if (s.generateVisualPropertiesHook.isDefined() and s.generateVisualPropertiesHook) {
+            t.generateVisualPropertiesHook = true;
+        }
 	    log.debug("TransferObjectTablePageContainer: " + t.name);
 }
 

@@ -82,6 +82,10 @@ rule RelationFeatureTablePageDefinition
             t.actions.add(s.equivalent("RelationFeatureTableExportAction"));
         }
 
+        if (s.target.table.generateActionsHook.isDefined() and s.target.table.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
         log.debug("Created RelationFeatureTable [" + t.name + "]");
 }
 

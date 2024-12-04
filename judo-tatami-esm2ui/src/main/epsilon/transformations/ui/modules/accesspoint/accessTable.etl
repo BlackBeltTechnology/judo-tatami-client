@@ -64,6 +64,10 @@ rule AccessTablePageDefinition
             t.actions.add(s.equivalent("AccessTableExportAction"));
     	}
 
+    	if (s.target.table.generateActionsHook.isDefined() and s.target.table.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
 		t.dashboard = s.appliedAnnotations.exists(annotation | annotation.name == "dashboard");	    
         log.debug("AccessTablePageDefinition [" + t.name + "]");
 }

@@ -18,6 +18,9 @@ rule TransferObjectTableAddSelectorPageContainer
     	t.dataElement = s.eContainer.equivalent("ClassType");
     	t.isSelector = true;
     	t.isRelationSelector = true;
+        if (s.generateVisualPropertiesHook.isDefined() and s.generateVisualPropertiesHook) {
+            t.generateVisualPropertiesHook = true;
+        }
 	    log.debug("TransferObjectTableAddSelectorPageContainer: " + t.name);
 }
 

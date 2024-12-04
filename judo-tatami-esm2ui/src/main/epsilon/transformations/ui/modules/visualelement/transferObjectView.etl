@@ -16,6 +16,9 @@ rule TransferObjectViewPageContainer
     	t.actionButtonGroup = s.equivalent("TransferObjectViewButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
 
+        if (s.generateVisualPropertiesHook.isDefined() and s.generateVisualPropertiesHook) {
+            t.generateVisualPropertiesHook = true;
+        }
 	    if (s.titleFrom == null or s.titleFrom == ESM!esm::ui::TitleFrom#LABEL) {
 	        t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    } else {
