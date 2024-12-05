@@ -28,6 +28,10 @@ rule OperationUnmappedInputPageDefinition
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, true));
         }
+
+        if (targetForm.generateActionsHook.isDefined() and targetForm.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
         
         log.debug("Created OperationUnmappedInputPageDefinition [" + t.name + "]");	    
 }

@@ -24,6 +24,10 @@ rule AccessFormPageDefinition
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(id, s.equivalent("Access"), true));
         }
+
+        if (s.target.form.generateActionsHook.isDefined() and s.target.form.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
 	    
         log.debug("AccessFormPageDefinition [" + t.name + "]");	    
 }
