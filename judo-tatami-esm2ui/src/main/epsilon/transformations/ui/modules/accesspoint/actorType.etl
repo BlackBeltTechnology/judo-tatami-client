@@ -25,6 +25,18 @@ rule Application
         	t.logo = s.applicationLogo;
         }
 
+        if (s.applicationIcon.isDefined()) {
+            t.icon = s.applicationIcon;
+        }
+
+        if (s.applicationTitle.isDefined()) {
+            t.title = s.applicationTitle;
+        }
+
+        if (s.applicationBackgroundImage.isDefined()) {
+            t.backgroundImage = s.applicationBackgroundImage;
+        }
+
 	    if (s.principal.isDefined()) {
 	    	t.principal = s.principal.equivalent("ClassType");
 	    }

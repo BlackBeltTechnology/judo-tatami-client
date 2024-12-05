@@ -221,6 +221,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 
         TransferObjectView viewForE1 = newTransferObjectViewBuilder()
                 .withName("viewForE1")
+                .withGenerateVisualPropertiesHook(true)
                 .withComponents(
                         tabular1,
                         tabular2
@@ -257,6 +258,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(DialogSize.LG, e2sAddSelector.get().getDialogSize());
 
         final PageContainer defaultContainer1 = e1ViewPage.get().getContainer();
+        assertTrue(defaultContainer1.isGenerateVisualPropertiesHook());
         
         final Optional<VisualElement> flexFromViewOpt1 = defaultContainer1.getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName())).findAny();
         assertTrue(flexFromViewOpt1.isPresent());

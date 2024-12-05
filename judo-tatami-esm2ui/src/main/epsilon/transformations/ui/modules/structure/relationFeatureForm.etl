@@ -28,6 +28,10 @@ rule RelationFeatureForm
         for (tabularReferenceField in targetForm.getAllTabularReferenceFields().select(f | f.isAvailable())) {
         	t.actions.addAll(tabularReferenceField.calculateActions(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureForm", s.mapRelationType(s.eContainer.equivalent("ClassType")), true));
         }
+
+        if (s.target.form.generateActionsHook.isDefined() and s.target.form.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
 	    
         log.debug("Created RelationFeatureForm [" + t.name + "]");	    
 }

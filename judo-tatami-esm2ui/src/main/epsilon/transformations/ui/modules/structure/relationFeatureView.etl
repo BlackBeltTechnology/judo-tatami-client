@@ -42,6 +42,10 @@ rule RelationFeatureView
         	t.actions.addAll(tabularReferenceField.calculateReferencedRelationTableAndRowActions(id, s.eContainer.equivalent("ClassType")));
         }
 
+        if (s.target.view.generateActionsHook.isDefined() and s.target.view.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
         log.debug("Created RelationFeatureView [" + t.name + "]");	    
 }
 

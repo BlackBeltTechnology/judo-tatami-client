@@ -75,6 +75,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withTable(
                         newTransferObjectTableBuilder()
                                 .withName("table")
+                                .withGenerateActionsHook(true)
                                 .withColumns(
                                         newDataColumnBuilder().withName("col").withDataFeature(attribute2).build()
                                 )
@@ -83,6 +84,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withView(
                         newTransferObjectViewBuilder()
                                 .withName("view")
+                                .withGenerateActionsHook(true)
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
@@ -91,6 +93,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withForm(
                         newTransferObjectFormBuilder()
                                 .withName("form")
+                                .withGenerateActionsHook(true)
                                 .withComponents(
                                         newDataFieldBuilder().withName("data").withDataFeature(attribute2).build()
                                 )
@@ -134,6 +137,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertTrue(createPage.isPresent());
         assertTrue(viewPage.isPresent());
         assertTrue(dashboardPage.isPresent());
+
+        assertTrue(tablePage.get().isGenerateActionsHook());
+        assertTrue(createPage.get().isGenerateActionsHook());
+        assertTrue(viewPage.get().isGenerateActionsHook());
 
         Table table = (Table) tablePage.get().getContainer().getTables().get(0);
 
