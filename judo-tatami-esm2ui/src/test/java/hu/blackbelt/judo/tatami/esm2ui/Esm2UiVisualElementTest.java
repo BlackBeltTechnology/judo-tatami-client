@@ -209,6 +209,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         //fit LOOSE, TIGHT
         Group group1 = newGroupBuilder().withName("group1").withCol(4).withRow(6)
                 .withFrame(true)
+                .withSubTheme("bello")
                 .withStretch(Stretch.NONE)
                 .withFit(Fit.LOOSE)
                 .withComponents(newPlaceholderBuilder().withName("ph1").build())
@@ -406,6 +407,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         Optional<Flex> uiGroup1 = ((Flex) flexFromView2.get()).getChildren().stream().filter(c -> c instanceof Flex && c.getName().equals(group1.getName())).map(c -> (Flex)c).findAny();
         assertTrue(uiGroup1.isPresent());
+        assertEquals("bello", uiGroup1.get().getSubTheme());
         assertEquals(1, uiGroup1.get().getChildren().size());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiGroup1.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.NONE, uiGroup1.get().getStretch());
@@ -837,6 +839,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldTextInput = newDataFieldBuilder().withName("TextInput").withLabel(stringAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute1)).withDataFeature(stringAttribute1).withTextWidget(TextWidget.INPUT)
                 .withOnBlur(true)
+                .withSubTheme("hello")
                 .withTooltipText("text tooltip")
                 .withTextMultiLine(false).withCol(2).withRow(4)
                 .withIsTypeAheadField(true)
@@ -983,6 +986,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText3.isPresent());
         assertTrue(uiText3.get().getOnBlur());
         assertTrue(uiText3.get().isIsTypeAheadField());
+        assertEquals("hello", uiText3.get().getSubTheme());
         assertEquals("text tooltip", uiText3.get().getTooltipText());
         assertEquals(2d, uiText3.get().getCol());
         assertEquals(4d, uiText3.get().getRow());

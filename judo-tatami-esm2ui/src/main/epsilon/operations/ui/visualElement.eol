@@ -4,6 +4,10 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     self.label = component.label;
     __pos.put(self, __pos.get(component) ?: 0);
 
+    if (component.subTheme.isDefined()) {
+        self.subTheme = component.subTheme;
+    }
+
     if (component.customImplementation.isDefined()) {
         self.customImplementation = component.customImplementation;
     }
