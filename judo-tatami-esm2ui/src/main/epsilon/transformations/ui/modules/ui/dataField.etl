@@ -201,6 +201,9 @@ rule StringTypeTextArea
                 and s.textWidget <> ESM!esm::ui::TextWidget#TEXT                
             s.eContainer.uiContainer().children.add(t);
             t.setId(actorType.name + "/(esm/" + s.getId() + ")/StringTypeTextArea");
+            if (s.tooltipText.isDefined()) {
+                t.tooltipText = s.tooltipText;
+            }
             log.debug("StringTypeTextArea: " + t.name);
 }
 
