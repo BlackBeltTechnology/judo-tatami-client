@@ -114,6 +114,8 @@ public class Esm2Ui {
                     .log(log)
                     .name("ESM")
                     .useCache(parameter.useCache)
+                    .parallel(parameter.parallel)
+                    .validateModel(false)
                     .resource(parameter.esmModel.getResource())
                     .build();
 
@@ -128,14 +130,13 @@ public class Esm2Ui {
                 ExecutionContext executionContext = executionContextBuilder()
                         .log(log)
                         .modelContexts(ImmutableList.of(
-                                wrappedEmfModelContextBuilder()
-                                        .log(log)
-                                        .name("ESM")
-                                        .resource(parameter.esmModel.getResource())
-                                        .build(),
+                                esmModelContext,
                                 wrappedEmfModelContextBuilder()
                                         .log(log)
                                         .name("UI")
+                                        .useCache(parameter.useCache)
+                                        .parallel(parameter.parallel)
+                                        .validateModel(false)
                                         .resource(parameter.uiModel.getResource())
                                         .build()))
                         .injectContexts(ImmutableMap.<String, Object>builder()
