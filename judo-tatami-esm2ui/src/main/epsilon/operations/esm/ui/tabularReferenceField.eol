@@ -287,6 +287,7 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableAnd
             var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", discriminator);
 	    	
             operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(tabularDiscriminatorId);
+            operationCallAction.actionDefinition.targetType = relation.target.equivalent("ClassType");
             operationCallAction.actionDefinition.isContainedRelationAction = true;
             operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
