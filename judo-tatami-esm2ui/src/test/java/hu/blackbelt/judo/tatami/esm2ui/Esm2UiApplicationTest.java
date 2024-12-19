@@ -87,6 +87,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
 
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
+                .withSupportGuestAccess(true)
                 .build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
@@ -99,7 +100,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
-
+        assertTrue(application.get().isSupportGuestAccess());
         assertEquals(application.get().getModelName(), MODEL_NAME);
     }
     

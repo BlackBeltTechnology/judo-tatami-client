@@ -21,19 +21,25 @@ package hu.blackbelt.judo.tatami.esm2ui;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.*;
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
+import hu.blackbelt.judo.meta.esm.namespace.MimeType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.BinaryType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.Authentication;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newClaimBuilder;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBinaryTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -77,17 +83,29 @@ public class Esm2UiAuthenticationTest extends AbstractModelTest {
         final String ACTOR_TO_NAME = "Actor";
         final String PRINCIPAL_TO_NAME = "ActorTO";
 
+        final MimeType imagePng = newMimeTypeBuilder().withType("image").withSubType("png").build();
+        final Annotation profilePicture = newAnnotationBuilder().withName("profilePicture").build();
         final StringType stringType = newStringTypeBuilder()
                 .withName("String")
                 .withMaxLength(256)
+                .build();
+        final BinaryType binaryType = newBinaryTypeBuilder()
+                .withName("Binary")
+                .withMimeTypes(imagePng)
                 .build();
         final DataMember emailAttribute = newDataMemberBuilder()
                 .withName("myEmail")
                 .withDataType(stringType)
                 .withMemberType(MemberType.TRANSIENT)
                 .build();
+        final DataMember profilePictureDataMember = newDataMemberBuilder()
+                .withName("myPicture")
+                .withDataType(binaryType)
+                .withAppliedAnnotations(profilePicture)
+                .withMemberType(MemberType.TRANSIENT)
+                .build();
         final TransferObjectType principalTransferObject = newTransferObjectTypeBuilder()
-                .withAttributes(emailAttribute)
+                .withAttributes(emailAttribute, profilePictureDataMember)
                 .withName(PRINCIPAL_TO_NAME)
                 .build();
         final Claim claimEmail = newClaimBuilder()
@@ -105,7 +123,9 @@ public class Esm2UiAuthenticationTest extends AbstractModelTest {
 
         final Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(Arrays.asList(principalTransferObject, actor, stringType))
+                .withElements(Arrays.asList(principalTransferObject, actor, stringType, binaryType))
+                .withAnnotations(profilePicture)
+                .withMimeTypes(imagePng)
                 .build();
 
         esmModel.addContent(model);
@@ -117,6 +137,13 @@ public class Esm2UiAuthenticationTest extends AbstractModelTest {
                 .findAny();
 
         assertTrue(application.isPresent());
+
+        ClassType principalClass = (ClassType) application.get().getClassTypes().stream().filter(c -> ((ClassType) c).getName().equals(principalTransferObject.getName())).findFirst().orElseThrow();
+
+        assertNotNull(principalClass);
+        AttributeType profilePictureAttribute = principalClass.getAttributes().stream().filter(a -> a.isIsProfilePicture()).findFirst().orElseThrow();
+        assertEquals("myPicture", profilePictureAttribute.getName());
+        assertEquals("Binary", profilePictureAttribute.getDataType().getName());
 
         Authentication auth = application.get().getAuthentication();
 
