@@ -41,6 +41,10 @@ rule Application
 	    	t.principal = s.principal.equivalent("ClassType");
 	    }
 
+	    if (s.supportGuestAccess.isDefined()) {
+            t.supportGuestAccess = s.supportGuestAccess;
+	    }
+
         t.theme = s.equivalent("Theme");
 }
 

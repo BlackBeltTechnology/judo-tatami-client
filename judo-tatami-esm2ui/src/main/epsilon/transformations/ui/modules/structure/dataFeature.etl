@@ -43,6 +43,7 @@ rule AttributeType
 			and not s.isQuery
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/AttributeType");
         s.eContainer.equivalent("ClassType").attributes.add(t);
+        t.isProfilePicture = s.appliedAnnotations.exists(annotation | annotation.name == "profilePicture");
         log.debug("Created AttributeType [" + t.name + "] into [" + t.eContainer.name + "]");
 }
 
