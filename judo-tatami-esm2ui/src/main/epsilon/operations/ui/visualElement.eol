@@ -16,14 +16,6 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
         self.onBlur = true;
     }
 
-    if ((self.isKindOf(UI!ui::Button) or
-            self.isKindOf(UI!ui::BinaryTypeInput) or
-            self.isKindOf(UI!ui::ButtonGroup) or
-            component.eContainer().isKindOf(ESM!esm::ui::TabBar)) and
-        (not self.isLabeled() and not self.hasIcon())) {
-            self.label = component.getUiLabel();
-    }
-
     self.col = component.col.asReal();
     self.row = component.row.asReal();
 
