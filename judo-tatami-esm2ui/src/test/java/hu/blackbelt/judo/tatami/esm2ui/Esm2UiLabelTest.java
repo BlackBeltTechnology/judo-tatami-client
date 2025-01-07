@@ -37,8 +37,7 @@ import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newActionButtonBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newTransferObjectViewBuilder;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class Esm2UiLabelTest extends AbstractModelTest {
 	@Override
@@ -47,20 +46,8 @@ public class Esm2UiLabelTest extends AbstractModelTest {
 	}
 
     @Test
-    void testNoLabelOnlyAttribute() throws Exception {
-        setUpEsmModel("buttonName", null);
-
-        transform();
-
-        final Optional<Button> button = allUi(Button.class).findAny();
-
-        assertTrue(button.isPresent());
-        assertEquals("Button Name", button.get().getLabel());
-    }
-
-    @Test
-    void testLabelAndAttribute() throws Exception {
-        setUpEsmModel("buttonName", "Árvíztűrő, tükörfúrógép");
+    void testOnlyLabel() throws Exception {
+        setUpEsmModel("buttonName", "Árvíztűrő, tükörfúrógép", null);
 
         transform();
 
@@ -68,21 +55,23 @@ public class Esm2UiLabelTest extends AbstractModelTest {
 
         assertTrue(button.isPresent());
         assertEquals("Árvíztűrő, tükörfúrógép", button.get().getLabel());
+        assertNull(button.get().getIcon());
     }
 
     @Test
-    void testOnlyNameSpecialCharacters() throws Exception {
-        setUpEsmModel("test_someField1", null);
+    void testOnlyIcon() throws Exception {
+        setUpEsmModel("test_someField1", null, "some-icon");
 
         transform();
 
         final Optional<Button> button = allUi(Button.class).findAny();
 
         assertTrue(button.isPresent());
-        assertEquals("Test some Field 1", button.get().getLabel());
+        assertNull(button.get().getLabel());
+        assertEquals("some-icon", button.get().getIcon().getIconName());
     }
 
-    private void setUpEsmModel(String name, String label) {
+    private void setUpEsmModel(String name, String label, String iconName) {
         ActorType actor = newActorTypeBuilder()
                 .withName("Actor")
                 .withRealm("sandbox")
@@ -104,6 +93,10 @@ public class Esm2UiLabelTest extends AbstractModelTest {
 
         if (label != null) {
             builder.withLabel(label);
+        }
+
+        if (iconName != null) {
+            builder.withIconName(iconName);
         }
 
         ActionButton button = builder.build();
