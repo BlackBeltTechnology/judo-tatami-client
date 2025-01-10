@@ -50,6 +50,10 @@ rule TabularReferenceFieldRelationDefinedTable
           t.selectorRowsPerPage = relation.target.table.rowsPerPage; // fallback
       }
 
+      if (s.actionColumnWidth.isDefined()) {
+          t.actionColumnWidth = s.actionColumnWidth;
+      }
+
       if (s.crudOperationsDisplayed.isDefined()) {
           t.crudOperationsDisplayed = s.crudOperationsDisplayed;
       }

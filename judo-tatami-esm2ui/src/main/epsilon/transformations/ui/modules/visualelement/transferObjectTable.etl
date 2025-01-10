@@ -56,6 +56,10 @@ rule TransferObjectTableTable
           t.selectorRowsPerPage = s.rowsPerPage; // fallback
       }
 
+      if (s.actionColumnWidth.isDefined()) {
+          t.actionColumnWidth = s.actionColumnWidth;
+      }
+
       if (s.crudOperationsDisplayed.isDefined()) {
           t.crudOperationsDisplayed = s.crudOperationsDisplayed;
       }
