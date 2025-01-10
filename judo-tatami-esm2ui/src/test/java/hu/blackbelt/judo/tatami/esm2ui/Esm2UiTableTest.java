@@ -158,6 +158,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 .withSelectorDialogSize(hu.blackbelt.judo.meta.esm.ui.DialogSize.LG)
                 .withRowsPerPage(25)
                 .withSelectorRowsPerPage(10)
+                .withActionColumnWidth(123)
                 .withRelationFeature(relation)
                 .withAdditionalMaskFeatures(emailAttribute)
                 .withCountRows(true)
@@ -283,6 +284,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(25, table1.getRowsPerPage());
         assertEquals(true, table1.isIsInlineEditable());
         assertEquals(10, table1.getSelectorRowsPerPage());
+        assertEquals(123, table1.getActionColumnWidth());
         assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
         assertEquals(5, table1.getColumns().get(0).getSortPrecedence());
         assertEquals(Sort.ASC, table1.getColumns().get(1).getSort());

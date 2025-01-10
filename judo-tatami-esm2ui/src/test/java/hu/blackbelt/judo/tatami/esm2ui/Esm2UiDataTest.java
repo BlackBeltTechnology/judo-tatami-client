@@ -42,6 +42,7 @@ import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BinaryTypeInput;
 import hu.blackbelt.judo.meta.ui.PageContainer;
+import hu.blackbelt.judo.meta.ui.Table;
 import hu.blackbelt.judo.meta.ui.data.DataType;
 import hu.blackbelt.judo.meta.ui.data.*;
 import org.junit.jupiter.api.*;
@@ -406,6 +407,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                         newTransferObjectTableBuilder()
                                 .withGenerateVisualPropertiesHook(true)
                                 .withName("inputTable")
+                                .withActionColumnWidth(321)
                                 .withColumns(
                                         newDataColumnBuilder()
                                                 .withName("id")
@@ -547,6 +549,9 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertTrue(tableContainer.isGenerateVisualPropertiesHook());
         assertTrue(formContainer.isGenerateVisualPropertiesHook());
         assertTrue(viewContainer.isGenerateVisualPropertiesHook());
+
+        Table table = (Table) tableContainer.getTables().get(0);
+        assertEquals(321, table.getActionColumnWidth());
     }
 
     @Test
