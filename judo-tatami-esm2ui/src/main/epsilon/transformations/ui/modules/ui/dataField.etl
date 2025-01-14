@@ -204,6 +204,9 @@ rule StringTypeTextArea
             if (s.tooltipText.isDefined()) {
                 t.tooltipText = s.tooltipText;
             }
+            if (s.textCountCharacters.isDefined()) {
+                t.countCharacters = s.textCountCharacters;
+            }
             log.debug("StringTypeTextArea: " + t.name);
 }
 

@@ -851,6 +851,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldTextAreaInput = newDataFieldBuilder().withName("TextAreaInput").withLabel(stringAttribute3.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute3)).withDataFeature(stringAttribute3).withTextWidget(TextWidget.INPUT)
                 .withTextMultiLine(true).withCol(2).withRow(6)
+                .withTextCountCharacters(true)
                 .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).build();
         DataField dataFieldTextArea = newDataFieldBuilder().withName("TextArea").withLabel(stringAttribute4.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute4)).withDataFeature(stringAttribute4).withTextWidget(TextWidget.TEXT)
@@ -1020,6 +1021,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(uiE1.get(), uiText4.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiText4.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL, uiText4.get().getStretch());
+        assertTrue(uiText4.get().isCountCharacters());
 
         final Optional<NumericInput> uiNumeric = flexFromView.getChildren().stream().filter(c -> c instanceof NumericInput)
                 .map(f -> (NumericInput) f).filter(f -> f.getName().equals(dataFieldNumeric.getName())).findAny();
