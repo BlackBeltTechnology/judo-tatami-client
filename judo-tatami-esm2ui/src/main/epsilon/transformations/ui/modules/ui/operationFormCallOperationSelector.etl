@@ -256,7 +256,7 @@ rule OperationFormMappedInputCallOperationSelectorFrame
 rule OperationFormMappedInputCallOperationSelectorVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Flex {
-        __pos.put(t, 0);
+        __pos.put(t, __pos.get(s) ?: 0);
         var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputCallOperationSelectorVisualElement";
 	    t.setId(id);
  		t.name = s.name;
@@ -286,7 +286,7 @@ rule OperationFormMappedInputCallOperationSelectorTableIcon
 rule OperationFormMappedInputCallOperationSelectorTable
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Table {
-        __pos.put(t, 0);
+        __pos.put(t, __pos.get(s) ?: 0);
     	var table = s.getOperationReference().getMember().input.target.table;
     	t.col = applicationColumns.asReal();
     	t.label = table.label;

@@ -9,7 +9,7 @@ rule IconVisualElement
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/IconVisualElement");
 	    t.sourceId = s.getID();
 	    t.name = s.name;
-	    __pos.put(t, 0);
+	    __pos.put(t, __pos.get(s) ?: 0);
         log.debug("IconVisualElement: " + t.name);    
 }
 
