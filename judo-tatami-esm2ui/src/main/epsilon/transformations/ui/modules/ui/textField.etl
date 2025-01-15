@@ -9,7 +9,7 @@ rule TextFieldVisualElement
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TextFieldVisualElement");
 	    t.sourceId = s.getID();
     	t.text = s.text;
-    	__pos.put(t, 0);
+    	__pos.put(t, __pos.get(s) ?: 0);
 
         log.debug("TextFieldVisualElement: " + t.name);    
 }
