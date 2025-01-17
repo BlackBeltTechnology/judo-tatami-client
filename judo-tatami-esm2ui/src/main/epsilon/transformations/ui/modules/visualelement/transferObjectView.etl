@@ -15,6 +15,7 @@ rule TransferObjectViewPageContainer
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
     	t.actionButtonGroup = s.equivalent("TransferObjectViewButtonGroup");
     	t.dataElement = s.eContainer.equivalent("ClassType");
+    	t.annotations.addAll(s.getAnnotations());
 
         if (s.generateVisualPropertiesHook.isDefined() and s.generateVisualPropertiesHook) {
             t.generateVisualPropertiesHook = true;

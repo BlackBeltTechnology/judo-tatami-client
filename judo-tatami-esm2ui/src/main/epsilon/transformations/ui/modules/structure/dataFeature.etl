@@ -31,6 +31,10 @@ rule AbstractAttributeType
 	                        s.dataType.isKindOf(ESM!TimeType));
 	
 	    t.dataType = s.dataType.equivalent();
+
+        for (a in s.appliedAnnotations) {
+            t.annotations.add(a.equivalent("Annotation"));
+        }
 }
 
 @greedy

@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
@@ -43,8 +44,10 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
@@ -723,6 +726,9 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
 
+        Annotation hello = newAnnotationBuilder().withName("hello").build();
+        Annotation bello = newAnnotationBuilder().withName("bello").build();
+
         PasswordType password = newPasswordTypeBuilder().withName("password").build();
         StringType string = newStringTypeBuilder().withName("string")
                 .withMaxLength(256)
@@ -843,6 +849,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withTooltipText("text tooltip")
                 .withTextMultiLine(false).withCol(2).withRow(4)
                 .withIsTypeAheadField(true)
+                .withAppliedAnnotations(hello)
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldText = newDataFieldBuilder().withName("Text").withLabel(stringAttribute2.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(stringAttribute2)).withDataFeature(stringAttribute2).withTextWidget(TextWidget.TEXT)
@@ -858,6 +865,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withCustomImplementation(true)
                 .withStretch(Stretch.VERTICAL).withFit(Fit.TIGHT).build();
         DataField dataFieldNumeric = newDataFieldBuilder().withName(numericAttribute.getName()).withLabel(numericAttribute.getName().toUpperCase())
+                .withAppliedAnnotations(hello)
                 .withTooltipText("numeric tooltip")
                 .withIconName(SimpleOrderModel.getIconName(numericAttribute)).withDataFeature(numericAttribute).withCol(3)
                 .withStretch(Stretch.HORIZONTAL).withFit(Fit.LOOSE).withFormatValue(false).build();
@@ -895,6 +903,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withName("link")
                 .withLabel("Link E0")
                 .withOnBlur(true)
+                .withAppliedAnnotations(hello, bello)
                 .withRelationFeature(e0s)
                 .withColumns(
                         newDataColumnBuilder()
@@ -936,6 +945,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 ).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withAnnotations(hello, bello)
                 .withElements(actor, e0, e1, password, string, numeric, booleanType, dateType, timestamp, enumeration).build();
 
         esmModel.addContent(model);
@@ -945,6 +955,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         final Optional<Application> application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny();
         assertTrue(application.isPresent());
+
+        assertEquals(Set.of("bello", "hello"), application.get().getAvailableAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
 
         final Optional<ClassType> uiE1 = application.get().getDataElements().stream().filter(e -> e instanceof ClassType && e1.getFQName().endsWith(e.getName()))
                 .map(e -> (ClassType) e).findAny();
@@ -986,6 +998,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiText3.isPresent());
         assertTrue(uiText3.get().getOnBlur());
         assertTrue(uiText3.get().isIsTypeAheadField());
+        assertEquals(Set.of("hello"), uiText3.get().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
         assertEquals("hello", uiText3.get().getSubTheme());
         assertEquals("text tooltip", uiText3.get().getTooltipText());
         assertEquals(2d, uiText3.get().getCol());
@@ -1029,6 +1042,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals("numeric tooltip", uiNumeric.get().getTooltipText());
         assertEquals(3d, uiNumeric.get().getCol());
         assertEquals(1d, uiNumeric.get().getRow());
+        assertEquals(Set.of("hello"), uiNumeric.get().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
         assertEquals(numeric.getName(), uiNumeric.get().getAttributeType().getDataType().getName());
         assertEquals(numericAttribute.getName(), uiNumeric.get().getAttributeType().getName());
         assertEquals(uiE1.get(), uiNumeric.get().getAttributeType().eContainer());
@@ -1173,6 +1187,12 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         assertNotNull(e0table);
         assertEquals(TableRepresentation.CARD, e0table.getRepresentationComponent());
+
+        Link tabular1Field = (Link) application.get().getPageContainers().stream()
+                .filter(c -> c.getName().equals("E1::View")).findFirst().get().getLinks().stream()
+                .filter(l -> ((Link) l).getName().equals("link")).findFirst().orElseThrow();
+
+        assertEquals(Set.of("bello", "hello"), tabular1Field.getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
     }
 
     @Test

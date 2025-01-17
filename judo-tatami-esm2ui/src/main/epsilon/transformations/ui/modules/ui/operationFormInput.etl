@@ -13,7 +13,7 @@ rule OperationUnmappedInputPageDefinition
 		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
 
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
-	    t.dataElement = uiOp.input;	    
+	    t.dataElement = uiOp.input;
 		var id = actorType.name + "/(esm/" + s.getId() + ")/OperationUnmappedInputPageDefinition";
 	    t.setId(id);
 	    t.openInDialog = true;

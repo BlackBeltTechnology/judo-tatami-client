@@ -92,6 +92,8 @@ rule AbstractRelationType
 	    if (s.upper == 1 and s.lower == 1) {
 	        t.isOptional = false;
 	    }
+
+        t.annotations.addAll(s.getAnnotations());
 	    
 	    t.isOrderable = s.isOrderSupported();
 	    t.isFilterable = s.isFilterSupported();	

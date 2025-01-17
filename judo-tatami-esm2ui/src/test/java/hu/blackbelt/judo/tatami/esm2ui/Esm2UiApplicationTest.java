@@ -1,12 +1,15 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
 
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
 import org.junit.jupiter.api.Test;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
@@ -85,12 +88,16 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 
+        Annotation hello = newAnnotationBuilder().withName("hello").build();
+
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
                 .withSupportGuestAccess(true)
+                .withAppliedAnnotations(hello)
                 .build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withAnnotations(hello)
                 .withElements(actor).build();
 
         esmModel.addContent(model);
@@ -101,7 +108,13 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
                 .findAny();
         assertTrue(application.isPresent());
         assertTrue(application.get().isSupportGuestAccess());
-        assertEquals(application.get().getModelName(), MODEL_NAME);
+        assertEquals(MODEL_NAME, application.get().getModelName());
+        assertEquals(1, application.get().getAvailableAnnotations().size());
+        assertEquals("hello", application.get().getAvailableAnnotations().get(0).getName());
+
+        final ClassType uiActor = application.get().getActor();
+        assertEquals(1, uiActor.getAnnotations().size());
+        assertEquals("hello", uiActor.getAnnotations().get(0).getName());
     }
     
 }
