@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.namespace.MimeType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
@@ -50,8 +51,7 @@ import org.junit.jupiter.api.*;
 import java.util.*;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newMimeTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.*;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
@@ -79,6 +79,8 @@ public class Esm2UiDataTest extends AbstractModelTest {
         final String ENTITY_TYPE_NAME_3 = "E3";
         final String ENTITY_TYPE_NAME_4 = "E4";
         final String ACTOR_TYPE_NAME = "Actor";
+
+        Annotation hello = newAnnotationBuilder().withName("hello").build();
 
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
@@ -167,6 +169,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withLower(0)
                 .withUpper(-1)
                 .withTarget(t4)
+                .withAppliedAnnotations(hello)
                 .withMemberType(MemberType.TRANSIENT)
                 .withRelationKind(RelationKind.AGGREGATION)
                 .build();
@@ -202,6 +205,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
         useActorType(actor).withAccesses(access1, access2).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withAnnotations(hello)
                 .withElements(actor, t1, t2, t3, t4, e1, e2, e3, e4).build();
 
         esmModel.addContent(model);
@@ -246,6 +250,8 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals("transient", uiRelation1.getName());
         assertEquals(hu.blackbelt.judo.meta.ui.data.MemberType.TRANSIENT, uiRelation1.getMemberType());
         assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation1.getRelationKind());
+        assertEquals(1, uiRelation1.getAnnotations().size());
+        assertEquals("hello", uiRelation1.getAnnotations().get(0).getName());
 
         RelationType uiRelation2 = uiT1.getRelations().stream()
         		.filter(r -> r.getName().equals(relation3.getName())).findAny().orElseThrow();
@@ -774,6 +780,9 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withRealm("sandbox")
                 .build();
 
+        Annotation hello = newAnnotationBuilder().withName("hello").build();
+        Annotation bello = newAnnotationBuilder().withName("bello").build();
+
         DataMember stored1 = newDataMemberBuilder().withName("stored").withDataType(str).withMemberType(MemberType.STORED).build();
         DataMember derived1 = newDataMemberBuilder().withName("derived").withDataType(number).withGetterExpression("1+1").withMemberType(MemberType.DERIVED).build();
         final EntityType e1 = newEntityTypeBuilder()
@@ -851,6 +860,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .withDeleteable(false)
                 .build();
         useTransferObjectType(t1).withMappedEntity(e1)
+                .withAppliedAnnotations(hello)
                 .withAttributes(stored1mapping).build();
         final TransferObjectType t2 = newTransferObjectTypeBuilder()
                 .withName(TRANSFER_OBJECT_TYPE_NAME_2)
@@ -861,13 +871,18 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .build();
         useTransferObjectType(t2).withMappedEntity(e2).build();
         DataMember stored2mapping = newDataMemberBuilder().withName("stored2").withDataType(str).withMemberType(MemberType.MAPPED)
-                .withBinding(stored2).build();
+                .withBinding(stored2)
+                .withAppliedAnnotations(hello)
+                .build();
         DataMember derived2mapping = newDataMemberBuilder().withName("derived2").withDataType(number).withGetterExpression("1+1").withMemberType(MemberType.MAPPED)
-                .withBinding(derived2).build();
+                .withBinding(derived2)
+                .withAppliedAnnotations(bello)
+                .build();
         DataMember transientMember = newDataMemberBuilder().withName("transient").withDataType(str).withMemberType(MemberType.TRANSIENT)
                 .withBinding(stored2).build();
         final TransferObjectType t3 = newTransferObjectTypeBuilder()
                 .withName(TRANSFER_OBJECT_TYPE_NAME_3)
+                .withAppliedAnnotations(bello)
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
@@ -900,6 +915,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
         useActorType(actor).withAccesses(access1, access2, access3).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withAnnotations(hello, bello)
                 .withElements(actor, t1, t2, t3, e1, e2, e3, e4, e5, e6, str, number).build();
 
         esmModel.addContent(model);
@@ -918,6 +934,11 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertTrue(uiT1.getAttributes().get(0).getIsMemberTypeMapped());
         assertTrue(uiT1.getAttributes().get(0).getName().equals("stored"));
 
+        assertEquals(List.of("bello", "hello"), application.getAvailableAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).sorted().toList());
+
+        assertEquals(1, uiT1.getAnnotations().size());
+        assertEquals("hello", uiT1.getAnnotations().get(0).getName());
+
         assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals("T2")).findAny().isPresent());
 
@@ -929,6 +950,9 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("stored2") && a.getIsMemberTypeMapped()));
         assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("derived2") && a.getIsMemberTypeMapped()));
         assertTrue(uiT3.getAttributes().stream().anyMatch(a -> a.getName().equals("transient") && a.getIsMemberTypeTransient()));
+
+        assertEquals(1, uiT3.getAnnotations().size());
+        assertEquals("bello", uiT3.getAnnotations().get(0).getName());
 
         assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1")).findAny().isPresent());
@@ -951,6 +975,15 @@ public class Esm2UiDataTest extends AbstractModelTest {
 
         assertFalse(application.getDataElements().stream().filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals("E6")).findAny().isPresent());
+
+        AttributeType stored2Attrib = uiT3.getAttributes().stream().filter(a -> a.getName().equals("stored2")).findFirst().orElseThrow();
+        AttributeType derived2Attrib = uiT3.getAttributes().stream().filter(a -> a.getName().equals("derived2")).findFirst().orElseThrow();
+
+        assertEquals(1, stored2Attrib.getAnnotations().size());
+        assertEquals("hello", stored2Attrib.getAnnotations().get(0).getName());
+
+        assertEquals(1, derived2Attrib.getAnnotations().size());
+        assertEquals("bello", derived2Attrib.getAnnotations().get(0).getName());
     }
 
     @Test

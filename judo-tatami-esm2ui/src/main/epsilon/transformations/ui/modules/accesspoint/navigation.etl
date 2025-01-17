@@ -19,6 +19,7 @@ rule AccessMenuNavigationItem
         t.name = s.access.fqName().anchor("NavigationItem");
         t.label = s.label;
         t.icon = s.equivalent("VisualElementIcon");
+        t.annotations.addAll(s.getAnnotations());
 
         if (s.hiddenBy.isDefined()) {
             t.hiddenBy = s.hiddenBy.name;

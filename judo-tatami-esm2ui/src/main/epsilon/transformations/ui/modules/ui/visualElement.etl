@@ -48,5 +48,6 @@ rule AbstractVisualElement
     	if (s.hasLabel()) {
     	    t.label = s.label;
     	}
-	    t.name = s.name;	
+	    t.name = s.name;
+        t.annotations.addAll(s.getAnnotations());
 }

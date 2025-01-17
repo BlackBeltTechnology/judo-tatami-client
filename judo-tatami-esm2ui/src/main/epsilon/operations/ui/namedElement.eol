@@ -6,3 +6,12 @@ operation UI!ui::NamedElement getRootApplication() : UI!ui::Application {
         return self.eContainer.getRootApplication();
     }
 }
+
+@cached
+operation ESM!esm::namespace::NamedElement getAnnotations() : Set {
+    var collected = new Set();
+    for (a in self.appliedAnnotations) {
+        collected.add(a.equivalent("Annotation"));
+    }
+    return collected;
+}

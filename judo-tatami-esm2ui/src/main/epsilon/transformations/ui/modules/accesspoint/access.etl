@@ -45,6 +45,7 @@ rule Access
 	
 	    t.isOrderable = s.isOrderSupported();
 	    t.isFilterable = s.isFilterSupported();
+        t.annotations.addAll(s.getAnnotations());
 
 	    actorType.equivalent("Actor").relations.add(t);
 	    log.debug("Create relation " + t.name + " in class type: " + t.target.name);

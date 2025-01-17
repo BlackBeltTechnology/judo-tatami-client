@@ -85,6 +85,7 @@ rule Actor
 	    t.simpleName = s.name;
 	    t.setPackageNameTokens(s);
 	    t.isActor = true;
+	    t.annotations.addAll(s.getAnnotations());
 		
 	    log.debug("Create class type (Actor): " + t.name);
 }
@@ -116,6 +117,7 @@ rule EmptyDashboardPageDefinition
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/EmptyDashboardPageDefinition");
 		t.dashboard = true;
 		t.dataElement = s.equivalent("Actor");
+		t.annotations.addAll(s.getAnnotations());
         log.debug("EmptyDashboardPageDefinition [" + t.name + "]");	    
 }
 

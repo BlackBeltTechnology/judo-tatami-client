@@ -35,6 +35,10 @@ rule ClassType
 	        t.behaviours.add(UI!ui::data::ClassBehaviourType#TEMPLATE);
 	        t.isOptional = true;
 	    }
+
+        for (a in s.appliedAnnotations) {
+            t.annotations.add(a.equivalent("Annotation"));
+        }
 	
 	    actorType.equivalent("Application").dataElements.add(t);
 	    

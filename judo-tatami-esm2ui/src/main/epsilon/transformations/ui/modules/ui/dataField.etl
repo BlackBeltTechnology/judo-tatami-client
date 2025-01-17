@@ -7,6 +7,9 @@ rule AbstractDataFieldVisualElement
         t.sourceId = s.getID();
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"));
         __pos.put(t, __pos.get(s) ?: 0);
+        for (a in s.appliedAnnotations) {
+            t.annotations.add(a.equivalent("Annotation"));
+        }
 }
 
 @greedy
