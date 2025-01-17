@@ -1,5 +1,6 @@
 import "../../operations/_importAll.eol";
 
+import "modules/namespace/annotation.etl";
 import "modules/namespace/mimeType.etl";
 
 import "modules/structure/class.etl";

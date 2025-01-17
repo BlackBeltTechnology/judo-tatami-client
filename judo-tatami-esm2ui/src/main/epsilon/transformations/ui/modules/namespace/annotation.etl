@@ -1,0 +1,7 @@
+rule Annotation
+    transform s: ESM!esm::namespace::Annotation
+    to t: UI!ui::data::Annotation {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Annotation");
+	    t.name = s.name;
+	    actorType.equivalent("Application").availableAnnotations.add(t);
+}

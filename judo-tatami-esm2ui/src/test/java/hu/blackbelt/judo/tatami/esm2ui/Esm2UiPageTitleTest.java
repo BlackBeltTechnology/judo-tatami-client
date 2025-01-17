@@ -22,6 +22,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.structure.*;
@@ -33,8 +34,10 @@ import org.eclipse.emf.common.util.EList;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
@@ -57,6 +60,8 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
 
+        Annotation hello = newAnnotationBuilder().withName("hello").build();
+
         ActorType actor = newActorTypeBuilder()
                 .withName(ACTOR_TYPE_NAME)
                 .withRealm("sandbox")
@@ -74,6 +79,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 .withAttributes(attribute2)
                 .withTable(
                         newTransferObjectTableBuilder()
+                                .withAppliedAnnotations(hello)
                                 .withName("table")
                                 .withGenerateActionsHook(true)
                                 .withColumns(
@@ -83,6 +89,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 )
                 .withView(
                         newTransferObjectViewBuilder()
+                                .withAppliedAnnotations(hello)
                                 .withName("view")
                                 .withGenerateActionsHook(true)
                                 .withComponents(
@@ -92,6 +99,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
                 )
                 .withForm(
                         newTransferObjectFormBuilder()
+                                .withAppliedAnnotations(hello)
                                 .withName("form")
                                 .withGenerateActionsHook(true)
                                 .withComponents(
@@ -114,6 +122,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         useActorType(actor).withAccesses(access).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withAnnotations(hello)
                 .withElements(actor, e1, string).build();
 
         esmModel.addContent(model);
@@ -149,6 +158,11 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertNull(viewPage.get().getLabel());
         assertEquals("Dashboard", dashboardPage.get().getContainer().getLabel());
         assertEquals(TableRepresentation.TABLE, table.getRepresentationComponent());
+
+        assertEquals(Set.of("hello"), tablePage.get().getContainer().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("hello"), ((Table) tablePage.get().getContainer().getTables().get(0)).getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("hello"), createPage.get().getContainer().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("hello"), viewPage.get().getContainer().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
     }
 
     @Test

@@ -11,6 +11,7 @@ rule TransferObjectTablePageContainer
     	t.label = s.label;
 	    t.titleFrom = UI!ui::TitleFrom#LABEL;
 	    t.type = UI!ui::PageContainerType#TABLE;
+	    t.annotations.addAll(s.getAnnotations());
 	    if (s.eContainer.isTableDefined()) {
 		    t.onInit = s.equivalent("TransferObjectTableTableRefreshActionDefinition");
 	    }
@@ -41,6 +42,7 @@ rule TransferObjectTableTable
  		t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
  		t.isInlineEditable = s.isInlineEditable;
  		t.representationComponent = s.getTableRepresentation();
+ 		t.annotations.addAll(s.getAnnotations());
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);
