@@ -99,10 +99,14 @@ rule TabularReferenceTableButtonGroup
 	    	t.buttons.add(s.equivalent("TabularReferenceTableRefreshButton"));
     	}
     	if (relation.isExportSupported()) {
-        t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
-      }
-    	if (relation.isCreateSupported() or relation.isInlineCreateSupported()) {
-	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+            t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
+        }
+    	if (relation.target.isFormDefined() and (relation.isCreateSupported() or relation.isInlineCreateSupported())) {
+	    	if (s.isInlineEditable) {
+	    	    t.buttons.add(s.equivalent("TabularReferenceTableInlineCreateButton"));
+            } else {
+                t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+            }
     	}
     	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
     		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));
@@ -374,12 +378,33 @@ rule TabularReferenceTableCreateButton
     	t.label = "Create";
     	t.buttonStyle = "text";
     	t.icon = s.equivalent("TabularReferenceTableCreateButtonIcon");
-    	if (s.isInlineEditable) {
-            t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition");
-        } else {
-            t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
-        }
+        t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition");
         log.debug("TabularReferenceTableCreateButton: " + t.name);    
+}
+
+@lazy
+@greedy
+rule TabularReferenceTableInlineCreateButtonIcon
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Icon {
+        t.iconName = s.getCreateButtonIconName();
+    	t.name = s.name.anchor("Icon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateButtonIcon");
+}
+
+@greedy
+@lazy
+rule TabularReferenceTableInlineCreateButton
+    transform s: ESM!esm::ui::TabularReferenceField
+    to t: UI!ui::Button
+    extends AbstractVisualElement {
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceTableInlineCreateButton");
+ 		t.name = s.fqName() + "::InlineCreate";
+    	t.label = "Create";
+    	t.buttonStyle = "text";
+    	t.icon = s.equivalent("TabularReferenceTableInlineCreateButtonIcon");
+        t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition");
+        log.debug("TabularReferenceTableInlineCreateButton: " + t.name);
 }
 
 @greedy

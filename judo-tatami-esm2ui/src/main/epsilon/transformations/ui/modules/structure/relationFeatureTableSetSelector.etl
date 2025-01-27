@@ -5,8 +5,10 @@ rule RelationFeatureTableSetSelectorPageDefinition
     to t: UI!ui::PageDefinition {
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("SetSelectorPage");
-	    t.container = s.target.table.equivalent("TransferObjectTableSetSelectorPageContainer");
+	    t.container = s.target.table.equivalent("TransferObjectTablePageContainer");
 	    t.dataElement = s.equivalent("RelationType");
+	    t.isSelector = true;
+        t.isRelationSelector = true;
 
 	    t.actions.add(s.equivalent("RelationFeatureTableSetSelectorSetAction"));
     	t.actions.add(s.equivalent("RelationFeatureTableSetSelectorBackAction"));
@@ -48,7 +50,7 @@ rule RelationFeatureTableSetSelectorCreateOpenAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorCreateOpenAction");
  		t.name = s.fqName() + "::Create::Open";
         t.ownerDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableCreateOpenActionDefinition");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
         if (s.staticCreateAccess.isDefined()) {
             t.targetPageDefinition = s.staticCreateAccess.equivalent("AccessFormPageDefinition");
         } else {
@@ -65,7 +67,7 @@ rule RelationFeatureTableSetSelectorBackAction
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableSetSelectorBackAction");
  		t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorBackActionDefinition");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
         log.debug("RelationFeatureTableSetSelectorBackAction: " + t.name);
 }
 
@@ -78,7 +80,8 @@ rule RelationFeatureTableSetSelectorTableRangeAction
  		t.name = s.fqName() + "::Table::Range";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableRangeActionDefinition");
+        // we are mapping range to refresh since that is the representation of the action
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("RelationFeatureTableSetSelectorTableRangeAction: " + t.name);
 }
 
@@ -91,6 +94,6 @@ rule RelationFeatureTableSetSelectorTableFilterAction
  		t.name = s.fqName() + "::Table::Filter";
         t.ownerDataElement = s.equivalent("RelationType");
         t.targetDataElement = s.equivalent("RelationType");
-        t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorTableFilterActionDefinition");
+        t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("RelationFeatureTableSetSelectorTableFilterAction: " + t.name);
 }
