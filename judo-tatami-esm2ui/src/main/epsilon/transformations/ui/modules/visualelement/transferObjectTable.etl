@@ -82,8 +82,10 @@ rule TransferObjectTableTableButtonGroup
     	t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"));
     	t.buttons.add(s.equivalent("TransferObjectTableExportButton"));
-        t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
-        t.buttons.add(s.equivalent("TransferObjectTableInlineCreateButton"));
+    	if (s.eContainer.isFormDefined()) {
+            t.buttons.add(s.equivalent("TransferObjectTableCreateButton"));
+            t.buttons.add(s.equivalent("TransferObjectTableInlineCreateButton"));
+        }
         t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"));
         t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"));
 
@@ -392,7 +394,7 @@ rule TransferObjectTableCreateButtonIcon
     to t: UI!ui::Icon {
         t.iconName = s.getCreateButtonIconName();
     	t.name = s.name.anchor("Icon");
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButton");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableCreateButtonIcon");
 }
 
 @lazy

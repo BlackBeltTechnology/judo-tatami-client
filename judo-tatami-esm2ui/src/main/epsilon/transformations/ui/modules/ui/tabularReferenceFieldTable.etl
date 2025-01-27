@@ -101,9 +101,12 @@ rule TabularReferenceTableButtonGroup
     	if (relation.isExportSupported()) {
             t.buttons.add(s.equivalent("TabularReferenceTableExportButton"));
         }
-    	if (relation.isCreateSupported() or relation.isInlineCreateSupported()) {
-	    	t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
-	    	t.buttons.add(s.equivalent("TabularReferenceTableInlineCreateButton"));
+    	if (relation.target.isFormDefined() and (relation.isCreateSupported() or relation.isInlineCreateSupported())) {
+	    	if (s.isInlineEditable) {
+	    	    t.buttons.add(s.equivalent("TabularReferenceTableInlineCreateButton"));
+            } else {
+                t.buttons.add(s.equivalent("TabularReferenceTableCreateButton"));
+            }
     	}
     	if (relation.isAddSupported() and s.relationFeature.getMember().target.isTableDefined()) {
     		t.buttons.add(s.equivalent("TabularReferenceTableAddSelectorButton"));

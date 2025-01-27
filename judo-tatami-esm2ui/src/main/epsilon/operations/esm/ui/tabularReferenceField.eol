@@ -169,7 +169,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
             actionsToAdd.add(tabularReferenceTableExportAction);
         }
 
-		if ((relationTargetActionsEnabled and relation.isCreateSupported()) or relation.isInlineCreateSupported()) {
+		if (relation.target.isFormDefined() and ((relationTargetActionsEnabled and relation.isCreateSupported()) or relation.isInlineCreateSupported())) {
 			if (self.isInlineEditable) {
                 var tabularReferenceTableInlineCreateRowAction = self.equivalentDiscriminated("TabularReferenceTableInlineCreateRowAction", discriminator);
                 tabularReferenceTableInlineCreateRowAction.targetDataElement = targetDataElement;
@@ -211,7 +211,7 @@ operation ESM!esm::ui::TabularReferenceField calculateActions(discriminator : St
                 actionsToAdd.add(tabularReferenceTableAutocompleteRangeAction);
             }
 
-			if (relationTargetActionsEnabled and relation.isCreateSupported() and not isForm) {
+			if (relation.target.isFormDefined() and relationTargetActionsEnabled and relation.isCreateSupported() and not isForm) {
 			    var setterPage = tabularReferenceTableAddSelectorOpenPageAction.targetPageDefinition;
 			    if (self.isInlineEditable) {
 			        var inlineCreateRowAction = self.equivalent("TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction");
