@@ -515,7 +515,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         final Optional<PageDefinition> e1op1InputPage = application.get().getPages().stream()
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation1.getName())).findAny();
         assertTrue(e1op1InputPage.isPresent());
-        assertEquals("Select Input", e1op1InputPage.get().getContainer().getLabel());
+        assertEquals("Input Table", e1op1InputPage.get().getContainer().getLabel());
 
         final Optional<PageDefinition> e1op2OutputPage = application.get().getPages().stream()
                 .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(operation2.getName())).findAny();
