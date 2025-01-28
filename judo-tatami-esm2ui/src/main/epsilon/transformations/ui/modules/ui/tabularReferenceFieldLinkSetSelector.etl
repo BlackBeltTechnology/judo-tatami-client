@@ -8,7 +8,9 @@ rule TabularReferenceFieldLinkSetSelectorPageDefinition
     to t: UI!ui::PageDefinition {
         actorType.equivalent("Application").pages.add(t);
         t.name = s.fqName().anchor("LinkSetSelectorPage");
-        t.container = s.equivalent("TabularReferenceFieldLinkSetSelectorPageContainer");
+        t.container = s.relationFeature.getMember().target.table.equivalent("TransferObjectTablePageContainer");
+        t.isSelector = true;
+        t.isRelationSelector = true;
 
         t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
 
@@ -35,20 +37,8 @@ rule TabularReferenceFieldLinkSetSelectorSetAction
         t.name = s.fqName() + "::Set";
         t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorSetActionDefinition");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableSetSelectorSetActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorSetAction: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorSetActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::SetActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorSetActionDefinition");
-        t.name = s.fqName() + "::Set";
-        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceFieldLinkSetSelectorSetActionDefinition: " + t.name);
 }
 
 @lazy
@@ -59,20 +49,10 @@ rule TabularReferenceFieldLinkSetSelectorBackAction
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackAction");
         t.name = s.fqName() + "::Back";
         t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorBackActionDefinition");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableBackActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorBackAction: " + t.name);
 }
 
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorBackActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::BackActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackActionDefinition");
- 		    t.name = s.fqName() + "::Back";
-        log.debug("TabularReferenceFieldLinkSetSelectorBackActionDefinition: " + t.name);
-}
 
 @lazy
 @greedy
@@ -83,20 +63,9 @@ rule TabularReferenceFieldLinkSetSelectorTableRangeAction
         t.name = s.fqName() + "::Table::Range";
         t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition");
+        // we are mapping range action to refresh since visually it is represented as such
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableRangeAction: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::SelectorRangeActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition");
-        t.name = s.fqName() + "::Table::Range";
-        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition: " + t.name);
 }
 
 @lazy
@@ -108,19 +77,8 @@ rule TabularReferenceFieldLinkSetSelectorTableFilterAction
         t.name = s.fqName() + "::Table::Filter";
         t.ownerDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
         t.targetDataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterActionDefinition");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableFilterAction: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableFilterActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::FilterActionDefinition
-    extends AbstractVisualElementActionDefinition {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableFilterActionDefinition");
- 		    t.name = s.fqName() + "::Table::Filter";
-        log.debug("TabularReferenceFieldLinkSetSelectorTableFilterActionDefinition: " + t.name);
 }
 
 @lazy
@@ -131,7 +89,7 @@ rule TabularReferenceFieldLinkSetSelectorTableCreateOpenAction
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenAction");
         t.name = s.fqName() + "::Table::Create::Open";
         t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableCreateOpenActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenAction: " + t.name);
 }
 
@@ -143,310 +101,6 @@ rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction
         t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction");
         t.name = s.fqName() + "::Inline::Create::Row";
         t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
+        t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition");
         log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::OpenCreateFormActionDefinition
-    extends AbstractVisualElementActionDefinition {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
-        t.name = s.fqName() + "::Table::Create";
-        log.debug("TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::InlineCreateRowActionDefinition
-    extends AbstractVisualElementActionDefinition {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
-        t.name = s.fqName() + "::Inline::Create::Row";
-        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorPageContainer
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::PageContainer {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorPageContainer");
-        t.name = s.fqName() + "::SetSelector";
-        t.label = s.label;
-        t.titleFrom = UI!ui::TitleFrom#LABEL;
-        t.type = UI!ui::PageContainerType#TABLE;
-        t.onInit = s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition");
-        actorType.equivalent("Application").pageContainers.add(t);
-        t.children.add(s.equivalent("TabularReferenceFieldLinkSetSelectorVisualElement"));
-        t.actionButtonGroup = s.equivalent("TabularReferenceFieldLinkSetSelectorButtonGroup");
-        t.dataElement = s.relationFeature.getMember().target.equivalent("ClassType");
-        t.isSelector = true;
-        t.isRelationSelector = true;
-        log.debug("TabularReferenceFieldLinkSetSelectorPageContainer: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorButtonGroup
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::ButtonGroup {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorButtonGroup");
-        t.name = s.fqName() + "::PageActions";
-        t.label = "Actions";
-
- 		    t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorBackButton"));
-    	  t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorSetButton"));
-
-        log.debug("TabularReferenceFieldLinkSetSelectorButtonGroup: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorBackButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackButton");
-        t.name = s.fqName() + "::Back";
-        t.label = "Back";
-        t.buttonStyle = "text";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorBackButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorBackActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorBackButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorBackButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = "arrow-left";
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorBackButtonIcon");
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorSetButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorSetButton");
-        t.name = s.fqName() + "::Set";
-        t.label = "Set";
-        t.buttonStyle = "contained";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorSetButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorSetActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorSetButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorSetButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = "attachment-plus";
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorSetButtonIcon");
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::SelectorRangeActionDefinition
-    extends AbstractVisualElementActionDefinition {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition");
-        t.name = s.fqName() + "::Table::Range";
-        t.targetType = s.relationFeature.getMember().target.equivalent("ClassType");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorVisualElement
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Flex {
-        __pos.put(t, __pos.get(s) ?: 0);
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorVisualElement");
-        t.name = s.name;
-        t.direction = UI!Axis#VERTICAL;
-        t.mainAxisAlignment = UI!ui::MainAxisAlignment#START;
-        t.crossAxisAlignment = UI!ui::CrossAxisAlignment#STRETCH;
-        t.col = applicationColumns.asReal();
-        t.children.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTable"));
-        t.frame = s.equivalent("TabularReferenceFieldLinkSetSelectorFrame");
-        log.debug("TabularReferenceFieldLinkSetSelectorVisualElement: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorFrame
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Frame {
-	      t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorFrame");
-}
-
-@lazy
-@greedy
-rule TabularReferenceFieldLinkSetSelectorTable
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Table
-    extends TabularTable {
-        var id = actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTable";
-        t.setId(id);
-        t.isSelectorTable = true;
-        t.isRelationSelectorTable = true;
-        t.allowSelectMultiple = false;
-        t.name = s.name + "::Set::Selector";
-        t.dataElement = s.relationFeature.getMember().mapRelationType(s.getTransferObjectType().equivalent("ClassType"));
-        t.tableActionButtonGroup = s.equivalent("TabularReferenceFieldLinkSetSelectorTableButtonGroup");
-        t.isInlineEditable = s.isInlineEditable;
-
-        for (column in s.columns.select(c | not c.isQueryComponent())) {
-            var col = column.equivalentDiscriminated("TableColumn", id);
-            t.columns.add(col);
-            if (col.attributeType.isFilterable) {
-                t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
-            }
-        }
-
-        if (s.selectorRowsPerPage.isDefined()) {
-            t.selectorRowsPerPage = s.selectorRowsPerPage;
-        } else if (s.rowsPerPage.isDefined()) {
-            t.selectorRowsPerPage = s.rowsPerPage; // fallback
-        }
-
-        if (s.crudOperationsDisplayed.isDefined()) {
-            t.crudOperationsDisplayed = s.crudOperationsDisplayed;
-        }
-        if (s.transferOperationsDisplayed.isDefined()) {
-            t.transferOperationsDisplayed = s.transferOperationsDisplayed;
-        }
-        log.debug("TabularReferenceFieldLinkSetSelectorTable: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableButtonGroup
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::ButtonGroup {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableButtonGroup");
-        t.name = s.fqName() + "::TableActions";
-        t.label = "Actions";
-
-        t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterButton"));
-        t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshButton"));
-        if (s.isInlineEditable) {
-            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton"));
-        } else {
-            t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButton"));
-        }
-
-        log.debug("TabularReferenceFieldLinkSetSelectorTableButtonGroup: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableFilterButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableFilterButton");
-        t.name = s.fqName() + "::Table::Filter";
-        t.label = "Set Filters";
-        t.buttonStyle = "text";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableFilterActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableFilterButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableFilterButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = "filter";
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableFilterButtonIcon");
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableRefreshButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRefreshButton");
-        t.name = s.fqName() + "::Table::Refresh";
-        t.label = "Refresh";
-        t.buttonStyle = "text";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableRefreshButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableRangeActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableRefreshButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableRefreshButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = "refresh";
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableRefreshButtonIcon");
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableCreateButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateButton");
-        t.name = s.fqName() + "::Table::Create";
-        t.label = "Create";
-        t.buttonStyle = "text";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableCreateOpenActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableCreateButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = s.getCreateButtonIconName();
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableCreateButtonIcon");
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Button
-    extends AbstractVisualElement {
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton");
-        t.name = s.fqName() + "::Inline::Create::Row";
-        t.label = "Create";
-        t.buttonStyle = "text";
-        t.icon = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
-        t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowActionDefinition");
-        log.debug("TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButton: " + t.name);
-}
-
-@greedy
-@lazy
-rule TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon
-    transform s: ESM!esm::ui::TabularReferenceField
-    to t: UI!ui::Icon {
-        t.iconName = "table-plus";
-        t.name = s.name.anchor("Icon");
-        t.setId(actorType.name + "/(esm/" + s.getId() + ")/TabularReferenceFieldLinkSetSelectorTableInlineCreateRowButtonIcon");
 }

@@ -67,9 +67,6 @@ import "modules/ui/tabularReferenceFieldLinkSetSelector.etl";
 
 import "modules/visualelement/transferObjectForm.etl";
 import "modules/visualelement/transferObjectTable.etl";
-import "modules/visualelement/transferObjectTableAddSelector.etl";
-import "modules/visualelement/transferObjectTableSetSelector.etl";
-
 import "modules/visualelement/transferObjectView.etl";
 
 pre {
