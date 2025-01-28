@@ -94,6 +94,23 @@ public class Esm2UiTableTest extends AbstractModelTest {
         final EntityType e2 = newEntityTypeBuilder()
                 .withName(ENTITY_TYPE_NAME_2)
                 .withAttributes(emailAttribute, someNumberAttribute)
+                .withForm(
+                        newTransferObjectFormBuilder()
+                                .withName("e2Form")
+                                .withLabel("E2 Form")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("email")
+                                                                .withDataFeature(emailAttribute)
+                                                                .build()
+                                                )
+                                                .build()
+                                )
+                                .build()
+                )
                 .withTable(
                         newTransferObjectTableBuilder()
                                 .withName("e2Table")
@@ -302,7 +319,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(table1.getTableActionButtonGroup().getButtons().stream().map(Button::getActionDefinition).anyMatch(ActionDefinition::getIsInlineCreateRowAction));
 
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access2.getName())).findAny();
+                .filter(p -> p.getContainer().isTable() && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2TablePage.isPresent());
 
         Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
