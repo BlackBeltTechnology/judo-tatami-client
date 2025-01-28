@@ -146,6 +146,7 @@ rule OperationFormMappedInputSelectorTableRangeAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass, s);
         t.ownerDataElement = uiOp;
+        t.targetDataElement = uiOp.input;
         // we are mapping range to refresh since on the ui it is represented as such
         t.actionDefinition = op.input.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableRangeAction: " + t.name);
@@ -162,6 +163,7 @@ rule OperationFormMappedInputSelectorTableFilterAction
 		var targetClass = s.getTransferObjectType().equivalent("ClassType");
 		var uiOp = op.mapOperationType(targetClass, s);
         t.ownerDataElement = uiOp;
+        t.targetDataElement = uiOp.input;
         t.actionDefinition = op.input.target.table.equivalent("TransferObjectTableTableFilterActionDefinition");
         log.debug("OperationFormMappedInputSelectorTableFilterAction: " + t.name);
 }
