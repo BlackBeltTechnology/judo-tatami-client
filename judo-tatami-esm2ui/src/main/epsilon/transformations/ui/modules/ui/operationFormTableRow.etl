@@ -23,6 +23,10 @@ rule OperationFormTableRowCallOperationButton
 	    // t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
 	    t.buttonStyle = "contained";
 
+        if (s.tooltipText.isDefined()) {
+            t.tooltipText = s.tooltipText;
+        }
+
         log.debug("OperationFormTableRowCallOperationButton: " + t.name);
 }
 
@@ -94,6 +98,9 @@ rule OperationFormTableRowCallButton
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.buttonStyle = "contained";
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
+        if (s.tooltipText.isDefined()) {
+            t.tooltipText = s.tooltipText;
+        }
         log.debug("OperationFormTableRowCallButton: " + t.name);            
 }
 
