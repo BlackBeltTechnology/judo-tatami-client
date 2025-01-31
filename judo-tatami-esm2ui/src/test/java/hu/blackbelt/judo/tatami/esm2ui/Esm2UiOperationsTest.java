@@ -35,6 +35,7 @@ import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
 import org.junit.jupiter.api.*;
 
+import java.util.List;
 import java.util.Optional;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
@@ -514,6 +515,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                                         .withOperation("op1")
                                                         .withLabel("op1")
                                                         .withConfirmationType(ConfirmationType.NONE)
+                                                        .withTooltipText("Hey how are you?")
                                                         .build())
                                                 .withOperation(operation1)
                                                 .build()
@@ -569,6 +571,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                                 .withOperationForm(newOperationFormBuilder()
                                                         .withName("op3")
                                                         .withOperation("op3")
+                                                        .withTooltipText("row tooltip")
                                                         .withLabel("op3")
                                                         .withConfirmationType(ConfirmationType.NONE)
                                                         .build())
@@ -586,6 +589,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
                                         newOperationFormBuilder()
                                         .withName("op2")
                                         .withOperation("op2")
+                                        .withTooltipText("op2 tooltip")
                                         .withLabel("op2")
                                         .build(),
                                         newOperationFormBuilder()
@@ -737,6 +741,11 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         final Optional<Button> button5 = allUi(Button.class).filter(b -> b.getActionDefinition().equals(callOp5.get()) && b.getDataElement().equals(uiE3Op3)).findAny();
         assertTrue(button5.isPresent());
         assertEquals(((Button) callOp5.get().eContainer()).getPageContainer(), button5.get().getPageContainer());
+        assertEquals(List.of(
+                "Hey how are you?",
+                "op2 tooltip",
+                "row tooltip"
+        ), allUi(Button.class).filter(b -> b.getTooltipText() != null).map(b -> b.getTooltipText()).sorted().toList());
     }
 
     @Test
