@@ -55,6 +55,10 @@ rule OperationFormVisualElement
 		if (s.confirmationMessage.isDefined() and s.confirmationMessage.trim().length() > 0) {
 			t.confirmation = s.equivalentDiscriminated("OperationFormConfirmation", id);
 		}
+
+		if (s.tooltipText.isDefined()) {
+            t.tooltipText = s.tooltipText;
+        }
 		
         log.debug("OperationFormVisualElement: " + t.name);
         __pos.put(t, __pos.get(s) ?: 0);
@@ -127,6 +131,9 @@ rule OperationFormCallButton
  		t.name = s.fqName() + "::OperationFormCallButton";
  		t.label = "Submit";
  		t.buttonStyle = "contained";
+ 		if (s.tooltipText.isDefined()) {
+ 		    t.tooltipText = s.tooltipText;
+ 		}
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
         log.debug("OperationFormCallButton: " + t.name);    

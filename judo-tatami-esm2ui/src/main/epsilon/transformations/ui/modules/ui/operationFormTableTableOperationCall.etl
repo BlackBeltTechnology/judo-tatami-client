@@ -79,5 +79,9 @@ rule OperationFormTableNonBulkCallOperationButton
 	    t.dataElement = op.mapOperationType(s.getTransferObjectType().equivalent("ClassType"), s);
 	    t.buttonStyle = "text";
 
+        if (s.tooltipText.isDefined()) {
+            t.tooltipText = s.tooltipText;
+        }
+
         log.debug("OperationFormTableNonBulkCallOperationButton: " + t.name);
 }
