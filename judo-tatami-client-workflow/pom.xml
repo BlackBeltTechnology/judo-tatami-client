@@ -92,6 +92,10 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xs
             <groupId>hu.blackbelt.bundles.throwing-function</groupId>
             <artifactId>com.pivovarit.throwing-function</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>org.eclipse.emfcloud</groupId>
+            <artifactId>emfjson-jackson</artifactId>
+            <version>2.2.0</version>
+        </dependency>
     </dependencies>
 </project>
