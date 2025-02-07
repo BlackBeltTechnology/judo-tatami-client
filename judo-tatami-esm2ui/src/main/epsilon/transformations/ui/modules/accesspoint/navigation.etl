@@ -64,7 +64,7 @@ rule AccessMenuNavigationItemView
 rule MenuItemGroupIcon
     transform s: ESM!esm::ui::MenuItemGroup
     to t : UI!ui::Icon {
-        guard: s.hasIcon()
+        guard: s.hasIcon() and s.eContainer == actorType
 	    	t.iconName = s.iconName;
 	    	t.name = s.eContainer.fqName().anchor("MenuItemGroupIcon", s.name);
 	    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuItemGroupIcon");
