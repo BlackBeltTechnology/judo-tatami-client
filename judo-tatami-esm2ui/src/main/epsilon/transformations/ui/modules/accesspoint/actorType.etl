@@ -51,6 +51,7 @@ rule Application
 rule Theme
     transform s: ESM!esm::accesspoint::ActorType
     to t: UI!ui::Theme {
+	    guard: s = actorType
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Theme");
         if (s.textPrimaryColor.isDefined()) {
             t.textPrimaryColor = s.textPrimaryColor;
