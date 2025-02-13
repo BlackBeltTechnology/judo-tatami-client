@@ -1,7 +1,7 @@
 rule Claim
     transform s: ESM!esm::accesspoint::Claim
     to t: UI!ui::Claim {
-	    guard: s.eContainer = actorType
+	    guard: s.eContainer == actorType
 	    		and actorType.principal.isDefined()
 
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/Claim");
