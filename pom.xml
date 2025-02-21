@@ -59,12 +59,12 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
 
-        <epsilon-runtime-version>1.5.1.20241202_003816_c9b63ad9_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20250220_144839_7dae83fe_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20250213_102221_97248696_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20250131_191056_484ccd59_develop</judo-meta-ui-version>
-        <judo-tatami-core-version>1.1.4.20241202_041508_e3484451_develop</judo-tatami-core-version>
+        <judo-meta-esm-version>1.2.0.20250221_042027_3582ec67_develop</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0.20250221_042227_4afbc9b4_develop</judo-meta-ui-version>
+        <judo-tatami-core-version>1.1.4.20250221_041410_af676eb7_develop</judo-tatami-core-version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
