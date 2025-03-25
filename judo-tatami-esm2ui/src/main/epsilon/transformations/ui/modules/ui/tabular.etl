@@ -46,3 +46,12 @@ rule TabularLink
     }
 }
 
+@lazy
+@greedy
+rule TabularFilter
+    transform s: ESM!esm::ui::DataFilter
+    to t: UI!ui::Filter {
+        t.name = s.name.anchor("Filter");
+        t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+        t.label = s.getUiLabel();
+}
