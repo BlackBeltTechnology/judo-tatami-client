@@ -61,5 +61,6 @@ rule TabularFilter
     	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularFilter/Icon");
     	t.sourceId = s.getID();
         t.row = s.row.asReal();
+        t.defaultOperation = s.defaultOperation.asUiFilterOperationType();
         t.annotations.addAll(s.getAnnotations());
 }
