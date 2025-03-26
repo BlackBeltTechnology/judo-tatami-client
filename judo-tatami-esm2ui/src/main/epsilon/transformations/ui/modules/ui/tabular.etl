@@ -46,3 +46,20 @@ rule TabularLink
     }
 }
 
+@lazy
+@greedy
+rule TabularFilter
+    transform s: ESM!esm::ui::DataFilter
+    to t: UI!ui::Filter {
+        t.name = s.name.anchor("Filter");
+        t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+        t.label = s.getUiLabel();
+        t.alwaysShown = s.alwaysShown;
+        t.range = s.range;
+        t.multiValue = s.multiValue;
+    	t.col = s.col.asReal();
+    	t.createIconForLabeledElement(s.iconName, actorType.name + "/(esm/" + s.getId() + ")/TabularFilter/Icon");
+    	t.sourceId = s.getID();
+        t.row = s.row.asReal();
+        t.annotations.addAll(s.getAnnotations());
+}
