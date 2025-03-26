@@ -187,6 +187,7 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
                         newDataColumnBuilder()
                                 .withSort(ColumnSort.DESC)
                                 .withSortPrecedence(5)
+                                .withName(emailAttribute.getName())
                                 .withLabel(emailAttribute.getName())
                                 .withDataFeature(emailAttribute)
                                 .withCustomImplementation(true)
@@ -201,6 +202,7 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
                 )
                 .withFilters(
                         newDataFilterBuilder()
+                                .withName(emailAttribute.getName() + "Filter")
                                 .withDataFeature(emailAttribute)
                                 .withAlwaysShown(true)
                                 .build()
