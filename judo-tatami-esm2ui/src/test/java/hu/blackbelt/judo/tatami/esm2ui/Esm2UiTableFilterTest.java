@@ -26,10 +26,11 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
-import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
-import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
+import hu.blackbelt.judo.meta.esm.ui.*;
 import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.meta.ui.DialogSize;
+import hu.blackbelt.judo.meta.ui.Filter;
+import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import org.junit.jupiter.api.Test;
 
@@ -205,6 +206,11 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
                                 .withName(emailAttribute.getName() + "Filter")
                                 .withDataFeature(emailAttribute)
                                 .withAlwaysShown(true)
+                                .withMultiValue(true)
+                                .withRange(true)
+                                .withCol(4)
+                                .withLabel("FilterLabel")
+                                .withIconName("icon-1")
                                 .build()
                 )
                 .build();
@@ -262,45 +268,13 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
 
         Table table1 = (Table) uiTable1.get();
 
-        assertEquals(1, table1.getFilters());
-
-        /*
-        assertEquals(3, table1.getCrudOperationsDisplayed());
-        assertEquals(3, table1.getTransferOperationsDisplayed());
-        assertEquals(25, table1.getRowsPerPage());
-        assertEquals(true, table1.isIsInlineEditable());
-        assertEquals(10, table1.getSelectorRowsPerPage());
-        assertEquals(123, table1.getActionColumnWidth());
-        assertEquals(Sort.DESC, table1.getColumns().get(0).getSort());
-        assertEquals(5, table1.getColumns().get(0).getSortPrecedence());
-        assertEquals(Sort.ASC, table1.getColumns().get(1).getSort());
-        assertEquals(1, table1.getColumns().get(1).getSortPrecedence());
-        assertTrue(table1.getTableActionButtonGroup().getButtons().stream().anyMatch(b -> b.getActionDefinition().getIsExportAction()));
-        assertTrue(table1.getRelationType().getIsExportable());
-        assertEquals(1, table1.getAdditionalMaskAttributes().size());
-        assertEquals(TableRepresentation.TAG, table1.getRepresentationComponent());
-        assertTrue(table1.isShowTotalCount());
-        assertEquals(CheckboxSelection.DISABLED, table1.getCheckboxSelection());
-        assertEquals(emailAttribute.getName(), table1.getAdditionalMaskAttributes().get(0).getName());
-        assertTrue(table1.getColumns().get(1).isFormatValue());
-        assertNotNull(table1.getAutocompleteAddActionDefinition());
-        assertNotNull(table1.getAutocompleteRangeActionDefinition());
-        assertTrue(table1.getTableActionButtonGroup().getButtons().stream().map(Button::getActionDefinition).anyMatch(ActionDefinition::getIsInlineCreateRowAction));
-
-        final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
-                .filter(p -> p.getContainer().isTable() && p.getDataElement().getName().equals(access2.getName())).findAny();
-        assertTrue(e2TablePage.isPresent());
-
-        Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);
-        assertEquals(32, table2.getRowsPerPage());
-        assertEquals(false, table2.isIsInlineEditable());
-        assertEquals(15, table2.getSelectorRowsPerPage());
-        assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
-        assertEquals("300", table2.getColumns().get(0).getWidth());
-        assertFalse(table2.getColumns().get(1).isFormatValue());
-
-        assertEquals(TableRepresentation.CARD, table3.getRepresentationComponent());
-
-         */
+        assertEquals(1, table1.getFilters().size());
+        Filter filter = table1.getFilters().get(0);
+        assertTrue(filter.isRange());
+        assertTrue(filter.isAlwaysShown());
+        assertTrue(filter.isMultiValue());
+        assertEquals(4, filter.getCol());
+        assertEquals("emailFilter::Filter", filter.getName());
+        assertEquals("FilterLabel", filter.getLabel());
     }
 }
