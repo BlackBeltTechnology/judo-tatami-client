@@ -4,7 +4,9 @@ import "dataField.eol";
 
 import "tabularReferenceField.eol";
 import "dataColumn.eol";
+import "tabular.eol";
 
 import "operationForm.eol";
 import "dialogSize.eol";
+import "filterOperationType.eol";
 import "placement.eol";

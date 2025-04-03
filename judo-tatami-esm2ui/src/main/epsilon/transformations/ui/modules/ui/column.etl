@@ -31,6 +31,7 @@ rule TableColumn
 rule TableColumnFilter
     transform s: ESM!esm::ui::DataColumn
     to t: UI!ui::Filter {
+        guard: not s.eContainer.userDefinedFilters()
         t.name = s.name.anchor("Filter");
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
         t.label = s.getUiLabel();
