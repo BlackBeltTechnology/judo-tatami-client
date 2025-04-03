@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.*;
+import hu.blackbelt.judo.meta.esm.ui.FilterOperationType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.DialogSize;
 import hu.blackbelt.judo.meta.ui.Filter;
@@ -211,6 +212,7 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
                                 .withCol(4)
                                 .withLabel("FilterLabel")
                                 .withIconName("icon-1")
+                                .withDefaultOperation(FilterOperationType.EQUAL)
                                 .build()
                 )
                 .build();
