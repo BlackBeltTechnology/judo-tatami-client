@@ -776,6 +776,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withMemberType(MemberType.STORED).build();
         DataMember enumerationAttribute2 = newDataMemberBuilder().withName("enumeration2").withDataType(enumeration)
                 .withMemberType(MemberType.STORED).build();
+        DataMember enumerationAttribute3 = newDataMemberBuilder().withName("enumeration3").withDataType(enumeration)
+                .withMemberType(MemberType.STORED).build();
         Operation operation = newOperationBuilder().withName("operation").withOperationType(OperationType.INSTANCE)
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("operation")
@@ -791,7 +793,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withAttributes(dateAttribute, timestampAttribute, enumerationAttribute1, enumerationAttribute2)
+                .withAttributes(dateAttribute, timestampAttribute, enumerationAttribute1, enumerationAttribute2, enumerationAttribute3)
                 .build();
         e0.setMappedEntity(e0);
 
@@ -802,7 +804,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                                 newDataColumnBuilder().withName(dateAttribute.getName()).withDataFeature(dateAttribute).build(),
                                 newDataColumnBuilder().withName(timestampAttribute.getName()).withDataFeature(timestampAttribute).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute1.getName()).withDataFeature(enumerationAttribute1).build(),
-                                newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build()
+                                newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build(),
+                                newDataColumnBuilder().withName(enumerationAttribute3.getName()).withDataFeature(enumerationAttribute3).build()
                         )
                         .withRepresentationComponent("card")
                         .withRowsPerPage(70)
@@ -892,6 +895,9 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DataField dataFieldCombo = newDataFieldBuilder().withName("combo").withLabel(enumerationAttribute2.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(enumerationAttribute2)).withDataFeature(enumerationAttribute2).withEnumWidget(EnumWidget.COMBO).withCol(3)
                 .withStretch(Stretch.VERTICAL).withFit(Fit.LOOSE).build();
+        DataField dataFieldToggleButtonbar = newDataFieldBuilder().withName("togglebuttonbar").withLabel(enumerationAttribute3.getName().toUpperCase())
+                .withIconName(SimpleOrderModel.getIconName(enumerationAttribute2)).withDataFeature(enumerationAttribute3).withEnumWidget(EnumWidget.TOGGLE_BUTTONBAR).withCol(3)
+                .withStretch(Stretch.VERTICAL).withFit(Fit.LOOSE).build();
         DataField dataFieldPassword = newDataFieldBuilder().withName(passwordAttribute.getName()).withLabel(passwordAttribute.getName().toUpperCase())
                  .withIconName(SimpleOrderModel.getIconName(passwordAttribute)).withDataFeature(passwordAttribute).withCol(3)
                  .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
@@ -939,7 +945,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldCheckbox, dataFieldDate,
-                                dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldPassword,
+                                dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldToggleButtonbar, dataFieldPassword,
                                 divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1, tabular2)
                         .build()
                 ).build();
@@ -1119,6 +1125,17 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(uiE1.get(), uiEnumerationCombo.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiEnumerationCombo.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL, uiEnumerationCombo.get().getStretch());
+
+        final Optional<EnumerationToggleButtonbar> uiEnumerationToggleButtonbar = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationToggleButtonbar)
+                .map(f -> (EnumerationToggleButtonbar) f).filter(f -> f.getName().equals(dataFieldToggleButtonbar.getName())).findAny();
+        assertTrue(uiEnumerationToggleButtonbar.isPresent());
+        assertEquals(3d, uiEnumerationToggleButtonbar.get().getCol());
+        assertEquals(1d, uiEnumerationToggleButtonbar.get().getRow());
+        assertEquals(enumeration.getName(), uiEnumerationToggleButtonbar.get().getAttributeType().getDataType().getName());
+        assertEquals(enumerationAttribute3.getName(), uiEnumerationToggleButtonbar.get().getAttributeType().getName());
+        assertEquals(uiE1.get(), uiEnumerationToggleButtonbar.get().getAttributeType().eContainer());
+        assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiEnumerationToggleButtonbar.get().getFit());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL, uiEnumerationToggleButtonbar.get().getStretch());
 
         final Optional<PasswordInput> uiPasswordInput = flexFromView.getChildren().stream().filter(c -> c instanceof PasswordInput)
                 .map(f -> (PasswordInput) f).filter(f -> f.getName().equals(dataFieldPassword.getName())).findAny();
