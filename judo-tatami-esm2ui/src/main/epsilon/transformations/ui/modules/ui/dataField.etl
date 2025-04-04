@@ -121,6 +121,29 @@ rule EnumerationTypeCombo
 }
 
 @greedy
+rule EnumerationTypeToggleButtonbar
+    transform s: ESM!esm::ui::DataField
+    to t: UI!ui::EnumerationToggleButtonbar
+    extends AbstractDataFieldVisualElement {
+        guard: (s.enumWidget.isUndefined() or s.enumWidget == ESM!esm::ui::EnumWidget#TOGGLE_BUTTONBAR)
+                and s.getTransferObjectType().isGenerated()
+                and not s.dataFeature.getMember().isQuery
+                and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::EnumerationType)
+            s.eContainer.uiContainer().children.add(t);
+            var id = actorType.name + "/(esm/" + s.getId() + ")/EnumerationTypeToggleButtonbar";
+            t.setId(id);
+
+            for (m in s.dataFeature.getMember().getDataType().members) {
+                t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id));
+            }
+            if (s.tooltipText.isDefined()) {
+                t.tooltipText = s.tooltipText;
+            }
+
+            log.debug("EnumerationTypeToggleButtonbar: " + t.name);
+}
+
+@greedy
 rule MeasuredTypeInput
     transform s: ESM!esm::ui::DataField
     to t: UI!ui::NumericInput
