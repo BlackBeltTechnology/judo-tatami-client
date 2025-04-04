@@ -1,0 +1,23 @@
+@cached
+operation Any asUiFilterOperationType() : Any {
+    if (self == ESM!esm::ui::FilterOperationType#EQUAL) {
+        return UI!ui::FilterOperationType#EQUAL;
+    } else if (self == ESM!esm::ui::FilterOperationType#NOT_EQUAL) {
+        return UI!ui::FilterOperationType#NOT_EQUAL;
+    } else if (self == ESM!esm::ui::FilterOperationType#IS_EMPTY) {
+        return UI!ui::FilterOperationType#IS_EMPTY;
+    } else if (self == ESM!esm::ui::FilterOperationType#IS_NOT_EMPTY) {
+        return UI!ui::FilterOperationType#IS_NOT_EMPTY;
+    } else if (self == ESM!esm::ui::FilterOperationType#LESS) {
+        return UI!ui::FilterOperationType#LESS;
+    } else if (self == ESM!esm::ui::FilterOperationType#LESS_OR_EQUAL) {
+        return UI!ui::FilterOperationType#LESS_OR_EQUAL;
+    } else if (self == ESM!esm::ui::FilterOperationType#GREATER) {
+        return UI!ui::FilterOperationType#GREATER;
+    } else if (self == ESM!esm::ui::FilterOperationType#GREATER_OR_EQUAL) {
+        return UI!ui::FilterOperationType#GREATER_OR_EQUAL;
+    } else if (self == ESM!esm::ui::FilterOperationType#LIKE) {
+        return UI!ui::FilterOperationType#LIKE;
+    }
+    return UI!ui::FilterOperationType#EQUAL;
+}
