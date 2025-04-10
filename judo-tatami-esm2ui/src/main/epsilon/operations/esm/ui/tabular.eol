@@ -1,0 +1,4 @@
+@cached
+operation ESM!esm::ui::Tabular userDefinedFilters() : Boolean {
+    return self.filters.size() > 0;
+}
