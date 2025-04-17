@@ -44,6 +44,10 @@ rule Application
 	    if (s.supportGuestAccess.isDefined()) {
             t.supportGuestAccess = s.supportGuestAccess;
 	    }
+	    
+	    if (s.menuOrientation.isDefined()) {
+            t.defaultMenuLayout = s.menuOrientation.asMenuLayout();
+	    }
 
         t.theme = s.equivalent("Theme");
 }
