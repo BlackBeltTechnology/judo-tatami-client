@@ -16,3 +16,10 @@ operation UI!ui::Application getExposedTransferObjects() : Set {
     return collected;
 }
 
+@cached
+operation Any asMenuLayout() : Any {
+    if (self == ESM!esm::ui::MenuOrientation#HORIZONTAL) {
+        return UI!ui::MenuLayout#HORIZONTAL;
+    }
+    return UI!ui::MenuLayout#VERTICAL;
+}
