@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Optional;
 
 import hu.blackbelt.judo.meta.esm.namespace.Annotation;
+import hu.blackbelt.judo.meta.esm.ui.MenuOrientation;
+import hu.blackbelt.judo.meta.ui.MenuLayout;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +66,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
                 .withApplicationIcon("icon.png")
                 .withApplicationTitle("The Title")
                 .withApplicationBackgroundImage("cat.gif")
+                .withMenuOrientation(MenuOrientation.HORIZONTAL)
                 .build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
@@ -81,6 +84,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         assertEquals(application.get().getIcon(), "icon.png");
         assertEquals(application.get().getTitle(), "The Title");
         assertEquals(application.get().getBackgroundImage(), "cat.gif");
+        assertEquals(MenuLayout.HORIZONTAL, application.get().getDefaultMenuLayout());
     }
 
     @Test
@@ -111,6 +115,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         assertEquals(MODEL_NAME, application.get().getModelName());
         assertEquals(1, application.get().getAvailableAnnotations().size());
         assertEquals("hello", application.get().getAvailableAnnotations().get(0).getName());
+        assertEquals(MenuLayout.VERTICAL, application.get().getDefaultMenuLayout());
 
         final ClassType uiActor = application.get().getActor();
         assertEquals(1, uiActor.getAnnotations().size());
