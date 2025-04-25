@@ -63,7 +63,7 @@
 
         <!-- Model versions -->
         <judo-meta-esm-version>1.2.0.20250418_092609_8a616085_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20250410_200506_c0a18648_develop</judo-meta-ui-version>
+        <judo-meta-ui-version>1.1.0-SNAPSHOT</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20250221_041410_af676eb7_develop</judo-tatami-core-version>
 
         <surefire-version>3.5.1</surefire-version>
