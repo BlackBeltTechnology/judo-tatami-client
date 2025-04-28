@@ -48,5 +48,13 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     if (component.requiredBy.isDefined() and not component.requiredBy.isQuery) {
         self.requiredBy = component.requiredBy.getMember().mapAttributeType(component.requiredBy.eContainer.equivalent("ClassType"));
     }
+
+    if (component.minValueBy.isDefined() and not component.minValueBy.isQuery) {
+        self.minValueBy = component.minValueBy.getMember().mapAttributeType(component.minValueBy.eContainer.equivalent("ClassType"));
+    }
+
+    if (component.maxValueBy.isDefined() and not component.maxValueBy.isQuery) {
+        self.maxValueBy = component.maxValueBy.getMember().mapAttributeType(component.maxValueBy.eContainer.equivalent("ClassType"));
+    }
 }
 
