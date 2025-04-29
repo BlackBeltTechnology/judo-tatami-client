@@ -52,6 +52,7 @@ import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilder
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -742,6 +743,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         DateType dateType = newDateTypeBuilder().withName("date").build();
         TimestampType timestamp = newTimestampTypeBuilder().withName("timestamp").withBaseUnit(DurationType.HOUR)
                 .build();
+        TimeType timeType = newTimeTypeBuilder().withName("time").build();
         EnumerationType enumeration = newEnumerationTypeBuilder().withName("enum")
                 .withMembers(ImmutableList.of(
                         newEnumerationMemberBuilder().withName("m1").withOrdinal(1).build(),
@@ -770,6 +772,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         DataMember dateAttribute = newDataMemberBuilder().withName("date").withDataType(dateType)
                 .withMemberType(MemberType.STORED).build();
+        DataMember timeAttribute = newDataMemberBuilder().withName("time").withDataType(timeType)
+                .withMemberType(MemberType.STORED).build();
         DataMember timestampAttribute = newDataMemberBuilder().withName("timestamp").withDataType(timestamp)
                 .withMemberType(MemberType.STORED).build();
         DataMember enumerationAttribute1 = newDataMemberBuilder().withName("enumeration1").withDataType(enumeration)
@@ -778,6 +782,43 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withMemberType(MemberType.STORED).build();
         DataMember enumerationAttribute3 = newDataMemberBuilder().withName("enumeration3").withDataType(enumeration)
                 .withMemberType(MemberType.STORED).build();
+
+        DataMember timeMinValue = newDataMemberBuilder()
+                .withName("timeMinValue")
+                .withDataType(timeType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        DataMember timeMaxValue = newDataMemberBuilder()
+                .withName("timeMaxValue")
+                .withDataType(timeType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        DataMember dateMinValue = newDataMemberBuilder()
+                .withName("dateMinValue")
+                .withDataType(dateType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        DataMember dateMaxValue = newDataMemberBuilder()
+                .withName("dateMaxValue")
+                .withDataType(dateType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        DataMember dateTimeMinValue = newDataMemberBuilder()
+                .withName("dateTimeMinValue")
+                .withDataType(timestamp)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        DataMember dateTimeMaxValue = newDataMemberBuilder()
+                .withName("dateTimeMaxValue")
+                .withDataType(timestamp)
+                .withMemberType(MemberType.STORED)
+                .build();
+
         Operation operation = newOperationBuilder().withName("operation").withOperationType(OperationType.INSTANCE)
                 .withInherited(newInheritedOperationReferenceBuilder().build())
                 .withBinding("operation")
@@ -793,7 +834,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withCreateable(false)
                 .withUpdateable(false)
                 .withDeleteable(false)
-                .withAttributes(dateAttribute, timestampAttribute, enumerationAttribute1, enumerationAttribute2, enumerationAttribute3)
+                .withAttributes(dateAttribute, timestampAttribute, timeAttribute, timeMinValue, timeMaxValue, dateMinValue, dateMaxValue,
+                        dateTimeMinValue, dateTimeMaxValue, enumerationAttribute1, enumerationAttribute2, enumerationAttribute3)
                 .build();
         e0.setMappedEntity(e0);
 
@@ -802,6 +844,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                         .withName(e0.getName() + "TABLE")
                         .withColumns(
                                 newDataColumnBuilder().withName(dateAttribute.getName()).withDataFeature(dateAttribute).build(),
+                                newDataColumnBuilder().withName(timeAttribute.getName()).withDataFeature(timeAttribute).build(),
                                 newDataColumnBuilder().withName(timestampAttribute.getName()).withDataFeature(timestampAttribute).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute1.getName()).withDataFeature(enumerationAttribute1).build(),
                                 newDataColumnBuilder().withName(enumerationAttribute2.getName()).withDataFeature(enumerationAttribute2).build(),
@@ -883,11 +926,21 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withStretch(Stretch.BOTH).withFit(Fit.TIGHT).build();
         DataField dataFieldDate = newDataFieldBuilder().withName(dateAttribute.getName()).withLabel(dateAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(dateAttribute)).withDataFeature(dateAttribute).withCol(3)
+                .withMinValueBy(dateMinValue)
+                .withMaxValueBy(dateMaxValue)
                 .withTooltipText("date tooltip")
                 .withStretch(Stretch.NONE).withFit(Fit.LOOSE).build();
         DataField dataFieldDateTime = newDataFieldBuilder().withName(timestampAttribute.getName()).withLabel(timestampAttribute.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(timestampAttribute)).withDataFeature(timestampAttribute).withCol(3)
                 .withTooltipText("timestamp tooltip")
+                .withMinValueBy(dateTimeMinValue)
+                .withMaxValueBy(dateTimeMaxValue)
+                .withStretch(Stretch.BOTH).withFit(Fit.LOOSE).build();
+        DataField dataFieldTime = newDataFieldBuilder().withName(timeAttribute.getName()).withLabel(timeAttribute.getName().toUpperCase())
+                .withIconName(SimpleOrderModel.getIconName(timeAttribute)).withDataFeature(timeAttribute).withCol(3)
+                .withTooltipText("time tooltip")
+                .withMinValueBy(timeMinValue)
+                .withMaxValueBy(timeMaxValue)
                 .withStretch(Stretch.BOTH).withFit(Fit.LOOSE).build();
         DataField dataFieldRadio = newDataFieldBuilder().withName("radio").withLabel(enumerationAttribute1.getName().toUpperCase())
                 .withIconName(SimpleOrderModel.getIconName(enumerationAttribute1)).withDataFeature(enumerationAttribute1).withEnumWidget(EnumWidget.RADIO).withCol(3)
@@ -945,14 +998,14 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                     newTransferObjectViewBuilder().withName("View")
                         .withComponents(dataFieldTextInput, dataFieldText, dataFieldTextAreaInput,
                                 dataFieldTextArea, dataFieldNumeric, dataFieldCheckbox, dataFieldDate,
-                                dataFieldDateTime, dataFieldRadio, dataFieldCombo, dataFieldToggleButtonbar, dataFieldPassword,
+                                dataFieldDateTime, dataFieldTime, dataFieldRadio, dataFieldCombo, dataFieldToggleButtonbar, dataFieldPassword,
                                 divider, icon, placeholder, textField, operationForm, dataFieldTrinaryLogicCombo, group, tabular1, tabular2)
                         .build()
                 ).build();
 
         final Model model = newModelBuilder().withName(MODEL_NAME)
                 .withAnnotations(hello, bello)
-                .withElements(actor, e0, e1, password, string, numeric, booleanType, dateType, timestamp, enumeration).build();
+                .withElements(actor, e0, e1, password, string, numeric, booleanType, dateType, timestamp, timeType, enumeration).build();
 
         esmModel.addContent(model);
 
@@ -1080,6 +1133,20 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiTrinaryLogicCombo.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiTrinaryLogicCombo.get().getStretch());
 
+        final Optional<TimeInput> uiTimeInput = flexFromView.getChildren().stream().filter(c -> c instanceof TimeInput)
+                .map(f -> (TimeInput) f).filter(f -> f.getName().equals(dataFieldTime.getName())).findAny();
+        assertTrue(uiTimeInput.isPresent());
+        assertEquals(3d, uiTimeInput.get().getCol());
+        assertEquals(1d, uiTimeInput.get().getRow());
+        assertEquals("time tooltip", uiTimeInput.get().getTooltipText());
+        assertEquals(timeType.getName(), uiTimeInput.get().getAttributeType().getDataType().getName());
+        assertEquals(timeAttribute.getName(), uiTimeInput.get().getAttributeType().getName());
+        assertEquals(uiE1.get(), uiTimeInput.get().getAttributeType().eContainer());
+        assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiTimeInput.get().getFit());
+        assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiTimeInput.get().getStretch());
+        assertEquals("timeMinValue", uiTimeInput.get().getMinValueBy().getName());
+        assertEquals("timeMaxValue", uiTimeInput.get().getMaxValueBy().getName());
+
         final Optional<DateInput> uiDateInput = flexFromView.getChildren().stream().filter(c -> c instanceof DateInput)
                 .map(f -> (DateInput) f).filter(f -> f.getName().equals(dataFieldDate.getName())).findAny();
         assertTrue(uiDateInput.isPresent());
@@ -1091,6 +1158,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(uiE1.get(), uiDateInput.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.NONE, uiDateInput.get().getStretch());
+        assertEquals("dateMinValue", uiDateInput.get().getMinValueBy().getName());
+        assertEquals("dateMaxValue", uiDateInput.get().getMaxValueBy().getName());
 
         final Optional<DateTimeInput> uiDateTimeInput = flexFromView.getChildren().stream().filter(c -> c instanceof DateTimeInput)
                 .map(f -> (DateTimeInput) f).filter(f -> f.getName().equals(dataFieldDateTime.getName())).findAny();
@@ -1103,6 +1172,8 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(uiE1.get(), uiDateTimeInput.get().getAttributeType().eContainer());
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.LOOSE, uiDateTimeInput.get().getFit());
         assertEquals(hu.blackbelt.judo.meta.ui.Stretch.BOTH, uiDateTimeInput.get().getStretch());
+        assertEquals("dateTimeMinValue", uiDateTimeInput.get().getMinValueBy().getName());
+        assertEquals("dateTimeMaxValue", uiDateTimeInput.get().getMaxValueBy().getName());
 
         final Optional<EnumerationRadio> uiEnumerationRadio = flexFromView.getChildren().stream().filter(c -> c instanceof EnumerationRadio)
                 .map(f -> (EnumerationRadio) f).filter(f -> f.getName().equals(dataFieldRadio.getName())).findAny();
