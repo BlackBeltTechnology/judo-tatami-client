@@ -11,7 +11,8 @@ rule OperationFormVisualElementIcon
 rule OperationFormVisualElement
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::Button {
-		guard: s.getTransferObjectType().isGenerated()
+		guard: s.getTransferObjectType().isDefined()
+		   and s.getTransferObjectType().isGenerated()
 		   and s.hasValidParameterPages()
 		   and not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
 
@@ -64,6 +65,7 @@ rule OperationFormVisualElement
         __pos.put(t, __pos.get(s) ?: 0);
 }
 
+// asd
 @lazy
 @greedy
 rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
