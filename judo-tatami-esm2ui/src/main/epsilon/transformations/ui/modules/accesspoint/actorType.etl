@@ -13,7 +13,6 @@ rule Application
         t.name = s.fqName();
         t.modelName = esmUtils.getModel(s).name;
         t.navigationController = s.equivalent("NavigationController");
-        t.menuPageDefinition = s.equivalent("MenuVirtualPage");
         
         t.actor = s.equivalent("Actor");
         t.dataElements.add(t.actor);
