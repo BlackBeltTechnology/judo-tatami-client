@@ -150,7 +150,12 @@ rule OperationFormCallAction
  		t.name = s.fqName() + "::OperationFormCallAction";
 		if (s.hasInputParameter()) {
 			if (s.hasSelectorInput()) {
-				t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+			    if (s.eContainer.isKindOf(ESM!esm::ui::MenuItemOperation)) {
+			        t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+			    } else {
+			        t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+			    }
+
 			} else {
 				t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition");
 			}

@@ -5,30 +5,18 @@ rule NavigationController
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NavigationController");
         log.debug("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
-}
 
-//rule MenuVirtualPage
-//    transform s: ESM!esm::accesspoint::ActorType
-//    to t: UI!ui::PageDefinition {
-//
-//        t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuVirtualPage");
-//
-//        actorType.equivalent("Application").pages.add(t);
-//        t.name = s.fqName().anchor("VirtualMenuPageDefinition");
-//        t.container = s.equivalent("MenuVirtualPageContainer");
-//        //t.dataElement = s.equivalent("NavigationController");
-//}
-//
-//@lazy
-//rule MenuVirtualPageContainer
-//    transform s: ESM!esm::accesspoint::ActorType
-//    to t: UI!ui::PageContainer {
-//
-//        t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuVirtualPageContainer");
-//
-//        actorType.equivalent("Application").pageContainers.add(t);
-//        t.name = s.fqName().anchor("VirtualMenuPageContainer");
-//}
+        for (menuItem in s.menuItems) {
+            if (menuItem.isKindOf(ESM!esm::ui::MenuItemOperation)) {
+                var action = menuItem.operationForm.equivalent("OperationFormCallAction");
+                //log.error("======================================asd======================================== " + menuItem.name + ": " + menuItem.operationForm.hasSelectorInput());
+                action.actionDefinition = menuItem.operationForm.getActionDefinitionForView(menuItem.operationForm.getDiscriminator());
+                action.ownerDataElement = menuItem.targetTransferObjectType.equivalent("ClassType");
+                action.targetDataElement = menuItem.targetOperation.mapOperationType(menuItem.targetTransferObjectType.equivalent("ClassType"), menuItem.operationForm);
+                t.actions.add(action);
+            }
+        }
+}
 
 @abstract
 rule AccessMenuNavigationItem
@@ -165,13 +153,13 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperation
 		guard: s.eContainer.isKindOf(ESM!esm::ui::MenuItemOperation)
 		   and s.eContainer.targetTransferObjectType.isDefined()
 		   and s.eContainer.targetTransferObjectType.isGenerated()
-           //and s.hasValidParameterPages()
+           and s.hasValidParameterPages()
            and s.eContainer.targetOperation.input.isDefined()
-           //and s.hasInputAndOutputTransferObjectGenerated()
+           and s.hasInputAndOutputTransferObjectGenerated()
            and s.eContainer.targetOperation.input.target.isTableDefined()
            and s.eContainer.targetOperation.input.target.isMapped()
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
 
 	    actorType.equivalent("Application").pages.add(t);
 	    t.name = s.fqName().anchor("Relation::Table::CallSelector");
@@ -202,6 +190,5 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperation
     	t.openInDialog = true;
     	t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
 
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
-        log.debug("OperationFormMappedInputSelectorCallOperationPageDefinition [" + t.name + "]");
+        log.debug("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations [" + t.name + "]");
 }
