@@ -13,6 +13,7 @@ rule NavigationController
                 action.actionDefinition = menuItem.operationForm.getActionDefinitionForView(menuItem.operationForm.getDiscriminator());
                 action.ownerDataElement = menuItem.targetTransferObjectType.equivalent("ClassType");
                 action.targetDataElement = menuItem.targetOperation.mapOperationType(menuItem.targetTransferObjectType.equivalent("ClassType"), menuItem.operationForm);
+                action.isMenuAction = true;
                 t.actions.add(action);
             }
         }
@@ -125,6 +126,7 @@ rule MenuItemOperation
         t.icon = s.equivalent("VisualElementIcon");
 
         t.actionDefinition = s.operationForm.getActionDefinitionForView(s.operationForm.getDiscriminator());
+        t.actionDefinition.targetType = s.targetTransferObjectType.equivalent("ClassType");
         // maybe this will be necessary
         //t.operation = s.targetOperation.equivalent("OperationType")
 
