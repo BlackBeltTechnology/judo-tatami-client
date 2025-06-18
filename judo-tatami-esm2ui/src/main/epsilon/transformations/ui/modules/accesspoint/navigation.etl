@@ -9,11 +9,21 @@ rule NavigationController
         for (menuItem in s.menuItems) {
             if (menuItem.isKindOf(ESM!esm::ui::MenuItemOperation)) {
                 var action = menuItem.operationForm.equivalent("OperationFormCallAction");
-                //log.error("======================================asd======================================== " + menuItem.name + ": " + menuItem.operationForm.hasSelectorInput());
                 action.actionDefinition = menuItem.operationForm.getActionDefinitionForView(menuItem.operationForm.getDiscriminator());
                 action.ownerDataElement = menuItem.targetTransferObjectType.equivalent("ClassType");
                 action.targetDataElement = menuItem.targetOperation.mapOperationType(menuItem.targetTransferObjectType.equivalent("ClassType"), menuItem.operationForm);
                 action.isMenuAction = true;
+                if (menuItem.targetOperation.input.isDefined() and
+                    menuItem.targetOperation.input.target.isDefined() and
+                    not menuItem.targetOperation.input.target.isMapped()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationUnmappedInputPageDefinition");
+                } else if (menuItem.targetOperation.input.isDefined() and
+                           menuItem.targetOperation.input.target.isDefined() and
+                           menuItem.targetOperation.input.target.isMapped()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+                } else if (menuItem.targetOperation.output.isDefined()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationOutputPageDefinition");
+                }
                 t.actions.add(action);
             }
         }
