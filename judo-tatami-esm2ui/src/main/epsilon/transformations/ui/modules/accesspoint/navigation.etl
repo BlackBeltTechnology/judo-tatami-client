@@ -137,8 +137,6 @@ rule MenuItemOperation
 
         t.actionDefinition = s.operationForm.getActionDefinitionForView(s.operationForm.getDiscriminator());
         t.actionDefinition.targetType = s.targetTransferObjectType.equivalent("ClassType");
-        // maybe this will be necessary
-        //t.operation = s.targetOperation.equivalent("OperationType")
 
         if (s.hiddenBy.isDefined()) {
             t.hiddenBy = s.hiddenBy.name;

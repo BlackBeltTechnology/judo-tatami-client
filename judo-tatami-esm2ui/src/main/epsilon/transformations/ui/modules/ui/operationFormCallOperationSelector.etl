@@ -87,7 +87,6 @@ rule OperationFormMappedInputSelectorBackAction
         log.debug("OperationFormMappedInputSelectorBackAction: " + t.name);
 }
 
-// selector for mapped inputs
 @lazy
 @greedy
 rule OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition

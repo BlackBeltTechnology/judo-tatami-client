@@ -65,7 +65,6 @@ rule OperationFormVisualElement
         __pos.put(t, __pos.get(s) ?: 0);
 }
 
-// asd
 @lazy
 @greedy
 rule OperationFormMappedInputCallSelectorOpenPageActionDefinition
