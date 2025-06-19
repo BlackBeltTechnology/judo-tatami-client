@@ -24,6 +24,8 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
 import hu.blackbelt.judo.meta.esm.accesspoint.*;
 import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
@@ -39,6 +41,8 @@ import java.util.*;
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newInheritedOperationReferenceBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
@@ -133,9 +137,17 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .build();
         boolAttr.setBinding(boolAttr);
 
+        final Operation staticOperation = newOperationBuilder()
+                .withName("staticOperation")
+                .withOperationType(OperationType.STATIC)
+                .withBinding("")
+                .withInitializer(false)
+                .build();
+
         final EntityType exposedEntity = newEntityTypeBuilder()
                 .withName(EXPOSED_ENTITY_TYPE_NAME)
                 .withAttributes(attribute, boolAttr)
+                .withOperations(staticOperation)
                 .build();
         exposedEntity.setMapping(newMappingBuilder().withTarget(exposedEntity).build());
 
@@ -252,7 +264,17 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .withMenuGroup(level3)
                 .build();
 
-        useActorType(actor).withMenuItems(menu1, menu2, level1, level2, level3).build();
+        final MenuItemOperation menuItemOperation =  newMenuItemOperationBuilder()
+                .withName("menu_operation")
+                        .withTargetTransferObjectType(exposedEntity)
+                        .withTargetOperation(staticOperation)
+                        .withOperationForm(newOperationFormBuilder()
+                                .withName(staticOperation.getName())
+                                .withOperation(staticOperation.getName())
+                        )
+                        .build();
+
+        useActorType(actor).withMenuItems(menu1, menu2, level1, level2, level3, menuItemOperation).build();
 
         ActorType actor2 = newActorTypeBuilder()
                 .withName("actor2")
@@ -311,7 +333,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
         final NavigationController navigationController = allUi(NavigationController.class)
                 .findAny().orElseThrow();
         assertEquals(navigationController, application.getNavigationController());
-        assertEquals(1, navigationController.getItems().size());
+        assertEquals(2, navigationController.getItems().size());
         NavigationItem navLevel1 = navigationController.getItems().get(0);
         assertEquals(1, navLevel1.getItems().size());
         NavigationItem navLevel2 = navLevel1.getItems().get(0);
