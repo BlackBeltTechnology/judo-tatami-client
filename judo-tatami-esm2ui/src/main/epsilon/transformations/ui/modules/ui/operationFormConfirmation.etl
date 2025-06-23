@@ -14,7 +14,9 @@ rule OperationFormConfirmation
 		var clazz : UI!ui::data::ClassType = s.getRoot().eContainer().equivalent("ClassType");
 
         if (s.confirmationCondition.isDefined()) {
+            s.confirmationCondition.equivalent("AttributeType");
             var condition = clazz.attributes.selectOne(a | a.name == s.confirmationCondition.name);
+
             if (condition.isDefined()) {
                 t.confirmationCondition = condition;
             }
