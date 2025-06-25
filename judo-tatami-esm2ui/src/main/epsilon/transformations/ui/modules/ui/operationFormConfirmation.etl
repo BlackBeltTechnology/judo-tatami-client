@@ -14,6 +14,7 @@ rule OperationFormConfirmation
 		var clazz : UI!ui::data::ClassType = s.getRoot().eContainer().equivalent("ClassType");
 
         if (s.confirmationCondition.isDefined()) {
+            // This is necessary because the attribute of confirmationCondition does not always exist at the time this rule is executed in the transformed model.
             s.confirmationCondition.equivalent("AttributeType");
             var condition = clazz.attributes.selectOne(a | a.name == s.confirmationCondition.name);
 

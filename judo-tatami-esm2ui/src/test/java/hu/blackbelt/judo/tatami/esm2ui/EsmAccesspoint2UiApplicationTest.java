@@ -334,6 +334,9 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
                 .findAny().orElseThrow();
         assertEquals(navigationController, application.getNavigationController());
         assertEquals(2, navigationController.getItems().size());
+        assertEquals(1, navigationController.getItems().stream().filter(navigationItem -> navigationItem.getActionDefinition() != null).count());
+        assertEquals(1, navigationController.getItems().stream().filter(navigationItem -> navigationItem.getActionDefinition() == null).count());
+        assertEquals(1, navigationController.getActions().size());
         NavigationItem navLevel1 = navigationController.getItems().get(0);
         assertEquals(1, navLevel1.getItems().size());
         NavigationItem navLevel2 = navLevel1.getItems().get(0);
