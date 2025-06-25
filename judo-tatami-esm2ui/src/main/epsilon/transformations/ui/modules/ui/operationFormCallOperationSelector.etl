@@ -6,7 +6,8 @@ import "../ui/tabular.etl";
 rule OperationFormMappedInputSelectorCallOperationPageDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::PageDefinition {
-		guard: s.getTransferObjectType().isGenerated()
+		guard: s.getTransferObjectType().isDefined()
+		   and s.getTransferObjectType().isGenerated()
            and s.hasValidParameterPages()
            and s.hasInputParameter()
            and s.hasInputAndOutputTransferObjectGenerated()

@@ -87,7 +87,7 @@ operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminato
 	if (ret.isUndefined()) {
 		throw "(getActionDefinitionForTableRow) No ActionDefinition found for: " + self.getId() + " Discriminator: " + discriminatorId;
 	}
-	return ret;                
+	return ret;
 }
 
 operation ESM!esm::ui::OperationForm getActionDefinitionForTableNonBulk(discriminatorId : String) : UI!ui::ActionDefinition {

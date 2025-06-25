@@ -5,6 +5,28 @@ rule NavigationController
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/NavigationController");
         log.debug("NavigationController: " + s.name);
         t.name = s.fqName().anchor("NavigationController");
+
+        for (menuItem in s.menuItems) {
+            if (menuItem.isKindOf(ESM!esm::ui::MenuItemOperation)) {
+                var action = menuItem.operationForm.equivalent("OperationFormCallAction");
+                action.actionDefinition = menuItem.operationForm.getActionDefinitionForView(menuItem.operationForm.getDiscriminator());
+                action.ownerDataElement = menuItem.targetTransferObjectType.equivalent("ClassType");
+                action.targetDataElement = menuItem.targetOperation.mapOperationType(menuItem.targetTransferObjectType.equivalent("ClassType"), menuItem.operationForm);
+                action.isMenuAction = true;
+                if (menuItem.targetOperation.input.isDefined() and
+                    menuItem.targetOperation.input.target.isDefined() and
+                    not menuItem.targetOperation.input.target.isMapped()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationUnmappedInputPageDefinition");
+                } else if (menuItem.targetOperation.input.isDefined() and
+                           menuItem.targetOperation.input.target.isDefined() and
+                           menuItem.targetOperation.input.target.isMapped()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+                } else if (menuItem.targetOperation.output.isDefined()) {
+                    action.targetPageDefinition = menuItem.operationForm.equivalent("OperationOutputPageDefinition");
+                }
+                t.actions.add(action);
+            }
+        }
 }
 
 @abstract
@@ -100,4 +122,83 @@ rule MenuItemGroup
             s.eContainer.equivalent("NavigationController").items.add(t);
             __pos.put(t, s.eContainer.getMenuItems().indexOf(s));
         }
+}
+
+rule MenuItemOperation
+    transform s: ESM!esm::ui::MenuItemOperation
+    to t : UI!ui::NavigationItem {
+        guard: s.eContainer == actorType
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/MenuItemOperation");
+
+        t.name = s.eContainer.fqName().anchor("MenuItemOperation", s.name);
+        t.label = s.label;
+        t.icon = s.equivalent("VisualElementIcon");
+
+        t.actionDefinition = s.operationForm.getActionDefinitionForView(s.operationForm.getDiscriminator());
+        t.actionDefinition.targetType = s.targetTransferObjectType.equivalent("ClassType");
+
+        if (s.hiddenBy.isDefined()) {
+            t.hiddenBy = s.hiddenBy.name;
+        }
+
+        if (not t.isLabeled() and not t.hasIcon()) {
+            t.label = s.getUiLabel();
+        }
+
+        if (s.menuGroup.isDefined()) {
+            s.menuGroup.equivalent("MenuItemGroup").items.add(t);
+            __pos.put(t, s.menuGroup.getMenuItems().indexOf(s));
+        } else {
+            s.eContainer.equivalent("NavigationController").items.add(t);
+            __pos.put(t, s.eContainer.getMenuItems().indexOf(s));
+        }
+}
+
+
+@greedy
+rule OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::PageDefinition {
+		guard: s.eContainer.isKindOf(ESM!esm::ui::MenuItemOperation)
+		   and s.eContainer.targetTransferObjectType.isDefined()
+		   and s.eContainer.targetTransferObjectType.isGenerated()
+           and s.hasValidParameterPages()
+           and s.eContainer.targetOperation.input.isDefined()
+           and s.hasInputAndOutputTransferObjectGenerated()
+           and s.eContainer.targetOperation.input.target.isTableDefined()
+           and s.eContainer.targetOperation.input.target.isMapped()
+
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+
+	    actorType.equivalent("Application").pages.add(t);
+	    t.name = s.fqName().anchor("Relation::Table::CallSelector");
+
+		var op = s.eContainer.targetOperation;
+		var targetClass = s.eContainer.targetTransferObjectType.equivalent("ClassType");
+		var uiOp = op.mapOperationType(targetClass, s);
+        var table = op.input.target.table;
+
+	    t.container = table.equivalent("TransferObjectTablePageContainer");
+	    t.dataElement = uiOp;
+	    t.isSelector = true;
+
+	    t.container.actionButtonGroup.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"));
+
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"));
+    	t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRangeAction"));
+
+        var table = s.getOperationReference().getMember().input.target.table;
+        var dialogSize = table.selectorDialogSize?.asUiDialogSize();
+
+        if (table.generateActionsHook.isDefined() and table.generateActionsHook) {
+            t.generateActionsHook = true;
+        }
+
+    	t.openInDialog = true;
+    	t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD;
+
+        log.debug("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations [" + t.name + "]");
 }
