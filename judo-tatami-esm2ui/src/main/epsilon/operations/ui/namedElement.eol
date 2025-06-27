@@ -15,3 +15,23 @@ operation ESM!esm::namespace::NamedElement getAnnotations() : Set {
     }
     return collected;
 }
+
+@cached
+operation ESM!esm::namespace::NamedElement getRootRelation() : ESM!esm::ui::TabularReferenceField {
+    if (self.eContainer.isTypeOf(ESM!esm::ui::TabularReferenceField)) {
+        return self.eContainer;
+    } else if (self.eContainer.isDefined()) {
+        return self.eContainer.getRootRelation();
+    }
+}
+
+@cached
+operation ESM!esm::namespace::NamedElement containerIsRelation() : Boolean {
+    if (self.eContainer.isTypeOf(ESM!esm::ui::TabularReferenceField)) {
+        return true;
+    } else if (self.eContainer.isDefined()) {
+        return self.eContainer.containerIsRelation();
+    } else {
+        return false;
+    }
+}
