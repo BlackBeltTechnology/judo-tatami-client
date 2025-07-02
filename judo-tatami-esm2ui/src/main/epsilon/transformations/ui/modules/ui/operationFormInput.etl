@@ -10,7 +10,12 @@ rule OperationUnmappedInputPageDefinition
 		var uiOp = op.mapOperationType(targetClass, s);
 
 	    actorType.equivalent("Application").pages.add(t);
-		t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");	    
+
+	    if (s.containerIsRelation()) {
+	        t.name = s.getRoot().fqName() + "::" + s.getRootRelation().name + "::" + op.name.anchor("Input::Form");
+	    } else {
+	        t.name = s.getRoot().fqName() + "::" + op.name.anchor("Input::Form");
+	    }
 
 	    t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer");
 	    t.dataElement = uiOp.input;
