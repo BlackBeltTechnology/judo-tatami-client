@@ -1,6 +1,6 @@
 @cached
 operation ESM!esm::ui::DataColumn isQueryComponent() : Boolean {
-    return self.dataFeature.getMember().isQuery;
+    return self.dataFeature.isDefined() and self.dataFeature.getMember().isQuery;
 }
 
 @cached
