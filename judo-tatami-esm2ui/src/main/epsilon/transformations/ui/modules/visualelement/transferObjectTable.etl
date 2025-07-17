@@ -47,7 +47,7 @@ rule TransferObjectTableTable
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
 		    var col = column.equivalentDiscriminated("TableColumn", id);
 	        t.columns.add(col);
-	        if (col.attributeType.isFilterable and not s.userDefinedFilters()) {
+	        if (col.attributeType.isDefined() and col.attributeType.isFilterable and not s.userDefinedFilters()) {
 	            t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id));
 	        }
 	    }
