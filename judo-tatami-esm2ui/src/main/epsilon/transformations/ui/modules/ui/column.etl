@@ -29,7 +29,7 @@ rule TableColumn
         }
 
         if (s.relationFeature.isDefined()) {
-            t.relationFeature = s.relationFeature.getMember().mapRelationType(s.eContainer.eContainer.equivalent("ClassType"));
+            t.representsRelation = s.relationFeature.getMember().mapRelationType(s.eContainer.eContainer.equivalent("ClassType"));
         }
 }
 
