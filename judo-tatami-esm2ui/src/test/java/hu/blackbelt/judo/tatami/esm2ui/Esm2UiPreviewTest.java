@@ -26,6 +26,7 @@ import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.notify.Notifier;
@@ -39,8 +40,6 @@ import java.io.Writer;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.calculateUiValidationScriptURI;
-import static hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator.validateUi;
 import static hu.blackbelt.judo.tatami.esm2ui.Esm2UiPreview.executeEsm2UiTransformation;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,7 +63,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getViewForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
 
         final Optional<Application> application = allUi(Application.class).findAny();
@@ -83,7 +82,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getFormForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
 
         final Optional<Application> application = allUi(Application.class)
@@ -103,7 +102,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, SimpleOrderModel.getTableForTest().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
 
         final Optional<Application> application = allUi(Application.class)
@@ -130,7 +129,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
     }
 
@@ -154,7 +153,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
     }
 
@@ -177,7 +176,7 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         savePrettyJson(json, testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            validateUi(bufferedLog, uiModel, calculateUiValidationScriptURI(), true);
+            UiValidator.validateUi(bufferedLog, uiModel, null, null, true);
         }
     }
 /*
