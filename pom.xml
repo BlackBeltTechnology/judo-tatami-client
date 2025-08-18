@@ -59,12 +59,12 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
 
-        <epsilon-runtime-version>2.8.0.20250806_043203_dd165e06_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>2.8.0.20250818_020714_e9350189_feature_JNG_6322_Minimiize_Karaf_Size</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20250806_044312_84f2c9f4_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20250806_044203_afba65d4_develop</judo-meta-ui-version>
-        <judo-tatami-core-version>1.1.4.20250806_043844_584368a7_develop</judo-tatami-core-version>
+        <judo-meta-esm-version>1.2.0.20250818_022126_b47cc50c_feature_JNG_6322_Minimiize_Karaf_Size</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0.20250818_021952_2e063441_feature_JNG_6322_Minimiize_Karaf_Size</judo-meta-ui-version>
+        <judo-tatami-core-version>1.1.4.20250818_010038_2c4e76da_feature_JNG_6322_Minimiize_Karaf_Size</judo-tatami-core-version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
