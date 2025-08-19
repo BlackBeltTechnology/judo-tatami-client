@@ -20,11 +20,8 @@ package hu.blackbelt.judo.tatami.ui.validation;
  * #L%
  */
 
-import org.slf4j.Logger;
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
-import hu.blackbelt.epsilon.runtime.execution.impl.StringBuilderLogger;
-import hu.blackbelt.judo.meta.ui.runtime.UiEpsilonValidator;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +41,7 @@ public class UiValidationWork extends AbstractTransformationWork {
         uiModel.orElseThrow(() -> new IllegalArgumentException("UI Model does not found in transformation context"));
 
         try (final StringBuilderLogger logger = new StringBuilderLogger(log)) {
-            UiEpsilonValidator.validateUi(logger, uiModel.get(), UiEpsilonValidator.calculateUiValidationScriptURI());
+            UiValidator.validateUi(logger, uiModel.get());
         }
     }
 }
