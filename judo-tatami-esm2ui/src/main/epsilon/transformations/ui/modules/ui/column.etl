@@ -30,6 +30,7 @@ rule TableColumn
 
         if (s.relationFeature.isDefined()) {
             t.representsRelation = s.relationFeature.getMember().mapRelationType(s.eContainer.eContainer.equivalent("ClassType"));
+            t.representationOfRelation = s.dataFeatureOfRelationFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
         }
 }
 
