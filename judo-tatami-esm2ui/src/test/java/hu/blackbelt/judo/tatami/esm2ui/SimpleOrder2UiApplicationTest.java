@@ -22,10 +22,13 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NavigationController;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.meta.ui.data.impl.ClassTypeImpl;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
 
+import static hu.blackbelt.judo.meta.ui.data.OperationTargetBehaviourType.VALIDATE_INPUT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,5 +52,12 @@ public class SimpleOrder2UiApplicationTest extends AbstractModelTest {
                 .findAny();
         assertTrue(navigationController.isPresent());
         assertEquals(navigationController.get(), application.get().getNavigationController());
+        
+        var cls = application.get().getDataElements().stream().filter(d -> d.getName().equals("Deliverer")).findFirst().orElseThrow();
+        OperationType asd = ((ClassTypeImpl) cls).getOperations().stream().filter(o -> o.getName().equals("registerReturn")).findFirst().orElseThrow();
+        var behaviors = asd.getInput().getBehaviours();
+        
+        assertEquals(1, behaviors.size());
+        assertEquals(VALIDATE_INPUT, behaviors.get(0));
     }
 }
