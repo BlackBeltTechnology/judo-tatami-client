@@ -35,6 +35,10 @@ rule OperationInputParameterType
         t.isCollection = (s.upper > 1 or s.upper == -1);
         t.isOptional = (s.lower == 0);
         t.target = targetClass;
+        
+        if (not s.target.isMapped()) {
+            t.behaviours.add(UI!ui::data::OperationTargetBehaviourType#VALIDATE_INPUT);
+        }
 
         t.isOrderable =
             s.target.mapping.isDefined() and
