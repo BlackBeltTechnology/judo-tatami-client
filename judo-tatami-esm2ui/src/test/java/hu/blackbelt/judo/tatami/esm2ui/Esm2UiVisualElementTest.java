@@ -1584,7 +1584,6 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .withDataType(str).build();
         attribute.setBinding(attribute);
 
-        // Create an operation on the entity
         Operation operation1 = newOperationBuilder()
                 .withName("nestedOperation")
                 .withOperationType(OperationType.INSTANCE)
@@ -1616,14 +1615,12 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         SimpleOrderModel.addUiElementsToTransferObjects(model);
 
-        // Create OperationForm for the operation
         OperationForm operationForm1 = newOperationFormBuilder()
                 .withName("nestedOperationForm")
                 .withLabel("Nested Operation")
                 .withOperation("nestedOperation")
                 .build();
 
-        // Create an ActionGroup nested within a Group (not directly in TransferObjectView)
         Group containerGroup = newGroupBuilder()
                 .withName("containerGroup")
                 .withLabel("Container")
@@ -1636,7 +1633,6 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 )
                 .build();
 
-        // Add the Group (containing ActionGroup) to the TransferObjectView
         useTransferObjectView(e1.getView())
                 .withComponents(containerGroup)
                 .build();
@@ -1655,21 +1651,18 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 .findAny();
         assertTrue(e1ViewPage.isPresent());
 
-        // Get the root visual element
         final Optional<VisualElement> flexFromViewOpt = e1ViewPage.get().getContainer().getChildren().stream()
                 .filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName()))
                 .findAny();
         assertTrue(flexFromViewOpt.isPresent());
         Flex flexFromView = (Flex) flexFromViewOpt.get();
 
-        // Find the container group
         final Optional<Flex> containerFlex = flexFromView.getChildren().stream()
                 .filter(c -> c instanceof Flex && c.getName().equals(containerGroup.getName()))
                 .map(c -> (Flex) c)
                 .findAny();
         assertTrue(containerFlex.isPresent(), "Container group should be present");
 
-        // Verify the nested ButtonGroup is in the container's children (not in page action button group)
         final Optional<ButtonGroup> nestedButtonGroup = containerFlex.get().getChildren().stream()
                 .filter(c -> c instanceof ButtonGroup && c.getName().contains("nestedActionGroup"))
                 .map(c -> (ButtonGroup) c)
@@ -1680,12 +1673,146 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(nestedButtonGroup.get().getButtons().size() >= 1, 
                 "Nested ButtonGroup should have at least 1 button");
 
-        // Verify it's NOT directly in the page action button group by checking names
         final Optional<ButtonGroup> pageActionButtonGroup = Optional.ofNullable(e1ViewPage.get().getContainer().getActionButtonGroups().get(0));
         assertTrue(pageActionButtonGroup.isPresent());
 
-        // The nested action group should NOT be the same as the page action button group
         assertNotEquals(pageActionButtonGroup.get().getName(), nestedButtonGroup.get().getName(),
                 "Nested action group should NOT be the page action button group");
+    }
+
+    @Test
+    void testActionGroupWithTransferObjectFormAsActionContainer() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        StringType str = newStringTypeBuilder().withName("string")
+                .withMaxLength(256).build();
+
+        DataMember attribute = newDataMemberBuilder().withName("attr")
+                .withDataType(str).build();
+        attribute.setBinding(attribute);
+
+        Operation operation1 = newOperationBuilder()
+                .withName("operation1")
+                .withOperationType(OperationType.INSTANCE)
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("operation1")
+                .build();
+
+        Operation operation2 = newOperationBuilder()
+                .withName("operation2")
+                .withOperationType(OperationType.INSTANCE)
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("operation2")
+                .build();
+
+        Operation operation3 = newOperationBuilder()
+                .withName("operation3")
+                .withOperationType(OperationType.INSTANCE)
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("operation3")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(attribute)
+                .withOperations(operation1, operation2, operation3)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, str).build();
+
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        OperationForm operationForm1 = newOperationFormBuilder()
+                .withName("operation1Form")
+                .withLabel("Operation 1")
+                .withOperation("operation1")
+                .build();
+
+        OperationForm operationForm2 = newOperationFormBuilder()
+                .withName("operation2Form")
+                .withLabel("Operation 2")
+                .withOperation("operation2")
+                .build();
+
+        OperationForm operationForm3 = newOperationFormBuilder()
+                .withName("operation3Form")
+                .withLabel("Operation 3")
+                .withOperation("operation3")
+                .build();
+
+        ActionGroup actionGroup1 = newActionGroupBuilder()
+                .withActionContainer(e1.getForm())
+                .withName("actionGroup1")
+                .withLabel("Custom Actions")
+                .withActions(operationForm1, operationForm2)
+                .withFeaturedActions(1)
+                .build();
+
+        ActionGroup actionGroup2 = newActionGroupBuilder()
+                .withActionContainer(e1.getForm())
+                .withName("actionGroup2")
+                .withLabel("Custom Actions 2")
+                .withActions(operationForm3)
+                .build();
+
+        useTransferObjectForm(e1.getForm())
+                .withComponents(actionGroup1, actionGroup2)
+                .build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream()
+                .filter(p -> p.getName().endsWith("FormPage") && p.getDataElement().getName().equals(access1.getName()))
+                .findAny();
+        assertTrue(e1FormPage.isPresent());
+
+        final List<ButtonGroup> actionButtonGroups = e1FormPage.get().getContainer().getActionButtonGroups();
+        
+        assertEquals(3, e1FormPage.get().getContainer().getActionButtonGroups().size());
+        assertEquals(Set.of("E1::E1Form::PageActions", "actionGroup1", "actionGroup2"), actionButtonGroups.stream().map(NamedElement::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("Actions", "Custom Actions", "Custom Actions 2"), actionButtonGroups.stream().map(LabeledElement::getLabel).collect(Collectors.toSet()));
+
+        ButtonGroup firstGroup = actionButtonGroups.stream().filter(b -> b.getName().equals("E1::E1Form::PageActions")).findFirst().orElseThrow();
+        assertEquals(Set.of("E1::E1Form::Back", "E1::E1Form::Create"), firstGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("Back", "Create"), firstGroup.getButtons().stream().map(VisualElement::getLabel).collect(Collectors.toSet()));
+        assertEquals(0, firstGroup.getFeaturedActions());
+        
+        ButtonGroup secondGroup = actionButtonGroups.stream().filter(b -> b.getName().equals("actionGroup1")).findFirst().orElseThrow();
+        assertEquals(Set.of("operation1Form", "operation2Form"), secondGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("Operation 1", "Operation 2"), secondGroup.getButtons().stream().map(VisualElement::getLabel).collect(Collectors.toSet()));
+        assertEquals(1, secondGroup.getFeaturedActions());
+
+        ButtonGroup thirdGroup = actionButtonGroups.stream().filter(b -> b.getName().equals("actionGroup2")).findFirst().orElseThrow();
+        assertEquals(Set.of("operation3Form"), thirdGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
+        assertEquals(Set.of("Operation 3"), thirdGroup.getButtons().stream().map(VisualElement::getLabel).collect(Collectors.toSet()));
+        assertEquals(0, thirdGroup.getFeaturedActions());
     }
 }
