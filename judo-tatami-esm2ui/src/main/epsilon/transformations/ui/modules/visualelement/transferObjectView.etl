@@ -13,7 +13,7 @@ rule TransferObjectViewPageContainer
 		t.onInit = s.equivalent("TransferObjectViewRefreshActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectViewVisualElement"));
-    	t.actionButtonGroup = s.equivalent("TransferObjectViewButtonGroup");
+    	t.actionButtonGroups.add(s.equivalent("TransferObjectViewButtonGroup"));
     	t.dataElement = s.eContainer.equivalent("ClassType");
     	t.annotations.addAll(s.getAnnotations());
 

@@ -5,3 +5,7 @@ operation UI!ui::PageContainer setTransferPackageNameTokens(source : ESM!esm::st
         container = container.eContainer();
     }
 }
+
+operation UI!ui::PageContainer getBehaviourActionGroup() : UI!ui::ButtonGroup {
+    return self.actionButtonGroups.get(0);
+}

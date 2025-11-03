@@ -15,7 +15,7 @@ rule TransferObjectFormPageContainer
 		t.templateAction = s.equivalent("TransferObjectFormGetTemplateActionDefinition");
     	actorType.equivalent("Application").pageContainers.add(t);
     	t.children.add(s.equivalent("TransferObjectFormVisualElement"));
-    	t.actionButtonGroup = s.equivalent("TransferObjectFormButtonGroup");
+    	t.actionButtonGroups.add(s.equivalent("TransferObjectFormButtonGroup"));
     	t.dataElement = s.eContainer.equivalent("ClassType");
     	t.annotations.addAll(s.getAnnotations());
         if (s.generateVisualPropertiesHook.isDefined() and s.generateVisualPropertiesHook) {

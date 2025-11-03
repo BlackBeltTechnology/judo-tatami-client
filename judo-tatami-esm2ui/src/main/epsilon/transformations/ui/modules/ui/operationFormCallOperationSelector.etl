@@ -28,7 +28,7 @@ rule OperationFormMappedInputSelectorCallOperationPageDefinition
 	    t.dataElement = uiOp;
 	    t.isSelector = true;
 
-	    t.container.actionButtonGroup.buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"));
+	    t.container.getBehaviourActionGroup().buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"));
 	    
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"));
     	t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"));
