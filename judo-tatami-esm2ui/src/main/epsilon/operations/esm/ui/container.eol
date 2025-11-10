@@ -73,3 +73,8 @@ operation ESM!esm::ui::Container isInCard() : Boolean {
 	return false;
 }
 
+@cached
+operation ESM!esm::ui::PerformableAction getId() : String {
+    return (self.eResource()).getID(self);
+}
+

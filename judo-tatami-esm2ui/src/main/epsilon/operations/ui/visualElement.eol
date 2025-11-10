@@ -58,3 +58,12 @@ operation UI!ui::VisualElement setVisualProperties(component : ESM!esm::ui::Comp
     }
 }
 
+operation UI!ui::VisualElement getPageContainer() : UI!ui::PageContainer {
+    if (self.isTypeOf(UI!ui::PageContainer)) {
+        return self;
+    } else if (self.eContainer.isDefined()) {
+        return self.eContainer.getPageContainer();
+    } else {
+        return null;
+    }
+}

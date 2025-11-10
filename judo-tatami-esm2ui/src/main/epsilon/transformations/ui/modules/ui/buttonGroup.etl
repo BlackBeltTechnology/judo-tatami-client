@@ -2,7 +2,12 @@ rule ButtonGroupVisualElement
     transform s: ESM!esm::ui::ActionGroup
     to t: UI!ui::ButtonGroup {
         guard: s.getTransferObjectType().isGenerated()
-    	s.eContainer.uiContainer().children.add(t);
+        
+        if (s.actionContainer.isDefined() and (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectView) or s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectForm))) {
+            s.actionContainer.uiContainer().getPageContainer().actionButtonGroups.add(t);
+        } else {
+            s.eContainer.uiContainer().children.add(t);
+        }
 	    t.setVisualProperties(s);
 	    t.icon = s.equivalent("VisualElementIcon");	    
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ButtonGroupVisualElement");

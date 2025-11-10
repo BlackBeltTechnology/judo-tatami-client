@@ -23,14 +23,14 @@ rule OperationFormVisualElement
 
 	    if (s.actionContainer.isDefined()) {
 	      if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectForm)) {
-	        s.actionContainer.equivalent("TransferObjectFormPageContainer").actionButtonGroup.buttons.add(t);
+	        s.actionContainer.equivalent("TransferObjectFormPageContainer").getBehaviourActionGroup().buttons.add(t);
 	      } else if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectView)) {
-	        s.actionContainer.equivalent("TransferObjectViewPageContainer").actionButtonGroup.buttons.add(t);
+	        s.actionContainer.equivalent("TransferObjectViewPageContainer").getBehaviourActionGroup().buttons.add(t);
 	      } else if (s.actionContainer.isTypeOf(ESM!esm::ui::TransferObjectTable)) {
-          s.actionContainer.equivalent("TransferObjectTablePageContainer").actionButtonGroup.buttons.add(t);
+          s.actionContainer.equivalent("TransferObjectTablePageContainer").getBehaviourActionGroup().buttons.add(t);
         } else if (s.actionContainer.isTypeOf(ESM!esm::ui::Group)) {
           if (s.actionContainer.frame) {
-            s.actionContainer.equivalent("GroupVisualElement").actionButtonGroup.buttons.add(t);
+            s.actionContainer.equivalent("GroupVisualElement").getBehaviourActionGroup().buttons.add(t);
           } else {
             throw "Cannot move button to container, because the target container is not a Frame! Button: " + s.getId();
           }
