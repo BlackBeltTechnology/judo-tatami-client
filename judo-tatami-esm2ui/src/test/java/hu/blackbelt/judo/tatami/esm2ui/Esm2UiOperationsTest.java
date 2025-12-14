@@ -33,7 +33,10 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.ConfirmationType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,8 +56,10 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 	}
 
 
-    @Test
-    void testCalculatePageActions() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCalculatePageActions(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -364,8 +369,10 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         assertTrue(uiRelation3ViewPage.isPresent());
     }
 
-    @Test
-    void testCallOperationActions() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCallOperationActions(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
@@ -748,8 +755,10 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
         ), allUi(Button.class).filter(b -> b.getTooltipText() != null).map(b -> b.getTooltipText()).sorted().toList());
     }
 
-    @Test
-    void testClonePages() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testClonePages(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         NumericType number = newNumericTypeBuilder().withName("number").withPrecision(2).withScale(1).build();
         final String MODEL_NAME = "Model";

@@ -31,7 +31,10 @@ import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -49,8 +52,10 @@ public class Esm2UiTableTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-    @Test
-    void testSmallTables() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testSmallTables(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";

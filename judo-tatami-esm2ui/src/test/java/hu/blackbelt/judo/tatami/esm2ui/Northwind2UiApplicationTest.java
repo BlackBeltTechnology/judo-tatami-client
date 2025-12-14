@@ -22,8 +22,11 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NavigationController;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -36,8 +39,10 @@ public class Northwind2UiApplicationTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-    @Test
-    void testNorthwindApplication() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testNorthwindApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         esmModel = NorthwindEsmModel.fullDemo();
 
         transform();

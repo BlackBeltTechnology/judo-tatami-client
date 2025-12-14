@@ -30,8 +30,11 @@ import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.TitleFrom;
 import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.eclipse.emf.common.util.EList;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -52,8 +55,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testEntityPagesWithoutTitle() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testEntityPagesWithoutTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
@@ -165,8 +170,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals(Set.of("hello"), viewPage.get().getContainer().getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
     }
 
-    @Test
-    void testEntityPageTitlesFromLabels() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testEntityPageTitlesFromLabels(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -278,8 +285,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals(attribute2.getName(), viewPage.get().getContainer().getAdditionalMaskAttributes().get(0).getName());
     }
 
-    @Test
-    void testEntityViewTitleFromAttribute() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testEntityViewTitleFromAttribute(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -384,8 +393,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertTrue(updateActionDefinition.get().isAutoCloseOnSave());
     }
 
-    @Test
-    void testOperationInputOutputFromLabelTitle() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testOperationInputOutputFromLabelTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";
@@ -523,8 +534,10 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
         assertEquals("Output View", e1op2OutputPage.get().getContainer().getLabel());
     }
 
-    @Test
-    void testOperationOutputFromAttributeTitle() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testOperationOutputFromAttributeTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();
         final String MODEL_NAME = "Model";

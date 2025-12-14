@@ -46,7 +46,11 @@ import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.Table;
 import hu.blackbelt.judo.meta.ui.data.DataType;
 import hu.blackbelt.judo.meta.ui.data.*;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -66,8 +70,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testCreateRelationTypeForClass() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateRelationTypeForClass(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         final String MODEL_NAME = "Model";
         final String TRANSFER_OBJECT_TYPE_NAME_1 = "T1";
@@ -289,8 +295,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION, uiRelation3inherited.getRelationKind());
     }
 
-    @Test
-    void testCreateClassTypeFromActorType() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateClassTypeFromActorType(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         final String MODEL_NAME = "Model";
         final String TRANSFER_OBJECT_TYPE_NAME_1 = "T1";
@@ -387,8 +395,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals(actor.getAccesses().size(), uiActor.getRelations().size());
     }
 
-    @Test
-    void testCreateOperationType() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateOperationType(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
@@ -560,8 +570,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals(321, table.getActionColumnWidth());
     }
 
-    @Test
-    void testCreateOperationTypeFromAbstract() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateOperationTypeFromAbstract(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
@@ -758,8 +770,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
                 .map(e -> (ClassType) e).filter(c -> c.getName().equals(ENTITY_TYPE_NAME_2)).findAny().orElseThrow();
     }
 
-    @Test
-    void testCreateClassTypeFromClassWithAttributes() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateClassTypeFromClassWithAttributes(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
     	
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         NumericType number = newNumericTypeBuilder().withName("number").withPrecision(2).withScale(1).build();
@@ -986,8 +1000,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals("bello", derived2Attrib.getAnnotations().get(0).getName());
     }
 
-    @Test
-    void testCreateTypes() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateTypes(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -1151,8 +1167,10 @@ public class Esm2UiDataTest extends AbstractModelTest {
         assertEquals(application2, uiMimeType4.eContainer());
     }
 
-    @Test
-    void testQueryTypeFeatureFiltering() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testQueryTypeFeatureFiltering(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         NumericType number = newNumericTypeBuilder().withName("number").withPrecision(2).withScale(1).build();
