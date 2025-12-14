@@ -12,7 +12,10 @@ import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.ui.MenuOrientation;
 import hu.blackbelt.judo.meta.ui.MenuLayout;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
-import org.junit.jupiter.api.Test;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -25,8 +28,10 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testActorDefaultLanguage() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActorDefaultLanguage(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         final String REALM_NAME = "sandbox";
         final String MODEL_NAME = "Model";
@@ -52,8 +57,10 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         assertEquals(application.get().getDefaultLanguage(), "en-GB");
     }
     
-    @Test
-    void testActorApplicationExtras() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActorApplicationExtras(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
 
         final String REALM_NAME = "sandbox";
         final String MODEL_NAME = "Model";
@@ -87,8 +94,11 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
         assertEquals(MenuLayout.HORIZONTAL, application.get().getDefaultMenuLayout());
     }
 
-    @Test
-    void testActorApplicationModelName() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActorApplicationModelName(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 

@@ -28,7 +28,10 @@ import hu.blackbelt.judo.meta.esm.ui.ActionButton;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.esm.ui.util.builder.ActionButtonBuilder;
 import hu.blackbelt.judo.meta.ui.Button;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -45,8 +48,11 @@ public class Esm2UiLabelTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testOnlyLabel() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testOnlyLabel(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         setUpEsmModel("buttonName", "Árvíztűrő, tükörfúrógép", null);
 
         transform();
@@ -58,8 +64,11 @@ public class Esm2UiLabelTest extends AbstractModelTest {
         assertNull(button.get().getIcon());
     }
 
-    @Test
-    void testOnlyIcon() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testOnlyIcon(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         setUpEsmModel("test_someField1", null, "some-icon");
 
         transform();

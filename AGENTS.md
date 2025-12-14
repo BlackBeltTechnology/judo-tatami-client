@@ -1,135 +1,192 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# Judo Tatami Base - Project Documentation
 
 ## Project Overview
 
-**judo-tatami-client** transforms ESM (Entity-Service Model) into UI model using Eclipse Epsilon ETL (Epsilon Transformation Language). The ESM model describes domain entities, transfer objects, operations, and access points. The UI model describes the generated frontend: pages, containers, actions, navigation, and widgets.
+**Repository:** BlackBeltTechnology/judo-tatami-base  
+**License:** Eclipse Public License 2.0 (EPL-2.0)  
+**Java Version:** 21  
+**Build System:** Maven 3.9.4+ with OSGi bundles
 
-The transformation runs **per ActorType** — each `ActorType` in ESM produces one `Application` in the UI model.
+This project contains the model transformation pipeline for the JUDO platform. It transforms source models (PSM - Platform Specific Model) into target models (ASM, RDBMS, Liquibase, Keycloak, Measure) using Epsilon ETL (Epsilon Transformation Language).
+
+## Directory Structure
+
+```
+judo-tatami-base/
+├── judo-tatami-psm2asm/          # PSM to ASM transformation
+├── judo-tatami-psm2measure/      # PSM to Measure transformation
+├── judo-tatami-asm2rdbms/        # ASM to RDBMS transformation
+├── judo-tatami-rdbms2liquibase/  # RDBMS to Liquibase transformation
+├── judo-tatami-asm2expression/   # ASM to Expression transformation
+├── judo-tatami-asm2keycloak/     # ASM to Keycloak transformation
+├── judo-tatami-psm-validation/   # PSM model validation
+├── judo-tatami-asm-validation/   # ASM model validation
+├── judo-tatami-expression-asm-validation/  # Expression on ASM validation
+├── judo-tatami-expression-psm-validation/  # Expression on PSM validation
+├── osgi-itest/                   # OSGi integration tests
+├── p2/                           # Eclipse P2 repository
+└── openspec/                     # OpenSpec change management
+```
+
+## Transformation Pipeline
+
+```
+PSM (Platform Specific Model)
+  ↓ (judo-tatami-psm2asm)
+ASM (Abstract Semantic Model)
+  ├→ (judo-tatami-asm2rdbms) → RDBMS Schema
+  │   └→ (judo-tatami-rdbms2liquibase) → Liquibase Changelog
+  ├→ (judo-tatami-asm2expression) → Expression Model
+  └→ (judo-tatami-asm2keycloak) → Keycloak Config
+PSM
+  └→ (judo-tatami-psm2measure) → Measure Model
+```
+
+## Transformation Modules
+
+| Module | Source | Target | ETL Files | Description |
+|--------|--------|--------|-----------|-------------|
+| judo-tatami-psm2asm | PSM | ASM | 9 | Main transformation from platform model to abstract semantic model |
+| judo-tatami-psm2measure | PSM | Measure | 3 | Extract measurement units and definitions |
+| judo-tatami-asm2rdbms | ASM | RDBMS | 8 | Generate relational database schema |
+| judo-tatami-rdbms2liquibase | RDBMS | Liquibase | 12 | Generate database migration scripts |
+| judo-tatami-asm2expression | ASM | Expression | 0 | Build expression model (Java-based) |
+| judo-tatami-asm2keycloak | ASM | Keycloak | 3 | Generate Keycloak authentication config |
+
+## ETL File Locations
+
+Each transformation module follows this structure:
+```
+judo-tatami-<source>2<target>/
+├── src/main/epsilon/
+│   └── transformations/
+│       ├── <source>To<Target>.etl   # Main transformation file
+│       ├── modules/                  # Domain-specific transformations
+│       │   ├── <domain1>.etl
+│       │   └── <domain2>.etl
+│       └── utils/                    # Utility functions
+│           └── <utility>.eol
+└── src/test/java/
+    └── hu/blackbelt/judo/tatami/<source>2<target>/
+        ├── <Source>2<Target>Test.java
+        └── <Source>2<Target>WorkTest.java
+```
+
+## Technology Stack
+
+### Core Technologies
+- **Epsilon Runtime** 2.8.0 - ETL/EOL model transformation engine
+- **Eclipse Modeling Framework (EMF)** - Metamodel foundation
+- **Apache Felix** 5.1.8 - OSGi bundle plugin
+
+### Testing
+- **JUnit 5** - Test framework
+- **Hamcrest** - Assertion library
+- **Mockito** - Mocking framework
+
+### Build & Quality
+- **Maven 3.9.4+** with wrapper
+- **JaCoCo** 0.8.12 - Code coverage
+- **Lombok** 1.18.34 - Annotation processing
+
+## Key Dependencies
+
+```xml
+<epsilon-runtime-version>2.8.0.20250820_074004_d018a661_develop</epsilon-runtime-version>
+<judo-tatami-core-version>1.1.4.20250819_223206_e27883c8_develop</judo-tatami-core-version>
+<judo-meta-psm-version>1.3.0.20250919_125549_76114348_develop</judo-meta-psm-version>
+<judo-meta-asm-version>1.1.4.20250820_074844_0c801b69_develop</judo-meta-asm-version>
+<judo-meta-rdbms-version>1.0.2.20250820_074908_e92e146c_develop</judo-meta-rdbms-version>
+<judo-meta-liquibase-version>1.0.2.20250820_074950_9d7b02ff_develop</judo-meta-liquibase-version>
+```
 
 ## Build Commands
 
 ```bash
-# Full build with tests
+# Standard build
 mvn clean install
+# or with wrapper
+./mvnw clean install
 
-# Quick build (no tests, no frontend)
-mvn clean install -DskipTests -DskipFrontendGeneration -DskipFrontendCompile
+# Run tests only
+mvn clean test
 
-# Run a single test class
-mvn test -pl judo-tatami-esm2ui -Dtest=Esm2UiOperationsTest
+# Skip tests
+mvn clean install -DskipTests
 
-# Run a single test method
-mvn test -pl judo-tatami-esm2ui -Dtest=Esm2UiOperationsTest#testCalculatePageActions
-
-# Build a single module
-mvn install -pl judo-tatami-esm2ui -DskipTests
+# Build with specific profile
+mvn clean install -Pmodules
 ```
 
-Java 21 required. Uses `${revision}` (CI-friendly versioning) resolved by flatten-maven-plugin.
+## Test Files
 
-## Module Structure
+### PSM2ASM Tests (11 files)
+- `Psm2AsmTest.java` - Main transformation test
+- `Psm2AsmWorkTest.java` - Work class test
+- `Psm2AsmDataTest.java` - Data transformation test
+- `Psm2AsmTypeTest.java` - Type transformation test
+- `Psm2AsmDerivedTest.java` - Derived attribute test
+- `Psm2AsmNamespaceTest.java` - Namespace test
+- `Psm2AsmInheritanceTest.java` - Inheritance test
+- `Psm2AsmAccessPointTest.java` - Access point test
+- `Psm2AsmServiceTest.java` - Service test
+- `OperationTest.java` - Operation test
+- `AccessPointTest.java` - Actor/access point test
 
-| Module | Purpose |
-|--------|---------|
-| `judo-tatami-esm2ui` | Core ESM→UI transformation (ETL rules + Java) |
-| `judo-tatami-ui-validation` | Validates generated UI model |
-| `judo-tatami-client-workflow` | Orchestrates transformation pipeline (ESM→UI→validate) |
-| `judo-tatami-client-workflow-maven-plugin` | Maven Mojo exposing the workflow as a build step |
-| `judo-tatami-client-workflow-maven-plugin-test` | Integration test for the Maven plugin |
-| `judo-tatami-client-workflow-maven-plugin-docs` | Plugin documentation |
+### Other Module Tests
+- `Psm2MeasureTest.java`, `Psm2MeasureWorkTest.java`
+- `Asm2RdbmsRelationMappingTest.java` and related tests
+- `Rdbms2LiquibaseTest.java`, `Rdbms2LiquibaseContentTest.java`
+- `Asm2KeycloakTest.java`, `Asm2KeycloakWorkTest.java`
+- `Asm2ExpressionTest.java`, `Asm2ExpressionWorkTest.java`
 
-## Architecture
+## Code Patterns
 
-### Transformation Flow
+### Transformation Execution
 
-```
-ESM Model (EsmModel)
-  └─ per ActorType ──► esmToUi.etl ──► UI Model (UiModel)
-                            │
-                     imports ~40 ETL modules
-                     + EOL operation libraries
-```
+```java
+// Execute PSM to ASM transformation
+Psm2AsmTransformationTrace trace = executePsm2AsmTransformation(
+    psm2AsmParameter()
+        .psmModel(psmModel)
+        .asmModel(asmModel)
+);
 
-`Esm2Ui.executeEsm2UiTransformation()` iterates all `ActorType` instances, creates an Epsilon `ExecutionContext` with both models + injected Java objects (`actorType`, `esmUtils`, `uiUtils`), and runs `esmToUi.etl`. Post-processing sorts elements alphabetically.
-
-### ETL File Organization (`judo-tatami-esm2ui/src/main/epsilon/`)
-
-```
-operations/           # EOL helper operations (id.eol, transformationUtils.eol)
-  esm/                # ESM-side helpers (accesspoint, structure, type, ui)
-  ui/                 # UI-side helpers (actionDefinition, pageContainer, etc.)
-transformations/
-  ui/
-    esmToUi.etl       # Main entry point — imports all modules
-    modules/
-      accesspoint/    # ActorType → Application, Access → pages
-      namespace/      # Annotations, MimeTypes
-      operation/      # Operations, Parameters
-      structure/      # Class, DataFeature, RelationFeature → tables/views/forms
-      type/           # Primitives → DataType mappings
-      ui/             # Widgets: containers, fields, columns, tabular refs, operation forms
-      visualelement/  # TransferObject → PageContainer (Form/Table/View)
-  preview/            # Lightweight single-element preview transformation
+// Access transformation trace
+Map<EObject, List<EObject>> resolvedTrace = trace.getTransformationTrace();
 ```
 
-### ETL Rule Patterns
+### Work Class Pattern
 
-- **`@greedy` rules**: fire automatically for every matching ESM element
-- **`@lazy` rules**: invoked explicitly via `s.equivalent("RuleName")` or `s.equivalentDiscriminated("RuleName", id)`
-- **XMI IDs**: deterministic — `"actorTypeName/(esm/" + element.getId() + ")/RuleSuffix"`
-- **Position tracking**: `__pos` ConcurrentMap populated in `pre {}` block, enforced in `post {}` — missing positions cause hard errors
-- **Post-processing**: `post {}` block resolves navigation icons, sorts NavigationItems and Container children by position
+```java
+public class Psm2AsmWork {
+    private final PsmModel psmModel;
+    private final AsmModel asmModel;
+    
+    public void execute() {
+        // Execute transformation
+    }
+}
+```
 
-### ESM Metamodel (source) — key types
+## Related Projects
 
-Package: `hu.blackbelt.judo.meta.esm`
+- **judo-zeta** (`/Users/robson/Project/judo-ng/runtime/judo-zeta`) - Zeta validation and transformation framework
+- **judo-ng/models** (`/Users/robson/Project/judo-ng/models`) - All metamodel definitions (PSM, ASM, RDBMS, etc.)
+- **judo-tatami-jsl** - JSL to PSM workflow using these transformations
+- **judo-community** - Parent aggregator project
 
-- `ActorType` — application actor (HUMAN/SYSTEM), holds accesses, claims, menu items
-- `TransferObjectType` — DTO with mapped/unmapped attributes, operations, view/form/table UI specs
-- `EntityType` extends `TransferObjectType` — persisted entity with constraints
-- `Access` — entry point exposed by actor, typed by TransferObjectType
-- `RelationFeature` — ASSOCIATION/COMPOSITION/AGGREGATION with cardinality
-- `DataFeature` — attribute (STORED/DERIVED/MAPPED/TRANSIENT)
-- `Operation` — instance/static/mapped operation with input/output parameters
-- `TransferObjectForm/View/Table` — UI layout specs embedded in ESM (containers, fields, columns)
-- `OperationForm`, `TabularReferenceField`, `DataField`, `DataColumn` — widget specs
+## OpenSpec Usage
 
-### UI Metamodel (target) — key types
+This project uses OpenSpec for change management. See `openspec/AGENTS.md` for:
+- Creating proposals
+- Change workflow
+- Spec format conventions
 
-Package: `hu.blackbelt.judo.meta.ui`
+## Important Notes
 
-- `Application` — root; holds pages, pageContainers, dataElements, navigationController
-- `PageDefinition` — a page with container, actions, dialog settings
-- `PageContainer` extends `Flex` — named layout container (TABLE/FORM/VIEW type)
-- `ActionDefinition` (abstract) — 50+ concrete subtypes: CRUD, navigation, operation calls, selectors
-- `Action` — links ActionDefinition to target page/data element
-- `ClassType` / `RelationType` / `AttributeType` — data element descriptors in `ui.data` package
-- `Table`, `Link`, `Input` subtypes, `Button`, `ButtonGroup` — concrete widgets
-- `NavigationController` / `NavigationItem` — menu hierarchy
-
-### Workflow Pipeline
-
-`EsmDefaultWorkflowClient` chains: load ESM → `Esm2UiWork` → `UiValidationWork` → save UI. The `AbstractTatamiClientPipelineWorkflow` supports parallel step execution with metric collection.
-
-## Test Structure
-
-Tests live in `judo-tatami-esm2ui/src/test/java/hu/blackbelt/judo/tatami/esm2ui/`.
-
-- **`AbstractModelTest`** — base class: creates empty ESM+UI models in `@BeforeEach`, saves to `target/` in `@AfterEach`. `transform()` validates ESM, runs ETL, validates UI.
-- **`Esm2UiOperationsTest`** — primary unit test: builds ESM in-memory, asserts action counts/types on generated pages
-- **`SimpleOrderModel`** — shared fixture builder: creates a complete order domain model with operations and UI elements
-- **`Esm2UiWorkTest`** — workflow integration test using NorthwindEsmModel
-- **Domain-specific tests**: `Esm2UiDataTest`, `Esm2UiTableTest`, `Esm2UiVisualElementTest`, `Esm2UiPageDefinitionTest`, `Esm2UiAuthenticationTest`, `Esm2UiLabelTest`, `Esm2UiTableFilterTest`, `Esm2UiPageTitleTest`, `Esm2UiPreviewTest`
-- **Full-model tests**: `Northwind2UiApplicationTest`, `SimpleOrder2UiApplicationTest`
-
-Test pattern: build ESM in-memory → call `transform()` → query UI model with `allUi(Type.class)` → assert structure.
-
-## Key Dependencies
-
-- **Eclipse Epsilon** (`epsilon-runtime-execution`): ETL/EOL/EVL execution engine
-- **EMF** (Eclipse Modeling Framework): metamodel infrastructure, model loading/saving
-- **judo-tatami-core**: workflow abstractions (`TransformationWork`, `TransformationContext`)
-- **judo-meta-esm / judo-meta-ui**: the source and target metamodel JARs
-- **Lombok**: `@Builder`, `@Slf4j`, etc. throughout
+1. **ETL files are the source of truth** for transformation logic
+2. **Tests use the Northwind demo model** from judo-meta-psm
+3. **OSGi compatibility** is maintained through Felix bundle plugin
+4. **Transformation traces** allow mapping between source and target elements
+5. **Validation modules** use Java WorkClass pattern (not EVL)
