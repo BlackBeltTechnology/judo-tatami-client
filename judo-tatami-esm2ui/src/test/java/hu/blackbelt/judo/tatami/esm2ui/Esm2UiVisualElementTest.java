@@ -41,7 +41,10 @@ import hu.blackbelt.judo.meta.esm.ui.TabOrientation;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -63,8 +66,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-	@Test
-    void testCreateButtonFromActionButton() throws Exception {
+	@ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateButtonFromActionButton(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -140,8 +145,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Fit.TIGHT, uiButton2.get().getFit());
     }
 
-    @Test
-    void testCreateFlexFromContainer() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateFlexFromContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";
@@ -464,8 +471,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(hu.blackbelt.judo.meta.ui.Axis.VERTICAL, ((Flex) uiGroup8.get().getChildren().get(0)).getDirection());
     }
 
-    @Test
-    void testTransformTabularReferenceField() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testTransformTabularReferenceField(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         /*
          * 1. if no columns are defined - placeholder is created
          * 2. if the relation represented by the tabular ref field is association - button is created, button action target is the table page of the relation target
@@ -720,8 +729,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertTrue(uiLink1.getActionDefinitions().stream().anyMatch(e -> e instanceof AutocompleteSetActionDefinition));
     }
 
-    @Test
-    void testCreateVisualElements() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateVisualElements(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_0 = "E0";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -1283,8 +1294,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(Set.of("bello", "hello"), tabular1Field.getAnnotations().stream().map(hu.blackbelt.judo.meta.ui.data.Annotation::getName).collect(Collectors.toSet()));
     }
 
-    @Test
-    void testCreateTabBar() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateTabBar(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -1426,8 +1439,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(3, tab3.get().getChildren().size());
     }
 
-    @Test
-    void testActionGroupWithTransferObjectViewAsActionContainer() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActionGroupWithTransferObjectViewAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -1566,8 +1581,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(0, thirdGroup.getFeaturedActions());
     }
 
-    @Test
-    void testActionGroupWithoutTransferObjectViewAsActionContainer() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActionGroupWithoutTransferObjectViewAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";
@@ -1680,8 +1697,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 "Nested action group should NOT be the page action button group");
     }
 
-    @Test
-    void testActionGroupWithTransferObjectFormAsActionContainer() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testActionGroupWithTransferObjectFormAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ACTOR_TYPE_NAME = "Actor";

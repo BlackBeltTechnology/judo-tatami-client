@@ -32,8 +32,11 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
 
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;

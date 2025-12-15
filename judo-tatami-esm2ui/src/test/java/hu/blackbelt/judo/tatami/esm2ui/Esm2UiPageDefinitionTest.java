@@ -31,8 +31,11 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Optional;
@@ -52,8 +55,10 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testCreateParameterPages() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateParameterPages(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -299,8 +304,10 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         assertTrue(e3op3OutputPage.getDataElement().eContainer().eContainer().equals(uiE3));
     }
 
-    @Test
-    void testMappedOperationPage() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testMappedOperationPage(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
@@ -489,8 +496,10 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
         assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
     }
 
-    @Test
-    void testSkipPageDefinitionForMissingViewsTablesAndForms() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testSkipPageDefinitionForMissingViewsTablesAndForms(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
 
         final String MODEL_NAME = "Model";

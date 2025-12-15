@@ -34,7 +34,11 @@ import hu.blackbelt.judo.meta.esm.ui.*;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -55,8 +59,10 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-    @Test
-    void testCreateApplication() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ACCESS_POINT_NAME = "AP";
 
@@ -103,8 +109,10 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
     }
 
 
-    @Test
-    void testCreateEntryPageFromExposedGraph() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateEntryPageFromExposedGraph(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         // Create String DataType
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(256).build();
         BooleanType bool = newBooleanTypeBuilder().withName("boolean").build();

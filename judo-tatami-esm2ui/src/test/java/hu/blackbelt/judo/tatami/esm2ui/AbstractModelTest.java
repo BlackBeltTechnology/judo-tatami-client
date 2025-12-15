@@ -15,10 +15,12 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.eclipse.emf.common.util.URI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.provider.Arguments;
 
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -33,11 +35,39 @@ public abstract class AbstractModelTest {
 
     public EsmModel esmModel;
     public UiModel uiModel;
+    
+    /**
+     * Current transformation mode for the test.
+     * Set by parametrized tests before calling setUp().
+     */
+    protected TransformationMode transformationMode = TransformationMode.ETL;
+
+    /**
+     * Provides transformation modes for parametrized tests.
+     * Tests can use @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented to run with both ETL and ZETA.
+     */
+    public static Stream<Arguments> transformationModes() {
+        return Stream.of(
+                Arguments.of(TransformationMode.ETL),
+                Arguments.of(TransformationMode.ZETA)
+        );
+    }
+
+    /**
+     * Provides only ETL mode for tests that are not yet compatible with ZETA transformation.
+     * Use @MethodSource("etlOnly") for tests that should only run with ETL until ZETA is fully implemented.
+     */
+    public static Stream<Arguments> etlOnly() {
+        return Stream.of(
+                Arguments.of(TransformationMode.ETL)
+        );
+    }
 
     @BeforeEach
     void setUp(TestInfo testInfo) throws Exception {
-        esmModel = buildEsmModel().uri(URI.createURI("urn:" + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-esm")).build();
-        uiModel = buildUiModel().uri(URI.createURI("urn: " + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + "-ui")).name(getModelName()).build();
+        String modeSuffix = transformationMode != null ? "-" + transformationMode.name().toLowerCase() : "";
+        esmModel = buildEsmModel().uri(URI.createURI("urn:" + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + modeSuffix + "-esm")).build();
+        uiModel = buildUiModel().uri(URI.createURI("urn: " + testInfo.getTestClass().get().getSimpleName() + "." + testInfo.getTestMethod().get().getName() + modeSuffix + "-ui")).name(getModelName()).build();
     }
 
     public abstract String getModelName();
@@ -62,6 +92,7 @@ public abstract class AbstractModelTest {
         executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                 .esmModel(esmModel)
                 .uiModel(uiModel)
+                .transformationMode(transformationMode)
                 .build());
 
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
@@ -76,6 +107,15 @@ public abstract class AbstractModelTest {
             log.info(uiModel.getDiagnosticsAsString());
             assertTrue(uiModel.isValid());        	
         }
+    }
+    
+    /**
+     * Sets up the test with a specific transformation mode.
+     * Call this at the start of parametrized tests before building the model.
+     */
+    protected void setUpWithMode(TransformationMode mode, TestInfo testInfo) throws Exception {
+        this.transformationMode = mode;
+        setUp(testInfo);
     }
 
     public static <T> Stream<T> asStream(Iterator<T> sourceIterator, boolean parallel) {

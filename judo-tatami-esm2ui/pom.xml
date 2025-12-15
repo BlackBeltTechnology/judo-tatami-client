@@ -142,6 +142,10 @@
             <artifactId>judo-tatami-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-client-utils</artifactId>
+        </dependency>
+        <dependency>
 	        <groupId>org.eclipse.emfcloud</groupId>
 	        <artifactId>emfjson-jackson</artifactId>
 	        <version>2.2.0</version>
@@ -162,6 +166,20 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
             <version>${jackson-version}</version>
+        </dependency>
+
+        <!-- Zeta transformation framework -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
         </dependency>
     </dependencies>
 </project>
