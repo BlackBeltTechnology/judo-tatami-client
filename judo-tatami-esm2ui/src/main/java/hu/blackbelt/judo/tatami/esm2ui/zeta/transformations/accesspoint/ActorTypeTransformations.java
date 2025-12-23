@@ -69,28 +69,34 @@ public class ActorTypeTransformations {
     public TransformFunction<ActorType, Application> application() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             Application target = ctx.createTarget(Application.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Application");
-            
+
             LOG.debug("Application: {}", source.getName());
 
             // Set version from model
             // target.setVersion(getModelVersion(source));
 
             target.setName(fqName(source));
-            // target.setModelName(getModelName(source));
-            
+            target.setModelName(getModelName(source));
+
             // Set navigation controller
             NavigationController navController = ctx.equivalent(source, NavigationController.class);
             target.setNavigationController(navController);
 
-            // Set actor
+            // Set actor - use getOrCreate pattern for lazy creation
             ClassType actor = ctx.equivalent(source, ClassType.class);
+            if (actor == null) {
+                // Actor transformation hasn't run yet, create it now
+                actor = createActor(source, actorType, ctx);
+            }
             target.setActor(actor);
             if (actor != null) {
                 target.getDataElements().add(actor);
+                // Add actor's annotations to availableAnnotations
+                target.getAvailableAnnotations().addAll(actor.getAnnotations());
             }
 
             // Set optional properties
@@ -112,7 +118,15 @@ public class ActorTypeTransformations {
 
             // Set principal
             if (source.getPrincipal() != null) {
+                LOG.debug("Principal found: {}", source.getPrincipal().getName());
                 ClassType principalType = ctx.equivalent(source.getPrincipal(), ClassType.class);
+                if (principalType == null) {
+                    principalType = createClassType(source.getPrincipal(), actorType, ctx);
+                }
+                // Always ensure principal is in dataElements
+                if (principalType != null && !target.getDataElements().contains(principalType)) {
+                    target.getDataElements().add(principalType);
+                }
                 target.setPrincipal(principalType);
             }
 
@@ -124,9 +138,21 @@ public class ActorTypeTransformations {
                 target.setDefaultMenuLayout(convertMenuLayout(source.getMenuOrientation()));
             }
 
-            // Set theme
+            // Set theme - use getOrCreate pattern for lazy creation
             Theme theme = ctx.equivalent(source, Theme.class);
+            if (theme == null) {
+                // Theme transformation hasn't run yet, create it now
+                theme = createTheme(source, actorType, ctx);
+            }
             target.setTheme(theme);
+
+            // Set navigation controller
+            NavigationController navigationController = ctx.equivalent(source, NavigationController.class);
+            if (navigationController == null) {
+                // NavigationController transformation hasn't run yet, create it now
+                navigationController = createNavigationController(source, actorType, ctx);
+            }
+            target.setNavigationController(navigationController);
 
             return target;
         };
@@ -183,7 +209,7 @@ public class ActorTypeTransformations {
     public TransformFunction<ActorType, ClassType> actor() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             ClassType target = ctx.createTarget(ClassType.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Actor");
@@ -192,10 +218,13 @@ public class ActorTypeTransformations {
             setPackageNameTokens(target, source);
             target.setIsActor(true);
 
-            // Add annotations
+            // Add annotations - create inline if not available
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
                     ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                if (uiAnnotation == null) {
+                    uiAnnotation = createAnnotation(annotation, actorType, ctx);
+                }
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
@@ -252,8 +281,13 @@ public class ActorTypeTransformations {
             }
 
             target.setName(fqName(source) + "::DashboardPage");
-            
+
+            // Get or create container
             PageContainer container = ctx.equivalent(source, PageContainer.class);
+            if (container == null) {
+                // Container transformation hasn't run yet, create it now
+                container = createEmptyDashboardPageContainer(source, actorType, ctx);
+            }
             target.setContainer(container);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageDefinition");
             target.setDashboard(true);
@@ -364,14 +398,200 @@ public class ActorTypeTransformations {
 
     private MenuLayout convertMenuLayout(MenuOrientation orientation) {
         if (orientation == null) {
-            return MenuLayout.HORIZONTAL;
+            return MenuLayout.VERTICAL;  // Default is VERTICAL when not specified
         }
         switch (orientation) {
-            case VERTICAL:
-                return MenuLayout.VERTICAL;
             case HORIZONTAL:
-            default:
                 return MenuLayout.HORIZONTAL;
+            case VERTICAL:
+            default:
+                return MenuLayout.VERTICAL;
         }
+    }
+
+    private String getModelName(ActorType source) {
+        EObject container = source.eContainer();
+        while (container != null) {
+            if (container instanceof hu.blackbelt.judo.meta.esm.namespace.Model) {
+                return ((hu.blackbelt.judo.meta.esm.namespace.Model) container).getName();
+            }
+            container = container.eContainer();
+        }
+        return "Model";
+    }
+
+    /**
+     * Create ClassType (Actor) inline when equivalent is not available.
+     * This is used when Application rule runs before Actor rule.
+     */
+    private ClassType createActor(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ClassType target = ctx.createTarget(ClassType.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Actor");
+        target.setName(fqName(source));
+        target.setSimpleName(source.getName());
+        setPackageNameTokens(target, source);
+        target.setIsActor(true);
+
+        // Add annotations - create inline if not available
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+            if (uiAnnotation == null) {
+                uiAnnotation = createAnnotation(annotation, actorType, ctx);
+            }
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
+
+        LOG.debug("Create class type (Actor): {}", target.getName());
+        return target;
+    }
+
+    /**
+     * Create Theme inline when equivalent is not available.
+     * This is used when Application rule runs before Theme rule.
+     */
+    private Theme createTheme(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Theme target = ctx.createTarget(Theme.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Theme");
+
+        if (source.getTextPrimaryColor() != null) {
+            target.setTextPrimaryColor(source.getTextPrimaryColor());
+        }
+        if (source.getTextSecondaryColor() != null) {
+            target.setTextSecondaryColor(source.getTextSecondaryColor());
+        }
+        if (source.getPrimaryColor() != null) {
+            target.setPrimaryColor(source.getPrimaryColor());
+        }
+        if (source.getSubtitleColor() != null) {
+            target.setSubtitleColor(source.getSubtitleColor());
+        }
+        if (source.getSecondaryColor() != null) {
+            target.setSecondaryColor(source.getSecondaryColor());
+        }
+        if (source.getBackgroundColor() != null) {
+            target.setBackgroundColor(source.getBackgroundColor());
+        }
+        if (source.getPaperBackgroundColor() != null) {
+            target.setPaperBackgroundColor(source.getPaperBackgroundColor());
+        }
+
+        return target;
+    }
+
+    /**
+     * Create PageContainer (EmptyDashboardPageContainer) inline when equivalent is not available.
+     * This is used when EmptyDashboardPageDefinition rule runs before EmptyDashboardPageContainer rule.
+     */
+    private PageContainer createEmptyDashboardPageContainer(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        PageContainer target = ctx.createTarget(PageContainer.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageContainer");
+        target.setName(fqName(source) + "::Dashboard");
+        target.setLabel("Dashboard");
+        target.setType(PageContainerType.TABLE);
+
+        Application application = ctx.equivalent(actorType, Application.class);
+        if (application != null) {
+            application.getPageContainers().add(target);
+        }
+
+        ClassType actorClassType = ctx.equivalent(source, ClassType.class);
+        target.setDataElement(actorClassType);
+
+        LOG.debug("Created EmptyDashboardPageContainer inline: {}", target.getName());
+        return target;
+    }
+
+    /**
+     * Create Annotation inline when equivalent is not available.
+     * This is used when Actor/Application rules run before Annotation rules.
+     */
+    private hu.blackbelt.judo.meta.ui.data.Annotation createAnnotation(
+            hu.blackbelt.judo.meta.esm.namespace.Annotation source,
+            ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+
+        hu.blackbelt.judo.meta.ui.data.Annotation target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Annotation");
+        target.setName(source.getName());
+
+        // Add to application's available annotations
+        Application application = ctx.equivalent(actorType, Application.class);
+        if (application != null) {
+            application.getAvailableAnnotations().add(target);
+        }
+
+        LOG.debug("Created Annotation inline: {}", target.getName());
+        return target;
+    }
+
+    /**
+     * Create ClassType inline when equivalent is not available.
+     * This is used when Application rule runs before ClassType rules.
+     */
+    private ClassType createClassType(
+            hu.blackbelt.judo.meta.esm.structure.Class source,
+            ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+
+        ClassType target = ctx.createTarget(ClassType.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ClassType");
+        target.setName(fqName(source));
+        target.setSimpleName(source.getName());
+        setPackageNameTokens(target, source);
+
+        // Set isPrincipal for TransferObjectType
+        if (source instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
+                (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source;
+            target.setIsPrincipal(tot.getActorType() != null && tot.getActorType().equals(actorType));
+
+            // Set mapping properties
+            target.setIsMapped(tot.getMapping() != null);
+            target.setIsOptional(tot.getMapping() != null);
+
+            // Set transferObjectTypeName
+            if (tot.getMapping() != null && tot.getMapping().getTarget() != null) {
+                target.setTransferObjectTypeName(fqName(tot.getMapping().getTarget()));
+            } else {
+                target.setTransferObjectTypeName(fqName(source));
+            }
+        } else {
+            target.setTransferObjectTypeName(fqName(source));
+        }
+
+        LOG.debug("Created ClassType inline: {}", target.getName());
+        return target;
+    }
+
+    /**
+     * Create NavigationController inline when equivalent is not available.
+     * This is used when Application rule runs before NavigationController rule.
+     */
+    private NavigationController createNavigationController(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        NavigationController target = ctx.createTarget(NavigationController.class);
+
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NavigationController");
+        target.setName(fqName(source) + "::NavigationController");
+
+        LOG.debug("Created NavigationController inline: {}", target.getName());
+        return target;
+    }
+
+    private void setPackageNameTokens(ClassType target, hu.blackbelt.judo.meta.esm.structure.Class source) {
+        java.util.List<String> tokens = new java.util.ArrayList<>();
+        EObject container = source.eContainer();
+        while (container instanceof Package) {
+            tokens.add(0, ((Package) container).getName());
+            container = container.eContainer();
+        }
+        target.getPackageNameTokens().addAll(tokens);
     }
 }

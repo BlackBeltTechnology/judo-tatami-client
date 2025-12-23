@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CancelActionDefinition;
 import hu.blackbelt.judo.meta.ui.DeleteActionDefinition;
+import hu.blackbelt.judo.meta.ui.Flex;
 import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.PageContainerType;
 import hu.blackbelt.judo.meta.ui.RefreshActionDefinition;
@@ -86,6 +87,16 @@ public class TransferObjectViewTransformations {
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
                 application.getPageContainers().add(target);
+            }
+
+            // Add Flex child - the visual element that contains the view components
+            // Create inline to avoid ctx.equivalent returning wrong type (e.g., FrameImpl)
+            Flex flex = createViewFlex(source, actorType, ctx);
+            target.getChildren().add(flex);
+
+            // Set generateVisualPropertiesHook if defined
+            if (source.isGenerateVisualPropertiesHook()) {
+                target.setGenerateVisualPropertiesHook(true);
             }
 
             LOG.debug("TransferObjectViewPageContainer: {}", target.getName());
@@ -251,5 +262,19 @@ public class TransferObjectViewTransformations {
             return view.getLabel();
         }
         return view.getName();
+    }
+
+    private Flex createViewFlex(TransferObjectView source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Flex flex = ctx.createTarget(Flex.class);
+
+        IdExtensions.setId(flex, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewVisualElement");
+        flex.setName(source.getName());
+        flex.setLabel(null); // we don't need labels for root visual elements
+        flex.setCol(12.0);
+        flex.setRow(12.0);
+
+        LOG.debug("TransferObjectViewVisualElement (Flex): {}", flex.getName());
+        return flex;
     }
 }

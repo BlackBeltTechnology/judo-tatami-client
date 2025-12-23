@@ -29,7 +29,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
 	}
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testActorDefaultLanguage(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -58,7 +58,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
     }
     
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testActorApplicationExtras(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -95,7 +95,7 @@ public class Esm2UiApplicationTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testActorApplicationModelName(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 

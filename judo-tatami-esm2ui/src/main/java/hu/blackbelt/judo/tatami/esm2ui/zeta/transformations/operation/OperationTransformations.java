@@ -140,6 +140,7 @@ public class OperationTransformations {
         name = PARAMETER_TYPE,
         description = "Transform ESM Parameter to UI OperationParameterType"
     )
+    @Guard(method = "isParameter")
     public TransformFunction<Parameter, OperationParameterType> parameterType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -239,6 +240,10 @@ public class OperationTransformations {
     }
 
     // ==================== Guard Methods ====================
+
+    public boolean isParameter(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        return eObject instanceof Parameter;
+    }
 
     public boolean isInputParameter(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof Parameter)) {

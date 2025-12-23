@@ -86,6 +86,11 @@ public class Esm2UiZetaTransformation {
         registry.register(ClassTransformations.class);
         registry.register(DataFeatureTransformations.class);
         registry.register(RelationFeatureTransformations.class);
+        registry.register(RelationFeatureViewTransformations.class);
+        registry.register(RelationFeatureFormTransformations.class);
+        registry.register(RelationFeatureTableTransformations.class);
+        registry.register(RelationFeatureTableAddSelectorTransformations.class);
+        registry.register(RelationFeatureTableSetSelectorTransformations.class);
 
         // Operation transformations
         registry.register(OperationTransformations.class);
@@ -93,19 +98,48 @@ public class Esm2UiZetaTransformation {
         // AccessPoint transformations
         registry.register(ActorTypeTransformations.class);
         registry.register(AccessTransformations.class);
+        registry.register(AccessTableTransformations.class);
+        registry.register(AccessViewTransformations.class);
+        registry.register(AccessFormTransformations.class);
+        registry.register(ClaimTransformations.class);
         registry.register(NavigationTransformations.class);
+        registry.register(DataTypeOperationTransformations.class);
 
         // UI transformations
         registry.register(ContainerTransformations.class);
         registry.register(DataFieldTransformations.class);
         registry.register(VisualElementTransformations.class);
+        registry.register(ActionButtonTransformations.class);
+        registry.register(ButtonGroupTransformations.class);
+        registry.register(ColumnTransformations.class);
+        registry.register(DataColumnTransformations.class);
+        registry.register(DividerTransformations.class);
+        registry.register(GroupTransformations.class);
+        registry.register(IconTransformations.class);
+        registry.register(OperationFormConfirmationTransformations.class);
+        registry.register(OperationFormInputTransformations.class);
+        registry.register(OperationFormOutputTransformations.class);
+        registry.register(OperationFormTableBulkOperationCallTransformations.class);
+        registry.register(OperationFormTableRowTransformations.class);
+        registry.register(OperationFormTableTableOperationCallTransformations.class);
+        registry.register(OperationFormTransformations.class);
+        registry.register(OperationFormCallOperationSelectorTransformations.class);
+        registry.register(PlaceholderTransformations.class);
+        registry.register(TabBarTransformations.class);
+        registry.register(TabularTransformations.class);
+        registry.register(TabularReferenceFieldButtonTransformations.class);
+        registry.register(TabularReferenceFieldLinkTransformations.class);
+        registry.register(TabularReferenceFieldLinkSetSelectorTransformations.class);
+        registry.register(TabularReferenceFieldTableTransformations.class);
+        registry.register(TabularReferenceFieldTableAddSelectorTransformations.class);
+        registry.register(TextFieldTransformations.class);
 
         // VisualElement transformations
         registry.register(TransferObjectFormTransformations.class);
         registry.register(TransferObjectTableTransformations.class);
         registry.register(TransferObjectViewTransformations.class);
 
-        log.debug("Registered {} transformation classes", 16);
+        log.debug("Registered {} transformation classes", 40);
     }
 
     /**
@@ -219,9 +253,9 @@ public class Esm2UiZetaTransformation {
                 .build();
 
         // Get all source elements from the ESM model
-        java.util.Collection<org.eclipse.emf.ecore.EObject> sourceElements = 
+        java.util.Collection<org.eclipse.emf.ecore.EObject> sourceElements =
             modelProvider.getAllContents(esmModel.getResourceSet(), org.eclipse.emf.ecore.EObject.class);
-        
+
         executor.transform(sourceElements);
 
         // Post-processing

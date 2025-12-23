@@ -22,6 +22,7 @@ import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.DateType;
 import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
+import hu.blackbelt.judo.meta.esm.type.PasswordType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.type.TimeType;
 import hu.blackbelt.judo.meta.esm.type.TimestampType;
@@ -90,8 +91,8 @@ public class DataFeatureTransformations {
             // Set filterable
             target.setIsFilterable(isFilterable(source));
 
-            // Set data type
-            DataType uiDataType = ctx.equivalent(source.getDataType(), DataType.class);
+            // Set data type - use safe lookup to avoid framework rule matching issues
+            DataType uiDataType = getOrCreateDataType(source.getDataType(), ctx);
             target.setDataType(uiDataType);
 
             // Add annotations
@@ -215,5 +216,225 @@ public class DataFeatureTransformations {
         }
         // For non-TransferObjectType classes, assume they are generated
         return true;
+    }
+
+    /**
+     * Get or create DataType using type-specific lookup to avoid framework rule matching issues.
+     * The Zeta framework has issues matching generic DataType lookups, so we do explicit type checks.
+     */
+    private DataType getOrCreateDataType(hu.blackbelt.judo.meta.esm.type.DataType source,
+                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (source == null) {
+            return null;
+        }
+
+        // Try type-specific equivalent lookups
+        if (source instanceof StringType) {
+            hu.blackbelt.judo.meta.ui.data.StringType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.StringType.class);
+            if (result == null) {
+                result = createStringType((StringType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof NumericType) {
+            hu.blackbelt.judo.meta.ui.data.NumericType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.NumericType.class);
+            if (result == null) {
+                result = createNumericType((NumericType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof BooleanType) {
+            hu.blackbelt.judo.meta.ui.data.BooleanType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.BooleanType.class);
+            if (result == null) {
+                result = createBooleanType((BooleanType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof DateType) {
+            hu.blackbelt.judo.meta.ui.data.DateType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.DateType.class);
+            if (result == null) {
+                result = createDateType((DateType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof TimeType) {
+            hu.blackbelt.judo.meta.ui.data.TimeType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.TimeType.class);
+            if (result == null) {
+                result = createTimeType((TimeType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof TimestampType) {
+            hu.blackbelt.judo.meta.ui.data.TimestampType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.TimestampType.class);
+            if (result == null) {
+                result = createTimestampType((TimestampType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof hu.blackbelt.judo.meta.esm.type.BinaryType) {
+            hu.blackbelt.judo.meta.ui.data.BinaryType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.BinaryType.class);
+            if (result == null) {
+                result = createBinaryType((hu.blackbelt.judo.meta.esm.type.BinaryType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof EnumerationType) {
+            hu.blackbelt.judo.meta.ui.data.EnumerationType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
+            if (result == null) {
+                result = createEnumerationType((EnumerationType) source, ctx);
+            }
+            return result;
+        }
+        if (source instanceof PasswordType) {
+            hu.blackbelt.judo.meta.ui.data.PasswordType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.PasswordType.class);
+            if (result == null) {
+                result = createPasswordType((PasswordType) source, ctx);
+            }
+            return result;
+        }
+
+        // Fallback - try generic lookup (may have issues)
+        LOG.warn("Unknown DataType subclass: {}, attempting generic lookup", source.getClass().getName());
+        return ctx.equivalent(source, DataType.class);
+    }
+
+    // Inline creation methods for DataTypes
+
+    private hu.blackbelt.judo.meta.ui.data.StringType createStringType(StringType source,
+                                                                        hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.StringType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.StringType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringType");
+        target.setRegExp(source.getRegExp());
+        target.setMaxLength(source.getMaxLength());
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.NumericType createNumericType(NumericType source,
+                                                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NumericType");
+        target.setPrecision(source.getPrecision());
+        target.setScale(source.getScale());
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.BooleanType createBooleanType(BooleanType source,
+                                                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.DateType createDateType(DateType source,
+                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DateType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.TimeType createTimeType(TimeType source,
+                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimeType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.TimestampType createTimestampType(TimestampType source,
+                                                                              hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimestampType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.BinaryType createBinaryType(hu.blackbelt.judo.meta.esm.type.BinaryType source,
+                                                                        hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BinaryType");
+        target.setMaxFileSize(source.getMaxFileSize());
+        // Set mime types - required field
+        source.getMimeTypes().forEach(mimeType -> {
+            hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType = ctx.equivalent(mimeType, hu.blackbelt.judo.meta.ui.data.MimeType.class);
+            if (uiMimeType == null) {
+                uiMimeType = createMimeType(mimeType, ctx);
+            }
+            if (uiMimeType != null) {
+                target.getMimeTypes().add(uiMimeType);
+            }
+        });
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.MimeType createMimeType(hu.blackbelt.judo.meta.esm.namespace.MimeType source,
+                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.MimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.MimeType.class);
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MimeType");
+        target.setType(source.getType());
+        target.setSubType(source.getSubType());
+        // Add to application
+        hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
+        if (application != null) {
+            application.getMimeTypes().add(target);
+        }
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.EnumerationType createEnumerationType(EnumerationType source,
+                                                                                  hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.PasswordType createPasswordType(PasswordType source,
+                                                                            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
+        target.setName(fqName(source));
+        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/PasswordType");
+        addDataTypeToApplication(target, ctx);
+        return target;
+    }
+
+    private void addDataTypeToApplication(DataType dataType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
+        if (application != null) {
+            application.getDataTypes().add(dataType);
+        }
+    }
+
+    private String fqName(hu.blackbelt.judo.meta.esm.namespace.NamespaceElement element) {
+        StringBuilder fqName = new StringBuilder(element.getName());
+        org.eclipse.emf.ecore.EObject container = element.eContainer();
+        while (container instanceof hu.blackbelt.judo.meta.esm.namespace.Package) {
+            fqName.insert(0, ((hu.blackbelt.judo.meta.esm.namespace.Package) container).getName() + "::");
+            container = container.eContainer();
+        }
+        return fqName.toString();
     }
 }

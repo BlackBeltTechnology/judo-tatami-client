@@ -60,7 +60,7 @@ public class EsmAccesspoint2UiApplicationTest extends AbstractModelTest {
 	}
 	
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testCreateApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";

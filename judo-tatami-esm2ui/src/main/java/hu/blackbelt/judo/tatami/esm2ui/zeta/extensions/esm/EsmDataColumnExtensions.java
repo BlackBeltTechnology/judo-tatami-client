@@ -65,4 +65,28 @@ public class EsmDataColumnExtensions {
         }
         return Sort.NONE;
     }
+
+    /**
+     * Get the UI label for a data column.
+     *
+     * @param self the data column
+     * @return the label string
+     */
+    @Cached
+    public static String getUiLabel(DataColumn self) {
+        String lab = self.getLabel();
+        if (lab == null && self.getName() != null) {
+            String name = self.getName();
+            if (!name.isEmpty()) {
+                name = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+            }
+            return name.replaceAll(
+                    "(?<=[A-Z])(?=[A-Z][a-z])|" +
+                    "(?<=[^A-Z])(?=[A-Z])|" +
+                    "(_)|" +
+                    "(?<=[A-Za-z \\u0080-\\u9fff])(?=[^A-Za-z \\u0080-\\u9fff])",
+                    " ");
+        }
+        return lab != null ? lab : "";
+    }
 }
