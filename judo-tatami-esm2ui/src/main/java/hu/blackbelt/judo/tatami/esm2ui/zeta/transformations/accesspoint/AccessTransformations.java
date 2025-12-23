@@ -16,6 +16,8 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationBehaviourType;
 import hu.blackbelt.judo.meta.ui.data.RelationKind;
@@ -59,7 +61,8 @@ public class AccessTransformations {
     public TransformFunction<Access, RelationType> access() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+            EsmUtils esmUtils = ctx.getAttribute("esmUtils");
+
             RelationType target = ctx.createTarget(RelationType.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Access");
@@ -73,56 +76,53 @@ public class AccessTransformations {
             ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
             target.setTarget(targetType);
 
-            // Note: Access.getBehaviours() doesn't exist in current API
-            // Behaviours would need to be determined through other means
-            // For now, commenting out behaviour-related code
-            /*
             // Set behaviours
-            if (isListSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.LIST);
-            }
-            if (isCreateSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.CREATE);
-                if (targetType != null) {
-                    targetType.setIsForCreateOrUpdateType(true);
+            if (esmUtils != null) {
+                if (esmUtils.isListSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.LIST);
                 }
-            }
-            if (isValidateCreateSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.VALIDATE_CREATE);
-                if (targetType != null) {
-                    targetType.setIsForCreateOrUpdateType(true);
+                if (esmUtils.isCreateSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.CREATE);
+                    if (targetType != null) {
+                        targetType.setIsForCreateOrUpdateType(true);
+                    }
                 }
-            }
-            if (isRefreshSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.REFRESH);
-            }
-            if (isExportSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.EXPORT);
-            }
-            if (isUpdateSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.UPDATE);
-                if (targetType != null) {
-                    targetType.setIsForCreateOrUpdateType(true);
+                if (esmUtils.isValidateCreateSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.VALIDATE_CREATE);
+                    if (targetType != null) {
+                        targetType.setIsForCreateOrUpdateType(true);
+                    }
                 }
-            }
-            if (isValidateUpdateSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.VALIDATE_UPDATE);
-                if (targetType != null) {
-                    targetType.setIsForCreateOrUpdateType(true);
+                if (isRefreshSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.REFRESH);
                 }
-            }
-            if (isDeleteSupported(source)) {
-                target.getBehaviours().add(RelationBehaviourType.DELETE);
-            }
+                if (esmUtils.isExportSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.EXPORT);
+                }
+                if (isUpdateSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.UPDATE);
+                    if (targetType != null) {
+                        targetType.setIsForCreateOrUpdateType(true);
+                    }
+                }
+                if (isValidateUpdateSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.VALIDATE_UPDATE);
+                    if (targetType != null) {
+                        targetType.setIsForCreateOrUpdateType(true);
+                    }
+                }
+                if (isDeleteSupported(source)) {
+                    target.getBehaviours().add(RelationBehaviourType.DELETE);
+                }
 
-            // Set orderable and filterable
-            target.setIsOrderable(isOrderSupported(source));
-            target.setIsFilterable(isFilterSupported(source));
-            */
+                // Set orderable and filterable
+                target.setIsOrderable(isOrderSupported(source));
+                target.setIsFilterable(isFilterSupported(source));
+            }
 
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
                     ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
@@ -135,7 +135,7 @@ public class AccessTransformations {
                 actor.getRelations().add(target);
             }
 
-            LOG.debug("Create relation {} in class type: {}", target.getName(), 
+            LOG.debug("Create relation {} in class type: {}", target.getName(),
                 target.getTarget() != null ? target.getTarget().getName() : "null");
 
             return target;
@@ -151,53 +151,63 @@ public class AccessTransformations {
         return source.eContainer() == actorType && !source.isIsQuery();
     }
 
-    // Behaviour check methods
-    // Note: Access.getBehaviours() doesn't exist in current API
-    // These methods are commented out until proper API is available
-    /*
-    private boolean hasBehaviour(Access access, String behaviourName) {
-        return access.getBehaviours() != null &&
-               access.getBehaviours().stream().anyMatch(b -> behaviourName.equals(b.getName()));
-    }
+    // ==================== Helper Methods ====================
 
-    private boolean isListSupported(Access access) {
-        return hasBehaviour(access, "list");
-    }
-
-    private boolean isCreateSupported(Access access) {
-        return hasBehaviour(access, "create");
-    }
-
-    private boolean isValidateCreateSupported(Access access) {
-        return hasBehaviour(access, "validateCreate");
-    }
-
+    /**
+     * Check if refresh operation is supported.
+     * Based on access.eol: self.target.mapping.isDefined()
+     */
     private boolean isRefreshSupported(Access access) {
-        return hasBehaviour(access, "refresh");
+        return access.getTarget() instanceof TransferObjectType
+                && ((TransferObjectType) access.getTarget()).getMapping() != null;
     }
 
-    private boolean isExportSupported(Access access) {
-        return hasBehaviour(access, "export");
-    }
-
+    /**
+     * Check if update operation is supported.
+     * Based on access.eol: self.target.mapping.isDefined() and self.isUpdateAllowed()
+     */
     private boolean isUpdateSupported(Access access) {
-        return hasBehaviour(access, "update");
+        return access.getTarget() instanceof TransferObjectType
+                && ((TransferObjectType) access.getTarget()).getMapping() != null
+                && access.isUpdateAllowed();
     }
 
+    /**
+     * Check if validate update operation is supported.
+     * Based on access.eol
+     */
     private boolean isValidateUpdateSupported(Access access) {
-        return hasBehaviour(access, "validateUpdate");
+        return isUpdateSupported(access);
     }
 
+    /**
+     * Check if delete operation is supported.
+     * Based on access.eol: self.target.mapping.isDefined() and self.isDeleteAllowed() and (self.lower < self.upper or self.upper == -1)
+     */
     private boolean isDeleteSupported(Access access) {
-        return hasBehaviour(access, "delete");
+        return access.getTarget() instanceof TransferObjectType
+                && ((TransferObjectType) access.getTarget()).getMapping() != null
+                && access.isDeleteAllowed()
+                && (access.getLower() < access.getUpper() || access.getUpper() == -1);
     }
 
+    /**
+     * Check if order operation is supported.
+     * Based on access.eol: self.target.mapping.isDefined() and (self.lower < self.upper or self.upper == -1)
+     */
     private boolean isOrderSupported(Access access) {
-        return hasBehaviour(access, "order");
+        return access.getTarget() instanceof TransferObjectType
+                && ((TransferObjectType) access.getTarget()).getMapping() != null
+                && (access.getLower() < access.getUpper() || access.getUpper() == -1);
     }
 
+    /**
+     * Check if filter operation is supported.
+     * Based on access.eol
+     */
     private boolean isFilterSupported(Access access) {
-        return hasBehaviour(access, "filter");
+        return access.getTarget() instanceof TransferObjectType
+                && ((TransferObjectType) access.getTarget()).getMapping() != null
+                && (access.getLower() < access.getUpper() || access.getUpper() == -1);
     }
-    */
 }

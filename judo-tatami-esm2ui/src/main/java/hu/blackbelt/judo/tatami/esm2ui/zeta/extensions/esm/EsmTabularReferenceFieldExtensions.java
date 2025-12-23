@@ -36,6 +36,46 @@ public class EsmTabularReferenceFieldExtensions {
     }
 
     /**
+     * Check if tabular reference field is displayed as a button.
+     * A TabularReferenceField is a button if it has a buttonStyle set.
+     *
+     * @param self the tabular reference field
+     * @return true if the field should be rendered as a button
+     */
+    @Cached
+    public static boolean isButton(TabularReferenceField self) {
+        return self.getButtonStyle() != null && !self.getButtonStyle().isEmpty();
+    }
+
+    /**
+     * Check if tabular reference field is a TABLE type (multi-valued relation).
+     *
+     * @param self the tabular reference field
+     * @return true if the relation is multi-valued (upper bound == -1)
+     */
+    @Cached
+    public static boolean isTableType(TabularReferenceField self) {
+        return !isButton(self)
+                && self.getRelationFeature() != null
+                && self.getRelationFeature().getMember() != null
+                && self.getRelationFeature().getMember().getUpper() == -1;
+    }
+
+    /**
+     * Check if tabular reference field is a LINK type (single-valued relation).
+     *
+     * @param self the tabular reference field
+     * @return true if the relation is single-valued (upper bound == 1)
+     */
+    @Cached
+    public static boolean isLinkType(TabularReferenceField self) {
+        return !isButton(self)
+                && self.getRelationFeature() != null
+                && self.getRelationFeature().getMember() != null
+                && self.getRelationFeature().getMember().getUpper() == 1;
+    }
+
+    /**
      * Check if tabular reference field is a query component.
      *
      * @param self the tabular reference field

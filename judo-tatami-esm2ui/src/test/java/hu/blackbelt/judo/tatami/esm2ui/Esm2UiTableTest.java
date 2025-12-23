@@ -34,7 +34,7 @@ import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -55,7 +55,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
 	}
 	
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testSmallTables(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -273,7 +273,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(uiE1.isPresent());
 
         final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
-                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+                .filter(p -> p.getDataElement() != null && p.getDataElement().getName().equals(access1.getName())).findAny();
         assertTrue(e1ViewPage.isPresent());
 
         final Optional<PageDefinition> e2sAddSelector = application.get().getPages().stream()
@@ -326,7 +326,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(table1.getTableActionButtonGroup().getButtons().stream().map(Button::getActionDefinition).anyMatch(ActionDefinition::getIsInlineCreateRowAction));
 
         final Optional<PageDefinition> e2TablePage = application.get().getPages().stream()
-                .filter(p -> p.getContainer().isTable() && p.getDataElement().getName().equals(access2.getName())).findAny();
+                .filter(p -> p.getContainer().isTable() && p.getDataElement() != null && p.getDataElement().getName().equals(access2.getName())).findAny();
         assertTrue(e2TablePage.isPresent());
 
         Table table2 = (Table) ((Flex) e2TablePage.get().getContainer().getChildren().get(0)).getChildren().get(0);

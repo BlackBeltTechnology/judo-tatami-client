@@ -99,6 +99,8 @@ public class EsmVisualElementExtensions {
 
     /**
      * Get the fully qualified name of a visual element.
+     * This recursively includes parent names, whether the parent is a VisualElement
+     * or a TransferObjectType (e.g., EntityType).
      *
      * @param self the visual element
      * @return the fully qualified name
@@ -109,6 +111,11 @@ public class EsmVisualElementExtensions {
         EObject container = self.eContainer();
         if (container instanceof VisualElement) {
             fqName = fqName((VisualElement) container) + "::" + self.getName();
+        } else if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            // For views/forms/tables contained by TransferObjectType (EntityType, etc.)
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
+                (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) container;
+            fqName = tot.getName() + "::" + self.getName();
         }
         return fqName;
     }
