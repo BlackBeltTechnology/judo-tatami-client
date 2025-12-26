@@ -56,7 +56,7 @@ public abstract class AbstractModelTest {
 
     /**
      * Provides transformation modes for parametrized tests.
-     * Tests can use @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented to run with both ETL and ZETA.
+     * Tests use @MethodSource("transformationModes") to run with both ETL and ZETA.
      */
     public static Stream<Arguments> transformationModes() {
         return Stream.of(
@@ -66,8 +66,8 @@ public abstract class AbstractModelTest {
     }
 
     /**
-     * Provides only ETL mode for tests that are not yet compatible with ZETA transformation.
-     * Use @MethodSource("etlOnly") for tests that should only run with ETL until ZETA is fully implemented.
+     * Provides only ETL mode for tests that need to run with ETL only.
+     * Use @MethodSource("etlOnly") for tests that should only run with ETL.
      */
     public static Stream<Arguments> etlOnly() {
         return Stream.of(
@@ -120,10 +120,14 @@ public abstract class AbstractModelTest {
                 // If the model is valid despite the EVL exception, continue
                 // This works around a bug in UiEpsilonValidatorExecutor that throws exceptions
                 // even when validation passes (message "All constraints have been satisfied")
-                if (!uiModel.isValid()) {
+                String msg = e.getMessage() != null ? e.getMessage() : "";
+                if (msg.contains("All constraints have been satisfied")) {
+                    log.warn("Ignoring EVL exception as all constraints passed: {}", msg);
+                } else if (!uiModel.isValid()) {
                     throw e;
+                } else {
+                    log.warn("Ignoring EVL exception as model is valid");
                 }
-                log.warn("Ignoring EVL exception as model is valid");
             }
         }
         

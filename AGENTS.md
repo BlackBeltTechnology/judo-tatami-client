@@ -1,57 +1,68 @@
-# Judo Tatami Base - Project Documentation
+<!-- OPENSPEC:START -->
+# OpenSpec Instructions
+
+These instructions are for AI assistants working in this project.
+
+Always open `@/openspec/AGENTS.md` when the request:
+- Mentions planning or proposals (words like proposal, spec, change, plan)
+- Introduces new capabilities, breaking changes, architecture shifts, or big performance/security work
+- Sounds ambiguous and you need the authoritative spec before coding
+
+Use `@/openspec/AGENTS.md` to learn:
+- How to create and apply change proposals
+- Spec format and conventions
+- Project structure and guidelines
+
+Keep this managed block so 'openspec update' can refresh the instructions.
+
+<!-- OPENSPEC:END -->
+
+# Judo Tatami Client - Project Documentation
 
 ## Project Overview
 
-**Repository:** BlackBeltTechnology/judo-tatami-base  
-**License:** Eclipse Public License 2.0 (EPL-2.0)  
-**Java Version:** 21  
+**Repository:** BlackBeltTechnology/judo-tatami-client
+**License:** Eclipse Public License 2.0 (EPL-2.0)
+**Java Version:** 21
 **Build System:** Maven 3.9.4+ with OSGi bundles
 
-This project contains the model transformation pipeline for the JUDO platform. It transforms source models (PSM - Platform Specific Model) into target models (ASM, RDBMS, Liquibase, Keycloak, Measure) using Epsilon ETL (Epsilon Transformation Language).
+This project contains the client-side transformation and workflow components for the JUDO platform. It transforms ESM (Extended Semantic Model) models to UI models and provides Maven workflow plugins for client generation using both Epsilon ETL (Epsilon Transformation Language) and Zeta (Java-based transformation framework).
 
 ## Directory Structure
 
 ```
-judo-tatami-base/
-├── judo-tatami-psm2asm/          # PSM to ASM transformation
-├── judo-tatami-psm2measure/      # PSM to Measure transformation
-├── judo-tatami-asm2rdbms/        # ASM to RDBMS transformation
-├── judo-tatami-rdbms2liquibase/  # RDBMS to Liquibase transformation
-├── judo-tatami-asm2expression/   # ASM to Expression transformation
-├── judo-tatami-asm2keycloak/     # ASM to Keycloak transformation
-├── judo-tatami-psm-validation/   # PSM model validation
-├── judo-tatami-asm-validation/   # ASM model validation
-├── judo-tatami-expression-asm-validation/  # Expression on ASM validation
-├── judo-tatami-expression-psm-validation/  # Expression on PSM validation
-├── osgi-itest/                   # OSGi integration tests
-├── p2/                           # Eclipse P2 repository
-└── openspec/                     # OpenSpec change management
+judo-tatami-client/
+├── judo-tatami-esm2ui/                       # ESM to UI transformation
+├── judo-tatami-ui-validation/                # UI model validation
+├── judo-tatami-client-utils/                 # Shared utilities
+├── judo-tatami-client-workflow/              # Transformation workflow
+├── judo-tatami-client-workflow-maven-plugin/ # Maven plugin for workflows
+├── judo-tatami-client-workflow-maven-plugin-docs/ # Plugin documentation
+├── judo-tatami-client-workflow-maven-plugin-test/ # Plugin tests
+├── judo-tatami-northwind-esm-client/         # Northwind demo client
+├── judo-tatami-ui2client/                    # UI to client code generation
+├── judo-tatami-ui2client-docs/               # Client generation docs
+├── docs/                                     # Project documentation
+└── openspec/                                 # OpenSpec change management
 ```
 
 ## Transformation Pipeline
 
 ```
-PSM (Platform Specific Model)
-  ↓ (judo-tatami-psm2asm)
-ASM (Abstract Semantic Model)
-  ├→ (judo-tatami-asm2rdbms) → RDBMS Schema
-  │   └→ (judo-tatami-rdbms2liquibase) → Liquibase Changelog
-  ├→ (judo-tatami-asm2expression) → Expression Model
-  └→ (judo-tatami-asm2keycloak) → Keycloak Config
-PSM
-  └→ (judo-tatami-psm2measure) → Measure Model
+ESM (Extended Semantic Model)
+  ↓ (judo-tatami-esm2ui)
+UI Model (User Interface Model)
+  ↓ (judo-tatami-ui2client)
+Client Code (TypeScript/React/Flutter)
 ```
 
-## Transformation Modules
+## Transformation & Validation Modules
 
-| Module | Source | Target | ETL Files | Description |
-|--------|--------|--------|-----------|-------------|
-| judo-tatami-psm2asm | PSM | ASM | 9 | Main transformation from platform model to abstract semantic model |
-| judo-tatami-psm2measure | PSM | Measure | 3 | Extract measurement units and definitions |
-| judo-tatami-asm2rdbms | ASM | RDBMS | 8 | Generate relational database schema |
-| judo-tatami-rdbms2liquibase | RDBMS | Liquibase | 12 | Generate database migration scripts |
-| judo-tatami-asm2expression | ASM | Expression | 0 | Build expression model (Java-based) |
-| judo-tatami-asm2keycloak | ASM | Keycloak | 3 | Generate Keycloak authentication config |
+| Module | Source | Target | Implementation | Description |
+|--------|--------|--------|----------------|-------------|
+| judo-tatami-esm2ui | ESM | UI | ETL + Zeta (dual) | Transform ESM to UI model with support for both ETL and Java-based Zeta |
+| judo-tatami-ui-validation | UI | - | Java (WorkClass) | Validate UI models for correctness |
+| judo-tatami-ui2client | UI | Client Code | Templates | Generate TypeScript/React/Flutter client code |
 
 ## ETL File Locations
 

@@ -67,7 +67,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 	}
 	
 	@ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateButtonFromActionButton(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -146,7 +146,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateFlexFromContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -472,7 +472,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testTransformTabularReferenceField(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         /*
@@ -730,7 +730,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateVisualElements(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -1295,7 +1295,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateTabBar(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -1440,7 +1440,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testActionGroupWithTransferObjectViewAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -1582,7 +1582,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testActionGroupWithoutTransferObjectViewAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -1698,7 +1698,7 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testActionGroupWithTransferObjectFormAsActionContainer(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";

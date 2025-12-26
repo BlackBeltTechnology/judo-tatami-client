@@ -33,6 +33,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACTOR;
 
 /**
  * Transformation rules for ESM Access to UI RelationType.
@@ -129,10 +130,24 @@ public class AccessTransformations {
                 }
             });
 
-            // Add to actor's relations
-            ClassType actor = ctx.equivalent(actorType, ClassType.class);
+            // Add to actor's relations - get actor from the Application
+            hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
+            ClassType actor = null;
+            if (application != null) {
+                actor = application.getActor();
+            }
+            if (actor == null) {
+                // Fallback to direct lookup
+                try {
+                    actor = ctx.equivalentDiscriminated(actorType, ClassType.class, ACTOR, null);
+                } catch (Exception e) {
+                    actor = ctx.equivalent(actorType, ClassType.class);
+                }
+            }
             if (actor != null) {
                 actor.getRelations().add(target);
+            } else {
+                LOG.warn("Could not find actor ClassType for {}", actorType.getName());
             }
 
             LOG.debug("Create relation {} in class type: {}", target.getName(),

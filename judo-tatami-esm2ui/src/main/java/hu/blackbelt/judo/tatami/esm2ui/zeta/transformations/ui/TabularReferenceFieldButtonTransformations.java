@@ -15,18 +15,26 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
+import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Icon;
+import hu.blackbelt.judo.meta.ui.OpenPageActionDefinition;
+import hu.blackbelt.judo.meta.ui.PreFetchActionDefinition;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
-import hu.blackbelt.judo.zeta.annotation.Extends;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
+import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +42,7 @@ import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
 /**
  * Transformation rules for ESM TabularReferenceField (BUTTON type) to UI Button.
+ * Includes OpenPageActionDefinition and PreFetchActionDefinition for single-valued relations.
  *
  * <p>ETL Source: transformations/ui/modules/ui/tabularReferenceFieldButton.etl</p>
  */
@@ -60,8 +69,11 @@ public class TabularReferenceFieldButtonTransformations {
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldButtonVisualElement() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
+            String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
             Button target = ctx.createTarget(Button.class);
+            IdExtensions.setId(target, baseId + "/TabularReferenceFieldButton");
+            target.setSourceId(IdExtensions.getId(source));
 
             // Set visual properties
             target.setName(source.getName());
@@ -69,45 +81,187 @@ public class TabularReferenceFieldButtonTransformations {
                 target.setLabel(source.getLabel());
             }
 
+            // Set button style
+            if (source.getButtonStyle() != null) {
+                target.setButtonStyle(source.getButtonStyle());
+            }
+
             // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
-            target.setIcon(icon);
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = createButtonIcon(source, actorType, ctx);
+                target.setIcon(icon);
+            }
+
+            // Get relation info
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+
+            // Set relation name
+            if (member != null) {
+                target.setRelationName(member.getName());
+            }
+
+            // Create and set action definition
+            OpenPageActionDefinition actionDef = createOpenPageActionDefinition(source, member, actorType, ctx);
+            target.setActionDefinition(actionDef);
+
+            // Create and set pre-fetch action definition for single-valued relations (upper == 1)
+            if (member != null && member.getUpper() == 1) {
+                PreFetchActionDefinition preFetchActionDef = createPreFetchActionDefinition(source, member, actorType, ctx);
+                target.setPreFetchActionDefinition(preFetchActionDef);
+            }
+
+            // Set disabled flag based on root type
+            EObject root = getRoot(source);
+            if (root instanceof TransferObjectForm) {
+                target.setDisabled(true);
+            }
 
             // Add to parent container
             addToContainer(source, target, ctx);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonVisualElement");
-            target.setSourceId(IdExtensions.getId(source));
-
-            LOG.debug("TabularReferenceFieldButtonVisualElement: {}", target.getName());
+            LOG.debug("TabularReferenceFieldButton: {}", target.getName());
             return target;
         };
     }
 
     // ==================== Guard Methods ====================
 
-    public boolean isButtonType(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+    public boolean isButtonType(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof TabularReferenceField)) {
             return false;
         }
         TabularReferenceField source = (TabularReferenceField) eObject;
-        return EsmTabularReferenceFieldExtensions.isButton(source) &&
-               EsmTabularReferenceFieldExtensions.isAvailable(source) &&
-               EsmVisualElementExtensions.getTransferObjectType(source) != null;
+        ActorType actorType = ctx.getAttribute("actorType");
+
+        // Must be button type
+        if (!EsmTabularReferenceFieldExtensions.isButton(source)) {
+            return false;
+        }
+
+        // Must be available
+        if (!EsmTabularReferenceFieldExtensions.isAvailable(source)) {
+            return false;
+        }
+
+        // Must have transfer object type
+        var tot = EsmVisualElementExtensions.getTransferObjectType(source);
+        if (tot == null) {
+            return false;
+        }
+
+        // Must be generated for this actor
+        if (!EsmClassExtensions.isGenerated(tot, actorType)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    // ==================== Icon Creation ====================
+
+    private Icon createButtonIcon(TabularReferenceField source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Icon icon = ctx.create(Icon.class);
+        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonIcon");
+        icon.setIconName(source.getIconName());
+        icon.setName(source.getName() + "::Icon");
+        return icon;
+    }
+
+    // ==================== Action Definition Creation ====================
+
+    private OpenPageActionDefinition createOpenPageActionDefinition(TabularReferenceField source,
+            ReferenceTypedElement member, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonOpenPageActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::OpenPage");
+        actionDef.setSourceId(IdExtensions.getId(source));
+
+        // Set target type from relation target
+        if (member != null && member.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            actionDef.setTargetType(classType);
+        }
+
+        LOG.debug("TabularReferenceFieldButtonOpenPageActionDefinition: {}", actionDef.getName());
+        return actionDef;
+    }
+
+    private PreFetchActionDefinition createPreFetchActionDefinition(TabularReferenceField source,
+            ReferenceTypedElement member, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonPreFetchActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::PreFetch");
+        actionDef.setSourceId(IdExtensions.getId(source));
+
+        // Set target type from relation target
+        if (member != null && member.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            actionDef.setTargetType(classType);
+        }
+
+        LOG.debug("TabularReferenceFieldButtonPreFetchActionDefinition: {}", actionDef.getName());
+        return actionDef;
     }
 
     // ==================== Helper Methods ====================
 
     private void addToContainer(TabularReferenceField source, Button target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
+        EObject parent = source.eContainer();
+
+        // For TransferObjectView/TransferObjectForm, add to the Flex child of PageContainer
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView ||
+            parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, hu.blackbelt.judo.meta.ui.PageContainer> viewContainerMap =
+                ctx.getAttribute("viewContainerMap");
+            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = null;
+            if (viewContainerMap != null) {
+                pageContainer = viewContainerMap.get(parent);
+            }
+            if (pageContainer == null) {
+                try {
+                    pageContainer = ctx.equivalent(parent, hu.blackbelt.judo.meta.ui.PageContainer.class);
+                } catch (ClassCastException e) {
+                    // ctx.equivalent may return wrong type, ignore
+                }
+            }
+            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
+                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
+                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
+                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
+                    flex.getChildren().add(target);
+                    return;
+                }
+            }
+        }
+
+        // For other containers, add directly
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
             hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
+                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
             hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
                 hu.blackbelt.judo.meta.ui.Container.class);
             if (uiContainer != null) {
                 uiContainer.getChildren().add(target);
             }
         }
+    }
+
+    /**
+     * Get the root visual element.
+     */
+    private static EObject getRoot(VisualElement self) {
+        EObject current = self;
+        while (current.eContainer() instanceof VisualElement) {
+            current = current.eContainer();
+        }
+        return current;
     }
 }

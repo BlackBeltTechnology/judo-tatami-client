@@ -124,21 +124,51 @@ public class ActionButtonTransformations {
                 target.setLabel(source.getLabel());
             }
 
-            // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
+            // Set layout properties (col, row)
+            target.setCol((double) source.getCol());
+            target.setRow((double) source.getRow());
+
+            // Set fit if defined
+            if (source.getFit() != null) {
+                target.setFit(asUiFit(source.getFit()));
+            }
+
+            // Set icon - use discriminated lookup for VisualElementIcon rule
+            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+            if (icon == null && source.getIconName() != null && !source.getIconName().isEmpty()) {
+                // Create icon inline if discriminated lookup fails
+                icon = createIcon(source, actorType, ctx);
+            }
             target.setIcon(icon);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonVisualElement");
 
             // Set action definition based on action type
+            LOG.debug("ActionButton action type: {} for {}", source.getAction(), source.getName());
             if (source.getAction() == Action.SUBMIT) {
-                CustomActionDefinition submitAction = ctx.equivalent(source, CustomActionDefinition.class);
+                // Use equivalentDiscriminated to invoke the lazy ActionButtonSubmitActionDefinition rule
+                CustomActionDefinition submitAction = ctx.equivalentDiscriminated(source, CustomActionDefinition.class, "ActionButtonSubmitActionDefinition", null);
+                if (submitAction == null) {
+                    // Create inline if rule lookup fails
+                    submitAction = createSubmitActionDefinition(source, actorType, ctx);
+                }
                 target.setActionDefinition(submitAction);
                 target.setButtonStyle("contained");
             } else if (source.getAction() == Action.CANCEL) {
-                BackActionDefinition cancelAction = ctx.equivalent(source, BackActionDefinition.class);
+                // Use equivalentDiscriminated to invoke the lazy ActionButtonCancelActionDefinition rule
+                BackActionDefinition cancelAction = ctx.equivalentDiscriminated(source, BackActionDefinition.class, "ActionButtonCancelActionDefinition", null);
+                if (cancelAction == null) {
+                    // Create inline if rule lookup fails
+                    cancelAction = createCancelActionDefinition(source, actorType, ctx);
+                }
                 target.setActionDefinition(cancelAction);
                 target.setButtonStyle("text");
+            } else {
+                // Fallback for any other action type - create a custom action definition
+                CustomActionDefinition customAction = createCustomActionDefinition(source, actorType, ctx);
+                target.setActionDefinition(customAction);
+                target.setButtonStyle("contained");
+                LOG.debug("Created fallback CustomActionDefinition for action type: {}", source.getAction());
             }
 
             LOG.debug("ActionButtonVisualElement: {}", target.getName());
@@ -195,6 +225,58 @@ public class ActionButtonTransformations {
             if (uiContainer != null) {
                 uiContainer.getChildren().add(target);
             }
+        }
+    }
+
+    private Icon createIcon(ActionButton source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Icon icon = ctx.create(Icon.class);
+        icon.setIconName(source.getIconName());
+        icon.setName(source.getName() + "::Icon");
+        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
+        return icon;
+    }
+
+    private CustomActionDefinition createSubmitActionDefinition(ActionButton source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        CustomActionDefinition action = ctx.create(CustomActionDefinition.class);
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonSubmitActionDefinition");
+        action.setSourceId(IdExtensions.getId(source));
+        action.setActionName("SUBMIT");
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonSubmitActionDefinition");
+        return action;
+    }
+
+    private BackActionDefinition createCancelActionDefinition(ActionButton source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        BackActionDefinition action = ctx.create(BackActionDefinition.class);
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonCancelActionDefinition");
+        action.setSourceId(IdExtensions.getId(source));
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonCancelActionDefinition");
+        return action;
+    }
+
+    private CustomActionDefinition createCustomActionDefinition(ActionButton source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        CustomActionDefinition action = ctx.create(CustomActionDefinition.class);
+        String actionName = source.getAction() != null ? source.getAction().name() : "CUSTOM";
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButton" + actionName + "ActionDefinition");
+        action.setSourceId(IdExtensions.getId(source));
+        action.setActionName(actionName);
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButton" + actionName + "ActionDefinition");
+        return action;
+    }
+
+    // ==================== Enum Conversion Helpers ====================
+
+    private hu.blackbelt.judo.meta.ui.Fit asUiFit(hu.blackbelt.judo.meta.esm.ui.Fit fit) {
+        if (fit == null) {
+            return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+        switch (fit) {
+            case TIGHT: return hu.blackbelt.judo.meta.ui.Fit.TIGHT;
+            case LOOSE: return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+            default: return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
         }
     }
 }

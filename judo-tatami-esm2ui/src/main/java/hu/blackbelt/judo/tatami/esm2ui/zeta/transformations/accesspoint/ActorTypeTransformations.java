@@ -29,7 +29,10 @@ import hu.blackbelt.judo.meta.ui.PageContainerType;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.Theme;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
+import hu.blackbelt.judo.zeta.annotation.Lazy;
+import hu.blackbelt.judo.zeta.annotation.Primary;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
@@ -65,6 +68,9 @@ public class ActorTypeTransformations {
         name = APPLICATION,
         description = "Transform ESM ActorType to UI Application"
     )
+    @Primary
+    @Lazy
+    @Greedy
     @Guard(method = "isCurrentActor")
     public TransformFunction<ActorType, Application> application() {
         return (source, ctx) -> {
@@ -95,8 +101,7 @@ public class ActorTypeTransformations {
             target.setActor(actor);
             if (actor != null) {
                 target.getDataElements().add(actor);
-                // Add actor's annotations to availableAnnotations
-                target.getAvailableAnnotations().addAll(actor.getAnnotations());
+                // Note: annotations are added to availableAnnotations by AnnotationTransformations.annotation()
             }
 
             // Set optional properties
@@ -116,13 +121,10 @@ public class ActorTypeTransformations {
                 target.setBackgroundImage(source.getApplicationBackgroundImage());
             }
 
-            // Set principal
+            // Set principal - use equivalent() which will trigger lazy ClassType rule
             if (source.getPrincipal() != null) {
                 LOG.debug("Principal found: {}", source.getPrincipal().getName());
                 ClassType principalType = ctx.equivalent(source.getPrincipal(), ClassType.class);
-                if (principalType == null) {
-                    principalType = createClassType(source.getPrincipal(), actorType, ctx);
-                }
                 // Always ensure principal is in dataElements
                 if (principalType != null && !target.getDataElements().contains(principalType)) {
                     target.getDataElements().add(principalType);
@@ -138,12 +140,17 @@ public class ActorTypeTransformations {
                 target.setDefaultMenuLayout(convertMenuLayout(source.getMenuOrientation()));
             }
 
-            // Set theme - use getOrCreate pattern for lazy creation
-            Theme theme = ctx.equivalent(source, Theme.class);
-            if (theme == null) {
-                // Theme transformation hasn't run yet, create it now
-                theme = createTheme(source, actorType, ctx);
-            }
+            // Set theme - always create a new Theme for this Application
+            // Theme is a containment reference, so each Application must have its own Theme instance
+            Theme theme = ctx.createTarget(Theme.class);
+            IdExtensions.setId(theme, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Theme");
+            if (source.getTextPrimaryColor() != null) theme.setTextPrimaryColor(source.getTextPrimaryColor());
+            if (source.getTextSecondaryColor() != null) theme.setTextSecondaryColor(source.getTextSecondaryColor());
+            if (source.getPrimaryColor() != null) theme.setPrimaryColor(source.getPrimaryColor());
+            if (source.getSubtitleColor() != null) theme.setSubtitleColor(source.getSubtitleColor());
+            if (source.getSecondaryColor() != null) theme.setSecondaryColor(source.getSecondaryColor());
+            if (source.getBackgroundColor() != null) theme.setBackgroundColor(source.getBackgroundColor());
+            if (source.getPaperBackgroundColor() != null) theme.setPaperBackgroundColor(source.getPaperBackgroundColor());
             target.setTheme(theme);
 
             // Set navigation controller
@@ -154,6 +161,12 @@ public class ActorTypeTransformations {
             }
             target.setNavigationController(navigationController);
 
+            // Note: ClassTypes add themselves to Application.dataElements when transformed
+            // This is done by ClassTransformations.classType() rule, similar to ETL behavior
+
+            // Note: Annotations are added to availableAnnotations by AnnotationTransformations.annotation()
+            // which runs as a greedy rule for all ESM annotations. We don't add them here to avoid duplicates.
+
             return target;
         };
     }
@@ -162,7 +175,8 @@ public class ActorTypeTransformations {
 
     @TransformRule(
         name = THEME,
-        description = "Transform ESM ActorType to UI Theme"
+        description = "Transform ESM ActorType to UI Theme",
+        targetTypes = Theme.class
     )
     @Guard(method = "isCurrentActor")
     public TransformFunction<ActorType, Theme> theme() {
@@ -203,7 +217,8 @@ public class ActorTypeTransformations {
 
     @TransformRule(
         name = ACTOR,
-        description = "Transform ESM ActorType to UI Actor ClassType"
+        description = "Transform ESM ActorType to UI Actor ClassType",
+        targetTypes = ClassType.class
     )
     @Guard(method = "isCurrentActor")
     public TransformFunction<ActorType, ClassType> actor() {
@@ -239,7 +254,8 @@ public class ActorTypeTransformations {
 
     @TransformRule(
         name = AUTHENTICATION,
-        description = "Transform ESM ActorType to UI Authentication"
+        description = "Transform ESM ActorType to UI Authentication",
+        targetTypes = Authentication.class
     )
     @Guard(method = "hasAuthentication")
     public TransformFunction<ActorType, Authentication> authentication() {
@@ -266,14 +282,29 @@ public class ActorTypeTransformations {
 
     @TransformRule(
         name = EMPTY_DASHBOARD_PAGE_DEFINITION,
-        description = "Transform ESM ActorType to empty dashboard page"
+        description = "Transform ESM ActorType to empty dashboard page",
+        targetTypes = PageDefinition.class
     )
     @Guard(method = "needsEmptyDashboard")
     public TransformFunction<ActorType, PageDefinition> emptyDashboardPageDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
+            // Get or create actor ClassType - required for dataElement
+            ClassType actorClassType = ctx.equivalent(source, ClassType.class);
+            if (actorClassType == null) {
+                actorClassType = createActor(source, actorType, ctx);
+            }
+            if (actorClassType == null) {
+                LOG.debug("Skipping EmptyDashboardPageDefinition for {} - could not create actor ClassType",
+                    source.getName());
+                return null;
+            }
+
             PageDefinition target = ctx.createTarget(PageDefinition.class);
+
+            // Set dataElement (required, verified above)
+            target.setDataElement(actorClassType);
 
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -291,9 +322,6 @@ public class ActorTypeTransformations {
             target.setContainer(container);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageDefinition");
             target.setDashboard(true);
-            
-            ClassType actorClassType = ctx.equivalent(source, ClassType.class);
-            target.setDataElement(actorClassType);
 
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
@@ -313,7 +341,8 @@ public class ActorTypeTransformations {
 
     @TransformRule(
         name = EMPTY_DASHBOARD_PAGE_CONTAINER,
-        description = "Transform ESM ActorType to empty dashboard page container"
+        description = "Transform ESM ActorType to empty dashboard page container",
+        targetTypes = PageContainer.class
     )
     @Guard(method = "needsEmptyDashboard")
     public TransformFunction<ActorType, PageContainer> emptyDashboardPageContainer() {
@@ -410,14 +439,22 @@ public class ActorTypeTransformations {
     }
 
     private String getModelName(ActorType source) {
+        hu.blackbelt.judo.meta.esm.namespace.Model model = getModel(source);
+        return model != null ? model.getName() : "Model";
+    }
+
+    /**
+     * Get the Model containing the given ActorType by navigating up the containment hierarchy.
+     */
+    private hu.blackbelt.judo.meta.esm.namespace.Model getModel(ActorType source) {
         EObject container = source.eContainer();
         while (container != null) {
             if (container instanceof hu.blackbelt.judo.meta.esm.namespace.Model) {
-                return ((hu.blackbelt.judo.meta.esm.namespace.Model) container).getName();
+                return (hu.blackbelt.judo.meta.esm.namespace.Model) container;
             }
             container = container.eContainer();
         }
-        return "Model";
+        return null;
     }
 
     /**
@@ -521,11 +558,9 @@ public class ActorTypeTransformations {
         IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Annotation");
         target.setName(source.getName());
 
-        // Add to application's available annotations
-        Application application = ctx.equivalent(actorType, Application.class);
-        if (application != null) {
-            application.getAvailableAnnotations().add(target);
-        }
+        // Note: Do NOT add to availableAnnotations here - the caller (application() rule)
+        // handles adding with duplicate check. AnnotationTransformations.annotation() also
+        // adds annotations, so adding here would cause duplicates.
 
         LOG.debug("Created Annotation inline: {}", target.getName());
         return target;

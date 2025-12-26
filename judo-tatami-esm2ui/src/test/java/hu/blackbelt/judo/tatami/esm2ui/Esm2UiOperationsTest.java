@@ -57,7 +57,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCalculatePageActions(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
@@ -162,7 +162,9 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
 
         transform();
 
-        final Application application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
+        // Collect to list first to force EMF proxy resolution
+        final Application application = allUi(Application.class).collect(java.util.stream.Collectors.toList()).stream()
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
                 .findAny().orElseThrow();
         final RelationType uiAccess = allUi(RelationType.class).filter(r -> r.getName().equals(access1.getName()))
         		.findAny().orElseThrow();
@@ -370,7 +372,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCallOperationActions(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -756,7 +758,7 @@ public class Esm2UiOperationsTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testClonePages(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();

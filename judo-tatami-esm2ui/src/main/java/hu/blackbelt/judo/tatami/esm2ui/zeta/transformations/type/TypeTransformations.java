@@ -325,18 +325,27 @@ public class TypeTransformations {
     public TransformFunction<EnumerationType, hu.blackbelt.judo.meta.ui.data.EnumerationType> enumerationType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
-            
+
             target.setName(fqName(source));
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationType");
-            
+
+            // Add members via equivalent - they are created by enumerationTypeMember rule
+            for (EnumerationMember esmMember : source.getMembers()) {
+                hu.blackbelt.judo.meta.ui.data.EnumerationMember uiMember =
+                    ctx.equivalent(esmMember, hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
+                if (uiMember != null) {
+                    target.getMembers().add(uiMember);
+                }
+            }
+
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
-            LOG.debug("Created EnumerationType: {}", target.getName());
+
+            LOG.debug("Created EnumerationType: {} with {} members", target.getName(), target.getMembers().size());
             return target;
         };
     }
@@ -345,27 +354,23 @@ public class TypeTransformations {
 
     @TransformRule(
         name = ENUMERATION_TYPE_MEMBER,
-        description = "Transform ESM EnumerationMember to UI EnumerationMember"
+        description = "Transform ESM EnumerationMember to UI EnumerationMember",
+        sourceTypes = EnumerationMember.class,
+        targetTypes = hu.blackbelt.judo.meta.ui.data.EnumerationMember.class
     )
+    @Greedy
     public TransformFunction<EnumerationMember, hu.blackbelt.judo.meta.ui.data.EnumerationMember> enumerationTypeMember() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             hu.blackbelt.judo.meta.ui.data.EnumerationMember target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
-            
+
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeMember");
             target.setName(source.getName());
             target.setOrdinal(source.getOrdinal());
-            
-            // Add to enumeration type
-            if (source.eContainer() instanceof EnumerationType) {
-                hu.blackbelt.judo.meta.ui.data.EnumerationType enumType = 
-                    ctx.equivalent((EnumerationType) source.eContainer(), hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
-                if (enumType != null) {
-                    enumType.getMembers().add(target);
-                }
-            }
-            
+
+            // Note: The member will be added to the EnumerationType by the enumerationType rule via ctx.equivalent()
+
             LOG.debug("Created EnumerationMember: {}", target.getName());
             return target;
         };
@@ -375,7 +380,9 @@ public class TypeTransformations {
 
     @TransformRule(
         name = ENUMERATION_MEMBER_OPTION,
-        description = "Transform ESM EnumerationMember to UI Option"
+        description = "Transform ESM EnumerationMember to UI Option",
+        sourceTypes = EnumerationMember.class,
+        targetTypes = hu.blackbelt.judo.meta.ui.Option.class
     )
     @Lazy
     @Greedy

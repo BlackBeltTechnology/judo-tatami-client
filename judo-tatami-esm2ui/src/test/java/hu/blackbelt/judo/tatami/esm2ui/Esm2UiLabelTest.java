@@ -49,7 +49,7 @@ public class Esm2UiLabelTest extends AbstractModelTest {
 	}
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA ActionButton is fully implemented
+    @MethodSource("transformationModes")
     void testOnlyLabel(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -65,7 +65,7 @@ public class Esm2UiLabelTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA ActionButton is fully implemented
+    @MethodSource("transformationModes")
     void testOnlyIcon(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 

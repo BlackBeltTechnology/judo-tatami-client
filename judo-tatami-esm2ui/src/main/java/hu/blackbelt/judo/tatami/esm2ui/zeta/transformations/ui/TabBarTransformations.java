@@ -15,11 +15,11 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.esm.ui.Group;
 import hu.blackbelt.judo.meta.esm.ui.TabBar;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.Flex;
 import hu.blackbelt.judo.meta.ui.Icon;
-import hu.blackbelt.judo.meta.ui.Tab;
+import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.TabController;
 import hu.blackbelt.judo.meta.ui.TabOrientation;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
@@ -70,6 +70,8 @@ public class TabBarTransformations {
             if (source.getLabel() != null) {
                 target.setLabel(source.getLabel());
             }
+            target.setCol(source.getCol());
+            target.setRow(source.getRow());
 
             // Set icon
             Icon icon = ctx.equivalent(source, Icon.class);
@@ -94,47 +96,6 @@ public class TabBarTransformations {
         };
     }
 
-    // ==================== Group Tab ====================
-
-    @TransformRule(
-        name = "GroupTab",
-        description = "Transform ESM Group (inside TabBar) to UI Tab"
-    )
-    @Greedy
-    @Guard(method = "isGroupInsideTabBar")
-    public TransformFunction<Group, Tab> groupTab() {
-        return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
-            Tab target = ctx.createTarget(Tab.class);
-
-            // Get parent TabBar and add this tab to it
-            if (source.eContainer() instanceof TabBar) {
-                TabBar tabBar = (TabBar) source.eContainer();
-                TabController tabController = ctx.equivalent(tabBar, TabController.class);
-                if (tabController != null) {
-                    tabController.getTabs().add(target);
-                }
-            }
-
-            // Set the element reference to the Group's Flex
-            Flex groupFlex = ctx.equivalent(source, Flex.class);
-            target.setElement(groupFlex);
-
-            if (groupFlex != null) {
-                target.setName(groupFlex.getName());
-            } else {
-                target.setName(source.getName());
-            }
-
-            target.setSourceId(IdExtensions.getId(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupTab");
-
-            LOG.debug("GroupTab: {}", target.getName());
-            return target;
-        };
-    }
-
     // ==================== Guard Methods ====================
 
     public boolean isGenerated(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -145,28 +106,35 @@ public class TabBarTransformations {
         return EsmVisualElementExtensions.getTransferObjectType(source) != null;
     }
 
-    public boolean isGroupInsideTabBar(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof Group)) {
-            return false;
-        }
-        Group source = (Group) eObject;
-        if (!(source.eContainer() instanceof TabBar)) {
-            return false;
-        }
-        return EsmVisualElementExtensions.getTransferObjectType(source) != null;
-    }
-
     // ==================== Helper Methods ====================
 
     private void addToContainer(TabBar source, TabController target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Handle TransferObjectView parent specially - the Flex is created inline as a child of PageContainer
+        if (source.eContainer() instanceof TransferObjectView) {
+            TransferObjectView view = (TransferObjectView) source.eContainer();
+            // Look up the PageContainer from the viewContainerMap in context
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
+            PageContainer pageContainer = viewContainerMap != null ? viewContainerMap.get(view) : null;
+            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
+                // The first child of the PageContainer is the Flex for the view
+                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
+                if (firstChild instanceof Flex) {
+                    ((Flex) firstChild).getChildren().add(target);
+                }
+            }
+            return;
+        }
+
         if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
             hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
                 (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.Container.class);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
+            // Get the Flex equivalent (most containers are transformed to Flex)
+            hu.blackbelt.judo.meta.ui.VisualElement uiElement = ctx.equivalent(esmContainer,
+                hu.blackbelt.judo.meta.ui.VisualElement.class);
+            if (uiElement instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiElement).getChildren().add(target);
             }
         }
     }

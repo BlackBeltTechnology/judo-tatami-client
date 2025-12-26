@@ -226,38 +226,37 @@ public class EsmClassExtensions {
 
     /**
      * Collect exposed elements (relations, transfer objects, operations).
+     * This method collects all Class types (including EntityType and TransferObjectType).
      *
-     * @param self the class (must be TransferObjectType)
+     * @param self the class
      * @param collectedRelations relations collector
-     * @param collectedTransferObjects transfer objects collector
+     * @param collectedClasses class collector (includes both EntityType and TransferObjectType)
      * @param collectedOperations operations collector
      */
     public static void collectExposed(
             Class self,
             Set<RelationFeature> collectedRelations,
-            Set<TransferObjectType> collectedTransferObjects,
+            Set<Class> collectedClasses,
             Set<Operation> collectedOperations) {
 
-        if (!(self instanceof TransferObjectType)) {
+        if (collectedClasses.contains(self)) {
             return;
         }
-        
-        TransferObjectType tot = (TransferObjectType) self;
-        
-        if (collectedTransferObjects.contains(tot)) {
-            return;
-        }
-        collectedTransferObjects.add(tot);
+        collectedClasses.add(self);
 
         // Get non-query relations
-        Set<RelationFeature> relations = tot.getAllRelations().stream()
+        Set<RelationFeature> relations = self.getAllRelations().stream()
                 .filter(r -> !r.isIsQuery())
                 .collect(Collectors.toSet());
 
-        // Get non-query operations
-        Set<Operation> operations = tot.getAllOperations().stream()
-                .filter(op -> !hasQueryParameters(op))
-                .collect(Collectors.toSet());
+        // Get non-query operations - only TransferObjectType has getAllOperations()
+        Set<Operation> operations = new HashSet<>();
+        if (self instanceof TransferObjectType) {
+            TransferObjectType tot = (TransferObjectType) self;
+            operations = tot.getAllOperations().stream()
+                    .filter(op -> !hasQueryParameters(op))
+                    .collect(Collectors.toSet());
+        }
 
         // Add relations from operation inputs/outputs
         for (Operation o : operations) {
@@ -282,55 +281,53 @@ public class EsmClassExtensions {
             }
         }
 
-        // Collect transfer objects from relations and operations
-        Set<TransferObjectType> transfers = new HashSet<>();
+        // Collect all Class types from relations and operations
+        Set<Class> referencedClasses = new HashSet<>();
         for (RelationFeature r : relations) {
-            if (r.getTarget() instanceof TransferObjectType) {
-                transfers.add((TransferObjectType) r.getTarget());
+            if (r.getTarget() != null) {
+                referencedClasses.add(r.getTarget());
             }
         }
         for (Operation o : operations) {
             if (o.getInput() != null && o.getInput().getTarget() != null) {
-                Class inputTarget = o.getInput().getTarget();
-                if (inputTarget instanceof TransferObjectType) {
-                    transfers.add((TransferObjectType) inputTarget);
-                }
+                referencedClasses.add(o.getInput().getTarget());
             }
             if (o.getOutput() != null && o.getOutput().getTarget() != null) {
-                Class outputTarget = o.getOutput().getTarget();
-                if (outputTarget instanceof TransferObjectType) {
-                    transfers.add((TransferObjectType) outputTarget);
-                }
+                referencedClasses.add(o.getOutput().getTarget());
             }
         }
 
-        // Add generalizations (target is Class, need to check if TransferObjectType)
-        for (TransferObjectType t : new HashSet<>(transfers)) {
-            t.getGeneralizations().stream()
+        // Add generalizations of self
+        self.getGeneralizations().stream()
+                .map(g -> g.getTarget())
+                .filter(target -> target != null)
+                .forEach(referencedClasses::add);
+
+        // Add generalizations of referenced classes
+        for (Class c : new HashSet<>(referencedClasses)) {
+            c.getGeneralizations().stream()
                     .map(g -> g.getTarget())
-                    .filter(target -> target instanceof TransferObjectType)
-                    .map(target -> (TransferObjectType) target)
-                    .forEach(transfers::add);
+                    .filter(target -> target != null)
+                    .forEach(referencedClasses::add);
         }
 
-        // Add fault targets (fault targets are always TransferObjectType)
+        // Add fault targets
         for (Operation o : operations) {
             o.getFaults().stream()
                     .map(f -> f.getTarget())
-                    .filter(t -> t instanceof TransferObjectType)
-                    .map(t -> (TransferObjectType) t)
-                    .forEach(transfers::add);
+                    .filter(t -> t != null)
+                    .forEach(referencedClasses::add);
         }
 
-        // Recursively collect from transfer objects
-        for (TransferObjectType transfer : new HashSet<>(transfers)) {
-            if (!collectedTransferObjects.contains(transfer)) {
-                collectExposed(transfer, collectedRelations, collectedTransferObjects, collectedOperations);
+        // Recursively collect from referenced classes
+        for (Class referencedClass : new HashSet<>(referencedClasses)) {
+            if (!collectedClasses.contains(referencedClass)) {
+                collectExposed(referencedClass, collectedRelations, collectedClasses, collectedOperations);
             }
         }
 
         collectedRelations.addAll(relations);
-        collectedTransferObjects.addAll(transfers);
+        collectedClasses.addAll(referencedClasses);
         collectedOperations.addAll(operations);
     }
 

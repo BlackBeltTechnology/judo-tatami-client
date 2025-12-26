@@ -37,6 +37,8 @@ import hu.blackbelt.judo.meta.ui.DateInput;
 import hu.blackbelt.judo.meta.ui.DateTimeInput;
 import hu.blackbelt.judo.meta.ui.EnumerationCombo;
 import hu.blackbelt.judo.meta.ui.EnumerationRadio;
+import hu.blackbelt.judo.meta.ui.EnumerationToggleButtonbar;
+import hu.blackbelt.judo.meta.ui.Formatted;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.NumericInput;
 import hu.blackbelt.judo.meta.ui.PasswordInput;
@@ -90,8 +92,9 @@ public class DataFieldTransformations {
             VisualElement target = ctx.createTarget(VisualElement.class);
             
             setVisualProperties(target, source);
-            
-            Icon icon = ctx.equivalent(source, Icon.class);
+
+            // Get icon via discriminated lookup - VisualElementIcon rule transforms VisualElement to Icon
+            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
             target.setIcon(icon);
             target.setSourceId(IdExtensions.getId(source));
             
@@ -138,16 +141,25 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, BinaryTypeInput> binaryTypeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             BinaryTypeInput target = ctx.createTarget(BinaryTypeInput.class);
-            
+
+            // Apply abstract visual properties with icon
+            setVisualPropertiesWithIcon(target, source, ctx);
+
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BinaryTypeInput");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("BinaryTypeInput: {}", target.getName());
             return target;
         };
@@ -165,16 +177,23 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, TrinaryLogicCombo> booleanTypeTrinaryLogicCombo() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             TrinaryLogicCombo target = ctx.createTarget(TrinaryLogicCombo.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanTypeTrinaryLogicCombo");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("BooleanTypeTrinaryLogicCombo: {}", target.getName());
             return target;
         };
@@ -192,13 +211,20 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, Checkbox> booleanTypeCheckbox() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             Checkbox target = ctx.createTarget(Checkbox.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanTypeCheckbox");
             target.setValueLabelPlacement(convertPlacement(source.getValueLabelPlacement()));
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             LOG.debug("BooleanTypeCheckbox: {}", target.getName());
             return target;
         };
@@ -216,16 +242,37 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, DateInput> dateTypeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             DateInput target = ctx.createTarget(DateInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DateTypeInput");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            // Set min/max value by
+            if (source.getMinValueBy() != null) {
+                AttributeType minAttr = mapAttributeTypeForDataFeature(source.getMinValueBy(), source, ctx);
+                if (minAttr != null) {
+                    target.setMinValueBy(minAttr);
+                }
+            }
+            if (source.getMaxValueBy() != null) {
+                AttributeType maxAttr = mapAttributeTypeForDataFeature(source.getMaxValueBy(), source, ctx);
+                if (maxAttr != null) {
+                    target.setMaxValueBy(maxAttr);
+                }
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("DateTypeInput: {}", target.getName());
             return target;
         };
@@ -243,31 +290,38 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, EnumerationRadio> enumerationTypeRadio() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             EnumerationRadio target = ctx.createTarget(EnumerationRadio.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeRadio";
             IdExtensions.setId(target, id);
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             // Add options for enum members
-            // Note: Temporarily comment out due to DataFeatureReference API mismatch
-            DataFeature member = null; // source.getDataFeature() != null ? getMember((DataFeature) source.getDataFeature()) : null;
+            // ETL: for (m in s.dataFeature.getMember().getDataType().members) { t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id)); }
+            DataFeature member = getMember(source);
             if (member != null && member.getDataType() instanceof EnumerationType) {
                 EnumerationType enumType = (EnumerationType) member.getDataType();
-                enumType.getMembers().forEach(m -> {
-                    hu.blackbelt.judo.meta.ui.Option option = 
-                        ctx.equivalentDiscriminated(m, hu.blackbelt.judo.meta.ui.Option.class, 
+                for (hu.blackbelt.judo.meta.esm.type.EnumerationMember m : enumType.getMembers()) {
+                    hu.blackbelt.judo.meta.ui.Option option =
+                        ctx.equivalentDiscriminated(m, hu.blackbelt.judo.meta.ui.Option.class,
                             ENUMERATION_MEMBER_OPTION, id);
                     if (option != null) {
                         target.getOptions().add(option);
                     }
-                });
+                }
             }
-            
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             addToContainer(source, target, ctx);
             LOG.debug("EnumerationTypeRadio: {}", target.getName());
             return target;
@@ -286,31 +340,38 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, EnumerationCombo> enumerationTypeCombo() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             EnumerationCombo target = ctx.createTarget(EnumerationCombo.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeCombo";
             IdExtensions.setId(target, id);
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             // Add options for enum members
-            // Note: Temporarily comment out due to DataFeatureReference API mismatch
-            DataFeature member = null; // source.getDataFeature() != null ? getMember((DataFeature) source.getDataFeature()) : null;
+            // ETL: for (m in s.dataFeature.getMember().getDataType().members) { t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id)); }
+            DataFeature member = getMember(source);
             if (member != null && member.getDataType() instanceof EnumerationType) {
                 EnumerationType enumType = (EnumerationType) member.getDataType();
-                enumType.getMembers().forEach(m -> {
-                    hu.blackbelt.judo.meta.ui.Option option = 
+                for (hu.blackbelt.judo.meta.esm.type.EnumerationMember m : enumType.getMembers()) {
+                    hu.blackbelt.judo.meta.ui.Option option =
                         ctx.equivalentDiscriminated(m, hu.blackbelt.judo.meta.ui.Option.class,
                             ENUMERATION_MEMBER_OPTION, id);
                     if (option != null) {
                         target.getOptions().add(option);
                     }
-                });
+                }
             }
-            
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             addToContainer(source, target, ctx);
             LOG.debug("EnumerationTypeCombo: {}", target.getName());
             return target;
@@ -329,20 +390,26 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, NumericInput> numericTypeVisualInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             NumericInput target = ctx.createTarget(NumericInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NumericTypeVisualInput");
-            
-            // Note: DataField.getFormatValue() doesn't exist in current API
-            // if (source.getFormatValue() != null) {
-            //     target.setFormatValue(source.getFormatValue());
-            // }
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            // Set formatValue
+            target.setFormatValue(source.isFormatValue());
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("NumericTypeVisualInput: {}", target.getName());
             return target;
         };
@@ -360,9 +427,10 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, NumericInput> measuredTypeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             NumericInput target = ctx.createTarget(NumericInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MeasuredTypeInput");
             
@@ -388,20 +456,32 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, TextInput> stringTypeTextInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             TextInput target = ctx.createTarget(TextInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringTypeTextInput");
-            
-            // Note: DataField.getIsTypeAheadField() doesn't exist in current API
-            // if (source.getIsTypeAheadField() != null && source.getIsTypeAheadField()) {
-            //     target.setIsTypeAheadField(true);
-            // }
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            // Set onBlur
+            target.setOnBlur(source.isOnBlur());
+
+            // Set typeahead
+            target.setIsTypeAheadField(source.isIsTypeAheadField());
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+            if (source.getSubTheme() != null) {
+                target.setSubTheme(source.getSubTheme());
+            }
+
             LOG.debug("StringTypeTextInput: {}", target.getName());
             return target;
         };
@@ -419,16 +499,23 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, TextArea> stringTypeTextArea() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             TextArea target = ctx.createTarget(TextArea.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringTypeTextArea");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("StringTypeTextArea: {}", target.getName());
             return target;
         };
@@ -446,16 +533,37 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, DateTimeInput> timestampTypeDateTimeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             DateTimeInput target = ctx.createTarget(DateTimeInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimestampTypeDateTimeInput");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            // Set min/max value by
+            if (source.getMinValueBy() != null) {
+                AttributeType minAttr = mapAttributeTypeForDataFeature(source.getMinValueBy(), source, ctx);
+                if (minAttr != null) {
+                    target.setMinValueBy(minAttr);
+                }
+            }
+            if (source.getMaxValueBy() != null) {
+                AttributeType maxAttr = mapAttributeTypeForDataFeature(source.getMaxValueBy(), source, ctx);
+                if (maxAttr != null) {
+                    target.setMaxValueBy(maxAttr);
+                }
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("TimestampTypeDateTimeInput: {}", target.getName());
             return target;
         };
@@ -473,16 +581,37 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, TimeInput> timeTypeTimeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             TimeInput target = ctx.createTarget(TimeInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimeTypeTypeTimeInput");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            // Set min/max value by
+            if (source.getMinValueBy() != null) {
+                AttributeType minAttr = mapAttributeTypeForDataFeature(source.getMinValueBy(), source, ctx);
+                if (minAttr != null) {
+                    target.setMinValueBy(minAttr);
+                }
+            }
+            if (source.getMaxValueBy() != null) {
+                AttributeType maxAttr = mapAttributeTypeForDataFeature(source.getMaxValueBy(), source, ctx);
+                if (maxAttr != null) {
+                    target.setMaxValueBy(maxAttr);
+                }
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("TimeTypeTypeTimeInput: {}", target.getName());
             return target;
         };
@@ -500,17 +629,106 @@ public class DataFieldTransformations {
     public TransformFunction<DataField, PasswordInput> passwordTypeInput() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             PasswordInput target = ctx.createTarget(PasswordInput.class);
-            
+
+            setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/PasswordTypeInput");
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             if (source.getTooltipText() != null) {
                 target.setTooltipText(source.getTooltipText());
             }
-            
+
             LOG.debug("PasswordTypeInput: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== String Type Formatted ====================
+
+    @TransformRule(
+        name = STRING_TYPE_FORMATTED,
+        description = "Transform ESM DataField with StringType and TEXT widget to UI Formatted"
+    )
+    @Greedy
+    @Extends(ABSTRACT_DATA_FIELD_VISUAL_ELEMENT)
+    @Guard(method = "isStringTypeFormatted")
+    public TransformFunction<DataField, Formatted> stringTypeFormatted() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            Formatted target = ctx.createTarget(Formatted.class);
+
+            setVisualPropertiesWithIcon(target, source, ctx);
+            addToContainer(source, target, ctx);
+            target.setFormat("%s");
+            target.setIsMultiLine(source.isTextMultiLine());
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringTypeFormatted");
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            LOG.debug("StringTypeFormatted: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Enumeration Type Toggle Buttonbar ====================
+
+    @TransformRule(
+        name = ENUMERATION_TYPE_TOGGLE_BUTTONBAR,
+        description = "Transform ESM DataField with EnumerationType and TOGGLE_BUTTONBAR widget to UI EnumerationToggleButtonbar"
+    )
+    @Greedy
+    @Extends(ABSTRACT_DATA_FIELD_VISUAL_ELEMENT)
+    @Guard(method = "isEnumerationTypeToggleButtonbar")
+    public TransformFunction<DataField, EnumerationToggleButtonbar> enumerationTypeToggleButtonbar() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            EnumerationToggleButtonbar target = ctx.createTarget(EnumerationToggleButtonbar.class);
+
+            setVisualPropertiesWithIcon(target, source, ctx);
+            addToContainer(source, target, ctx);
+            String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeToggleButtonbar";
+            IdExtensions.setId(target, id);
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            if (source.getTooltipText() != null) {
+                target.setTooltipText(source.getTooltipText());
+            }
+
+            // Add options for enum members
+            // ETL: for (m in s.dataFeature.getMember().getDataType().members) { t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id)); }
+            DataFeature member = getMember(source);
+            if (member != null && member.getDataType() instanceof EnumerationType) {
+                EnumerationType enumType = (EnumerationType) member.getDataType();
+                for (hu.blackbelt.judo.meta.esm.type.EnumerationMember m : enumType.getMembers()) {
+                    hu.blackbelt.judo.meta.ui.Option option =
+                        ctx.equivalentDiscriminated(m, hu.blackbelt.judo.meta.ui.Option.class,
+                            ENUMERATION_MEMBER_OPTION, id);
+                    if (option != null) {
+                        target.getOptions().add(option);
+                    }
+                }
+            }
+
+            LOG.debug("EnumerationTypeToggleButtonbar: {}", target.getName());
             return target;
         };
     }
@@ -651,8 +869,30 @@ public class DataFieldTransformations {
         }
         DataField source = (DataField) eObject;
         ActorType actorType = ctx.getAttribute("actorType");
-        return isGenerated(source, actorType) && !isQuery(source) && 
+        return isGenerated(source, actorType) && !isQuery(source) &&
             getDataType(source) instanceof PasswordType;
+    }
+
+    public boolean isStringTypeFormatted(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof DataField)) {
+            return false;
+        }
+        DataField source = (DataField) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return isGenerated(source, actorType) && !isQuery(source) &&
+            getDataType(source) instanceof StringType &&
+            source.getTextWidget() == TextWidget.TEXT;
+    }
+
+    public boolean isEnumerationTypeToggleButtonbar(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof DataField)) {
+            return false;
+        }
+        DataField source = (DataField) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return source.getEnumWidget() == EnumWidget.TOGGLE_BUTTONBAR &&
+            isGenerated(source, actorType) && !isQuery(source) &&
+            getDataType(source) instanceof EnumerationType;
     }
 
     // ==================== Helper Methods ====================
@@ -662,17 +902,99 @@ public class DataFieldTransformations {
         if (source.getLabel() != null) {
             target.setLabel(source.getLabel());
         }
+        // Set layout properties
+        target.setCol((double) source.getCol());
+        target.setRow((double) source.getRow());
+        // Set stretch and fit
+        if (source.getStretch() != null) {
+            target.setStretch(asUiStretch(source.getStretch()));
+        }
+        if (source.getFit() != null) {
+            target.setFit(asUiFit(source.getFit()));
+        }
+        // Set customImplementation
+        if (source.isCustomImplementation()) {
+            target.setCustomImplementation(true);
+        }
     }
 
-    private void addToContainer(DataField source, VisualElement target, 
+    private void setVisualPropertiesWithIcon(VisualElement target, DataField source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer = 
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer, 
-                hu.blackbelt.judo.meta.ui.Container.class);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
+        setVisualProperties(target, source);
+        // Get icon via discriminated lookup - VisualElementIcon rule transforms VisualElement to Icon
+        Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+        // If discriminated lookup fails but source has an icon, create it inline
+        if (icon == null && source.getIconName() != null && !source.getIconName().isEmpty()) {
+            ActorType actorType = ctx.getAttribute("actorType");
+            icon = createIcon(source, actorType, ctx);
+        }
+        target.setIcon(icon);
+        target.setSourceId(IdExtensions.getId(source));
+
+        // Copy annotations
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
+    }
+
+    private Icon createIcon(DataField source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Icon icon = ctx.create(Icon.class);
+        icon.setIconName(source.getIconName());
+        icon.setName(source.getName() + "::Icon");
+        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
+        return icon;
+    }
+
+    private void addToContainer(DataField source, VisualElement target,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        org.eclipse.emf.ecore.EObject parent = source.eContainer();
+
+        // For TransferObjectView/TransferObjectForm, add to the Flex child of PageContainer
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView ||
+            parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, hu.blackbelt.judo.meta.ui.PageContainer> viewContainerMap =
+                ctx.getAttribute("viewContainerMap");
+            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = null;
+            if (viewContainerMap != null) {
+                pageContainer = viewContainerMap.get(parent);
+            }
+            if (pageContainer == null) {
+                try {
+                    pageContainer = ctx.equivalent(parent, hu.blackbelt.judo.meta.ui.PageContainer.class);
+                } catch (ClassCastException e) {
+                    // ctx.equivalent may return wrong type, ignore
+                }
+            }
+            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
+                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
+                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
+                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
+                    flex.getChildren().add(target);
+                    return;
+                }
+            }
+        }
+
+        // For other containers, add directly
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
+            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
+                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
+            // Try to get Container equivalent - may return non-Container types like Frame
+            try {
+                hu.blackbelt.judo.meta.ui.Container uiContainer =
+                    ctx.equivalent(esmContainer, hu.blackbelt.judo.meta.ui.Container.class);
+                if (uiContainer != null) {
+                    uiContainer.getChildren().add(target);
+                }
+            } catch (ClassCastException e) {
+                // Parent is not a Container (e.g., Frame) - skip adding
+                LOG.debug("Parent of DataField is not a UI Container: {}", e.getMessage());
             }
         }
     }
@@ -688,53 +1010,94 @@ public class DataFieldTransformations {
     }
 
     private boolean isQuery(DataField source) {
-        // Note: Temporarily return false due to DataFeatureReference API mismatch
-        // DataFeature member = source.getDataFeature() != null ? getMember((DataFeature) source.getDataFeature()) : null;
-        // return member != null && member.isIsQuery();
-        return false;
+        DataFeature member = getMember(source);
+        return member != null && member.isIsQuery();
     }
 
-    private DataFeature getMember(DataFeature dataFeature) {
-        if (dataFeature == null) return null;
-        // Note: DataFeature.getBinding() doesn't exist in current API
-        // if (dataFeature.getBinding() != null) {
-        //     return dataFeature.getBinding();
-        // }
-        return dataFeature;
+    private DataFeature getMember(DataField source) {
+        hu.blackbelt.judo.meta.esm.structure.DataFeatureReference ref = source.getDataFeature();
+        if (ref == null) return null;
+        return ref.getMember();
     }
 
     private Class getTransferObjectType(DataField source) {
         // Navigate up to find the TransferObjectType
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            return findTransferObjectType((hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer());
-        }
-        return null;
-    }
-
-    private Class findTransferObjectType(hu.blackbelt.judo.meta.esm.ui.Container container) {
-        // Note: Container.getOwner() doesn't exist in current API
-        // Temporarily return null
-        // Traverse container hierarchy to find TransferObjectType
-        // if (container.getOwner() != null) {
-        //     return container.getOwner();
-        // }
-        if (container.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            return findTransferObjectType((hu.blackbelt.judo.meta.esm.ui.Container) container.eContainer());
+        org.eclipse.emf.ecore.EObject current = source.eContainer();
+        while (current != null) {
+            if (current instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+                return (Class) current;
+            }
+            current = current.eContainer();
         }
         return null;
     }
 
     private hu.blackbelt.judo.meta.esm.type.DataType getDataType(DataField source) {
-        // Note: Temporarily return null due to DataFeatureReference API mismatch
-        // DataFeature member = source.getDataFeature() != null ? getMember((DataFeature) source.getDataFeature()) : null;
-        // return member != null ? member.getDataType() : null;
-        return null;
+        DataFeature member = getMember(source);
+        return member != null ? member.getDataType() : null;
     }
 
-    private AttributeType mapAttributeType(DataFeature member, ClassType classType, 
+    /**
+     * Map the attributeType for a DataField to an AttributeType.
+     * ETL equivalent: s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"))
+     */
+    private AttributeType mapAttributeTypeForDataFeature(DataFeature dataFeature, DataField source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Find or create the attribute type mapping
-        return ctx.equivalent(member, AttributeType.class);
+        if (dataFeature == null) {
+            return null;
+        }
+        // Get the ClassType for the TransferObjectType from the source DataField
+        Class transferObjectType = getTransferObjectType(source);
+        if (transferObjectType != null) {
+            ClassType classType = ctx.equivalent(transferObjectType, ClassType.class);
+            if (classType != null) {
+                // Look for the attribute by name in the ClassType
+                String attrName = dataFeature.getName();
+                for (AttributeType attr : classType.getAttributes()) {
+                    if (attrName != null && attrName.equals(attr.getName())) {
+                        return attr;
+                    }
+                }
+            }
+        }
+        // Fallback: try direct equivalence
+        try {
+            return ctx.equivalent(dataFeature, AttributeType.class);
+        } catch (Exception e) {
+            LOG.debug("Could not map attributeType for DataFeature: {}", dataFeature.getName());
+            return null;
+        }
+    }
+
+    private AttributeType mapAttributeTypeForDataField(DataField source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        DataFeature member = getMember(source);
+        if (member == null) {
+            return null;
+        }
+
+        // Get the ClassType for the TransferObjectType
+        Class transferObjectType = getTransferObjectType(source);
+        if (transferObjectType != null) {
+            ClassType classType = ctx.equivalent(transferObjectType, ClassType.class);
+            if (classType != null) {
+                // Look for the attribute by name in the ClassType
+                String attrName = member.getName();
+                for (AttributeType attr : classType.getAttributes()) {
+                    if (attrName != null && attrName.equals(attr.getName())) {
+                        return attr;
+                    }
+                }
+            }
+        }
+
+        // Fallback: try direct equivalence
+        try {
+            return ctx.equivalent(member, AttributeType.class);
+        } catch (Exception e) {
+            LOG.debug("Could not map attributeType for DataField: {}", source.getName());
+            return null;
+        }
     }
 
     private Placement convertPlacement(hu.blackbelt.judo.meta.esm.ui.Placement placement) {
@@ -752,6 +1115,38 @@ public class DataFieldTransformations {
                 return Placement.BOTTOM;
             default:
                 return Placement.END;
+        }
+    }
+
+    private hu.blackbelt.judo.meta.ui.Fit asUiFit(hu.blackbelt.judo.meta.esm.ui.Fit fit) {
+        if (fit == null) {
+            return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+        switch (fit) {
+            case TIGHT:
+                return hu.blackbelt.judo.meta.ui.Fit.TIGHT;
+            case LOOSE:
+                return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+            default:
+                return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+    }
+
+    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
+        if (stretch == null) {
+            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+        }
+        switch (stretch) {
+            case NONE:
+                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            case HORIZONTAL:
+                return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
+            case VERTICAL:
+                return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
+            case BOTH:
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
+            default:
+                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
         }
     }
 }

@@ -26,6 +26,7 @@ import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition;
@@ -87,30 +88,38 @@ public class RelationFeatureTableTransformations {
         // guard: s.eContainer != actorType and not s.isQuery and s.target.isTableDefined()
         //        and s.relationKind == ASSOCIATION and s.upper == -1 and s.eContainer.isGenerated()
         if (source.eContainer() == actorType) {
+            LOG.debug("relationFeatureTableGuard: {} - eContainer == actorType", source.getName());
             return false;
         }
         if (source.isIsQuery()) {
+            LOG.debug("relationFeatureTableGuard: {} - isQuery", source.getName());
             return false;
         }
         if (!(source.getTarget() instanceof TransferObjectType)) {
+            LOG.debug("relationFeatureTableGuard: {} - target not TransferObjectType", source.getName());
             return false;
         }
         TransferObjectType target = (TransferObjectType) source.getTarget();
         if (!EsmClassExtensions.isTableDefined(target)) {
+            LOG.debug("relationFeatureTableGuard: {} - table not defined on {}", source.getName(), target.getName());
             return false;
         }
         if (source.getRelationKind() != RelationKind.ASSOCIATION) {
+            LOG.debug("relationFeatureTableGuard: {} - not ASSOCIATION but {}", source.getName(), source.getRelationKind());
             return false;
         }
         if (source.getUpper() != -1) {
+            LOG.debug("relationFeatureTableGuard: {} - upper != -1 (is {})", source.getName(), source.getUpper());
             return false;
         }
         if (source.eContainer() instanceof TransferObjectType) {
             TransferObjectType container = (TransferObjectType) source.eContainer();
             if (!EsmClassExtensions.isGenerated(container, actorType)) {
+                LOG.debug("relationFeatureTableGuard: {} - container {} not generated for actor", source.getName(), container.getName());
                 return false;
             }
         }
+        LOG.debug("relationFeatureTableGuard: {} - PASSED", source.getName());
         return true;
     }
 
@@ -124,23 +133,31 @@ public class RelationFeatureTableTransformations {
     @Guard(method = "relationFeatureTableGuard")
     public TransformFunction<RelationFeature, PageDefinition> relationFeatureTablePageDefinition() {
         return (source, ctx) -> {
+            LOG.debug("RelationFeatureTablePageDefinition: ENTER for {}", source.getName());
             ActorType actorType = ctx.getAttribute("actorType");
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
 
             // Check for valid container BEFORE creating target
             TransferObjectType tot = (TransferObjectType) source.getTarget();
             if (tot.getTable() == null) {
-                LOG.debug("Skipping RelationFeatureTable for {} - no table defined", source.getName());
+                LOG.debug("RelationFeatureTablePageDefinition: {} - table is null", source.getName());
                 return null;
             }
 
-            // Try to get PageContainer - be careful about type conflicts
-            Object containerObj = ctx.equivalent(tot.getTable(), PageContainer.class);
-            if (!(containerObj instanceof PageContainer)) {
-                LOG.debug("Skipping RelationFeatureTable for {} - no valid PageContainer", source.getName());
+            // Get PageContainer - use equivalent and check type since there are multiple transformations
+            PageContainer container = null;
+            try {
+                Object containerObj = ctx.equivalent(tot.getTable(), PageContainer.class);
+                if (containerObj instanceof PageContainer) {
+                    container = (PageContainer) containerObj;
+                }
+            } catch (Exception e) {
+                LOG.debug("Could not find PageContainer for table: {}", e.getMessage());
+            }
+            if (container == null) {
+                LOG.debug("RelationFeatureTablePageDefinition: {} - container is null", source.getName());
                 return null;
             }
-            PageContainer container = (PageContainer) containerObj;
 
             // Now create the target since we have a valid container
             PageDefinition target = ctx.createTarget(PageDefinition.class);
@@ -150,7 +167,7 @@ public class RelationFeatureTableTransformations {
 
             // Set name using anchor pattern
             String fqName = EsmRelationFeatureExtensions.fqName(source);
-            target.setName(fqName + "#RelationTablePage");
+            target.setName(fqName + "::RelationTablePage");
 
             // Set container
             target.setContainer(container);
@@ -317,7 +334,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createBackAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableBackAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -333,7 +350,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createTableFilterAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableTableFilterAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Filter");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -349,7 +366,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createTableRefreshAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableTableRefreshAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Refresh");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -365,7 +382,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createCreateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableCreateAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -384,7 +401,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createInlineCreateRowAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableInlineCreateRowAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Inline::Create::Row");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -403,7 +420,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createClearAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableClearAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Clear");
         RelationType relationType = ctx.equivalent(source, RelationType.class);
@@ -421,7 +438,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createRowViewAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableRowViewAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::View");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -440,7 +457,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createRowRemoveAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableRowRemoveAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Remove");
         RelationType relationType = ctx.equivalent(source, RelationType.class);
@@ -458,7 +475,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createBulkRemoveAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableBulkRemoveAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkRemove");
         RelationType relationType = ctx.equivalent(source, RelationType.class);
@@ -476,7 +493,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createRowDeleteAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableRowDeleteAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::RowDelete");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -492,7 +509,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createBulkDeleteAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableBulkDeleteAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkDelete");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -508,7 +525,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createExportAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableExportAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
         action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
@@ -524,7 +541,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createAddSelectorOpenPageAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableAddSelectorOpenPageAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add::Open");
         RelationType relationType = ctx.equivalent(source, RelationType.class);
@@ -545,7 +562,7 @@ public class RelationFeatureTableTransformations {
 
     private Action createSetSelectorOpenPageAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableSetSelectorOpenPageAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set::Open");
         RelationType relationType = ctx.equivalent(source, RelationType.class);
