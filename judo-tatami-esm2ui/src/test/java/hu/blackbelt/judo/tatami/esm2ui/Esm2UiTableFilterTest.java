@@ -33,7 +33,10 @@ import hu.blackbelt.judo.meta.ui.DialogSize;
 import hu.blackbelt.judo.meta.ui.Filter;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
-import org.junit.jupiter.api.Test;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Optional;
 
@@ -51,8 +54,10 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-    @Test
-    void testTableFilters() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testTableFilters(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ENTITY_TYPE_NAME_1 = "E1";
         final String ENTITY_TYPE_NAME_2 = "E2";

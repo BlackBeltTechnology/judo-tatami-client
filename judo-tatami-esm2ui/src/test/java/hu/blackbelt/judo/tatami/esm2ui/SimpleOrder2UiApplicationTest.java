@@ -24,7 +24,10 @@ import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NavigationController;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.meta.ui.data.impl.ClassTypeImpl;
-import org.junit.jupiter.api.*;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.*;
 
@@ -38,8 +41,10 @@ public class SimpleOrder2UiApplicationTest extends AbstractModelTest {
 		return "Model";
 	}
 	
-    @Test
-    void testSimpleOrderApplication() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")
+    void testSimpleOrderApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         transform();

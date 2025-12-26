@@ -31,7 +31,10 @@ import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.resource.ResourceSet;
+import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -51,8 +54,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
 		return "Model";
 	}
 
-    @Test
-    void testTransformViewForPreview() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testTransformViewForPreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         String json;
@@ -70,8 +76,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         assertTrue(application.isPresent());
     }
 
-    @Test
-    void testTransformFormForPreview() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testTransformFormForPreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         String json;
@@ -90,8 +99,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         assertTrue(application.isPresent());
     }
 
-    @Test
-    void testTransformTableForPreview() throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testTransformTableForPreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());
 
         String json;
@@ -110,8 +122,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         assertTrue(application.isPresent());
     }
 
-    @Test
-    void testNorthwindViewPreview(TestInfo testInfo) throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testNorthwindViewPreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel = NorthwindEsmModel.fullDemo();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();
@@ -133,8 +148,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         }
     }
 
-    @Test
-    void testNorthwindFormPreview(TestInfo testInfo) throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testNorthwindFormPreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel = NorthwindEsmModel.fullDemo();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();
@@ -157,8 +175,11 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
         }
     }
 
-    @Test
-    void testNorthwindTablePreview(TestInfo testInfo) throws Exception {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testNorthwindTablePreview(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
         esmModel = NorthwindEsmModel.fullDemo();
 
         final ResourceSet resourceSet = esmModel.getResourceSet();

@@ -1,0 +1,1170 @@
+package hu.blackbelt.judo.tatami.esm2ui.zeta;
+
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Ui
+ * %%
+ * Copyright (C) 2018 - 2025 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.DataFeature;
+import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.support.EsmModelResourceSupport;
+import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.OpenPageActionDefinition;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.DataElement;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
+import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
+import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.namespace.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.operation.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.structure.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.type.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui.*;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.visualelement.*;
+import hu.blackbelt.judo.zeta.common.ExtensionMethodRegistry;
+import hu.blackbelt.judo.zeta.common.ModelProvider;
+import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
+import hu.blackbelt.judo.zeta.transformation.core.TransformationExecutor;
+import hu.blackbelt.judo.zeta.transformation.core.TransformationRegistry;
+import org.eclipse.emf.common.util.ECollections;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
+
+/**
+ * Main entry point for Zeta-based ESM to UI transformation.
+ * This class orchestrates the transformation of ESM models to UI models
+ * using the Judo Zeta framework.
+ */
+public class Esm2UiZetaTransformation {
+
+    private static final Logger log = LoggerFactory.getLogger(Esm2UiZetaTransformation.class);
+
+    private final TransformationRegistry registry;
+    private final ExtensionMethodRegistry extensionRegistry;
+
+    public Esm2UiZetaTransformation() {
+        this.registry = new TransformationRegistry();
+        this.extensionRegistry = new ExtensionMethodRegistry();
+        registerTransformations();
+        registerExtensions();
+    }
+
+    /**
+     * Register all transformation classes into the registry.
+     * Transformations use no-arg constructors and retrieve actorType from context attributes.
+     */
+    private void registerTransformations() {
+        // Namespace transformations
+        registry.register(AnnotationTransformations.class);
+        registry.register(MimeTypeTransformations.class);
+
+        // Type transformations
+        registry.register(TypeTransformations.class);
+
+        // Structure transformations
+        registry.register(ClassTransformations.class);
+        registry.register(DataFeatureTransformations.class);
+        registry.register(RelationFeatureTransformations.class);
+        registry.register(RelationFeatureViewTransformations.class);
+        registry.register(RelationFeatureFormTransformations.class);
+        registry.register(RelationFeatureTableTransformations.class);
+        registry.register(RelationFeatureTableAddSelectorTransformations.class);
+        registry.register(RelationFeatureTableSetSelectorTransformations.class);
+
+        // Operation transformations
+        registry.register(OperationTransformations.class);
+
+        // AccessPoint transformations
+        registry.register(ActorTypeTransformations.class);
+        registry.register(AccessTransformations.class);
+        registry.register(AccessTableTransformations.class);
+        registry.register(AccessViewTransformations.class);
+        registry.register(AccessFormTransformations.class);
+        registry.register(ClaimTransformations.class);
+        registry.register(NavigationTransformations.class);
+        registry.register(MenuItemGroupTransformations.class);
+        registry.register(MenuItemAccessTransformations.class);
+        registry.register(MenuItemOperationTransformations.class);
+        registry.register(DataTypeOperationTransformations.class);
+
+        // UI transformations
+        registry.register(ContainerTransformations.class);
+        registry.register(DataFieldTransformations.class);
+        registry.register(VisualElementTransformations.class);
+        registry.register(ActionButtonTransformations.class);
+        registry.register(ButtonGroupTransformations.class);
+        registry.register(ColumnTransformations.class);
+        registry.register(DataColumnTransformations.class);
+        registry.register(DividerTransformations.class);
+        registry.register(GroupTransformations.class);
+        registry.register(IconTransformations.class);
+        registry.register(OperationFormConfirmationTransformations.class);
+        registry.register(OperationFormInputTransformations.class);
+        registry.register(OperationFormOutputTransformations.class);
+        registry.register(OperationFormTableBulkOperationCallTransformations.class);
+        registry.register(OperationFormTableRowTransformations.class);
+        registry.register(OperationFormTableTableOperationCallTransformations.class);
+        registry.register(OperationFormTransformations.class);
+        registry.register(OperationFormCallOperationSelectorTransformations.class);
+        registry.register(PlaceholderTransformations.class);
+        registry.register(TabBarTransformations.class);
+        registry.register(TabularTransformations.class);
+        registry.register(TabularReferenceFieldButtonTransformations.class);
+        registry.register(TabularReferenceFieldLinkTransformations.class);
+        registry.register(TabularReferenceFieldLinkSetSelectorTransformations.class);
+        registry.register(TabularReferenceFieldTableTransformations.class);
+        registry.register(TabularReferenceFieldTableAddSelectorTransformations.class);
+        registry.register(TextFieldTransformations.class);
+
+        // VisualElement transformations
+        registry.register(TransferObjectFormTransformations.class);
+        registry.register(TransferObjectTableTransformations.class);
+        registry.register(TransferObjectViewTransformations.class);
+
+        log.debug("Registered {} transformation classes", 40);
+    }
+
+    /**
+     * Register all extension method classes.
+     */
+    private void registerExtensions() {
+        // ESM Namespace extensions
+        extensionRegistry.register(EsmNamespaceExtensions.class);
+
+        // ESM Structure extensions
+        extensionRegistry.register(EsmClassExtensions.class);
+        extensionRegistry.register(EsmRelationFeatureExtensions.class);
+        extensionRegistry.register(EsmReferenceTypedElementExtensions.class);
+
+        // ESM Operation extensions
+        extensionRegistry.register(EsmOperationExtensions.class);
+
+        // ESM Type extensions
+        extensionRegistry.register(EsmPrimitiveExtensions.class);
+
+        // ESM AccessPoint extensions
+        extensionRegistry.register(EsmAccessExtensions.class);
+        extensionRegistry.register(EsmActorTypeExtensions.class);
+
+        // ESM UI extensions
+        extensionRegistry.register(EsmVisualElementExtensions.class);
+        extensionRegistry.register(EsmContainerExtensions.class);
+        extensionRegistry.register(EsmDataFieldExtensions.class);
+        extensionRegistry.register(EsmDataColumnExtensions.class);
+        extensionRegistry.register(EsmTabularExtensions.class);
+        extensionRegistry.register(EsmTabularReferenceFieldExtensions.class);
+        extensionRegistry.register(EsmOperationFormExtensions.class);
+        // Note: EsmDialogSizeExtensions, EsmPlacementExtensions, and EsmFilterOperationTypeExtensions
+        // are not registered because they work with enum types, not EObject subtypes.
+        // They are called statically from transformation rules.
+
+        // UI extensions
+        extensionRegistry.register(UiApplicationExtensions.class);
+        extensionRegistry.register(UiLabeledElementExtensions.class);
+        extensionRegistry.register(UiNavigationControllerExtensions.class);
+        extensionRegistry.register(UiPageDefinitionExtensions.class);
+        extensionRegistry.register(UiActionDefinitionExtensions.class);
+        extensionRegistry.register(UiNamedElementExtensions.class);
+        extensionRegistry.register(UiPageContainerExtensions.class);
+        extensionRegistry.register(UiVisualElementExtensions.class);
+
+        log.debug("Registered {} extension method classes", 25);
+    }
+
+    /**
+     * Execute the transformation for a single actor type.
+     *
+     * @param esmModel   the source ESM model
+     * @param uiModel    the target UI model
+     * @param actorType  the actor type to transform
+     * @param esmUtils   utility class for ESM operations
+     * @param uiUtils    utility class for UI operations
+     * @param applicationType the application type
+     * @param applicationColumns number of columns in the application layout
+     */
+    public void executeForActorType(
+            EsmModel esmModel,
+            UiModel uiModel,
+            ActorType actorType,
+            EsmUtils esmUtils,
+            UiUtils uiUtils,
+            String applicationType,
+            Integer applicationColumns) {
+
+        log.debug("Executing Zeta transformation for actor type: {}", actorType.getName());
+
+        // Create model provider for the transformation context
+        ModelProvider modelProvider = new ModelProvider() {
+            @Override
+            public <T extends org.eclipse.emf.ecore.EObject> java.util.Collection<T> getAllContents(
+                    org.eclipse.emf.ecore.resource.ResourceSet resourceSet,
+                    Class<T> type) {
+                java.util.List<T> results = new java.util.ArrayList<>();
+                resourceSet.getAllContents().forEachRemaining(obj -> {
+                    if (type.isInstance(obj)) {
+                        results.add(type.cast(obj));
+                    }
+                });
+                return results;
+            }
+        };
+
+        TransformationContext ctx = new TransformationContext(
+                modelProvider,
+                esmModel.getResourceSet(),
+                uiModel.getResourceSet(),
+                extensionRegistry
+        );
+
+        // Set the transformation registry
+        ctx.setTransformationRegistry(registry);
+
+        // Inject context variables (equivalent to ETL inject context)
+        // ActorType is passed via context attributes and retrieved in transformation rules
+        ctx.setAttribute("actorType", actorType);
+        ctx.setAttribute("esmUtils", esmUtils);
+        ctx.setAttribute("uiUtils", uiUtils);
+        ctx.setAttribute("applicationType", applicationType);
+        ctx.setAttribute("applicationColumns", applicationColumns);
+
+        // Execute transformations using the builder pattern
+        TransformationExecutor executor = TransformationExecutor.builder()
+                .registry(registry)
+                .context(ctx)
+                .parallel(false)  // Sequential for now to ensure correctness
+                .build();
+
+        // Get all source elements from the ESM model
+        java.util.Collection<org.eclipse.emf.ecore.EObject> sourceElements =
+            modelProvider.getAllContents(esmModel.getResourceSet(), org.eclipse.emf.ecore.EObject.class);
+
+        executor.transform(sourceElements);
+
+        // Fix missing ClassTypes in dataElements - some ClassTypes may be created before their Application exists
+        fixMissingClassTypesInDataElements(actorType, ctx);
+
+        // Add inherited elements (equivalent to ETL post block calling addMissedInheritedElements)
+        addMissedInheritedElements(actorType, ctx);
+
+        // Fix CallOperationActionDefinition.operation references to point to cloned OperationTypes
+        // This must run AFTER addMissedInheritedElements because that's when cloned OperationTypes are created
+        fixCallOperationActionDefinitions(actorType, ctx, uiModel);
+
+        // Post-processing
+        postExecution(uiModel);
+
+        // Fix targetPageDefinition references after postExecution to ensure all pages are available
+        // This must run AFTER postExecution because that's when all pages are finalized
+        fixTargetPageDefinitions(actorType, ctx, uiModel);
+
+        log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
+    }
+
+    /**
+     * Post-execution processing (equivalent to ETL post block).
+     */
+    private void postExecution(UiModel uiModel) {
+        UiModelResourceSupport uiResource = UiModelResourceSupport.uiModelResourceSupportBuilder()
+                .resourceSet(uiModel.getResourceSet())
+                .uri(uiModel.getUri())
+                .build();
+
+        for (Application application : uiResource.getStreamOfUiApplication().collect(Collectors.toList())) {
+            // Sort data elements
+            ECollections.sort(application.getDataElements(),
+                    Comparator.comparing(DataElement::getName));
+            ECollections.sort(application.getPages(),
+                    (p1, p2) -> p1.getName().compareTo(p2.getName()));
+            ECollections.sort(application.getPageContainers(),
+                    (p1, p2) -> p1.getName().compareTo(p2.getName()));
+
+            // Sort class type members
+            application.getDataElements().stream()
+                    .filter(e -> e instanceof ClassType)
+                    .map(e -> (ClassType) e)
+                    .forEach(classType -> {
+                        ECollections.sort(classType.getRelations(),
+                                (r1, r2) -> r1.getName().compareTo(r2.getName()));
+                        ECollections.sort(classType.getAttributes(),
+                                (a1, a2) -> a1.getName().compareTo(a2.getName()));
+                        ECollections.sort(classType.getOperations(),
+                                (o1, o2) -> o1.getName().compareTo(o2.getName()));
+                    });
+
+            // Sort page actions
+            application.getPages().forEach(p ->
+                    ECollections.sort(p.getActions(),
+                            (a1, a2) -> a1.getName().compareTo(a2.getName())));
+        }
+
+        // Debug logging to verify ClassTypes and their attributes
+        for (Application app : uiResource.getStreamOfUiApplication().collect(Collectors.toList())) {
+            log.info("postExecution: Application {} has {} dataElements", app.getName(), app.getDataElements().size());
+            app.getDataElements().stream()
+                .filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e)
+                .forEach(ct -> {
+                    log.info("  ClassType {} has {} attributes", ct.getName(), ct.getAttributes().size());
+                    ct.getAttributes().forEach(a -> {
+                        log.info("    - {} (isProfilePicture={})", a.getName(), a.isIsProfilePicture());
+                    });
+                });
+        }
+        log.debug("Post-execution processing completed");
+    }
+
+    /**
+     * Fix CallOperationActionDefinition.operation references to point to cloned OperationTypes.
+     * During transformation, CallOperationActionDefinition.operation is set to the original OperationType
+     * (from the class that defines the operation). However, for inherited operations, the test expects
+     * it to reference the cloned OperationType from the inheriting class.
+     *
+     * This method iterates through all CallOperationActionDefinitions and updates the operation
+     * reference to point to the cloned OperationType from the correct ClassType.
+     */
+    private void fixMissingClassTypesInDataElements(ActorType actorType, TransformationContext ctx) {
+        // Get the Application for this actorType
+        Application application = ctx.equivalent(actorType, Application.class);
+        if (application == null) {
+            log.warn("fixMissingClassTypesInDataElements: No Application found for actorType {}", actorType.getName());
+            return;
+        }
+
+        // Get all directly exposed classes for this actorType
+        java.util.Set<hu.blackbelt.judo.meta.esm.structure.Class> directlyExposed =
+                EsmActorTypeExtensions.getDirectlyExposedClasses(actorType);
+
+        // For each directly exposed class, ensure its ClassType is in dataElements
+        for (hu.blackbelt.judo.meta.esm.structure.Class exposedClass : directlyExposed) {
+            ClassType classType = ctx.equivalent(exposedClass, ClassType.class);
+            if (classType != null && !application.getDataElements().contains(classType)) {
+                application.getDataElements().add(classType);
+                log.info("fixMissingClassTypesInDataElements: Added ClassType {} to Application {} dataElements",
+                        classType.getName(), application.getName());
+            }
+        }
+
+        // Also check for classes with UI elements (view/form/table)
+        for (hu.blackbelt.judo.meta.esm.structure.Class clazz : EsmActorTypeExtensions.getExposedClasses(actorType)) {
+            if (clazz instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) clazz;
+                boolean hasUI = tot.getView() != null || tot.getForm() != null || tot.getTable() != null;
+                if (hasUI) {
+                    ClassType classType = ctx.equivalent(clazz, ClassType.class);
+                    if (classType != null && !application.getDataElements().contains(classType)) {
+                        application.getDataElements().add(classType);
+                        log.info("fixMissingClassTypesInDataElements: Added ClassType {} (has UI) to Application {} dataElements",
+                                classType.getName(), application.getName());
+                    }
+                }
+            }
+        }
+    }
+
+    private void fixCallOperationActionDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
+        UiModelResourceSupport uiResource = UiModelResourceSupport.uiModelResourceSupportBuilder()
+                .resourceSet(uiModel.getResourceSet())
+                .uri(uiModel.getUri())
+                .build();
+
+        // Get all CallOperationActionDefinitions (including subtypes like InputFormCallOperationActionDefinition)
+        java.util.List<hu.blackbelt.judo.meta.ui.CallOperationActionDefinition> callOpDefs =
+            uiResource.getStreamOfUiCallOperationActionDefinition().collect(Collectors.toList());
+        log.info("fixCallOperationActionDefinitions: found {} CallOperationActionDefinitions", callOpDefs.size());
+
+        // Also get InputSelectorCallOperationActionDefinition which has operation field but may not extend CallOperationActionDefinition
+        java.util.List<hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition> inputSelectorDefs =
+            uiResource.getStreamOfUiInputSelectorCallOperationActionDefinition().collect(Collectors.toList());
+        log.info("fixCallOperationActionDefinitions: found {} InputSelectorCallOperationActionDefinitions", inputSelectorDefs.size());
+
+        // Get all ClassTypes for lookup
+        java.util.Map<String, ClassType> classTypesByName = new java.util.HashMap<>();
+        Application application = ctx.equivalent(actorType, Application.class);
+        if (application != null) {
+            for (DataElement de : application.getDataElements()) {
+                if (de instanceof ClassType) {
+                    classTypesByName.put(de.getName(), (ClassType) de);
+                }
+            }
+        }
+
+        for (hu.blackbelt.judo.meta.ui.CallOperationActionDefinition callOpDef : callOpDefs) {
+            OperationType currentOp = callOpDef.getOperation();
+            if (currentOp == null) {
+                log.info("fixCallOperationActionDefinitions: skipping {} - no operation", callOpDef.getName());
+                continue;
+            }
+
+            // Find the Button that contains this CallOperationActionDefinition
+            // and trace up to find the ClassType
+            ClassType targetClassType = findContainerClassType(callOpDef, application);
+            if (targetClassType == null) {
+                log.info("fixCallOperationActionDefinitions: skipping {} op={} - no target ClassType found",
+                    callOpDef.getName(), currentOp.getName());
+                continue;
+            }
+
+            // Check if targetClassType has a cloned operation with the same name
+            String opName = currentOp.getName();
+            OperationType clonedOp = null;
+            for (OperationType op : targetClassType.getOperations()) {
+                if (op.getName().equals(opName)) {
+                    clonedOp = op;
+                    break;
+                }
+            }
+
+            // Update reference if we found a different (cloned) operation
+            if (clonedOp != null && clonedOp != currentOp) {
+                callOpDef.setOperation(clonedOp);
+                log.info("fixCallOperationActionDefinitions: Fixed {} from {} to {} for ClassType {}",
+                    callOpDef.getName(), currentOp.getName(), clonedOp.getName(), targetClassType.getName());
+
+                // Also fix the Button's dataElement if it references the original operation
+                org.eclipse.emf.ecore.EObject container = callOpDef.eContainer();
+                if (container instanceof hu.blackbelt.judo.meta.ui.Button) {
+                    hu.blackbelt.judo.meta.ui.Button button = (hu.blackbelt.judo.meta.ui.Button) container;
+                    if (button.getDataElement() == currentOp) {
+                        button.setDataElement(clonedOp);
+                        log.info("fixCallOperationActionDefinitions: Also fixed Button.dataElement for {}",
+                            button.getName());
+                    }
+                }
+            } else {
+                log.info("fixCallOperationActionDefinitions: {} op={} targetClass={} - no change needed (clonedOp={})",
+                    callOpDef.getName(), opName, targetClassType.getName(), clonedOp != null ? clonedOp.getName() : "null");
+            }
+        }
+
+        // Also process InputSelectorCallOperationActionDefinitions
+        for (hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition inputSelectorDef : inputSelectorDefs) {
+            OperationType currentOp = inputSelectorDef.getOperation();
+            if (currentOp == null) {
+                log.info("fixCallOperationActionDefinitions: skipping InputSelector {} - no operation", inputSelectorDef.getName());
+                continue;
+            }
+
+            // Find the ClassType from the name pattern
+            ClassType targetClassType = findContainerClassTypeFromName(inputSelectorDef.getName(), application);
+            if (targetClassType == null) {
+                log.info("fixCallOperationActionDefinitions: skipping InputSelector {} op={} - no target ClassType found",
+                    inputSelectorDef.getName(), currentOp.getName());
+                continue;
+            }
+
+            // Check if targetClassType has a cloned operation with the same name
+            String opName = currentOp.getName();
+            OperationType clonedOp = null;
+            for (OperationType op : targetClassType.getOperations()) {
+                if (op.getName().equals(opName)) {
+                    clonedOp = op;
+                    break;
+                }
+            }
+
+            // Update reference if we found a different (cloned) operation
+            if (clonedOp != null && clonedOp != currentOp) {
+                inputSelectorDef.setOperation(clonedOp);
+                log.info("fixCallOperationActionDefinitions: Fixed InputSelector {} from {} to {} for ClassType {}",
+                    inputSelectorDef.getName(), currentOp.getName(), clonedOp.getName(), targetClassType.getName());
+
+                // Also fix the Button's dataElement if it references the original operation
+                org.eclipse.emf.ecore.EObject container = inputSelectorDef.eContainer();
+                if (container instanceof hu.blackbelt.judo.meta.ui.Button) {
+                    hu.blackbelt.judo.meta.ui.Button button = (hu.blackbelt.judo.meta.ui.Button) container;
+                    if (button.getDataElement() == currentOp) {
+                        button.setDataElement(clonedOp);
+                        log.info("fixCallOperationActionDefinitions: Also fixed InputSelector Button.dataElement for {}",
+                            button.getName());
+                    }
+                }
+            } else {
+                log.info("fixCallOperationActionDefinitions: InputSelector {} op={} targetClass={} - no change needed (clonedOp={})",
+                    inputSelectorDef.getName(), opName, targetClassType.getName(), clonedOp != null ? clonedOp.getName() : "null");
+            }
+        }
+
+        // Link InputSelectorCallOperationActionDefinitions to Actions and PageDefinitions
+        // This is needed because the rules run in arbitrary order and may not find each other
+        linkInputSelectorActionDefinitions(application, inputSelectorDefs);
+    }
+
+    /**
+     * Link InputSelectorCallOperationActionDefinitions to their corresponding Actions and PageDefinitions.
+     * This handles the case where these objects are created in separate rules that run in arbitrary order.
+     */
+    private void linkInputSelectorActionDefinitions(Application application,
+            java.util.List<hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition> inputSelectorDefs) {
+
+        // Get all Actions that should have InputSelectorCallOperationActionDefinition
+        java.util.List<Action> allActions = application.getPages().stream()
+            .flatMap(p -> p.getActions().stream())
+            .collect(Collectors.toList());
+
+        // Also get Actions from buttons
+        UiModelResourceSupport uiResourceTemp = null;
+        try {
+            uiResourceTemp = UiModelResourceSupport.uiModelResourceSupportBuilder()
+                .resourceSet(application.eResource().getResourceSet())
+                .uri(org.eclipse.emf.common.util.URI.createURI(application.eResource().getURI().toString()))
+                .build();
+        } catch (Exception e) {
+            log.debug("Could not create UiModelResourceSupport for linking: {}", e.getMessage());
+        }
+
+        if (uiResourceTemp == null) {
+            return;
+        }
+
+        UiModelResourceSupport uiResource = uiResourceTemp;
+
+        // Find Actions that don't have actionDefinition set and match by name pattern
+        java.util.List<Action> actionsWithoutDef = uiResource.getStreamOfUiAction()
+            .filter(a -> a.getActionDefinition() == null && a.getName() != null && a.getName().contains("::OperationFormMappedInputSelectorCallOperationAction"))
+            .collect(Collectors.toList());
+
+        log.info("linkInputSelectorActionDefinitions: found {} Actions without actionDefinition, {} InputSelectorDefs",
+            actionsWithoutDef.size(), inputSelectorDefs.size());
+
+        for (Action action : actionsWithoutDef) {
+            // Find matching InputSelectorCallOperationActionDefinition by name prefix
+            String actionNamePrefix = action.getName().replace("::OperationFormMappedInputSelectorCallOperationAction", "");
+
+            for (hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition inputSelectorDef : inputSelectorDefs) {
+                String defNamePrefix = inputSelectorDef.getName().replace("::CallOperation", "");
+                if (actionNamePrefix.equals(defNamePrefix)) {
+                    action.setActionDefinition(inputSelectorDef);
+                    log.info("linkInputSelectorActionDefinitions: linked Action {} to InputSelectorDef {}",
+                        action.getName(), inputSelectorDef.getName());
+                    break;
+                }
+            }
+        }
+
+        // Find PageDefinitions that don't have selector call action and add it
+        for (PageDefinition page : application.getPages()) {
+            if (page.getName() != null && page.getName().contains("::Relation::Table::CallSelector")) {
+                // Check if page has an action with InputSelectorCallOperationActionDefinition
+                boolean hasInputSelectorAction = page.getActions().stream()
+                    .anyMatch(a -> a.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition);
+
+                if (!hasInputSelectorAction) {
+                    // Find the corresponding action
+                    String pageNamePrefix = page.getName().replace("::Relation::Table::CallSelector", "");
+                    for (Action action : uiResource.getStreamOfUiAction().collect(Collectors.toList())) {
+                        if (action.getName() != null && action.getName().startsWith(pageNamePrefix)
+                            && action.getName().contains("::OperationFormMappedInputSelectorCallOperationAction")
+                            && action.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition) {
+                            page.getActions().add(action);
+                            log.info("linkInputSelectorActionDefinitions: added Action {} to PageDefinition {}",
+                                action.getName(), page.getName());
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Set targetPageDefinition for Actions with InputSelectorCallOperationActionDefinition
+        // The targetPageDefinition should be the output PageDefinition for the operation
+        for (Action action : uiResource.getStreamOfUiAction().collect(Collectors.toList())) {
+            if (action.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition
+                && action.getTargetPageDefinition() == null) {
+                // Find the output page by name pattern
+                // Action name: E3::e3View::g::op3::OperationFormMappedInputSelectorCallOperationAction
+                // Output page name: E3::e3View::op3::Output::View
+                String actionName = action.getName();
+                log.info("linkInputSelectorActionDefinitions: looking for targetPage for Action: {}", actionName);
+                if (actionName != null && actionName.contains("::OperationFormMappedInputSelectorCallOperationAction")) {
+                    String prefix = actionName.replace("::OperationFormMappedInputSelectorCallOperationAction", "");
+                    // prefix is like E3::e3View::g::op3
+                    // We need E3::e3View::op3::Output::View
+                    // Split by :: and reconstruct without the group segment
+                    String[] parts = prefix.split("::");
+                    if (parts.length >= 3) {
+                        // parts[0] = E3, parts[1] = e3View, parts[2] = g (group), parts[3] = op3
+                        // For tables like E3::e3Table::tableop3::op3, parts would be [E3, e3Table, tableop3, op3]
+                        String opName = parts[parts.length - 1];  // last part is operation name
+                        // Build base path without the group name (second to last segment)
+                        StringBuilder basePath = new StringBuilder();
+                        for (int i = 0; i < parts.length - 2; i++) {
+                            if (i > 0) basePath.append("::");
+                            basePath.append(parts[i]);
+                        }
+
+                        // Look for output page: basePath::opName::Output::View
+                        String outputPagePattern = basePath + "::" + opName + "::Output::View";
+                        log.info("linkInputSelectorActionDefinitions: looking for page with pattern: {}", outputPagePattern);
+
+                        boolean found = false;
+                        for (PageDefinition page : application.getPages()) {
+                            if (page.getName() != null && page.getName().equals(outputPagePattern)) {
+                                action.setTargetPageDefinition(page);
+                                log.info("linkInputSelectorActionDefinitions: set targetPageDefinition {} for Action {}",
+                                    page.getName(), action.getName());
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) {
+                            // Log available pages for debugging
+                            java.util.List<String> outputPages = application.getPages().stream()
+                                .filter(p -> p.getName() != null && p.getName().contains("::Output::View"))
+                                .map(PageDefinition::getName)
+                                .collect(Collectors.toList());
+                            log.info("linkInputSelectorActionDefinitions: no match found. Available output pages: {}", outputPages);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Find the ClassType from a name string.
+     * The naming pattern is "E2::e2View::g::op1::..." where E2 is the ClassType name.
+     */
+    private ClassType findContainerClassTypeFromName(String name, Application application) {
+        if (name == null || name.isEmpty()) {
+            return null;
+        }
+
+        // Extract the first segment before "::" which should be the ClassType name
+        String classTypeName = name.contains("::") ? name.substring(0, name.indexOf("::")) : name;
+
+        // Look up the ClassType by name
+        for (DataElement de : application.getDataElements()) {
+            if (de instanceof ClassType && de.getName().equals(classTypeName)) {
+                return (ClassType) de;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find the ClassType that contains a CallOperationActionDefinition.
+     * The naming pattern is "E2::e2View::g::op1::FormCall" where E2 is the ClassType name.
+     * We extract the ClassType name from the first segment of the name.
+     */
+    private ClassType findContainerClassType(hu.blackbelt.judo.meta.ui.CallOperationActionDefinition callOpDef, Application application) {
+        String name = callOpDef.getName();
+        if (name == null || name.isEmpty()) {
+            return null;
+        }
+
+        // Extract the first segment before "::" which should be the ClassType name
+        String classTypeName = name.contains("::") ? name.substring(0, name.indexOf("::")) : name;
+
+        // Look up the ClassType by name
+        for (DataElement de : application.getDataElements()) {
+            if (de instanceof ClassType && de.getName().equals(classTypeName)) {
+                return (ClassType) de;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Find the ClassType that owns an OperationType.
+     */
+    private ClassType findOwningClassType(OperationType opType, Application application) {
+        for (DataElement de : application.getDataElements()) {
+            if (de instanceof ClassType) {
+                ClassType ct = (ClassType) de;
+                if (ct.getOperations().contains(opType)) {
+                    return ct;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Find the ClassType that owns a RelationType.
+     */
+    private ClassType findOwningClassType(RelationType relType, Application application) {
+        for (DataElement de : application.getDataElements()) {
+            if (de instanceof ClassType) {
+                ClassType ct = (ClassType) de;
+                if (ct.getRelations().contains(relType)) {
+                    return ct;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Fix targetPageDefinition references that couldn't be set during transformation.
+     * This is needed because RelationFeature pages are created after AccessView pages.
+     */
+    private void fixTargetPageDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
+        // Get Application from ctx.equivalent (this is where pages are added during transformation)
+        Application application = ctx.equivalent(actorType, Application.class);
+
+        if (application == null) {
+            log.debug("fixTargetPageDefinitions: application is null for {}", EsmActorTypeExtensions.fqName(actorType));
+            return;
+        }
+
+        // Collect pages into a list to avoid EMF iteration issues
+        java.util.List<PageDefinition> allPages = new java.util.ArrayList<>(application.getPages());
+
+        // Iterate through pages and their actions
+        for (PageDefinition page : allPages) {
+            // Collect actions to avoid EMF iteration issues
+            java.util.List<Action> actions = new java.util.ArrayList<>(page.getActions());
+            for (Action action : actions) {
+                if (action.getActionDefinition() instanceof OpenPageActionDefinition
+                        && action.getTargetPageDefinition() == null
+                        && action.getTargetDataElement() instanceof RelationType) {
+                    RelationType targetRelation = (RelationType) action.getTargetDataElement();
+                    String relationName = targetRelation.getName();
+                    boolean isCollection = targetRelation.isIsCollection();
+
+                    // Find a page whose dataElement name matches the relation name
+                    // For collections, look for Table page; for single-valued, look for View/Form page
+                    for (PageDefinition targetPage : allPages) {
+                        if (targetPage.getDataElement() instanceof RelationType) {
+                            RelationType pageDataElement = (RelationType) targetPage.getDataElement();
+                            boolean pageIsTable = targetPage.getContainer() != null && targetPage.getContainer().isTable();
+                            if (pageDataElement.getName().equals(relationName)
+                                    && !targetPage.equals(page)) {  // Don't reference self
+                                // Check if page type matches relation cardinality
+                                if ((isCollection && pageIsTable) || (!isCollection && !pageIsTable)) {
+                                    action.setTargetPageDefinition(targetPage);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Add inherited elements to ClassTypes (equivalent to ETL addMissedInheritedElements).
+     * This handles inheritance for relations, attributes, and operations.
+     *
+     * @param actorType the actor type
+     * @param ctx the transformation context
+     */
+    private void addMissedInheritedElements(ActorType actorType, TransformationContext ctx) {
+        for (TransferObjectType transferObject : EsmActorTypeExtensions.getTransferObjects(actorType)) {
+            addMissedInheritedElementsForType(transferObject, actorType, ctx);
+        }
+    }
+
+    /**
+     * Add inherited elements for a single TransferObjectType.
+     */
+    private void addMissedInheritedElementsForType(TransferObjectType source, ActorType actorType, TransformationContext ctx) {
+        log.info("addMissedInheritedElementsForType: START processing {}", source.getName());
+        ClassType target = ctx.equivalent(source, ClassType.class);
+        if (target == null) {
+            log.info("addMissedInheritedElementsForType: No ClassType equivalent found for {}", source.getName());
+            return;
+        }
+
+        // Get inherited attributes (getAllAttributes - own attributes)
+        Set<String> ownAttributeNames = source.getAttributes().stream()
+                .map(a -> a.getName())
+                .collect(Collectors.toSet());
+
+        for (DataFeature attribute : source.getAllAttributes()) {
+            if (attribute.isIsQuery()) {
+                continue; // Skip query attributes
+            }
+            if (ownAttributeNames.contains(attribute.getName())) {
+                continue; // Skip own attributes
+            }
+            // Check if already exists in target
+            boolean exists = target.getAttributes().stream()
+                    .anyMatch(a -> a.getName().equals(attribute.getName()));
+            if (!exists) {
+                try {
+                    AttributeType clonedAttribute = mapAttributeType(attribute, target, actorType, ctx);
+                    if (clonedAttribute != null && !target.getAttributes().contains(clonedAttribute)) {
+                        target.getAttributes().add(clonedAttribute);
+                        log.debug("Added inherited attribute {} to {}", attribute.getName(), target.getName());
+                    }
+                } catch (Exception e) {
+                    log.debug("Could not add inherited attribute {}: {}", attribute.getName(), e.getMessage());
+                }
+            }
+        }
+
+        // Get inherited relations (getAllRelations - own relations)
+        Set<String> ownRelationNames = source.getRelations().stream()
+                .map(r -> r.getName())
+                .collect(Collectors.toSet());
+
+        for (RelationFeature relation : source.getAllRelations()) {
+            if (relation.isIsQuery()) {
+                continue; // Skip query relations
+            }
+            if (ownRelationNames.contains(relation.getName())) {
+                continue; // Skip own relations
+            }
+            // Check if already exists in target
+            boolean exists = target.getRelations().stream()
+                    .anyMatch(r -> r.getName().equals(relation.getName()));
+            if (!exists) {
+                try {
+                    RelationType clonedRelation = mapRelationType(relation, target, actorType, ctx);
+                    if (clonedRelation != null && !target.getRelations().contains(clonedRelation)) {
+                        target.getRelations().add(clonedRelation);
+                        log.debug("Added inherited relation {} to {}", relation.getName(), target.getName());
+                    }
+                } catch (Exception e) {
+                    log.debug("Could not add inherited relation {}: {}", relation.getName(), e.getMessage());
+                }
+            }
+        }
+
+        // Get inherited operations (getAllOperations - own operations)
+        Set<String> ownOperationNames = source.getOperations().stream()
+                .map(o -> o.getName())
+                .collect(Collectors.toSet());
+
+        for (Operation operation : source.getAllOperations()) {
+            if (hasQueryParameters(operation)) {
+                continue; // Skip operations with query parameters
+            }
+            if (ownOperationNames.contains(operation.getName())) {
+                continue; // Skip own operations
+            }
+            // Check if already exists in target
+            boolean exists = target.getOperations().stream()
+                    .anyMatch(o -> o.getName().equals(operation.getName()));
+            if (!exists) {
+                try {
+                    OperationType clonedOperation = mapOperationType(operation, target, actorType, ctx);
+                    if (clonedOperation != null && !target.getOperations().contains(clonedOperation)) {
+                        target.getOperations().add(clonedOperation);
+                        log.debug("Added inherited operation {} to {}", operation.getName(), target.getName());
+                    }
+                } catch (Exception e) {
+                    log.debug("Could not add inherited operation {}: {}", operation.getName(), e.getMessage());
+                }
+            }
+        }
+        log.info("addMissedInheritedElementsForType: END processing {}", source.getName());
+    }
+
+    /**
+     * Map an attribute to a cloned AttributeType for inheritance.
+     */
+    private AttributeType mapAttributeType(DataFeature attribute, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
+        hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) attribute.eContainer();
+        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+
+        if (targetClassType == null || originalClassType == targetClassType) {
+            // Same class type, just get the existing attribute
+            AttributeType existing = originalClassType.getAttributes().stream()
+                    .filter(a -> a.getName().equals(attribute.getName()))
+                    .findFirst().orElse(null);
+            if (existing == null) {
+                existing = ctx.equivalent(attribute, AttributeType.class);
+            }
+            return existing;
+        }
+
+        // Different class type - need to clone
+        // Check if target already has this attribute
+        AttributeType existing = targetClassType.getAttributes().stream()
+                .filter(a -> a.getName().equals(attribute.getName()))
+                .findFirst().orElse(null);
+        if (existing != null) {
+            return existing;
+        }
+
+        // Try to use equivalentDiscriminated to invoke CloneAttributeType rule
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(attribute) + ")/AttributeType";
+        String discriminator = IdExtensions.getId(targetClassType);
+
+        try {
+            AttributeType cloned = ctx.equivalentDiscriminated(attribute, AttributeType.class, CLONE_ATTRIBUTE_TYPE, discriminator);
+            if (cloned != null) {
+                // Set the original reference
+                AttributeType original = originalClassType.getAttributes().stream()
+                        .filter(a -> a.getName().equals(attribute.getName()))
+                        .findFirst().orElse(null);
+                if (original != null) {
+                    cloned.setOriginalAttributeType(original);
+                }
+                return cloned;
+            }
+        } catch (Exception e) {
+            log.debug("Could not clone attribute {} using equivalentDiscriminated: {}", attribute.getName(), e.getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Map a relation to a cloned RelationType for inheritance.
+     */
+    private RelationType mapRelationType(RelationFeature relation, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
+        hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) relation.eContainer();
+        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+
+        if (targetClassType == null || originalClassType == targetClassType) {
+            // Same class type, just get the existing relation
+            RelationType existing = originalClassType.getRelations().stream()
+                    .filter(r -> r.getName().equals(relation.getName()))
+                    .findFirst().orElse(null);
+            if (existing == null) {
+                existing = ctx.equivalent(relation, RelationType.class);
+            }
+            return existing;
+        }
+
+        // Different class type - need to clone
+        // Check if target already has this relation
+        RelationType existing = targetClassType.getRelations().stream()
+                .filter(r -> r.getName().equals(relation.getName()))
+                .findFirst().orElse(null);
+        if (existing != null) {
+            return existing;
+        }
+
+        // Try to use equivalentDiscriminated to invoke CloneRelationType rule
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(relation) + ")/RelationType";
+        String discriminator = IdExtensions.getId(targetClassType);
+
+        try {
+            RelationType cloned = ctx.equivalentDiscriminated(relation, RelationType.class, CLONE_RELATION_TYPE, discriminator);
+            if (cloned != null) {
+                // Set the original reference
+                RelationType original = originalClassType.getRelations().stream()
+                        .filter(r -> r.getName().equals(relation.getName()))
+                        .findFirst().orElse(null);
+                if (original != null) {
+                    cloned.setOriginalRelationType(original);
+                }
+                return cloned;
+            }
+        } catch (Exception e) {
+            log.debug("Could not clone relation {} using equivalentDiscriminated: {}", relation.getName(), e.getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Map an operation to an OperationType for inheritance.
+     *
+     * IMPORTANT: Due to EMF containment semantics on ClassType.operations, we MUST create
+     * separate cloned OperationTypes for each inheriting ClassType. Sharing the same OperationType
+     * instance would cause it to be MOVED when added to different ClassTypes.
+     *
+     * For the same class (targetClassType == originalClassType), we return the existing OperationType.
+     * For different classes, we create a clone with a reference to the original via originalOperationType.
+     *
+     * The output/input OperationParameterTypes are NOT set on cloned OperationTypes to avoid
+     * containment issues. Instead, the originalOperationType reference allows access to the
+     * shared OperationParameterType instances.
+     */
+    private OperationType mapOperationType(Operation operation, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
+        hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) operation.eContainer();
+        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+
+        log.debug("mapOperationType ENTRY: {} -> {} (original container: {}, originalClassType: {})",
+            operation.getName(), targetClassType != null ? targetClassType.getName() : "null",
+            originalContainer != null ? originalContainer.getName() : "null",
+            originalClassType != null ? originalClassType.getName() : "null");
+
+        // Same class type - return the existing operation without cloning
+        if (targetClassType == null || originalClassType == targetClassType) {
+            OperationType existing = originalClassType != null
+                ? originalClassType.getOperations().stream()
+                    .filter(o -> o.getName().equals(operation.getName()))
+                    .findFirst().orElse(null)
+                : null;
+            if (existing == null) {
+                try {
+                    existing = ctx.equivalent(operation, OperationType.class);
+                } catch (Exception e) {
+                    log.debug("Could not get OperationType via ctx.equivalent: {}", e.getMessage());
+                }
+            }
+            log.debug("mapOperationType SAME CLASS: returning {} with output={} for {}",
+                existing != null ? existing.getName() : "null",
+                existing != null && existing.getOutput() != null ? System.identityHashCode(existing.getOutput()) : "null",
+                operation.getName());
+            return existing;
+        }
+
+        // Check if target already has this operation
+        OperationType existing = targetClassType.getOperations().stream()
+                .filter(o -> o.getName().equals(operation.getName()))
+                .findFirst().orElse(null);
+        if (existing != null) {
+            log.debug("mapOperationType FOUND EXISTING: {} in {} with output={}",
+                existing.getName(), targetClassType.getName(),
+                existing.getOutput() != null ? System.identityHashCode(existing.getOutput()) : "null");
+            return existing;
+        }
+
+        // Get the original OperationType
+        OperationType original = null;
+        if (originalClassType != null) {
+            original = originalClassType.getOperations().stream()
+                    .filter(o -> o.getName().equals(operation.getName()))
+                    .findFirst().orElse(null);
+        }
+        if (original == null) {
+            try {
+                original = ctx.equivalent(operation, OperationType.class);
+            } catch (Exception e) {
+                log.debug("Could not get original OperationType via ctx.equivalent: {}", e.getMessage());
+            }
+        }
+
+        // Create a cloned OperationType for this ClassType
+        OperationType cloned = hu.blackbelt.judo.meta.ui.data.DataFactory.eINSTANCE.createOperationType();
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(operation) + ")/CloneOperationType/" + IdExtensions.getId(targetClassType);
+        IdExtensions.setId(cloned, id);
+        cloned.setName(operation.getName());
+        cloned.setIsStateful(operation.isStateful());
+        if (operation.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {
+            cloned.setOperationType(hu.blackbelt.judo.meta.ui.data.OperationTypeEnum.MAPPED);
+        } else if (operation.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.STATIC) {
+            cloned.setOperationType(hu.blackbelt.judo.meta.ui.data.OperationTypeEnum.STATIC);
+        }
+
+        // Set original reference
+        if (original != null) {
+            cloned.setOriginalOperationType(original);
+        }
+
+        // Create SEPARATE OperationParameterType instances for this ClassType context
+        // This avoids EMF containment issues where multiple OperationTypes can't share
+        // the same OperationParameterType as output (containment would move it).
+        // The discriminator ensures each ClassType gets its own OperationParameterType.
+        String discriminator = IdExtensions.getId(targetClassType);
+
+        // Set output using discriminated equivalent
+        if (operation.getOutput() != null) {
+            try {
+                log.info("mapOperationType: getting output for {} -> {} with discriminator={}",
+                    operation.getName(), targetClassType.getName(), discriminator);
+                hu.blackbelt.judo.meta.ui.data.OperationParameterType outputType =
+                    ctx.equivalentDiscriminated(operation.getOutput(),
+                        hu.blackbelt.judo.meta.ui.data.OperationParameterType.class,
+                        OPERATION_OUTPUT_PARAMETER_TYPE, discriminator);
+                if (outputType != null) {
+                    cloned.setOutput(outputType);
+                    log.info("mapOperationType: set output={} (id={}) for {} -> {}",
+                        outputType.getName(), System.identityHashCode(outputType),
+                        operation.getName(), targetClassType.getName());
+                }
+            } catch (Exception e) {
+                log.debug("Could not set output for {}: {}", operation.getName(), e.getMessage());
+            }
+        }
+
+        // Set input using discriminated equivalent
+        if (operation.getInput() != null) {
+            try {
+                hu.blackbelt.judo.meta.ui.data.OperationParameterType inputType =
+                    ctx.equivalentDiscriminated(operation.getInput(),
+                        hu.blackbelt.judo.meta.ui.data.OperationParameterType.class,
+                        OPERATION_INPUT_PARAMETER_TYPE, discriminator);
+                if (inputType != null) {
+                    cloned.setInput(inputType);
+                }
+            } catch (Exception e) {
+                log.debug("Could not set input for {}: {}", operation.getName(), e.getMessage());
+            }
+        }
+
+        log.debug("mapOperationType CREATED CLONE: {} for {} -> {} (output={})",
+            cloned.getName(), operation.getName(), targetClassType.getName(),
+            cloned.getOutput() != null ? System.identityHashCode(cloned.getOutput()) : "null");
+
+        return cloned;
+    }
+
+    /**
+     * Check if operation has query parameters.
+     */
+    private boolean hasQueryParameters(Operation operation) {
+        return operation.getInput() != null && operation.getInput().isIsQuery();
+    }
+
+    /**
+     * Execute the full transformation for all actor types.
+     *
+     * @param esmModel the source ESM model
+     * @param uiModel  the target UI model
+     * @param applicationType the application type
+     * @param applicationColumns number of columns in the application layout
+     */
+    public void execute(
+            EsmModel esmModel,
+            UiModel uiModel,
+            String applicationType,
+            Integer applicationColumns) {
+
+        EsmUtils esmUtils = new EsmUtils();
+        UiUtils uiUtils = new UiUtils();
+
+        EsmModelResourceSupport esmResource = EsmModelResourceSupport.esmModelResourceSupportBuilder()
+                .resourceSet(esmModel.getResourceSet())
+                .uri(esmModel.getUri())
+                .build();
+
+        for (ActorType actorType : esmResource.getStreamOfEsmAccesspointActorType().collect(Collectors.toList())) {
+            executeForActorType(
+                    esmModel,
+                    uiModel,
+                    actorType,
+                    esmUtils,
+                    uiUtils,
+                    applicationType,
+                    applicationColumns
+            );
+        }
+    }
+}
