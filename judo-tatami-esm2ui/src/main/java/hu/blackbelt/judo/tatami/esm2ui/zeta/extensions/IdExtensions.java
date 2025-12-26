@@ -178,10 +178,10 @@ public class IdExtensions {
         String originalId = getId(original);
         if (originalMap.containsKey(original) && originalId != null && !originalId.equals(targetId)) {
             // Clone for discriminated version
+            // Note: Do NOT add clone to targetResource.getContents() - it will be added to its proper
+            // container (e.g., PageDefinition.actions, Application.pages) by the calling code.
+            // Adding to resource contents creates orphaned elements at the root level.
             T clone = copier.apply(original);
-            if (targetResource != null) {
-                targetResource.getContents().add(clone);
-            }
             cacheMap.put(targetId, clone);
             setId(clone, targetId, originalMap, cacheMap);
             if (!originalMap.containsKey(clone)) {
