@@ -71,7 +71,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
 	}
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateRelationTypeForClass(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -296,7 +296,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateClassTypeFromActorType(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -396,7 +396,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateOperationType(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -571,7 +571,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateOperationTypeFromAbstract(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -771,7 +771,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateClassTypeFromClassWithAttributes(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
     	
@@ -1001,7 +1001,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateTypes(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -1168,7 +1168,7 @@ public class Esm2UiDataTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testQueryTypeFeatureFiltering(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 

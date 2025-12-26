@@ -69,12 +69,27 @@ public class DividerTransformations {
                 target.setLabel(source.getLabel());
             }
 
+            // Set layout properties (col, row, fit, stretch)
+            target.setCol((double) source.getCol());
+            target.setRow((double) source.getRow());
+            if (source.getFit() != null) {
+                target.setFit(asUiFit(source.getFit()));
+            }
+            if (source.getStretch() != null) {
+                target.setStretch(asUiStretch(source.getStretch()));
+            }
+
             // Set icon
             Icon icon = ctx.equivalent(source, Icon.class);
             target.setIcon(icon);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DividerVisualElement");
             target.setSourceId(IdExtensions.getId(source));
+
+            // Set customImplementation
+            if (source.isCustomImplementation()) {
+                target.setCustomImplementation(true);
+            }
 
             LOG.debug("DividerVisualElement: {}", target.getName());
             return target;
@@ -96,14 +111,76 @@ public class DividerTransformations {
 
     private void addToContainer(hu.blackbelt.judo.meta.esm.ui.Divider source, Divider target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
+        org.eclipse.emf.ecore.EObject parent = source.eContainer();
+
+        // For TransferObjectView/TransferObjectForm, add to the Flex child of PageContainer
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView ||
+            parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, hu.blackbelt.judo.meta.ui.PageContainer> viewContainerMap =
+                ctx.getAttribute("viewContainerMap");
+            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = null;
+            if (viewContainerMap != null) {
+                pageContainer = viewContainerMap.get(parent);
+            }
+            if (pageContainer == null) {
+                try {
+                    pageContainer = ctx.equivalent(parent, hu.blackbelt.judo.meta.ui.PageContainer.class);
+                } catch (ClassCastException e) {
+                    // ignore
+                }
+            }
+            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
+                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
+                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
+                    ((hu.blackbelt.judo.meta.ui.Flex) firstChild).getChildren().add(target);
+                    return;
+                }
+            }
+        }
+
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
             hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
+                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
             hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
                 hu.blackbelt.judo.meta.ui.Container.class);
             if (uiContainer != null) {
                 uiContainer.getChildren().add(target);
             }
+        }
+    }
+
+    // ==================== Enum Conversion Helpers ====================
+
+    private hu.blackbelt.judo.meta.ui.Fit asUiFit(hu.blackbelt.judo.meta.esm.ui.Fit fit) {
+        if (fit == null) {
+            return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+        switch (fit) {
+            case TIGHT:
+                return hu.blackbelt.judo.meta.ui.Fit.TIGHT;
+            case LOOSE:
+                return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+            default:
+                return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+    }
+
+    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
+        if (stretch == null) {
+            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+        }
+        switch (stretch) {
+            case NONE:
+                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            case HORIZONTAL:
+                return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
+            case VERTICAL:
+                return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
+            case BOTH:
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
+            default:
+                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
         }
     }
 }

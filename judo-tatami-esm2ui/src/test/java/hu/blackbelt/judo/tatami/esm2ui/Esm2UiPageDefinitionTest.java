@@ -56,7 +56,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
 	}
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testCreateParameterPages(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -305,7 +305,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testMappedOperationPage(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -497,7 +497,7 @@ public class Esm2UiPageDefinitionTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testSkipPageDefinitionForMissingViewsTablesAndForms(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();

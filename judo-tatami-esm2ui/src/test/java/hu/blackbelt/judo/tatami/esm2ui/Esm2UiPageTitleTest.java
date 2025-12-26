@@ -56,7 +56,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
 	}
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Needs derived property getTables() fix in ZETA
     void testEntityPagesWithoutTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
 
@@ -171,7 +171,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testEntityPageTitlesFromLabels(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -286,7 +286,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testEntityViewTitleFromAttribute(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType string = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -394,7 +394,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testOperationInputOutputFromLabelTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
@@ -535,7 +535,7 @@ public class Esm2UiPageTitleTest extends AbstractModelTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testOperationOutputFromAttributeTitle(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();

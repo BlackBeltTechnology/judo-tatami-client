@@ -42,7 +42,7 @@ public class SimpleOrder2UiApplicationTest extends AbstractModelTest {
 	}
 	
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testSimpleOrderApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         esmModel.addContent(SimpleOrderModel.createSimpleOrderModel());

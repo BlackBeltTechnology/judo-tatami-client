@@ -25,7 +25,9 @@ import hu.blackbelt.judo.meta.ui.data.ClassBehaviourType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
+import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.Primary;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
@@ -84,10 +86,11 @@ public class ClassTransformations {
     @Greedy
     @Primary
     @Lazy
+    @Guard(method = "classTypeGuard")
     public TransformFunction<Class, ClassType> classType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             ClassType target = ctx.createTarget(ClassType.class);
 
             // Set ID
@@ -136,19 +139,88 @@ public class ClassTransformations {
                 }
             });
 
-            // Add to application's data elements
+            // Add ClassType to Application.dataElements only if:
+            // 1. Directly exposed (has Access), OR
+            // 2. Has views/forms/tables (like E1 in testCreateParameterPages)
+            // This ensures generalizations without UI (like T2) are not added to dataElements
+            // Note: ClassTypes created before their Application exists are added in fixMissingClassTypesInDataElements
             Application application = ctx.equivalent(actorType, Application.class);
-            if (application != null) {
+            boolean shouldAddToDataElements = EsmActorTypeExtensions.getDirectlyExposedClasses(actorType).contains(source)
+                    || hasUIElements(source);
+            if (application != null && shouldAddToDataElements && !application.getDataElements().contains(target)) {
                 application.getDataElements().add(target);
+                LOG.debug("Added ClassType {} to dataElements", source.getName());
             }
 
             // Set isPrincipal - only TransferObjectType has getActorType()
             target.setIsPrincipal(isPrincipal(source, actorType));
 
-            LOG.debug("Create class type: {}", target.getName());
+            // Add inherited attributes from parent types
+            addInheritedAttributes(source, target, ctx);
 
             return target;
         };
+    }
+
+    /**
+     * Add inherited attributes from parent types to the ClassType.
+     * This ensures that inherited attributes are available in child ClassTypes.
+     */
+    private void addInheritedAttributes(Class source, ClassType target,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Collect all parent classes through generalizations
+        for (hu.blackbelt.judo.meta.esm.structure.Generalization gen : source.getGeneralizations()) {
+            Class parentClass = gen.getTarget();
+            if (parentClass == null) continue;
+
+            // Get attributes from the parent class directly
+            for (hu.blackbelt.judo.meta.esm.structure.DataFeature attr : parentClass.getAttributes()) {
+                // Create AttributeType for each inherited attribute, adding it to this ClassType
+                hu.blackbelt.judo.meta.ui.data.AttributeType existingAttr = findAttributeByName(target, attr.getName());
+                if (existingAttr == null) {
+                    // Create a new AttributeType for the inherited attribute
+                    hu.blackbelt.judo.meta.ui.data.AttributeType inheritedAttr =
+                        createInheritedAttributeType(attr, target, ctx);
+                    if (inheritedAttr != null) {
+                        target.getAttributes().add(inheritedAttr);
+                    }
+                }
+            }
+            // Recursively add from parent's parents
+            addInheritedAttributes(parentClass, target, ctx);
+        }
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.AttributeType findAttributeByName(ClassType classType, String name) {
+        for (hu.blackbelt.judo.meta.ui.data.AttributeType attr : classType.getAttributes()) {
+            if (name != null && name.equals(attr.getName())) {
+                return attr;
+            }
+        }
+        return null;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.AttributeType createInheritedAttributeType(
+            hu.blackbelt.judo.meta.esm.structure.DataFeature source, ClassType targetClassType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+
+        // Use discriminated equivalent to create AttributeType for this specific ClassType
+        String discriminator = targetClassType.getName();
+        try {
+            hu.blackbelt.judo.meta.ui.data.AttributeType attrType =
+                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class,
+                    "AttributeType", discriminator);
+            return attrType;
+        } catch (Exception e) {
+            LOG.debug("Could not create inherited AttributeType for {}: {}", source.getName(), e.getMessage());
+            // Fall back: try to get existing equivalent
+            try {
+                return ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class);
+            } catch (Exception ex) {
+                return null;
+            }
+        }
     }
 
     // Helper methods
@@ -197,5 +269,35 @@ public class ClassTransformations {
             return classActorType != null && classActorType.equals(actorType);
         }
         return false;
+    }
+
+    /**
+     * Check if the class has UI elements (view, form, or table).
+     * Classes with UI elements should be added to dataElements even if not directly exposed.
+     */
+    private boolean hasUIElements(Class clazz) {
+        if (clazz instanceof TransferObjectType) {
+            TransferObjectType tot = (TransferObjectType) clazz;
+            return tot.getView() != null || tot.getForm() != null || tot.getTable() != null;
+        }
+        return false;
+    }
+
+    /**
+     * Guard method to check if a class should have a ClassType created.
+     * Accepts all exposed classes (including generalizations).
+     * With @Lazy, ClassTypes are only created when equivalent() is called.
+     * With @Greedy, only directly exposed classes are processed (subset that passes guard and is greedy-eligible).
+     */
+    public boolean classTypeGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof Class)) {
+            return false;
+        }
+        Class clazz = (Class) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+
+        // Accept all exposed classes (including generalizations)
+        // @Lazy ensures only referenced classes get ClassTypes created
+        return EsmActorTypeExtensions.getExposedClasses(actorType).contains(clazz);
     }
 }

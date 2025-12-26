@@ -55,7 +55,7 @@ public class Esm2UiTableFilterTest extends AbstractModelTest {
 	}
 	
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
     void testTableFilters(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";

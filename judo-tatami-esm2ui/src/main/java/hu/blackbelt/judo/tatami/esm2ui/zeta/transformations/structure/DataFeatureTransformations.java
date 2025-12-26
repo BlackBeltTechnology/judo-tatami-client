@@ -17,9 +17,11 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.structure;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.DataFeature;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.DateType;
+import hu.blackbelt.judo.meta.esm.type.EnumerationMember;
 import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.PasswordType;
@@ -80,9 +82,8 @@ public class DataFeatureTransformations {
             // Set name
             target.setName(source.getName());
 
-            // Set member type - DataFeature doesn't have getMemberType(), default to STORED
-            // In ESM model, Attribute (subclass of DataFeature) might have this info
-            target.setMemberType(MemberType.STORED);
+            // Set member type - check if source is DataMember which has getMemberType()
+            target.setMemberType(convertMemberType(source));
 
             // Set read-only and required
             target.setIsReadOnly(source.isReadOnly());
@@ -133,8 +134,13 @@ public class DataFeatureTransformations {
             if (source.eContainer() instanceof Class) {
                 Class container = (Class) source.eContainer();
                 ClassType classType = ctx.equivalent(container, ClassType.class);
+                LOG.info("AttributeType {} - container={}, classType={} (id={})", source.getName(),
+                    container.getName(),
+                    classType != null ? classType.getName() : "null",
+                    classType != null ? System.identityHashCode(classType) : 0);
                 if (classType != null) {
                     classType.getAttributes().add(target);
+                    LOG.info("Added to classType.attributes (size now {})", classType.getAttributes().size());
                 }
             }
 
@@ -142,8 +148,10 @@ public class DataFeatureTransformations {
             target.setIsProfilePicture(source.getAppliedAnnotations().stream()
                 .anyMatch(a -> "profilePicture".equals(a.getName())));
 
-            LOG.debug("Created AttributeType [{}] into [{}]", target.getName(), 
-                target.eContainer() != null ? ((ClassType) target.eContainer()).getName() : "null");
+            LOG.info("Created AttributeType [{}] into [{}], isProfilePicture={}",
+                target.getName(),
+                target.eContainer() != null ? ((ClassType) target.eContainer()).getName() : "null",
+                target.isIsProfilePicture());
 
             return target;
         };
@@ -158,9 +166,17 @@ public class DataFeatureTransformations {
         }
         DataFeature source = (DataFeature) eObject;
         ActorType actorType = ctx.getAttribute("actorType");
-        return source.eContainer() instanceof Class
-            && isGenerated((Class) source.eContainer(), actorType)
-            && !source.isIsQuery();
+        boolean containerIsClass = source.eContainer() instanceof Class;
+        boolean generated = containerIsClass && isGenerated((Class) source.eContainer(), actorType);
+        boolean notQuery = !source.isIsQuery();
+        boolean result = containerIsClass && generated && notQuery;
+
+        LOG.info("attributeTypeGuard: {} in {} - containerIsClass={}, generated={}, notQuery={}, result={}",
+            source.getName(),
+            containerIsClass ? ((Class) source.eContainer()).getName() : "non-class",
+            containerIsClass, generated, notQuery, result);
+
+        return result;
     }
 
     /**
@@ -182,6 +198,33 @@ public class DataFeatureTransformations {
     }
 
     // Helper methods
+
+    /**
+     * Convert ESM MemberType to UI MemberType.
+     * DataFeature doesn't have getMemberType(), but DataMember (subclass) does.
+     */
+    private MemberType convertMemberType(DataFeature source) {
+        if (!(source instanceof DataMember)) {
+            return MemberType.STORED; // default
+        }
+        DataMember member = (DataMember) source;
+        hu.blackbelt.judo.meta.esm.structure.MemberType esmMemberType = member.getMemberType();
+        if (esmMemberType == null) {
+            return MemberType.STORED;
+        }
+        switch (esmMemberType) {
+            case STORED:
+                return MemberType.STORED;
+            case DERIVED:
+                return MemberType.DERIVED;
+            case MAPPED:
+                return MemberType.MAPPED;
+            case TRANSIENT:
+                return MemberType.TRANSIENT;
+            default:
+                return MemberType.STORED;
+        }
+    }
 
     private boolean isFilterable(DataFeature feature) {
         // Check if container is a TransferObjectType with mapping
@@ -207,15 +250,14 @@ public class DataFeatureTransformations {
     }
 
     private boolean isGenerated(Class clazz, ActorType actorType) {
-        // Check if this class is part of the actor type's exposed transfer objects
-        if (clazz instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) clazz;
-            // Check if actorType is null or matches
-            ActorType classActorType = tot.getActorType();
-            return classActorType == null || classActorType.equals(actorType);
+        // Check if this class is part of the actor type's exposed classes
+        java.util.Set<Class> exposedClasses = EsmActorTypeExtensions.getExposedClasses(actorType);
+        boolean result = exposedClasses.contains(clazz);
+        if (!result) {
+            LOG.info("isGenerated: {} NOT in exposedClasses. Exposed: {}",
+                clazz.getName(), exposedClasses.stream().map(c -> c.getName()).collect(java.util.stream.Collectors.toList()));
         }
-        // For non-TransferObjectType classes, assume they are generated
-        return true;
+        return result;
     }
 
     /**
@@ -406,6 +448,16 @@ public class DataFeatureTransformations {
         hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
         target.setName(fqName(source));
         IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationType");
+
+        // Add members (required by validation)
+        for (EnumerationMember esmMember : source.getMembers()) {
+            hu.blackbelt.judo.meta.ui.data.EnumerationMember uiMember = ctx.create(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
+            IdExtensions.setId(uiMember, actorType.getName() + "/(esm/" + IdExtensions.getId(esmMember) + ")/EnumerationTypeMember");
+            uiMember.setName(esmMember.getName());
+            uiMember.setOrdinal(esmMember.getOrdinal());
+            target.getMembers().add(uiMember);
+        }
+
         addDataTypeToApplication(target, ctx);
         return target;
     }

@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CreateActionDefinition;
@@ -139,7 +140,7 @@ public class RelationFeatureFormTransformations {
 
             // Set name using anchor pattern
             String fqName = EsmRelationFeatureExtensions.fqName(source);
-            target.setName(fqName + "#RelationFormPage");
+            target.setName(fqName + "::RelationFormPage");
 
             // Set container
             target.setContainer(container);
@@ -228,7 +229,7 @@ public class RelationFeatureFormTransformations {
 
     private Action createBackAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormBackAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
@@ -249,7 +250,7 @@ public class RelationFeatureFormTransformations {
 
     private Action createCreateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormCreateAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
 
@@ -286,7 +287,7 @@ public class RelationFeatureFormTransformations {
 
     private Action createGetTemplateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormGetTemplateAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
 

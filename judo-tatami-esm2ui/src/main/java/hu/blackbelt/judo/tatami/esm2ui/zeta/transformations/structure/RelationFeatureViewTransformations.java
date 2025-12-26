@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CancelActionDefinition;
@@ -136,7 +137,7 @@ public class RelationFeatureViewTransformations {
 
             // Set name using anchor pattern
             String fqName = EsmRelationFeatureExtensions.fqName(source);
-            target.setName(fqName + "#RelationViewPage");
+            target.setName(fqName + "::RelationViewPage");
 
             // Set container
             target.setContainer(container);
@@ -260,7 +261,7 @@ public class RelationFeatureViewTransformations {
 
     private Action createBackAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureViewBackAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
@@ -280,7 +281,7 @@ public class RelationFeatureViewTransformations {
 
     private Action createRefreshAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureViewRefreshAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
 
@@ -299,7 +300,7 @@ public class RelationFeatureViewTransformations {
 
     private Action createUpdateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureViewUpdateAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
 
@@ -318,7 +319,7 @@ public class RelationFeatureViewTransformations {
 
     private Action createCancelAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureViewCancelAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
 
@@ -337,7 +338,7 @@ public class RelationFeatureViewTransformations {
 
     private Action createDeleteAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureViewDeleteAction");
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
 

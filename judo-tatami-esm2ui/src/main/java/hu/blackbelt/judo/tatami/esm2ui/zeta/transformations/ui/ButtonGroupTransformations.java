@@ -66,10 +66,19 @@ public class ButtonGroupTransformations {
 
             // Determine where to add the button group
             if (source.getActionContainer() != null) {
-                if (source.getActionContainer() instanceof TransferObjectView ||
-                    source.getActionContainer() instanceof TransferObjectForm) {
-                    // Add to page container's actionButtonGroups
-                    PageContainer pageContainer = ctx.equivalent(source.getActionContainer(), PageContainer.class);
+                if (source.getActionContainer() instanceof TransferObjectView) {
+                    // Look up the PageContainer from the viewContainerMap in context
+                    @SuppressWarnings("unchecked")
+                    java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
+                    PageContainer pageContainer = viewContainerMap != null ? viewContainerMap.get(source.getActionContainer()) : null;
+                    if (pageContainer != null) {
+                        pageContainer.getActionButtonGroups().add(target);
+                    }
+                } else if (source.getActionContainer() instanceof TransferObjectForm) {
+                    // Look up the PageContainer from the formContainerMap in context
+                    @SuppressWarnings("unchecked")
+                    java.util.Map<Object, PageContainer> formContainerMap = ctx.getAttribute("formContainerMap");
+                    PageContainer pageContainer = formContainerMap != null ? formContainerMap.get(source.getActionContainer()) : null;
                     if (pageContainer != null) {
                         pageContainer.getActionButtonGroups().add(target);
                     }

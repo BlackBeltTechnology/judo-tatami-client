@@ -40,7 +40,7 @@ public class Northwind2UiApplicationTest extends AbstractModelTest {
 	}
 	
     @ParameterizedTest(name = "{0}")
-    @MethodSource("etlOnly")  // TODO: Change to transformationModes when ZETA is fully implemented
+    @MethodSource("transformationModes")
     void testNorthwindApplication(TransformationMode mode, TestInfo testInfo) throws Exception {
         setUpWithMode(mode, testInfo);
         esmModel = NorthwindEsmModel.fullDemo();

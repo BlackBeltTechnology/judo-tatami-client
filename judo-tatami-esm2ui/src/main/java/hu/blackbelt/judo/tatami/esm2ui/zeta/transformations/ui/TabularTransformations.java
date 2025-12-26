@@ -15,19 +15,27 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.structure.DataFeature;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.DataFilter;
 import hu.blackbelt.judo.meta.esm.ui.Tabular;
+import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.Filter;
+import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.Link;
 import hu.blackbelt.judo.meta.ui.Table;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
+import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,14 +78,53 @@ public class TabularTransformations {
             target.setSourceId(IdExtensions.getId(source));
             target.setRow(12.0);
 
+            // Create icon for labeled element
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = createIcon(source.getIconName(),
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Icon", ctx);
+                target.setIcon(icon);
+            }
+
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
+                try {
+                    hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                        ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    if (uiAnnotation != null) {
+                        target.getAnnotations().add(uiAnnotation);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not find annotation equivalent for: {}", annotation.getName());
                 }
             });
+
+            // Note: rowsPerPage is set in concrete subtype transformations (e.g., TabularReferenceFieldTable)
+            // since it's not available on the base Tabular interface
+
+            // Add additional mask attributes
+            if (source.getAdditionalMaskFeatures() != null) {
+                for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
+                    DataFeature dataFeature = dataFeatureRef.getMember();
+                    if (dataFeature != null) {
+                        VisualElement root = getRoot(source);
+                        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
+                        if (tot != null) {
+                            try {
+                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                                if (attrType != null) {
+                                    target.getAdditionalMaskAttributes().add(attrType);
+                                }
+                            } catch (Exception e) {
+                                LOG.debug("Could not map additional mask attribute: {}", dataFeature.getName());
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Note: showTotalCount (countRows) is set in concrete subtype transformations
+            // since it's not available on the base Tabular interface
 
             // Set checkbox selection using the extension method
             target.setCheckboxSelection(EsmTabularExtensions.getCheckboxSelection(source));
@@ -105,14 +152,47 @@ public class TabularTransformations {
             target.setSourceId(IdExtensions.getId(source));
             target.setRow(12.0);
 
+            // Create icon for labeled element
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = createIcon(source.getIconName(),
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularLink/Icon", ctx);
+                target.setIcon(icon);
+            }
+
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
+                try {
+                    hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                        ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    if (uiAnnotation != null) {
+                        target.getAnnotations().add(uiAnnotation);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not find annotation equivalent for: {}", annotation.getName());
                 }
             });
+
+            // Add additional mask attributes
+            if (source.getAdditionalMaskFeatures() != null) {
+                for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
+                    DataFeature dataFeature = dataFeatureRef.getMember();
+                    if (dataFeature != null) {
+                        VisualElement root = getRoot(source);
+                        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
+                        if (tot != null) {
+                            try {
+                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                                if (attrType != null) {
+                                    target.getAdditionalMaskAttributes().add(attrType);
+                                }
+                            } catch (Exception e) {
+                                LOG.debug("Could not map additional mask attribute: {}", dataFeature.getName());
+                            }
+                        }
+                    }
+                }
+            }
 
             LOG.debug("TabularLink: {}", target.getName());
             return target;
@@ -143,21 +223,112 @@ public class TabularTransformations {
             target.setSourceId(IdExtensions.getId(source));
             target.setRow((double) source.getRow());
 
+            // Set attributeType from dataFeature
+            if (source.getDataFeature() != null && source.getDataFeature().getMember() != null) {
+                DataFeature dataFeature = source.getDataFeature().getMember();
+                // Get the parent container's parent (should be the Tabular's ClassType equivalent)
+                EObject container = source.eContainer();
+                if (container != null) {
+                    EObject grandparent = container.eContainer();
+                    if (grandparent instanceof VisualElement) {
+                        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType((VisualElement) grandparent);
+                        if (tot != null) {
+                            try {
+                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                                target.setAttributeType(attrType);
+                            } catch (Exception e) {
+                                LOG.debug("Could not map attributeType for filter: {}", source.getName());
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Create icon for labeled element
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = createIcon(source.getIconName(),
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularFilter/Icon", ctx);
+                target.setIcon(icon);
+            }
+
             if (source.getDefaultOperation() != null) {
                 target.setDefaultOperation(EsmTabularExtensions.asUiFilterOperationType(source.getDefaultOperation()));
             }
 
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
+                try {
+                    hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                        ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    if (uiAnnotation != null) {
+                        target.getAnnotations().add(uiAnnotation);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not find annotation equivalent for: {}", annotation.getName());
                 }
             });
 
             LOG.debug("TabularFilter: {}", target.getName());
             return target;
         };
+    }
+
+    // ==================== Helper Methods ====================
+
+    /**
+     * Create an Icon element.
+     */
+    private Icon createIcon(String iconName, String id,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Icon icon = ctx.create(Icon.class);
+        icon.setIconName(iconName);
+        IdExtensions.setId(icon, id);
+        return icon;
+    }
+
+    /**
+     * Get the root visual element.
+     */
+    private VisualElement getRoot(VisualElement self) {
+        EObject current = self;
+        while (current.eContainer() instanceof VisualElement) {
+            current = current.eContainer();
+        }
+        if (current instanceof VisualElement) {
+            return (VisualElement) current;
+        }
+        return self;
+    }
+
+    /**
+     * Map ESM DataFeature to UI AttributeType.
+     * Mirrors the mapAttributeType operation from dataFeature.eol.
+     */
+    private AttributeType mapAttributeType(DataFeature dataFeature, ClassType ownerClass,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (dataFeature == null || ownerClass == null) {
+            return null;
+        }
+
+        // Try to get existing AttributeType via equivalence
+        try {
+            AttributeType attrType = ctx.equivalent(dataFeature, AttributeType.class);
+            if (attrType != null) {
+                return attrType;
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not find AttributeType equivalent for: {}", dataFeature.getName());
+        }
+
+        // Find by name in owner class attributes
+        String featureName = dataFeature.getName();
+        for (AttributeType attr : ownerClass.getAttributes()) {
+            if (featureName.equals(attr.getName())) {
+                return attr;
+            }
+        }
+
+        return null;
     }
 }

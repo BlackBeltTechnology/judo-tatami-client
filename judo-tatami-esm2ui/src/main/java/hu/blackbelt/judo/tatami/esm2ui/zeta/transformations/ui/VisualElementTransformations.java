@@ -19,6 +19,8 @@ import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiActionDefinitionExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
@@ -58,10 +60,12 @@ public class VisualElementTransformations {
     public TransformFunction<VisualElement, ActionDefinition> abstractVisualElementActionDefinition() {
         return (source, ctx) -> {
             ActionDefinition target = ctx.createTarget(ActionDefinition.class);
-            
-            target.setName(fqName(source) + "::" + resolveActionNameAnchor(target, null));
+
+            // Use extension methods for proper fqName and action name anchor
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::" + UiActionDefinitionExtensions.resolveActionNameAnchor(target, null));
             target.setSourceId(IdExtensions.getId(source));
-            
+
+            LOG.debug("AbstractVisualElementActionDefinition: {}", target.getName());
             return target;
         };
     }
@@ -78,13 +82,14 @@ public class VisualElementTransformations {
     public TransformFunction<VisualElement, Icon> visualElementWrapperIcon() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             Icon target = ctx.createTarget(Icon.class);
-            
+
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
-            
+
+            LOG.debug("VisualElementWrapperIcon: {}", target.getName());
             return target;
         };
     }
@@ -101,13 +106,14 @@ public class VisualElementTransformations {
     public TransformFunction<VisualElement, Icon> visualElementIcon() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             Icon target = ctx.createTarget(Icon.class);
-            
+
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
-            
+
+            LOG.debug("VisualElementIcon: {}", target.getName());
             return target;
         };
     }
@@ -124,13 +130,14 @@ public class VisualElementTransformations {
     public TransformFunction<VisualElement, Icon> visualElementLabel() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             Icon target = ctx.createTarget(Icon.class);
-            
+
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
-            
+
+            LOG.debug("VisualElementLabel: {}", target.getName());
             return target;
         };
     }
@@ -144,30 +151,39 @@ public class VisualElementTransformations {
     @Abstract
     public TransformFunction<VisualElement, hu.blackbelt.judo.meta.ui.VisualElement> abstractVisualElement() {
         return (source, ctx) -> {
-            hu.blackbelt.judo.meta.ui.VisualElement target = 
+            hu.blackbelt.judo.meta.ui.VisualElement target =
                 ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class);
-            
-            // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
-            target.setIcon(icon);
-            
-            // Set label if present
-            if (hasLabel(source)) {
+
+            // Set icon via discriminated equivalent lookup
+            try {
+                Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+                target.setIcon(icon);
+            } catch (Exception e) {
+                LOG.debug("Could not find icon for: {}", source.getName());
+            }
+
+            // Set label if present (hasLabel check)
+            if (EsmVisualElementExtensions.hasLabel(source)) {
                 target.setLabel(source.getLabel());
             }
-            
+
             // Set name
             target.setName(source.getName());
-            
-            // Add annotations
+
+            // Add annotations (appliedAnnotations from ESM VisualElement)
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
+                try {
+                    hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                        ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    if (uiAnnotation != null) {
+                        target.getAnnotations().add(uiAnnotation);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not find annotation equivalent for: {}", annotation.getName());
                 }
             });
-            
+
+            LOG.debug("AbstractVisualElement: {}", target.getName());
             return target;
         };
     }
@@ -178,25 +194,12 @@ public class VisualElementTransformations {
         if (!(eObject instanceof VisualElement)) {
             return false;
         }
+        // Exclude MenuItem and its subtypes (MenuItemAccess, MenuItemGroup, MenuItemOperation)
+        // as they have their own specialized transformations that handle icons differently
+        if (eObject instanceof hu.blackbelt.judo.meta.esm.ui.MenuItem) {
+            return false;
+        }
         VisualElement source = (VisualElement) eObject;
-        return source.getIconName() != null && !source.getIconName().isEmpty();
-    }
-
-    // ==================== Helper Methods ====================
-
-    private boolean hasLabel(VisualElement element) {
-        return element.getLabel() != null && !element.getLabel().isEmpty();
-    }
-
-    private String fqName(VisualElement element) {
-        // Build fully qualified name
-        StringBuilder fqName = new StringBuilder(element.getName());
-        // Add parent containers if needed
-        return fqName.toString();
-    }
-
-    private String resolveActionNameAnchor(ActionDefinition target, String suffix) {
-        // Generate action name anchor
-        return suffix != null ? suffix : "Action";
+        return EsmVisualElementExtensions.hasIcon(source);
     }
 }

@@ -300,19 +300,27 @@ public class RelationFeatureTransformations {
 
     private boolean isExposedRelation(RelationFeature relation, ActorType actorType) {
         // Check if the relation is exposed to the current actor type
+        boolean containerExposed = false;
         if (relation.eContainer() instanceof TransferObjectType) {
             TransferObjectType container = (TransferObjectType) relation.eContainer();
-            // Check if container's actor type is null or matches
-            ActorType containerActorType = container.getActorType();
-            return containerActorType == null || containerActorType.equals(actorType);
-        }
-        // For non-TransferObjectType containers, check if relation is in actor's transfer objects
-        if (relation.eContainer() instanceof Class) {
+            containerExposed = EsmActorTypeExtensions.getTransferObjects(actorType).contains(container);
+        } else if (relation.eContainer() instanceof Class) {
             Class container = (Class) relation.eContainer();
-            return EsmActorTypeExtensions.getTransferObjects(actorType).stream()
+            containerExposed = EsmActorTypeExtensions.getTransferObjects(actorType).stream()
                 .anyMatch(tot -> tot.equals(container));
         }
-        return false;
+
+        if (!containerExposed) {
+            return false;
+        }
+
+        // Also check if the target type is exposed - otherwise we can't create a valid RelationType
+        if (relation.getTarget() instanceof TransferObjectType) {
+            TransferObjectType target = (TransferObjectType) relation.getTarget();
+            return EsmActorTypeExtensions.getTransferObjects(actorType).contains(target);
+        }
+
+        return true;
     }
 
     // Behaviour check methods - RelationFeature doesn't have getBehaviours() directly

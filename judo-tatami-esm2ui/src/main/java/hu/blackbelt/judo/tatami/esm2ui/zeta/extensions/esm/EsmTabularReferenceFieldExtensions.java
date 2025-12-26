@@ -20,6 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
@@ -37,14 +38,18 @@ public class EsmTabularReferenceFieldExtensions {
 
     /**
      * Check if tabular reference field is displayed as a button.
-     * A TabularReferenceField is a button if it has a buttonStyle set.
+     *
+     * Uses the metamodel's isButton() method which checks:
+     * - If representationComponent is null: return isNavigation() (true for ASSOCIATION relations)
+     * - If representationComponent is set: return true only if it equals "button"
      *
      * @param self the tabular reference field
      * @return true if the field should be rendered as a button
      */
     @Cached
     public static boolean isButton(TabularReferenceField self) {
-        return self.getButtonStyle() != null && !self.getButtonStyle().isEmpty();
+        // Delegate to the metamodel's isButton() method to ensure consistency with ETL
+        return self.isButton();
     }
 
     /**

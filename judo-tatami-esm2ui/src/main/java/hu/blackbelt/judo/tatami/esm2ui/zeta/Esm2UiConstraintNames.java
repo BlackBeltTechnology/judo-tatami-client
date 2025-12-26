@@ -111,6 +111,9 @@ public final class Esm2UiConstraintNames {
     public static final String INPUT_PARAMETER = "InputParameter";
     public static final String OUTPUT_PARAMETER = "OutputParameter";
     public static final String PARAMETER = "Parameter";
+    public static final String OPERATION_OUTPUT_PARAMETER_TYPE = "OperationOutputParameterType";
+    public static final String OPERATION_INPUT_PARAMETER_TYPE = "OperationInputParameterType";
+    public static final String OPERATION_FAULT_PARAMETER_TYPE = "OperationFaultParameterType";
 
     // ===== AccessPoint transformations =====
     public static final String ACTOR_TYPE = "ActorType";
@@ -182,10 +185,12 @@ public final class Esm2UiConstraintNames {
     public static final String DATE_TYPE_INPUT = "DateTypeInput";
     public static final String ENUMERATION_TYPE_RADIO = "EnumerationTypeRadio";
     public static final String ENUMERATION_TYPE_COMBO = "EnumerationTypeCombo";
+    public static final String ENUMERATION_TYPE_TOGGLE_BUTTONBAR = "EnumerationTypeToggleButtonbar";
     public static final String NUMERIC_TYPE_VISUAL_INPUT = "NumericTypeVisualInput";
     public static final String MEASURED_TYPE_INPUT = "MeasuredTypeInput";
     public static final String STRING_TYPE_TEXT_INPUT = "StringTypeTextInput";
     public static final String STRING_TYPE_TEXT_AREA = "StringTypeTextArea";
+    public static final String STRING_TYPE_FORMATTED = "StringTypeFormatted";
     public static final String TIMESTAMP_TYPE_DATE_TIME_INPUT = "TimestampTypeDateTimeInput";
     public static final String TIME_TYPE_TIME_INPUT = "TimeTypeTimeInput";
     public static final String PASSWORD_TYPE_INPUT = "PasswordTypeInput";
@@ -219,9 +224,11 @@ public final class Esm2UiConstraintNames {
     // ===== VisualElement transformations =====
     public static final String TRANSFER_OBJECT_FORM = "TransferObjectForm";
     public static final String TRANSFER_OBJECT_FORM_PAGE_CONTAINER = "TransferObjectFormPageContainer";
+    public static final String TRANSFER_OBJECT_FORM_VISUAL_ELEMENT = "TransferObjectFormVisualElement";
     public static final String TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION = "TransferObjectFormBackActionDefinition";
     public static final String TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION = "TransferObjectFormCreateActionDefinition";
     public static final String TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION = "TransferObjectFormGetTemplateActionDefinition";
+    public static final String TRANSFER_OBJECT_FORM_BUTTON_GROUP = "TransferObjectFormButtonGroup";
     public static final String TRANSFER_OBJECT_TABLE = "TransferObjectTable";
     public static final String TRANSFER_OBJECT_TABLE_PAGE_CONTAINER = "TransferObjectTablePageContainer";
     public static final String TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION = "TransferObjectTableBackActionDefinition";
