@@ -16,19 +16,44 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
+import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.BackActionDefinition;
+import hu.blackbelt.judo.meta.ui.BulkCallOperationActionDefinition;
+import hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition;
+import hu.blackbelt.judo.meta.ui.Button;
+import hu.blackbelt.judo.meta.ui.ButtonGroup;
+import hu.blackbelt.judo.meta.ui.CallOperationActionDefinition;
+import hu.blackbelt.judo.meta.ui.CheckboxSelection;
 import hu.blackbelt.judo.meta.ui.Column;
+import hu.blackbelt.judo.meta.ui.ExportActionDefinition;
+import hu.blackbelt.judo.meta.ui.FilterActionDefinition;
 import hu.blackbelt.judo.meta.ui.Flex;
+import hu.blackbelt.judo.meta.ui.OpenFormActionDefinition;
+import hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition;
+import hu.blackbelt.judo.meta.ui.OpenPageActionDefinition;
+import hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.PageContainerType;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.RefreshActionDefinition;
+import hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition;
 import hu.blackbelt.judo.meta.ui.Table;
+import hu.blackbelt.judo.meta.ui.UiFactory;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmAccessExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
@@ -71,29 +96,43 @@ public class AccessTableTransformations {
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTablePageDefinition");
-            target.setName(fqName(source) + "::AccessTablePage");
+            target.setName(EsmAccessExtensions.fqName(source) + "::AccessTablePage");
 
             // Set container from target type's table - create inline with children
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            PageContainer container = null;
             if (targetType != null && targetType.getTable() != null) {
-                PageContainer container = createTablePageContainer(targetType, actorType, ctx);
+                container = createTablePageContainer(targetType, actorType, ctx);
                 target.setContainer(container);
+
+                // Set generateActionsHook if defined on the ESM table
+                if (targetType.getTable().isGenerateActionsHook()) {
+                    target.setGenerateActionsHook(true);
+                }
             }
 
             // Set dataElement - the Access RelationType
             RelationType dataElement = ctx.equivalent(source, RelationType.class);
             target.setDataElement(dataElement);
 
-            // Add to application pages
+            // Add to application pages and pageContainers
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
                 application.getPages().add(target);
+                if (container != null) {
+                    application.getPageContainers().add(container);
+                }
             }
 
             // Set dashboard flag from annotations
             boolean isDashboard = source.getAppliedAnnotations().stream()
                 .anyMatch(a -> "dashboard".equals(a.getName()));
             target.setDashboard(isDashboard);
+
+            // Add actions to the table page
+            String discriminator = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTablePageDefinition";
+            EsmUtils esmUtils = ctx.getAttribute("esmUtils");
+            addTablePageActions(target, source, targetType, actorType, discriminator, dataElement, esmUtils, ctx);
 
             LOG.debug("AccessTablePageDefinition: {}", target.getName());
             return target;
@@ -158,6 +197,12 @@ public class AccessTableTransformations {
         container.setLabel(esmTable.getLabel());
         container.setType(PageContainerType.TABLE);
 
+        // Copy annotations from ESM table to UI container
+        for (hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation : esmTable.getAppliedAnnotations()) {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = getOrCreateAnnotation(esmAnnotation, actorType, ctx);
+            container.getAnnotations().add(uiAnnotation);
+        }
+
         // Create Flex visual element
         Flex flex = ctx.createTarget(Flex.class);
         IdExtensions.setId(flex, actorType.getName() + "/(esm/" + IdExtensions.getId(esmTable) + ")/TransferObjectTableVisualElement");
@@ -174,12 +219,47 @@ public class AccessTableTransformations {
         table.setRow(12.0);
         table.setIsInlineEditable(esmTable.isIsInlineEditable());
 
+        // Copy annotations from ESM table to UI table
+        for (hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation : esmTable.getAppliedAnnotations()) {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = getOrCreateAnnotation(esmAnnotation, actorType, ctx);
+            table.getAnnotations().add(uiAnnotation);
+        }
+
+        // Set representation component
+        table.setRepresentationComponent(EsmVisualElementExtensions.getTableRepresentation(esmTable));
+
         // Set rows per page
         if (esmTable.getRowsPerPage() != null) {
             table.setRowsPerPage(esmTable.getRowsPerPage());
         }
         if (esmTable.getSelectorRowsPerPage() != null) {
             table.setSelectorRowsPerPage(esmTable.getSelectorRowsPerPage());
+        }
+
+        // Set crudOperationsDisplayed if defined
+        if (esmTable.getCrudOperationsDisplayed() != null) {
+            table.setCrudOperationsDisplayed(esmTable.getCrudOperationsDisplayed());
+        }
+
+        // Set transferOperationsDisplayed if defined
+        if (esmTable.getTransferOperationsDisplayed() != null) {
+            table.setTransferOperationsDisplayed(esmTable.getTransferOperationsDisplayed());
+        }
+
+        // Set showTotalCount (countRows)
+        table.setShowTotalCount(esmTable.isCountRows());
+
+        // Set checkboxSelection
+        if (esmTable.getCheckboxSelection() != null) {
+            table.setCheckboxSelection(asUiCheckboxSelection(esmTable.getCheckboxSelection()));
+        }
+
+        // Set additionalMaskAttributes
+        for (hu.blackbelt.judo.meta.esm.structure.DataFeature feature : esmTable.getAdditionalMaskFeatures()) {
+            hu.blackbelt.judo.meta.ui.data.AttributeType attrType = ctx.equivalent(feature, hu.blackbelt.judo.meta.ui.data.AttributeType.class);
+            if (attrType != null) {
+                table.getAdditionalMaskAttributes().add(attrType);
+            }
         }
 
         // Add columns from ESM table
@@ -198,8 +278,167 @@ public class AccessTableTransformations {
 
         flex.getChildren().add(table);
 
+        // Create table button group with standard buttons and table operation buttons
+        ClassType classType = ctx.equivalent(targetType, ClassType.class);
+        ButtonGroup tableButtonGroup = createTableButtonGroup(esmTable, actorType, classType, ctx);
+        container.getActionButtonGroups().add(tableButtonGroup);
+
+        // Create row button group with row operation buttons
+        ButtonGroup rowButtonGroup = createRowButtonGroup(esmTable, actorType, classType, ctx);
+        table.setRowActionButtonGroup(rowButtonGroup);
+
         LOG.debug("TransferObjectTablePageContainer: {}", container.getName());
         return container;
+    }
+
+    private ButtonGroup createTableButtonGroup(hu.blackbelt.judo.meta.esm.ui.TransferObjectTable esmTable,
+            ActorType actorType, ClassType classType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ButtonGroup buttonGroup = UiFactory.eINSTANCE.createButtonGroup();
+        String discriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(esmTable) + ")/TransferObjectTable";
+        IdExtensions.setId(buttonGroup, discriminatorId + "ButtonGroup");
+        buttonGroup.setName(esmTable.getName() + "::TableActions");
+        buttonGroup.setLabel("Actions");
+
+        // Add table operation buttons (bulk and non-bulk)
+        for (hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation : esmTable.getTableOperations()) {
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = tableOperation.getOperationForm();
+            if (operationForm == null) continue;
+
+            Button opButton = createTableOperationButton(operationForm, tableOperation.isIsBulk(),
+                    actorType, classType, discriminatorId, ctx);
+            if (opButton != null) {
+                buttonGroup.getButtons().add(opButton);
+            }
+        }
+
+        return buttonGroup;
+    }
+
+    private ButtonGroup createRowButtonGroup(hu.blackbelt.judo.meta.esm.ui.TransferObjectTable esmTable,
+            ActorType actorType, ClassType classType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ButtonGroup buttonGroup = UiFactory.eINSTANCE.createButtonGroup();
+        String discriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(esmTable) + ")/TransferObjectTable";
+        IdExtensions.setId(buttonGroup, discriminatorId + "RowButtonGroup");
+        buttonGroup.setName(esmTable.getName() + "::RowActions");
+        buttonGroup.setLabel("Actions");
+
+        // Add row operation buttons
+        for (hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation : esmTable.getRowOperations()) {
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = rowOperation.getOperationForm();
+            if (operationForm == null) continue;
+
+            Button opButton = createRowOperationButton(operationForm, actorType, classType, discriminatorId, ctx);
+            if (opButton != null) {
+                buttonGroup.getButtons().add(opButton);
+            }
+        }
+
+        return buttonGroup;
+    }
+
+    private Button createTableOperationButton(hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
+            boolean isBulk, ActorType actorType, ClassType classType, String discriminatorId,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        String fqName = EsmVisualElementExtensions.fqName(operationForm);
+        String suffix = isBulk ? "Bulk" : "TableCall";
+
+        Button button = UiFactory.eINSTANCE.createButton();
+        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormTable" + suffix + "CallOperationButton");
+        button.setName(operationForm.getName());
+        if (operationForm.getLabel() != null) {
+            button.setLabel(operationForm.getLabel());
+        }
+        button.setButtonStyle("text");
+
+        // Set tooltip
+        if (operationForm.getTooltipText() != null && !operationForm.getTooltipText().isEmpty()) {
+            button.setTooltipText(operationForm.getTooltipText());
+        }
+
+        // Set data element (operation type)
+        Operation op = getOperationMember(operationForm);
+        if (op != null) {
+            OperationType opType = mapOperationType(op, classType, actorType, ctx);
+            button.setDataElement(opType);
+        }
+
+        // Create action definition
+        if (isBulk) {
+            BulkCallOperationActionDefinition actionDef = UiFactory.eINSTANCE.createBulkCallOperationActionDefinition();
+            IdExtensions.setId(actionDef, discriminatorId + "/OperationFormTableBulkCallActionDefinition/" + operationForm.getName());
+            actionDef.setName(fqName + "::Bulk");
+            actionDef.setTargetType(classType);
+            actionDef.setIsBulk(true);
+            if (op != null) {
+                OperationType opType = mapOperationType(op, classType, actorType, ctx);
+                actionDef.setOperation(opType);
+            }
+            button.setActionDefinition(actionDef);
+        } else {
+            CallOperationActionDefinition actionDef = UiFactory.eINSTANCE.createCallOperationActionDefinition();
+            IdExtensions.setId(actionDef, discriminatorId + "/OperationFormTableNonBulkCallActionDefinition/" + operationForm.getName());
+            actionDef.setName(fqName + "::TableCall");
+            actionDef.setTargetType(classType);
+            if (op != null) {
+                OperationType opType = mapOperationType(op, classType, actorType, ctx);
+                actionDef.setOperation(opType);
+            }
+            button.setActionDefinition(actionDef);
+        }
+
+        LOG.debug("createTableOperationButton: {} (isBulk={})", button.getName(), isBulk);
+        return button;
+    }
+
+    private Button createRowOperationButton(hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
+            ActorType actorType, ClassType classType, String discriminatorId,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Must have a valid operation to create a button with actionDefinition
+        Operation op = getOperationMember(operationForm);
+        if (op == null) {
+            LOG.debug("createRowOperationButton: skipping {} - no operation member", operationForm.getName());
+            return null;
+        }
+
+        String fqName = EsmVisualElementExtensions.fqName(operationForm);
+
+        Button button = UiFactory.eINSTANCE.createButton();
+        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormTableRowCallButton");
+        button.setName(operationForm.getName());
+        if (operationForm.getLabel() != null) {
+            button.setLabel(operationForm.getLabel());
+        }
+        button.setButtonStyle("text");
+
+        // Set tooltip
+        if (operationForm.getTooltipText() != null && !operationForm.getTooltipText().isEmpty()) {
+            button.setTooltipText(operationForm.getTooltipText());
+        }
+
+        // Set data element (operation type)
+        OperationType opType = mapOperationType(op, classType, actorType, ctx);
+        button.setDataElement(opType);
+
+        // Create action definition based on operation signature
+        if (op.getInput() != null) {
+            OpenOperationInputSelectorActionDefinition actionDef = UiFactory.eINSTANCE.createOpenOperationInputSelectorActionDefinition();
+            IdExtensions.setId(actionDef, discriminatorId + "/OperationFormTableRowCallActionDefinition/" + operationForm.getName());
+            actionDef.setName(fqName + "::OperationFormTableRowCallButton::Open::Selector");
+            actionDef.setTargetType(classType);
+            button.setActionDefinition(actionDef);
+        } else {
+            ParameterlessCallOperationActionDefinition actionDef = UiFactory.eINSTANCE.createParameterlessCallOperationActionDefinition();
+            IdExtensions.setId(actionDef, discriminatorId + "/OperationFormTableRowCallActionDefinition/" + operationForm.getName());
+            actionDef.setName(fqName + "::RowCall");
+            actionDef.setTargetType(classType);
+            actionDef.setOperation(opType);
+            button.setActionDefinition(actionDef);
+        }
+
+        LOG.debug("createRowOperationButton: {}", button.getName());
+        return button;
     }
 
     private Column createColumn(DataColumn source, ActorType actorType,
@@ -230,5 +469,435 @@ public class AccessTableTransformations {
 
         LOG.debug("TableColumn: {}", target.getName());
         return target;
+    }
+
+    private hu.blackbelt.judo.meta.ui.data.Annotation getOrCreateAnnotation(
+            hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Try to find existing annotation via equivalence
+        hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(esmAnnotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+        if (uiAnnotation != null) {
+            return uiAnnotation;
+        }
+
+        // Create new annotation and register with application
+        uiAnnotation = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
+        IdExtensions.setId(uiAnnotation, actorType.getName() + "/(esm/" + IdExtensions.getId(esmAnnotation) + ")/Annotation");
+        uiAnnotation.setName(esmAnnotation.getName());
+
+        // Add to application's available annotations (containment reference)
+        Application application = ctx.equivalent(actorType, Application.class);
+        if (application != null) {
+            application.getAvailableAnnotations().add(uiAnnotation);
+        }
+
+        return uiAnnotation;
+    }
+
+    private CheckboxSelection asUiCheckboxSelection(hu.blackbelt.judo.meta.esm.ui.CheckboxSelection esmValue) {
+        if (esmValue == null) {
+            return CheckboxSelection.AUTO;
+        }
+        switch (esmValue) {
+            case DISABLED:
+                return CheckboxSelection.DISABLED;
+            case ENABLED:
+                return CheckboxSelection.ENABLED;
+            case AUTO:
+            default:
+                return CheckboxSelection.AUTO;
+        }
+    }
+
+    // ==================== Table Page Actions ====================
+
+    /**
+     * Add actions to the table page.
+     * Mirrors the ETL logic for access table actions.
+     */
+    private void addTablePageActions(PageDefinition target, Access source, TransferObjectType targetType,
+            ActorType actorType, String discriminator, RelationType dataElement, EsmUtils esmUtils,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+
+        // Back action
+        Action backAction = createBackAction(source, actorType, discriminator, dataElement, ctx);
+        target.getActions().add(backAction);
+
+        // View row action - always add if view is defined
+        if (EsmClassExtensions.isViewDefined(targetType)) {
+            Action viewAction = createOpenPageAction(source, actorType, discriminator, dataElement, ctx);
+            target.getActions().add(viewAction);
+        }
+
+        // Filter action
+        Action filterAction = createFilterAction(source, actorType, discriminator, dataElement, ctx);
+        target.getActions().add(filterAction);
+
+        // Refresh action
+        Action refreshAction = createRefreshAction(source, actorType, discriminator, dataElement, ctx);
+        target.getActions().add(refreshAction);
+
+        // OpenForm action (create new)
+        if (EsmReferenceTypedElementExtensions.isCreateSupported(source, esmUtils)
+                && EsmClassExtensions.isFormDefined(targetType)) {
+            Action openFormAction = createOpenFormAction(source, actorType, discriminator, dataElement, ctx);
+            target.getActions().add(openFormAction);
+        }
+
+        // Delete row action
+        if (EsmAccessExtensions.isDeleteSupported(source)) {
+            Action rowDeleteAction = createRowDeleteAction(source, actorType, discriminator, dataElement, ctx);
+            target.getActions().add(rowDeleteAction);
+
+            Action bulkDeleteAction = createBulkDeleteAction(source, actorType, discriminator, dataElement, ctx);
+            target.getActions().add(bulkDeleteAction);
+        }
+
+        // Export action
+        if (EsmReferenceTypedElementExtensions.isExportSupported(source, esmUtils)) {
+            Action exportAction = createExportAction(source, actorType, discriminator, dataElement, ctx);
+            target.getActions().add(exportAction);
+        }
+
+        // Row operations (row call actions)
+        if (targetType.getTable() != null) {
+            String tableDiscriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(targetType.getTable()) + ")/TransferObjectTable";
+            ClassType targetClassType = ctx.equivalent(targetType, ClassType.class);
+
+            for (hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation : targetType.getTable().getRowOperations()) {
+                hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = rowOperation.getOperationForm();
+                if (operationForm == null) continue;
+
+                Action rowCallAction = createRowCallOperationAction(rowOperation, operationForm,
+                        actorType, discriminator, tableDiscriminatorId, targetClassType, dataElement, ctx);
+                if (rowCallAction != null && !target.getActions().contains(rowCallAction)) {
+                    target.getActions().add(rowCallAction);
+                }
+            }
+
+            // Table operations (bulk and non-bulk call actions)
+            for (hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation : targetType.getTable().getTableOperations()) {
+                hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = tableOperation.getOperationForm();
+                if (operationForm == null) continue;
+
+                if (tableOperation.isIsBulk()) {
+                    // Bulk call operation action
+                    Action bulkCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
+                            "OperationFormTableBulkCallAction", discriminator);
+                    if (bulkCallAction == null) {
+                        bulkCallAction = createBulkCallOperationAction(tableOperation, operationForm,
+                                actorType, discriminator, tableDiscriminatorId, targetClassType, dataElement, ctx);
+                    }
+                    if (bulkCallAction != null && !target.getActions().contains(bulkCallAction)) {
+                        target.getActions().add(bulkCallAction);
+                    }
+                } else {
+                    // Table call operation action (non-bulk)
+                    Action tableCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
+                            "OperationFormTableTableCallAction", discriminator);
+                    if (tableCallAction == null) {
+                        tableCallAction = createTableCallOperationAction(tableOperation, operationForm,
+                                actorType, discriminator, tableDiscriminatorId, targetClassType, dataElement, ctx);
+                    }
+                    if (tableCallAction != null && !target.getActions().contains(tableCallAction)) {
+                        target.getActions().add(tableCallAction);
+                    }
+                }
+            }
+        }
+    }
+
+    private Action createBackAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBackAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Back");
+        action.setOwnerDataElement(dataElement);
+
+        BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBackActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Back");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createOpenFormAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableOpenFormAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::OpenForm");
+        action.setOwnerDataElement(dataElement);
+
+        OpenFormActionDefinition actionDef = ctx.createTarget(OpenFormActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableOpenFormActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::OpenForm");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createRefreshAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableRefreshAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Refresh");
+        action.setOwnerDataElement(dataElement);
+
+        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableRefreshActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Refresh");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createFilterAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableFilterAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Filter");
+        action.setOwnerDataElement(dataElement);
+
+        FilterActionDefinition actionDef = ctx.createTarget(FilterActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableFilterActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Filter");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createExportAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableExportAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Export");
+        action.setOwnerDataElement(dataElement);
+
+        ExportActionDefinition actionDef = ctx.createTarget(ExportActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableExportActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Export");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createOpenPageAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableOpenPageAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::View");
+        action.setOwnerDataElement(dataElement);
+
+        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableOpenPageActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::View");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createRowDeleteAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableRowDeleteAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::RowDelete");
+        action.setOwnerDataElement(dataElement);
+
+        RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableRowDeleteActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::RowDelete");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createBulkDeleteAction(Access source, ActorType actorType, String discriminator,
+            RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/AccessTableBulkDeleteAction");
+        action.setName(EsmAccessExtensions.fqName(source) + "::BulkDelete");
+        action.setOwnerDataElement(dataElement);
+
+        BulkDeleteActionDefinition actionDef = ctx.createTarget(BulkDeleteActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBulkDeleteActionDefinition");
+        actionDef.setName(EsmAccessExtensions.fqName(source) + "::BulkDelete");
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createBulkCallOperationAction(hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation,
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
+            String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        String operationFormName = operationForm.getName();
+        IdExtensions.setId(action, discriminator + "/BulkCallAction/" + operationFormName);
+        action.setName(operationFormName + "::BulkCall");
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Create action definition - BulkCallOperationActionDefinition indicates this is a bulk call
+        hu.blackbelt.judo.meta.ui.BulkCallOperationActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkCallOperationActionDefinition.class);
+        IdExtensions.setId(actionDef, tableDiscriminatorId + "/BulkCallActionDefinition/" + operationFormName);
+        actionDef.setName(operationFormName + "::BulkCallDef");
+        actionDef.setTargetType(targetClassType);
+        actionDef.setIsBulk(true);
+
+        // Set the operation reference (required)
+        Operation op = getOperationMember(operationForm);
+        if (op != null) {
+            OperationType opType = mapOperationType(op, targetClassType, actorType, ctx);
+            actionDef.setOperation(opType);
+        }
+
+        action.setActionDefinition(actionDef);
+
+        LOG.debug("Created BulkCallOperationAction for: {}", operationFormName);
+        return action;
+    }
+
+    private Action createTableCallOperationAction(hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation,
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
+            String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        String operationFormName = operationForm.getName();
+        IdExtensions.setId(action, discriminator + "/TableCallAction/" + operationFormName);
+        action.setName(operationFormName + "::TableCall");
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Create action definition - CallOperationActionDefinition for table (non-bulk) call
+        hu.blackbelt.judo.meta.ui.CallOperationActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.CallOperationActionDefinition.class);
+        IdExtensions.setId(actionDef, tableDiscriminatorId + "/TableCallActionDefinition/" + operationFormName);
+        actionDef.setName(operationFormName + "::TableCallDef");
+        actionDef.setTargetType(targetClassType);
+
+        // Set the operation reference (required)
+        Operation op = getOperationMember(operationForm);
+        if (op != null) {
+            OperationType opType = mapOperationType(op, targetClassType, actorType, ctx);
+            actionDef.setOperation(opType);
+        }
+
+        action.setActionDefinition(actionDef);
+
+        LOG.debug("Created TableCallOperationAction for: {}", operationFormName);
+        return action;
+    }
+
+    private Action createRowCallOperationAction(hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation,
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
+            String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        String operationFormName = operationForm.getName();
+        IdExtensions.setId(action, discriminator + "/RowCallAction/" + operationFormName);
+        action.setName(operationFormName + "::RowCall");
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Get operation info
+        Operation op = getOperationMember(operationForm);
+
+        // Determine action definition based on whether operation has input
+        if (op != null && op.getInput() != null) {
+            // Check if input is mapped (selector input)
+            if (hasSelectorInput(op)) {
+                // OpenOperationInputSelectorActionDefinition
+                OpenOperationInputSelectorActionDefinition actionDef = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
+                IdExtensions.setId(actionDef, tableDiscriminatorId + "/RowCallSelectorActionDefinition/" + operationFormName);
+                actionDef.setName(operationFormName + "::RowCallSelectorDef");
+                actionDef.setTargetType(targetClassType);
+                action.setActionDefinition(actionDef);
+            } else {
+                // OpenOperationInputFormActionDefinition for unmapped input
+                hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
+                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
+                IdExtensions.setId(actionDef, tableDiscriminatorId + "/RowCallFormActionDefinition/" + operationFormName);
+                actionDef.setName(operationFormName + "::RowCallFormDef");
+                actionDef.setTargetType(targetClassType);
+                action.setActionDefinition(actionDef);
+            }
+        } else {
+            // ParameterlessCallOperationActionDefinition
+            ParameterlessCallOperationActionDefinition actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+            IdExtensions.setId(actionDef, tableDiscriminatorId + "/RowCallActionDefinition/" + operationFormName);
+            actionDef.setName(operationFormName + "::RowCallDef");
+            actionDef.setTargetType(targetClassType);
+            if (op != null) {
+                OperationType opType = mapOperationType(op, targetClassType, actorType, ctx);
+                actionDef.setOperation(opType);
+            }
+            action.setActionDefinition(actionDef);
+        }
+
+        // Set target data element
+        if (op != null) {
+            OperationType opType = mapOperationType(op, targetClassType, actorType, ctx);
+            action.setTargetDataElement(opType);
+        }
+
+        LOG.debug("Created RowCallOperationAction for: {}", operationFormName);
+        return action;
+    }
+
+    /**
+     * Check if operation has selector input (mapped input type).
+     */
+    private boolean hasSelectorInput(Operation op) {
+        if (op.getInput() == null) {
+            return false;
+        }
+        hu.blackbelt.judo.meta.esm.structure.Class inputTarget = op.getInput().getTarget();
+        if (inputTarget instanceof TransferObjectType) {
+            TransferObjectType tot = (TransferObjectType) inputTarget;
+            return tot.getMapping() != null;
+        }
+        return false;
+    }
+
+    // ==================== Operation Mapping Helpers ====================
+
+    /**
+     * Get the operation member from operation reference.
+     */
+    private Operation getOperationMember(hu.blackbelt.judo.meta.esm.ui.OperationForm source) {
+        if (source.getOperationReference() != null) {
+            return source.getOperationReference().getMember();
+        }
+        return null;
+    }
+
+    /**
+     * Map ESM Operation to UI OperationType.
+     * Similar to mapOperationType operation from operation.eol.
+     */
+    private OperationType mapOperationType(Operation op, ClassType ownerClass, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (op == null) {
+            return null;
+        }
+
+        // Try to get existing OperationType via equivalence
+        try {
+            OperationType opType = ctx.equivalent(op, OperationType.class);
+            if (opType != null) {
+                return opType;
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        }
+
+        // Create new OperationType inline if needed
+        OperationType opType = ctx.create(OperationType.class);
+        IdExtensions.setId(opType, actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/OperationType");
+        opType.setName(op.getName());
+
+        // Add to owner class operations if owner class is provided
+        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
+            ownerClass.getOperations().add(opType);
+        }
+
+        return opType;
     }
 }
