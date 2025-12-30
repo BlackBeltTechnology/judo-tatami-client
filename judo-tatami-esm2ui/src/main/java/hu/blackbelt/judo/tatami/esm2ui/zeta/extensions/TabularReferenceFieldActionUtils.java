@@ -203,6 +203,31 @@ public final class TabularReferenceFieldActionUtils {
                     actionsToAdd.add(createTabularReferenceTableAutocompleteAddAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
                     actionsToAdd.add(createTabularReferenceTableAutocompleteRangeAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
                 }
+
+                // Add Table::Create::Open or InlineCreateRow to the Add Selector page
+                // ETL: if (relation.target.isFormDefined() and relation.isCreateSupported())
+                if (targetTot != null && EsmClassExtensions.isFormDefined(targetTot)
+                        && EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils)) {
+                    // Get the Add Selector page to add actions to it
+                    try {
+                        PageDefinition addSelectorPage = ctx.equivalent(source, PageDefinition.class);
+                        if (addSelectorPage != null) {
+                            if (source.isIsInlineEditable()) {
+                                // ETL: addSelectorPage.actions.add(inlineCreateRowAction)
+                                Action inlineCreateRowAction = createTabularReferenceTableAddSelectorInlineCreateRowAction(
+                                        source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                                addSelectorPage.getActions().add(inlineCreateRowAction);
+                            } else if (!isForm) {
+                                // ETL: else if (not isForm) addSelectorPage.actions.add(createOpenAction)
+                                Action createOpenAction = createTabularReferenceTableAddSelectorCreateOpenAction(
+                                        source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                                addSelectorPage.getActions().add(createOpenAction);
+                            }
+                        }
+                    } catch (Exception e) {
+                        LOG.debug("Could not get Add Selector page for {}: {}", source.getName(), e.getMessage());
+                    }
+                }
             }
 
             if (relationTargetActionsEnabled && relFeature != null && esmUtils != null
@@ -779,6 +804,64 @@ public final class TabularReferenceFieldActionUtils {
         actionDef.setIsContainedRelationAction(true);
         action.setActionDefinition(actionDef);
 
+        return action;
+    }
+
+    private static Action createTabularReferenceTableAddSelectorCreateOpenAction(TabularReferenceField source, ReferenceTypedElement relation,
+            RelationType targetDataElement, DataElement ownerDataElement, ActorType actorType, String discriminator, TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
+        action.setTargetDataElement(targetDataElement);
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Set targetPageDefinition to RelationFeatureForm
+        RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
+        if (relFeature != null) {
+            try {
+                PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+                action.setTargetPageDefinition(formPage);
+            } catch (Exception e) {
+                LOG.debug("Could not get RelationFeatureForm for {}: {}", source.getName(), e.getMessage());
+            }
+        }
+
+        // Use OpenCreateFormActionDefinition
+        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Create::Open");
+        action.setActionDefinition(actionDef);
+
+        LOG.debug("TabularReferenceTableAddSelectorCreateOpenAction: {}", action.getName());
+        return action;
+    }
+
+    private static Action createTabularReferenceTableAddSelectorInlineCreateRowAction(TabularReferenceField source, ReferenceTypedElement relation,
+            RelationType targetDataElement, DataElement ownerDataElement, ActorType actorType, String discriminator, TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
+        action.setTargetDataElement(targetDataElement);
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Set targetPageDefinition to RelationFeatureForm
+        RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
+        if (relFeature != null) {
+            try {
+                PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+                action.setTargetPageDefinition(formPage);
+            } catch (Exception e) {
+                LOG.debug("Could not get RelationFeatureForm for {}: {}", source.getName(), e.getMessage());
+            }
+        }
+
+        // Use InlineCreateRowActionDefinition
+        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableInlineCreateRowActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Inline::Create::Row");
+        action.setActionDefinition(actionDef);
+
+        LOG.debug("TabularReferenceTableAddSelectorInlineCreateRowAction: {}", action.getName());
         return action;
     }
 

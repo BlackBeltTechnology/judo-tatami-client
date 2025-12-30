@@ -152,17 +152,10 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             Action rangeAction = createRangeAction(source, member, ownerDataElement, actorType, ctx);
             target.getActions().add(rangeAction);
 
-            // Table::Create::Open action - added to selector page when:
-            // - target form is defined
-            // - create is supported
-            // - NOT inline editable
-            // ETL: if (relation.target.isFormDefined() and relation.isCreateSupported() and not self.isInlineEditable)
-            if (targetTot != null && EsmClassExtensions.isFormDefined(targetTot)
-                    && (relFeature != null && EsmReferenceTypedElementExtensions.isCreateSupported(relFeature, esmUtils))
-                    && !source.isIsInlineEditable()) {
-                Action createOpenAction = createTableCreateOpenAction(source, member, relFeature, ownerDataElement, actorType, ctx);
-                target.getActions().add(createOpenAction);
-            }
+            // Note: Table::Create::Open action is NOT added here in the @Greedy rule.
+            // In ETL, this action is added from calculateActions only when 'not isForm'.
+            // Since this @Greedy rule doesn't know if we're in a Form context, the action
+            // should be added from calculateActions in TabularReferenceFieldActionUtils.
 
             LOG.debug("TabularReferenceFieldTableAddSelectorPageDefinition: {}", target.getName());
             return target;
