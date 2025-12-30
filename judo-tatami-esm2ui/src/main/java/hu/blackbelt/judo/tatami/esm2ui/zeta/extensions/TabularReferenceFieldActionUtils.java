@@ -43,9 +43,44 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
+
+/**
+ * Cache key for action caching to replicate ETL's equivalentDiscriminated behavior.
+ * When multiple TabularReferenceFields share the same OperationForm and discriminator,
+ * ETL returns the same cached action and appends the relation name each time,
+ * resulting in doubled names like "::relationName::relationName".
+ */
+class ActionCacheKey {
+    private final String operationFormId;
+    private final String discriminator;
+    private final String actionType;
+
+    ActionCacheKey(String operationFormId, String discriminator, String actionType) {
+        this.operationFormId = operationFormId;
+        this.discriminator = discriminator;
+        this.actionType = actionType;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ActionCacheKey that = (ActionCacheKey) o;
+        return java.util.Objects.equals(operationFormId, that.operationFormId) &&
+               java.util.Objects.equals(discriminator, that.discriminator) &&
+               java.util.Objects.equals(actionType, that.actionType);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(operationFormId, discriminator, actionType);
+    }
+}
 
 /**
  * Utility class for calculating TabularReferenceField actions.
@@ -55,8 +90,43 @@ public final class TabularReferenceFieldActionUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(TabularReferenceFieldActionUtils.class);
 
+    /**
+     * Cache name for storing actions in TransformationContext.
+     * This replicates ETL's equivalentDiscriminated caching behavior.
+     */
+    private static final String ACTION_CACHE_ATTR = "TabularReferenceFieldActionCache";
+
     private TabularReferenceFieldActionUtils() {
         // Utility class
+    }
+
+    /**
+     * Get or create the action cache from the transformation context.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<ActionCacheKey, Action> getActionCache(TransformationContext ctx) {
+        Map<ActionCacheKey, Action> cache = ctx.getAttribute(ACTION_CACHE_ATTR);
+        if (cache == null) {
+            cache = new HashMap<>();
+            ctx.setAttribute(ACTION_CACHE_ATTR, cache);
+        }
+        return cache;
+    }
+
+    /**
+     * Get a cached action or null if not cached.
+     */
+    private static Action getCachedAction(String operationFormId, String discriminator, String actionType, TransformationContext ctx) {
+        ActionCacheKey key = new ActionCacheKey(operationFormId, discriminator, actionType);
+        return getActionCache(ctx).get(key);
+    }
+
+    /**
+     * Cache an action for later retrieval.
+     */
+    private static void cacheAction(String operationFormId, String discriminator, String actionType, Action action, TransformationContext ctx) {
+        ActionCacheKey key = new ActionCacheKey(operationFormId, discriminator, actionType);
+        getActionCache(ctx).put(key, action);
     }
 
     /**
@@ -1043,5 +1113,95 @@ public final class TabularReferenceFieldActionUtils {
         }
 
         return opType;
+    }
+
+    // ==================== Action Definition Helper Methods ====================
+
+    /**
+     * Get action definition for table row operations.
+     * Mirrors ETL operationForm.getActionDefinitionForTableRow(discriminatorId) from operationForm.eol.
+     */
+    private static hu.blackbelt.judo.meta.ui.ActionDefinition getActionDefinitionForTableRow(
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, String discriminatorId, TransformationContext ctx) {
+        try {
+            if (EsmOperationFormExtensions.hasInputParameter(operationForm)) {
+                if (EsmOperationFormExtensions.hasSelectorInput(operationForm)) {
+                    // ETL: ret = self.equivalentDiscriminated("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
+                    return ctx.equivalentDiscriminated(operationForm,
+                        hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                        "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
+                } else {
+                    // ETL: ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition", discriminatorId);
+                    return ctx.equivalentDiscriminated(operationForm,
+                        hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                        "OperationFormTableRowOpenPageUnmappedInputActionDefinition", discriminatorId);
+                }
+            } else {
+                // ETL: ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId);
+                return ctx.equivalentDiscriminated(operationForm,
+                    hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    "OperationFormTableRowCallActionDefinition", discriminatorId);
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not get action definition for table row {}: {}", operationForm.getName(), e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Get action definition for table non-bulk operations.
+     * Mirrors ETL operationForm.getActionDefinitionForTableNonBulk(discriminatorId) from operationForm.eol.
+     */
+    private static hu.blackbelt.judo.meta.ui.ActionDefinition getActionDefinitionForTableNonBulk(
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, String discriminatorId, TransformationContext ctx) {
+        try {
+            if (EsmOperationFormExtensions.hasInputParameter(operationForm)) {
+                if (EsmOperationFormExtensions.hasSelectorInput(operationForm)) {
+                    // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
+                    return ctx.equivalentDiscriminated(operationForm,
+                        hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                        "OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition", discriminatorId);
+                } else {
+                    // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition", discriminatorId);
+                    return ctx.equivalentDiscriminated(operationForm,
+                        hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                        "OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition", discriminatorId);
+                }
+            } else {
+                // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+                return ctx.equivalentDiscriminated(operationForm,
+                    hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    "OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not get action definition for table non-bulk {}: {}", operationForm.getName(), e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Set targetDataElement on action based on operation parameters.
+     * Mirrors ETL operationForm.getOperationReference().getMember().mapOperationType(targetClassType, operationForm).
+     */
+    private static void setTargetDataElement(Action action, hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
+            ClassType targetClassType, TransformationContext ctx) {
+        try {
+            hu.blackbelt.judo.meta.esm.operation.Operation op = getOperationMember(operationForm);
+            if (op != null && targetClassType != null) {
+                // Find or create the OperationType
+                hu.blackbelt.judo.meta.ui.data.OperationType opType = null;
+                if (targetClassType.getOperations() != null) {
+                    opType = targetClassType.getOperations().stream()
+                        .filter(ot -> ot.getName() != null && ot.getName().equals(op.getName()))
+                        .findFirst()
+                        .orElse(null);
+                }
+                if (opType != null) {
+                    action.setTargetDataElement(opType);
+                }
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not set targetDataElement for {}: {}", operationForm.getName(), e.getMessage());
+        }
     }
 }
