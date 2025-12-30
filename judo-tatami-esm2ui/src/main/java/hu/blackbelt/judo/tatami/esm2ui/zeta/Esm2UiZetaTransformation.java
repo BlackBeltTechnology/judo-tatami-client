@@ -40,6 +40,7 @@ import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
+import hu.blackbelt.judo.meta.ui.UiPackage;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.*;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.*;
@@ -251,6 +252,15 @@ public class Esm2UiZetaTransformation {
                 uiModel.getResourceSet(),
                 extensionRegistry
         );
+
+        // Register target packages so ZETA knows where to create target elements
+        // Second parameter (true) adds elements to resource automatically
+        ctx.registerTargetPackage(UiPackage.eINSTANCE, true);
+        ctx.registerTargetPackage(hu.blackbelt.judo.meta.ui.data.DataPackage.eINSTANCE, true);
+
+        // Enable automatic addition of root elements to target resource
+        // This restores legacy behavior where createTarget() adds elements to the resource
+        ctx.setAutoAddRootElements(true);
 
         // Set the transformation registry
         ctx.setTransformationRegistry(registry);

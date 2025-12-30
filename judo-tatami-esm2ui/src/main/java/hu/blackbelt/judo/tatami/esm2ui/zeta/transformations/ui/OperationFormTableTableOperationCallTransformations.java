@@ -67,11 +67,12 @@ public class OperationFormTableTableOperationCallTransformations {
         description = "Transform ESM OperationForm to UI Action for table-level call"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> tableTableCallAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableTableCallAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableTableCallAction");
@@ -247,9 +248,14 @@ public class OperationFormTableTableOperationCallTransformations {
             }
             target.setButtonStyle("text");
 
-            // Set icon
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormTableNonBulkCallOperationButtonIcon", null);
-            target.setIcon(icon);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableNonBulkCallOperationButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
 
             // Set data element (operation type)
             Operation op = getOperationMember(source);

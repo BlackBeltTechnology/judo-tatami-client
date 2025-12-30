@@ -51,6 +51,7 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExt
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -196,11 +197,15 @@ public class AccessViewTransformations {
             }
 
             // Add tabular reference field actions (calculateActions and calculateReferencedRelationTableAndRowActions)
+            RelationType accessDataElement = ctx.equivalent(source, RelationType.class);
             for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getView())) {
                 if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
                     List<Action> tabularActions = calculateTabularReferenceFieldActions(tabularReferenceField, source, actorType, id, esmUtils, false, ctx);
                     target.getActions().addAll(tabularActions);
-                    // TODO: Add calculateReferencedRelationTableAndRowActions when row/table operations are needed
+                    // Add row/table operation call actions
+                    List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
+                        tabularReferenceField, accessDataElement, actorType, id, ctx);
+                    target.getActions().addAll(rowTableActions);
                 }
             }
 
@@ -400,7 +405,7 @@ public class AccessViewTransformations {
     // ==================== Helper Methods ====================
 
     private String fqName(Access access) {
-        return access.getName();
+        return EsmAccessExtensions.fqName(access);
     }
 
     private boolean isRefreshSupported(Access access) {
@@ -732,27 +737,15 @@ public class AccessViewTransformations {
                 return actionDef;
             }
         } else {
-            // No input - create CallOperationActionDefinition
-            // First check if we can find the operation - CallOperationActionDefinition requires operation to be set
-            Operation op = source.getOperationReference() != null ? source.getOperationReference().getMember() : null;
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            OperationType opType = null;
-            if (op != null && tot != null) {
-                ClassType targetClass = ctx.equivalent(tot, ClassType.class);
-                opType = mapOperationType(op, targetClass, source, ctx);
+            // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
+            // This mirrors ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+            hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
+                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    "OperationFormTableNonBulkCallActionDefinition", null);
+            if (actionDef == null) {
+                LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
+                    EsmVisualElementExtensions.fqName(source));
             }
-
-            // Only create CallOperationActionDefinition if we have a valid operation
-            if (opType == null) {
-                LOG.debug("Skipping CallOperationActionDefinition - operation not found for: {}", EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
-
-            hu.blackbelt.judo.meta.ui.CallOperationActionDefinition actionDef =
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.CallOperationActionDefinition.class);
-            IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormCallActionDefinition");
-            actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::FormCall");
-            actionDef.setOperation(opType);
             return actionDef;
         }
     }
@@ -872,7 +865,15 @@ public class AccessViewTransformations {
             }
 
             if (relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isSetSupported(relFeature, esmUtils)) {
+                actionsToAdd.add(createTabularReferenceFieldLinkAutocompleteSetAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
                 actionsToAdd.add(createTabularReferenceFieldLinkSetSelectorOpenPageAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+            }
+
+            // Autocomplete range action for selection-supported relations
+            boolean isSelectionSupported = linkTargetTot != null && EsmClassExtensions.isTableDefined(linkTargetTot)
+                    && relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isSetSupported(relFeature, esmUtils);
+            if (isSelectionSupported) {
+                actionsToAdd.add(createTabularReferenceFieldLinkAutocompleteRangeAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
             }
 
             if ((relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isUnsetSupported(relFeature, esmUtils))
@@ -1023,7 +1024,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkViewAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::LinkViewAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkViewAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1040,7 +1041,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkDeleteAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::LinkDeleteAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkDeleteAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1052,12 +1053,60 @@ public class AccessViewTransformations {
         return action;
     }
 
+    private Action createTabularReferenceFieldLinkAutocompleteSetAction(TabularReferenceField source, ReferenceTypedElement relation,
+            RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteSetAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteSetAction");
+        action.setTargetDataElement(targetDataElement);
+        action.setOwnerDataElement(ownerDataElement);
+
+        hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteSetActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
+        actionDef.setIsContainedRelationAction(true);
+        if (relation.getTarget() instanceof TransferObjectType) {
+            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            if (targetType != null) {
+                actionDef.setTargetType(targetType);
+            }
+        }
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
+    private Action createTabularReferenceFieldLinkAutocompleteRangeAction(TabularReferenceField source, ReferenceTypedElement relation,
+            RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = UiFactory.eINSTANCE.createAction();
+        IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteRangeAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteRangeAction");
+        action.setTargetDataElement(targetDataElement);
+        action.setOwnerDataElement(ownerDataElement);
+
+        hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition.class);
+        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
+        actionDef.setIsContainedRelationAction(true);
+        if (relation.getTarget() instanceof TransferObjectType) {
+            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            if (targetType != null) {
+                actionDef.setTargetType(targetType);
+            }
+        }
+        action.setActionDefinition(actionDef);
+
+        return action;
+    }
+
     private Action createTabularReferenceFieldLinkSetSelectorOpenPageAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkSetSelectorOpenPageAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::LinkSetSelectorOpenPageAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkSetSelectorOpenPageAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1074,7 +1123,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkUnsetAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::LinkUnsetAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkUnsetAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1091,7 +1140,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkCreateAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::LinkCreateAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkCreateAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1119,7 +1168,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowViewAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableRowViewAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowViewAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1153,7 +1202,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableFilterAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableFilterAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableFilterAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1170,7 +1219,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRefreshAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableRefreshAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRefreshAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1187,7 +1236,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableAddSelectorOpenPageAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelectorOpenPageAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableAddSelectorOpenPageAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1204,7 +1253,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableClearAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableClearAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableClearAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1221,7 +1270,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowDeleteAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableRowDeleteAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowDeleteAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1238,7 +1287,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkDeleteAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableBulkDeleteAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableBulkDeleteAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1255,7 +1304,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowRemoveAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableRowRemoveAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowRemoveAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1272,7 +1321,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkRemoveAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableBulkRemoveAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableBulkRemoveAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1289,7 +1338,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableExportAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableExportAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableExportAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1307,7 +1356,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableCreateAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableCreateAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableCreateAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
@@ -1335,7 +1384,7 @@ public class AccessViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = UiFactory.eINSTANCE.createAction();
         IdExtensions.setId(action, discriminator + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableInlineCreateRowAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TableInlineCreateRowAction");
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableInlineCreateRowAction");
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 

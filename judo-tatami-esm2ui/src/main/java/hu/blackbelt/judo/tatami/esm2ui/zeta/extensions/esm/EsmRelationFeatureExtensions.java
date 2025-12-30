@@ -246,8 +246,13 @@ public class EsmRelationFeatureExtensions {
 
     // Helper methods
 
+    /**
+     * Check if relation is an inline transient relation.
+     * ETL: return not self.target.isMapped() and self.memberType == TRANSIENT
+     */
     private static boolean isInlineTransientRelation(RelationFeature self) {
-        return self.getMemberType() == MemberType.TRANSIENT;
+        // ETL requires BOTH: target is not mapped AND memberType is TRANSIENT
+        return !isMapped(self.getTarget()) && self.getMemberType() == MemberType.TRANSIENT;
     }
 
     private static boolean isCreateAllowed(Object access) {

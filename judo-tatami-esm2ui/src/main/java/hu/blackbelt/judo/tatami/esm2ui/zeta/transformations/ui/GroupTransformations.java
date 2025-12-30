@@ -161,14 +161,35 @@ public class GroupTransformations {
                 target.setDirection(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL);
             }
 
+            // Handle frame based on parent type
+            // ETL: AbstractContainerVisualElement sets ContainerFrame for all containers with frame=true
+            // ETL: GroupVisualElement sets GroupFrame only when NOT inside SwitchView (overwrites ContainerFrame)
+            if (source.isFrame()) {
+                try {
+                    if (source.eContainer() instanceof SwitchView) {
+                        // Groups inside SwitchView get ContainerFrame (from AbstractContainerVisualElement)
+                        Frame frame = ctx.equivalentDiscriminated(source, Frame.class, CONTAINER_FRAME, null);
+                        if (frame != null) {
+                            target.setFrame(frame);
+                            LOG.debug("GroupVisualElement: Set ContainerFrame for {} (inside SwitchView)", source.getName());
+                        }
+                    } else {
+                        // Groups NOT inside SwitchView get GroupFrame
+                        Frame frame = ctx.equivalentDiscriminated(source, Frame.class, "GroupFrame", null);
+                        if (frame != null) {
+                            target.setFrame(frame);
+                            LOG.debug("GroupVisualElement: Set GroupFrame for {}", source.getName());
+                        } else {
+                            LOG.warn("GroupVisualElement: Frame is null for {} with isFrame=true", source.getName());
+                        }
+                    }
+                } catch (Exception e) {
+                    LOG.warn("GroupVisualElement: Failed to get Frame for {}: {}", source.getName(), e.getMessage());
+                }
+            }
+
             // Don't add to container if parent is a SwitchView
             if (!(source.eContainer() instanceof SwitchView)) {
-                // Handle frame
-                if (source.isFrame()) {
-                    Frame frame = ctx.equivalent(source, Frame.class);
-                    target.setFrame(frame);
-                }
-
                 // Add to parent container
                 addToContainer(source, target, ctx);
             }

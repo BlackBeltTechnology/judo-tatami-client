@@ -21,10 +21,14 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.structure;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.ui.OperationForm;
+import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
+import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
@@ -35,11 +39,17 @@ import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.RefreshActionDefinition;
 import hu.blackbelt.judo.meta.ui.UpdateActionDefinition;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmContainerExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDialogSizeExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -49,6 +59,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -188,6 +200,29 @@ public class RelationFeatureViewTransformations {
             if (EsmRelationFeatureExtensions.isDeleteSupported(source)) {
                 Action deleteAction = createDeleteAction(source, actorType, ctx);
                 target.getActions().add(deleteAction);
+            }
+
+            // Add operation form call actions
+            // Mirrors ETL: for (operationForm in targetView.getAllOperationForms()) { t.actions.add(operationCallAction); }
+            for (OperationForm operationForm : EsmContainerExtensions.getAllOperationForms(tot.getView())) {
+                Action operationCallAction = createOperationFormCallAction(operationForm, source, actorType, id, ctx);
+                if (operationCallAction != null) {
+                    target.getActions().add(operationCallAction);
+                }
+            }
+
+            // Add tabular reference field actions
+            // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(...))
+            for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getView())) {
+                if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
+                    List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
+                            tabularReferenceField, relationType, actorType, id, esmUtils, false, ctx);
+                    target.getActions().addAll(tabularActions);
+                    // Add row/table operation call actions
+                    List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
+                            tabularReferenceField, relationType, actorType, id, ctx);
+                    target.getActions().addAll(rowTableActions);
+                }
             }
 
             LOG.debug("Created RelationFeatureView [{}]", target.getName());
@@ -380,5 +415,133 @@ public class RelationFeatureViewTransformations {
         }
 
         return relationType;
+    }
+
+    // ==================== Operation Form Call Action ====================
+
+    /**
+     * Create an operation form call action for a view.
+     * Mirrors the ETL logic for operation forms in relationFeatureView.etl.
+     */
+    private Action createOperationFormCallAction(OperationForm operationForm, RelationFeature source,
+            ActorType actorType, String discriminator,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Check action definition first BEFORE creating the Action to avoid orphaned objects
+        ActionDefinition actionDef = getActionDefinitionForView(operationForm, actorType, ctx);
+        if (actionDef == null) {
+            // Could not create valid action definition - skip this action
+            LOG.debug("Skipping OperationFormCallAction - no valid action definition for: {}",
+                    EsmVisualElementExtensions.fqName(operationForm));
+            return null;
+        }
+
+        Action action = UiFactory.eINSTANCE.createAction();
+
+        String actionId = discriminator + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction";
+        IdExtensions.setId(action, actionId);
+        action.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallAction");
+
+        // Set owner data element (the relation feature mapped to RelationType)
+        ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
+        RelationType ownerDataElement = mapRelationType(source, containerClassType, actorType, ctx);
+        action.setOwnerDataElement(ownerDataElement);
+
+        // Set action definition
+        action.setActionDefinition(actionDef);
+
+        // Set target data element (the mapped OperationType)
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        Operation op = operationForm.getOperationReference() != null ? operationForm.getOperationReference().getMember() : null;
+        if (op != null && classType != null) {
+            OperationType opType = mapOperationType(op, classType, ctx);
+            action.setTargetDataElement(opType);
+        }
+
+        // Set targetPageDefinition based on input/output parameters
+        setTargetPageDefinition(action, operationForm, ctx);
+
+        LOG.debug("Created OperationFormCallAction for view: {}", action.getName());
+        return action;
+    }
+
+    /**
+     * Get action definition for view - creates appropriate action definition based on input type.
+     * Mirrors getActionDefinitionForView from operationForm.eol.
+     */
+    private ActionDefinition getActionDefinitionForView(OperationForm source, ActorType actorType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (EsmOperationFormExtensions.hasInputParameter(source)) {
+            if (EsmOperationFormExtensions.hasSelectorInput(source)) {
+                // Selector input - create OpenOperationInputSelectorActionDefinition
+                hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition actionDef =
+                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
+                IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition");
+                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
+                return actionDef;
+            } else {
+                // Form input - create OpenOperationInputFormActionDefinition
+                hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
+                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
+                IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOpenPageUnmappedInputActionDefinition");
+                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
+                return actionDef;
+            }
+        } else {
+            // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
+            // This mirrors ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+            hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
+                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    "OperationFormTableNonBulkCallActionDefinition", null);
+            if (actionDef == null) {
+                LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
+                    EsmVisualElementExtensions.fqName(source));
+            }
+            return actionDef;
+        }
+    }
+
+    /**
+     * Set targetPageDefinition based on input/output parameters.
+     */
+    private void setTargetPageDefinition(Action action, OperationForm source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        try {
+            if (EsmOperationFormExtensions.hasInputParameter(source)) {
+                if (EsmOperationFormExtensions.hasSelectorInput(source)) {
+                    // Selector page
+                    PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
+                        "OperationFormMappedInputSelectorCallOperationPageDefinition", null);
+                    action.setTargetPageDefinition(selectorPage);
+                } else {
+                    // Form page
+                    PageDefinition formPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
+                        "OperationUnmappedInputPageDefinition", null);
+                    action.setTargetPageDefinition(formPage);
+                }
+            } else if (EsmOperationFormExtensions.hasOutputParameter(source)) {
+                // Output page
+                PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
+                    "OperationOutputPageDefinition", null);
+                action.setTargetPageDefinition(outputPage);
+            }
+        } catch (Exception e) {
+            LOG.debug("Could not find target page for operation form: {}", EsmVisualElementExtensions.fqName(source));
+        }
+    }
+
+    /**
+     * Map operation to OperationType.
+     */
+    private OperationType mapOperationType(Operation op, ClassType classType,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (classType == null || classType.getOperations() == null) {
+            return null;
+        }
+        // Find the OperationType with matching name in the classType
+        return classType.getOperations().stream()
+            .filter(ot -> ot.getName().equals(op.getName()))
+            .findFirst()
+            .orElse(null);
     }
 }

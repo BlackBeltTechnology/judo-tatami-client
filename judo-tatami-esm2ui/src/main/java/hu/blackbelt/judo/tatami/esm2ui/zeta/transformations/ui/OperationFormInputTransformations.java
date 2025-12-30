@@ -31,6 +31,7 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationParameterType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmContainerExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDialogSizeExtensions;
@@ -46,6 +47,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -173,8 +176,19 @@ public class OperationFormInputTransformations {
                 LOG.debug("Could not find OperationUnmappedGetTemplateAction equivalent");
             }
 
-            // TODO: Add tabular reference field actions (for each tabularReferenceField in inputForm.getAllTabularReferenceFields())
-            // This requires implementing calculateActions for TabularReferenceField
+            // Add tabular reference field actions
+            // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, true))
+            // Note: Input pages (Form-like) only call calculateActions, NOT calculateReferencedRelationTableAndRowActions
+            hu.blackbelt.judo.meta.esm.runtime.EsmUtils esmUtils = ctx.getAttribute("esmUtils");
+            if (inputForm != null) {
+                for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(inputForm)) {
+                    if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
+                        List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
+                                tabularReferenceField, uiOp, actorType, id, esmUtils, true, ctx);
+                        target.getActions().addAll(tabularActions);
+                    }
+                }
+            }
 
             // Set generateActionsHook if form has it set
             if (inputForm != null && inputForm.isGenerateActionsHook()) {

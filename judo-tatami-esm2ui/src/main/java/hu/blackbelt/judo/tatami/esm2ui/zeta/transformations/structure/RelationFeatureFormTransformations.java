@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
@@ -36,9 +37,13 @@ import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmContainerExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDialogSizeExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -48,6 +53,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -92,7 +99,9 @@ public class RelationFeatureFormTransformations {
         if (!EsmClassExtensions.isFormDefined(target)) {
             return false;
         }
-        if (!esmUtils.isCreateSupported(source)) {
+        // ETL: s.isCreateSupported() which is defined in EsmReferenceTypedElementExtensions.isCreateSupported()
+        // as: esmUtils.isCreateSupported(self) or self.isInlineTransientRelation() or self.staticCreateAccess.isDefined()
+        if (!EsmReferenceTypedElementExtensions.isCreateSupported(source, esmUtils)) {
             return false;
         }
         if (source.eContainer() instanceof TransferObjectType) {
@@ -180,6 +189,17 @@ public class RelationFeatureFormTransformations {
             if (esmUtils.isGetTemplateSupported(tot)) {
                 Action getTemplateAction = createGetTemplateAction(source, actorType, ctx);
                 target.getActions().add(getTemplateAction);
+            }
+
+            // Add tabular reference field actions
+            // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(...))
+            // Note: Form pages only call calculateActions, NOT calculateReferencedRelationTableAndRowActions
+            for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getForm())) {
+                if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
+                    List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
+                            tabularReferenceField, relationType, actorType, id, esmUtils, true, ctx);
+                    target.getActions().addAll(tabularActions);
+                }
             }
 
             LOG.debug("Created RelationFeatureForm [{}]", target.getName());

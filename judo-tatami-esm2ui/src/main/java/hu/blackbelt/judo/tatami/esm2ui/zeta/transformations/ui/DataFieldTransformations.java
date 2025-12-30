@@ -47,6 +47,7 @@ import hu.blackbelt.judo.meta.ui.TextArea;
 import hu.blackbelt.judo.meta.ui.TextInput;
 import hu.blackbelt.judo.meta.ui.TimeInput;
 import hu.blackbelt.judo.meta.ui.TrinaryLogicCombo;
+import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
@@ -93,9 +94,15 @@ public class DataFieldTransformations {
             
             setVisualProperties(target, source);
 
-            // Get icon via discriminated lookup - VisualElementIcon rule transforms VisualElement to Icon
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
-            target.setIcon(icon);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                ActorType actorType = ctx.getAttribute("actorType");
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
             target.setSourceId(IdExtensions.getId(source));
             
             // Set attribute type

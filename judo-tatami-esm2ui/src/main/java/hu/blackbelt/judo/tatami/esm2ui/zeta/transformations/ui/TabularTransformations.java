@@ -17,6 +17,7 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.structure.DataFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.ui.DataColumn;
 import hu.blackbelt.judo.meta.esm.ui.DataFilter;
 import hu.blackbelt.judo.meta.esm.ui.Tabular;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
@@ -27,10 +28,12 @@ import hu.blackbelt.judo.meta.ui.Table;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
+import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
@@ -272,6 +275,64 @@ public class TabularTransformations {
             LOG.debug("TabularFilter: {}", target.getName());
             return target;
         };
+    }
+
+    // ==================== Table Column Filter ====================
+
+    @TransformRule(
+        name = "TableColumnFilter",
+        description = "Transform ESM DataColumn to UI Filter for column-based filtering"
+    )
+    @Lazy
+    @Greedy
+    @Guard(method = "columnFilterGuard")
+    public TransformFunction<DataColumn, Filter> tableColumnFilter() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            Filter target = ctx.createTarget(Filter.class);
+
+            // ETL: t.name = s.name.anchor("Filter")
+            target.setName(source.getName() + "::Filter");
+            target.setLabel(EsmDataColumnExtensions.getUiLabel(source));
+
+            // Set attributeType - ETL: t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"))
+            if (source.getDataFeature() != null && source.getDataFeature().getMember() != null) {
+                EObject container = source.eContainer();
+                if (container != null) {
+                    EObject grandparent = container.eContainer();
+                    if (grandparent instanceof TransferObjectType) {
+                        TransferObjectType tot = (TransferObjectType) grandparent;
+                        try {
+                            ClassType classType = ctx.equivalent(tot, ClassType.class);
+                            AttributeType attrType = mapAttributeType(source.getDataFeature().getMember(), classType, ctx);
+                            target.setAttributeType(attrType);
+                        } catch (Exception e) {
+                            LOG.debug("Could not map attributeType for column filter: {}", source.getName());
+                        }
+                    }
+                }
+            }
+
+            LOG.debug("TableColumnFilter: {}", target.getName());
+            return target;
+        };
+    }
+
+    /**
+     * Guard for TableColumnFilter rule.
+     * ETL guard: not s.eContainer.userDefinedFilters()
+     */
+    public boolean columnFilterGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof DataColumn)) {
+            return false;
+        }
+        DataColumn source = (DataColumn) eObject;
+        EObject container = source.eContainer();
+        if (container instanceof Tabular) {
+            return !EsmTabularExtensions.userDefinedFilters((Tabular) container);
+        }
+        return true;
     }
 
     // ==================== Helper Methods ====================

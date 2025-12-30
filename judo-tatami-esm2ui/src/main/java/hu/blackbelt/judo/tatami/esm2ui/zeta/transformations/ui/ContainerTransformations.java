@@ -157,10 +157,20 @@ public class ContainerTransformations {
                 target.setCrossAxisAlignment(CrossAxisAlignment.STRETCH);
             }
             
-            // Set frame if applicable
+            // Set frame if applicable - ETL: t.frame = s.equivalent("ContainerFrame")
             if (source.isFrame()) {
-                Frame frame = ctx.equivalent(source, Frame.class);
-                target.setFrame(frame);
+                try {
+                    // Use equivalentDiscriminated with rule name "ContainerFrame" to trigger the lazy rule
+                    Frame frame = ctx.equivalentDiscriminated(source, Frame.class, CONTAINER_FRAME, null);
+                    if (frame != null) {
+                        target.setFrame(frame);
+                        LOG.debug("ContainerVisualElement: Set frame for {}", source.getName());
+                    } else {
+                        LOG.warn("ContainerVisualElement: Frame is null for {} with isFrame=true", source.getName());
+                    }
+                } catch (Exception e) {
+                    LOG.warn("ContainerVisualElement: Failed to get Frame for {}: {}", source.getName(), e.getMessage());
+                }
             }
             
             return target;

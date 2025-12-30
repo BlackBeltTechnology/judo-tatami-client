@@ -348,7 +348,7 @@ public class TabularReferenceFieldLinkTransformations {
         icon.setName(source.getName() + "::Icon");
 
         // Create button
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkViewButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::View");
         button.setLabel("View");
@@ -378,7 +378,7 @@ public class TabularReferenceFieldLinkTransformations {
         icon.setName(source.getName() + "::Icon");
 
         // Create button
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkCreateButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
         button.setLabel("Create");
@@ -412,7 +412,7 @@ public class TabularReferenceFieldLinkTransformations {
         icon.setName(source.getName() + "::Icon");
 
         // Create button
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkDeleteButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
         button.setLabel("Delete");
@@ -442,7 +442,7 @@ public class TabularReferenceFieldLinkTransformations {
         icon.setName(source.getName() + "::Icon");
 
         // Create button
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableSetSelectorOpenButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Set");
         button.setLabel("Set");
@@ -476,7 +476,7 @@ public class TabularReferenceFieldLinkTransformations {
         icon.setName(source.getName() + "::Icon");
 
         // Create button
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkUnsetButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
         button.setLabel("Unset");

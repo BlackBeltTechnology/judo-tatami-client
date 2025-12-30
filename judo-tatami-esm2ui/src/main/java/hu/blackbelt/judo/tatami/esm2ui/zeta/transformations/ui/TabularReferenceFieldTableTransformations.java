@@ -58,6 +58,7 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExten
 import hu.blackbelt.judo.zeta.annotation.Extends;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
+import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
@@ -307,6 +308,318 @@ public class TabularReferenceFieldTableTransformations {
             return false;
         }
         return true;
+    }
+
+    // ==================== Lazy ActionDefinition Rules ====================
+    // These rules create ActionDefinitions that can be shared between Buttons and Actions
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION,
+        description = "Create FilterActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, FilterActionDefinition> tabularReferenceTableFilterActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating FilterActionDefinition for {}", source.getName());
+
+            FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableFilterActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableFilterActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION,
+        description = "Create RefreshActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, RefreshActionDefinition> tabularReferenceTableRefreshActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating RefreshActionDefinition for {}", source.getName());
+
+            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRefreshActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableRefreshActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION,
+        description = "Create ExportActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, ExportActionDefinition> tabularReferenceTableExportActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating ExportActionDefinition for {}", source.getName());
+
+            ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableExportActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableExportActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION,
+        description = "Create OpenCreateFormActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition> tabularReferenceTableOpenCreateFormActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating OpenCreateFormActionDefinition for {}", source.getName());
+
+            hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition target =
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableCreateOpenActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableOpenCreateFormActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION,
+        description = "Create InlineCreateRowActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, InlineCreateRowActionDefinition> tabularReferenceTableInlineCreateRowActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating InlineCreateRowActionDefinition for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            InlineCreateRowActionDefinition target = ctx.createTarget(InlineCreateRowActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableInlineCreateRowActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
+            target.setIsContainedRelationAction(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableInlineCreateRowActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION,
+        description = "Create OpenAddSelectorActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, OpenAddSelectorActionDefinition> tabularReferenceTableOpenAddSelectorActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating OpenAddSelectorActionDefinition for {}", source.getName());
+
+            OpenAddSelectorActionDefinition target = ctx.createTarget(OpenAddSelectorActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableOpenAddSelectorActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION,
+        description = "Create ClearActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, ClearActionDefinition> tabularReferenceTableClearActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating ClearActionDefinition for {}", source.getName());
+
+            ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableClearActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
+            target.setIsContainedRelationAction(true);
+
+            LOG.debug("TabularReferenceTableClearActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION,
+        description = "Create BulkRemoveActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, BulkRemoveActionDefinition> tabularReferenceTableBulkRemoveActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating BulkRemoveActionDefinition for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkRemoveActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
+            target.setIsContainedRelationAction(true);
+            target.setIsBulk(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableBulkRemoveActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION,
+        description = "Create BulkDeleteActionDefinition for TabularReferenceField table"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, BulkDeleteActionDefinition> tabularReferenceTableBulkDeleteActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating BulkDeleteActionDefinition for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkDeleteActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
+            target.setIsContainedRelationAction(true);
+            target.setIsBulk(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableBulkDeleteActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION,
+        description = "Create OpenPageActionDefinition for TabularReferenceField table row view"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceTableRowViewActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating OpenPageActionDefinition (row view) for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowViewActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::View");
+            target.setIsContainedRelationAction(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableRowViewActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION,
+        description = "Create RemoveActionDefinition for TabularReferenceField table row"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, RemoveActionDefinition> tabularReferenceTableRowRemoveActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating RemoveActionDefinition for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowRemoveActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
+            target.setIsContainedRelationAction(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableRowRemoveActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION,
+        description = "Create RowDeleteActionDefinition for TabularReferenceField table row"
+    )
+    @Lazy
+    @Guard(method = "isTableType")
+    public TransformFunction<TabularReferenceField, RowDeleteActionDefinition> tabularReferenceTableRowDeleteActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            LOG.debug("LAZY RULE: Creating RowDeleteActionDefinition for {}", source.getName());
+
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
+
+            RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
+            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowDeleteActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
+            target.setIsContainedRelationAction(true);
+
+            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                TransferObjectType tot = (TransferObjectType) relation.getTarget();
+                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                target.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceTableRowDeleteActionDefinition: {}", target.getName());
+            return target;
+        };
     }
 
     // ==================== Icon Creation ====================
@@ -564,10 +877,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        FilterActionDefinition actionDef = ctx.createTarget(FilterActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableFilterActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
-        actionDef.setIsContainedRelationAction(true);
+        // Use lazy rule to get/create ActionDefinition
+        FilterActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableFilterButton: {}", button.getName());
@@ -590,10 +901,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRefreshActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
-        actionDef.setIsContainedRelationAction(true);
+        // Use lazy rule to get/create ActionDefinition
+        RefreshActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableRefreshButton: {}", button.getName());
@@ -616,10 +925,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        ExportActionDefinition actionDef = ctx.createTarget(ExportActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableExportActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
-        actionDef.setIsContainedRelationAction(true);
+        // Use lazy rule to get/create ActionDefinition
+        ExportActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableExportButton: {}", button.getName());
@@ -642,11 +949,9 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
+        // Use lazy rule to get/create ActionDefinition
         hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef =
-            ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableCreateOpenActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
-        actionDef.setIsContainedRelationAction(true);
+            ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableCreateButton: {}", button.getName());
@@ -669,15 +974,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        InlineCreateRowActionDefinition actionDef = ctx.createTarget(InlineCreateRowActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableInlineCreateRowActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableInlineCreateButton: {}", button.getName());
@@ -700,10 +998,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        OpenAddSelectorActionDefinition actionDef = ctx.createTarget(OpenAddSelectorActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableAddSelectorOpenPageActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
-        actionDef.setIsContainedRelationAction(true);
+        // Use lazy rule to get/create ActionDefinition
+        OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableAddSelectorOpenButton: {}", button.getName());
@@ -726,10 +1022,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        ClearActionDefinition actionDef = ctx.createTarget(ClearActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableClearActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
-        actionDef.setIsContainedRelationAction(true);
+        // Use lazy rule to get/create ActionDefinition
+        ClearActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableClearButton: {}", button.getName());
@@ -752,16 +1046,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        BulkRemoveActionDefinition actionDef = ctx.createTarget(BulkRemoveActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkRemoveActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
-        actionDef.setIsContainedRelationAction(true);
-        actionDef.setIsBulk(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableBulkRemoveButton: {}", button.getName());
@@ -784,16 +1070,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        BulkDeleteActionDefinition actionDef = ctx.createTarget(BulkDeleteActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableBulkDeleteActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
-        actionDef.setIsContainedRelationAction(true);
-        actionDef.setIsBulk(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableBulkDeleteButton: {}", button.getName());
@@ -816,15 +1094,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowViewActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableRowViewButton: {}", button.getName());
@@ -847,15 +1118,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        RemoveActionDefinition actionDef = ctx.createTarget(RemoveActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowRemoveActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        RemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableRowRemoveButton: {}", button.getName());
@@ -878,15 +1142,8 @@ public class TabularReferenceFieldTableTransformations {
         icon.setName(source.getName() + "::Icon");
         button.setIcon(icon);
 
-        RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowDeleteActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // Use lazy rule to get/create ActionDefinition
+        RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION);
         button.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableRowDeleteButton: {}", button.getName());

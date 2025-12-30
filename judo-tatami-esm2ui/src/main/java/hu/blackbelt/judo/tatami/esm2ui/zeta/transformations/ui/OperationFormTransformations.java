@@ -134,12 +134,13 @@ public class OperationFormTransformations {
             }
             // sourceId is set via the id naming convention
 
-            // Set icon
-            try {
-                Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormVisualElementIcon", null);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormVisualElementIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
-            } catch (Exception e) {
-                LOG.debug("Could not find icon for: {}", source.getName());
             }
 
             // Add to appropriate container
@@ -338,11 +339,13 @@ public class OperationFormTransformations {
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormCallButton");
 
-            try {
-                Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormCallButtonIcon", null);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormCallButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
-            } catch (Exception e) {
-                LOG.debug("Could not find icon for call button: {}", EsmVisualElementExtensions.fqName(source));
             }
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormCallButton");
@@ -400,7 +403,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormCallAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormCallAction");

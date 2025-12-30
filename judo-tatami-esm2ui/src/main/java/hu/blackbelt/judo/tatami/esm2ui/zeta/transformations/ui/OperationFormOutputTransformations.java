@@ -19,6 +19,7 @@ import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.OperationForm;
+import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.Action;
@@ -31,7 +32,10 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationParameterType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmContainerExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDialogSizeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
@@ -45,6 +49,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -319,7 +325,21 @@ public class OperationFormOutputTransformations {
                 // TODO: OperationForm call actions from targetView.getAllOperationForms()
                 // This requires complex discriminated lookup and action configuration
 
-                // TODO: TabularReferenceField actions (calculateActions, calculateReferencedRelationTableAndRowActions)
+                // Add tabular reference field actions
+                // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, false))
+                if (outputView != null) {
+                    for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(outputView)) {
+                        if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
+                            List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
+                                    tabularReferenceField, outputParamType, actorType, id, esmUtils, false, ctx);
+                            target.getActions().addAll(tabularActions);
+                            // Add row/table operation call actions
+                            List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
+                                    tabularReferenceField, outputParamType, actorType, id, ctx);
+                            target.getActions().addAll(rowTableActions);
+                        }
+                    }
+                }
             }
 
             LOG.debug("OperationOutputPageDefinition: {}", target.getName());
@@ -745,7 +765,8 @@ public class OperationFormOutputTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.create(Action.class);
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputRefreshAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Refresh");
+        // fqName(source) already includes the operation name (e.g., ::getRackForRowAction), so don't add op.getName() again
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
         if (outputParamType != null) {
             action.setOwnerDataElement(outputParamType);
         }
@@ -753,7 +774,7 @@ public class OperationFormOutputTransformations {
         // Use ctx.createTarget() to properly register ActionDefinition in target model
         hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RefreshActionDefinition.class);
         IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputRefreshActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Refresh");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
         action.setActionDefinition(actionDef);
 
         LOG.debug("OperationFormOutputRefreshAction: {}", action.getName());
@@ -765,7 +786,8 @@ public class OperationFormOutputTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.create(Action.class);
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputCancelAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Cancel");
+        // fqName(source) already includes the operation name
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
         if (outputParamType != null) {
             action.setOwnerDataElement(outputParamType);
         }
@@ -773,7 +795,7 @@ public class OperationFormOutputTransformations {
         // Use ctx.createTarget() to properly register ActionDefinition in target model
         hu.blackbelt.judo.meta.ui.CancelActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.CancelActionDefinition.class);
         IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputCancelActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Cancel");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
         action.setActionDefinition(actionDef);
 
         LOG.debug("OperationFormOutputCancelAction: {}", action.getName());
@@ -785,7 +807,8 @@ public class OperationFormOutputTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.create(Action.class);
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputUpdateAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Update");
+        // fqName(source) already includes the operation name
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
         if (outputParamType != null) {
             action.setOwnerDataElement(outputParamType);
         }
@@ -793,7 +816,7 @@ public class OperationFormOutputTransformations {
         // Use ctx.createTarget() to properly register ActionDefinition in target model
         hu.blackbelt.judo.meta.ui.UpdateActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.UpdateActionDefinition.class);
         IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputUpdateActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Update");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
         action.setActionDefinition(actionDef);
 
         LOG.debug("OperationFormOutputUpdateAction: {}", action.getName());
@@ -805,7 +828,8 @@ public class OperationFormOutputTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.create(Action.class);
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputDeleteAction");
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Delete");
+        // fqName(source) already includes the operation name
+        action.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
         if (outputParamType != null) {
             action.setOwnerDataElement(outputParamType);
         }
@@ -813,7 +837,7 @@ public class OperationFormOutputTransformations {
         // Use ctx.createTarget() to properly register ActionDefinition in target model
         hu.blackbelt.judo.meta.ui.DeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.DeleteActionDefinition.class);
         IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOutputDeleteActionDefinition");
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::" + op.getName() + "::Delete");
+        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
         action.setActionDefinition(actionDef);
 
         LOG.debug("OperationFormOutputDeleteAction: {}", action.getName());

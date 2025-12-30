@@ -142,8 +142,7 @@ public class TransferObjectFormTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
-    @Greedy
-    @Guard(method = "formGuard")
+    // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, BackActionDefinition> transferObjectFormBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -166,7 +165,6 @@ public class TransferObjectFormTransformations {
         targetTypes = CreateActionDefinition.class
     )
     @Lazy
-    @Greedy
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, CreateActionDefinition> transferObjectFormCreateActionDefinition() {
         return (source, ctx) -> {
@@ -189,7 +187,6 @@ public class TransferObjectFormTransformations {
         description = "Transform TransferObjectForm to GetTemplateActionDefinition",
         targetTypes = GetTemplateActionDefinition.class
     )
-    @Lazy
     @Greedy
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, GetTemplateActionDefinition> transferObjectFormGetTemplateActionDefinition() {
@@ -261,7 +258,6 @@ public class TransferObjectFormTransformations {
         targetTypes = Flex.class
     )
     @Lazy
-    @Greedy
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, Flex> transferObjectFormVisualElement() {
         return (source, ctx) -> {
@@ -373,7 +369,7 @@ public class TransferObjectFormTransformations {
 
     private Button createBackButton(TransferObjectForm source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackButton");
         button.setName(fqName(source) + "::Back");
         button.setLabel("Back");
@@ -385,18 +381,19 @@ public class TransferObjectFormTransformations {
         IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackButtonIcon");
         button.setIcon(icon);
 
-        // Set action definition - create inline
-        BackActionDefinition actionDef = ctx.create(BackActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackButtonActionDef");
-        actionDef.setName(fqName(source) + "::Back");
-        button.setActionDefinition(actionDef);
+        // Set action definition - use equivalentDiscriminated to get the lazy rule result
+        BackActionDefinition actionDef = ctx.equivalentDiscriminated(source,
+            BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
+        if (actionDef != null) {
+            button.setActionDefinition(actionDef);
+        }
 
         return button;
     }
 
     private Button createCreateButton(TransferObjectForm source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateButton");
         button.setName(fqName(source) + "::Create");
         button.setLabel("Create");
@@ -408,11 +405,12 @@ public class TransferObjectFormTransformations {
         IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateButtonIcon");
         button.setIcon(icon);
 
-        // Set action definition - create inline
-        CreateActionDefinition actionDef = ctx.create(CreateActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateButtonActionDef");
-        actionDef.setName(fqName(source) + "::Create");
-        button.setActionDefinition(actionDef);
+        // Set action definition - use equivalentDiscriminated to get the lazy rule result
+        CreateActionDefinition actionDef = ctx.equivalentDiscriminated(source,
+            CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
+        if (actionDef != null) {
+            button.setActionDefinition(actionDef);
+        }
 
         return button;
     }
@@ -498,7 +496,7 @@ public class TransferObjectFormTransformations {
     private Button createOperationFormCallButton(OperationForm operationForm, String buttonGroupId,
             String discriminatorId, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.create(Button.class);
+        Button button = ctx.createTarget(Button.class);
         IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallButton");
         button.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallButton");
         button.setLabel("Submit");

@@ -28,6 +28,8 @@ import hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.ButtonGroup;
 import hu.blackbelt.judo.meta.ui.CallOperationActionDefinition;
+import hu.blackbelt.judo.meta.ui.CreateActionDefinition;
+import hu.blackbelt.judo.meta.ui.DeleteActionDefinition;
 import hu.blackbelt.judo.meta.ui.CheckboxSelection;
 import hu.blackbelt.judo.meta.ui.Column;
 import hu.blackbelt.judo.meta.ui.ExportActionDefinition;
@@ -63,6 +65,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS_TABLE;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION;
 
 /**
  * Transformation rules for ESM Access (table) to UI PageDefinition.
@@ -282,6 +292,8 @@ public class AccessTableTransformations {
         ClassType classType = ctx.equivalent(targetType, ClassType.class);
         ButtonGroup tableButtonGroup = createTableButtonGroup(esmTable, actorType, classType, ctx);
         container.getActionButtonGroups().add(tableButtonGroup);
+        // Also set on table itself - ETL: t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup")
+        table.setTableActionButtonGroup(tableButtonGroup);
 
         // Create row button group with row operation buttons
         ButtonGroup rowButtonGroup = createRowButtonGroup(esmTable, actorType, classType, ctx);
@@ -564,11 +576,12 @@ public class AccessTableTransformations {
             String tableDiscriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(targetType.getTable()) + ")/TransferObjectTable";
             ClassType targetClassType = ctx.equivalent(targetType, ClassType.class);
 
-            for (hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation : targetType.getTable().getRowOperations()) {
+            hu.blackbelt.judo.meta.esm.ui.TransferObjectTable table = targetType.getTable();
+            for (hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation : table.getRowOperations()) {
                 hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = rowOperation.getOperationForm();
                 if (operationForm == null) continue;
 
-                Action rowCallAction = createRowCallOperationAction(rowOperation, operationForm,
+                Action rowCallAction = createRowCallOperationAction(rowOperation, operationForm, table,
                         actorType, discriminator, tableDiscriminatorId, targetClassType, dataElement, ctx);
                 if (rowCallAction != null && !target.getActions().contains(rowCallAction)) {
                     target.getActions().add(rowCallAction);
@@ -609,120 +622,160 @@ public class AccessTableTransformations {
 
     private Action createBackAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBackAction");
         action.setName(EsmAccessExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement(dataElement);
 
-        BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBackActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Back");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get BackActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            BackActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                BackActionDefinition.class, TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createOpenFormAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableOpenFormAction");
-        action.setName(EsmAccessExtensions.fqName(source) + "::OpenForm");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Create::Open");
         action.setOwnerDataElement(dataElement);
 
-        OpenFormActionDefinition actionDef = ctx.createTarget(OpenFormActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableOpenFormActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::OpenForm");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get CreateActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            CreateActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                CreateActionDefinition.class, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createRefreshAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableRefreshAction");
-        action.setName(EsmAccessExtensions.fqName(source) + "::Refresh");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Table::Refresh");
         action.setOwnerDataElement(dataElement);
 
-        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableRefreshActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Refresh");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get RefreshActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            RefreshActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                RefreshActionDefinition.class, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createFilterAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableFilterAction");
-        action.setName(EsmAccessExtensions.fqName(source) + "::Filter");
+        action.setName(EsmAccessExtensions.fqName(source) + "::Table::Filter");
         action.setOwnerDataElement(dataElement);
 
-        FilterActionDefinition actionDef = ctx.createTarget(FilterActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableFilterActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Filter");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get FilterActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            FilterActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                FilterActionDefinition.class, TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createExportAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableExportAction");
         action.setName(EsmAccessExtensions.fqName(source) + "::Export");
         action.setOwnerDataElement(dataElement);
 
-        ExportActionDefinition actionDef = ctx.createTarget(ExportActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableExportActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::Export");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get ExportActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            ExportActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                ExportActionDefinition.class, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createOpenPageAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableOpenPageAction");
         action.setName(EsmAccessExtensions.fqName(source) + "::View");
         action.setOwnerDataElement(dataElement);
 
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableOpenPageActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::View");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get OpenPageActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            OpenPageActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                OpenPageActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createRowDeleteAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableRowDeleteAction");
         action.setName(EsmAccessExtensions.fqName(source) + "::RowDelete");
         action.setOwnerDataElement(dataElement);
 
-        RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableRowDeleteActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::RowDelete");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get RowDeleteActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            RowDeleteActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                RowDeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
 
     private Action createBulkDeleteAction(Access source, ActorType actorType, String discriminator,
             RelationType dataElement, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         IdExtensions.setId(action, discriminator + "/AccessTableBulkDeleteAction");
         action.setName(EsmAccessExtensions.fqName(source) + "::BulkDelete");
         action.setOwnerDataElement(dataElement);
 
-        BulkDeleteActionDefinition actionDef = ctx.createTarget(BulkDeleteActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTableBulkDeleteActionDefinition");
-        actionDef.setName(EsmAccessExtensions.fqName(source) + "::BulkDelete");
-        action.setActionDefinition(actionDef);
+        // Use equivalentDiscriminated to get BulkDeleteActionDefinition from target's Table
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            BulkDeleteActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                BulkDeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -731,7 +784,7 @@ public class AccessTableTransformations {
             hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
             String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         String operationFormName = operationForm.getName();
         IdExtensions.setId(action, discriminator + "/BulkCallAction/" + operationFormName);
         action.setName(operationFormName + "::BulkCall");
@@ -761,7 +814,7 @@ public class AccessTableTransformations {
             hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
             String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         String operationFormName = operationForm.getName();
         IdExtensions.setId(action, discriminator + "/TableCallAction/" + operationFormName);
         action.setName(operationFormName + "::TableCall");
@@ -787,13 +840,15 @@ public class AccessTableTransformations {
     }
 
     private Action createRowCallOperationAction(hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation,
-            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, ActorType actorType, String discriminator,
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm, hu.blackbelt.judo.meta.esm.ui.TransferObjectTable table,
+            ActorType actorType, String discriminator,
             String tableDiscriminatorId, ClassType targetClassType, RelationType ownerDataElement,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
+        Action action = ctx.createTarget(Action.class);
         String operationFormName = operationForm.getName();
         IdExtensions.setId(action, discriminator + "/RowCallAction/" + operationFormName);
-        action.setName(operationFormName + "::RowCall");
+        // Use table's fqName as prefix for action name to match ETL format
+        action.setName(EsmVisualElementExtensions.fqName(table) + "::" + operationFormName + "::OperationFormTableRowCallAction");
         action.setOwnerDataElement(ownerDataElement);
 
         // Get operation info

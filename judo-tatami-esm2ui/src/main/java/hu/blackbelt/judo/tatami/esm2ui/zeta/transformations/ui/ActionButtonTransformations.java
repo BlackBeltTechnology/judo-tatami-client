@@ -71,6 +71,7 @@ public class ActionButtonTransformations {
             CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonSubmitActionDefinition");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Submit");
             target.setActionName("SUBMIT");
 
             LOG.debug("ActionButtonSubmitActionDefinition: {}", target.getName());

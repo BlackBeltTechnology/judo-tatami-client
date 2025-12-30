@@ -304,7 +304,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorBackAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
@@ -419,15 +419,13 @@ public class OperationFormCallOperationSelectorTransformations {
             target.setLabel("Submit");
             target.setButtonStyle("contained");
 
-            // Set icon
-            try {
-                Icon icon = ctx.equivalentDiscriminated(source, Icon.class,
-                    "OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon", null);
-                if (icon != null) {
-                    target.setIcon(icon);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find button icon equivalent");
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
             }
 
             // Set action definition - use ctx.equivalent since both rules have same guard
@@ -494,7 +492,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorTableRangeAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
@@ -548,7 +546,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorTableFilterAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
@@ -605,12 +603,8 @@ public class OperationFormCallOperationSelectorTransformations {
         Operation op = getOperationMember(source);
         String opName = op != null ? op.getName() : "null";
 
-        // Exclude TableOperation contexts - those have their own separate rules in OperationFormTableRowTransformations
-        // This matches ETL guard: not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.TableOperation) {
-            LOG.info("hasMappedInputSelector: {} op={} - excluded (TableOperation context)", EsmVisualElementExtensions.fqName(source), opName);
-            return false;
-        }
+        // Note: ETL does NOT exclude TableOperation contexts - they use the same rules
+        // The PageDefinition is shared between table operations and regular operations
 
         // Check transfer object type
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
@@ -836,7 +830,7 @@ public class OperationFormCallOperationSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton";
 
-        Button target = ctx.create(Button.class);
+        Button target = ctx.createTarget(Button.class);
 
         IdExtensions.setId(target, baseId);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");

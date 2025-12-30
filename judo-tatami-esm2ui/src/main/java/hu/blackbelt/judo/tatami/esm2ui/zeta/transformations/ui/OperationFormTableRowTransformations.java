@@ -110,9 +110,14 @@ public class OperationFormTableRowTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Set icon
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormTableRowCallOperationButtonIcon", null);
-            target.setIcon(icon);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallOperationButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
 
             if (source.getTooltipText() != null && !source.getTooltipText().isEmpty()) {
                 target.setTooltipText(source.getTooltipText());
@@ -318,9 +323,14 @@ public class OperationFormTableRowTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Set icon
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormTableRowCallButtonIcon", null);
-            target.setIcon(icon);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
 
             // Set data element (operation type)
             Operation op = getOperationMember(source);
@@ -363,12 +373,13 @@ public class OperationFormTableRowTransformations {
         description = "Transform ESM OperationForm to UI Action for table row call"
     )
     @Lazy
-    @Guard(method = "isRowOperation")
+    @Greedy
     public TransformFunction<OperationForm, Action> tableRowCallAction() {
         return (source, ctx) -> {
+            LOG.info("OperationFormTableRowCallAction ENTERED for: {}", source.getName());
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallAction");

@@ -100,22 +100,37 @@ public class EsmVisualElementExtensions {
     /**
      * Get the fully qualified name of a visual element.
      * This recursively includes parent names, whether the parent is a VisualElement
-     * or a TransferObjectType (e.g., EntityType).
+     * or a TransferObjectType (e.g., EntityType). When the container is a TransferObjectType,
+     * we use namespaceElementFqName() to include the full package hierarchy.
+     *
+     * Special case: TableOperation returns just the container's fqName (skipping itself)
+     * to match ETL behavior where TableOperation.fqName() returns eContainer.fqName().
      *
      * @param self the visual element
-     * @return the fully qualified name
+     * @return the fully qualified name (e.g., "services::package::Class::Form::field")
      */
     @Cached
     public static String fqName(VisualElement self) {
+        // Special case: TableOperation returns just the container's fqName (skipping itself)
+        // This matches ETL: operation ESM!esm::ui::TableOperation fqName() { return self.eContainer.fqName(); }
+        if (self instanceof TableOperation) {
+            EObject container = self.eContainer();
+            if (container instanceof VisualElement) {
+                return fqName((VisualElement) container);
+            }
+            return "";
+        }
+
         String fqName = self.getName();
         EObject container = self.eContainer();
         if (container instanceof VisualElement) {
             fqName = fqName((VisualElement) container) + "::" + self.getName();
         } else if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
             // For views/forms/tables contained by TransferObjectType (EntityType, etc.)
+            // Use namespaceElementFqName to get full package path like ETL does
             hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
                 (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) container;
-            fqName = tot.getName() + "::" + self.getName();
+            fqName = EsmNamespaceExtensions.namespaceElementFqName(tot) + "::" + self.getName();
         }
         return fqName;
     }

@@ -22,6 +22,7 @@ import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.NavigationController;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmNamespaceExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
@@ -79,7 +80,7 @@ public class NavigationTransformations {
                             "OperationFormCallAction", null);
                         if (action == null) {
                             // Create Action inline if not found
-                            action = UiFactory.eINSTANCE.createAction();
+                            action = ctx.createTarget(Action.class);
                             IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction");
                             action.setName(operationForm.getName() + "::OperationFormCallAction");
 
@@ -134,12 +135,6 @@ public class NavigationTransformations {
     // ==================== Helper Methods ====================
 
     private String fqName(NamespaceElement element) {
-        StringBuilder fqName = new StringBuilder(element.getName());
-        EObject container = element.eContainer();
-        while (container instanceof Package) {
-            fqName.insert(0, ((Package) container).getName() + "::");
-            container = container.eContainer();
-        }
-        return fqName.toString();
+        return EsmNamespaceExtensions.namespaceElementFqName(element);
     }
 }

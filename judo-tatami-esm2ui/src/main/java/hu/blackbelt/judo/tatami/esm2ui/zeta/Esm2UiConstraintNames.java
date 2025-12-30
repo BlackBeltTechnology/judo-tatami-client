@@ -213,6 +213,21 @@ public final class Esm2UiConstraintNames {
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR = "TabularReferenceFieldLinkSetSelector";
     public static final String TABULAR_REFERENCE_FIELD_TABLE = "TabularReferenceFieldTable";
     public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR = "TabularReferenceFieldTableAddSelector";
+
+    // TabularReferenceFieldTable ActionDefinition rules (lazy)
+    public static final String TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION = "TabularReferenceTableFilterActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION = "TabularReferenceTableRefreshActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION = "TabularReferenceTableExportActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION = "TabularReferenceTableOpenCreateFormActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION = "TabularReferenceTableInlineCreateRowActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION = "TabularReferenceTableOpenAddSelectorActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION = "TabularReferenceTableClearActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION = "TabularReferenceTableBulkRemoveActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION = "TabularReferenceTableBulkDeleteActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION = "TabularReferenceTableRowViewActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION = "TabularReferenceTableRowRemoveActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION = "TabularReferenceTableRowDeleteActionDefinition";
+
     public static final String TEXT_FIELD = "TextField";
     public static final String VISUAL_ELEMENT = "VisualElement";
     public static final String ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION = "AbstractVisualElementActionDefinition";
@@ -237,8 +252,15 @@ public final class Esm2UiConstraintNames {
     public static final String TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION = "TransferObjectTableCreateOpenActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION = "TransferObjectTableRowViewActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION = "TransferObjectTableRowDeleteActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION = "TransferObjectTableRowRemoveActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION = "TransferObjectTableBulkDeleteActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION = "TransferObjectTableBulkRemoveActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION = "TransferObjectTableExportActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION = "TransferObjectTableSetSelectorSetActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION = "TransferObjectTableAddSelectorAddActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION = "TransferObjectTableClearActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION = "TransferObjectTableInlineCreateRowActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "TransferObjectTableAddSelectorOpenPageActionDefinition";
     public static final String TRANSFER_OBJECT_VIEW = "TransferObjectView";
     public static final String TRANSFER_OBJECT_VIEW_PAGE_CONTAINER = "TransferObjectViewPageContainer";
     public static final String TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT = "TransferObjectViewVisualElement";

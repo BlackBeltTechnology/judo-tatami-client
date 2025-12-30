@@ -221,9 +221,14 @@ public class OperationFormTableBulkOperationCallTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Set icon
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormTableBulkCallButtonIcon", null);
-            target.setIcon(icon);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableBulkCallButtonIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
 
             // Set data element (operation type)
             Operation op = getOperationMember(source);
@@ -267,12 +272,12 @@ public class OperationFormTableBulkOperationCallTransformations {
         description = "Transform ESM OperationForm to UI Action for bulk call"
     )
     @Lazy
-    @Guard(method = "isBulkOperation")
+    @Greedy
     public TransformFunction<OperationForm, Action> bulkCallAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableBulkCallAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableBulkCallAction");

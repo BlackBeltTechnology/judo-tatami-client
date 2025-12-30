@@ -36,6 +36,10 @@ import org.junit.jupiter.api.condition.EnabledIf;
 import java.io.File;
 import java.io.FileInputStream;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
@@ -146,6 +150,14 @@ public class RackInspectBenchmarkTest {
         System.out.println("ETL output elements:  " + etlElements);
         System.out.println("ZETA output elements: " + zetaElements);
 
+        // Count by type and print comparison
+        Map<String, Long> etlCounts = countElementsByType(etlModel);
+        Map<String, Long> zetaCounts = countElementsByType(zetaModel);
+        printElementTypeComparison(etlCounts, zetaCounts);
+
+        // Print detailed Action comparison
+        printActionComparison(etlModel, zetaModel);
+
         // Compare models
         System.out.println("\n========================================");
         System.out.println("MODEL COMPARISON");
@@ -232,5 +244,189 @@ public class RackInspectBenchmarkTest {
             count++;
         }
         return count;
+    }
+
+    private Map<String, Long> countElementsByType(UiModel model) {
+        Map<String, Long> counts = new HashMap<>();
+        var iterator = model.getResourceSet().getAllContents();
+        while (iterator.hasNext()) {
+            var element = iterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                String typeName = ((org.eclipse.emf.ecore.EObject) element).eClass().getName();
+                counts.merge(typeName, 1L, Long::sum);
+            }
+        }
+        return counts;
+    }
+
+    private void printElementTypeComparison(Map<String, Long> etlCounts, Map<String, Long> zetaCounts) {
+        System.out.println("\n========================================");
+        System.out.println("ELEMENT TYPE BREAKDOWN");
+        System.out.println("========================================");
+        System.out.println(String.format("%-45s %8s %8s %8s", "Type", "ETL", "ZETA", "Diff"));
+        System.out.println("-".repeat(75));
+
+        // Collect all types
+        var allTypes = new java.util.TreeSet<String>();
+        allTypes.addAll(etlCounts.keySet());
+        allTypes.addAll(zetaCounts.keySet());
+
+        // Sort by difference (largest missing first)
+        var sortedByDiff = allTypes.stream()
+            .map(type -> {
+                long etl = etlCounts.getOrDefault(type, 0L);
+                long zeta = zetaCounts.getOrDefault(type, 0L);
+                return new Object[] { type, etl, zeta, etl - zeta };
+            })
+            .sorted((a, b) -> Long.compare(Math.abs((Long) b[3]), Math.abs((Long) a[3])))
+            .collect(Collectors.toList());
+
+        long totalDiff = 0;
+        for (var entry : sortedByDiff) {
+            String type = (String) entry[0];
+            long etl = (Long) entry[1];
+            long zeta = (Long) entry[2];
+            long diff = (Long) entry[3];
+            totalDiff += diff;
+
+            String diffStr = diff == 0 ? "=" : (diff > 0 ? "-" + diff : "+" + (-diff));
+            if (diff != 0) {
+                System.out.println(String.format("%-45s %8d %8d %8s", type, etl, zeta, diffStr));
+            }
+        }
+
+        System.out.println("-".repeat(75));
+        System.out.println(String.format("%-45s %8d %8d %8s", "TOTAL",
+            etlCounts.values().stream().mapToLong(Long::longValue).sum(),
+            zetaCounts.values().stream().mapToLong(Long::longValue).sum(),
+            totalDiff > 0 ? "-" + totalDiff : "+" + (-totalDiff)));
+
+        // Print types with differences only
+        System.out.println("\n========================================");
+        System.out.println("MISSING ELEMENTS SUMMARY (ZETA missing)");
+        System.out.println("========================================");
+        sortedByDiff.stream()
+            .filter(e -> (Long) e[3] > 0)
+            .forEach(e -> {
+                String type = (String) e[0];
+                long diff = (Long) e[3];
+                System.out.println(String.format("  %s: %d missing", type, diff));
+            });
+
+        System.out.println("\n========================================");
+        System.out.println("EXTRA ELEMENTS SUMMARY (ZETA has more)");
+        System.out.println("========================================");
+        sortedByDiff.stream()
+            .filter(e -> (Long) e[3] < 0)
+            .forEach(e -> {
+                String type = (String) e[0];
+                long diff = -(Long) e[3];
+                System.out.println(String.format("  %s: %d extra", type, diff));
+            });
+    }
+
+    private void printActionComparison(UiModel etlModel, UiModel zetaModel) {
+        System.out.println("\n========================================");
+        System.out.println("ACTION COMPARISON (by name)");
+        System.out.println("========================================");
+
+        // Collect all Action names from both models
+        java.util.Set<String> etlActionNames = new java.util.TreeSet<>();
+        java.util.Set<String> zetaActionNames = new java.util.TreeSet<>();
+
+        // Map to store Actions by name for analysis
+        java.util.Map<String, hu.blackbelt.judo.meta.ui.Action> etlActionsByName = new java.util.HashMap<>();
+        java.util.Map<String, hu.blackbelt.judo.meta.ui.Action> zetaActionsByName = new java.util.HashMap<>();
+
+        var etlIterator = etlModel.getResourceSet().getAllContents();
+        while (etlIterator.hasNext()) {
+            var element = etlIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.Action) {
+                hu.blackbelt.judo.meta.ui.Action action = (hu.blackbelt.judo.meta.ui.Action) element;
+                String name = action.getName();
+                if (name != null) {
+                    etlActionNames.add(name);
+                    etlActionsByName.put(name, action);
+                }
+            }
+        }
+
+        var zetaIterator = zetaModel.getResourceSet().getAllContents();
+        while (zetaIterator.hasNext()) {
+            var element = zetaIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.Action) {
+                hu.blackbelt.judo.meta.ui.Action action = (hu.blackbelt.judo.meta.ui.Action) element;
+                String name = action.getName();
+                if (name != null) {
+                    zetaActionNames.add(name);
+                    zetaActionsByName.put(name, action);
+                }
+            }
+        }
+
+        // Find Actions in ETL but not in ZETA (missing)
+        java.util.Set<String> missingInZeta = new java.util.TreeSet<>(etlActionNames);
+        missingInZeta.removeAll(zetaActionNames);
+
+        // Find Actions in ZETA but not in ETL (extra)
+        java.util.Set<String> extraInZeta = new java.util.TreeSet<>(zetaActionNames);
+        extraInZeta.removeAll(etlActionNames);
+
+        System.out.println("\nETL Actions: " + etlActionNames.size());
+        System.out.println("ZETA Actions: " + zetaActionNames.size());
+        System.out.println("Missing in ZETA: " + missingInZeta.size());
+        System.out.println("Extra in ZETA: " + extraInZeta.size());
+
+        // Group missing actions by pattern
+        java.util.Map<String, java.util.List<String>> missingByPattern = new java.util.HashMap<>();
+        for (String name : missingInZeta) {
+            String pattern = extractActionPattern(name);
+            missingByPattern.computeIfAbsent(pattern, k -> new java.util.ArrayList<>()).add(name);
+        }
+
+        System.out.println("\n--- MISSING ACTIONS BY PATTERN ---");
+        missingByPattern.entrySet().stream()
+            .sorted((a, b) -> Integer.compare(b.getValue().size(), a.getValue().size()))
+            .limit(30)
+            .forEach(entry -> {
+                System.out.println(String.format("  %s: %d missing", entry.getKey(), entry.getValue().size()));
+                // Print first 3 examples
+                entry.getValue().stream().limit(3).forEach(name ->
+                    System.out.println("    - " + name));
+                if (entry.getValue().size() > 3) {
+                    System.out.println("    ... and " + (entry.getValue().size() - 3) + " more");
+                }
+            });
+
+        // Group extra actions by pattern
+        java.util.Map<String, java.util.List<String>> extraByPattern = new java.util.HashMap<>();
+        for (String name : extraInZeta) {
+            String pattern = extractActionPattern(name);
+            extraByPattern.computeIfAbsent(pattern, k -> new java.util.ArrayList<>()).add(name);
+        }
+
+        System.out.println("\n--- EXTRA ACTIONS BY PATTERN ---");
+        extraByPattern.entrySet().stream()
+            .sorted((a, b) -> Integer.compare(b.getValue().size(), a.getValue().size()))
+            .limit(30)
+            .forEach(entry -> {
+                System.out.println(String.format("  %s: %d extra", entry.getKey(), entry.getValue().size()));
+                // Print first 3 examples
+                entry.getValue().stream().limit(3).forEach(name ->
+                    System.out.println("    - " + name));
+                if (entry.getValue().size() > 3) {
+                    System.out.println("    ... and " + (entry.getValue().size() - 3) + " more");
+                }
+            });
+    }
+
+    private String extractActionPattern(String actionName) {
+        if (actionName == null) return "null";
+        // Extract the last part after ::
+        int lastSeparator = actionName.lastIndexOf("::");
+        if (lastSeparator >= 0) {
+            return actionName.substring(lastSeparator + 2);
+        }
+        return actionName;
     }
 }

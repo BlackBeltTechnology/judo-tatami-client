@@ -18,6 +18,7 @@ import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.Icon;
+import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiActionDefinitionExtensions;
@@ -154,12 +155,14 @@ public class VisualElementTransformations {
             hu.blackbelt.judo.meta.ui.VisualElement target =
                 ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class);
 
-            // Set icon via discriminated equivalent lookup
-            try {
-                Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+            // Create icon inline if source has iconName
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                ActorType actorType = ctx.getAttribute("actorType");
+                Icon icon = UiFactory.eINSTANCE.createIcon();
+                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
-            } catch (Exception e) {
-                LOG.debug("Could not find icon for: {}", source.getName());
             }
 
             // Set label if present (hasLabel check)
