@@ -86,9 +86,10 @@ Fixed `DataFieldTransformations.isGenerated()` to properly check `EsmClassExtens
 - `EsmActorTypeExtensions.java` - Fixed `collectExposedRelations()` bug (wasn't adding results to collected set)
 
 **Next Steps**:
-- Investigate why ETL's CloneRelationType doesn't create extra RelationTypes
-- May need to check if Epsilon handles @lazy differently
-- Consider if extra RelationType creation affects downstream functionality
+- **SPECIFICATION CREATED**: See `ZETA_LAZY_GREEDY_SPECIFICATION.md` for framework-level fix
+- Implement guard rejection propagation in ZETA framework
+- Deploy new ZETA version with the fix
+- Verify RelationType count matches ETL (245)
 
 ### Task 1.3: Level 0 Verification
 
