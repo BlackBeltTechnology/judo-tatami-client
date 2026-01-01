@@ -116,11 +116,8 @@ public class AccessViewTransformations {
             }
             viewContainerMap.put(targetType.getView(), container);
 
-            // Set data element - create inline if ctx.equivalent returns null
-            RelationType dataElement = ctx.equivalent(source, RelationType.class);
-            if (dataElement == null) {
-                dataElement = createRelationType(source, actorType, ctx);
-            }
+            // Set data element - use named equivalent for Access
+            RelationType dataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setDataElement(dataElement);
 
             // Add to application pages
@@ -196,7 +193,7 @@ public class AccessViewTransformations {
             }
 
             // Add tabular reference field actions (calculateActions and calculateReferencedRelationTableAndRowActions)
-            RelationType accessDataElement = ctx.equivalent(source, RelationType.class);
+            RelationType accessDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getView())) {
                 if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
                     List<Action> tabularActions = calculateTabularReferenceFieldActions(tabularReferenceField, source, actorType, id, esmUtils, false, ctx);
@@ -230,8 +227,8 @@ public class AccessViewTransformations {
 
             target.setName(fqName(source) + "::Back");
 
-            // Set owner data element
-            RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+            // Set owner data element - use named equivalent for Access
+            RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
             // Set action definition
@@ -261,8 +258,8 @@ public class AccessViewTransformations {
 
             target.setName(fqName(source) + "::Refresh");
 
-            // Set owner data element
-            RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+            // Set owner data element - use named equivalent for Access
+            RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
             // Set action definition
@@ -292,8 +289,8 @@ public class AccessViewTransformations {
 
             target.setName(fqName(source) + "::Update");
 
-            // Set owner data element
-            RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+            // Set owner data element - use named equivalent for Access
+            RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
             // Set action definition
@@ -323,8 +320,8 @@ public class AccessViewTransformations {
 
             target.setName(fqName(source) + "::Cancel");
 
-            // Set owner data element
-            RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+            // Set owner data element - use named equivalent for Access
+            RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
             // Set action definition
@@ -354,8 +351,8 @@ public class AccessViewTransformations {
 
             target.setName(fqName(source) + "::Delete");
 
-            // Set owner data element
-            RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+            // Set owner data element - use named equivalent for Access
+            RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
             // Set action definition
@@ -430,7 +427,7 @@ public class AccessViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(fqName(source) + "::Back");
 
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline to avoid ctx.equivalent type conflicts
@@ -446,7 +443,7 @@ public class AccessViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(fqName(source) + "::Refresh");
 
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline to avoid ctx.equivalent type conflicts
@@ -462,7 +459,7 @@ public class AccessViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(fqName(source) + "::Update");
 
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline to avoid ctx.equivalent type conflicts
@@ -478,7 +475,7 @@ public class AccessViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(fqName(source) + "::Cancel");
 
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline to avoid ctx.equivalent type conflicts
@@ -494,7 +491,7 @@ public class AccessViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(fqName(source) + "::Delete");
 
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline to avoid ctx.equivalent type conflicts
@@ -546,30 +543,6 @@ public class AccessViewTransformations {
         DeleteActionDefinition actionDef = ctx.createTarget(DeleteActionDefinition.class);
         actionDef.setName(tot.getName() + "::View::Delete");
         return actionDef;
-    }
-
-    private RelationType createRelationType(Access source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        RelationType relationType = ctx.createTarget(RelationType.class);
-
-        relationType.setName(source.getName());
-        relationType.setIsCollection(source.getUpper() == -1);
-        relationType.setIsAccess(true);
-        relationType.setMemberType(hu.blackbelt.judo.meta.ui.data.MemberType.ACCESS);
-        relationType.setRelationKind(hu.blackbelt.judo.meta.ui.data.RelationKind.STATIC);
-
-        // Set target class type
-        ClassType targetClassType = ctx.equivalent(source.getTarget(), ClassType.class);
-        relationType.setTarget(targetClassType);
-
-        // Add to actor's relations
-        ClassType actorClassType = ctx.equivalent(actorType, ClassType.class);
-        if (actorClassType != null) {
-            actorClassType.getRelations().add(relationType);
-        }
-
-        LOG.debug("Created RelationType inline: {}", relationType.getName());
-        return relationType;
     }
 
     private PageContainer createPageContainer(TransferObjectType targetType, ActorType actorType,
@@ -669,11 +642,8 @@ public class AccessViewTransformations {
         String actionId = discriminator + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction";
         action.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallAction");
 
-        // Set owner data element (the access)
-        RelationType ownerDataElement = ctx.equivalent(source, RelationType.class);
-        if (ownerDataElement == null) {
-            ownerDataElement = createRelationType(source, actorType, ctx);
-        }
+        // Set owner data element (the access) - use named equivalent for Access
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
         // Set action definition
@@ -801,11 +771,8 @@ public class AccessViewTransformations {
         ClassType classType = ctx.equivalent(tot, ClassType.class);
         RelationType targetDataElement = mapRelationType(relation, classType, ctx);
 
-        // Get owner data element (the access)
-        RelationType ownerDataElement = ctx.equivalent(access, RelationType.class);
-        if (ownerDataElement == null) {
-            ownerDataElement = createRelationType(access, actorType, ctx);
-        }
+        // Get owner data element (the access) - use named equivalent for Access
+        RelationType ownerDataElement = (RelationType) ctx.equivalent(access, ACCESS);
 
         RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
 
@@ -923,9 +890,13 @@ public class AccessViewTransformations {
     private RelationType mapRelationType(ReferenceTypedElement relation, ClassType classType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (classType == null || classType.getRelations() == null) {
-            // Fallback: use ctx.equivalent to get/create RelationType (matching ETL behavior)
+            // Fallback: use named equivalent to get/create RelationType (matching ETL behavior)
             try {
-                return ctx.equivalent(relation, RelationType.class);
+                if (relation instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+                    return (RelationType) ctx.equivalent(relation, ACCESS);
+                } else {
+                    return (RelationType) ctx.equivalent(relation, RELATION_TYPE);
+                }
             } catch (Exception e) {
                 return null;
             }
@@ -936,10 +907,14 @@ public class AccessViewTransformations {
             .findFirst()
             .orElse(null);
 
-        // Fallback: use ctx.equivalent to get/create RelationType (matching ETL behavior)
+        // Fallback: use named equivalent to get/create RelationType (matching ETL behavior)
         if (found == null) {
             try {
-                found = ctx.equivalent(relation, RelationType.class);
+                if (relation instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+                    found = (RelationType) ctx.equivalent(relation, ACCESS);
+                } else {
+                    found = (RelationType) ctx.equivalent(relation, RELATION_TYPE);
+                }
             } catch (Exception e) {
                 // Ignore - may not have equivalent
             }

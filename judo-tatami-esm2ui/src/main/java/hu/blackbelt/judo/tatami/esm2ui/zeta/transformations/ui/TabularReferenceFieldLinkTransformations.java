@@ -561,28 +561,12 @@ public class TabularReferenceFieldLinkTransformations {
 
     private RelationType mapRelationType(ReferenceTypedElement source, ClassType containerClassType,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Try to get existing RelationType
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
-        if (relationType != null) {
-            return relationType;
+        // Use named equivalent based on type - no inline creation
+        if (source instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+            return (RelationType) ctx.equivalent(source, ACCESS);
+        } else {
+            return (RelationType) ctx.equivalent(source, RELATION_TYPE);
         }
-
-        // Create new RelationType inline if needed
-        relationType = ctx.createTarget(RelationType.class);
-        relationType.setName(source.getName());
-        relationType.setIsCollection(source.getUpper() == -1);
-        relationType.setIsOptional(source.getLower() == 0);
-
-        // Set target class type
-        ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
-        relationType.setTarget(targetType);
-
-        // Add to container class type
-        if (containerClassType != null) {
-            containerClassType.getRelations().add(relationType);
-        }
-
-        return relationType;
     }
 
     /**

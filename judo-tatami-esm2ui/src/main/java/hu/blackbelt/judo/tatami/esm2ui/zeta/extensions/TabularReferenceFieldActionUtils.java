@@ -290,10 +290,14 @@ public final class TabularReferenceFieldActionUtils {
         String tabularDiscriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceField";
         ClassType targetClassType = ctx.equivalent(targetTot, ClassType.class);
 
-        // Get RelationType for ownerDataElement
+        // Get RelationType for ownerDataElement - use named equivalent
         RelationType relationDataElement = null;
         try {
-            relationDataElement = ctx.equivalent(relation, RelationType.class);
+            if (relation instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+                relationDataElement = (RelationType) ctx.equivalent(relation, ACCESS);
+            } else {
+                relationDataElement = (RelationType) ctx.equivalent(relation, RELATION_TYPE);
+            }
         } catch (Exception e) {
             LOG.debug("Could not get RelationType for {}", relation.getName());
         }
@@ -460,7 +464,12 @@ public final class TabularReferenceFieldActionUtils {
     private static RelationType mapRelationType(ReferenceTypedElement relation, ClassType classType, TransformationContext ctx) {
         if (classType == null || classType.getRelations() == null) {
             try {
-                return ctx.equivalent(relation, RelationType.class);
+                // Use named equivalent based on type
+                if (relation instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+                    return (RelationType) ctx.equivalent(relation, ACCESS);
+                } else {
+                    return (RelationType) ctx.equivalent(relation, RELATION_TYPE);
+                }
             } catch (Exception e) {
                 return null;
             }
@@ -472,7 +481,12 @@ public final class TabularReferenceFieldActionUtils {
 
         if (found == null) {
             try {
-                found = ctx.equivalent(relation, RelationType.class);
+                // Use named equivalent based on type
+                if (relation instanceof hu.blackbelt.judo.meta.esm.accesspoint.Access) {
+                    found = (RelationType) ctx.equivalent(relation, ACCESS);
+                } else {
+                    found = (RelationType) ctx.equivalent(relation, RELATION_TYPE);
+                }
             } catch (Exception e) {
                 // Ignore
             }

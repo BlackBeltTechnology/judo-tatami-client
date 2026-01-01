@@ -459,8 +459,8 @@ public class OperationFormTransformations {
             // Set accessRelation from postCallAccessNavigation
             Access postCallAccess = source.getPostCallAccessNavigation();
             if (postCallAccess != null) {
-                // Get accessRelation - guard already verified it exists
-                RelationType accessRelation = ctx.equivalent(postCallAccess, RelationType.class);
+                // Get accessRelation - guard already verified it exists - use named equivalent
+                RelationType accessRelation = (RelationType) ctx.equivalent(postCallAccess, ACCESS);
                 target.setAccessRelation(accessRelation);
 
                 // Get pageDefinition - guard already verified it exists
@@ -551,7 +551,7 @@ public class OperationFormTransformations {
         }
 
         // Check if the accessRelation (RelationType) exists - required for AccessBasedNavigation
-        RelationType accessRelation = ctx.equivalent(postCallAccess, RelationType.class);
+        RelationType accessRelation = (RelationType) ctx.equivalent(postCallAccess, ACCESS);
         if (accessRelation == null) {
             return false;
         }

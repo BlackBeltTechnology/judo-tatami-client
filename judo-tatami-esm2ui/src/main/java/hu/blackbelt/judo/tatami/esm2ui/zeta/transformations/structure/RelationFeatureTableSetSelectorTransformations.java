@@ -125,8 +125,8 @@ public class RelationFeatureTableSetSelectorTransformations {
                 target.setGenerateActionsHook(true);
             }
 
-            // Set dataElement
-            RelationType relationType = ctx.equivalent(source, RelationType.class);
+            // Set dataElement - use named equivalent for RelationFeature
+            RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
             target.setDataElement(relationType);
 
             // Add to application pages
@@ -189,7 +189,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create SetActionDefinition inline
         SetActionDefinition actionDef = ctx.createTarget(SetActionDefinition.class);
@@ -204,7 +204,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create OpenCreateFormActionDefinition inline
         TransferObjectType tot = (TransferObjectType) source.getTarget();
@@ -222,7 +222,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Set actionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
@@ -239,7 +239,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Range");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -256,7 +256,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Filter");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 

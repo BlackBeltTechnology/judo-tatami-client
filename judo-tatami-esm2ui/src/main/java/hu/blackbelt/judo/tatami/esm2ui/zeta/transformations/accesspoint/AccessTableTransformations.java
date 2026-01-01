@@ -64,6 +64,7 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS_TABLE;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION;
@@ -120,8 +121,8 @@ public class AccessTableTransformations {
                 }
             }
 
-            // Set dataElement - the Access RelationType
-            RelationType dataElement = ctx.equivalent(source, RelationType.class);
+            // Set dataElement - the Access RelationType - use named equivalent
+            RelationType dataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setDataElement(dataElement);
 
             // Add to application pages and pageContainers

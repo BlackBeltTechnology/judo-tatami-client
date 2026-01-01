@@ -979,7 +979,7 @@ public class Esm2UiZetaTransformation {
                     .filter(r -> r.getName().equals(relation.getName()))
                     .findFirst().orElse(null);
             if (existing == null) {
-                existing = ctx.equivalent(relation, RelationType.class);
+                existing = (RelationType) ctx.equivalent(relation, RELATION_TYPE);
             }
             return existing;
         }

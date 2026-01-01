@@ -14,6 +14,8 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  * #L%
  */
 
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.RELATION_TYPE;
+
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
@@ -137,9 +139,9 @@ public class TabularReferenceFieldTableTransformations {
             ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
             RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
 
-            // Create and set dataElement (RelationType)
+            // Create and set dataElement (RelationType) - use named equivalent
             if (relation != null) {
-                RelationType dataElement = createRelationType(source, relation, actorType, esmUtils, ctx);
+                RelationType dataElement = (RelationType) ctx.equivalent(relation, RELATION_TYPE);
                 target.setDataElement(dataElement);
                 target.setRelationName(relation.getName());
             }
@@ -706,32 +708,6 @@ public class TabularReferenceFieldTableTransformations {
 
         LOG.debug("TabularFilter: {}", filter.getName());
         return filter;
-    }
-
-    // ==================== RelationType Creation ====================
-
-    private RelationType createRelationType(TabularReferenceField source, ReferenceTypedElement relation,
-            ActorType actorType, EsmUtils esmUtils,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        RelationType relationType = ctx.createTarget(RelationType.class);
-        relationType.setName(relation.getName());
-        relationType.setIsCollection(relation.getUpper() == -1);
-        relationType.setIsAccess(false);
-
-        // Set target class type
-        if (relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            relationType.setTarget(classType);
-        }
-
-        // Add EXPORT behaviour if export is supported
-        if (esmUtils != null && EsmReferenceTypedElementExtensions.isExportSupported(relation, esmUtils)) {
-            relationType.getBehaviours().add(hu.blackbelt.judo.meta.ui.data.RelationBehaviourType.EXPORT);
-        }
-
-        LOG.debug("TabularRelationType: {}", relationType.getName());
-        return relationType;
     }
 
     // ==================== Table Action Button Group ====================

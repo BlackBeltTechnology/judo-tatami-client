@@ -327,10 +327,10 @@ public class RelationFeatureFormTransformations {
             }
         }
 
-        // Fallback: try to get via equivalent()
+        // Fallback: try to get via named equivalent()
         // Note: If the relation is not exposed, equivalent() should return null
         // (because CloneRelationType has a guard checking for exposed relations)
         // DO NOT create RelationType inline - this would bypass guards
-        return ctx.equivalent(source, RelationType.class);
+        return (RelationType) ctx.equivalent(source, RELATION_TYPE);
     }
 }

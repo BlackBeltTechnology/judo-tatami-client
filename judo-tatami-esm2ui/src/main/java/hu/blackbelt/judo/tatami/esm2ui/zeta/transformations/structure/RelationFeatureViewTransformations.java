@@ -299,7 +299,7 @@ public class RelationFeatureViewTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
         // Set ownerDataElement to RelationFeature equivalent
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
         // Create BackActionDefinition inline
@@ -316,7 +316,7 @@ public class RelationFeatureViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
 
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
         // Create RefreshActionDefinition inline
@@ -333,7 +333,7 @@ public class RelationFeatureViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
 
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
         // Create UpdateActionDefinition inline
@@ -350,7 +350,7 @@ public class RelationFeatureViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
 
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
         // Create CancelActionDefinition inline
@@ -367,7 +367,7 @@ public class RelationFeatureViewTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
 
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
         // Create DeleteActionDefinition inline
@@ -392,11 +392,11 @@ public class RelationFeatureViewTransformations {
             }
         }
 
-        // Fallback: try to get via equivalent()
+        // Fallback: try to get via named equivalent()
         // Note: If the relation is not exposed, equivalent() should return null
         // (because CloneRelationType has a guard checking for exposed relations)
         // DO NOT create RelationType inline - this would bypass guards
-        return ctx.equivalent(source, RelationType.class);
+        return (RelationType) ctx.equivalent(source, RELATION_TYPE);
     }
 
     // ==================== Operation Form Call Action ====================

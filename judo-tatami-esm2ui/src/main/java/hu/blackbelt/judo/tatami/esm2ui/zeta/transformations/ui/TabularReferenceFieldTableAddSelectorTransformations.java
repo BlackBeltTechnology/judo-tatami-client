@@ -14,6 +14,8 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  * #L%
  */
 
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.RELATION_TYPE;
+
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
@@ -103,8 +105,8 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             String pageName = EsmVisualElementExtensions.fqName(source) + "::TableAddSelectorPage";
             target.setName(pageName);
 
-            // Set dataElement - create RelationType (required, verified above)
-            RelationType dataElement = createRelationType(source, member, actorType, ctx);
+            // Set dataElement - use named equivalent for RelationType
+            RelationType dataElement = (RelationType) ctx.equivalent(member, RELATION_TYPE);
             target.setDataElement(dataElement);
 
             // Add to application pages
@@ -308,23 +310,6 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         container.setName(targetType.getName() + "::AddSelector::Table");
         container.setType(PageContainerType.TABLE);
         return container;
-    }
-
-    private RelationType createRelationType(TabularReferenceField source, ReferenceTypedElement member,
-            ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        RelationType relationType = ctx.createTarget(RelationType.class);
-        relationType.setName(member.getName());
-        relationType.setIsCollection(member.getUpper() == -1);
-        relationType.setIsAccess(false);
-
-        // Set target class type
-        if (member.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            relationType.setTarget(classType);
-        }
-
-        return relationType;
     }
 
     private Action createTableCreateOpenAction(TabularReferenceField source, ReferenceTypedElement member,

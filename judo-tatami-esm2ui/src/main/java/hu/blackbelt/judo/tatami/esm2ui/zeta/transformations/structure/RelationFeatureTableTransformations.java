@@ -371,7 +371,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Use equivalentDiscriminated to get BackActionDefinition from target's Table
         hu.blackbelt.judo.meta.esm.structure.Class target = source.getTarget();
@@ -393,7 +393,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Filter");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Use equivalentDiscriminated to get FilterActionDefinition from target's Table
         hu.blackbelt.judo.meta.esm.structure.Class target = source.getTarget();
@@ -415,7 +415,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Refresh");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Use equivalentDiscriminated to get RefreshActionDefinition from target's Table
         hu.blackbelt.judo.meta.esm.structure.Class target = source.getTarget();
@@ -437,7 +437,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create OpenCreateFormActionDefinition inline
         TransferObjectType tot = (TransferObjectType) source.getTarget();
@@ -454,7 +454,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Inline::Create::Row");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create InlineCreateRowActionDefinition inline
         TransferObjectType tot = (TransferObjectType) source.getTarget();
@@ -471,7 +471,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Clear");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -487,7 +487,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::View");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create OpenPageActionDefinition inline
         TransferObjectType tot = (TransferObjectType) source.getTarget();
@@ -504,7 +504,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Remove");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -520,7 +520,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkRemove");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -536,7 +536,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::RowDelete");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create DeleteActionDefinition inline
         DeleteActionDefinition actionDef = ctx.createTarget(DeleteActionDefinition.class);
@@ -550,7 +550,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkDelete");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create BulkDeleteActionDefinition inline
         BulkDeleteActionDefinition actionDef = ctx.createTarget(BulkDeleteActionDefinition.class);
@@ -564,7 +564,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
-        action.setOwnerDataElement(ctx.equivalent(source, RelationType.class));
+        action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         ExportActionDefinition actionDef = ctx.createTarget(ExportActionDefinition.class);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
@@ -577,7 +577,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add::Open");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -604,7 +604,7 @@ public class RelationFeatureTableTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set::Open");
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
+        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
@@ -632,11 +632,11 @@ public class RelationFeatureTableTransformations {
             }
         }
 
-        // Fallback: try to get via equivalent()
+        // Fallback: try to get via named equivalent()
         // Note: If the relation is not exposed, equivalent() should return null
         // (because CloneRelationType has a guard checking for exposed relations)
         // DO NOT create RelationType inline - this would bypass guards
-        return ctx.equivalent(source, RelationType.class);
+        return (RelationType) ctx.equivalent(source, RELATION_TYPE);
     }
 
     // ==================== Operation Call Action Helpers ====================
