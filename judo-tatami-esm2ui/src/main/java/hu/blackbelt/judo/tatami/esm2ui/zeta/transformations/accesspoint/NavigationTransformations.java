@@ -65,7 +65,6 @@ public class NavigationTransformations {
 
             NavigationController target = ctx.createTarget(NavigationController.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NavigationController");
             LOG.debug("NavigationController: {}", source.getName());
             target.setName(fqName(source) + "::NavigationController");
 
@@ -81,7 +80,6 @@ public class NavigationTransformations {
                         if (action == null) {
                             // Create Action inline if not found
                             action = ctx.createTarget(Action.class);
-                            IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction");
                             action.setName(operationForm.getName() + "::OperationFormCallAction");
 
                             // Set actionDefinition
@@ -91,7 +89,6 @@ public class NavigationTransformations {
                                 // Create inline ActionDefinition
                                 hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition inlineDef =
                                     ctx.createTarget(hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class);
-                                IdExtensions.setId(inlineDef, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallActionDefinition");
                                 inlineDef.setName(operationForm.getName() + "::InputFormCallOperationActionDefinition");
 
                                 // Set operation if available

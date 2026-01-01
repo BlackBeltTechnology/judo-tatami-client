@@ -54,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RackInspectBenchmarkTest {
 
     private static final String ESM_MODEL_PATH = "/Users/robson/Project/rackinspect/application/model/target/generated-resources/model/rackinspect-esm.model";
-    private static final int NUM_ITERATIONS = 3;
+    private static final int NUM_ITERATIONS = 1;
 
     static boolean modelExists() {
         return new File(ESM_MODEL_PATH).exists();
@@ -82,12 +82,15 @@ public class RackInspectBenchmarkTest {
         long elementCount = esmModel.getResourceSet().getAllContents().hasNext() ?
             countElements(esmModel) : 0;
         System.out.println("ESM elements: " + elementCount);
+
+        // Analyze ESM Class instances to understand what's in the source model
+        analyzeEsmClassInstances(esmModel);
         System.out.println();
 
-        // Warmup
-        System.out.println("Warming up...");
-        runTransformation(esmModel, TransformationMode.ETL, "warmup");
-        runTransformation(esmModel, TransformationMode.ZETA, "warmup");
+        // Warmup - disabled for debugging
+        // System.out.println("Warming up...");
+        // runTransformation(esmModel, TransformationMode.ETL, "warmup");
+        // runTransformation(esmModel, TransformationMode.ZETA, "warmup");
 
         // Benchmark ETL
         long[] etlTimes = new long[NUM_ITERATIONS];
@@ -157,6 +160,12 @@ public class RackInspectBenchmarkTest {
 
         // Print detailed Action comparison
         printActionComparison(etlModel, zetaModel);
+
+        // Print XMI ID equivalence comparison
+        printXmiIdEquivalence(etlModel, zetaModel);
+
+        // Print ClassType name comparison to identify exact differences
+        printClassTypeComparison(etlModel, zetaModel);
 
         // Compare models
         System.out.println("\n========================================");
@@ -384,15 +393,28 @@ public class RackInspectBenchmarkTest {
             missingByPattern.computeIfAbsent(pattern, k -> new java.util.ArrayList<>()).add(name);
         }
 
-        System.out.println("\n--- MISSING ACTIONS BY PATTERN ---");
+        System.out.println("\n--- MISSING ACTIONS BY PATTERN (with XMI IDs) ---");
         missingByPattern.entrySet().stream()
             .sorted((a, b) -> Integer.compare(b.getValue().size(), a.getValue().size()))
             .limit(30)
             .forEach(entry -> {
                 System.out.println(String.format("  %s: %d missing", entry.getKey(), entry.getValue().size()));
-                // Print first 3 examples
-                entry.getValue().stream().limit(3).forEach(name ->
-                    System.out.println("    - " + name));
+                // Print first 3 examples with XMI IDs
+                entry.getValue().stream().limit(3).forEach(name -> {
+                    hu.blackbelt.judo.meta.ui.Action etlAction = etlActionsByName.get(name);
+                    String etlId = etlAction != null ? getXmiId(etlAction) : "N/A";
+                    System.out.println("    - " + name);
+                    System.out.println("      ETL XMI ID: " + etlId);
+                    // Also show if there's a similar action in ZETA (without doubled suffix)
+                    String singleSuffixName = removeDuplicateSuffix(name);
+                    if (!singleSuffixName.equals(name)) {
+                        hu.blackbelt.judo.meta.ui.Action zetaAction = zetaActionsByName.get(singleSuffixName);
+                        if (zetaAction != null) {
+                            System.out.println("      ZETA has single-suffix version: " + singleSuffixName);
+                            System.out.println("      ZETA XMI ID: " + getXmiId(zetaAction));
+                        }
+                    }
+                });
                 if (entry.getValue().size() > 3) {
                     System.out.println("    ... and " + (entry.getValue().size() - 3) + " more");
                 }
@@ -428,5 +450,437 @@ public class RackInspectBenchmarkTest {
             return actionName.substring(lastSeparator + 2);
         }
         return actionName;
+    }
+
+    private String getXmiId(org.eclipse.emf.ecore.EObject obj) {
+        if (obj == null || obj.eResource() == null) return "N/A";
+        return obj.eResource().getURIFragment(obj);
+    }
+
+    private String removeDuplicateSuffix(String name) {
+        if (name == null) return null;
+        // Check for doubled suffix pattern like ::foo::foo at the end
+        int lastSep = name.lastIndexOf("::");
+        if (lastSep <= 0) return name;
+        String lastPart = name.substring(lastSep + 2);
+        String beforeLast = name.substring(0, lastSep);
+        int secondLastSep = beforeLast.lastIndexOf("::");
+        if (secondLastSep < 0) return name;
+        String secondLastPart = beforeLast.substring(secondLastSep + 2);
+        // If last two parts are the same, return without the last one
+        if (lastPart.equals(secondLastPart)) {
+            return beforeLast;
+        }
+        return name;
+    }
+
+    private void printXmiIdEquivalence(UiModel etlModel, UiModel zetaModel) {
+        System.out.println("\n========================================");
+        System.out.println("XMI ID EQUIVALENCE CHECK");
+        System.out.println("========================================");
+
+        // Collect elements by type and name for both models
+        java.util.Map<String, java.util.Map<String, org.eclipse.emf.ecore.EObject>> etlElementsByTypeAndName = new java.util.HashMap<>();
+        java.util.Map<String, java.util.Map<String, org.eclipse.emf.ecore.EObject>> zetaElementsByTypeAndName = new java.util.HashMap<>();
+
+        // Collect ETL elements
+        var etlIterator = etlModel.getResourceSet().getAllContents();
+        while (etlIterator.hasNext()) {
+            var element = etlIterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                org.eclipse.emf.ecore.EObject eObj = (org.eclipse.emf.ecore.EObject) element;
+                String typeName = eObj.eClass().getName();
+                String name = getElementName(eObj);
+                if (name != null) {
+                    etlElementsByTypeAndName.computeIfAbsent(typeName, k -> new java.util.HashMap<>()).put(name, eObj);
+                }
+            }
+        }
+
+        // Collect ZETA elements
+        var zetaIterator = zetaModel.getResourceSet().getAllContents();
+        while (zetaIterator.hasNext()) {
+            var element = zetaIterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                org.eclipse.emf.ecore.EObject eObj = (org.eclipse.emf.ecore.EObject) element;
+                String typeName = eObj.eClass().getName();
+                String name = getElementName(eObj);
+                if (name != null) {
+                    zetaElementsByTypeAndName.computeIfAbsent(typeName, k -> new java.util.HashMap<>()).put(name, eObj);
+                }
+            }
+        }
+
+        // Compare XMI IDs for matching elements
+        int totalMatched = 0;
+        int xmiIdMatches = 0;
+        int xmiIdMismatches = 0;
+        java.util.List<String> mismatchDetails = new java.util.ArrayList<>();
+
+        // Focus on key element types for XMI ID comparison
+        String[] keyTypes = {"Action", "PageDefinition", "Button", "Application", "ClassType",
+                             "OpenPageActionDefinition", "CallOperationActionDefinition",
+                             "ParameterlessCallOperationActionDefinition"};
+
+        for (String typeName : keyTypes) {
+            java.util.Map<String, org.eclipse.emf.ecore.EObject> etlElements = etlElementsByTypeAndName.getOrDefault(typeName, java.util.Collections.emptyMap());
+            java.util.Map<String, org.eclipse.emf.ecore.EObject> zetaElements = zetaElementsByTypeAndName.getOrDefault(typeName, java.util.Collections.emptyMap());
+
+            int typeMatches = 0;
+            int typeMismatches = 0;
+
+            for (java.util.Map.Entry<String, org.eclipse.emf.ecore.EObject> etlEntry : etlElements.entrySet()) {
+                String name = etlEntry.getKey();
+                org.eclipse.emf.ecore.EObject etlObj = etlEntry.getValue();
+                org.eclipse.emf.ecore.EObject zetaObj = zetaElements.get(name);
+
+                if (zetaObj != null) {
+                    totalMatched++;
+                    String etlId = getXmiId(etlObj);
+                    String zetaId = getXmiId(zetaObj);
+
+                    if (etlId.equals(zetaId)) {
+                        xmiIdMatches++;
+                        typeMatches++;
+                    } else {
+                        xmiIdMismatches++;
+                        typeMismatches++;
+                        if (mismatchDetails.size() < 50) {
+                            mismatchDetails.add(String.format("  %s '%s':\n    ETL:  %s\n    ZETA: %s",
+                                typeName, truncateName(name), etlId, zetaId));
+                        }
+                    }
+                }
+            }
+
+            if (typeMatches + typeMismatches > 0) {
+                double matchPercent = 100.0 * typeMatches / (typeMatches + typeMismatches);
+                System.out.println(String.format("%-45s: %d/%d match (%.1f%%)",
+                    typeName, typeMatches, typeMatches + typeMismatches, matchPercent));
+            }
+        }
+
+        System.out.println();
+        System.out.println("OVERALL XMI ID EQUIVALENCE:");
+        System.out.println("  Total matched elements: " + totalMatched);
+        System.out.println("  XMI ID matches:    " + xmiIdMatches);
+        System.out.println("  XMI ID mismatches: " + xmiIdMismatches);
+        if (totalMatched > 0) {
+            double overallMatchPercent = 100.0 * xmiIdMatches / totalMatched;
+            System.out.println("  Match rate: " + String.format("%.2f%%", overallMatchPercent));
+        }
+
+        if (!mismatchDetails.isEmpty()) {
+            System.out.println("\n--- XMI ID MISMATCH SAMPLES ---");
+            mismatchDetails.forEach(System.out::println);
+            if (xmiIdMismatches > 50) {
+                System.out.println("  ... and " + (xmiIdMismatches - 50) + " more mismatches");
+            }
+        }
+
+        // Check for structured vs UUID-style IDs
+        System.out.println("\n--- XMI ID FORMAT CHECK ---");
+        checkXmiIdFormat("ETL", etlElementsByTypeAndName);
+        checkXmiIdFormat("ZETA", zetaElementsByTypeAndName);
+    }
+
+    private void checkXmiIdFormat(String label, java.util.Map<String, java.util.Map<String, org.eclipse.emf.ecore.EObject>> elementsByTypeAndName) {
+        int structuredCount = 0;
+        int uuidCount = 0;
+        String sampleStructured = null;
+        String sampleUuid = null;
+
+        // Track UUID counts by type for debugging
+        java.util.Map<String, Integer> uuidCountByType = new java.util.TreeMap<>();
+        java.util.Map<String, String> sampleUuidByType = new java.util.HashMap<>();
+
+        for (java.util.Map.Entry<String, java.util.Map<String, org.eclipse.emf.ecore.EObject>> typeEntry : elementsByTypeAndName.entrySet()) {
+            String typeName = typeEntry.getKey();
+            for (org.eclipse.emf.ecore.EObject obj : typeEntry.getValue().values()) {
+                String xmiId = getXmiId(obj);
+                if (xmiId != null && !xmiId.equals("N/A")) {
+                    // Check if it's a UUID-style (starts with _ and has hex chars) or structured (contains /)
+                    if (xmiId.contains("/")) {
+                        structuredCount++;
+                        if (sampleStructured == null) sampleStructured = xmiId;
+                    } else if (xmiId.startsWith("_")) {
+                        uuidCount++;
+                        if (sampleUuid == null) sampleUuid = xmiId;
+                        uuidCountByType.merge(typeName, 1, Integer::sum);
+                        if (!sampleUuidByType.containsKey(typeName)) {
+                            sampleUuidByType.put(typeName, xmiId);
+                        }
+                    }
+                }
+            }
+        }
+
+        System.out.println(String.format("%s: %d structured IDs, %d UUID-style IDs", label, structuredCount, uuidCount));
+        if (sampleStructured != null) {
+            System.out.println("  Sample structured: " + truncateId(sampleStructured));
+        }
+        if (sampleUuid != null) {
+            System.out.println("  Sample UUID: " + sampleUuid);
+        }
+
+        // Print UUID breakdown by type if there are any
+        if (!uuidCountByType.isEmpty()) {
+            System.out.println("  UUID-style IDs by type:");
+            uuidCountByType.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(15)
+                .forEach(e -> {
+                    System.out.println(String.format("    %s: %d (sample: %s)", e.getKey(), e.getValue(),
+                        sampleUuidByType.getOrDefault(e.getKey(), "N/A")));
+                });
+            if (uuidCountByType.size() > 15) {
+                System.out.println("    ... and " + (uuidCountByType.size() - 15) + " more types");
+            }
+        }
+    }
+
+    private String getElementName(org.eclipse.emf.ecore.EObject obj) {
+        try {
+            org.eclipse.emf.ecore.EStructuralFeature nameFeature = obj.eClass().getEStructuralFeature("name");
+            if (nameFeature != null) {
+                Object value = obj.eGet(nameFeature);
+                return value != null ? value.toString() : null;
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+        return null;
+    }
+
+    private String truncateName(String name) {
+        if (name == null) return "null";
+        if (name.length() <= 80) return name;
+        return name.substring(0, 77) + "...";
+    }
+
+    private String truncateId(String id) {
+        if (id == null) return "null";
+        if (id.length() <= 100) return id;
+        return id.substring(0, 97) + "...";
+    }
+
+    private void printClassTypeComparison(UiModel etlModel, UiModel zetaModel) {
+        System.out.println("\n========================================");
+        System.out.println("CLASSTYPE NAME COMPARISON");
+        System.out.println("========================================");
+
+        // Collect ClassType names from both models
+        java.util.Set<String> etlClassTypeNames = new java.util.TreeSet<>();
+        java.util.Set<String> zetaClassTypeNames = new java.util.TreeSet<>();
+
+        var etlIterator = etlModel.getResourceSet().getAllContents();
+        while (etlIterator.hasNext()) {
+            var element = etlIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.data.ClassType) {
+                String name = ((hu.blackbelt.judo.meta.ui.data.ClassType) element).getName();
+                if (name != null) {
+                    etlClassTypeNames.add(name);
+                }
+            }
+        }
+
+        var zetaIterator = zetaModel.getResourceSet().getAllContents();
+        while (zetaIterator.hasNext()) {
+            var element = zetaIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.data.ClassType) {
+                String name = ((hu.blackbelt.judo.meta.ui.data.ClassType) element).getName();
+                if (name != null) {
+                    zetaClassTypeNames.add(name);
+                }
+            }
+        }
+
+        System.out.println("Source model TransferObjectTypes: 206");
+        System.out.println("ETL ClassTypes: " + etlClassTypeNames.size() + " (skipped " + (206 - etlClassTypeNames.size()) + " types)");
+        System.out.println("ZETA ClassTypes: " + zetaClassTypeNames.size() + " (skipped " + (206 - zetaClassTypeNames.size()) + " types)");
+
+        // Find ClassTypes in ZETA but not in ETL (extra)
+        java.util.Set<String> extraInZeta = new java.util.TreeSet<>(zetaClassTypeNames);
+        extraInZeta.removeAll(etlClassTypeNames);
+
+        // Find ClassTypes in ETL but not in ZETA (missing)
+        java.util.Set<String> missingInZeta = new java.util.TreeSet<>(etlClassTypeNames);
+        missingInZeta.removeAll(zetaClassTypeNames);
+
+        if (!extraInZeta.isEmpty()) {
+            System.out.println("\n*** EXTRA ClassTypes in ZETA (not in ETL): " + extraInZeta.size());
+            for (String name : extraInZeta) {
+                System.out.println("  + " + name);
+            }
+        }
+
+        if (!missingInZeta.isEmpty()) {
+            System.out.println("\n*** MISSING ClassTypes in ZETA (in ETL): " + missingInZeta.size());
+            for (String name : missingInZeta) {
+                System.out.println("  - " + name);
+            }
+        }
+
+        if (extraInZeta.isEmpty() && missingInZeta.isEmpty()) {
+            System.out.println("\nClassType names MATCH between ETL and ZETA!");
+        }
+    }
+
+    /**
+     * Analyze ESM Class instances in the source model to understand what elements
+     * are available for transformation.
+     */
+    private void analyzeEsmClassInstances(EsmModel esmModel) {
+        System.out.println("\n========================================");
+        System.out.println("ESM SOURCE MODEL ANALYSIS");
+        System.out.println("========================================");
+
+        java.util.Set<String> transferObjectTypeNames = new java.util.TreeSet<>();
+        java.util.Set<String> entityTypeNames = new java.util.TreeSet<>();
+        java.util.Set<String> otherClassNames = new java.util.TreeSet<>();
+
+        var iterator = esmModel.getResourceSet().getAllContents();
+        while (iterator.hasNext()) {
+            var element = iterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.esm.structure.Class) {
+                hu.blackbelt.judo.meta.esm.structure.Class clazz =
+                    (hu.blackbelt.judo.meta.esm.structure.Class) element;
+                String fqName = getFqName(clazz);
+
+                if (element instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+                    transferObjectTypeNames.add(fqName);
+                } else if (element instanceof hu.blackbelt.judo.meta.esm.structure.EntityType) {
+                    entityTypeNames.add(fqName);
+                } else {
+                    otherClassNames.add(fqName + " (" + element.getClass().getSimpleName() + ")");
+                }
+            }
+        }
+
+        System.out.println("TransferObjectType instances: " + transferObjectTypeNames.size());
+        System.out.println("EntityType instances: " + entityTypeNames.size());
+        System.out.println("Other Class instances: " + otherClassNames.size());
+        System.out.println("TOTAL Class instances: " +
+            (transferObjectTypeNames.size() + entityTypeNames.size() + otherClassNames.size()));
+
+        // Show entities:: TransferObjectTypes specifically (the ones that caused issues)
+        java.util.Set<String> entitiesTransferObjects = transferObjectTypeNames.stream()
+            .filter(name -> name.startsWith("entities::"))
+            .collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+
+        System.out.println("\nTransferObjectTypes in 'entities::' namespace: " + entitiesTransferObjects.size());
+        for (String name : entitiesTransferObjects) {
+            System.out.println("  " + name);
+        }
+
+        // Show the 2 extra types we found
+        System.out.println("\nChecking for the 2 'extra' types:");
+        System.out.println("  entities::PartnerForOperationInput: " +
+            (transferObjectTypeNames.contains("entities::PartnerForOperationInput") ? "FOUND" : "NOT FOUND"));
+        System.out.println("  services::fault_registry_services::ErrorQualificationInstanceInput: " +
+            (transferObjectTypeNames.contains("services::fault_registry_services::ErrorQualificationInstanceInput") ? "FOUND" : "NOT FOUND"));
+
+        // Check EMF resources for all TransferObjectTypes
+        System.out.println("\n--- EMF RESOURCE ANALYSIS ---");
+        java.util.Map<String, java.util.List<String>> typesByResource = new java.util.HashMap<>();
+        java.util.Map<String, hu.blackbelt.judo.meta.esm.structure.TransferObjectType> typesByName = new java.util.HashMap<>();
+
+        var iterator2 = esmModel.getResourceSet().getAllContents();
+        while (iterator2.hasNext()) {
+            var element = iterator2.next();
+            if (element instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+                hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) element;
+                String fqName = getFqName(tot);
+                String resourceUri = tot.eResource() != null ? tot.eResource().getURI().toString() : "NO_RESOURCE";
+                typesByResource.computeIfAbsent(resourceUri, k -> new java.util.ArrayList<>()).add(fqName);
+                typesByName.put(fqName, tot);
+            }
+        }
+
+        System.out.println("Resources containing TransferObjectTypes:");
+        for (var entry : typesByResource.entrySet()) {
+            System.out.println("  " + entry.getKey() + ": " + entry.getValue().size() + " types");
+        }
+
+        // Check the 2 extra types specifically
+        String[] extraTypes = {
+            "entities::PartnerForOperationInput",
+            "services::fault_registry_services::ErrorQualificationInstanceInput"
+        };
+
+        System.out.println("\nDetailed analysis of 2 extra types:");
+        for (String typeName : extraTypes) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot = typesByName.get(typeName);
+            if (tot != null) {
+                System.out.println("\n  " + typeName + ":");
+                System.out.println("    Resource: " + (tot.eResource() != null ? tot.eResource().getURI() : "NULL"));
+                System.out.println("    Container: " + (tot.eContainer() != null ? tot.eContainer().getClass().getSimpleName() + " (" + getContainerName(tot.eContainer()) + ")" : "NULL (ORPHAN)"));
+                System.out.println("    Mapping: " + (tot.getMapping() != null ? "YES" : "NO"));
+                System.out.println("    ActorType: " + (tot.getActorType() != null ? tot.getActorType().getName() : "NULL"));
+
+                // Check if it's referenced by any operation as input/output
+                java.util.List<String> referencingOps = new java.util.ArrayList<>();
+                var opIterator = esmModel.getResourceSet().getAllContents();
+                while (opIterator.hasNext()) {
+                    var el = opIterator.next();
+                    if (el instanceof hu.blackbelt.judo.meta.esm.operation.Operation) {
+                        hu.blackbelt.judo.meta.esm.operation.Operation op =
+                            (hu.blackbelt.judo.meta.esm.operation.Operation) el;
+                        String containerInfo = "";
+                        if (op.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.Class) {
+                            containerInfo = "bound to " + ((hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer()).getName();
+                        } else if (op.eContainer() instanceof hu.blackbelt.judo.meta.esm.accesspoint.ActorType) {
+                            containerInfo = "unbound on " + ((hu.blackbelt.judo.meta.esm.accesspoint.ActorType) op.eContainer()).getName();
+                        } else if (op.eContainer() != null) {
+                            containerInfo = "on " + op.eContainer().getClass().getSimpleName();
+                        }
+                        if (op.getInput() != null && op.getInput().getTarget() == tot) {
+                            referencingOps.add("INPUT: " + op.getName() + " (" + containerInfo + ")");
+                        }
+                        if (op.getOutput() != null && op.getOutput().getTarget() == tot) {
+                            referencingOps.add("OUTPUT: " + op.getName() + " (" + containerInfo + ")");
+                        }
+                    }
+                }
+                if (referencingOps.isEmpty()) {
+                    System.out.println("    Referencing operations: NONE (orphan input type)");
+                } else {
+                    System.out.println("    Referencing operations: " + referencingOps.size());
+                    for (String ref : referencingOps) {
+                        System.out.println("      - " + ref);
+                    }
+                }
+            } else {
+                System.out.println("\n  " + typeName + ": NOT FOUND in model");
+            }
+        }
+
+        // Compare with a "normal" type that IS in ETL output
+        System.out.println("\nComparison with a 'normal' type (entities::Address):");
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType normalType = typesByName.get("entities::Address");
+        if (normalType != null) {
+            System.out.println("    Resource: " + (normalType.eResource() != null ? normalType.eResource().getURI() : "NULL"));
+            System.out.println("    Container: " + (normalType.eContainer() != null ? normalType.eContainer().getClass().getSimpleName() + " (" + getContainerName(normalType.eContainer()) + ")" : "NULL"));
+            System.out.println("    Mapping: " + (normalType.getMapping() != null ? "YES" : "NO"));
+            System.out.println("    ActorType: " + (normalType.getActorType() != null ? normalType.getActorType().getName() : "NULL"));
+        }
+    }
+
+    private String getContainerName(org.eclipse.emf.ecore.EObject container) {
+        if (container instanceof hu.blackbelt.judo.meta.esm.namespace.NamespaceElement) {
+            return ((hu.blackbelt.judo.meta.esm.namespace.NamespaceElement) container).getName();
+        }
+        return container.toString();
+    }
+
+    private String getFqName(hu.blackbelt.judo.meta.esm.structure.Class clazz) {
+        StringBuilder fqName = new StringBuilder(clazz.getName());
+        org.eclipse.emf.ecore.EObject container = clazz.eContainer();
+        while (container instanceof hu.blackbelt.judo.meta.esm.namespace.Package) {
+            fqName.insert(0, ((hu.blackbelt.judo.meta.esm.namespace.Package) container).getName() + "::");
+            container = container.eContainer();
+        }
+        return fqName.toString();
     }
 }

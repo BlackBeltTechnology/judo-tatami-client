@@ -69,7 +69,6 @@ public class OperationFormConfirmationTransformations {
 
             Confirmation target = ctx.createTarget(Confirmation.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormConfirmation");
             target.setConfirmationMessage(source.getConfirmationMessage());
 
             // Map confirmation type

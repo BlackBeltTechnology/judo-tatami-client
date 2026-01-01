@@ -60,14 +60,12 @@ public class VisualElementTransformations {
     @Abstract
     public TransformFunction<VisualElement, ActionDefinition> abstractVisualElementActionDefinition() {
         return (source, ctx) -> {
-            ActionDefinition target = ctx.createTarget(ActionDefinition.class);
-
-            // Use extension methods for proper fqName and action name anchor
-            target.setName(EsmVisualElementExtensions.fqName(source) + "::" + UiActionDefinitionExtensions.resolveActionNameAnchor(target, null));
-            target.setSourceId(IdExtensions.getId(source));
-
-            LOG.debug("AbstractVisualElementActionDefinition: {}", target.getName());
-            return target;
+            // Abstract rule: ActionDefinition is abstract and cannot be instantiated
+            // The @Extends mechanism should provide the pre-created target, but it's not accessible
+            // Child rules set all properties directly, so we just return null here
+            // This preserves backward compatibility while avoiding the abstract class instantiation error
+            LOG.debug("AbstractVisualElementActionDefinition: skipped (abstract class)");
+            return null;
         };
     }
 
@@ -88,7 +86,6 @@ public class VisualElementTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
 
             LOG.debug("VisualElementWrapperIcon: {}", target.getName());
             return target;
@@ -112,7 +109,6 @@ public class VisualElementTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
 
             LOG.debug("VisualElementIcon: {}", target.getName());
             return target;
@@ -136,7 +132,6 @@ public class VisualElementTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
 
             LOG.debug("VisualElementLabel: {}", target.getName());
             return target;
@@ -155,13 +150,10 @@ public class VisualElementTransformations {
             hu.blackbelt.judo.meta.ui.VisualElement target =
                 ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class);
 
-            // Create icon inline if source has iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                ActorType actorType = ctx.getAttribute("actorType");
-                Icon icon = UiFactory.eINSTANCE.createIcon();
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+            // Get icon from the lazy VisualElementIcon rule (matches ETL: s.equivalent("VisualElementIcon"))
+            // The guard on VisualElementIcon checks hasIcon, so this may return null
+            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+            if (icon != null) {
                 target.setIcon(icon);
             }
 

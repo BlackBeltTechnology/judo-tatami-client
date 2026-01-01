@@ -66,7 +66,6 @@ public class AccessTransformations {
 
             RelationType target = ctx.createTarget(RelationType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Access");
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() == -1);
             target.setIsAccess(true);

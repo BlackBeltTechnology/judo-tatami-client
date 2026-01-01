@@ -78,7 +78,6 @@ public class ActorTypeTransformations {
 
             Application target = ctx.createTarget(Application.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Application");
 
             LOG.debug("Application: {}", source.getName());
 
@@ -143,7 +142,6 @@ public class ActorTypeTransformations {
             // Set theme - always create a new Theme for this Application
             // Theme is a containment reference, so each Application must have its own Theme instance
             Theme theme = ctx.createTarget(Theme.class);
-            IdExtensions.setId(theme, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Theme");
             if (source.getTextPrimaryColor() != null) theme.setTextPrimaryColor(source.getTextPrimaryColor());
             if (source.getTextSecondaryColor() != null) theme.setTextSecondaryColor(source.getTextSecondaryColor());
             if (source.getPrimaryColor() != null) theme.setPrimaryColor(source.getPrimaryColor());
@@ -185,7 +183,6 @@ public class ActorTypeTransformations {
             
             Theme target = ctx.createTarget(Theme.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Theme");
 
             if (source.getTextPrimaryColor() != null) {
                 target.setTextPrimaryColor(source.getTextPrimaryColor());
@@ -227,8 +224,8 @@ public class ActorTypeTransformations {
 
             ClassType target = ctx.createTarget(ClassType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Actor");
-            target.setName(fqName(source));
+            // ETL's ActorType.fqName() returns just the simple name, not the full package path
+            target.setName(source.getName());
             target.setSimpleName(source.getName());
             setPackageNameTokens(target, source);
             target.setIsActor(true);
@@ -264,7 +261,6 @@ public class ActorTypeTransformations {
             
             Authentication target = ctx.createTarget(Authentication.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Authentication");
             target.setRealm(source.getRealm());
 
             // Add to application
@@ -320,7 +316,6 @@ public class ActorTypeTransformations {
                 container = createEmptyDashboardPageContainer(source, actorType, ctx);
             }
             target.setContainer(container);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageDefinition");
             target.setDashboard(true);
 
             // Add annotations
@@ -351,7 +346,6 @@ public class ActorTypeTransformations {
             
             PageContainer target = ctx.createTarget(PageContainer.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageContainer");
             target.setName(fqName(source) + "::Dashboard");
             target.setLabel("Dashboard");
             target.setType(PageContainerType.TABLE);
@@ -464,8 +458,8 @@ public class ActorTypeTransformations {
     private ClassType createActor(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         ClassType target = ctx.createTarget(ClassType.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Actor");
-        target.setName(fqName(source));
+        // ETL's ActorType.fqName() returns just the simple name, not the full package path
+        target.setName(source.getName());
         target.setSimpleName(source.getName());
         setPackageNameTokens(target, source);
         target.setIsActor(true);
@@ -493,7 +487,6 @@ public class ActorTypeTransformations {
     private Theme createTheme(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Theme target = ctx.createTarget(Theme.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Theme");
 
         if (source.getTextPrimaryColor() != null) {
             target.setTextPrimaryColor(source.getTextPrimaryColor());
@@ -527,7 +520,6 @@ public class ActorTypeTransformations {
     private PageContainer createEmptyDashboardPageContainer(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         PageContainer target = ctx.createTarget(PageContainer.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EmptyDashboardPageContainer");
         target.setName(fqName(source) + "::Dashboard");
         target.setLabel("Dashboard");
         target.setType(PageContainerType.TABLE);
@@ -555,7 +547,6 @@ public class ActorTypeTransformations {
 
         hu.blackbelt.judo.meta.ui.data.Annotation target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Annotation");
         target.setName(source.getName());
 
         // Note: Do NOT add to availableAnnotations here - the caller (application() rule)
@@ -577,7 +568,6 @@ public class ActorTypeTransformations {
 
         ClassType target = ctx.createTarget(ClassType.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ClassType");
         target.setName(fqName(source));
         target.setSimpleName(source.getName());
         setPackageNameTokens(target, source);
@@ -613,7 +603,6 @@ public class ActorTypeTransformations {
     private NavigationController createNavigationController(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         NavigationController target = ctx.createTarget(NavigationController.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NavigationController");
         target.setName(fqName(source) + "::NavigationController");
 
         LOG.debug("Created NavigationController inline: {}", target.getName());

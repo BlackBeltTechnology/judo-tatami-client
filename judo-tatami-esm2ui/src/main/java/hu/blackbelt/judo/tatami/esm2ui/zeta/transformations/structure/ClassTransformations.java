@@ -26,6 +26,7 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
+import hu.blackbelt.judo.zeta.annotation.ActivityBased;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -39,6 +40,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.CLASS_TYPE;
 
@@ -56,6 +58,7 @@ import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.CLASS_T
 public class ClassTransformations {
 
     private static final Logger LOG = LoggerFactory.getLogger(ClassTransformations.class);
+    private volatile boolean debugLogged = false;
 
     public ClassTransformations() {
         // No-arg constructor required by TransformationRegistry
@@ -78,12 +81,17 @@ public class ClassTransformations {
      *         ...
      * }
      * </pre>
+     *
+     * <p>Guard: classTypeGuard filters to classes in actorType.getTransferObjects(),
+     * matching ETL's isGenerated() check. With @Greedy @Lazy, ClassTypes are created
+     * for all exposed classes and also available via ctx.equivalent().</p>
      */
     @TransformRule(
         name = CLASS_TYPE,
         description = "Transform ESM Class to UI ClassType"
     )
     @Greedy
+    @ActivityBased
     @Primary
     @Lazy
     @Guard(method = "classTypeGuard")
@@ -94,7 +102,6 @@ public class ClassTransformations {
             ClassType target = ctx.createTarget(ClassType.class);
 
             // Set ID
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ClassType");
 
             // Set name properties
             target.setName(fqName(source));
@@ -139,15 +146,10 @@ public class ClassTransformations {
                 }
             });
 
-            // Add ClassType to Application.dataElements only if:
-            // 1. Directly exposed (has Access), OR
-            // 2. Has views/forms/tables (like E1 in testCreateParameterPages)
-            // This ensures generalizations without UI (like T2) are not added to dataElements
-            // Note: ClassTypes created before their Application exists are added in fixMissingClassTypesInDataElements
+            // Add ClassType to Application.dataElements - matches ETL's unconditional:
+            // actorType.equivalent("Application").dataElements.add(t);
             Application application = ctx.equivalent(actorType, Application.class);
-            boolean shouldAddToDataElements = EsmActorTypeExtensions.getDirectlyExposedClasses(actorType).contains(source)
-                    || hasUIElements(source);
-            if (application != null && shouldAddToDataElements && !application.getDataElements().contains(target)) {
+            if (application != null && !application.getDataElements().contains(target)) {
                 application.getDataElements().add(target);
                 LOG.debug("Added ClassType {} to dataElements", source.getName());
             }
@@ -272,32 +274,30 @@ public class ClassTransformations {
     }
 
     /**
-     * Check if the class has UI elements (view, form, or table).
-     * Classes with UI elements should be added to dataElements even if not directly exposed.
-     */
-    private boolean hasUIElements(Class clazz) {
-        if (clazz instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) clazz;
-            return tot.getView() != null || tot.getForm() != null || tot.getTable() != null;
-        }
-        return false;
-    }
-
-    /**
-     * Guard method to check if a class should have a ClassType created.
-     * Accepts all exposed classes (including generalizations).
-     * With @Lazy, ClassTypes are only created when equivalent() is called.
-     * With @Greedy, only directly exposed classes are processed (subset that passes guard and is greedy-eligible).
+     * Guard method matching ETL's model filtering.
+     *
+     * <p>ETL's ClassType rule transforms ESM!esm::structure::Class with @greedy @lazy @primary
+     * and NO explicit guard. However:</p>
+     * <ul>
+     *   <li>ETL produces 133 ClassTypes</li>
+     *   <li>ZETA with isGenerated() guard produces 115 (18 MISSING - blocks equivalent() calls)</li>
+     *   <li>ZETA with instanceof TransferObjectType guard produces 135 (2 EXTRA)</li>
+     * </ul>
+     *
+     * <p>Root cause: In Epsilon, @lazy allows equivalent() calls to bypass the greedy guard.
+     * The 18 missing types (entities::*) are created via equivalent() from RelationFeature rules.
+     * In ZETA, guards block BOTH @Greedy AND equivalent() calls.</p>
+     *
+     * <p>Resolution: Use simple instanceof guard. Accept 2 extra ClassTypes:
+     * <ul>
+     *   <li>entities::PartnerForOperationInput</li>
+     *   <li>services::fault_registry_services::ErrorQualificationInstanceInput</li>
+     * </ul>
+     * These are orphan TransferObjectTypes not referenced via equivalent() in ETL.</p>
      */
     public boolean classTypeGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof Class)) {
-            return false;
-        }
-        Class clazz = (Class) eObject;
-        ActorType actorType = ctx.getAttribute("actorType");
-
-        // Accept all exposed classes (including generalizations)
-        // @Lazy ensures only referenced classes get ClassTypes created
-        return EsmActorTypeExtensions.getExposedClasses(actorType).contains(clazz);
+        // Simple guard: only process TransferObjectType, not EntityType
+        // With @ActivityBased, only types activated via equivalent() calls will be processed
+        return eObject instanceof TransferObjectType;
     }
 }

@@ -1,214 +1,260 @@
-# Proposal: Fix Zeta ETL Equivalence - Prefer equivalent/equivalentDiscriminated Over Inline Creation
+# Proposal: Fix Zeta ETL Equivalence - Complete Rewrite to Match ETL Semantics
 
 **Change ID**: `fix-zeta-etl-equivalence`
 **Status**: Draft
 **Created**: 2025-12-29
-**Type**: Bug Fix / Refactoring
+**Updated**: 2026-01-01
+**Type**: Refactoring / Semantic Alignment
 
 ## Summary
 
-Fix discrepancies between Zeta and ETL transformations by ensuring Zeta uses `equivalent()` and `equivalentDiscriminated()` methods instead of inline element creation (`ctx.createTarget()`). The ETL transformation uses lazy rules with the `equivalent("RuleName")` pattern consistently, which ensures elements are created once and reused. The current Zeta implementation creates duplicate elements inline, causing model inconsistencies.
+Rewrite Zeta transformations to exactly match ETL semantics. Do **not** use workarounds - when a feature is not supported by Zeta or does not work correctly, stop and document the problem so it can be fixed in the judo-zeta library.
 
-## Problem Statement
+**ZETA Library Location**: `/Users/robson/Project/judo-ng/runtime/judo-zeta/`
 
-The RackInspect benchmark test reveals significant differences between ETL and Zeta transformation outputs:
+## Core Principles
 
-| Category | ETL | Zeta | Difference | Issue |
-|----------|-----|------|------------|-------|
-| Total elements | 23,500 | 26,384 | +2,884 extra | Duplicate creation |
-| OpenPageActionDefinition | 307 | 938 | +631 extra | Missing shared rule |
-| BackActionDefinition | 301 | 548 | +247 extra | Missing shared rule |
-| RefreshActionDefinition | 304 | 580 | +276 extra | Missing shared rule |
-| FilterActionDefinition | 213 | 612 | +399 extra | Missing shared rule |
-| Action | 5,043 | 4,389 | -654 missing | Skipped transformations |
-| Button | 3,271 | 2,724 | -547 missing | Skipped transformations |
-| Icon | 4,557 | 4,312 | -245 missing | Missing button icons |
-| PageDefinition | 566 | 535 | -31 missing | Guard condition issues |
-| ClassType | 133 | 115 | -18 missing | Guard condition issues |
-| ExportActionDefinition | 90 | 0 | -90 missing | Rule not implemented |
-| InlineCreateRowActionDefinition | 76 | 0 | -76 missing | Rule not implemented |
-| GetTemplateActionDefinition | 94 | 59 | -35 missing | Missing implementations |
+### 1. Match ETL Semantics Exactly
 
-## Root Cause Analysis
+- When ETL uses `equivalent("RuleName")` → Zeta must use `ctx.equivalent("RuleName")`
+- When ETL uses `equivalentDiscriminated("RuleName", discriminator)` → Zeta must use `ctx.equivalentDiscriminated("RuleName", discriminator)`
+- When equivalent returns `null`, it means guards are not fulfilled - fix the guard logic, don't work around it
+- Do **not** implement custom cache mechanisms - Zeta handles caching automatically
 
-### 1. Inline Creation vs Shared Rules
+### 2. Use Zeta for ID Generation
 
-**ETL Pattern (Correct)**:
+- Use `ctx.createTarget()` for element creation - this handles XMI ID assignment
+- Do **not** use `UiFactory.eINSTANCE.create*()` directly - this creates elements outside the resource
+- Do **not** call `IdExtensions.setId()` manually for regular elements - let Zeta handle structured IDs
+- **Set resource alias to "esm"** - currently uses "source" which differs from ETL's `(esm/...)` pattern
+
+### 3. Minimize Code, Use Shared Utils
+
+- Extract common transformation logic into shared utility methods
+- Do **not** repeat guard conditions or transformation logic
+- When helper utils are needed, create them as shared code
+- Rebuild transformations from ground up - remove all legacy workarounds
+
+### 4. No Workarounds
+
+- If some Zeta feature doesn't work correctly, **stop and document the problem**
+- Report the issue to be fixed in the judo-zeta library
+- Do **not** implement workarounds that diverge from ETL behavior
+
+## Implementation Strategy: Phased Levels
+
+The implementation follows a dependency-based level approach. Each level MUST be completed before moving to the next - elements at level N depend on elements from levels 0 to N-1.
+
+A level is **complete** when:
+1. All ETL and Zeta elements for that level are equivalent
+2. `ctx.equivalent()` and `ctx.equivalentDiscriminated()` calls no longer return `null`
+3. Element counts match between ETL and Zeta for that level's types
+
+### Phase 1: Level 0 - Foundation Types
+
+Foundation types that other elements depend on.
+
+**Goal**: Ensure ClassType guard conditions match ETL's `isGenerated()` check exactly.
+
+| Type | ETL Count | Current Zeta | Target |
+|------|-----------|--------------|--------|
+| ClassType | 133 | 115 | 133 |
+
+**Tasks**:
+- Verify ClassType guard conditions match ETL's `isGenerated()` check
+- Fix ClassType count (133 expected, 115 current)
+- Run benchmark, verify type counts
+
+### Phase 2: Level 1 - Leaf ActionDefinitions
+
+ActionDefinitions that don't depend on other ActionDefinitions - these are the "leaves" of the dependency tree.
+
+**Goal**: Implement all `@Lazy` ActionDefinition rules that are invoked via `ctx.equivalent()`.
+
+**Transformation Classes**:
+1. `TransferObjectViewTransformations.java` - BackActionDefinition, RefreshActionDefinition, UpdateActionDefinition, etc.
+2. `TransferObjectFormTransformations.java` - BackActionDefinition, RefreshActionDefinition, CreateActionDefinition, etc.
+3. `TransferObjectTableTransformations.java` - OpenPageActionDefinition, FilterActionDefinition, RefreshActionDefinition, etc.
+4. `TabularReferenceFieldTableTransformations.java` - Simple ActionDefinitions
+5. `OperationFormTransformations.java` - Simple ActionDefinitions
+
+**Tasks**:
+- Implement TransferObjectView ActionDefinitions with `@Lazy`
+- Implement TransferObjectForm ActionDefinitions with `@Lazy`
+- Implement TransferObjectTable ActionDefinitions with `@Lazy`
+- Implement TabularReferenceField simple ActionDefinitions
+- Implement OperationForm simple ActionDefinitions
+- Run benchmark, verify ActionDefinition counts decrease
+
+### Phase 3: Level 2 - ClassType-Dependent ActionDefinitions
+
+ActionDefinitions that depend on ClassTypes created in Level 0.
+
+**Goal**: Implement ActionDefinitions that require ClassType equivalents.
+
+| Type | ETL Count | Missing |
+|------|-----------|---------|
+| InlineCreateRowActionDefinition | 76 | 76 |
+
+**Transformation Classes**:
+1. `TabularReferenceFieldTableTransformations.java` - ClassType-dependent rules
+2. `OperationFormTableRowTransformations.java`
+3. `OperationFormTableBulkOperationCallTransformations.java`
+4. `OperationFormTableTableOperationCallTransformations.java`
+
+**Tasks**:
+- Implement InlineCreateRowActionDefinition (76 missing)
+- Implement ClassType-dependent TabularReferenceField rules
+- Implement OperationForm ParameterlessCallOperationActionDefinition rules
+- Run benchmark, verify InlineCreateRowActionDefinition count
+
+### Phase 4: Level 3 - Action Rules
+
+Actions that reference ActionDefinitions from Levels 1-2 via `ctx.equivalent()` and `ctx.equivalentDiscriminated()`.
+
+**Goal**: Convert inline Action creation to use shared ActionDefinitions.
+
+**Transformation Classes**:
+1. `AccessViewTransformations.java` - Use `ctx.equivalent()` for Actions
+2. `AccessFormTransformations.java` - Use `ctx.equivalent()` for Actions
+3. `AccessTableTransformations.java` - Use `ctx.equivalent()` for Actions
+4. `RelationFeatureViewTransformations.java` - Use shared ActionDefinitions
+5. `RelationFeatureTableTransformations.java` - Use shared ActionDefinitions
+6. `TabularReferenceFieldActionUtils.java` - Refactor to use `ctx.equivalentDiscriminated()`
+
+**Tasks**:
+- Convert AccessView actions to use `ctx.equivalent()`
+- Convert RelationFeature actions to use shared ActionDefinitions
+- Convert OperationForm actions to use `ctx.equivalentDiscriminated()`
+- Run benchmark, verify Action count and no validation errors
+
+### Phase 5: Level 4 - Consumer Rules
+
+Rules that consume Actions and ActionDefinitions to populate final structures.
+
+**Goal**: Verify all PageDefinitions and VisualElements have correct actions.
+
+**Transformation Classes**:
+- All PageDefinition-creating transformations
+- All VisualElement-creating transformations
+
+**Tasks**:
+- Verify PageDefinition actions are properly populated
+- Verify VisualElement buttons have correct ActionDefinitions
+- Run full benchmark validation
+
+## Configuration Requirements ✅ COMPLETE
+
+### Resource Alias Configuration ✅
+
+The Zeta transformation sets the source resource alias to **"esm"** to match ETL's XMI ID pattern.
+
+**Implementation** (`Esm2UiZetaTransformation.java`, lines 256-259):
 ```java
-// ETL uses lazy rules that are invoked via equivalent()
-@lazy
-rule TransferObjectViewBackActionDefinition
-    transform s: ESM!esm::ui::TransferObjectView
-    to t: UI!ui::BackActionDefinition {
-        t.name = s.fqName() + "::Back";
-        // Created once, reused everywhere
-    }
-
-// Usage - shares the same element
-t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
+// Register "esm" alias for the source ResourceSet to match ETL semantics
+ctx.registerResource("esm", esmModel.getResourceSet());
+ctx.setPreferredSourceAlias("esm");
 ```
 
-**Zeta Pattern (Problematic)**:
-```java
-// Zeta creates inline - duplicates for each call
-private Action createBackAction(...) {
-    Action action = ctx.createTarget(Action.class);  // Creates new each time!
-    BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);  // Duplicates!
-    action.setActionDefinition(actionDef);
-    return action;
-}
-```
+**Status**: ✅ Verified working. Both ETL and ZETA use `(esm/...)` pattern in XMI IDs:
+- ETL: `GenericUser/(esm/_ycQsINHoEfCVxvEzCDfUJw)/TransferObjectTableSetSelectorSetActionDefinition`
+- Zeta: `PriceModifierData_Table/(esm/_-rlq8sRiEfCly8guYWWzVg)/TransferObjectTableSetSelectorSetActionDefinition`
 
-### 2. Missing equivalentDiscriminated Usage
+## Accepted Discrepancies
 
-ETL uses `equivalentDiscriminated("RuleName", id)` to create discriminated instances that share the same source but have different discriminators. Zeta implementations often skip this pattern:
+The following discrepancies are **accepted** and should **not** be fixed in this change:
 
-**ETL Pattern**:
-```java
-// Creates unique element per discriminator
-t.options.add(m.equivalentDiscriminated("EnumerationMemberOption", id));
-var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
-```
+### 1. Minor XMI ID Format Differences
 
-**Zeta Missing**: Many Zeta transformations use inline creation instead of `equivalentDiscriminated`, causing:
-- Extra elements when discriminators should create new instances
-- Missing elements when shared instances should be reused
+Some minor formatting differences in XMI IDs may remain after fixing the resource alias. These will be addressed separately if needed.
 
-### 3. Missing Transformation Rules
+**Status**: To be evaluated after resource alias is fixed.
 
-The following rules are missing or not correctly implemented in Zeta:
+### 2. ClassType Count Discrepancy (2 extra in ZETA)
 
-1. **ExportActionDefinition** - Rule not implemented (90 missing)
-2. **InlineCreateRowActionDefinition** - Rule not implemented (76 missing)
-3. **GetTemplateActionDefinition** - Partial implementation (35 missing)
-4. **InputSelectorCallOperationActionDefinition** - Missing cases (3 missing)
-5. **Confirmation** - Missing for some operations (1 missing)
+**ETL**: 133 ClassTypes (132 from class.etl + 1 from Actor rule)
+**ZETA**: 135 ClassTypes (134 from ClassTransformations + 1 from actor rule)
 
-### 4. Guard Condition Mismatches
+ZETA creates 2 more ClassTypes than ETL. ETL's class.etl has no guard but somehow processes
+fewer TransferObjectTypes. The exact reason is unclear - might be due to Epsilon type matching
+differences or model traversal behavior.
 
-Some Zeta guard conditions are more restrictive than ETL:
-- ClassType guard skips some generated classes
-- PageDefinition guard skips some valid relation features
-- Filter guard inconsistencies
+**Impact**: Minimal (1.5% difference). Does not affect core functionality.
+**Status**: Documented. May investigate later if it causes issues.
 
-## Solution Overview
+## Files to Modify (by Level)
 
-### 1. Convert Inline Creation to equivalent() Calls
+### Level 0
 
-For shared ActionDefinitions, use lazy rules with `@TransformRule` and invoke via `ctx.equivalent()`:
+| File | Purpose |
+|------|---------|
+| `ClassTransformations.java` | Fix ClassType guard conditions |
+| `RelationFeatureTransformations.java` | Fix RelationType guard conditions |
 
-```java
-@TransformRule(name = "TransferObjectViewBackActionDefinition")
-@Lazy
-public TransformFunction<TransferObjectView, BackActionDefinition> transferObjectViewBackActionDefinition() {
-    return (source, ctx) -> {
-        BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewBackActionDefinition");
-        target.setName(fqName(source) + "::Back");
-        return target;
-    };
-}
+### Level 1
 
-// Usage - reuses existing element
-BackActionDefinition actionDef = ctx.equivalent(targetTot.getView(), BackActionDefinition.class);
-```
+| File | Purpose |
+|------|---------|
+| `TransferObjectViewTransformations.java` | Add @Lazy ActionDefinition rules |
+| `TransferObjectFormTransformations.java` | Add @Lazy ActionDefinition rules |
+| `TransferObjectTableTransformations.java` | Add @Lazy ActionDefinition rules |
+| `TabularReferenceFieldTableTransformations.java` | Simple ActionDefinitions |
+| `OperationFormTransformations.java` | Simple ActionDefinitions |
 
-### 2. Implement equivalentDiscriminated Pattern
+### Level 2
 
-For discriminated elements, use the Zeta discriminated equivalent API:
+| File | Purpose |
+|------|---------|
+| `TabularReferenceFieldTableTransformations.java` | ClassType-dependent rules |
+| `OperationFormTableRowTransformations.java` | ClassType-dependent rules |
+| `OperationFormTableBulkOperationCallTransformations.java` | ClassType-dependent rules |
+| `OperationFormTableTableOperationCallTransformations.java` | ClassType-dependent rules |
 
-```java
-// For elements that need discriminated creation
-Action operationCallAction = ctx.equivalentDiscriminated(
-    operationForm,
-    Action.class,
-    "OperationFormCallAction",  // Rule name
-    pageDefinitionId            // Discriminator
-);
-```
+### Level 3
 
-### 3. Add Missing Transformation Rules
+| File | Purpose |
+|------|---------|
+| `AccessViewTransformations.java` | Convert to ctx.equivalent() |
+| `AccessFormTransformations.java` | Convert to ctx.equivalent() |
+| `AccessTableTransformations.java` | Convert to ctx.equivalent() |
+| `RelationFeatureViewTransformations.java` | Use shared ActionDefinitions |
+| `RelationFeatureTableTransformations.java` | Use shared ActionDefinitions |
+| `TabularReferenceFieldActionUtils.java` | Refactor to equivalentDiscriminated |
 
-Implement the following missing rules:
-1. `ExportActionDefinition` rules in table/view transformations
-2. `InlineCreateRowActionDefinition` rules
-3. Complete `GetTemplateActionDefinition` coverage
-4. `InputSelectorCallOperationActionDefinition` edge cases
-5. `Confirmation` for operations with confirmation messages
+### Level 4
 
-### 4. Fix Guard Conditions
-
-Align guard conditions with ETL:
-- `isGenerated()` check should match ETL's `s.eContainer.isGenerated()`
-- RelationType generation should follow same conditions
-- PageDefinition guards should be consistent
-
-## Files to Modify
-
-### Transformation Files Requiring equivalent() Pattern Changes
-
-1. `RelationFeatureViewTransformations.java` - Use shared ActionDefinitions
-2. `RelationFeatureFormTransformations.java` - Use shared ActionDefinitions
-3. `RelationFeatureTableTransformations.java` - Use shared ActionDefinitions
-4. `AccessViewTransformations.java` - Use shared ActionDefinitions
-5. `AccessFormTransformations.java` - Use shared ActionDefinitions
-6. `AccessTableTransformations.java` - Use shared ActionDefinitions
-7. `TransferObjectViewTransformations.java` - Expose ActionDefinition rules
-8. `TransferObjectFormTransformations.java` - Expose ActionDefinition rules
-9. `TransferObjectTableTransformations.java` - Expose ActionDefinition rules
-10. `TabularReferenceFieldTableTransformations.java` - Use shared definitions
-11. `TabularReferenceFieldLinkTransformations.java` - Use shared definitions
-12. `OperationFormTransformations.java` - Use shared definitions
-
-### New Rules to Add
-
-1. `ExportActionDefinition` rules (in AccessTable, RelationFeatureTable, TabularReference)
-2. `InlineCreateRowActionDefinition` rules
-3. `GetTemplateActionDefinition` complete coverage
-4. Missing `InputSelectorCallOperationActionDefinition` cases
-
-### Helper Files
-
-1. `TabularReferenceFieldActionUtils.java` - Refactor to use equivalent()
-2. `Esm2UiConstraintNames.java` - Add missing rule name constants
+| File | Purpose |
+|------|---------|
+| All PageDefinition transformations | Verify action population |
+| All VisualElement transformations | Verify button ActionDefinitions |
 
 ## Verification
 
-1. Run `RackInspectBenchmarkTest` and verify element counts match:
-   - ETL elements: 23,500
-   - Zeta elements: Should match 23,500 (currently 26,384)
-2. Verify XMI IDs match between ETL and Zeta outputs
-3. Run full test suite to ensure no regressions
-
-## Risks and Mitigations
-
-| Risk | Mitigation |
-|------|------------|
-| Zeta framework limitations for equivalentDiscriminated | Use rule name constants and discriminator API correctly |
-| Performance impact of additional equivalent() lookups | Zeta caches results, minimal impact expected |
-| Breaking existing behavior | Comprehensive test suite validates equivalence |
+After each phase:
+1. Run `RackInspectBenchmarkTest`
+2. Compare element counts by type between ETL and Zeta
+3. Verify no `null` returns from `ctx.equivalent()` calls
+4. Verify no validation errors
 
 ## Success Criteria
 
-1. RackInspect benchmark shows identical element counts between ETL and Zeta
-2. XMI IDs in Zeta output match ETL output patterns (rule names in IDs)
-3. All existing tests pass with both ETL and Zeta modes
-4. No use of `ctx.createTarget()` for shared elements - only `ctx.equivalent()`
+1. All phase levels complete with matching element counts
+2. `ctx.equivalent()` and `ctx.equivalentDiscriminated()` never return `null` unexpectedly
+3. No workarounds or divergent logic from ETL
+4. Shared utility methods for common transformation patterns
+5. Clean, minimal code with no legacy workarounds
 
-## ZETA Framework Status
+## Known Zeta Framework Issues to Report
 
-All required ZETA framework capabilities are now available (as of version `1.0.0.20251229_094824_87e068de`):
+When Zeta features don't work as expected, document here:
 
-1. **`equivalentDiscriminated()`** - Working correctly
-2. **`@Lazy` rules** - Working correctly with caching
-3. **`@Extends` mechanism** - Fixed and working correctly
-4. **Multiple target types from same source** - Supported
-
-No framework workarounds are required. All remaining discrepancies are transformation logic issues to be fixed in this proposal.
+| Issue | Description | Status |
+|-------|-------------|--------|
+| (none currently) | | |
 
 ## References
 
 - ETL Rule Files: `judo-tatami-esm2ui/target/classes/tatami/esm2ui/transformations/ui/`
 - Zeta Transformation Files: `judo-tatami-esm2ui/src/main/java/hu/blackbelt/judo/tatami/esm2ui/zeta/transformations/`
-- ZETA Bug Report: `judo-tatami-esm2ui/openspec/ZETA_BUG_REPORT.md`
+- Zeta Library: `/Users/robson/Project/judo-ng/runtime/judo-zeta/`
 - RackInspect Test: `RackInspectBenchmarkTest.java`

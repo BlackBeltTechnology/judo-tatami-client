@@ -64,7 +64,6 @@ public class MenuItemAccessTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             NavigationItem target = createBaseNavigationItem(source, ctx, actorType);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessMenuNavigationItemTable");
 
             // Set target to access table page
             PageDefinition tablePage = ctx.equivalent(source.getAccess(), PageDefinition.class);
@@ -87,7 +86,6 @@ public class MenuItemAccessTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             NavigationItem target = createBaseNavigationItem(source, ctx, actorType);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessMenuNavigationItemView");
 
             // Set target to access view page
             PageDefinition viewPage = ctx.equivalent(source.getAccess(), PageDefinition.class);
@@ -138,10 +136,9 @@ public class MenuItemAccessTransformations {
         target.setLabel(source.getLabel());
 
         // Set icon - create inline if source has icon
-        // Use ctx.create() for Icon since it's contained in NavigationItem, not a separate transformation target
+        // Use ctx.createTarget() for Icon since it's contained in NavigationItem, not a separate transformation target
         if (hasIcon(source)) {
-            Icon icon = ctx.create(Icon.class);
-            IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
+            Icon icon = ctx.createTarget(Icon.class);
             icon.setIconName(source.getIconName());
             icon.setName(EsmAccessExtensions.fqName(source.getAccess()) + "::Icon");
             target.setIcon(icon);

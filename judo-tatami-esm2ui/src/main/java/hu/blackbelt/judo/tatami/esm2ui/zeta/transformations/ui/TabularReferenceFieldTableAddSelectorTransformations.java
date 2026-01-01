@@ -99,7 +99,6 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             }
 
             PageDefinition target = ctx.createTarget(PageDefinition.class);
-            IdExtensions.setId(target, baseId + "/TabularReferenceFieldTableAddSelectorPageDefinition");
 
             String pageName = EsmVisualElementExtensions.fqName(source) + "::TableAddSelectorPage";
             target.setName(pageName);
@@ -233,14 +232,12 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorAddAction");
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Add");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
         // Create action definition inline
         AddActionDefinition actionDef = ctx.createTarget(AddActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorAddActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Add");
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
@@ -257,13 +254,11 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorBackAction");
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement(ownerDataElement);
 
         // Create action definition inline
         BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorBackActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Back");
         action.setActionDefinition(actionDef);
 
@@ -275,14 +270,12 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableFilterAction");
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
         // Create action definition inline
         FilterActionDefinition actionDef = ctx.createTarget(FilterActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableFilterActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Filter");
         action.setActionDefinition(actionDef);
 
@@ -294,14 +287,12 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableRangeAction");
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
         // Create action definition inline (mapped to refresh as per ETL comment)
         RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableRangeActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Range");
         action.setActionDefinition(actionDef);
 
@@ -314,7 +305,6 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private PageContainer createPageContainer(TransferObjectType targetType, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         PageContainer container = ctx.createTarget(PageContainer.class);
-        IdExtensions.setId(container, actorType.getName() + "/(esm/" + IdExtensions.getId(targetType.getTable()) + ")/TabularReferenceFieldTableAddSelectorPageContainer");
         container.setName(targetType.getName() + "::AddSelector::Table");
         container.setType(PageContainerType.TABLE);
         return container;
@@ -323,7 +313,6 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private RelationType createRelationType(TabularReferenceField source, ReferenceTypedElement member,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         RelationType relationType = ctx.createTarget(RelationType.class);
-        IdExtensions.setId(relationType, actorType.getName() + "/(esm/" + IdExtensions.getId(member) + ")/TabularReferenceFieldTableAddSelectorRelationType");
         relationType.setName(member.getName());
         relationType.setIsCollection(member.getUpper() == -1);
         relationType.setIsAccess(false);
@@ -342,14 +331,12 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             RelationFeature relFeature, RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Action action = ctx.createTarget(Action.class);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenAction");
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
         // Create action definition
         OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldTableAddSelectorTableCreateOpenActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::CreateOpen");
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();

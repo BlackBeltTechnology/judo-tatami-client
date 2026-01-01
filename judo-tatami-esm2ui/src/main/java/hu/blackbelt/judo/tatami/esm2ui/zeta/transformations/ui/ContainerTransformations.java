@@ -76,7 +76,6 @@ public class ContainerTransformations {
             
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ContainerVisualElementIcon");
             
             return target;
         };
@@ -95,7 +94,6 @@ public class ContainerTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             
             Frame target = ctx.createTarget(Frame.class);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ContainerFrame");
             return target;
         };
     }

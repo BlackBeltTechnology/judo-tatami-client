@@ -253,6 +253,11 @@ public class Esm2UiZetaTransformation {
                 extensionRegistry
         );
 
+        // Register "esm" alias for the source ResourceSet to match ETL semantics
+        // ETL uses "esm" in XMI IDs: GenericUser/(esm/_sourceId)/RuleName
+        ctx.registerResource("esm", esmModel.getResourceSet());
+        ctx.setPreferredSourceAlias("esm");
+
         // Register target packages so ZETA knows where to create target elements
         // Second parameter (true) adds elements to resource automatically
         ctx.registerTargetPackage(UiPackage.eINSTANCE, true);
@@ -261,6 +266,10 @@ public class Esm2UiZetaTransformation {
         // Enable automatic addition of root elements to target resource
         // This restores legacy behavior where createTarget() adds elements to the resource
         ctx.setAutoAddRootElements(true);
+
+        // Enable ETL compatibility mode for activity-based processing
+        // This enables @ActivityBased rules to only process activated elements
+        ctx.setEtlCompatibilityMode(true);
 
         // Set the transformation registry
         ctx.setTransformationRegistry(registry);
@@ -278,6 +287,7 @@ public class Esm2UiZetaTransformation {
                 .registry(registry)
                 .context(ctx)
                 .parallel(false)  // Sequential for now to ensure correctness
+                .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
 
         // Get all source elements from the ESM model
@@ -302,6 +312,11 @@ public class Esm2UiZetaTransformation {
         // Fix targetPageDefinition references after postExecution to ensure all pages are available
         // This must run AFTER postExecution because that's when all pages are finalized
         fixTargetPageDefinitions(actorType, ctx, uiModel);
+
+        // Apply all pending XMI IDs to ensure elements added through containment have proper IDs
+        // This must be called after all transformations complete to catch elements that were
+        // created via ctx.createTarget() but added to the model through containment references
+        ctx.applyAllPendingXmiIds();
 
         log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
     }
@@ -1072,9 +1087,8 @@ public class Esm2UiZetaTransformation {
         }
 
         // Create a cloned OperationType for this ClassType
-        OperationType cloned = hu.blackbelt.judo.meta.ui.data.DataFactory.eINSTANCE.createOperationType();
+        OperationType cloned = ctx.createTarget(OperationType.class);
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(operation) + ")/CloneOperationType/" + IdExtensions.getId(targetClassType);
-        IdExtensions.setId(cloned, id);
         cloned.setName(operation.getName());
         cloned.setIsStateful(operation.isStateful());
         if (operation.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {

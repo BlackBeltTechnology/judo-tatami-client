@@ -66,7 +66,6 @@ public class AnnotationTransformations {
             hu.blackbelt.judo.meta.ui.data.Annotation target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
 
             // Set ID
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Annotation");
 
             // Set name
             target.setName(source.getName());

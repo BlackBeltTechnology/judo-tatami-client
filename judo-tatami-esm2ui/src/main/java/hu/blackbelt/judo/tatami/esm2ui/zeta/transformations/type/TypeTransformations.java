@@ -105,7 +105,6 @@ public class TypeTransformations {
             
             // Set base properties
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringType");
             
             // Set string-specific properties
             target.setRegExp(source.getRegExp());
@@ -136,7 +135,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NumericType");
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
             
@@ -164,7 +162,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanType");
             
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -190,7 +187,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DateType");
             
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -216,7 +212,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimeType");
             
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -242,7 +237,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimestampType");
             
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -268,7 +262,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BinaryType");
             target.setMaxFileSize(source.getMaxFileSize());
             
             // Set mime types
@@ -303,7 +296,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/PasswordType");
             
             Application application = ctx.equivalent(actorType, Application.class);
             if (application != null) {
@@ -329,7 +321,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
 
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationType");
 
             // Add members via equivalent - they are created by enumerationTypeMember rule
             for (EnumerationMember esmMember : source.getMembers()) {
@@ -365,7 +356,6 @@ public class TypeTransformations {
 
             hu.blackbelt.judo.meta.ui.data.EnumerationMember target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeMember");
             target.setName(source.getName());
             target.setOrdinal(source.getOrdinal());
 
@@ -392,7 +382,6 @@ public class TypeTransformations {
             
             hu.blackbelt.judo.meta.ui.Option target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Option.class);
             
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationMemberOption");
             target.setSelected(false);
             target.setName(source.getName());
             
@@ -419,7 +408,6 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
             
             target.setName(fqName(source));
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MeasuredType");
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
             

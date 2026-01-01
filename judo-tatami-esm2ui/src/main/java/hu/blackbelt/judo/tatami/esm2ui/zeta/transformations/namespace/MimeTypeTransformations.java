@@ -67,7 +67,6 @@ public class MimeTypeTransformations {
             hu.blackbelt.judo.meta.ui.data.MimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.MimeType.class);
 
             // Set ID
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MimeType");
 
             // Set type and subType
             target.setType(source.getType());

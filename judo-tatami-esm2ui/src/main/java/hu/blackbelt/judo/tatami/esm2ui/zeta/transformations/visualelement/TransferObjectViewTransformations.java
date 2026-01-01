@@ -77,7 +77,6 @@ public class TransferObjectViewTransformations {
             
             PageContainer target = ctx.createTarget(PageContainer.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewPageContainer");
             target.setName(fqName(source));
             target.setLabel(getUiLabel(source));
             target.setType(PageContainerType.VIEW);
@@ -122,7 +121,6 @@ public class TransferObjectViewTransformations {
             
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewBackActionDefinition");
             target.setName(fqName(source) + "::Back");
 
             LOG.debug("TransferObjectViewBackActionDefinition: {}", target.getName());
@@ -145,7 +143,6 @@ public class TransferObjectViewTransformations {
             
             RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewRefreshActionDefinition");
             target.setName(fqName(source) + "::Refresh");
 
             LOG.debug("TransferObjectViewRefreshActionDefinition: {}", target.getName());
@@ -168,7 +165,6 @@ public class TransferObjectViewTransformations {
             
             UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewUpdateActionDefinition");
             target.setName(fqName(source) + "::Update");
 
             LOG.debug("TransferObjectViewUpdateActionDefinition: {}", target.getName());
@@ -191,7 +187,6 @@ public class TransferObjectViewTransformations {
             
             CancelActionDefinition target = ctx.createTarget(CancelActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewCancelActionDefinition");
             target.setName(fqName(source) + "::Cancel");
 
             LOG.debug("TransferObjectViewCancelActionDefinition: {}", target.getName());
@@ -214,7 +209,6 @@ public class TransferObjectViewTransformations {
             
             DeleteActionDefinition target = ctx.createTarget(DeleteActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewDeleteActionDefinition");
             target.setName(fqName(source) + "::Delete");
 
             LOG.debug("TransferObjectViewDeleteActionDefinition: {}", target.getName());
@@ -237,7 +231,6 @@ public class TransferObjectViewTransformations {
 
             ButtonGroup target = ctx.createTarget(ButtonGroup.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewButtonGroup");
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");
 
@@ -323,7 +316,6 @@ public class TransferObjectViewTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Flex flex = ctx.createTarget(Flex.class);
 
-        IdExtensions.setId(flex, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewVisualElement");
         flex.setName(source.getName());
         flex.setLabel(null); // we don't need labels for root visual elements
         flex.setCol(12.0);
@@ -336,15 +328,13 @@ public class TransferObjectViewTransformations {
     private Button createBackButton(TransferObjectView source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewBackButton");
         button.setName(fqName(source) + "::Back");
         button.setLabel("Back");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("arrow-left");
         icon.setName(source.getName() + "::BackIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewBackButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -360,15 +350,13 @@ public class TransferObjectViewTransformations {
     private Button createRefreshButton(TransferObjectView source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewRefreshButton");
         button.setName(fqName(source) + "::Refresh");
         button.setLabel("Refresh");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("refresh");
         icon.setName(source.getName() + "::RefreshIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewRefreshButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -384,15 +372,13 @@ public class TransferObjectViewTransformations {
     private Button createDeleteButton(TransferObjectView source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewDeleteButton");
         button.setName(fqName(source) + "::Delete");
         button.setLabel("Delete");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("delete_forever");
         icon.setName(source.getName() + "::DeleteIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewDeleteButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -408,15 +394,13 @@ public class TransferObjectViewTransformations {
     private Button createCancelButton(TransferObjectView source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewCancelButton");
         button.setName(fqName(source) + "::Cancel");
         button.setLabel("Cancel");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("cancel");
         icon.setName(source.getName() + "::CancelIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewCancelButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -432,15 +416,13 @@ public class TransferObjectViewTransformations {
     private Button createUpdateButton(TransferObjectView source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewUpdateButton");
         button.setName(fqName(source) + "::Update");
         button.setLabel("Save");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("content-save");
         icon.setName(source.getName() + "::UpdateIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectViewUpdateButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result

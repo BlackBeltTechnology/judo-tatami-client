@@ -83,7 +83,6 @@ public class DividerTransformations {
             Icon icon = ctx.equivalent(source, Icon.class);
             target.setIcon(icon);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DividerVisualElement");
             target.setSourceId(IdExtensions.getId(source));
 
             // Set customImplementation

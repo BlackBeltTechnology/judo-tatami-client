@@ -89,7 +89,6 @@ public class TabBarTransformations {
             // Add to parent container
             addToContainer(source, target, ctx);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabBarVisualElement");
 
             LOG.debug("TabBarVisualElement: {}", target.getName());
             return target;

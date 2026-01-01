@@ -67,7 +67,6 @@ public class MenuItemOperationTransformations {
 
             NavigationItem target = ctx.createTarget(NavigationItem.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MenuItemOperation");
             target.setName(fqName(actorType) + "::MenuItemOperation::" + source.getName());
             target.setLabel(source.getLabel());
 
@@ -211,8 +210,7 @@ public class MenuItemOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition target =
-            ctx.create(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallSelectorOpenPageActionDefinition");
+            ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
         target.setName(source.getName() + "::OpenOperationInputSelectorActionDefinition");
         return target;
     }
@@ -222,8 +220,7 @@ public class MenuItemOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition target =
-            ctx.create(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormOpenPageUnmappedInputActionDefinition");
+            ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
         target.setName(source.getName() + "::OpenOperationInputFormActionDefinition");
         return target;
     }
@@ -234,8 +231,7 @@ public class MenuItemOperationTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = menuItemOp.getOperationForm();
         hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition target =
-            ctx.create(hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class);
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallActionDefinition");
+            ctx.createTarget(hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class);
         target.setName(operationForm.getName() + "::InputFormCallOperationActionDefinition");
 
         // Set operation

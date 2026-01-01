@@ -58,33 +58,26 @@ public class OperationTransformations {
         // No-arg constructor required by TransformationRegistry
     }
 
-    // ==================== Abstract Operation Type ====================
+    // ==================== Helper Methods for Abstract Properties ====================
 
-    @TransformRule(
-        name = ABSTRACT_OPERATION_TYPE,
-        description = "Abstract base transformation for OperationType"
-    )
-    @Abstract
-    public TransformFunction<Operation, hu.blackbelt.judo.meta.ui.data.OperationType> abstractOperationType() {
-        return (source, ctx) -> {
-            hu.blackbelt.judo.meta.ui.data.OperationType target = 
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class);
+    /**
+     * Helper method to set abstract OperationType properties.
+     * Called by child rules after they create the target with ctx.createTarget().
+     */
+    private void setAbstractOperationTypeProperties(hu.blackbelt.judo.meta.ui.data.OperationType target,
+            Operation source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        target.setName(source.getName());
+        target.setIsStateful(source.isStateful());
 
-            target.setName(source.getName());
-            target.setIsStateful(source.isStateful());
+        // Set operation type
+        if (source.getOperationType() == OperationType.MAPPED) {
+            target.setOperationType(OperationTypeEnum.MAPPED);
+        } else if (source.getOperationType() == OperationType.STATIC) {
+            target.setOperationType(OperationTypeEnum.STATIC);
+        }
 
-            // Set operation type
-            if (source.getOperationType() == OperationType.MAPPED) {
-                target.setOperationType(OperationTypeEnum.MAPPED);
-            } else if (source.getOperationType() == OperationType.STATIC) {
-                target.setOperationType(OperationTypeEnum.STATIC);
-            }
-
-            LOG.debug("Created OperationType [{}] into [{}]", source.getName(),
-                source.eContainer() != null ? ((Class) source.eContainer()).getName() : "null");
-
-            return target;
-        };
+        LOG.debug("Set OperationType properties [{}] into [{}]", source.getName(),
+            source.eContainer() != null ? ((Class) source.eContainer()).getName() : "null");
     }
 
     // ==================== Operation Type ====================
@@ -94,15 +87,16 @@ public class OperationTransformations {
         description = "Transform ESM Operation to UI OperationType"
     )
     @Greedy
-    @Extends(ABSTRACT_OPERATION_TYPE)
     public TransformFunction<Operation, hu.blackbelt.judo.meta.ui.data.OperationType> operationType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
+            // Create target with proper ID (using this rule's name)
             hu.blackbelt.judo.meta.ui.data.OperationType target =
-                ctx.executeParentRule(ABSTRACT_OPERATION_TYPE, source);
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationType");
+            // Set abstract properties
+            setAbstractOperationTypeProperties(target, source, ctx);
 
             // Add to class type
             if (source.eContainer() instanceof Class) {
@@ -130,24 +124,27 @@ public class OperationTransformations {
     )
     @Lazy
     @Greedy
-    @Extends(ABSTRACT_OPERATION_TYPE)
     public TransformFunction<Operation, hu.blackbelt.judo.meta.ui.data.OperationType> cloneOperationType() {
         return (source, ctx) -> {
-            LOG.info("cloneOperationType: BEFORE executeParentRule for {}", source.getName());
+            LOG.info("cloneOperationType: creating target for {}", source.getName());
 
+            // Create target with proper ID (using this rule's name)
             hu.blackbelt.judo.meta.ui.data.OperationType target =
-                ctx.executeParentRule(ABSTRACT_OPERATION_TYPE, source);
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class);
 
-            LOG.info("cloneOperationType: AFTER executeParentRule for {} - target.output={}",
+            // Set abstract properties
+            setAbstractOperationTypeProperties(target, source, ctx);
+
+            LOG.info("cloneOperationType: target created for {} - target.output={}",
                 source.getName(),
-                target != null && target.getOutput() != null ? System.identityHashCode(target.getOutput()) : "null");
+                target.getOutput() != null ? System.identityHashCode(target.getOutput()) : "null");
 
             // Note: input/output/faults will be set by mapOperationType in Esm2UiZetaTransformation
             // after this rule returns. That code copies from the original OperationType or
             // uses ctx.equivalent to get the cached OperationParameterType instances.
 
             LOG.info("Created CloneOperationType [{}] with output={}", source.getName(),
-                target != null && target.getOutput() != null ? System.identityHashCode(target.getOutput()) : "null");
+                target.getOutput() != null ? System.identityHashCode(target.getOutput()) : "null");
             return target;
         };
     }
@@ -238,7 +235,6 @@ public class OperationTransformations {
 
             OperationParameterType target = ctx.createTarget(OperationParameterType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationOutputParameterType");
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
             target.setIsOptional(source.getLower() == 0);
@@ -307,7 +303,6 @@ public class OperationTransformations {
 
             OperationParameterType target = ctx.createTarget(OperationParameterType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationInputParameterType");
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
             target.setIsOptional(source.getLower() == 0);
@@ -376,7 +371,6 @@ public class OperationTransformations {
 
             OperationParameterType target = ctx.createTarget(OperationParameterType.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFaultParameterType");
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
             target.setIsOptional(source.getLower() == 0);

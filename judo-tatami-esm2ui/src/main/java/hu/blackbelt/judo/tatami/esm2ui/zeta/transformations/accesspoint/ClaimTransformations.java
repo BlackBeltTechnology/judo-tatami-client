@@ -60,7 +60,6 @@ public class ClaimTransformations {
 
             hu.blackbelt.judo.meta.ui.Claim target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Claim.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Claim");
 
             // Set claim type
             if (source.getClaimType() == ClaimType.EMAIL) {

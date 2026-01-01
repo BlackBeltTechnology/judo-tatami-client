@@ -80,24 +80,22 @@ public class EsmActorTypeExtensions {
      * @return set of collected relations
      */
     public static Set<Object> collectExposedRelations(ActorType self, Set<Object> collected) {
+        // Create a mutable set to collect RelationFeatures
+        Set<RelationFeature> relationCollector = new HashSet<>();
+
         if (self.getPrincipal() != null) {
-            EsmClassExtensions.collectExposedRelations(self.getPrincipal(), 
-                    collected.stream()
-                            .filter(r -> r instanceof RelationFeature)
-                            .map(r -> (RelationFeature) r)
-                            .collect(Collectors.toSet()));
+            EsmClassExtensions.collectExposedRelations(self.getPrincipal(), relationCollector);
         }
-        
+
         for (Access access : self.getAccesses()) {
             if (!access.isIsQuery()) {
-                EsmClassExtensions.collectExposedRelations(access.getTarget(),
-                        collected.stream()
-                                .filter(r -> r instanceof RelationFeature)
-                                .map(r -> (RelationFeature) r)
-                                .collect(Collectors.toSet()));
+                EsmClassExtensions.collectExposedRelations(access.getTarget(), relationCollector);
             }
         }
-        
+
+        // Add all collected relations to the result set
+        collected.addAll(relationCollector);
+
         return collected;
     }
 

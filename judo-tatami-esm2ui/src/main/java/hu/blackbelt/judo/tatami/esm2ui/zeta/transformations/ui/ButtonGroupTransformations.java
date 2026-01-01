@@ -98,7 +98,6 @@ public class ButtonGroupTransformations {
             Icon icon = ctx.equivalent(source, Icon.class);
             target.setIcon(icon);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ButtonGroupVisualElement");
 
             // Set featured actions count
             if (source.getFeaturedActions() > 0) {

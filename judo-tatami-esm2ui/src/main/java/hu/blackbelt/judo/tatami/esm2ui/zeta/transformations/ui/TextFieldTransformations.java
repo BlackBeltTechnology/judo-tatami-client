@@ -84,7 +84,6 @@ public class TextFieldTransformations {
             Icon icon = ctx.equivalent(source, Icon.class);
             target.setIcon(icon);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TextFieldVisualElement");
             target.setSourceId(IdExtensions.getId(source));
 
             // Set text content

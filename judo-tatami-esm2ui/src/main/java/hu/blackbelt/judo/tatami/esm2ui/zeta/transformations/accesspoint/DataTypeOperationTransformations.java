@@ -84,7 +84,6 @@ public class DataTypeOperationTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             EnumerationType target = ctx.createTarget(EnumerationType.class);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanOperation");
             target.setName("BooleanOperation");
 
             // Add to application's dataTypes
@@ -107,7 +106,6 @@ public class DataTypeOperationTransformations {
     private void createBooleanOperationEquals(ActorType source, EnumerationType parent, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         EnumerationMember member = ctx.createTarget(EnumerationMember.class);
-        IdExtensions.setId(member, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanOperationEquals");
         member.setOrdinal(0);
         member.setName("equals");
         parent.getMembers().add(member);
@@ -126,7 +124,6 @@ public class DataTypeOperationTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             EnumerationType target = ctx.createTarget(EnumerationType.class);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NumericOperation");
             target.setName("NumericOperation");
 
             // Add to application's dataTypes
@@ -155,7 +152,6 @@ public class DataTypeOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
         EnumerationMember member = ctx.createTarget(EnumerationMember.class);
-        IdExtensions.setId(member, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);
@@ -174,7 +170,6 @@ public class DataTypeOperationTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             EnumerationType target = ctx.createTarget(EnumerationType.class);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationOperation");
             target.setName("EnumerationOperation");
 
             // Add to application's dataTypes
@@ -199,7 +194,6 @@ public class DataTypeOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
         EnumerationMember member = ctx.createTarget(EnumerationMember.class);
-        IdExtensions.setId(member, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);
@@ -218,7 +212,6 @@ public class DataTypeOperationTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             EnumerationType target = ctx.createTarget(EnumerationType.class);
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringOperation");
             target.setName("StringOperation");
 
             // Add to application's dataTypes
@@ -249,7 +242,6 @@ public class DataTypeOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
         EnumerationMember member = ctx.createTarget(EnumerationMember.class);
-        IdExtensions.setId(member, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);

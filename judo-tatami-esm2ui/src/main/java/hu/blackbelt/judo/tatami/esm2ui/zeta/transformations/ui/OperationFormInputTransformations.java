@@ -137,7 +137,6 @@ public class OperationFormInputTransformations {
             target.setContainer(container);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationUnmappedInputPageDefinition";
-            IdExtensions.setId(target, id);
 
             // Dialog settings
             target.setOpenInDialog(true);
@@ -230,9 +229,8 @@ public class OperationFormInputTransformations {
                 return null;
             }
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationUnmappedInputBackAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
             // Set ownerDataElement
@@ -261,9 +259,8 @@ public class OperationFormInputTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationUnmappedGetTemplateAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationUnmappedGetTemplateAction");
 
             // Set ownerDataElement
@@ -304,10 +301,9 @@ public class OperationFormInputTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = UiFactory.eINSTANCE.createAction();
+            Action target = ctx.createTarget(Action.class);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationUnmappedCallOperationAction";
-            IdExtensions.setId(target, id);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationUnmappedCallOperationAction");
 
             // Set ownerDataElement
@@ -470,8 +466,7 @@ public class OperationFormInputTransformations {
 
         // Create new OperationType inline if needed
         ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.create(OperationType.class);
-        IdExtensions.setId(opType, actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/OperationType");
+        OperationType opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided
@@ -488,9 +483,8 @@ public class OperationFormInputTransformations {
      */
     private PageContainer createPageContainer(OperationForm source, ActorType actorType, String suffix,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.create(PageContainer.class);
+        PageContainer container = ctx.createTarget(PageContainer.class);
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + suffix + "PageContainer";
-        IdExtensions.setId(container, id);
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
 
         // Add to Application's containers to avoid dangling reference

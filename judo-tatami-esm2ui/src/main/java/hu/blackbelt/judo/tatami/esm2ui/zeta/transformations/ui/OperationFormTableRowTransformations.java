@@ -35,6 +35,7 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
+import hu.blackbelt.judo.zeta.annotation.Detached;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -80,7 +81,6 @@ public class OperationFormTableRowTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallOperationButtonIcon");
 
             LOG.debug("OperationFormTableRowCallOperationButtonIcon: {}", target.getName());
             return target;
@@ -101,7 +101,6 @@ public class OperationFormTableRowTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallOperationButton");
 
             // Set visual properties
             target.setName(source.getName());
@@ -112,8 +111,7 @@ public class OperationFormTableRowTransformations {
 
             // Create icon inline if source has iconName
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = UiFactory.eINSTANCE.createIcon();
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallOperationButtonIcon");
+                Icon icon = ctx.createTarget(Icon.class);
                 icon.setIconName(source.getIconName());
                 icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
@@ -131,8 +129,7 @@ public class OperationFormTableRowTransformations {
                         OpenOperationInputSelectorActionDefinition.class, "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", null);
                 if (actionDef == null) {
                     // Create inline fallback
-                    actionDef = ctx.create(OpenOperationInputSelectorActionDefinition.class);
-                    IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinitionFallback");
+                    actionDef = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
                     actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
                 }
                 target.setActionDefinition(actionDef);
@@ -142,8 +139,7 @@ public class OperationFormTableRowTransformations {
                         ParameterlessCallOperationActionDefinition.class, "OperationFormTableRowCallActionDefinition", null);
                 if (actionDef == null) {
                     // Create inline fallback
-                    actionDef = ctx.create(ParameterlessCallOperationActionDefinition.class);
-                    IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallActionDefinitionFallback");
+                    actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
                     actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Call");
                     // Set operation if available
                     TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
@@ -175,7 +171,6 @@ public class OperationFormTableRowTransformations {
 
             OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallButton::Open::Selector");
 
             // Set target type from transfer object type
@@ -210,7 +205,6 @@ public class OperationFormTableRowTransformations {
 
             OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowOpenPageUnmappedInputActionDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
 
             // Set target type from transfer object type
@@ -239,7 +233,6 @@ public class OperationFormTableRowTransformations {
 
             ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallActionDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::RowOperation");
 
             // Get operation info
@@ -295,7 +288,6 @@ public class OperationFormTableRowTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallButtonIcon");
 
             LOG.debug("OperationFormTableRowCallButtonIcon: {}", target.getName());
             return target;
@@ -316,7 +308,6 @@ public class OperationFormTableRowTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallButton");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallButton");
             if (source.getLabel() != null) {
                 target.setLabel(source.getLabel());
@@ -325,8 +316,7 @@ public class OperationFormTableRowTransformations {
 
             // Create icon inline if source has iconName
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = UiFactory.eINSTANCE.createIcon();
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallButtonIcon");
+                Icon icon = ctx.createTarget(Icon.class);
                 icon.setIconName(source.getIconName());
                 icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
@@ -352,8 +342,7 @@ public class OperationFormTableRowTransformations {
                     ParameterlessCallOperationActionDefinition.class, "OperationFormTableRowCallActionDefinition", null);
             if (actionDef == null) {
                 // Create inline fallback
-                actionDef = ctx.create(ParameterlessCallOperationActionDefinition.class);
-                IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallButtonActionDefinitionFallback");
+                actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
                 actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Call");
                 if (opType != null) {
                     actionDef.setOperation(opType);
@@ -373,7 +362,7 @@ public class OperationFormTableRowTransformations {
         description = "Transform ESM OperationForm to UI Action for table row call"
     )
     @Lazy
-    @Greedy
+    @Detached  // Action should be added to PageDefinition.actions by caller, not Resource.contents
     public TransformFunction<OperationForm, Action> tableRowCallAction() {
         return (source, ctx) -> {
             LOG.info("OperationFormTableRowCallAction ENTERED for: {}", source.getName());
@@ -381,7 +370,6 @@ public class OperationFormTableRowTransformations {
 
             Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormTableRowCallAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallAction");
 
             // Set target page definition based on input/output parameters
@@ -472,8 +460,7 @@ public class OperationFormTableRowTransformations {
 
         // Create new OperationType inline if needed
         ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.create(OperationType.class);
-        IdExtensions.setId(opType, actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/OperationType");
+        OperationType opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided

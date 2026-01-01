@@ -342,9 +342,8 @@ public class TabularTransformations {
      */
     private Icon createIcon(String iconName, String id,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(iconName);
-        IdExtensions.setId(icon, id);
         return icon;
     }
 

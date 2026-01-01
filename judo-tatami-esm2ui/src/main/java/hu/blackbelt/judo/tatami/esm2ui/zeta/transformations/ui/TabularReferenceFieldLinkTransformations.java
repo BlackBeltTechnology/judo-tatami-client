@@ -92,7 +92,6 @@ public class TabularReferenceFieldLinkTransformations {
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
             Link target = ctx.createTarget(Link.class);
-            IdExtensions.setId(target, baseId + "/TabularReferenceFieldRelationDefinedLink");
 
             // Set basic properties
             target.setName(source.getName());
@@ -262,8 +261,7 @@ public class TabularReferenceFieldLinkTransformations {
         if (source.getIconName() == null || source.getIconName().isEmpty()) {
             return null;
         }
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(source.getIconName());
         icon.setName(source.getName() + "::Icon");
         return icon;
@@ -273,8 +271,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     private ButtonGroup createButtonGroup(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ButtonGroup buttonGroup = ctx.create(ButtonGroup.class);
-        IdExtensions.setId(buttonGroup, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkButtonGroup");
+        ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
         buttonGroup.setName(EsmVisualElementExtensions.fqName(source) + "::Actions");
         buttonGroup.setLabel("Actions");
 
@@ -331,8 +328,7 @@ public class TabularReferenceFieldLinkTransformations {
     private Button createViewButton(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Create action definition
-        OpenPageActionDefinition actionDef = ctx.create(OpenPageActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkViewActionDefinition");
+        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -342,14 +338,12 @@ public class TabularReferenceFieldLinkTransformations {
         }
 
         // Create icon
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkViewButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("eye");
         icon.setName(source.getName() + "::Icon");
 
         // Create button
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkViewButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::View");
         button.setLabel("View");
         button.setButtonStyle("contained");
@@ -365,21 +359,18 @@ public class TabularReferenceFieldLinkTransformations {
     private Button createCreateButton(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Create action definition
-        OpenCreateFormActionDefinition actionDef = ctx.create(OpenCreateFormActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkCreateOpenActionDefinition");
+        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
 
         // Create icon
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkCreateButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
         icon.setName(source.getName() + "::Icon");
 
         // Create button
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkCreateButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
         button.setLabel("Create");
         button.setButtonStyle("contained");
@@ -395,8 +386,7 @@ public class TabularReferenceFieldLinkTransformations {
     private Button createDeleteButton(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Create action definition
-        RowDeleteActionDefinition actionDef = ctx.create(RowDeleteActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkDeleteActionDefinition");
+        RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::RowDelete");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -406,14 +396,12 @@ public class TabularReferenceFieldLinkTransformations {
         }
 
         // Create icon
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkDeleteButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("delete_forever");
         icon.setName(source.getName() + "::Icon");
 
         // Create button
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkDeleteButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
         button.setLabel("Delete");
         button.setButtonStyle("contained");
@@ -429,21 +417,18 @@ public class TabularReferenceFieldLinkTransformations {
     private Button createSetSelectorButton(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Create action definition
-        OpenSetSelectorActionDefinition actionDef = ctx.create(OpenSetSelectorActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition");
+        OpenSetSelectorActionDefinition actionDef = ctx.createTarget(OpenSetSelectorActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Set::Open::Selector");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
 
         // Create icon
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkSetSelectorButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("link");
         icon.setName(source.getName() + "::Icon");
 
         // Create button
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableSetSelectorOpenButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Set");
         button.setLabel("Set");
         button.setButtonStyle("contained");
@@ -459,8 +444,7 @@ public class TabularReferenceFieldLinkTransformations {
     private Button createUnsetButton(TabularReferenceField source, ReferenceTypedElement relation,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Create action definition
-        UnsetActionDefinition actionDef = ctx.create(UnsetActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkUnsetActionDefinition");
+        UnsetActionDefinition actionDef = ctx.createTarget(UnsetActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -470,14 +454,12 @@ public class TabularReferenceFieldLinkTransformations {
         }
 
         // Create icon
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkUnsetButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("link_off");
         icon.setName(source.getName() + "::Icon");
 
         // Create button
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkUnsetButton");
         button.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
         button.setLabel("Unset");
         button.setButtonStyle("text");
@@ -493,8 +475,7 @@ public class TabularReferenceFieldLinkTransformations {
     private AutocompleteRangeActionDefinition createAutocompleteRangeActionDefinition(TabularReferenceField source,
             ReferenceTypedElement relation, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        AutocompleteRangeActionDefinition actionDef = ctx.create(AutocompleteRangeActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteRangeActionDefinition");
+        AutocompleteRangeActionDefinition actionDef = ctx.createTarget(AutocompleteRangeActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -509,8 +490,7 @@ public class TabularReferenceFieldLinkTransformations {
     private AutocompleteSetActionDefinition createAutocompleteSetActionDefinition(TabularReferenceField source,
             ReferenceTypedElement relation, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        AutocompleteSetActionDefinition actionDef = ctx.create(AutocompleteSetActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkAutocompleteSetActionDefinition");
+        AutocompleteSetActionDefinition actionDef = ctx.createTarget(AutocompleteSetActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -526,8 +506,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     private RefreshActionDefinition createRefreshActionDefinition(TabularReferenceField source,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        RefreshActionDefinition actionDef = ctx.create(RefreshActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldLinkRefreshActionDefinition");
+        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
         actionDef.setSourceId(IdExtensions.getId(source));
         actionDef.setIsContainedRelationAction(true);
@@ -590,7 +569,6 @@ public class TabularReferenceFieldLinkTransformations {
 
         // Create new RelationType inline if needed
         relationType = ctx.createTarget(RelationType.class);
-        IdExtensions.setId(relationType, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationType");
         relationType.setName(source.getName());
         relationType.setIsCollection(source.getUpper() == -1);
         relationType.setIsOptional(source.getLower() == 0);
@@ -633,8 +611,7 @@ public class TabularReferenceFieldLinkTransformations {
      */
     private hu.blackbelt.judo.meta.ui.Column createColumnInline(hu.blackbelt.judo.meta.esm.ui.DataColumn dataColumn,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        hu.blackbelt.judo.meta.ui.Column column = ctx.create(hu.blackbelt.judo.meta.ui.Column.class);
-        IdExtensions.setId(column, actorType.getName() + "/(esm/" + IdExtensions.getId(dataColumn) + ")/InlineColumn");
+        hu.blackbelt.judo.meta.ui.Column column = ctx.createTarget(hu.blackbelt.judo.meta.ui.Column.class);
         column.setName(dataColumn.getName());
         column.setCol(2.0);
         column.setRow(1.0);
@@ -660,8 +637,7 @@ public class TabularReferenceFieldLinkTransformations {
      */
     private hu.blackbelt.judo.meta.ui.Column createDefaultColumn(TabularReferenceField source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        hu.blackbelt.judo.meta.ui.Column column = ctx.create(hu.blackbelt.judo.meta.ui.Column.class);
-        IdExtensions.setId(column, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DefaultColumn");
+        hu.blackbelt.judo.meta.ui.Column column = ctx.createTarget(hu.blackbelt.judo.meta.ui.Column.class);
         column.setName(source.getName() + "::DefaultColumn");
         column.setCol(2.0);
         column.setRow(1.0);

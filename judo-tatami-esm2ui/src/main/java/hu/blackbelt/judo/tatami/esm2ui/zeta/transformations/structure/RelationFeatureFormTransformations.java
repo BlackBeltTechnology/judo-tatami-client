@@ -145,7 +145,6 @@ public class RelationFeatureFormTransformations {
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureForm";
-            IdExtensions.setId(target, id);
 
             // Set name using anchor pattern
             String fqName = EsmRelationFeatureExtensions.fqName(source);
@@ -249,8 +248,7 @@ public class RelationFeatureFormTransformations {
 
     private Action createBackAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormBackAction");
+        Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
         // Set ownerDataElement
@@ -260,7 +258,6 @@ public class RelationFeatureFormTransformations {
 
         // Create BackActionDefinition inline
         BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormBackActionDefinition");
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
         action.setActionDefinition(actionDef);
 
@@ -270,8 +267,7 @@ public class RelationFeatureFormTransformations {
 
     private Action createCreateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormCreateAction");
+        Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
 
         // Set ownerDataElement
@@ -281,7 +277,6 @@ public class RelationFeatureFormTransformations {
 
         // Create CreateActionDefinition inline
         CreateActionDefinition actionDef = ctx.createTarget(CreateActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormCreateActionDefinition");
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
         action.setActionDefinition(actionDef);
 
@@ -307,13 +302,11 @@ public class RelationFeatureFormTransformations {
 
     private Action createGetTemplateAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = UiFactory.eINSTANCE.createAction();
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormGetTemplateAction");
+        Action action = ctx.createTarget(Action.class);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
 
         // Create GetTemplateActionDefinition inline
         GetTemplateActionDefinition actionDef = ctx.createTarget(GetTemplateActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureFormGetTemplateActionDefinition");
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
         action.setActionDefinition(actionDef);
 
@@ -331,7 +324,6 @@ public class RelationFeatureFormTransformations {
 
         // Create new RelationType inline if needed
         relationType = ctx.createTarget(RelationType.class);
-        IdExtensions.setId(relationType, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationType");
         relationType.setName(source.getName());
         relationType.setIsCollection(source.getUpper() == -1);
         relationType.setIsOptional(source.getLower() == 0);

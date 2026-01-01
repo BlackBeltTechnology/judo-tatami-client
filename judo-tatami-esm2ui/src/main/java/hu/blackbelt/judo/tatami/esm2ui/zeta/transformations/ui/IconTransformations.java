@@ -83,13 +83,11 @@ public class IconTransformations {
             // Set the icon reference - create inline if iconName is present
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
                 Icon icon = ctx.createTarget(Icon.class);
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/IconIcon");
                 icon.setIconName(source.getIconName());
                 icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
             }
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/IconVisualElement");
             target.setSourceId(IdExtensions.getId(source));
 
             LOG.debug("IconVisualElement: {}", target.getName());
@@ -111,7 +109,6 @@ public class IconTransformations {
 
             Icon target = ctx.createTarget(Icon.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/IconIcon");
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
 

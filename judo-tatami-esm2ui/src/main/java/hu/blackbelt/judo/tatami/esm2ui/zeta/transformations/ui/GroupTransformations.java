@@ -73,7 +73,6 @@ public class GroupTransformations {
 
             Frame target = ctx.createTarget(Frame.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupFrame");
 
             return target;
         };
@@ -147,10 +146,9 @@ public class GroupTransformations {
 
             // Create icon inline if source has an iconName
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.create(Icon.class);
+                Icon icon = ctx.createTarget(Icon.class);
                 icon.setIconName(source.getIconName());
                 icon.setName(source.getName() + "::Icon");
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupIcon");
                 target.setIcon(icon);
             }
 
@@ -194,7 +192,6 @@ public class GroupTransformations {
                 addToContainer(source, target, ctx);
             }
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupVisualElement");
 
             // If parent is TabBar, create the Tab inline to ensure proper ordering
             // (Flex must exist before Tab is created since Tab.element references the Flex)
@@ -202,11 +199,10 @@ public class GroupTransformations {
                 TabBar tabBar = (TabBar) source.eContainer();
                 TabController tabController = ctx.equivalent(tabBar, TabController.class);
                 if (tabController != null) {
-                    Tab tab = ctx.create(Tab.class);
+                    Tab tab = ctx.createTarget(Tab.class);
                     tab.setElement(target);
                     tab.setName(target.getName());
                     tab.setSourceId(IdExtensions.getId(source));
-                    IdExtensions.setId(tab, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupTab");
                     tabController.getTabs().add(tab);
                     LOG.debug("GroupTab (inline): {}", tab.getName());
                 }
@@ -232,7 +228,6 @@ public class GroupTransformations {
 
             ButtonGroup target = ctx.createTarget(ButtonGroup.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupButtonGroup");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::GroupActions");
             target.setLabel("Actions");
 
@@ -294,7 +289,6 @@ public class GroupTransformations {
 
             target.setSourceId(IdExtensions.getId(source));
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/GroupTab");
 
             LOG.debug("GroupTab: {}", target.getName());
             return target;

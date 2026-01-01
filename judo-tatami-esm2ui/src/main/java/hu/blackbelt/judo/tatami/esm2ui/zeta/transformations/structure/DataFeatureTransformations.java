@@ -68,45 +68,36 @@ public class DataFeatureTransformations {
     }
 
     /**
-     * Abstract rule for AttributeType base properties.
+     * Helper method to set abstract AttributeType properties.
+     * Called by child rules after they create the target with ctx.createTarget().
      */
-    @TransformRule(
-        name = ABSTRACT_ATTRIBUTE_TYPE,
-        description = "Abstract base transformation for AttributeType"
-    )
-    @Abstract
-    public TransformFunction<DataFeature, AttributeType> abstractAttributeType() {
-        return (source, ctx) -> {
-            AttributeType target = ctx.createTarget(AttributeType.class);
+    private void setAbstractAttributeTypeProperties(AttributeType target, DataFeature source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Set name
+        target.setName(source.getName());
 
-            // Set name
-            target.setName(source.getName());
+        // Set member type - check if source is DataMember which has getMemberType()
+        target.setMemberType(convertMemberType(source));
 
-            // Set member type - check if source is DataMember which has getMemberType()
-            target.setMemberType(convertMemberType(source));
+        // Set read-only and required
+        target.setIsReadOnly(source.isReadOnly());
+        target.setIsRequired(source.isRequired());
 
-            // Set read-only and required
-            target.setIsReadOnly(source.isReadOnly());
-            target.setIsRequired(source.isRequired());
+        // Set filterable
+        target.setIsFilterable(isFilterable(source));
 
-            // Set filterable
-            target.setIsFilterable(isFilterable(source));
+        // Set data type - use safe lookup to avoid framework rule matching issues
+        DataType uiDataType = getOrCreateDataType(source.getDataType(), ctx);
+        target.setDataType(uiDataType);
 
-            // Set data type - use safe lookup to avoid framework rule matching issues
-            DataType uiDataType = getOrCreateDataType(source.getDataType(), ctx);
-            target.setDataType(uiDataType);
-
-            // Add annotations
-            source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
-                }
-            });
-
-            return target;
-        };
+        // Add annotations
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
     }
 
     /**
@@ -118,29 +109,25 @@ public class DataFeatureTransformations {
     )
     @Greedy
     @Primary
-    @Extends(ABSTRACT_ATTRIBUTE_TYPE)
     @Guard(method = "attributeTypeGuard")
     public TransformFunction<DataFeature, AttributeType> attributeType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
-            // Execute parent rule first
-            AttributeType target = ctx.executeParentRule(ABSTRACT_ATTRIBUTE_TYPE, source);
+
+            // Create target with proper ID (using this rule's name)
+            AttributeType target = ctx.createTarget(AttributeType.class);
+
+            // Set abstract properties
+            setAbstractAttributeTypeProperties(target, source, ctx);
 
             // Set ID
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AttributeType");
 
             // Add to class type
             if (source.eContainer() instanceof Class) {
                 Class container = (Class) source.eContainer();
                 ClassType classType = ctx.equivalent(container, ClassType.class);
-                LOG.info("AttributeType {} - container={}, classType={} (id={})", source.getName(),
-                    container.getName(),
-                    classType != null ? classType.getName() : "null",
-                    classType != null ? System.identityHashCode(classType) : 0);
                 if (classType != null) {
                     classType.getAttributes().add(target);
-                    LOG.info("Added to classType.attributes (size now {})", classType.getAttributes().size());
                 }
             }
 
@@ -148,10 +135,8 @@ public class DataFeatureTransformations {
             target.setIsProfilePicture(source.getAppliedAnnotations().stream()
                 .anyMatch(a -> "profilePicture".equals(a.getName())));
 
-            LOG.info("Created AttributeType [{}] into [{}], isProfilePicture={}",
-                target.getName(),
-                target.eContainer() != null ? ((ClassType) target.eContainer()).getName() : "null",
-                target.isIsProfilePicture());
+            LOG.debug("Created AttributeType [{}] into [{}]", target.getName(),
+                target.eContainer() != null ? ((ClassType) target.eContainer()).getName() : "null");
 
             return target;
         };
@@ -169,14 +154,7 @@ public class DataFeatureTransformations {
         boolean containerIsClass = source.eContainer() instanceof Class;
         boolean generated = containerIsClass && isGenerated((Class) source.eContainer(), actorType);
         boolean notQuery = !source.isIsQuery();
-        boolean result = containerIsClass && generated && notQuery;
-
-        LOG.info("attributeTypeGuard: {} in {} - containerIsClass={}, generated={}, notQuery={}, result={}",
-            source.getName(),
-            containerIsClass ? ((Class) source.eContainer()).getName() : "non-class",
-            containerIsClass, generated, notQuery, result);
-
-        return result;
+        return containerIsClass && generated && notQuery;
     }
 
     /**
@@ -188,10 +166,14 @@ public class DataFeatureTransformations {
     )
     @Lazy
     @Greedy
-    @Extends(ABSTRACT_ATTRIBUTE_TYPE)
     public TransformFunction<DataFeature, AttributeType> cloneAttributeType() {
         return (source, ctx) -> {
-            AttributeType target = ctx.executeParentRule(ABSTRACT_ATTRIBUTE_TYPE, source);
+            // Create target with proper ID (using this rule's name)
+            AttributeType target = ctx.createTarget(AttributeType.class);
+
+            // Set abstract properties
+            setAbstractAttributeTypeProperties(target, source, ctx);
+
             LOG.debug("Clone AttributeType [{}]", target.getName());
             return target;
         };
@@ -251,13 +233,7 @@ public class DataFeatureTransformations {
 
     private boolean isGenerated(Class clazz, ActorType actorType) {
         // Check if this class is part of the actor type's exposed classes
-        java.util.Set<Class> exposedClasses = EsmActorTypeExtensions.getExposedClasses(actorType);
-        boolean result = exposedClasses.contains(clazz);
-        if (!result) {
-            LOG.info("isGenerated: {} NOT in exposedClasses. Exposed: {}",
-                clazz.getName(), exposedClasses.stream().map(c -> c.getName()).collect(java.util.stream.Collectors.toList()));
-        }
-        return result;
+        return EsmActorTypeExtensions.getExposedClasses(actorType).contains(clazz);
     }
 
     /**
@@ -347,7 +323,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.StringType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.StringType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/StringType");
         target.setRegExp(source.getRegExp());
         target.setMaxLength(source.getMaxLength());
         addDataTypeToApplication(target, ctx);
@@ -359,7 +334,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/NumericType");
         target.setPrecision(source.getPrecision());
         target.setScale(source.getScale());
         addDataTypeToApplication(target, ctx);
@@ -371,7 +345,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanType");
         addDataTypeToApplication(target, ctx);
         return target;
     }
@@ -381,7 +354,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/DateType");
         addDataTypeToApplication(target, ctx);
         return target;
     }
@@ -391,7 +363,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimeType");
         addDataTypeToApplication(target, ctx);
         return target;
     }
@@ -401,7 +372,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TimestampType");
         addDataTypeToApplication(target, ctx);
         return target;
     }
@@ -411,7 +381,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BinaryType");
         target.setMaxFileSize(source.getMaxFileSize());
         // Set mime types - required field
         source.getMimeTypes().forEach(mimeType -> {
@@ -431,7 +400,6 @@ public class DataFeatureTransformations {
                                                                     hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.MimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.MimeType.class);
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MimeType");
         target.setType(source.getType());
         target.setSubType(source.getSubType());
         // Add to application
@@ -447,12 +415,10 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationType");
 
         // Add members (required by validation)
         for (EnumerationMember esmMember : source.getMembers()) {
-            hu.blackbelt.judo.meta.ui.data.EnumerationMember uiMember = ctx.create(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
-            IdExtensions.setId(uiMember, actorType.getName() + "/(esm/" + IdExtensions.getId(esmMember) + ")/EnumerationTypeMember");
+            hu.blackbelt.judo.meta.ui.data.EnumerationMember uiMember = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
             uiMember.setName(esmMember.getName());
             uiMember.setOrdinal(esmMember.getOrdinal());
             target.getMembers().add(uiMember);
@@ -467,7 +433,6 @@ public class DataFeatureTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
         target.setName(fqName(source));
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/PasswordType");
         addDataTypeToApplication(target, ctx);
         return target;
     }

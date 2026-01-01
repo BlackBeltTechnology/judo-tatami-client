@@ -79,7 +79,6 @@ public class PlaceholderTransformations {
                 target.setStretch(asUiStretch(source.getStretch()));
             }
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/PlaceholderVisualElement");
             target.setSourceId(IdExtensions.getId(source));
 
             LOG.debug("PlaceholderVisualElement: {}", target.getName());

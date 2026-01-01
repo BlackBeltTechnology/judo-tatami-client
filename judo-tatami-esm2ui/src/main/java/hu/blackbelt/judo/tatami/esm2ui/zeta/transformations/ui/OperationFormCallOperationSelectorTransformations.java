@@ -101,7 +101,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorCallOperationPageDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Relation::Table::CallSelector");
 
             // Set dataElement (required, verified above)
@@ -162,8 +161,7 @@ public class OperationFormCallOperationSelectorTransformations {
                     LOG.info("Added callButton {} to container's first actionButtonGroup", callButton.getName());
                 } else {
                     // Create a new ButtonGroup for the button
-                    ButtonGroup newGroup = ctx.create(ButtonGroup.class);
-                    IdExtensions.setId(newGroup, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormBehaviourButtonGroup");
+                    ButtonGroup newGroup = ctx.createTarget(ButtonGroup.class);
                     newGroup.setName(EsmVisualElementExtensions.fqName(source) + "::Behaviour");
                     newGroup.setLabel("Actions");
                     newGroup.getButtons().add(callButton);
@@ -239,7 +237,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorCallOperationAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormMappedInputSelectorCallOperationAction");
 
             // Get operation and set ownerDataElement
@@ -306,7 +303,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorBackAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
             // Get operation and set ownerDataElement
@@ -356,7 +352,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             InputSelectorCallOperationActionDefinition target = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
 
             // Get operation and set operation
@@ -391,7 +386,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             target.setIconName("rocket-launch");
             target.setName(source.getName() + "::Icon");
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
 
             LOG.debug("OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon: {}", target.getName());
             return target;
@@ -414,15 +408,13 @@ public class OperationFormCallOperationSelectorTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            IdExtensions.setId(target, baseId);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
             target.setLabel("Submit");
             target.setButtonStyle("contained");
 
             // Create icon inline if source has iconName
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = UiFactory.eINSTANCE.createIcon();
-                IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
+                Icon icon = ctx.createTarget(Icon.class);
                 icon.setIconName(source.getIconName());
                 icon.setName(source.getName() + "::Icon");
                 target.setIcon(icon);
@@ -446,8 +438,7 @@ public class OperationFormCallOperationSelectorTransformations {
                 LOG.debug("Button actionDef set to: {}", actionDef.getName());
             } else {
                 // Create fallback action definition inline - required field
-                actionDef = UiFactory.eINSTANCE.createInputSelectorCallOperationActionDefinition();
-                IdExtensions.setId(actionDef, baseId + "ActionDefinition");
+                actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
                 actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
                 // Set required 'operation' field
                 if (opType != null) {
@@ -494,7 +485,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorTableRangeAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
 
             // Get operation and set ownerDataElement/targetDataElement
@@ -548,7 +538,6 @@ public class OperationFormCallOperationSelectorTransformations {
 
             Action target = ctx.createTarget(Action.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorTableFilterAction");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
 
             // Get operation and set ownerDataElement/targetDataElement
@@ -733,9 +722,8 @@ public class OperationFormCallOperationSelectorTransformations {
             }
 
             // Create cloned OperationType
-            OperationType cloned = ctx.create(OperationType.class);
+            OperationType cloned = ctx.createTarget(OperationType.class);
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/ClonedOperationType/" + IdExtensions.getId(ownerClass);
-            IdExtensions.setId(cloned, id);
             cloned.setName(op.getName());
             cloned.setIsStateful(op.isStateful());
             if (op.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {
@@ -763,8 +751,7 @@ public class OperationFormCallOperationSelectorTransformations {
         }
 
         // Create new OperationType inline if needed
-        OperationType opType = ctx.create(OperationType.class);
-        IdExtensions.setId(opType, actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/OperationType");
+        OperationType opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided
@@ -781,9 +768,8 @@ public class OperationFormCallOperationSelectorTransformations {
      */
     private PageContainer createPageContainer(OperationForm source, ActorType actorType, String suffix,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.create(PageContainer.class);
+        PageContainer container = ctx.createTarget(PageContainer.class);
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + suffix + "PageContainer";
-        IdExtensions.setId(container, id);
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
 
         // Add to Application's containers to avoid dangling reference
@@ -832,16 +818,14 @@ public class OperationFormCallOperationSelectorTransformations {
 
         Button target = ctx.createTarget(Button.class);
 
-        IdExtensions.setId(target, baseId);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
         target.setLabel("Submit");
         target.setButtonStyle("contained");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("rocket-launch");
         icon.setName(source.getName() + "::Icon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
         target.setIcon(icon);
 
         // Set action definition - use ctx.equivalent since both rules have same guard
@@ -859,8 +843,7 @@ public class OperationFormCallOperationSelectorTransformations {
             LOG.debug("Button actionDef set to: {}", actionDef.getName());
         } else {
             // Create fallback action definition inline - required field
-            actionDef = UiFactory.eINSTANCE.createInputSelectorCallOperationActionDefinition();
-            IdExtensions.setId(actionDef, baseId + "ActionDefinition");
+            actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
             // Set required 'operation' field
             if (opType != null) {
@@ -899,9 +882,8 @@ public class OperationFormCallOperationSelectorTransformations {
     private Action createMappedInputSelectorCallOperationAction(OperationForm source, ActorType actorType,
             Operation op, ClassType targetClass,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action target = ctx.create(Action.class);
+        Action target = ctx.createTarget(Action.class);
 
-        IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputSelectorCallOperationAction");
         target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormMappedInputSelectorCallOperationAction");
 
         // Set ownerDataElement

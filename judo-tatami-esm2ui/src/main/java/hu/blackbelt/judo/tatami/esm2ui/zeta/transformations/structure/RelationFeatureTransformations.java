@@ -38,6 +38,8 @@ import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Set;
+
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
 /**
@@ -60,56 +62,47 @@ public class RelationFeatureTransformations {
     }
 
     /**
-     * Abstract rule for RelationType base properties.
+     * Helper method to set abstract RelationType properties.
+     * Called by child rules after they create the target with ctx.createTarget().
      */
-    @TransformRule(
-        name = ABSTRACT_RELATION_TYPE,
-        description = "Abstract base transformation for RelationType"
-    )
-    @Abstract
-    public TransformFunction<RelationFeature, RelationType> abstractRelationType() {
-        return (source, ctx) -> {
-            RelationType target = ctx.createTarget(RelationType.class);
+    private void setAbstractRelationTypeProperties(RelationType target, RelationFeature source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Set basic properties
+        target.setName(source.getName());
+        target.setIsCollection(source.getUpper() == -1);
+        target.setIsOptional(source.getLower() == 0);
+        target.setIsReadOnly(isReadOnly(source));
 
-            // Set basic properties
-            target.setName(source.getName());
-            target.setIsCollection(source.getUpper() == -1);
-            target.setIsOptional(source.getLower() == 0);
-            target.setIsReadOnly(isReadOnly(source));
+        // Set target class type
+        ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
+        target.setTarget(targetType);
 
-            // Set target class type
-            ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
-            target.setTarget(targetType);
+        // Set member type
+        target.setMemberType(convertMemberType(source));
 
-            // Set member type
-            target.setMemberType(convertMemberType(source));
+        // Set inline creatable
+        if (isInlineCreateSupported(source)) {
+            target.setIsInlineCreatable(true);
+        }
 
-            // Set inline creatable
-            if (isInlineCreateSupported(source)) {
-                target.setIsInlineCreatable(true);
+        // Set relation kind
+        target.setRelationKind(convertRelationKind(source));
+
+        // Set behaviours
+        setBehaviours(source, target, targetType);
+
+        // Set orderable and filterable
+        target.setIsOrderable(isOrderSupported(source));
+        target.setIsFilterable(isFilterSupported(source));
+
+        // Add annotations
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
             }
-
-            // Set relation kind
-            target.setRelationKind(convertRelationKind(source));
-
-            // Set behaviours
-            setBehaviours(source, target, targetType);
-
-            // Set orderable and filterable
-            target.setIsOrderable(isOrderSupported(source));
-            target.setIsFilterable(isFilterSupported(source));
-
-            // Add annotations
-            source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation != null) {
-                    target.getAnnotations().add(uiAnnotation);
-                }
-            });
-
-            return target;
-        };
+        });
     }
 
     /**
@@ -120,17 +113,16 @@ public class RelationFeatureTransformations {
         description = "Transform ESM RelationFeature to UI RelationType"
     )
     @Greedy
-    @Extends(ABSTRACT_RELATION_TYPE)
     @Guard(method = "relationTypeGuard")
     public TransformFunction<RelationFeature, RelationType> relationType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
-            // Execute parent rule first
-            RelationType target = ctx.executeParentRule(ABSTRACT_RELATION_TYPE, source);
 
-            // Set ID
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationType");
+            // Create target with proper ID (using this rule's name)
+            RelationType target = ctx.createTarget(RelationType.class);
+
+            // Set abstract properties
+            setAbstractRelationTypeProperties(target, source, ctx);
 
             // Add to container class type
             if (source.eContainer() instanceof Class) {
@@ -149,6 +141,7 @@ public class RelationFeatureTransformations {
 
     /**
      * Guard for relationType rule - uses actorType from context.
+     * Matches ETL guard: not s.isQuery and actorType.getExposedRelations().includes(s)
      */
     public boolean relationTypeGuard(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof RelationFeature)) {
@@ -161,6 +154,9 @@ public class RelationFeatureTransformations {
 
     /**
      * Clone RelationType for lazy transformation.
+     *
+     * ETL equivalent has no guard. In Epsilon, @lazy rules only execute when equivalent()
+     * is called and no matching target exists yet.
      */
     @TransformRule(
         name = CLONE_RELATION_TYPE,
@@ -168,11 +164,15 @@ public class RelationFeatureTransformations {
     )
     @Lazy
     @Greedy
-    @Extends(ABSTRACT_RELATION_TYPE)
     public TransformFunction<RelationFeature, RelationType> cloneRelationType() {
         return (source, ctx) -> {
-            RelationType target = ctx.executeParentRule(ABSTRACT_RELATION_TYPE, source);
-            LOG.debug("Created RelationType [{}]", target.getName());
+            // Create target with proper ID (using this rule's name)
+            RelationType target = ctx.createTarget(RelationType.class);
+
+            // Set abstract properties
+            setAbstractRelationTypeProperties(target, source, ctx);
+
+            LOG.debug("Clone RelationType [{}]", target.getName());
             return target;
         };
     }
@@ -299,28 +299,16 @@ public class RelationFeatureTransformations {
     }
 
     private boolean isExposedRelation(RelationFeature relation, ActorType actorType) {
-        // Check if the relation is exposed to the current actor type
-        boolean containerExposed = false;
-        if (relation.eContainer() instanceof TransferObjectType) {
-            TransferObjectType container = (TransferObjectType) relation.eContainer();
-            containerExposed = EsmActorTypeExtensions.getTransferObjects(actorType).contains(container);
-        } else if (relation.eContainer() instanceof Class) {
-            Class container = (Class) relation.eContainer();
-            containerExposed = EsmActorTypeExtensions.getTransferObjects(actorType).stream()
-                .anyMatch(tot -> tot.equals(container));
+        // Match ETL's guard: actorType.getExposedRelations().includes(s)
+        // getExposedRelations() returns both RelationFeatures and Access objects
+        Set<Object> exposed = EsmActorTypeExtensions.getExposedRelations(actorType);
+        // Check using identity comparison for objects in the set
+        for (Object obj : exposed) {
+            if (obj == relation) {
+                return true;
+            }
         }
-
-        if (!containerExposed) {
-            return false;
-        }
-
-        // Also check if the target type is exposed - otherwise we can't create a valid RelationType
-        if (relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType target = (TransferObjectType) relation.getTarget();
-            return EsmActorTypeExtensions.getTransferObjects(actorType).contains(target);
-        }
-
-        return true;
+        return false;
     }
 
     // Behaviour check methods - RelationFeature doesn't have getBehaviours() directly

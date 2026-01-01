@@ -64,7 +64,6 @@ public class MenuItemGroupTransformations {
 
             NavigationItem target = ctx.createTarget(NavigationItem.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MenuItemGroup");
 
             LOG.debug("Create Navigation Group: {}", source.getName());
             target.setName(fqName(actorType) + "::MenuItemGroup::" + source.getName());
@@ -108,7 +107,6 @@ public class MenuItemGroupTransformations {
 
             target.setIconName(source.getIconName());
             target.setName(fqName(actorType) + "::MenuItemGroupIcon::" + source.getName());
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/MenuItemGroupIcon");
 
             return target;
         };

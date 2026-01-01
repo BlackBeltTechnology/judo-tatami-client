@@ -86,7 +86,6 @@ public class TransferObjectFormTransformations {
 
             PageContainer target = ctx.createTarget(PageContainer.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormPageContainer");
             target.setName(fqName(source));
             target.setLabel(getUiLabel(source));
             target.setType(PageContainerType.FORM);
@@ -149,7 +148,6 @@ public class TransferObjectFormTransformations {
             
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackActionDefinition");
             target.setName(fqName(source) + "::Back");
 
             LOG.debug("TransferObjectFormBackActionDefinition: {}", target.getName());
@@ -172,7 +170,6 @@ public class TransferObjectFormTransformations {
             
             CreateActionDefinition target = ctx.createTarget(CreateActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateActionDefinition");
             target.setName(fqName(source) + "::Create");
 
             LOG.debug("TransferObjectFormCreateActionDefinition: {}", target.getName());
@@ -195,7 +192,6 @@ public class TransferObjectFormTransformations {
             
             GetTemplateActionDefinition target = ctx.createTarget(GetTemplateActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormGetTemplateActionDefinition");
             target.setName(fqName(source) + "::GetTemplate");
 
             LOG.debug("TransferObjectFormGetTemplateActionDefinition: {}", target.getName());
@@ -219,7 +215,6 @@ public class TransferObjectFormTransformations {
             ButtonGroup target = ctx.createTarget(ButtonGroup.class);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormButtonGroup";
-            IdExtensions.setId(target, id);
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");
 
@@ -276,7 +271,6 @@ public class TransferObjectFormTransformations {
             // Create the Flex
             Flex target = ctx.createTarget(Flex.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormVisualElement");
             target.setName(source.getName());
             target.setLabel(null); // we don't need labels for root visual elements
             target.setCol(12.0);
@@ -357,7 +351,6 @@ public class TransferObjectFormTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Flex flex = ctx.createTarget(Flex.class);
 
-        IdExtensions.setId(flex, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormVisualElement");
         flex.setName(source.getName());
         flex.setLabel(null); // we don't need labels for root visual elements
         flex.setCol(12.0);
@@ -370,15 +363,13 @@ public class TransferObjectFormTransformations {
     private Button createBackButton(TransferObjectForm source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackButton");
         button.setName(fqName(source) + "::Back");
         button.setLabel("Back");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("arrow-left");
         icon.setName(source.getName() + "::BackIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormBackButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -394,15 +385,13 @@ public class TransferObjectFormTransformations {
     private Button createCreateButton(TransferObjectForm source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateButton");
         button.setName(fqName(source) + "::Create");
         button.setLabel("Create");
 
         // Set icon
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName("content-save");
         icon.setName(source.getName() + "::CreateIcon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectFormCreateButtonIcon");
         button.setIcon(icon);
 
         // Set action definition - use equivalentDiscriminated to get the lazy rule result
@@ -497,7 +486,6 @@ public class TransferObjectFormTransformations {
             String discriminatorId, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Button button = ctx.createTarget(Button.class);
-        IdExtensions.setId(button, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallButton");
         button.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallButton");
         button.setLabel("Submit");
         button.setButtonStyle("contained");
@@ -509,10 +497,9 @@ public class TransferObjectFormTransformations {
 
         // Set icon if defined
         if (operationForm.getIconName() != null && !operationForm.getIconName().isEmpty()) {
-            Icon icon = ctx.create(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class);
             icon.setIconName(operationForm.getIconName());
             icon.setName(operationForm.getName() + "::Icon");
-            IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallButtonIcon");
             button.setIcon(icon);
         }
 
@@ -535,8 +522,7 @@ public class TransferObjectFormTransformations {
         }
         if (actionDef == null) {
             // Create inline if lookup fails or returns null
-            actionDef = ctx.create(InputFormCallOperationActionDefinition.class);
-            IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallActionDefinition");
+            actionDef = ctx.createTarget(InputFormCallOperationActionDefinition.class);
             actionDef.setName(EsmVisualElementExtensions.fqName(operationForm) + "::FormCall");
 
             // Set operation
@@ -585,8 +571,7 @@ public class TransferObjectFormTransformations {
         }
 
         // Create new OperationType inline if needed
-        OperationType opType = ctx.create(OperationType.class);
-        IdExtensions.setId(opType, actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/OperationType");
+        OperationType opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided

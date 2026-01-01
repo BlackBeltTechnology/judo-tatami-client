@@ -70,7 +70,6 @@ public class ActionButtonTransformations {
 
             CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonSubmitActionDefinition");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Submit");
             target.setActionName("SUBMIT");
 
@@ -95,7 +94,6 @@ public class ActionButtonTransformations {
 
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonCancelActionDefinition");
 
             LOG.debug("ActionButtonCancelActionDefinition: {}", target.getName());
             return target;
@@ -142,7 +140,6 @@ public class ActionButtonTransformations {
             }
             target.setIcon(icon);
 
-            IdExtensions.setId(target, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonVisualElement");
 
             // Set action definition based on action type
             LOG.debug("ActionButton action type: {} for {}", source.getAction(), source.getName());
@@ -231,40 +228,36 @@ public class ActionButtonTransformations {
 
     private Icon createIcon(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.create(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(source.getIconName());
         icon.setName(source.getName() + "::Icon");
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/VisualElementIcon");
         return icon;
     }
 
     private CustomActionDefinition createSubmitActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        CustomActionDefinition action = ctx.create(CustomActionDefinition.class);
+        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonSubmitActionDefinition");
         action.setSourceId(IdExtensions.getId(source));
         action.setActionName("SUBMIT");
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonSubmitActionDefinition");
         return action;
     }
 
     private BackActionDefinition createCancelActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        BackActionDefinition action = ctx.create(BackActionDefinition.class);
+        BackActionDefinition action = ctx.createTarget(BackActionDefinition.class);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonCancelActionDefinition");
         action.setSourceId(IdExtensions.getId(source));
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButtonCancelActionDefinition");
         return action;
     }
 
     private CustomActionDefinition createCustomActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        CustomActionDefinition action = ctx.create(CustomActionDefinition.class);
+        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class);
         String actionName = source.getAction() != null ? source.getAction().name() : "CUSTOM";
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButton" + actionName + "ActionDefinition");
         action.setSourceId(IdExtensions.getId(source));
         action.setActionName(actionName);
-        IdExtensions.setId(action, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/ActionButton" + actionName + "ActionDefinition");
         return action;
     }
 

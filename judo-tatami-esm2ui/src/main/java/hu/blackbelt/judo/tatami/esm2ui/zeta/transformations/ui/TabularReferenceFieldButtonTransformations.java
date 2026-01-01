@@ -72,7 +72,6 @@ public class TabularReferenceFieldButtonTransformations {
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
             Button target = ctx.createTarget(Button.class);
-            IdExtensions.setId(target, baseId + "/TabularReferenceFieldButton");
             target.setSourceId(IdExtensions.getId(source));
 
             // Set visual properties
@@ -162,8 +161,7 @@ public class TabularReferenceFieldButtonTransformations {
 
     private Icon createButtonIcon(TabularReferenceField source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.create(Icon.class);
-        IdExtensions.setId(icon, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(source.getIconName());
         icon.setName(source.getName() + "::Icon");
         return icon;
@@ -175,7 +173,6 @@ public class TabularReferenceFieldButtonTransformations {
             ReferenceTypedElement member, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonOpenPageActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::OpenPage");
         actionDef.setSourceId(IdExtensions.getId(source));
 
@@ -194,7 +191,6 @@ public class TabularReferenceFieldButtonTransformations {
             ReferenceTypedElement member, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class);
-        IdExtensions.setId(actionDef, actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceFieldButtonPreFetchActionDefinition");
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::PreFetch");
         actionDef.setSourceId(IdExtensions.getId(source));
 
