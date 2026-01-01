@@ -155,8 +155,12 @@ public class RelationFeatureTransformations {
     /**
      * Clone RelationType for lazy transformation.
      *
-     * ETL equivalent has no guard. In Epsilon, @lazy rules only execute when equivalent()
-     * is called and no matching target exists yet.
+     * In Epsilon ETL, @lazy rules only execute when equivalent() is called
+     * and no matching target exists yet. Additionally, Epsilon's @greedy rule
+     * guard rejection implicitly blocks @lazy rules for the same target type.
+     *
+     * In ZETA, we need to add an explicit guard to match this behavior:
+     * only create CloneRelationType for exposed relations.
      */
     @TransformRule(
         name = CLONE_RELATION_TYPE,
@@ -164,6 +168,7 @@ public class RelationFeatureTransformations {
     )
     @Lazy
     @Greedy
+    @Guard(method = "cloneRelationTypeGuard")
     public TransformFunction<RelationFeature, RelationType> cloneRelationType() {
         return (source, ctx) -> {
             // Create target with proper ID (using this rule's name)
@@ -175,6 +180,20 @@ public class RelationFeatureTransformations {
             LOG.debug("Clone RelationType [{}]", target.getName());
             return target;
         };
+    }
+
+    /**
+     * Guard for cloneRelationType rule.
+     * Matches the RelationType guard - only exposed relations should have RelationTypes.
+     */
+    public boolean cloneRelationTypeGuard(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof RelationFeature)) {
+            return false;
+        }
+        RelationFeature source = (RelationFeature) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        // Same condition as RelationType: not query AND exposed
+        return !source.isIsQuery() && isExposedRelation(source, actorType);
     }
 
     // Helper methods

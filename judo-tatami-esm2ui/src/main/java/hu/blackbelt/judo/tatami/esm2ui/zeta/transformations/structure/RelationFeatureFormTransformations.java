@@ -316,27 +316,21 @@ public class RelationFeatureFormTransformations {
 
     private RelationType mapRelationType(RelationFeature source, ClassType containerClassType,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Try to get existing RelationType
-        RelationType relationType = ctx.equivalent(source, RelationType.class);
-        if (relationType != null) {
-            return relationType;
+        // First, look for relation in containerClassType's relations list
+        if (containerClassType != null && containerClassType.getRelations() != null) {
+            RelationType existing = containerClassType.getRelations().stream()
+                .filter(r -> r.getName().equals(source.getName()))
+                .findFirst()
+                .orElse(null);
+            if (existing != null) {
+                return existing;
+            }
         }
 
-        // Create new RelationType inline if needed
-        relationType = ctx.createTarget(RelationType.class);
-        relationType.setName(source.getName());
-        relationType.setIsCollection(source.getUpper() == -1);
-        relationType.setIsOptional(source.getLower() == 0);
-
-        // Set target class type
-        ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
-        relationType.setTarget(targetType);
-
-        // Add to container class type
-        if (containerClassType != null) {
-            containerClassType.getRelations().add(relationType);
-        }
-
-        return relationType;
+        // Fallback: try to get via equivalent()
+        // Note: If the relation is not exposed, equivalent() should return null
+        // (because CloneRelationType has a guard checking for exposed relations)
+        // DO NOT create RelationType inline - this would bypass guards
+        return ctx.equivalent(source, RelationType.class);
     }
 }
