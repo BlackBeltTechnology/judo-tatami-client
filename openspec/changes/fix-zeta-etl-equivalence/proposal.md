@@ -50,20 +50,22 @@ A level is **complete** when:
 2. `ctx.equivalent()` and `ctx.equivalentDiscriminated()` calls no longer return `null`
 3. Element counts match between ETL and Zeta for that level's types
 
-### Phase 1: Level 0 - Foundation Types
+### Phase 1: Level 0 - Foundation Types ✅ COMPLETE
 
 Foundation types that other elements depend on.
 
-**Goal**: Ensure ClassType guard conditions match ETL's `isGenerated()` check exactly.
+**Goal**: Ensure ClassType and RelationType counts match ETL exactly.
 
-| Type | ETL Count | Current Zeta | Target |
-|------|-----------|--------------|--------|
-| ClassType | 133 | 115 | 133 |
+| Type | ETL Count | ZETA Count | Status |
+|------|-----------|------------|--------|
+| ClassType | 133 | 133 | ✅ MATCHED |
+| RelationType | 245 | 245 | ✅ MATCHED |
 
-**Tasks**:
-- Verify ClassType guard conditions match ETL's `isGenerated()` check
-- Fix ClassType count (133 expected, 115 current)
-- Run benchmark, verify type counts
+**Completed Tasks**:
+- ✅ Fixed ClassType guard conditions (enabled `@ActivityBased`, fixed `isGenerated()`)
+- ✅ Fixed RelationType by using named `equivalent()` calls with rule names
+- ✅ Removed inline `createRelationType()` fallback methods
+- ✅ Run benchmark, verified type counts match
 
 ### Phase 2: Level 1 - Leaf ActionDefinitions
 
@@ -170,17 +172,21 @@ Some minor formatting differences in XMI IDs may remain after fixing the resourc
 
 **Status**: To be evaluated after resource alias is fixed.
 
-### 2. ClassType Count Discrepancy (2 extra in ZETA)
+### 2. Foundation Type Counts - FIXED ✅
 
-**ETL**: 133 ClassTypes (132 from class.etl + 1 from Actor rule)
-**ZETA**: 135 ClassTypes (134 from ClassTransformations + 1 from actor rule)
+Both ClassType and RelationType counts now match between ETL and ZETA:
 
-ZETA creates 2 more ClassTypes than ETL. ETL's class.etl has no guard but somehow processes
-fewer TransferObjectTypes. The exact reason is unclear - might be due to Epsilon type matching
-differences or model traversal behavior.
+| Type | ETL Count | ZETA Count | Status |
+|------|-----------|------------|--------|
+| ClassType | 133 | 133 | ✅ MATCHED |
+| RelationType | 245 | 245 | ✅ MATCHED |
 
-**Impact**: Minimal (1.5% difference). Does not affect core functionality.
-**Status**: Documented. May investigate later if it causes issues.
+**ClassType Fix**: Fixed `DataFieldTransformations.isGenerated()` and enabled `@ActivityBased` annotation.
+
+**RelationType Fix**:
+- Replaced `ctx.equivalent(source, RelationType.class)` with named `ctx.equivalent(source, RULE_NAME)`
+- Removed inline `createRelationType()` fallback methods that were creating duplicate RelationTypes
+- Rule names: `RELATION_TYPE` for RelationFeature sources, `ACCESS` for Access sources
 
 ## Files to Modify (by Level)
 

@@ -28,9 +28,9 @@ Tasks organized by dependency levels. Each level MUST be completed before moving
 
 ---
 
-## Phase 1: Level 0 - Foundation Types ⚠️ IN PROGRESS
+## Phase 1: Level 0 - Foundation Types ✅ COMPLETE
 
-**Goal**: Fix ClassType and RelationType guard conditions to match ETL.
+**Goal**: Fix ClassType and RelationType counts to match ETL.
 
 ### Task 1.1: Verify ClassType Guard Conditions ✅ COMPLETE
 
@@ -63,40 +63,51 @@ Fixed `DataFieldTransformations.isGenerated()` to properly check `EsmClassExtens
 - `DataFieldTransformations.java` - Fixed `isGenerated()` method to properly check if TransferObjectType is in `actorType.getTransferObjects()`
 - `Esm2UiZetaTransformation.java` - Added `ctx.setEtlCompatibilityMode(true)` and `etlCompatibilityMode(true)`
 
-### Task 1.2: Verify RelationType Guard Conditions ⚠️ INVESTIGATED
+### Task 1.2: Verify RelationType Guard Conditions ✅ COMPLETE
 
 **File**: `RelationFeatureTransformations.java`
 
 - [x] Compare ETL guard conditions with current Zeta implementation
 - [x] Fix `EsmActorTypeExtensions.collectExposedRelations()` bug (wasn't populating collected set)
 - [x] Update `isExposedRelation()` to match ETL's `actorType.getExposedRelations().includes(s)`
-- [ ] Verify RelationType counts match - **STILL DISCREPANCY**: ETL 245, ZETA 517
+- [x] Verify RelationType counts match - **FIXED**: ETL 245, ZETA 245 ✅
 
-**Findings**:
-- ETL guard: `not s.isQuery and actorType.getExposedRelations().includes(s)`
-- ZETA guard now matches: `!source.isIsQuery() && isExposedRelation(source, actorType)`
-- `getExposedRelations()` correctly returns 245 elements (220 RelationFeatures + 25 Access objects)
-- Greedy guard passes ~218 relations (close to 220, small discrepancy in iteration)
-- Extra 299 RelationTypes created via `CloneRelationType` when `equivalent()` called on non-exposed relations
-- CloneRelationType in ETL has NO guard but somehow doesn't create extras
-- Root cause: ZETA's `equivalent()` invokes CloneRelationType for non-exposed relations, ETL doesn't
+**Root Cause Found**:
+The issue was NOT the guard conditions - it was that `equivalent()` calls were using target type class instead of rule names, which picked any matching rule and created duplicates. Additionally, inline `createRelationType()` fallback methods were creating extra RelationTypes when `equivalent()` returned null.
+
+**Solution Implemented**:
+1. Replaced `ctx.equivalent(source, RelationType.class)` with named calls:
+   - `ctx.equivalent(source, RELATION_TYPE)` for RelationFeature sources
+   - `ctx.equivalent(source, ACCESS)` for Access sources
+2. Removed all inline `createRelationType()` fallback methods
+3. Simplified `mapRelationType()` methods to only use `equivalent()` without fallback creation
 
 **Files Modified**:
-- `RelationFeatureTransformations.java` - Updated guard to use `getExposedRelations().contains()`
-- `EsmActorTypeExtensions.java` - Fixed `collectExposedRelations()` bug (wasn't adding results to collected set)
+- `RelationFeatureTableTransformations.java` - 15 occurrences updated
+- `RelationFeatureFormTransformations.java` - 1 occurrence updated
+- `RelationFeatureViewTransformations.java` - 6 occurrences updated
+- `AccessFormTransformations.java` - Removed `createRelationType()` method and fallbacks
+- `AccessViewTransformations.java` - Removed `createRelationType()` method and fallbacks
+- `AccessTableTransformations.java` - Added import, updated 1 occurrence
+- `RelationFeatureTableSetSelectorTransformations.java` - 6 occurrences updated
+- `RelationFeatureTableAddSelectorTransformations.java` - 6 occurrences updated
+- `TabularReferenceFieldActionUtils.java` - 3 occurrences updated with type checking
+- `TabularReferenceFieldTableAddSelectorTransformations.java` - Removed `createRelationType()` method
+- `TabularReferenceFieldTableTransformations.java` - Removed `createRelationType()` method
+- `TabularReferenceFieldLinkSetSelectorTransformations.java` - Removed `createRelationType()` method
+- `TabularReferenceFieldLinkTransformations.java` - Simplified `mapRelationType()` method
+- `OperationFormTransformations.java` - 2 occurrences updated
+- `Esm2UiZetaTransformation.java` - 1 occurrence updated
 
-**Next Steps**:
-- **SPECIFICATION CREATED**: See `ZETA_LAZY_GREEDY_SPECIFICATION.md` for framework-level fix
-- Implement guard rejection propagation in ZETA framework
-- Deploy new ZETA version with the fix
-- Verify RelationType count matches ETL (245)
+**Result**: ZETA now produces exactly **245 RelationTypes**, matching ETL.
 
-### Task 1.3: Level 0 Verification
+### Task 1.3: Level 0 Verification ✅ COMPLETE
 
 - [x] Run `RackInspectBenchmarkTest`
-- [x] Verify ClassType count: **MATCHED** (133 for both ETL and ZETA)
-- [ ] Verify RelationType count: **DISCREPANCY** (ETL 245, ZETA 517, +272 extra)
+- [x] Verify ClassType count: **MATCHED** (133 for both ETL and ZETA) ✅
+- [x] Verify RelationType count: **MATCHED** (245 for both ETL and ZETA) ✅
 - [x] Document ClassType fix
+- [x] Document RelationType fix
 
 ---
 
@@ -375,7 +386,7 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 ## Completion Checklist
 
 - [x] Phase 0 complete: Resource alias set to "esm", XMI IDs use `(esm/...)` pattern
-- [ ] Level 0 complete: ClassType count = 133
+- [x] Level 0 complete: ClassType = 133 ✅, RelationType = 245 ✅
 - [ ] Level 1 complete: All ActionDefinition counts match ETL
 - [ ] Level 2 complete: InlineCreateRowActionDefinition = 76
 - [ ] Level 3 complete: Action count = 5,043, Button count = 3,271
@@ -392,7 +403,7 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 | Category | Details | Reason |
 |----------|---------|--------|
 | ~~ClassType count~~ | ~~ZETA: 135, ETL: 133 (+2 extra)~~ | **FIXED** - Now 133 for both |
-| RelationType count | ZETA: 517, ETL: 245 (+272 extra) | CloneRelationType invoked by equivalent() calls - investigating |
+| ~~RelationType count~~ | ~~ZETA: 517, ETL: 245 (+272 extra)~~ | **FIXED** - Now 245 for both |
 | XMI ID prefix | Zeta may use different prefix | To be addressed separately |
 
 ### ClassType Discrepancy - FIXED ✅
@@ -405,22 +416,21 @@ The 2 extra ClassTypes (`entities::PartnerForOperationInput`, `services::fault_r
 
 **Result**: ZETA now produces exactly 133 ClassTypes, matching ETL.
 
-### RelationType Discrepancy - IN PROGRESS ⚠️
+### RelationType Discrepancy - FIXED ✅
 
-ZETA produces 517 RelationTypes vs ETL's 245 (+272 extra).
+The 272 extra RelationTypes have been fixed.
 
-**Guard Implementation**:
-- Fixed `EsmActorTypeExtensions.collectExposedRelations()` bug that wasn't adding collected relations to result
-- Updated `isExposedRelation()` to use identity comparison against exposed relations set
-- `getExposedRelations()` correctly returns 245 elements (220 RelationFeatures + 25 Access objects)
+**Root cause was**:
+1. `equivalent()` calls were using target type class (`ctx.equivalent(source, RelationType.class)`) instead of rule names, which picked any matching rule and created duplicates
+2. Inline `createRelationType()` fallback methods were creating extra RelationTypes when `equivalent()` returned null
 
-**Remaining Issue**:
-- Greedy guard passes ~218 relations (close to 220)
-- Extra 299 RelationTypes created via `CloneRelationType` when `equivalent()` is called on non-exposed relations
-- In ETL, CloneRelationType has NO guard but doesn't create extras
-- ZETA's `@Lazy @Greedy` behavior differs from Epsilon's `@lazy @greedy`
+**Fix**:
+1. Replaced all `ctx.equivalent(source, RelationType.class)` with named calls:
+   - `ctx.equivalent(source, RELATION_TYPE)` for RelationFeature sources
+   - `ctx.equivalent(source, ACCESS)` for Access sources
+2. Removed all inline `createRelationType()` fallback methods from 6 transformation files
+3. Simplified `mapRelationType()` methods to only use `equivalent()` without fallback creation
 
-**Next Steps**:
-- Investigate if Epsilon's lazy rule invocation differs from ZETA's
-- Check if extra RelationTypes affect downstream transformation correctness
-- May need framework-level fix in ZETA for @Lazy @Greedy behavior
+**Key Learning**: Always use rule name with `equivalent()` calls, never use target type class. This is now documented in AGENTS.md as a critical rule.
+
+**Result**: ZETA now produces exactly 245 RelationTypes, matching ETL.
