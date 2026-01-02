@@ -72,7 +72,7 @@ public class OperationFormInputTransformations {
     // ==================== Operation Unmapped Input Page Definition ====================
 
     @TransformRule(
-        name = "OperationUnmappedInputPageDefinition",
+        name = OPERATION_UNMAPPED_INPUT_PAGE_DEFINITION,
         description = "Transform ESM OperationForm to UI PageDefinition for unmapped input"
     )
     @Greedy
@@ -83,7 +83,7 @@ public class OperationFormInputTransformations {
 
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
 
             // Check if dataElement (uiOp.input) exists and is valid - required for PageDefinition
@@ -100,13 +100,10 @@ public class OperationFormInputTransformations {
             target.setDataElement(uiOp.getInput());
 
             // Add to application pages
-            try {
-                Application app = ctx.equivalent(actorType, Application.class);
-                if (app != null) {
-                    app.getPages().add(target);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find Application equivalent for actorType: {}", actorType.getName());
+            // ETL: actorType.equivalent("Application").pages.add(t)
+            Application app = ctx.equivalent(actorType, APPLICATION);
+            if (app != null) {
+                app.getPages().add(target);
             }
 
             // Set name based on containerIsRelation
@@ -120,15 +117,11 @@ public class OperationFormInputTransformations {
             }
 
             // Set container from op.input.target.form
+            // ETL: t.container = op.input.target.form.equivalent("TransferObjectFormPageContainer")
             TransferObjectForm inputForm = getInputForm(op);
             PageContainer container = null;
             if (inputForm != null) {
-                try {
-                    container = ctx.equivalentDiscriminated(inputForm, PageContainer.class,
-                        "TransferObjectFormPageContainer", null);
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectFormPageContainer equivalent for input form");
-                }
+                container = ctx.equivalent(inputForm, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
             }
             // Create inline container if lookup failed
             if (container == null) {
@@ -145,34 +138,22 @@ public class OperationFormInputTransformations {
             }
 
             // Add actions
-            try {
-                Action backAction = ctx.equivalentDiscriminated(source, Action.class,
-                    "OperationUnmappedInputBackAction", null);
-                if (backAction != null) {
-                    target.getActions().add(backAction);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find OperationUnmappedInputBackAction equivalent");
+            // ETL: t.actions.add(s.equivalent("OperationUnmappedInputBackAction"))
+            Action backAction = ctx.equivalent(source, OPERATION_UNMAPPED_INPUT_BACK_ACTION);
+            if (backAction != null) {
+                target.getActions().add(backAction);
             }
 
-            try {
-                Action callAction = ctx.equivalentDiscriminated(source, Action.class,
-                    "OperationUnmappedCallOperationAction", null);
-                if (callAction != null) {
-                    target.getActions().add(callAction);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find OperationUnmappedCallOperationAction equivalent");
+            // ETL: t.actions.add(s.equivalent("OperationUnmappedCallOperationAction"))
+            Action callAction = ctx.equivalent(source, OPERATION_UNMAPPED_CALL_OPERATION_ACTION);
+            if (callAction != null) {
+                target.getActions().add(callAction);
             }
 
-            try {
-                Action getTemplateAction = ctx.equivalentDiscriminated(source, Action.class,
-                    "OperationUnmappedGetTemplateAction", null);
-                if (getTemplateAction != null) {
-                    target.getActions().add(getTemplateAction);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find OperationUnmappedGetTemplateAction equivalent");
+            // ETL: t.actions.add(s.equivalent("OperationUnmappedGetTemplateAction"))
+            Action getTemplateAction = ctx.equivalent(source, OPERATION_UNMAPPED_GET_TEMPLATE_ACTION);
+            if (getTemplateAction != null) {
+                target.getActions().add(getTemplateAction);
             }
 
             // Add tabular reference field actions
@@ -202,7 +183,7 @@ public class OperationFormInputTransformations {
     // ==================== Operation Unmapped Input Back Action ====================
 
     @TransformRule(
-        name = "OperationUnmappedInputBackAction",
+        name = OPERATION_UNMAPPED_INPUT_BACK_ACTION,
         description = "Transform ESM OperationForm to UI Action for back navigation"
     )
     @Lazy
@@ -211,16 +192,12 @@ public class OperationFormInputTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             // Get actionDefinition FIRST to avoid orphaned Action
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().input.target.form.equivalent("TransferObjectFormBackActionDefinition")
             Operation op = getOperationMember(source);
             TransferObjectForm inputForm = getInputForm(op);
             ActionDefinition backDef = null;
             if (inputForm != null) {
-                try {
-                    backDef = ctx.equivalentDiscriminated(inputForm, ActionDefinition.class,
-                        "TransferObjectFormBackActionDefinition", null);
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectFormBackActionDefinition equivalent");
-                }
+                backDef = ctx.equivalent(inputForm, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
             }
 
             // If no valid actionDefinition, skip creating the Action
@@ -235,7 +212,7 @@ public class OperationFormInputTransformations {
 
             // Set ownerDataElement
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
@@ -250,7 +227,7 @@ public class OperationFormInputTransformations {
     // ==================== Operation Unmapped Get Template Action ====================
 
     @TransformRule(
-        name = "OperationUnmappedGetTemplateAction",
+        name = OPERATION_UNMAPPED_GET_TEMPLATE_ACTION,
         description = "Transform ESM OperationForm to UI Action for get template"
     )
     @Lazy
@@ -266,21 +243,17 @@ public class OperationFormInputTransformations {
             // Set ownerDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Set actionDefinition from input form's GetTemplateActionDefinition
+            // ETL: t.actionDefinition = op.input.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition")
             TransferObjectForm inputForm = getInputForm(op);
             if (inputForm != null) {
-                try {
-                    ActionDefinition getTemplateDef = ctx.equivalentDiscriminated(inputForm, ActionDefinition.class,
-                        "TransferObjectFormGetTemplateActionDefinition", null);
-                    if (getTemplateDef != null) {
-                        target.setActionDefinition(getTemplateDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectFormGetTemplateActionDefinition equivalent");
+                ActionDefinition getTemplateDef = ctx.equivalent(inputForm, TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
+                if (getTemplateDef != null) {
+                    target.setActionDefinition(getTemplateDef);
                 }
             }
 
@@ -292,7 +265,7 @@ public class OperationFormInputTransformations {
     // ==================== Operation Unmapped Call Operation Action ====================
 
     @TransformRule(
-        name = "OperationUnmappedCallOperationAction",
+        name = OPERATION_UNMAPPED_CALL_OPERATION_ACTION,
         description = "Transform ESM OperationForm to UI Action for call operation"
     )
     @Lazy
@@ -309,34 +282,27 @@ public class OperationFormInputTransformations {
             // Set ownerDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Get action definition from OperationFormCallActionDefinition with discriminator
+            // ETL: var operationCallActionDefinition = s.equivalentDiscriminated("OperationFormCallActionDefinition", s.getReferrerDiscriminator())
             String referrerDiscriminator = getReferrerDiscriminator(source, actorType);
-            try {
-                ActionDefinition callDef = ctx.equivalentDiscriminated(source, ActionDefinition.class,
-                    "OperationFormCallActionDefinition", referrerDiscriminator);
-                if (callDef != null) {
-                    target.setActionDefinition(callDef);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find OperationFormCallActionDefinition equivalent with discriminator: {}", referrerDiscriminator);
+            ActionDefinition callDef = ctx.equivalentDiscriminated(source, ActionDefinition.class,
+                OPERATION_FORM_CALL_ACTION_DEFINITION, referrerDiscriminator);
+            if (callDef != null) {
+                target.setActionDefinition(callDef);
             }
 
             // Set targetPageDefinition if has output parameter
+            // ETL: if (s.hasOutputParameter()) { t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition") }
             if (EsmOperationFormExtensions.hasOutputParameter(source)) {
-                try {
-                    PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationOutputPageDefinition", null);
-                    if (outputPage != null) {
-                        target.setTargetPageDefinition(outputPage);
-                        LOG.info("OperationUnmappedCallOperationAction: set targetPageDefinition={} (id={}) for action={}",
-                            outputPage.getName(), System.identityHashCode(outputPage), target.getName());
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find OperationOutputPageDefinition equivalent");
+                PageDefinition outputPage = ctx.equivalent(source, OPERATION_OUTPUT_PAGE_DEFINITION);
+                if (outputPage != null) {
+                    target.setTargetPageDefinition(outputPage);
+                    LOG.info("OperationUnmappedCallOperationAction: set targetPageDefinition={} (id={}) for action={}",
+                        outputPage.getName(), System.identityHashCode(outputPage), target.getName());
                 }
             }
 
@@ -447,6 +413,7 @@ public class OperationFormInputTransformations {
 
     /**
      * Map ESM Operation to UI OperationType.
+     * ETL: op.mapOperationType(targetClass, s)
      */
     private OperationType mapOperationType(Operation op, ClassType ownerClass, OperationForm source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -455,18 +422,13 @@ public class OperationFormInputTransformations {
         }
 
         // Try to get existing OperationType via equivalence
-        try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
-            if (opType != null) {
-                return opType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+        if (opType != null) {
+            return opType;
         }
 
         // Create new OperationType inline if needed
-        ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.createTarget(OperationType.class);
+        opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided
@@ -488,13 +450,9 @@ public class OperationFormInputTransformations {
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
 
         // Add to Application's containers to avoid dangling reference
-        try {
-            Application app = ctx.equivalent(actorType, Application.class);
-            if (app != null) {
-                app.getPageContainers().add(container);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not add container to Application: {}", e.getMessage());
+        Application app = ctx.equivalent(actorType, APPLICATION);
+        if (app != null) {
+            app.getPageContainers().add(container);
         }
 
         LOG.debug("Created inline PageContainer: {}", container.getName());

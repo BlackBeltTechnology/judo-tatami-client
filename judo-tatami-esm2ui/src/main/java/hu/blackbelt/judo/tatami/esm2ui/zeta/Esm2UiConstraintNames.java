@@ -130,6 +130,16 @@ public final class Esm2UiConstraintNames {
     public static final String ACCESS_FORM_CREATE_ACTION = "AccessFormCreateAction";
     public static final String ACCESS_FORM_GET_TEMPLATE_ACTION = "AccessFormGetTemplateAction";
     public static final String ACCESS_TABLE = "AccessTable";
+    public static final String ACCESS_TABLE_PAGE_DEFINITION = "AccessTablePageDefinition";
+    public static final String ACCESS_TABLE_BACK_ACTION = "AccessTableBackAction";
+    public static final String ACCESS_TABLE_CREATE_ACTION = "AccessTableCreateAction";
+    public static final String ACCESS_TABLE_INLINE_CREATE_ROW_ACTION = "AccessTableInlineCreateRowAction";
+    public static final String ACCESS_TABLE_TABLE_FILTER_ACTION = "AccessTableTableFilterAction";
+    public static final String ACCESS_TABLE_TABLE_REFRESH_ACTION = "AccessTableTableRefreshAction";
+    public static final String ACCESS_TABLE_ROW_VIEW_ACTION = "AccessTableRowViewAction";
+    public static final String ACCESS_TABLE_ROW_DELETE_ACTION = "AccessTableRowDeleteAction";
+    public static final String ACCESS_TABLE_BULK_DELETE_ACTION = "AccessTableBulkDeleteAction";
+    public static final String ACCESS_TABLE_EXPORT_ACTION = "AccessTableExportAction";
     public static final String ACCESS_VIEW = "AccessView";
     public static final String ACCESS_VIEW_PAGE_DEFINITION = "AccessViewPageDefinition";
     public static final String ACCESS_VIEW_BACK_ACTION = "AccessViewBackAction";
@@ -205,14 +215,102 @@ public final class Esm2UiConstraintNames {
     public static final String OPERATION_FORM_TABLE_BULK_OPERATION_CALL = "OperationFormTableBulkOperationCall";
     public static final String OPERATION_FORM_TABLE_ROW = "OperationFormTableRow";
     public static final String OPERATION_FORM_TABLE_TABLE_OPERATION_CALL = "OperationFormTableTableOperationCall";
+
+    // OperationFormTableBulkOperationCall rules (lazy)
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON_ICON = "OperationFormTableBulkCallOperationButtonIcon";
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON = "OperationFormTableBulkCallOperationButton";
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION = "OperationFormTableBulkCallActionDefinition";
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_BUTTON_ICON = "OperationFormTableBulkCallButtonIcon";
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_BUTTON = "OperationFormTableBulkCallButton";
+    public static final String OPERATION_FORM_TABLE_BULK_CALL_ACTION = "OperationFormTableBulkCallAction";
+
+    // OperationFormTableTableOperationCall rules (lazy)
+    public static final String OPERATION_FORM_TABLE_TABLE_CALL_ACTION = "OperationFormTableTableCallAction";
+    public static final String OPERATION_FORM_TABLE_NON_BULK_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition";
+    public static final String OPERATION_FORM_TABLE_NON_BULK_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION = "OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition";
+    public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION = "OperationFormTableNonBulkCallActionDefinition";
+    public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON = "OperationFormTableNonBulkCallOperationButtonIcon";
+    public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON = "OperationFormTableNonBulkCallOperationButton";
+
+    // OperationFormTableRow rules (lazy)
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON_ICON = "OperationFormTableRowCallOperationButtonIcon";
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON = "OperationFormTableRowCallOperationButton";
+    public static final String OPERATION_FORM_TABLE_ROW_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition";
+    public static final String OPERATION_FORM_TABLE_ROW_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION = "OperationFormTableRowOpenPageUnmappedInputActionDefinition";
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION = "OperationFormTableRowCallActionDefinition";
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_BUTTON_ICON = "OperationFormTableRowCallButtonIcon";
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_BUTTON = "OperationFormTableRowCallButton";
+    public static final String OPERATION_FORM_TABLE_ROW_CALL_ACTION = "OperationFormTableRowCallAction";
+
+    // OperationFormMappedInput rules (lazy)
+    public static final String OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION = "OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition";
+    public static final String OPERATION_FORM_MAPPED_INPUT_SELECTOR_CALL_OPERATION_PAGE_DEFINITION = "OperationFormMappedInputSelectorCallOperationPageDefinition";
+
+    // OperationFormInput rules (lazy)
+    public static final String OPERATION_UNMAPPED_INPUT_PAGE_DEFINITION = "OperationUnmappedInputPageDefinition";
+    public static final String OPERATION_UNMAPPED_INPUT_BACK_ACTION = "OperationUnmappedInputBackAction";
+    public static final String OPERATION_UNMAPPED_GET_TEMPLATE_ACTION = "OperationUnmappedGetTemplateAction";
+    public static final String OPERATION_UNMAPPED_CALL_OPERATION_ACTION = "OperationUnmappedCallOperationAction";
+    public static final String OPERATION_FORM_CALL_ACTION_DEFINITION = "OperationFormCallActionDefinition";
+    public static final String OPERATION_OUTPUT_PAGE_DEFINITION = "OperationOutputPageDefinition";
+
+    // OperationFormOutput action rules (lazy)
+    public static final String OPERATION_FORM_OUTPUT_BACK_ACTION = "OperationFormOutputBackAction";
+    public static final String OPERATION_FORM_OUTPUT_VIEW_BACK_ACTION = "OperationFormOutputViewBackAction";
+    public static final String OPERATION_FORM_OUTPUT_REFRESH_ACTION = "OperationFormOutputRefreshAction";
+    public static final String OPERATION_FORM_OUTPUT_UPDATE_ACTION = "OperationFormOutputUpdateAction";
+    public static final String OPERATION_FORM_OUTPUT_CANCEL_ACTION = "OperationFormOutputCancelAction";
+    public static final String OPERATION_FORM_OUTPUT_DELETE_ACTION = "OperationFormOutputDeleteAction";
+
     public static final String PLACEHOLDER = "Placeholder";
     public static final String TAB_BAR = "TabBar";
     public static final String TABULAR = "Tabular";
     public static final String TABULAR_REFERENCE_FIELD_BUTTON = "TabularReferenceFieldButton";
     public static final String TABULAR_REFERENCE_FIELD_LINK = "TabularReferenceFieldLink";
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR = "TabularReferenceFieldLinkSetSelector";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION = "TabularReferenceFieldLinkSetSelectorPageDefinition";
+
+    // TabularReferenceFieldLink Icon rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_LINK_ICON = "TabularReferenceFieldLinkIcon";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_VIEW_BUTTON_ICON = "TabularReferenceFieldLinkViewButtonIcon";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_CREATE_BUTTON_ICON = "TabularReferenceFieldLinkCreateButtonIcon";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_DELETE_BUTTON_ICON = "TabularReferenceFieldLinkDeleteButtonIcon";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BUTTON_ICON = "TabularReferenceFieldLinkSetSelectorButtonIcon";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_UNSET_BUTTON_ICON = "TabularReferenceFieldLinkUnsetButtonIcon";
+
+    // TabularReferenceFieldLink ButtonGroup rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_LINK_BUTTON_GROUP = "TabularReferenceFieldLinkButtonGroup";
+
+    // TabularReferenceFieldLink Button rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_LINK_VIEW_BUTTON = "TabularReferenceFieldLinkViewButton";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_CREATE_BUTTON = "TabularReferenceFieldLinkCreateButton";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_DELETE_BUTTON = "TabularReferenceFieldLinkDeleteButton";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BUTTON = "TabularReferenceFieldLinkSetSelectorButton";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_UNSET_BUTTON = "TabularReferenceFieldLinkUnsetButton";
+
+    // TabularReferenceFieldLink ActionDefinition rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION = "TabularReferenceFieldLinkViewActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_CREATE_OPEN_ACTION_DEFINITION = "TabularReferenceFieldLinkCreateOpenActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION_DEFINITION = "TabularReferenceFieldLinkDeleteActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION_DEFINITION = "TabularReferenceFieldLinkUnsetActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION_DEFINITION = "TabularReferenceFieldLinkAutocompleteRangeActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION_DEFINITION = "TabularReferenceFieldLinkAutocompleteSetActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION_DEFINITION = "TabularReferenceFieldLinkRefreshActionDefinition";
+
+    // TabularReferenceFieldLink Action rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION = "TabularReferenceFieldLinkViewAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION = "TabularReferenceFieldLinkCreateAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION = "TabularReferenceFieldLinkDeleteAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION = "TabularReferenceFieldLinkSetSelectorOpenPageAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION = "TabularReferenceFieldLinkUnsetAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION = "TabularReferenceFieldLinkAutocompleteRangeAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION = "TabularReferenceFieldLinkAutocompleteSetAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION = "TabularReferenceFieldLinkRefreshAction";
+
     public static final String TABULAR_REFERENCE_FIELD_TABLE = "TabularReferenceFieldTable";
     public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR = "TabularReferenceFieldTableAddSelector";
+    public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION = "TabularReferenceFieldTableAddSelectorPageDefinition";
 
     // TabularReferenceFieldTable ActionDefinition rules (lazy)
     public static final String TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION = "TabularReferenceTableFilterActionDefinition";
@@ -227,6 +325,57 @@ public final class Esm2UiConstraintNames {
     public static final String TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION = "TabularReferenceTableRowViewActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION = "TabularReferenceTableRowRemoveActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION = "TabularReferenceTableRowDeleteActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION_DEFINITION = "TabularReferenceTableAutocompleteAddActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION_DEFINITION = "TabularReferenceTableAutocompleteRangeActionDefinition";
+
+    // TabularReferenceFieldTable ButtonGroup rules (lazy)
+    public static final String TABULAR_REFERENCE_TABLE_BUTTON_GROUP = "TabularReferenceTableButtonGroup";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_BUTTON_GROUP = "TabularReferenceTableRowButtonGroup";
+
+    // TabularReferenceFieldTable Button rules (lazy)
+    public static final String TABULAR_REFERENCE_TABLE_FILTER_BUTTON = "TabularReferenceTableFilterButton";
+    public static final String TABULAR_REFERENCE_TABLE_REFRESH_BUTTON = "TabularReferenceTableRefreshButton";
+    public static final String TABULAR_REFERENCE_TABLE_EXPORT_BUTTON = "TabularReferenceTableExportButton";
+    public static final String TABULAR_REFERENCE_TABLE_CREATE_BUTTON = "TabularReferenceTableCreateButton";
+    public static final String TABULAR_REFERENCE_TABLE_INLINE_CREATE_BUTTON = "TabularReferenceTableInlineCreateButton";
+    public static final String TABULAR_REFERENCE_TABLE_ADD_SELECTOR_BUTTON = "TabularReferenceTableAddSelectorButton";
+    public static final String TABULAR_REFERENCE_TABLE_CLEAR_BUTTON = "TabularReferenceTableClearButton";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_REMOVE_BUTTON = "TabularReferenceTableBulkRemoveButton";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_DELETE_BUTTON = "TabularReferenceTableBulkDeleteButton";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_VIEW_BUTTON = "TabularReferenceTableRowViewButton";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_REMOVE_BUTTON = "TabularReferenceTableRowRemoveButton";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_DELETE_BUTTON = "TabularReferenceTableRowDeleteButton";
+
+    // TabularReferenceFieldTable ButtonIcon rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_TABLE_ICON = "TabularReferenceFieldTableIcon";
+    public static final String TABULAR_REFERENCE_TABLE_FILTER_BUTTON_ICON = "TabularReferenceTableFilterButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_REFRESH_BUTTON_ICON = "TabularReferenceTableRefreshButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_EXPORT_BUTTON_ICON = "TabularReferenceTableExportButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_CREATE_BUTTON_ICON = "TabularReferenceTableCreateButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_INLINE_CREATE_BUTTON_ICON = "TabularReferenceTableInlineCreateButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_ADD_SELECTOR_BUTTON_ICON = "TabularReferenceTableAddSelectorButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_CLEAR_BUTTON_ICON = "TabularReferenceTableClearButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_REMOVE_BUTTON_ICON = "TabularReferenceTableBulkRemoveButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_DELETE_BUTTON_ICON = "TabularReferenceTableBulkDeleteButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_VIEW_BUTTON_ICON = "TabularReferenceTableRowViewButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_REMOVE_BUTTON_ICON = "TabularReferenceTableRowRemoveButtonIcon";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_DELETE_BUTTON_ICON = "TabularReferenceTableRowDeleteButtonIcon";
+
+    // TabularReferenceFieldTable Action rules (lazy)
+    public static final String TABULAR_REFERENCE_TABLE_FILTER_ACTION = "TabularReferenceTableFilterAction";
+    public static final String TABULAR_REFERENCE_TABLE_REFRESH_ACTION = "TabularReferenceTableRefreshAction";
+    public static final String TABULAR_REFERENCE_TABLE_EXPORT_ACTION = "TabularReferenceTableExportAction";
+    public static final String TABULAR_REFERENCE_TABLE_CREATE_ACTION = "TabularReferenceTableCreateAction";
+    public static final String TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION = "TabularReferenceTableInlineCreateRowAction";
+    public static final String TABULAR_REFERENCE_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION = "TabularReferenceTableAddSelectorOpenPageAction";
+    public static final String TABULAR_REFERENCE_TABLE_CLEAR_ACTION = "TabularReferenceTableClearAction";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION = "TabularReferenceTableBulkRemoveAction";
+    public static final String TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION = "TabularReferenceTableBulkDeleteAction";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION = "TabularReferenceTableRowViewAction";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION = "TabularReferenceTableRowRemoveAction";
+    public static final String TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION = "TabularReferenceTableRowDeleteAction";
+    public static final String TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION = "TabularReferenceTableAutocompleteRangeAction";
+    public static final String TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION = "TabularReferenceTableAutocompleteAddAction";
 
     public static final String TEXT_FIELD = "TextField";
     public static final String VISUAL_ELEMENT = "VisualElement";
@@ -244,6 +393,10 @@ public final class Esm2UiConstraintNames {
     public static final String TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION = "TransferObjectFormCreateActionDefinition";
     public static final String TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION = "TransferObjectFormGetTemplateActionDefinition";
     public static final String TRANSFER_OBJECT_FORM_BUTTON_GROUP = "TransferObjectFormButtonGroup";
+    public static final String TRANSFER_OBJECT_FORM_BACK_BUTTON = "TransferObjectFormBackButton";
+    public static final String TRANSFER_OBJECT_FORM_BACK_BUTTON_ICON = "TransferObjectFormBackButtonIcon";
+    public static final String TRANSFER_OBJECT_FORM_CREATE_BUTTON = "TransferObjectFormCreateButton";
+    public static final String TRANSFER_OBJECT_FORM_CREATE_BUTTON_ICON = "TransferObjectFormCreateButtonIcon";
     public static final String TRANSFER_OBJECT_TABLE = "TransferObjectTable";
     public static final String TRANSFER_OBJECT_TABLE_PAGE_CONTAINER = "TransferObjectTablePageContainer";
     public static final String TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION = "TransferObjectTableBackActionDefinition";
@@ -261,6 +414,53 @@ public final class Esm2UiConstraintNames {
     public static final String TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION = "TransferObjectTableClearActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION = "TransferObjectTableInlineCreateRowActionDefinition";
     public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "TransferObjectTableAddSelectorOpenPageActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "TransferObjectTableSetSelectorOpenPageActionDefinition";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_ACTION_DEFINITION = "TransferObjectTableAddActionDefinition";
+
+    // TransferObjectTable rules (lazy) - Table, Frame, VisualElement, ButtonGroups
+    public static final String TRANSFER_OBJECT_TABLE_TABLE = "TransferObjectTableTable";
+    public static final String TRANSFER_OBJECT_TABLE_FRAME = "TransferObjectTableFrame";
+    public static final String TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT = "TransferObjectTableVisualElement";
+    public static final String TRANSFER_OBJECT_TABLE_BUTTON_GROUP = "TransferObjectTableButtonGroup";
+    public static final String TRANSFER_OBJECT_TABLE_TABLE_BUTTON_GROUP = "TransferObjectTableTableButtonGroup";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_BUTTON_GROUP = "TransferObjectTableRowButtonGroup";
+
+    // TransferObjectTable Button rules (lazy)
+    public static final String TRANSFER_OBJECT_TABLE_BACK_BUTTON = "TransferObjectTableBackButton";
+    public static final String TRANSFER_OBJECT_TABLE_BACK_BUTTON_ICON = "TransferObjectTableBackButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON = "TransferObjectTableTableFilterButton";
+    public static final String TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON_ICON = "TransferObjectTableTableFilterButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON = "TransferObjectTableTableRefreshButton";
+    public static final String TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON_ICON = "TransferObjectTableTableRefreshButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_CREATE_BUTTON = "TransferObjectTableCreateButton";
+    public static final String TRANSFER_OBJECT_TABLE_CREATE_BUTTON_ICON = "TransferObjectTableCreateButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON = "TransferObjectTableInlineCreateButton";
+    public static final String TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON_ICON = "TransferObjectTableInlineCreateButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON = "TransferObjectTableAddSelectorButton";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON_ICON = "TransferObjectTableAddSelectorButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON = "TransferObjectTableSetSelectorButton";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON_ICON = "TransferObjectTableSetSelectorButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON = "TransferObjectTableSetSelectorSetButton";
+    public static final String TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON_ICON = "TransferObjectTableSetSelectorSetButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON = "TransferObjectTableAddSelectorAddButton";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON_ICON = "TransferObjectTableAddSelectorAddButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_CLEAR_BUTTON = "TransferObjectTableClearButton";
+    public static final String TRANSFER_OBJECT_TABLE_CLEAR_BUTTON_ICON = "TransferObjectTableClearButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON = "TransferObjectTableBulkRemoveButton";
+    public static final String TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON_ICON = "TransferObjectTableBulkRemoveButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON = "TransferObjectTableBulkDeleteButton";
+    public static final String TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON_ICON = "TransferObjectTableBulkDeleteButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_EXPORT_BUTTON = "TransferObjectTableExportButton";
+    public static final String TRANSFER_OBJECT_TABLE_EXPORT_BUTTON_ICON = "TransferObjectTableExportButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_BUTTON = "TransferObjectTableAddButton";
+    public static final String TRANSFER_OBJECT_TABLE_ADD_BUTTON_ICON = "TransferObjectTableAddButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON = "TransferObjectTableRowViewButton";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON_ICON = "TransferObjectTableRowViewButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON = "TransferObjectTableRowDeleteButton";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON_ICON = "TransferObjectTableRowDeleteButtonIcon";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON = "TransferObjectTableRowRemoveButton";
+    public static final String TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON_ICON = "TransferObjectTableRowRemoveButtonIcon";
+
     public static final String TRANSFER_OBJECT_VIEW = "TransferObjectView";
     public static final String TRANSFER_OBJECT_VIEW_PAGE_CONTAINER = "TransferObjectViewPageContainer";
     public static final String TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT = "TransferObjectViewVisualElement";
@@ -269,4 +469,15 @@ public final class Esm2UiConstraintNames {
     public static final String TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION = "TransferObjectViewUpdateActionDefinition";
     public static final String TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION = "TransferObjectViewCancelActionDefinition";
     public static final String TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION = "TransferObjectViewDeleteActionDefinition";
+    public static final String TRANSFER_OBJECT_VIEW_BUTTON_GROUP = "TransferObjectViewButtonGroup";
+    public static final String TRANSFER_OBJECT_VIEW_BACK_BUTTON = "TransferObjectViewBackButton";
+    public static final String TRANSFER_OBJECT_VIEW_BACK_BUTTON_ICON = "TransferObjectViewBackButtonIcon";
+    public static final String TRANSFER_OBJECT_VIEW_REFRESH_BUTTON = "TransferObjectViewRefreshButton";
+    public static final String TRANSFER_OBJECT_VIEW_REFRESH_BUTTON_ICON = "TransferObjectViewRefreshButtonIcon";
+    public static final String TRANSFER_OBJECT_VIEW_DELETE_BUTTON = "TransferObjectViewDeleteButton";
+    public static final String TRANSFER_OBJECT_VIEW_DELETE_BUTTON_ICON = "TransferObjectViewDeleteButtonIcon";
+    public static final String TRANSFER_OBJECT_VIEW_CANCEL_BUTTON = "TransferObjectViewCancelButton";
+    public static final String TRANSFER_OBJECT_VIEW_CANCEL_BUTTON_ICON = "TransferObjectViewCancelButtonIcon";
+    public static final String TRANSFER_OBJECT_VIEW_UPDATE_BUTTON = "TransferObjectViewUpdateButton";
+    public static final String TRANSFER_OBJECT_VIEW_UPDATE_BUTTON_ICON = "TransferObjectViewUpdateButtonIcon";
 }

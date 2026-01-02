@@ -70,38 +70,98 @@ public class TransferObjectViewTransformations {
         name = TRANSFER_OBJECT_VIEW_PAGE_CONTAINER,
         description = "Transform ESM TransferObjectView to UI PageContainer"
     )
+    @Greedy
     @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, PageContainer> transferObjectViewPageContainer() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             PageContainer target = ctx.createTarget(PageContainer.class);
 
             target.setName(fqName(source));
             target.setLabel(getUiLabel(source));
             target.setType(PageContainerType.VIEW);
 
-            // Set data element
-            ClassType classType = ctx.equivalent(getOwner(source), ClassType.class);
+            // ETL: t.dataElement = s.eContainer.equivalent("ClassType")
+            ClassType classType = ctx.equivalent(getOwner(source), CLASS_TYPE);
             target.setDataElement(classType);
 
-            // Add to application
-            Application application = ctx.equivalent(actorType, Application.class);
+            // ETL: t.onInit = s.equivalent("TransferObjectViewRefreshActionDefinition")
+            RefreshActionDefinition onInit = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
+            target.setOnInit(onInit);
+
+            // ETL: actorType.equivalent("Application").pageContainers.add(t)
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPageContainers().add(target);
             }
 
-            // Add Flex child - the visual element that contains the view components
-            // Create inline to avoid ctx.equivalent returning wrong type (e.g., FrameImpl)
-            Flex flex = createViewFlex(source, actorType, ctx);
-            target.getChildren().add(flex);
+            // ETL: t.children.add(s.equivalent("TransferObjectViewVisualElement"))
+            Flex flex = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
+            if (flex != null) {
+                target.getChildren().add(flex);
+            }
 
-            // Set generateVisualPropertiesHook if defined
+            // ETL: t.actionButtonGroups.add(s.equivalent("TransferObjectViewButtonGroup"))
+            ButtonGroup buttonGroup = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_BUTTON_GROUP);
+            if (buttonGroup != null) {
+                target.getActionButtonGroups().add(buttonGroup);
+            }
+
+            // Add to viewContainerMap so child transformations can find this PageContainer
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
+            if (viewContainerMap == null) {
+                viewContainerMap = new java.util.HashMap<>();
+                ctx.setAttribute("viewContainerMap", viewContainerMap);
+            }
+            viewContainerMap.put(source, target);
+
+            // ETL: t.generateVisualPropertiesHook = true (if defined)
             if (source.isGenerateVisualPropertiesHook()) {
                 target.setGenerateVisualPropertiesHook(true);
             }
 
+            // ETL: titleFrom handling
+            if (source.getTitleFrom() == null || source.getTitleFrom() == hu.blackbelt.judo.meta.esm.ui.TitleFrom.LABEL) {
+                target.setTitleFrom(hu.blackbelt.judo.meta.ui.TitleFrom.LABEL);
+            } else {
+                target.setTitleFrom(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE);
+            }
+
+            // ETL: titleAttribute handling (if titleFrom is ATTRIBUTE)
+            if (target.getTitleFrom() == hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE && source.getTitleAttribute() != null) {
+                // Map the title attribute - simplified version
+                // Full ETL: s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"))
+                LOG.debug("TransferObjectViewPageContainer: titleAttribute mapping not yet implemented for {}", source.getName());
+            }
+
             LOG.debug("TransferObjectViewPageContainer: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Visual Element (Flex) ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT,
+        description = "Transform TransferObjectView to Flex visual element",
+        targetTypes = Flex.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Flex> transferObjectViewVisualElement() {
+        return (source, ctx) -> {
+            Flex target = ctx.createTarget(Flex.class);
+
+            // ETL: t.name = s.name
+            target.setName(source.getName());
+            // ETL: t.label = null (we don't need labels for root visual elements)
+            target.setLabel(null);
+            // Default col/row
+            target.setCol(12.0);
+            target.setRow(12.0);
+
+            LOG.debug("TransferObjectViewVisualElement: {}", target.getName());
             return target;
         };
     }
@@ -114,7 +174,6 @@ public class TransferObjectViewTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
-    @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, BackActionDefinition> transferObjectViewBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -136,7 +195,6 @@ public class TransferObjectViewTransformations {
         targetTypes = RefreshActionDefinition.class
     )
     @Lazy
-    @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, RefreshActionDefinition> transferObjectViewRefreshActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -158,14 +216,16 @@ public class TransferObjectViewTransformations {
         targetTypes = UpdateActionDefinition.class
     )
     @Lazy
-    @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, UpdateActionDefinition> transferObjectViewUpdateActionDefinition() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-            
             UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class);
 
             target.setName(fqName(source) + "::Update");
+
+            // ETL: if (s.autoCloseOnSave.isDefined()) { t.autoCloseOnSave = s.autoCloseOnSave; }
+            if (source.isAutoCloseOnSave()) {
+                target.setAutoCloseOnSave(source.isAutoCloseOnSave());
+            }
 
             LOG.debug("TransferObjectViewUpdateActionDefinition: {}", target.getName());
             return target;
@@ -180,7 +240,6 @@ public class TransferObjectViewTransformations {
         targetTypes = CancelActionDefinition.class
     )
     @Lazy
-    @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, CancelActionDefinition> transferObjectViewCancelActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -202,7 +261,6 @@ public class TransferObjectViewTransformations {
         targetTypes = DeleteActionDefinition.class
     )
     @Lazy
-    @Guard(method = "viewGuard")
     public TransformFunction<TransferObjectView, DeleteActionDefinition> transferObjectViewDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -216,41 +274,273 @@ public class TransferObjectViewTransformations {
         };
     }
 
+    // ==================== Back Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_BACK_BUTTON_ICON,
+        description = "Transform TransferObjectView to Back Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Icon> transferObjectViewBackButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("arrow-left");
+            target.setName(source.getName() + "::BackIcon");
+            LOG.debug("TransferObjectViewBackButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Back Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_BACK_BUTTON,
+        description = "Transform TransferObjectView to Back Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Button> transferObjectViewBackButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+            target.setName(fqName(source) + "::Back");
+            target.setLabel("Back");
+            // ETL: t.buttonStyle = "text"
+            target.setButtonStyle("text");
+
+            // Set icon - ETL: s.equivalent("TransferObjectViewBackButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_BACK_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectViewBackActionDefinition")
+            BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectViewBackButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Refresh Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_REFRESH_BUTTON_ICON,
+        description = "Transform TransferObjectView to Refresh Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Icon> transferObjectViewRefreshButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("refresh");
+            target.setName(source.getName() + "::RefreshIcon");
+            LOG.debug("TransferObjectViewRefreshButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Refresh Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_REFRESH_BUTTON,
+        description = "Transform TransferObjectView to Refresh Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Button> transferObjectViewRefreshButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+            target.setName(fqName(source) + "::Refresh");
+            target.setLabel("Refresh");
+            // ETL: t.buttonStyle = "contained"
+            target.setButtonStyle("contained");
+
+            // Set icon - ETL: s.equivalent("TransferObjectViewRefreshButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_REFRESH_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectViewRefreshActionDefinition")
+            RefreshActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectViewRefreshButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Delete Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_DELETE_BUTTON_ICON,
+        description = "Transform TransferObjectView to Delete Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Icon> transferObjectViewDeleteButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("delete_forever");
+            target.setName(source.getName() + "::DeleteIcon");
+            LOG.debug("TransferObjectViewDeleteButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Delete Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_DELETE_BUTTON,
+        description = "Transform TransferObjectView to Delete Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Button> transferObjectViewDeleteButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+            target.setName(fqName(source) + "::Delete");
+            target.setLabel("Delete");
+            // ETL: t.buttonStyle = "contained"
+            target.setButtonStyle("contained");
+
+            // Set icon - ETL: s.equivalent("TransferObjectViewDeleteButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_DELETE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectViewDeleteActionDefinition")
+            DeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectViewDeleteButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Cancel Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_CANCEL_BUTTON_ICON,
+        description = "Transform TransferObjectView to Cancel Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Icon> transferObjectViewCancelButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("cancel");
+            target.setName(source.getName() + "::CancelIcon");
+            LOG.debug("TransferObjectViewCancelButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Cancel Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_CANCEL_BUTTON,
+        description = "Transform TransferObjectView to Cancel Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Button> transferObjectViewCancelButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+            target.setName(fqName(source) + "::Cancel");
+            target.setLabel("Cancel");
+            // ETL: t.buttonStyle = "text"
+            target.setButtonStyle("text");
+
+            // Set icon - ETL: s.equivalent("TransferObjectViewCancelButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_CANCEL_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectViewCancelActionDefinition")
+            CancelActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectViewCancelButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Update Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_UPDATE_BUTTON_ICON,
+        description = "Transform TransferObjectView to Update Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Icon> transferObjectViewUpdateButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("content-save");
+            target.setName(source.getName() + "::UpdateIcon");
+            LOG.debug("TransferObjectViewUpdateButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Update Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_VIEW_UPDATE_BUTTON,
+        description = "Transform TransferObjectView to Update Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectView, Button> transferObjectViewUpdateButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+            target.setName(fqName(source) + "::Update");
+            target.setLabel("Save");
+            // ETL: t.buttonStyle = "contained"
+            target.setButtonStyle("contained");
+
+            // Set icon - ETL: s.equivalent("TransferObjectViewUpdateButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_UPDATE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectViewUpdateActionDefinition")
+            UpdateActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectViewUpdateButton: {}", target.getName());
+            return target;
+        };
+    }
+
     // ==================== Button Group ====================
 
     @TransformRule(
-        name = "TransferObjectViewButtonGroup",
+        name = TRANSFER_OBJECT_VIEW_BUTTON_GROUP,
         description = "Transform TransferObjectView to ButtonGroup for page actions",
         targetTypes = ButtonGroup.class
     )
-    @Greedy
-    @Guard(method = "viewGuard")
+    @Lazy
     public TransformFunction<TransferObjectView, ButtonGroup> transferObjectViewButtonGroup() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             ButtonGroup target = ctx.createTarget(ButtonGroup.class);
 
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");
 
-            // Add buttons for each action
-            target.getButtons().add(createBackButton(source, actorType, ctx));
-            target.getButtons().add(createRefreshButton(source, actorType, ctx));
-            target.getButtons().add(createDeleteButton(source, actorType, ctx));
-            target.getButtons().add(createCancelButton(source, actorType, ctx));
-            target.getButtons().add(createUpdateButton(source, actorType, ctx));
+            // Add buttons via equivalent() - ETL pattern
+            Button backButton = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_BACK_BUTTON);
+            if (backButton != null) target.getButtons().add(backButton);
 
-            // Add to PageContainer's actionButtonGroups
-            // Look up the PageContainer from viewContainerMap
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
-            PageContainer pageContainer = viewContainerMap != null ? viewContainerMap.get(source) : null;
-            if (pageContainer != null) {
-                pageContainer.getActionButtonGroups().add(target);
-            }
+            Button refreshButton = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_REFRESH_BUTTON);
+            if (refreshButton != null) target.getButtons().add(refreshButton);
 
-            LOG.debug("TransferObjectViewButtonGroup: {}", target.getName());
+            Button deleteButton = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_DELETE_BUTTON);
+            if (deleteButton != null) target.getButtons().add(deleteButton);
+
+            Button cancelButton = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_CANCEL_BUTTON);
+            if (cancelButton != null) target.getButtons().add(cancelButton);
+
+            Button updateButton = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_UPDATE_BUTTON);
+            if (updateButton != null) target.getButtons().add(updateButton);
+
+            LOG.debug("TransferObjectViewButtonGroup: {} buttons={}", target.getName(), target.getButtons().size());
             return target;
         };
     }
@@ -312,126 +602,4 @@ public class TransferObjectViewTransformations {
         return view.getName();
     }
 
-    private Flex createViewFlex(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Flex flex = ctx.createTarget(Flex.class);
-
-        flex.setName(source.getName());
-        flex.setLabel(null); // we don't need labels for root visual elements
-        flex.setCol(12.0);
-        flex.setRow(12.0);
-
-        LOG.debug("TransferObjectViewVisualElement (Flex): {}", flex.getName());
-        return flex;
-    }
-
-    private Button createBackButton(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Back");
-        button.setLabel("Back");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("arrow-left");
-        icon.setName(source.getName() + "::BackIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        BackActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            BackActionDefinition.class, TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    private Button createRefreshButton(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Refresh");
-        button.setLabel("Refresh");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("refresh");
-        icon.setName(source.getName() + "::RefreshIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        RefreshActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            RefreshActionDefinition.class, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    private Button createDeleteButton(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Delete");
-        button.setLabel("Delete");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("delete_forever");
-        icon.setName(source.getName() + "::DeleteIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        DeleteActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            DeleteActionDefinition.class, TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    private Button createCancelButton(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Cancel");
-        button.setLabel("Cancel");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("cancel");
-        icon.setName(source.getName() + "::CancelIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        CancelActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            CancelActionDefinition.class, TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    private Button createUpdateButton(TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Update");
-        button.setLabel("Save");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("content-save");
-        icon.setName(source.getName() + "::UpdateIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        UpdateActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            UpdateActionDefinition.class, TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
 }

@@ -79,6 +79,7 @@ public class TransferObjectFormTransformations {
         name = TRANSFER_OBJECT_FORM_PAGE_CONTAINER,
         description = "Transform ESM TransferObjectForm to UI PageContainer"
     )
+    @Greedy
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, PageContainer> transferObjectFormPageContainer() {
         return (source, ctx) -> {
@@ -91,7 +92,7 @@ public class TransferObjectFormTransformations {
             target.setType(PageContainerType.FORM);
 
             // Set data element
-            ClassType classType = ctx.equivalent(getOwner(source), ClassType.class);
+            ClassType classType = ctx.equivalent(getOwner(source), CLASS_TYPE);
             target.setDataElement(classType);
 
             // Set generateVisualPropertiesHook if defined
@@ -100,7 +101,7 @@ public class TransferObjectFormTransformations {
             }
 
             // Add to application
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPageContainers().add(target);
             }
@@ -109,14 +110,10 @@ public class TransferObjectFormTransformations {
             Flex flex = createFormFlex(source, actorType, ctx);
             target.getChildren().add(flex);
 
-            // Add ButtonGroup with operation call buttons
-            try {
-                ButtonGroup buttonGroup = ctx.equivalent(source, ButtonGroup.class);
-                if (buttonGroup != null) {
-                    target.getActionButtonGroups().add(buttonGroup);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not get ButtonGroup: {}", e.getMessage());
+            // Add ButtonGroup with operation call buttons - ETL: s.equivalent("TransferObjectFormButtonGroup")
+            ButtonGroup buttonGroup = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BUTTON_GROUP);
+            if (buttonGroup != null) {
+                target.getActionButtonGroups().add(buttonGroup);
             }
 
             // Add to formContainerMap so other rules can find it
@@ -145,12 +142,14 @@ public class TransferObjectFormTransformations {
     public TransformFunction<TransferObjectForm, BackActionDefinition> transferObjectFormBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
+            LOG.info("TransferObjectFormBackActionDefinition ENTERING for: {}", fqName(source));
+
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
             target.setName(fqName(source) + "::Back");
 
-            LOG.debug("TransferObjectFormBackActionDefinition: {}", target.getName());
+            LOG.info("TransferObjectFormBackActionDefinition CREATED: {}", target.getName());
             return target;
         };
     }
@@ -163,7 +162,7 @@ public class TransferObjectFormTransformations {
         targetTypes = CreateActionDefinition.class
     )
     @Lazy
-    @Guard(method = "formGuard")
+    // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, CreateActionDefinition> transferObjectFormCreateActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -199,6 +198,100 @@ public class TransferObjectFormTransformations {
         };
     }
 
+    // ==================== Back Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_FORM_BACK_BUTTON_ICON,
+        description = "Transform TransferObjectForm to Back Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectForm, Icon> transferObjectFormBackButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("arrow-left");
+            target.setName(source.getName() + "::BackIcon");
+            LOG.debug("TransferObjectFormBackButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Back Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_FORM_BACK_BUTTON,
+        description = "Transform TransferObjectForm to Back Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectForm, Button> transferObjectFormBackButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Back");
+            target.setLabel("Back");
+            target.setButtonStyle("text");
+
+            // Set icon - ETL: s.equivalent("TransferObjectFormBackButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BACK_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectFormBackActionDefinition")
+            BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectFormBackButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Create Button Icon ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_FORM_CREATE_BUTTON_ICON,
+        description = "Transform TransferObjectForm to Create Button Icon",
+        targetTypes = Icon.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectForm, Icon> transferObjectFormCreateButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("content-save");
+            target.setName(source.getName() + "::CreateIcon");
+            LOG.debug("TransferObjectFormCreateButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Create Button ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_FORM_CREATE_BUTTON,
+        description = "Transform TransferObjectForm to Create Button",
+        targetTypes = Button.class
+    )
+    @Lazy
+    public TransformFunction<TransferObjectForm, Button> transferObjectFormCreateButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Create");
+            target.setLabel("Create");
+            target.setButtonStyle("contained");
+
+            // Set icon - ETL: s.equivalent("TransferObjectFormCreateButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_FORM_CREATE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // Set action definition - ETL: s.equivalent("TransferObjectFormCreateActionDefinition")
+            CreateActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectFormCreateButton: {}", target.getName());
+            return target;
+        };
+    }
+
     // ==================== Button Group ====================
 
     @TransformRule(
@@ -207,7 +300,7 @@ public class TransferObjectFormTransformations {
         targetTypes = ButtonGroup.class
     )
     @Lazy
-    @Guard(method = "formGuard")
+    // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, ButtonGroup> transferObjectFormButtonGroup() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -218,11 +311,17 @@ public class TransferObjectFormTransformations {
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");
 
-            // Add Back button
-            target.getButtons().add(createBackButton(source, actorType, ctx));
+            // Add Back button - ETL: s.equivalent("TransferObjectFormBackButton")
+            Button backButton = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BACK_BUTTON);
+            if (backButton != null) {
+                target.getButtons().add(backButton);
+            }
 
-            // Add Create button
-            target.getButtons().add(createCreateButton(source, actorType, ctx));
+            // Add Create button - ETL: s.equivalent("TransferObjectFormCreateButton")
+            Button createButton = ctx.equivalent(source, TRANSFER_OBJECT_FORM_CREATE_BUTTON);
+            if (createButton != null) {
+                target.getButtons().add(createButton);
+            }
 
             // Add operation call buttons for all referrer operation forms
             List<OperationForm> referrerOperationForms = getAllReferrerOperationFormForForm(source, actorType, ctx);
@@ -360,50 +459,6 @@ public class TransferObjectFormTransformations {
         return flex;
     }
 
-    private Button createBackButton(TransferObjectForm source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Back");
-        button.setLabel("Back");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("arrow-left");
-        icon.setName(source.getName() + "::BackIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        BackActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    private Button createCreateButton(TransferObjectForm source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName(source) + "::Create");
-        button.setLabel("Create");
-
-        // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName("content-save");
-        icon.setName(source.getName() + "::CreateIcon");
-        button.setIcon(icon);
-
-        // Set action definition - use equivalentDiscriminated to get the lazy rule result
-        CreateActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
     /**
      * Get all OperationForms that refer to this TransferObjectForm as their input parameter form.
      * Mirrors getAllReferrerOperationFormForForm from container.eol.
@@ -507,7 +562,7 @@ public class TransferObjectFormTransformations {
         Operation op = getOperationMember(operationForm);
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(operationForm);
         if (op != null && tot != null) {
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
+            ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
             OperationType opType = mapOperationType(op, classType, operationForm, actorType, ctx);
             button.setDataElement(opType);
         }
@@ -527,7 +582,7 @@ public class TransferObjectFormTransformations {
 
             // Set operation
             if (op != null && tot != null) {
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 OperationType opType = mapOperationType(op, classType, operationForm, actorType, ctx);
                 actionDef.setOperation(opType);
             }
@@ -560,25 +615,7 @@ public class TransferObjectFormTransformations {
             return null;
         }
 
-        // Try to get existing OperationType via equivalence
-        try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
-            if (opType != null) {
-                return opType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
-        }
-
-        // Create new OperationType inline if needed
-        OperationType opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // ETL: op.equivalent("OperationType")
+        return ctx.equivalent(op, OPERATION_TYPE);
     }
 }

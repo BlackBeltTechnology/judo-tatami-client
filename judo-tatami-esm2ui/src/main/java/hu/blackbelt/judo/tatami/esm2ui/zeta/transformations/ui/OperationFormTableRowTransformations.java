@@ -22,7 +22,6 @@ import hu.blackbelt.judo.meta.esm.ui.OperationForm;
 import hu.blackbelt.judo.meta.esm.ui.ReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TableOperation;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition;
@@ -31,8 +30,6 @@ import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Detached;
@@ -68,10 +65,11 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Operation Button Icon ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallOperationButtonIcon",
+        name = OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON_ICON,
         description = "Transform ESM OperationForm to UI Icon for table row call operation button"
     )
     @Lazy
+    @Greedy
     @Guard(method = "hasIcon")
     public TransformFunction<OperationForm, Icon> tableRowCallOperationButtonIcon() {
         return (source, ctx) -> {
@@ -90,17 +88,17 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Operation Button ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallOperationButton",
+        name = OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON,
         description = "Transform ESM OperationForm to UI Button for table row call operation"
     )
     @Lazy
+    @Greedy
     @Guard(method = "isRowOperation")
     public TransformFunction<OperationForm, Button> tableRowCallOperationButton() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
             Button target = ctx.createTarget(Button.class);
-
 
             // Set visual properties
             target.setName(source.getName());
@@ -109,11 +107,9 @@ public class OperationFormTableRowTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Create icon inline if source has iconName
+            // ETL: t.icon = s.equivalent("OperationFormTableRowCallOperationButtonIcon")
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+                Icon icon = ctx.equivalent(source, OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON_ICON);
                 target.setIcon(icon);
             }
 
@@ -125,30 +121,15 @@ public class OperationFormTableRowTransformations {
             Operation op = getOperationMember(source);
             if (op != null && op.getInput() != null) {
                 // For operations with input, use OpenOperationInputSelectorActionDefinition
-                OpenOperationInputSelectorActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-                        OpenOperationInputSelectorActionDefinition.class, "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", null);
-                if (actionDef == null) {
-                    // Create inline fallback
-                    actionDef = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
-                    actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
-                }
+                // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition")
+                OpenOperationInputSelectorActionDefinition actionDef = ctx.equivalent(source,
+                        OPERATION_FORM_TABLE_ROW_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
                 target.setActionDefinition(actionDef);
             } else {
                 // For parameterless operations, use ParameterlessCallOperationActionDefinition
-                ParameterlessCallOperationActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-                        ParameterlessCallOperationActionDefinition.class, "OperationFormTableRowCallActionDefinition", null);
-                if (actionDef == null) {
-                    // Create inline fallback
-                    actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
-                    actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Call");
-                    // Set operation if available
-                    TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-                    if (op != null && tot != null) {
-                        ClassType classType = ctx.equivalent(tot, ClassType.class);
-                        OperationType opType = mapOperationType(op, classType, source, ctx);
-                        actionDef.setOperation(opType);
-                    }
-                }
+                // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition")
+                ParameterlessCallOperationActionDefinition actionDef = ctx.equivalent(source,
+                        OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION);
                 target.setActionDefinition(actionDef);
             }
 
@@ -160,7 +141,7 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Mapped Input Call Selector Open Page Action Definition ====================
 
     @TransformRule(
-        name = "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition",
+        name = OPERATION_FORM_TABLE_ROW_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION,
         description = "Transform ESM OperationForm to UI OpenOperationInputSelectorActionDefinition for table row"
     )
     @Lazy
@@ -174,16 +155,17 @@ public class OperationFormTableRowTransformations {
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallButton::Open::Selector");
 
             // Set target type from transfer object type
+            // ETL: t.targetType = s.getTransferObjectType().equivalent("ClassType")
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             if (tot != null) {
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 target.setTargetType(classType);
             }
 
             // Set selectorFor - reference to the mapped input call operation selector action definition
+            // ETL: t.selectorFor = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition")
             hu.blackbelt.judo.meta.ui.CallOperationActionDefinition selectorFor =
-                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.CallOperationActionDefinition.class,
-                    "OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition", null);
+                ctx.equivalent(source, OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
             target.setSelectorFor(selectorFor);
 
             LOG.debug("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition: {}", target.getName());
@@ -194,7 +176,7 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Open Page Unmapped Input Action Definition ====================
 
     @TransformRule(
-        name = "OperationFormTableRowOpenPageUnmappedInputActionDefinition",
+        name = OPERATION_FORM_TABLE_ROW_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION,
         description = "Transform ESM OperationForm to UI OpenOperationInputFormActionDefinition for table row"
     )
     @Lazy
@@ -208,9 +190,10 @@ public class OperationFormTableRowTransformations {
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
 
             // Set target type from transfer object type
+            // ETL: t.targetType = s.getTransferObjectType().equivalent("ClassType")
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             if (tot != null) {
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 target.setTargetType(classType);
             }
 
@@ -222,7 +205,7 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Action Definition ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallActionDefinition",
+        name = OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION,
         description = "Transform ESM OperationForm to UI ParameterlessCallOperationActionDefinition for table row"
     )
     @Lazy
@@ -238,7 +221,8 @@ public class OperationFormTableRowTransformations {
             // Get operation info
             Operation op = getOperationMember(source);
             TransferObjectType targetTot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = targetTot != null ? ctx.equivalent(targetTot, ClassType.class) : null;
+            // ETL: s.getTransferObjectType().equivalent("ClassType")
+            ClassType targetClass = targetTot != null ? ctx.equivalent(targetTot, CLASS_TYPE) : null;
 
             // Determine relation target if inside TableOperation > ReferenceField
             RelationFeature relation = null;
@@ -252,7 +236,8 @@ public class OperationFormTableRowTransformations {
                         relation = (RelationFeature) refField.getRelationFeature().getMember();
                         if (relation.getTarget() instanceof TransferObjectType) {
                             TransferObjectType relTargetTot = (TransferObjectType) relation.getTarget();
-                            relationTargetClass = ctx.equivalent(relTargetTot, ClassType.class);
+                            // ETL: relation.target.equivalent("ClassType")
+                            relationTargetClass = ctx.equivalent(relTargetTot, CLASS_TYPE);
                         }
                     }
                 }
@@ -275,10 +260,11 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Button Icon ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallButtonIcon",
+        name = OPERATION_FORM_TABLE_ROW_CALL_BUTTON_ICON,
         description = "Transform ESM OperationForm to UI Icon for table row call button"
     )
     @Lazy
+    @Greedy
     @Guard(method = "hasIcon")
     public TransformFunction<OperationForm, Icon> tableRowCallButtonIcon() {
         return (source, ctx) -> {
@@ -297,10 +283,11 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Button ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallButton",
+        name = OPERATION_FORM_TABLE_ROW_CALL_BUTTON,
         description = "Transform ESM OperationForm to UI Button for table row call"
     )
     @Lazy
+    @Greedy
     @Guard(method = "isRowOperation")
     public TransformFunction<OperationForm, Button> tableRowCallButton() {
         return (source, ctx) -> {
@@ -314,11 +301,9 @@ public class OperationFormTableRowTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Create icon inline if source has iconName
+            // ETL: t.icon = s.equivalent("OperationFormTableRowCallButtonIcon")
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+                Icon icon = ctx.equivalent(source, OPERATION_FORM_TABLE_ROW_CALL_BUTTON_ICON);
                 target.setIcon(icon);
             }
 
@@ -328,7 +313,8 @@ public class OperationFormTableRowTransformations {
             ClassType classType = null;
             OperationType opType = null;
             if (op != null && tot != null) {
-                classType = ctx.equivalent(tot, ClassType.class);
+                // ETL: s.getTransferObjectType().equivalent("ClassType")
+                classType = ctx.equivalent(tot, CLASS_TYPE);
                 opType = mapOperationType(op, classType, source, ctx);
                 target.setDataElement(opType);
             }
@@ -338,16 +324,8 @@ public class OperationFormTableRowTransformations {
             }
 
             // Set action definition
-            ParameterlessCallOperationActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-                    ParameterlessCallOperationActionDefinition.class, "OperationFormTableRowCallActionDefinition", null);
-            if (actionDef == null) {
-                // Create inline fallback
-                actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Call");
-                if (opType != null) {
-                    actionDef.setOperation(opType);
-                }
-            }
+            // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition")
+            ParameterlessCallOperationActionDefinition actionDef = ctx.equivalent(source, OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("OperationFormTableRowCallButton: {}", target.getName());
@@ -358,14 +336,15 @@ public class OperationFormTableRowTransformations {
     // ==================== Table Row Call Action ====================
 
     @TransformRule(
-        name = "OperationFormTableRowCallAction",
+        name = OPERATION_FORM_TABLE_ROW_CALL_ACTION,
         description = "Transform ESM OperationForm to UI Action for table row call"
     )
     @Lazy
+    @Greedy
     @Detached  // Action should be added to PageDefinition.actions by caller, not Resource.contents
     public TransformFunction<OperationForm, Action> tableRowCallAction() {
         return (source, ctx) -> {
-            LOG.info("OperationFormTableRowCallAction ENTERED for: {}", source.getName());
+            LOG.debug("OperationFormTableRowCallAction ENTERED for: {}", source.getName());
             ActorType actorType = ctx.getAttribute("actorType");
 
             Action target = ctx.createTarget(Action.class);
@@ -376,19 +355,20 @@ public class OperationFormTableRowTransformations {
             if (EsmOperationFormExtensions.hasInputParameter(source)) {
                 if (EsmOperationFormExtensions.hasSelectorInput(source)) {
                     // Mapped input - use selector page
-                    PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationFormMappedInputSelectorCallOperationPageDefinition", null);
+                    // ETL: t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition")
+                    PageDefinition selectorPage = ctx.equivalent(source,
+                        OPERATION_FORM_MAPPED_INPUT_SELECTOR_CALL_OPERATION_PAGE_DEFINITION);
                     target.setTargetPageDefinition(selectorPage);
                 } else {
                     // Unmapped input - use form page
-                    PageDefinition formPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationUnmappedInputPageDefinition", null);
+                    // ETL: t.targetPageDefinition = s.equivalent("OperationUnmappedInputPageDefinition")
+                    PageDefinition formPage = ctx.equivalent(source, OPERATION_UNMAPPED_INPUT_PAGE_DEFINITION);
                     target.setTargetPageDefinition(formPage);
                 }
             } else if (EsmOperationFormExtensions.hasOutputParameter(source)) {
                 // Output only - use output page
-                PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                    "OperationOutputPageDefinition", null);
+                // ETL: t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition")
+                PageDefinition outputPage = ctx.equivalent(source, OPERATION_OUTPUT_PAGE_DEFINITION);
                 target.setTargetPageDefinition(outputPage);
             }
 
@@ -441,6 +421,7 @@ public class OperationFormTableRowTransformations {
     /**
      * Map ESM Operation to UI OperationType.
      * Mirrors the mapOperationType operation from operation.eol.
+     * ETL: op.mapOperationType(ownerClass)
      */
     private OperationType mapOperationType(Operation op, ClassType ownerClass, OperationForm source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -448,19 +429,14 @@ public class OperationFormTableRowTransformations {
             return null;
         }
 
-        // Try to get existing OperationType via equivalence
-        try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
-            if (opType != null) {
-                return opType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        // ETL: op.equivalent("OperationType")
+        OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+        if (opType != null) {
+            return opType;
         }
 
-        // Create new OperationType inline if needed
-        ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.createTarget(OperationType.class);
+        // Fallback: Create new OperationType inline if not found
+        opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided

@@ -101,7 +101,6 @@ public final class TabularReferenceFieldActionUtils {
             && targetDataElement.getMemberType() == hu.blackbelt.judo.meta.ui.data.MemberType.STORED
             && targetDataElement.getRelationKind() == hu.blackbelt.judo.meta.ui.data.RelationKind.AGGREGATION));
 
-
         if (EsmTabularReferenceFieldExtensions.isButton(source) && !isForm) {
             // Button type actions
             actionsToAdd.add(createTabularReferenceFieldButtonOpenPageAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
@@ -552,14 +551,10 @@ public final class TabularReferenceFieldActionUtils {
         actionDef.setIsContainedRelationAction(true);
         action.setActionDefinition(actionDef);
 
-        // Set target page definition
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set target page definition - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
@@ -675,20 +670,17 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition")
         hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Set targetPageDefinition to the RelationFeatureView page
         if (relation instanceof RelationFeature) {
             RelationFeature relFeature = (RelationFeature) relation;
-            try {
-                PageDefinition viewPage = ctx.equivalentDiscriminated(relFeature, PageDefinition.class, RELATION_FEATURE_VIEW, null);
-                if (viewPage != null) {
-                    action.setTargetPageDefinition(viewPage);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find RelationFeatureView for {}: {}", relation.getName(), e.getMessage());
+            // ETL: relFeature.equivalent("RelationFeatureView")
+            PageDefinition viewPage = ctx.equivalent(relFeature, RELATION_FEATURE_VIEW);
+            if (viewPage != null) {
+                action.setTargetPageDefinition(viewPage);
             }
         }
 
@@ -702,7 +694,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition")
         hu.blackbelt.judo.meta.ui.FilterActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -716,7 +708,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRefreshActionDefinition")
         hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -730,7 +722,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableExportActionDefinition")
         hu.blackbelt.judo.meta.ui.ExportActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -744,18 +736,14 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableCreateOpenActionDefinition")
         hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
-        // Set targetPageDefinition to RelationFeatureForm
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set targetPageDefinition to RelationFeatureForm - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
@@ -768,18 +756,14 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition")
         hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
-        // Set targetPageDefinition
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set targetPageDefinition - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
@@ -792,7 +776,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableOpenAddSelectorActionDefinition")
         hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -844,10 +828,15 @@ public final class TabularReferenceFieldActionUtils {
             }
         }
 
-        // Use InlineCreateRowActionDefinition
-        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Inline::Create::Row");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition")
+        if (relation.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) relation.getTarget();
+            hu.blackbelt.judo.meta.esm.ui.TransferObjectTable table = targetTot.getTable();
+            if (table != null) {
+                hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(table, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         LOG.debug("TabularReferenceTableAddSelectorInlineCreateRowAction: {}", action.getName());
         return action;
@@ -860,7 +849,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition")
         hu.blackbelt.judo.meta.ui.ClearActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -874,7 +863,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition")
         hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -888,7 +877,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition")
         hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -902,7 +891,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition")
         hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -916,7 +905,7 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition")
         hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
@@ -932,14 +921,9 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Get the ActionDefinition - it's created by TabularReferenceFieldTableTransformations
-        // Use ctx.equivalent to get the existing ActionDefinition
-        try {
-            hu.blackbelt.judo.meta.ui.AutocompleteAddActionDefinition actionDef = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.AutocompleteAddActionDefinition.class);
-            action.setActionDefinition(actionDef);
-        } catch (Exception e) {
-            LOG.debug("Could not find AutocompleteAddActionDefinition for {}: {}", source.getName(), e.getMessage());
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteAddActionDefinition")
+        hu.blackbelt.judo.meta.ui.AutocompleteAddActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION_DEFINITION);
+        action.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableAutocompleteAddAction: {}", action.getName());
         return action;
@@ -952,14 +936,9 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Get the ActionDefinition - it's created by TabularReferenceFieldTableTransformations
-        // Use ctx.equivalent to get the existing ActionDefinition
-        try {
-            hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition.class);
-            action.setActionDefinition(actionDef);
-        } catch (Exception e) {
-            LOG.debug("Could not find AutocompleteRangeActionDefinition for {}: {}", source.getName(), e.getMessage());
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableAutocompleteRangeActionDefinition")
+        hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION_DEFINITION);
+        action.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceTableAutocompleteRangeAction: {}", action.getName());
         return action;

@@ -45,6 +45,7 @@ import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition;
 import hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition;
 import hu.blackbelt.judo.meta.ui.OpenPageActionDefinition;
+import hu.blackbelt.judo.meta.ui.OpenSetSelectorActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.PageContainerType;
 import hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition;
@@ -109,7 +110,7 @@ public class TransferObjectTableTransformations {
             target.setType(PageContainerType.TABLE);
 
             // Set data element
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
             target.setDataElement(classType);
 
             // Set generateVisualPropertiesHook if defined
@@ -117,19 +118,21 @@ public class TransferObjectTableTransformations {
                 target.setGenerateVisualPropertiesHook(true);
             }
 
-            // Add children: Create Flex containing the Table inline (following ETL structure)
-            hu.blackbelt.judo.meta.ui.Flex flex = createTableVisualElement(source, actorType, owner, ctx);
+            // Add children: ETL: t.children.add(s.equivalent("TransferObjectTableVisualElement"))
+            hu.blackbelt.judo.meta.ui.Flex flex = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
             if (flex != null) {
                 target.getChildren().add(flex);
             }
 
             // Add page action button group to PageContainer's actionButtonGroups
             // ETL: t.actionButtonGroups.add(s.equivalent("TransferObjectTableButtonGroup"))
-            ButtonGroup pageActionButtonGroup = createPageActionButtonGroup(source, actorType, classType, ctx);
-            target.getActionButtonGroups().add(pageActionButtonGroup);
+            ButtonGroup pageActionButtonGroup = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BUTTON_GROUP);
+            if (pageActionButtonGroup != null) {
+                target.getActionButtonGroups().add(pageActionButtonGroup);
+            }
 
             // Add to application
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPageContainers().add(target);
             }
@@ -142,7 +145,7 @@ public class TransferObjectTableTransformations {
     // ==================== Frame ====================
 
     @TransformRule(
-        name = "TransferObjectTableFrame",
+        name = TRANSFER_OBJECT_TABLE_FRAME,
         description = "Transform ESM TransferObjectTable to UI Frame"
     )
     @Lazy
@@ -167,12 +170,11 @@ public class TransferObjectTableTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, BackActionDefinition> transferObjectTableBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            
+
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
             target.setName(fqName(source) + "::Back");
@@ -190,7 +192,6 @@ public class TransferObjectTableTransformations {
         targetTypes = FilterActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, FilterActionDefinition> transferObjectTableTableFilterActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -213,7 +214,6 @@ public class TransferObjectTableTransformations {
         targetTypes = RefreshActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, RefreshActionDefinition> transferObjectTableTableRefreshActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -236,7 +236,6 @@ public class TransferObjectTableTransformations {
         targetTypes = CreateActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, CreateActionDefinition> transferObjectTableCreateOpenActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -260,7 +259,6 @@ public class TransferObjectTableTransformations {
         targetTypes = OpenPageActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, OpenPageActionDefinition> transferObjectTableRowViewActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -283,12 +281,11 @@ public class TransferObjectTableTransformations {
         targetTypes = RowDeleteActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, RowDeleteActionDefinition> transferObjectTableRowDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
 
@@ -308,12 +305,11 @@ public class TransferObjectTableTransformations {
         targetTypes = RemoveActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, RemoveActionDefinition> transferObjectTableRowRemoveActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
 
@@ -333,12 +329,11 @@ public class TransferObjectTableTransformations {
         targetTypes = BulkDeleteActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, BulkDeleteActionDefinition> transferObjectTableBulkDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
 
@@ -358,12 +353,11 @@ public class TransferObjectTableTransformations {
         targetTypes = BulkRemoveActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, BulkRemoveActionDefinition> transferObjectTableBulkRemoveActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
 
@@ -383,7 +377,6 @@ public class TransferObjectTableTransformations {
         targetTypes = ExportActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, ExportActionDefinition> transferObjectTableExportActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -406,12 +399,11 @@ public class TransferObjectTableTransformations {
         targetTypes = SetActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, SetActionDefinition> transferObjectTableSetSelectorSetActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             SetActionDefinition target = ctx.createTarget(SetActionDefinition.class);
 
@@ -431,12 +423,11 @@ public class TransferObjectTableTransformations {
         targetTypes = AddActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, AddActionDefinition> transferObjectTableAddSelectorAddActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             AddActionDefinition target = ctx.createTarget(AddActionDefinition.class);
 
@@ -456,12 +447,11 @@ public class TransferObjectTableTransformations {
         targetTypes = ClearActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, ClearActionDefinition> transferObjectTableClearActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
 
@@ -481,16 +471,15 @@ public class TransferObjectTableTransformations {
         targetTypes = hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
     public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition> transferObjectTableInlineCreateRowActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
 
-            target.setName(fqName(source) + "::InlineCreate");
+            target.setName(fqName(source) + "::Inline::Create::Row");
             target.setTargetType(classType);
 
             LOG.debug("TransferObjectTableInlineCreateRowActionDefinition: {}", target.getName());
@@ -502,23 +491,1013 @@ public class TransferObjectTableTransformations {
 
     @TransformRule(
         name = TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION,
-        description = "Transform TransferObjectTable to OpenPageActionDefinition for AddSelector",
-        targetTypes = OpenPageActionDefinition.class
+        description = "Transform TransferObjectTable to OpenAddSelectorActionDefinition for AddSelector",
+        targetTypes = hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class
     )
     @Lazy
-    @Guard(method = "tableGuard")
-    public TransformFunction<TransferObjectTable, OpenPageActionDefinition> transferObjectTableAddSelectorOpenPageActionDefinition() {
+    @Greedy
+    public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition> transferObjectTableAddSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
+            hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class);
 
-            target.setName(fqName(source) + "::AddSelector::Open");
-            target.setTargetType(classType);
+            target.setName(fqName(source) + "::Add::Open::Selector");
+
+            // ETL: t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
+            // For now we leave selectorFor unset as it requires cross-reference to form
 
             LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Set Selector Open Page Action Definition ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION,
+        description = "Transform TransferObjectTable to OpenSetSelectorActionDefinition for SetSelector",
+        targetTypes = OpenSetSelectorActionDefinition.class
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, OpenSetSelectorActionDefinition> transferObjectTableSetSelectorOpenPageActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            TransferObjectType owner = getOwner(source);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
+
+            OpenSetSelectorActionDefinition target = ctx.createTarget(OpenSetSelectorActionDefinition.class);
+
+            target.setName(fqName(source) + "::Set::Open::Selector");
+
+            // ETL: t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition")
+            // For now we leave selectorFor unset as it requires cross-reference to form
+
+            LOG.debug("TransferObjectTableSetSelectorOpenPageActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Add Action Definition ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_ACTION_DEFINITION,
+        description = "Transform TransferObjectTable to AddActionDefinition",
+        targetTypes = AddActionDefinition.class
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, AddActionDefinition> transferObjectTableAddActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            TransferObjectType owner = getOwner(source);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
+
+            AddActionDefinition target = ctx.createTarget(AddActionDefinition.class);
+
+            target.setName(fqName(source) + "::Add");
+            target.setTargetType(classType);
+
+            LOG.debug("TransferObjectTableAddActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Icon Rules ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BACK_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for Back button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableBackButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("arrow-left");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableBackButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for SetSelectorSet button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableSetSelectorSetButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("attachment-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableSetSelectorSetButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for AddSelectorAdd button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddSelectorAddButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("attachment-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableAddSelectorAddButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for TableFilter button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableTableFilterButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("filter");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableTableFilterButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for TableRefresh button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableTableRefreshButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("refresh");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableTableRefreshButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_EXPORT_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for Export button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableExportButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("file-export-outline");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableExportButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_CREATE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for Create button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableCreateButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            // ETL: t.iconName = s.getCreateButtonIconName()
+            target.setIconName("file-document-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableCreateButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for InlineCreate button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableInlineCreateButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            // ETL: t.iconName = s.getCreateButtonIconName()
+            target.setIconName("table-row-plus-after");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableInlineCreateButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for AddSelector button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddSelectorButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("attachment-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableAddSelectorButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for SetSelector button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableSetSelectorButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("attachment-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableSetSelectorButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for Add button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("attachment-plus");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableAddButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_CLEAR_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for Clear button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableClearButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("link_off");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableClearButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for BulkRemove button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableBulkRemoveButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("link_off");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableBulkRemoveButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for BulkDelete button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableBulkDeleteButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("delete_forever");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableBulkDeleteButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for RowView button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowViewButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("visibility");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableRowViewButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for RowDelete button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowDeleteButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("delete_forever");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableRowDeleteButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON_ICON,
+        description = "Transform TransferObjectTable to Icon for RowRemove button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowRemoveButtonIcon() {
+        return (source, ctx) -> {
+            Icon target = ctx.createTarget(Icon.class);
+            target.setIconName("link_off");
+            target.setName(source.getName() + "::Icon");
+            LOG.debug("TransferObjectTableRowRemoveButtonIcon: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Button Rules ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BACK_BUTTON,
+        description = "Transform TransferObjectTable to Back Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableBackButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Back");
+            target.setLabel("Back");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableBackButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BACK_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableBackActionDefinition")
+            BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableBackButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON,
+        description = "Transform TransferObjectTable to SetSelectorSet Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableSetSelectorSetButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Set");
+            target.setLabel("Set");
+            target.setButtonStyle("contained");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableSetSelectorSetButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorSetActionDefinition")
+            SetActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableSetSelectorSetButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON,
+        description = "Transform TransferObjectTable to AddSelectorAdd Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableAddSelectorAddButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Add");
+            target.setLabel("Add");
+            target.setButtonStyle("contained");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableAddSelectorAddButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
+            AddActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableAddSelectorAddButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON,
+        description = "Transform TransferObjectTable to TableFilter Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableTableFilterButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Table::Filter");
+            target.setLabel("Set Filters");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableTableFilterButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableTableFilterActionDefinition")
+            FilterActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableTableFilterButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON,
+        description = "Transform TransferObjectTable to TableRefresh Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableTableRefreshButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Table::Refresh");
+            target.setLabel("Refresh");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableTableRefreshButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableTableRefreshActionDefinition")
+            RefreshActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableTableRefreshButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_EXPORT_BUTTON,
+        description = "Transform TransferObjectTable to Export Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableExportButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Export");
+            target.setLabel("Export");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableExportButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_EXPORT_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableExportActionDefinition")
+            ExportActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableExportButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_CREATE_BUTTON,
+        description = "Transform TransferObjectTable to Create Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableCreateButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Create");
+            target.setLabel("Create");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableCreateButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CREATE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableCreateOpenActionDefinition")
+            CreateActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableCreateButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON,
+        description = "Transform TransferObjectTable to InlineCreate Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableInlineCreateButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::InlineCreate");
+            target.setLabel("Create");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableInlineCreateButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableInlineCreateRowActionDefinition")
+            hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableInlineCreateButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON,
+        description = "Transform TransferObjectTable to AddSelector Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableAddSelectorButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Add");
+            target.setLabel("Add");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableAddSelectorButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition")
+            hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableAddSelectorButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON,
+        description = "Transform TransferObjectTable to SetSelector Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableSetSelectorButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Set");
+            target.setLabel("Set");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableSetSelectorButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition")
+            OpenSetSelectorActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableSetSelectorButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ADD_BUTTON,
+        description = "Transform TransferObjectTable to Add Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableAddButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Add");
+            target.setLabel("Add");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableAddButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableAddActionDefinition")
+            AddActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableAddButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_CLEAR_BUTTON,
+        description = "Transform TransferObjectTable to Clear Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableClearButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Clear");
+            target.setLabel("Clear");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableClearButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CLEAR_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableClearActionDefinition")
+            ClearActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableClearButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON,
+        description = "Transform TransferObjectTable to BulkRemove Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableBulkRemoveButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::BulkRemove");
+            target.setLabel("Remove");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableBulkRemoveButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableBulkRemoveActionDefinition")
+            BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableBulkRemoveButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON,
+        description = "Transform TransferObjectTable to BulkDelete Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableBulkDeleteButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::BulkDelete");
+            target.setLabel("Delete");
+            target.setButtonStyle("text");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableBulkDeleteButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableBulkDeleteActionDefinition")
+            BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableBulkDeleteButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON,
+        description = "Transform TransferObjectTable to RowView Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableRowViewButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::View");
+            target.setLabel("View");
+            target.setButtonStyle("contained");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableRowViewButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableRowViewActionDefinition")
+            OpenPageActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableRowViewButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON,
+        description = "Transform TransferObjectTable to RowDelete Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableRowDeleteButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Delete");
+            target.setLabel("Delete");
+            target.setButtonStyle("contained");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableRowDeleteButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableRowDeleteActionDefinition")
+            RowDeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableRowDeleteButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON,
+        description = "Transform TransferObjectTable to RowRemove Button"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, Button> transferObjectTableRowRemoveButton() {
+        return (source, ctx) -> {
+            Button target = ctx.createTarget(Button.class);
+
+            target.setName(fqName(source) + "::Remove");
+            target.setLabel("Remove");
+            target.setButtonStyle("contained");
+
+            // ETL: t.icon = s.equivalent("TransferObjectTableRowRemoveButtonIcon")
+            Icon icon = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON_ICON);
+            target.setIcon(icon);
+
+            // ETL: t.actionDefinition = s.equivalent("TransferObjectTableRowRemoveActionDefinition")
+            RemoveActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
+
+            LOG.debug("TransferObjectTableRowRemoveButton: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== ButtonGroup Rules ====================
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_BUTTON_GROUP,
+        description = "Transform TransferObjectTable to Page ButtonGroup"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, ButtonGroup> transferObjectTableButtonGroup() {
+        return (source, ctx) -> {
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+
+            target.setName(fqName(source) + "::PageActions");
+            target.setLabel("Actions");
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableBackButton"))
+            Button backButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BACK_BUTTON);
+            if (backButton != null) {
+                target.getButtons().add(backButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"))
+            Button setSelectorSetButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON);
+            if (setSelectorSetButton != null) {
+                target.getButtons().add(setSelectorSetButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableAddSelectorAddButton"))
+            Button addSelectorAddButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON);
+            if (addSelectorAddButton != null) {
+                target.getButtons().add(addSelectorAddButton);
+            }
+
+            LOG.debug("TransferObjectTableButtonGroup: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_ROW_BUTTON_GROUP,
+        description = "Transform TransferObjectTable to Row ButtonGroup"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, ButtonGroup> transferObjectTableRowButtonGroup() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            TransferObjectType owner = getOwner(source);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
+
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+
+            target.setName(fqName(source) + "::RowActions");
+            target.setLabel("Actions");
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"))
+            Button rowViewButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON);
+            if (rowViewButton != null) {
+                target.getButtons().add(rowViewButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableRowRemoveButton"))
+            Button rowRemoveButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON);
+            if (rowRemoveButton != null) {
+                target.getButtons().add(rowRemoveButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableRowDeleteButton"))
+            Button rowDeleteButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON);
+            if (rowDeleteButton != null) {
+                target.getButtons().add(rowDeleteButton);
+            }
+
+            // ETL: for (tableOperation in s.rowOperations) { ... }
+            String discriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTable";
+            for (TableOperation tableOperation : source.getRowOperations()) {
+                OperationForm operationForm = tableOperation.getOperationForm();
+                if (operationForm != null) {
+                    // Use equivalentDiscriminated to get the button
+                    Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                        "OperationFormTableRowCallOperationButton", discriminatorId);
+                    if (opButton != null) {
+                        target.getButtons().add(opButton);
+                    }
+                }
+            }
+
+            LOG.debug("TransferObjectTableRowButtonGroup: {}", target.getName());
+            return target;
+        };
+    }
+
+    @TransformRule(
+        name = TRANSFER_OBJECT_TABLE_TABLE_BUTTON_GROUP,
+        description = "Transform TransferObjectTable to Table ButtonGroup"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TransferObjectTable, ButtonGroup> transferObjectTableTableButtonGroup() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            TransferObjectType owner = getOwner(source);
+            ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
+
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+
+            target.setName(fqName(source) + "::TableActions");
+            target.setLabel("Actions");
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"))
+            Button filterButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON);
+            if (filterButton != null) {
+                target.getButtons().add(filterButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"))
+            Button refreshButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON);
+            if (refreshButton != null) {
+                target.getButtons().add(refreshButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableExportButton"))
+            Button exportButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_EXPORT_BUTTON);
+            if (exportButton != null) {
+                target.getButtons().add(exportButton);
+            }
+
+            // ETL: if (s.eContainer.isFormDefined()) { ... }
+            if (owner != null && owner.getForm() != null) {
+                Button createButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CREATE_BUTTON);
+                if (createButton != null) {
+                    target.getButtons().add(createButton);
+                }
+
+                Button inlineCreateButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON);
+                if (inlineCreateButton != null) {
+                    target.getButtons().add(inlineCreateButton);
+                }
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"))
+            Button addSelectorButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON);
+            if (addSelectorButton != null) {
+                target.getButtons().add(addSelectorButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"))
+            Button setSelectorButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON);
+            if (setSelectorButton != null) {
+                target.getButtons().add(setSelectorButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableClearButton"))
+            Button clearButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CLEAR_BUTTON);
+            if (clearButton != null) {
+                target.getButtons().add(clearButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"))
+            Button bulkRemoveButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON);
+            if (bulkRemoveButton != null) {
+                target.getButtons().add(bulkRemoveButton);
+            }
+
+            // ETL: t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"))
+            Button bulkDeleteButton = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON);
+            if (bulkDeleteButton != null) {
+                target.getButtons().add(bulkDeleteButton);
+            }
+
+            // ETL: for (tableOperation in s.tableOperations) { ... }
+            String discriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTable";
+            String buttonGroupId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableTableButtonGroup";
+            for (TableOperation tableOperation : source.getTableOperations()) {
+                OperationForm operationForm = tableOperation.getOperationForm();
+                if (operationForm != null) {
+                    if (tableOperation.isIsBulk()) {
+                        // ETL: operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id)
+                        Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                            "OperationFormTableBulkCallOperationButton", buttonGroupId);
+                        if (opButton != null) {
+                            target.getButtons().add(opButton);
+                        }
+                    } else {
+                        // ETL: operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id)
+                        Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                            "OperationFormTableNonBulkCallOperationButton", buttonGroupId);
+                        if (opButton != null) {
+                            target.getButtons().add(opButton);
+                        }
+                    }
+                }
+            }
+
+            LOG.debug("TransferObjectTableTableButtonGroup: {}", target.getName());
             return target;
         };
     }
@@ -585,1057 +1564,5 @@ public class TransferObjectTableTransformations {
             return label;
         }
         return table.getName();
-    }
-
-    /**
-     * Create the visual element (Flex) containing the Table inline.
-     * This follows the ETL pattern from TransferObjectTableVisualElement.
-     */
-    private hu.blackbelt.judo.meta.ui.Flex createTableVisualElement(TransferObjectTable source, ActorType actorType,
-            TransferObjectType owner, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-
-        hu.blackbelt.judo.meta.ui.Flex flex = ctx.createTarget(hu.blackbelt.judo.meta.ui.Flex.class);
-
-        flex.setName(source.getName());
-        flex.setDirection(hu.blackbelt.judo.meta.ui.Axis.VERTICAL);
-        flex.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START);
-        flex.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
-        flex.setCol(12.0); // applicationColumns
-
-        // Add the Table as a child if table is defined on the owner AND has columns
-        // Tables without columns fail validation (columns lowerBound = 1)
-        if (owner != null && owner.getTable() != null && !source.getColumns().isEmpty()) {
-            hu.blackbelt.judo.meta.ui.Table table = createTable(source, actorType, owner, ctx);
-            if (table != null) {
-                flex.getChildren().add(table);
-            }
-        }
-
-        // Set frame on Flex - ETL: t.frame = s.equivalent("TransferObjectTableFrame")
-        // Only set if representation is not CARD
-        hu.blackbelt.judo.meta.ui.TableRepresentation representation = EsmVisualElementExtensions.getTableRepresentation(source);
-        if (representation != hu.blackbelt.judo.meta.ui.TableRepresentation.CARD) {
-            try {
-                // Use equivalentDiscriminated with rule name to trigger the lazy rule
-                Frame frame = ctx.equivalentDiscriminated(source, Frame.class, "TransferObjectTableFrame", null);
-                if (frame != null) {
-                    flex.setFrame(frame);
-                    LOG.debug("TransferObjectTableVisualElement: Set frame for {}", source.getName());
-                }
-            } catch (Exception e) {
-                LOG.warn("TransferObjectTableVisualElement: Failed to get Frame for {}: {}", source.getName(), e.getMessage());
-            }
-        }
-
-        LOG.debug("TransferObjectTableVisualElement: {}", flex.getName());
-        return flex;
-    }
-
-    /**
-     * Create the Table element inline.
-     * This follows the ETL pattern from TransferObjectTableTable.
-     */
-    private hu.blackbelt.judo.meta.ui.Table createTable(TransferObjectTable source, ActorType actorType,
-            TransferObjectType owner, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-
-        hu.blackbelt.judo.meta.ui.Table table = ctx.createTarget(hu.blackbelt.judo.meta.ui.Table.class);
-
-        table.setName(source.getName());
-        table.setCol(12.0); // applicationColumns
-        table.setLabel(getUiLabel(source));
-        table.setRow(12.0);
-        table.setIsInlineEditable(source.isIsInlineEditable());
-
-        // Set representation component
-        table.setRepresentationComponent(EsmVisualElementExtensions.getTableRepresentation(source));
-
-        // Set data element
-        ClassType classType = ctx.equivalent(owner, ClassType.class);
-        table.setDataElement(classType);
-
-        // Set actionColumnWidth if defined
-        Integer actionColumnWidth = source.getActionColumnWidth();
-        if (actionColumnWidth != null && actionColumnWidth > 0) {
-            table.setActionColumnWidth(actionColumnWidth);
-        }
-
-        // Set rowsPerPage if defined
-        Integer rowsPerPage = source.getRowsPerPage();
-        if (rowsPerPage != null && rowsPerPage > 0) {
-            table.setRowsPerPage(rowsPerPage);
-        }
-
-        // Set selectorRowsPerPage
-        Integer selectorRowsPerPage = source.getSelectorRowsPerPage();
-        if (selectorRowsPerPage != null && selectorRowsPerPage > 0) {
-            table.setSelectorRowsPerPage(selectorRowsPerPage);
-        } else if (rowsPerPage != null && rowsPerPage > 0) {
-            table.setSelectorRowsPerPage(rowsPerPage);
-        }
-
-        // Set crudOperationsDisplayed if defined
-        Integer crudOperationsDisplayed = source.getCrudOperationsDisplayed();
-        if (crudOperationsDisplayed != null && crudOperationsDisplayed >= 0) {
-            table.setCrudOperationsDisplayed(crudOperationsDisplayed);
-        }
-
-        // Set transferOperationsDisplayed if defined
-        Integer transferOperationsDisplayed = source.getTransferOperationsDisplayed();
-        if (transferOperationsDisplayed != null && transferOperationsDisplayed >= 0) {
-            table.setTransferOperationsDisplayed(transferOperationsDisplayed);
-        }
-
-        // Add columns - ETL: for (column in s.columns.select(c | not c.isQueryComponent()))
-        boolean userDefinedFilters = EsmTabularExtensions.userDefinedFilters(source);
-        String tableId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableTable";
-        for (hu.blackbelt.judo.meta.esm.ui.Column esmColumn : source.getColumns()) {
-            if (!(esmColumn instanceof DataColumn)) {
-                continue;
-            }
-            DataColumn dataColumn = (DataColumn) esmColumn;
-
-            // Skip query components
-            if (EsmDataColumnExtensions.isQueryComponent(dataColumn)) {
-                continue;
-            }
-
-            // Get or create the Column via equivalence
-            Column col = ctx.equivalentDiscriminated(dataColumn, Column.class, "TableColumn", tableId);
-            if (col != null) {
-                table.getColumns().add(col);
-
-                // Add filter if attributeType is filterable and no user-defined filters
-                // ETL: if (col.attributeType.isFilterable and not s.userDefinedFilters())
-                if (!userDefinedFilters && col.getAttributeType() != null && col.getAttributeType().isIsFilterable()) {
-                    try {
-                        // ETL: t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id))
-                        Filter filter = ctx.equivalentDiscriminated(dataColumn, Filter.class, "TableColumnFilter", tableId);
-                        if (filter != null) {
-                            table.getFilters().add(filter);
-                        }
-                    } catch (Exception e) {
-                        LOG.debug("Could not create filter for column: {}", dataColumn.getName());
-                    }
-                }
-            }
-        }
-
-        // Add user-defined filters (DataFilter elements) - ETL: for (filter in s.filters)
-        for (hu.blackbelt.judo.meta.esm.ui.Filter esmFilter : source.getFilters()) {
-            if (esmFilter instanceof hu.blackbelt.judo.meta.esm.ui.DataFilter) {
-                hu.blackbelt.judo.meta.esm.ui.DataFilter dataFilter =
-                    (hu.blackbelt.judo.meta.esm.ui.DataFilter) esmFilter;
-                try {
-                    // ETL: t.filters.add(filter.equivalentDiscriminated("TabularFilter", id))
-                    Filter uiFilter = ctx.equivalentDiscriminated(dataFilter, Filter.class, "TabularFilter", tableId);
-                    if (uiFilter != null) {
-                        table.getFilters().add(uiFilter);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not create TabularFilter for: {}", dataFilter.getName());
-                }
-            }
-        }
-
-        // Add row action button group
-        ButtonGroup rowButtonGroup = createRowActionButtonGroup(source, actorType, classType, ctx);
-        table.setRowActionButtonGroup(rowButtonGroup);
-
-        // Add table action button group (includes filter, refresh, export buttons)
-        ButtonGroup tableButtonGroup = createTableActionButtonGroup(source, actorType, classType, ctx);
-        table.setTableActionButtonGroup(tableButtonGroup);
-
-        // Add to application.getTables()
-        Application application = ctx.equivalent(actorType, Application.class);
-        if (application != null) {
-            application.getTables().add(table);
-        }
-
-        LOG.debug("TransferObjectTableTable: {} with {} columns", table.getName(), table.getColumns().size());
-        return table;
-    }
-
-    // ==================== Visual Element (Flex) ====================
-
-    @TransformRule(
-        name = "TransferObjectTableVisualElement",
-        description = "Transform TransferObjectTable to Flex visual element",
-        sourceTypes = TransferObjectTable.class,
-        targetTypes = hu.blackbelt.judo.meta.ui.Flex.class
-    )
-    @Lazy
-    @Guard(method = "tableGuard")
-    public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.Flex> transferObjectTableVisualElement() {
-        return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-            TransferObjectType owner = getOwner(source);
-
-            hu.blackbelt.judo.meta.ui.Flex target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Flex.class);
-
-            target.setName(source.getName());
-            target.setDirection(hu.blackbelt.judo.meta.ui.Axis.VERTICAL);
-            target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START);
-            target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
-            target.setCol(12.0); // applicationColumns
-
-            // Add the Table as a child if table is defined
-            if (owner != null && owner.getTable() != null) {
-                hu.blackbelt.judo.meta.ui.Table table = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.Table.class);
-                if (table != null) {
-                    target.getChildren().add(table);
-                }
-            }
-
-            LOG.debug("TransferObjectTableVisualElement: {}", target.getName());
-            return target;
-        };
-    }
-
-    // ==================== Table ====================
-
-    @TransformRule(
-        name = "TransferObjectTableTable",
-        description = "Transform TransferObjectTable to UI Table",
-        sourceTypes = TransferObjectTable.class,
-        targetTypes = hu.blackbelt.judo.meta.ui.Table.class
-    )
-    @Lazy
-    @Guard(method = "tableGuard")
-    public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.Table> transferObjectTableTable() {
-        return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-            TransferObjectType owner = getOwner(source);
-
-            hu.blackbelt.judo.meta.ui.Table target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Table.class);
-
-            target.setName(source.getName());
-            target.setCol(12.0); // applicationColumns
-            target.setLabel(getUiLabel(source));
-            target.setRow(12.0);
-            target.setIsInlineEditable(source.isIsInlineEditable());
-
-            // Set representation component
-            target.setRepresentationComponent(EsmVisualElementExtensions.getTableRepresentation(source));
-
-            // Set data element
-            ClassType classType = ctx.equivalent(owner, ClassType.class);
-            target.setDataElement(classType);
-
-            // Set actionColumnWidth if defined (default is 0, so check if > 0)
-            if (source.getActionColumnWidth() > 0) {
-                target.setActionColumnWidth(source.getActionColumnWidth());
-            }
-
-            // Set rowsPerPage if defined (default is 0, so check if > 0)
-            if (source.getRowsPerPage() > 0) {
-                target.setRowsPerPage(source.getRowsPerPage());
-            }
-
-            // Set selectorRowsPerPage
-            if (source.getSelectorRowsPerPage() > 0) {
-                target.setSelectorRowsPerPage(source.getSelectorRowsPerPage());
-            } else if (source.getRowsPerPage() > 0) {
-                target.setSelectorRowsPerPage(source.getRowsPerPage());
-            }
-
-            // Set crudOperationsDisplayed if defined (default is 0, so check if >= 0)
-            if (source.getCrudOperationsDisplayed() >= 0) {
-                target.setCrudOperationsDisplayed(source.getCrudOperationsDisplayed());
-            }
-
-            // Set transferOperationsDisplayed if defined
-            if (source.getTransferOperationsDisplayed() >= 0) {
-                target.setTransferOperationsDisplayed(source.getTransferOperationsDisplayed());
-            }
-
-            // Add columns - ETL: for (column in s.columns.select(c | not c.isQueryComponent()))
-            boolean userDefinedFilters = EsmTabularExtensions.userDefinedFilters(source);
-            String tableId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableTable";
-            for (hu.blackbelt.judo.meta.esm.ui.Column esmColumn : source.getColumns()) {
-                if (!(esmColumn instanceof DataColumn)) {
-                    continue;
-                }
-                DataColumn dataColumn = (DataColumn) esmColumn;
-
-                // Skip query components
-                if (EsmDataColumnExtensions.isQueryComponent(dataColumn)) {
-                    continue;
-                }
-
-                // Get or create the Column via equivalence
-                Column col = ctx.equivalentDiscriminated(dataColumn, Column.class, "TableColumn", tableId);
-                if (col != null) {
-                    target.getColumns().add(col);
-
-                    // Add filter if attributeType is filterable and no user-defined filters
-                    if (!userDefinedFilters && col.getAttributeType() != null && col.getAttributeType().isIsFilterable()) {
-                        try {
-                            // ETL: t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id))
-                            Filter filter = ctx.equivalentDiscriminated(dataColumn, Filter.class, "TableColumnFilter", tableId);
-                            if (filter != null) {
-                                target.getFilters().add(filter);
-                            }
-                        } catch (Exception e) {
-                            LOG.debug("Could not create filter for column: {}", dataColumn.getName());
-                        }
-                    }
-                }
-            }
-
-            // Add user-defined filters (DataFilter elements) - ETL: for (filter in s.filters)
-            for (hu.blackbelt.judo.meta.esm.ui.Filter esmFilter : source.getFilters()) {
-                if (esmFilter instanceof hu.blackbelt.judo.meta.esm.ui.DataFilter) {
-                    hu.blackbelt.judo.meta.esm.ui.DataFilter dataFilter =
-                        (hu.blackbelt.judo.meta.esm.ui.DataFilter) esmFilter;
-                    try {
-                        // ETL: t.filters.add(filter.equivalentDiscriminated("TabularFilter", id))
-                        Filter uiFilter = ctx.equivalentDiscriminated(dataFilter, Filter.class, "TabularFilter", tableId);
-                        if (uiFilter != null) {
-                            target.getFilters().add(uiFilter);
-                        }
-                    } catch (Exception e) {
-                        LOG.debug("Could not create TabularFilter for: {}", dataFilter.getName());
-                    }
-                }
-            }
-
-            // Add row action button group - ETL: t.rowActionButtonGroup = s.equivalent("TransferObjectTableRowButtonGroup");
-            ButtonGroup rowButtonGroup = createRowActionButtonGroup(source, actorType, classType, ctx);
-            target.setRowActionButtonGroup(rowButtonGroup);
-
-            // Add table action button group - ETL: t.tableActionButtonGroup = s.equivalent("TransferObjectTableTableButtonGroup");
-            ButtonGroup tableButtonGroup = createTableActionButtonGroup(source, actorType, classType, ctx);
-            target.setTableActionButtonGroup(tableButtonGroup);
-
-            // Add to application.getTables()
-            Application application = ctx.equivalent(actorType, Application.class);
-            if (application != null) {
-                application.getTables().add(target);
-            }
-
-            LOG.debug("TransferObjectTableTable: {} with {} columns", target.getName(), target.getColumns().size());
-            return target;
-        };
-    }
-
-    /**
-     * Create page action button group for PageContainer.
-     * ETL: TransferObjectTableButtonGroup rule
-     */
-    private ButtonGroup createPageActionButtonGroup(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
-
-        String fqName = EsmVisualElementExtensions.fqName(source);
-        buttonGroup.setName(fqName + "::PageActions");
-        buttonGroup.setLabel("Actions");
-
-        // Add back button - ETL: t.buttons.add(s.equivalent("TransferObjectTableBackButton"))
-        Button backButton = createPageBackButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(backButton);
-
-        // Add set selector set button - ETL: t.buttons.add(s.equivalent("TransferObjectTableSetSelectorSetButton"))
-        Button setSelectorSetButton = createPageSetSelectorSetButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(setSelectorSetButton);
-
-        // Add add selector add button - ETL: t.buttons.add(s.equivalent("TransferObjectTableAddSelectorAddButton"))
-        Button addSelectorAddButton = createPageAddSelectorAddButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(addSelectorAddButton);
-
-        // Note: Clear, BulkRemove, BulkDelete, and table operations buttons are NOT created here
-        // because they are created via equivalence in the ETL and should be handled by the
-        // transformation that actually uses them (e.g., AccessTableTransformations).
-        // Creating them here would cause duplicates.
-
-        LOG.debug("TransferObjectTableButtonGroup: {}", buttonGroup.getName());
-        return buttonGroup;
-    }
-
-    /**
-     * Create page back button with BackActionDefinition.
-     */
-    private Button createPageBackButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Back");
-        button.setLabel("Back");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableBackButtonIcon
-        Icon icon = createIcon(source, actorType, "arrow-left", "TransferObjectTableBackButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get BackActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableBackActionDefinition")
-        BackActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            BackActionDefinition.class, TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create set selector set button with SetActionDefinition.
-     */
-    private Button createPageSetSelectorSetButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::SetSelector::Set");
-        button.setLabel("Set");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableSetSelectorSetButtonIcon
-        Icon icon = createIcon(source, actorType, "attachment-plus", "TransferObjectTableSetSelectorSetButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get SetActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableSetSelectorSetActionDefinition")
-        SetActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            SetActionDefinition.class, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create add selector add button with AddActionDefinition.
-     */
-    private Button createPageAddSelectorAddButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::AddSelector::Add");
-        button.setLabel("Add");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableAddSelectorAddButtonIcon
-        Icon icon = createIcon(source, actorType, "attachment-plus", "TransferObjectTableAddSelectorAddButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get AddActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
-        AddActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            AddActionDefinition.class, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create the row action button group for a Table.
-     * ETL: TransferObjectTableRowButtonGroup rule
-     */
-    private ButtonGroup createRowActionButtonGroup(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
-
-        String fqName = EsmVisualElementExtensions.fqName(source);
-        buttonGroup.setName(fqName + "::RowActions");
-        buttonGroup.setLabel("Actions");
-
-        // Add row view button - ETL: t.buttons.add(s.equivalent("TransferObjectTableRowViewButton"));
-        Button rowViewButton = createRowViewButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(rowViewButton);
-
-        // Add row remove button - ETL: t.buttons.add(s.equivalent("TransferObjectTableRowRemoveButton"));
-        Button rowRemoveButton = createRowRemoveButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(rowRemoveButton);
-
-        // Add row delete button - ETL: t.buttons.add(s.equivalent("TransferObjectTableRowDeleteButton"));
-        Button rowDeleteButton = createRowDeleteButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(rowDeleteButton);
-
-        // Note: Row operations buttons are NOT created here because they are created via
-        // equivalence in the ETL and should be handled by the transformation that actually
-        // uses them. Creating them here would cause duplicates.
-
-        LOG.debug("TransferObjectTableRowButtonGroup: {}", buttonGroup.getName());
-        return buttonGroup;
-    }
-
-    /**
-     * Create row view button with OpenPageActionDefinition.
-     * ETL: TransferObjectTableRowViewButton
-     */
-    private Button createRowViewButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Row::View");
-        button.setLabel("View");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableRowViewButtonIcon
-        Icon icon = createIcon(source, actorType, "visibility", "TransferObjectTableRowViewButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get OpenPageActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableRowViewActionDefinition")
-        OpenPageActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            OpenPageActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        LOG.debug("TransferObjectTableRowViewButton: {}", button.getName());
-        return button;
-    }
-
-    /**
-     * Create row remove button with RemoveActionDefinition.
-     * ETL: TransferObjectTableRowRemoveButton
-     */
-    private Button createRowRemoveButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Row::Remove");
-        button.setLabel("Remove");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableRowRemoveButtonIcon
-        Icon icon = createIcon(source, actorType, "link_off", "TransferObjectTableRowRemoveButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get RemoveActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableRowRemoveActionDefinition")
-        RemoveActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            RemoveActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        LOG.debug("TransferObjectTableRowRemoveButton: {}", button.getName());
-        return button;
-    }
-
-    /**
-     * Create row delete button with RowDeleteActionDefinition.
-     * ETL: TransferObjectTableRowDeleteButton
-     */
-    private Button createRowDeleteButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Row::Delete");
-        button.setLabel("Delete");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableRowDeleteButtonIcon
-        Icon icon = createIcon(source, actorType, "delete_forever", "TransferObjectTableRowDeleteButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get RowDeleteActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableRowDeleteActionDefinition")
-        RowDeleteActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            RowDeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        LOG.debug("TransferObjectTableRowDeleteButton: {}", button.getName());
-        return button;
-    }
-
-    /**
-     * Create button for table operation (bulk or non-bulk).
-     * ETL: OperationFormTableBulkCallOperationButton, OperationFormTableNonBulkCallOperationButton
-     */
-    private Button createTableOperationButton(hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
-            boolean isBulk, ActorType actorType, ClassType classType, String discriminatorId,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(operationForm);
-        String suffix = isBulk ? "Bulk" : "TableCall";
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(operationForm.getName());
-        if (operationForm.getLabel() != null) {
-            button.setLabel(operationForm.getLabel());
-        }
-        button.setButtonStyle("text");
-
-        // Set tooltip
-        if (operationForm.getTooltipText() != null && !operationForm.getTooltipText().isEmpty()) {
-            button.setTooltipText(operationForm.getTooltipText());
-        }
-
-        // Set data element (operation type)
-        hu.blackbelt.judo.meta.esm.operation.Operation op = getOperationFromForm(operationForm);
-        if (op != null) {
-            OperationType opType = mapOperationType(op, classType, actorType, ctx);
-            button.setDataElement(opType);
-        }
-
-        // Create action definition
-        if (isBulk) {
-            BulkCallOperationActionDefinition actionDef = ctx.createTarget(BulkCallOperationActionDefinition.class);
-            actionDef.setName(fqName + "::Bulk");
-            actionDef.setTargetType(classType);
-            actionDef.setIsBulk(true);
-            if (op != null) {
-                OperationType opType = mapOperationType(op, classType, actorType, ctx);
-                actionDef.setOperation(opType);
-            }
-            button.setActionDefinition(actionDef);
-        } else {
-            CallOperationActionDefinition actionDef = ctx.createTarget(CallOperationActionDefinition.class);
-            actionDef.setName(fqName + "::TableCall");
-            actionDef.setTargetType(classType);
-            if (op != null) {
-                OperationType opType = mapOperationType(op, classType, actorType, ctx);
-                actionDef.setOperation(opType);
-            }
-            button.setActionDefinition(actionDef);
-        }
-
-        LOG.debug("createTableOperationButton: {} (isBulk={})", button.getName(), isBulk);
-        return button;
-    }
-
-    /**
-     * Create button for row operation.
-     * ETL: OperationFormTableRowCallButton
-     */
-    private Button createRowOperationButton(hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
-            ActorType actorType, ClassType classType, String discriminatorId,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Must have a valid operation to create a button with actionDefinition
-        hu.blackbelt.judo.meta.esm.operation.Operation op = getOperationFromForm(operationForm);
-        if (op == null) {
-            LOG.debug("createRowOperationButton: skipping {} - no operation member", operationForm.getName());
-            return null;
-        }
-
-        String fqName = EsmVisualElementExtensions.fqName(operationForm);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(operationForm.getName());
-        if (operationForm.getLabel() != null) {
-            button.setLabel(operationForm.getLabel());
-        }
-        button.setButtonStyle("text");
-
-        // Set tooltip
-        if (operationForm.getTooltipText() != null && !operationForm.getTooltipText().isEmpty()) {
-            button.setTooltipText(operationForm.getTooltipText());
-        }
-
-        // Set data element (operation type)
-        OperationType opType = mapOperationType(op, classType, actorType, ctx);
-        button.setDataElement(opType);
-
-        // Create action definition based on operation signature
-        // For row operations with input, we create OpenOperationInputSelectorActionDefinition
-        // For parameterless operations, we create ParameterlessCallOperationActionDefinition
-        if (op.getInput() != null) {
-            OpenOperationInputSelectorActionDefinition actionDef = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
-            actionDef.setName(fqName + "::OperationFormTableRowCallButton::Open::Selector");
-            actionDef.setTargetType(classType);
-            button.setActionDefinition(actionDef);
-        } else {
-            ParameterlessCallOperationActionDefinition actionDef = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
-            actionDef.setName(fqName + "::RowCall");
-            actionDef.setTargetType(classType);
-            actionDef.setOperation(opType);
-            button.setActionDefinition(actionDef);
-        }
-
-        LOG.debug("createRowOperationButton: {}", button.getName());
-        return button;
-    }
-
-    /**
-     * Get Operation from OperationForm by following the operationReference.
-     */
-    private hu.blackbelt.judo.meta.esm.operation.Operation getOperationFromForm(
-            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm) {
-        if (operationForm.getOperationReference() != null) {
-            return operationForm.getOperationReference().getMember();
-        }
-        return null;
-    }
-
-    /**
-     * Map Operation to OperationType by looking it up in the ClassType.
-     */
-    private OperationType mapOperationType(hu.blackbelt.judo.meta.esm.operation.Operation op,
-            ClassType classType, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (op == null) return null;
-
-        // First try to find in classType's operations by name
-        if (classType != null) {
-            for (OperationType existingOp : classType.getOperations()) {
-                if (op.getName().equals(existingOp.getName())) {
-                    return existingOp;
-                }
-            }
-        }
-
-        // Fallback to ctx.equivalent
-        try {
-            return ctx.equivalent(op, OperationType.class);
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for {}: {}", op.getName(), e.getMessage());
-            return null;
-        }
-    }
-
-    // ==================== Additional Button Creation Methods ====================
-
-    /**
-     * Create clear button with ClearActionDefinition.
-     * ETL: TransferObjectTableClearButton
-     */
-    private Button createClearButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Clear");
-        button.setLabel("Clear");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableClearButtonIcon
-        Icon icon = createIcon(source, actorType, "link_off", "TransferObjectTableClearButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get ClearActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableClearActionDefinition")
-        ClearActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            ClearActionDefinition.class, TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create bulk remove button with BulkRemoveActionDefinition.
-     * ETL: TransferObjectTableBulkRemoveButton
-     */
-    private Button createBulkRemoveButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::BulkRemove");
-        button.setLabel("Remove");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableBulkRemoveButtonIcon
-        Icon icon = createIcon(source, actorType, "link_off", "TransferObjectTableBulkRemoveButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get BulkRemoveActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableBulkRemoveActionDefinition")
-        BulkRemoveActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            BulkRemoveActionDefinition.class, TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create bulk delete button with BulkDeleteActionDefinition.
-     * ETL: TransferObjectTableBulkDeleteButton
-     */
-    private Button createBulkDeleteButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::BulkDelete");
-        button.setLabel("Delete");
-        button.setButtonStyle("text");
-
-        // Create Icon - ETL: TransferObjectTableBulkDeleteButtonIcon
-        Icon icon = createIcon(source, actorType, "delete_forever", "TransferObjectTableBulkDeleteButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get BulkDeleteActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableBulkDeleteActionDefinition")
-        BulkDeleteActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            BulkDeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    // ==================== Icon Creation Helper ====================
-
-    /**
-     * Create Icon for a button.
-     */
-    private Icon createIcon(TransferObjectTable source, ActorType actorType, String iconName, String ruleNameSuffix,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName(iconName);
-        icon.setName(source.getName() + "::Icon");
-        return icon;
-    }
-
-    // ==================== Table Action Button Group ====================
-
-    /**
-     * Create table action button group for Table element.
-     * ETL: TransferObjectTableTableButtonGroup rule
-     */
-    private ButtonGroup createTableActionButtonGroup(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
-
-        String fqName = EsmVisualElementExtensions.fqName(source);
-        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableTableButtonGroup";
-        buttonGroup.setName(fqName + "::TableActions");
-        buttonGroup.setLabel("Actions");
-
-        // Add filter button - ETL: t.buttons.add(s.equivalent("TransferObjectTableTableFilterButton"))
-        Button filterButton = createTableFilterButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(filterButton);
-
-        // Add refresh button - ETL: t.buttons.add(s.equivalent("TransferObjectTableTableRefreshButton"))
-        Button refreshButton = createTableRefreshButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(refreshButton);
-
-        // Add export button - ETL: t.buttons.add(s.equivalent("TransferObjectTableExportButton"))
-        Button exportButton = createTableExportButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(exportButton);
-
-        // Add create and inline create buttons if container has form defined
-        // ETL: if (s.eContainer.isFormDefined()) { ... }
-        TransferObjectType owner = getOwner(source);
-        if (owner != null && owner.getForm() != null) {
-            Button createButton = createTableCreateButton(source, actorType, classType, ctx);
-            buttonGroup.getButtons().add(createButton);
-
-            Button inlineCreateButton = createTableInlineCreateButton(source, actorType, classType, ctx);
-            buttonGroup.getButtons().add(inlineCreateButton);
-        }
-
-        // Add add selector button - ETL: t.buttons.add(s.equivalent("TransferObjectTableAddSelectorButton"))
-        Button addSelectorButton = createTableAddSelectorButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(addSelectorButton);
-
-        // Add set selector button - ETL: t.buttons.add(s.equivalent("TransferObjectTableSetSelectorButton"))
-        Button setSelectorButton = createTableSetSelectorButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(setSelectorButton);
-
-        // Add clear button - ETL: t.buttons.add(s.equivalent("TransferObjectTableClearButton"))
-        Button clearButton = createClearButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(clearButton);
-
-        // Add bulk remove button - ETL: t.buttons.add(s.equivalent("TransferObjectTableBulkRemoveButton"))
-        Button bulkRemoveButton = createBulkRemoveButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(bulkRemoveButton);
-
-        // Add bulk delete button - ETL: t.buttons.add(s.equivalent("TransferObjectTableBulkDeleteButton"))
-        Button bulkDeleteButton = createBulkDeleteButton(source, actorType, classType, ctx);
-        buttonGroup.getButtons().add(bulkDeleteButton);
-
-        // Add table operation buttons - ETL: for (tableOperation in s.tableOperations) { ... }
-        String discriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTable";
-        for (TableOperation tableOperation : source.getTableOperations()) {
-            OperationForm operationForm = tableOperation.getOperationForm();
-            if (operationForm != null) {
-                Button opButton = createTableOperationButton(operationForm, tableOperation.isIsBulk(),
-                        actorType, classType, discriminatorId, ctx);
-                if (opButton != null) {
-                    buttonGroup.getButtons().add(opButton);
-                }
-            }
-        }
-
-        LOG.debug("TransferObjectTableTableButtonGroup: {} with {} buttons", buttonGroup.getName(), buttonGroup.getButtons().size());
-        return buttonGroup;
-    }
-
-    /**
-     * Create table filter button with FilterActionDefinition.
-     * ETL: TransferObjectTableTableFilterButton
-     */
-    private Button createTableFilterButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Table::Filter");
-        button.setLabel("Set Filters");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "filter", "TransferObjectTableTableFilterButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get FilterActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableTableFilterActionDefinition")
-        FilterActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            FilterActionDefinition.class, TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create table refresh button with RefreshActionDefinition.
-     * ETL: TransferObjectTableTableRefreshButton
-     */
-    private Button createTableRefreshButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Table::Refresh");
-        button.setLabel("Refresh");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "refresh", "TransferObjectTableTableRefreshButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get RefreshActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableTableRefreshActionDefinition")
-        RefreshActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            RefreshActionDefinition.class, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create table export button with ExportActionDefinition.
-     * ETL: TransferObjectTableExportButton
-     */
-    private Button createTableExportButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Export");
-        button.setLabel("Export");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "file-export", "TransferObjectTableExportButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Use lazy rule to get/create ExportActionDefinition
-        ExportActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION);
-        button.setActionDefinition(actionDef);
-
-        return button;
-    }
-
-    /**
-     * Create table create button with CreateActionDefinition.
-     * ETL: TransferObjectTableCreateButton
-     */
-    private Button createTableCreateButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::Create");
-        button.setLabel("Create");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "file-document-plus", "TransferObjectTableCreateButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get CreateActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableCreateOpenActionDefinition")
-        CreateActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            CreateActionDefinition.class, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create table inline create button with InlineCreateRowActionDefinition.
-     * ETL: TransferObjectTableInlineCreateButton
-     */
-    private Button createTableInlineCreateButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::InlineCreate");
-        button.setLabel("Add");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "table-row-plus-after", "TransferObjectTableInlineCreateButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get InlineCreateRowActionDefinition from lazy rule - ETL: s.equivalent("TransferObjectTableInlineCreateRowActionDefinition")
-        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create table add selector button with OpenPageActionDefinition.
-     * ETL: TransferObjectTableAddSelectorButton
-     */
-    private Button createTableAddSelectorButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::AddSelector");
-        button.setLabel("Add");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "attachment-plus", "TransferObjectTableAddSelectorButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Get OpenPageActionDefinition for add selector from lazy rule
-        OpenPageActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-            OpenPageActionDefinition.class, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION, null);
-        if (actionDef != null) {
-            button.setActionDefinition(actionDef);
-        }
-
-        return button;
-    }
-
-    /**
-     * Create table set selector button with OpenPageActionDefinition.
-     * ETL: TransferObjectTableSetSelectorButton
-     */
-    private Button createTableSetSelectorButton(TransferObjectTable source, ActorType actorType,
-            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String fqName = EsmVisualElementExtensions.fqName(source);
-
-        Button button = ctx.createTarget(Button.class);
-        button.setName(fqName + "::SetSelector");
-        button.setLabel("Set");
-        button.setButtonStyle("text");
-
-        Icon icon = createIcon(source, actorType, "attachment-plus", "TransferObjectTableSetSelectorButtonIcon", ctx);
-        button.setIcon(icon);
-
-        // Note: SetSelector uses a different OpenPageActionDefinition than AddSelector
-        // For now, create inline since it needs different target page
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        actionDef.setName(fqName + "::SetSelector::Open");
-        actionDef.setTargetType(classType);
-        button.setActionDefinition(actionDef);
-
-        return button;
     }
 }

@@ -57,7 +57,7 @@ public class OperationFormConfirmationTransformations {
     // ==================== Operation Form Confirmation ====================
 
     @TransformRule(
-        name = "OperationFormConfirmation",
+        name = OPERATION_FORM_CONFIRMATION,
         description = "Transform ESM OperationForm with confirmation to UI Confirmation"
     )
     @Lazy
@@ -89,27 +89,22 @@ public class OperationFormConfirmationTransformations {
                     TransferObjectType tot = (TransferObjectType) root.eContainer();
 
                     // Get the equivalent ClassType for the TransferObjectType
-                    try {
-                        ClassType classType = ctx.equivalent(tot, ClassType.class);
-                        if (classType != null) {
-                            // Ensure the attribute equivalent is created
-                            try {
-                                ctx.equivalent(confirmationCondition, AttributeType.class);
-                            } catch (Exception e) {
-                                LOG.debug("Could not find AttributeType equivalent for: {}", confirmationCondition.getName());
-                            }
+                    // ETL: var clazz : UI!ui::data::ClassType = s.getRoot().eContainer().equivalent("ClassType")
+                    ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
+                    if (classType != null) {
+                        // Ensure the attribute equivalent is created
+                        // ETL: s.confirmationCondition.equivalent("AttributeType")
+                        ctx.equivalent(confirmationCondition, ATTRIBUTE_TYPE);
 
-                            // Find the matching attribute in the ClassType by name
-                            String conditionName = confirmationCondition.getName();
-                            for (AttributeType attr : classType.getAttributes()) {
-                                if (conditionName.equals(attr.getName())) {
-                                    target.setConfirmationCondition(attr);
-                                    break;
-                                }
+                        // Find the matching attribute in the ClassType by name
+                        // ETL: var condition = clazz.attributes.selectOne(a | a.name == s.confirmationCondition.name)
+                        String conditionName = confirmationCondition.getName();
+                        for (AttributeType attr : classType.getAttributes()) {
+                            if (conditionName.equals(attr.getName())) {
+                                target.setConfirmationCondition(attr);
+                                break;
                             }
                         }
-                    } catch (Exception e) {
-                        LOG.debug("Could not find ClassType equivalent for TransferObjectType: {}", tot.getName());
                     }
                 }
             }

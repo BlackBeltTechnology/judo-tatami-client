@@ -212,13 +212,10 @@ public class AccessFormTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
+            // Set action definition - ETL: s.target.form.equivalent("TransferObjectFormBackActionDefinition")
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            BackActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
-                BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
-            if (actionDef != null) {
-                target.setActionDefinition(actionDef);
-            }
+            BackActionDefinition actionDef = ctx.equivalent(tot.getForm(), TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
 
             LOG.debug("AccessFormBackAction: {}", target.getName());
             return target;
@@ -246,13 +243,10 @@ public class AccessFormTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
+            // Set action definition - ETL: s.target.form.equivalent("TransferObjectFormCreateActionDefinition")
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            CreateActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
-                CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
-            if (actionDef != null) {
-                target.setActionDefinition(actionDef);
-            }
+            CreateActionDefinition actionDef = ctx.equivalent(tot.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
 
             // Set target page definition (the view page to navigate to after create)
             PageDefinition viewPage = ctx.equivalent(source, PageDefinition.class);
@@ -280,13 +274,10 @@ public class AccessFormTransformations {
 
             target.setName(EsmAccessExtensions.fqName(source) + "::GetTemplate");
 
-            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
+            // Set action definition - ETL: s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition")
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            GetTemplateActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
-                GetTemplateActionDefinition.class, TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION, null);
-            if (actionDef != null) {
-                target.setActionDefinition(actionDef);
-            }
+            GetTemplateActionDefinition actionDef = ctx.equivalent(tot.getForm(), TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
+            target.setActionDefinition(actionDef);
 
             LOG.debug("AccessFormGetTemplateAction: {}", target.getName());
             return target;
@@ -480,55 +471,11 @@ public class AccessFormTransformations {
     private ButtonGroup createFormPageActionsButtonGroup(TransferObjectForm form,
             TransferObjectType targetType, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
+        // Use equivalent() to get ButtonGroup from @Lazy rule
+        // ETL: form.equivalent("TransferObjectFormButtonGroup")
+        ButtonGroup buttonGroup = ctx.equivalent(form, TRANSFER_OBJECT_FORM_BUTTON_GROUP);
 
-        String fqName = targetType.getName() + "::" + form.getName();
-        buttonGroup.setName(fqName + "::PageActions");
-        buttonGroup.setLabel("Actions");
-
-        // Add Back button
-        Button backButton = ctx.createTarget(Button.class);
-        backButton.setName(fqName + "::Back");
-        backButton.setLabel("Back");
-        Icon backIcon = ctx.createTarget(Icon.class);
-        backIcon.setIconName("arrow-left");
-        backIcon.setName(form.getName() + "::BackIcon");
-        backButton.setIcon(backIcon);
-        // Reference shared ActionDefinition from TransferObjectForm
-        BackActionDefinition backActionDef = ctx.equivalentDiscriminated(form,
-            BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
-        if (backActionDef != null) {
-            backButton.setActionDefinition(backActionDef);
-        } else {
-            // Fallback: create inline ActionDefinition if shared one not available
-            backActionDef = ctx.createTarget(BackActionDefinition.class);
-            backActionDef.setName(fqName + "::Back::ActionDef");
-            backButton.setActionDefinition(backActionDef);
-        }
-        buttonGroup.getButtons().add(backButton);
-
-        // Add Create button
-        Button createButton = ctx.createTarget(Button.class);
-        createButton.setName(fqName + "::Create");
-        createButton.setLabel("Create");
-        Icon createIcon = ctx.createTarget(Icon.class);
-        createIcon.setIconName("content-save");
-        createIcon.setName(form.getName() + "::CreateIcon");
-        createButton.setIcon(createIcon);
-        // Reference shared ActionDefinition from TransferObjectForm
-        CreateActionDefinition createActionDef = ctx.equivalentDiscriminated(form,
-            CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
-        if (createActionDef != null) {
-            createButton.setActionDefinition(createActionDef);
-        } else {
-            // Fallback: create inline ActionDefinition if shared one not available
-            createActionDef = ctx.createTarget(CreateActionDefinition.class);
-            createActionDef.setName(fqName + "::Create::ActionDef");
-            createButton.setActionDefinition(createActionDef);
-        }
-        buttonGroup.getButtons().add(createButton);
-
-        LOG.debug("FormPageActionsButtonGroup: {}", buttonGroup.getName());
+        LOG.debug("FormPageActionsButtonGroup: {}", buttonGroup != null ? buttonGroup.getName() : "null");
         return buttonGroup;
     }
 
@@ -563,7 +510,9 @@ public class AccessFormTransformations {
     private Action createOperationFormCallAction(OperationForm operationForm, Access source, ActorType actorType,
             String discriminator, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Check action definition first BEFORE creating the Action to avoid orphaned objects
-        ActionDefinition actionDef = getActionDefinitionForForm(operationForm, actorType, ctx);
+        // ETL: operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
+        String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
+        ActionDefinition actionDef = getActionDefinitionForForm(operationForm, operationFormDiscriminator, ctx);
         if (actionDef == null) {
             LOG.debug("Skipping OperationFormCallAction - no valid action definition for: {}", EsmVisualElementExtensions.fqName(operationForm));
             return null;
@@ -596,44 +545,52 @@ public class AccessFormTransformations {
 
     /**
      * Get action definition for form - creates appropriate action definition based on input type.
+     * Mirrors getActionDefinitionForView from operationForm.eol.
+     *
+     * ETL pattern:
+     * - hasInputParameter() && hasSelectorInput(): equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
+     * - hasInputParameter() && !hasSelectorInput(): equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
+     * - !hasInputParameter(): equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
      */
-    private ActionDefinition getActionDefinitionForForm(OperationForm source, ActorType actorType,
+    private ActionDefinition getActionDefinitionForForm(OperationForm source, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (EsmOperationFormExtensions.hasInputParameter(source)) {
             if (EsmOperationFormExtensions.hasSelectorInput(source)) {
-                // Selector input
+                // Selector input - get OpenOperationInputSelectorActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                        "OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminator);
                 return actionDef;
             } else {
-                // Form input
+                // Form input - get OpenOperationInputFormActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                        "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
                 return actionDef;
             }
         } else {
-            // No input - create CallOperationActionDefinition
-            Operation op = source.getOperationReference() != null ? source.getOperationReference().getMember() : null;
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            OperationType opType = null;
-            if (op != null && tot != null) {
-                ClassType targetClass = ctx.equivalent(tot, ClassType.class);
-                opType = mapOperationType(op, targetClass, source, ctx);
+            // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
+            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+            hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
+                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    "OperationFormTableNonBulkCallActionDefinition", discriminator);
+            if (actionDef == null) {
+                LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
+                    EsmVisualElementExtensions.fqName(source));
             }
-
-            if (opType == null) {
-                LOG.debug("Skipping CallOperationActionDefinition - operation not found for: {}", EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
-
-            hu.blackbelt.judo.meta.ui.CallOperationActionDefinition actionDef =
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.CallOperationActionDefinition.class);
-            actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::FormCall");
-            actionDef.setOperation(opType);
             return actionDef;
         }
+    }
+
+    /**
+     * Get the operationForm discriminator.
+     * Mirrors getDiscriminator() / getOperationFormDiscriminator() from operationForm.eol.
+     * Returns: actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm"
+     */
+    private String getOperationFormDiscriminator(OperationForm source, ActorType actorType) {
+        return actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationForm";
     }
 
     /**
@@ -1010,8 +967,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition")
+        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1025,8 +982,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition")
+        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1040,8 +997,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition")
+        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1071,14 +1028,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition")
+        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;

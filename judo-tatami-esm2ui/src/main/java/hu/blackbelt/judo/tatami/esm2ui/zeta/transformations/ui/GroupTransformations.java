@@ -163,26 +163,22 @@ public class GroupTransformations {
             // ETL: AbstractContainerVisualElement sets ContainerFrame for all containers with frame=true
             // ETL: GroupVisualElement sets GroupFrame only when NOT inside SwitchView (overwrites ContainerFrame)
             if (source.isFrame()) {
-                try {
-                    if (source.eContainer() instanceof SwitchView) {
-                        // Groups inside SwitchView get ContainerFrame (from AbstractContainerVisualElement)
-                        Frame frame = ctx.equivalentDiscriminated(source, Frame.class, CONTAINER_FRAME, null);
-                        if (frame != null) {
-                            target.setFrame(frame);
-                            LOG.debug("GroupVisualElement: Set ContainerFrame for {} (inside SwitchView)", source.getName());
-                        }
-                    } else {
-                        // Groups NOT inside SwitchView get GroupFrame
-                        Frame frame = ctx.equivalentDiscriminated(source, Frame.class, "GroupFrame", null);
-                        if (frame != null) {
-                            target.setFrame(frame);
-                            LOG.debug("GroupVisualElement: Set GroupFrame for {}", source.getName());
-                        } else {
-                            LOG.warn("GroupVisualElement: Frame is null for {} with isFrame=true", source.getName());
-                        }
+                if (source.eContainer() instanceof SwitchView) {
+                    // Groups inside SwitchView get ContainerFrame (from AbstractContainerVisualElement)
+                    Frame frame = ctx.equivalent(source, CONTAINER_FRAME);
+                    if (frame != null) {
+                        target.setFrame(frame);
+                        LOG.debug("GroupVisualElement: Set ContainerFrame for {} (inside SwitchView)", source.getName());
                     }
-                } catch (Exception e) {
-                    LOG.warn("GroupVisualElement: Failed to get Frame for {}: {}", source.getName(), e.getMessage());
+                } else {
+                    // Groups NOT inside SwitchView get GroupFrame
+                    Frame frame = ctx.equivalent(source, "GroupFrame");
+                    if (frame != null) {
+                        target.setFrame(frame);
+                        LOG.debug("GroupVisualElement: Set GroupFrame for {}", source.getName());
+                    } else {
+                        LOG.warn("GroupVisualElement: Frame is null for {} with isFrame=true", source.getName());
+                    }
                 }
             }
 

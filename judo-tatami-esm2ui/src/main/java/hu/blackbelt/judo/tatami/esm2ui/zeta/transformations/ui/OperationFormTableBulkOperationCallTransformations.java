@@ -19,13 +19,11 @@ import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.OperationForm;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.BulkCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Detached;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -60,10 +58,11 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Operation Button Icon ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallOperationButtonIcon",
+        name = OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON_ICON,
         description = "Transform ESM OperationForm to UI Icon for bulk call operation button"
     )
     @Lazy
+    @Greedy
     @Guard(method = "hasIcon")
     public TransformFunction<OperationForm, Icon> bulkCallOperationButtonIcon() {
         return (source, ctx) -> {
@@ -82,17 +81,17 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Operation Button ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallOperationButton",
+        name = OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON,
         description = "Transform ESM OperationForm to UI Button for bulk call operation"
     )
     @Lazy
+    @Greedy
     @Guard(method = "isBulkOperation")
     public TransformFunction<OperationForm, Button> bulkCallOperationButton() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
             Button target = ctx.createTarget(Button.class);
-
 
             // Set visual properties
             target.setName(source.getName());
@@ -102,8 +101,6 @@ public class OperationFormTableBulkOperationCallTransformations {
             target.setButtonStyle("text");
 
             // Note: Icon is commented out in ETL, so we skip it here
-            // Icon icon = ctx.equivalentDiscriminated(source, Icon.class, "OperationFormTableBulkCallOperationButtonIcon", null);
-            // target.setIcon(icon);
 
             // Set data element (operation type)
             Operation op = getOperationMember(source);
@@ -111,7 +108,8 @@ public class OperationFormTableBulkOperationCallTransformations {
             ClassType classType = null;
             OperationType opType = null;
             if (op != null && tot != null) {
-                classType = ctx.equivalent(tot, ClassType.class);
+                // ETL: s.getTransferObjectType().equivalent("ClassType")
+                classType = ctx.equivalent(tot, CLASS_TYPE);
                 opType = mapOperationType(op, classType, source, ctx);
                 target.setDataElement(opType);
             }
@@ -121,17 +119,8 @@ public class OperationFormTableBulkOperationCallTransformations {
             }
 
             // Set action definition - required field
-            BulkCallOperationActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-                    BulkCallOperationActionDefinition.class, "OperationFormTableBulkCallActionDefinition", null);
-            if (actionDef == null) {
-                // Create inline fallback
-                actionDef = ctx.createTarget(BulkCallOperationActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Bulk");
-                actionDef.setIsBulk(true);
-                if (opType != null) {
-                    actionDef.setOperation(opType);
-                }
-            }
+            // ETL: t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition")
+            BulkCallOperationActionDefinition actionDef = ctx.equivalent(source, OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("OperationFormTableBulkCallOperationButton: {}", target.getName());
@@ -142,7 +131,7 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Action Definition ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallActionDefinition",
+        name = OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION,
         description = "Transform ESM OperationForm to UI BulkCallOperationActionDefinition"
     )
     @Lazy
@@ -158,7 +147,8 @@ public class OperationFormTableBulkOperationCallTransformations {
             // Get operation info
             Operation op = getOperationMember(source);
             TransferObjectType targetTot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = targetTot != null ? ctx.equivalent(targetTot, ClassType.class) : null;
+            // ETL: s.getTransferObjectType().equivalent("ClassType")
+            ClassType targetClass = targetTot != null ? ctx.equivalent(targetTot, CLASS_TYPE) : null;
 
             // Map operation type
             if (op != null) {
@@ -177,10 +167,11 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Button Icon ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallButtonIcon",
+        name = OPERATION_FORM_TABLE_BULK_CALL_BUTTON_ICON,
         description = "Transform ESM OperationForm to UI Icon for bulk call button"
     )
     @Lazy
+    @Greedy
     @Guard(method = "hasIcon")
     public TransformFunction<OperationForm, Icon> bulkCallButtonIcon() {
         return (source, ctx) -> {
@@ -199,10 +190,11 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Button ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallButton",
+        name = OPERATION_FORM_TABLE_BULK_CALL_BUTTON,
         description = "Transform ESM OperationForm to UI Button for bulk call"
     )
     @Lazy
+    @Greedy
     @Guard(method = "isBulkOperation")
     public TransformFunction<OperationForm, Button> bulkCallButton() {
         return (source, ctx) -> {
@@ -216,11 +208,9 @@ public class OperationFormTableBulkOperationCallTransformations {
             }
             target.setButtonStyle("contained");
 
-            // Create icon inline if source has iconName
+            // ETL: t.icon = s.equivalent("OperationFormTableBulkCallButtonIcon")
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+                Icon icon = ctx.equivalent(source, OPERATION_FORM_TABLE_BULK_CALL_BUTTON_ICON);
                 target.setIcon(icon);
             }
 
@@ -230,7 +220,8 @@ public class OperationFormTableBulkOperationCallTransformations {
             ClassType classType = null;
             OperationType opType = null;
             if (op != null && tot != null) {
-                classType = ctx.equivalent(tot, ClassType.class);
+                // ETL: s.getTransferObjectType().equivalent("ClassType")
+                classType = ctx.equivalent(tot, CLASS_TYPE);
                 opType = mapOperationType(op, classType, source, ctx);
                 target.setDataElement(opType);
             }
@@ -240,17 +231,8 @@ public class OperationFormTableBulkOperationCallTransformations {
             }
 
             // Set action definition - required field
-            BulkCallOperationActionDefinition actionDef = ctx.equivalentDiscriminated(source,
-                    BulkCallOperationActionDefinition.class, "OperationFormTableBulkCallActionDefinition", null);
-            if (actionDef == null) {
-                // Create inline fallback
-                actionDef = ctx.createTarget(BulkCallOperationActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Bulk");
-                actionDef.setIsBulk(true);
-                if (opType != null) {
-                    actionDef.setOperation(opType);
-                }
-            }
+            // ETL: t.actionDefinition = s.equivalent("OperationFormTableBulkCallActionDefinition")
+            BulkCallOperationActionDefinition actionDef = ctx.equivalent(source, OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("OperationFormTableBulkCallButton: {}", target.getName());
@@ -261,10 +243,11 @@ public class OperationFormTableBulkOperationCallTransformations {
     // ==================== Bulk Call Action ====================
 
     @TransformRule(
-        name = "OperationFormTableBulkCallAction",
+        name = OPERATION_FORM_TABLE_BULK_CALL_ACTION,
         description = "Transform ESM OperationForm to UI Action for bulk call"
     )
     @Lazy
+    @Greedy
     @Detached  // Action should be added to PageDefinition.actions by caller, not Resource.contents
     public TransformFunction<OperationForm, Action> bulkCallAction() {
         return (source, ctx) -> {
@@ -323,6 +306,7 @@ public class OperationFormTableBulkOperationCallTransformations {
     /**
      * Map ESM Operation to UI OperationType.
      * Mirrors the mapOperationType operation from operation.eol.
+     * ETL: op.mapOperationType(ownerClass)
      */
     private OperationType mapOperationType(Operation op, ClassType ownerClass, OperationForm source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -330,19 +314,14 @@ public class OperationFormTableBulkOperationCallTransformations {
             return null;
         }
 
-        // Try to get existing OperationType via equivalence
-        try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
-            if (opType != null) {
-                return opType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        // ETL: op.equivalent("OperationType")
+        OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+        if (opType != null) {
+            return opType;
         }
 
-        // Create new OperationType inline if needed
-        ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.createTarget(OperationType.class);
+        // Fallback: Create new OperationType inline if not found
+        opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Add to owner class operations if owner class is provided

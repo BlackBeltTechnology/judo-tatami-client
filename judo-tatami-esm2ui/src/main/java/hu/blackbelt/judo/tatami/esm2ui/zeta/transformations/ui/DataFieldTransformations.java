@@ -913,13 +913,8 @@ public class DataFieldTransformations {
     private void setVisualPropertiesWithIcon(VisualElement target, DataField source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         setVisualProperties(target, source);
-        // Get icon via discriminated lookup - VisualElementIcon rule transforms VisualElement to Icon
-        Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
-        // If discriminated lookup fails but source has an icon, create it inline
-        if (icon == null && source.getIconName() != null && !source.getIconName().isEmpty()) {
-            ActorType actorType = ctx.getAttribute("actorType");
-            icon = createIcon(source, actorType, ctx);
-        }
+        // Get icon - ETL: s.equivalent("VisualElementIcon")
+        Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
         target.setIcon(icon);
         target.setSourceId(IdExtensions.getId(source));
 

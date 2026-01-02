@@ -136,12 +136,8 @@ public class AccessTransformations {
                 actor = application.getActor();
             }
             if (actor == null) {
-                // Fallback to direct lookup
-                try {
-                    actor = ctx.equivalentDiscriminated(actorType, ClassType.class, ACTOR, null);
-                } catch (Exception e) {
-                    actor = ctx.equivalent(actorType, ClassType.class);
-                }
+                // Fallback to rule-named lookup - ETL: s.equivalent("Actor")
+                actor = ctx.equivalent(actorType, ACTOR);
             }
             if (actor != null) {
                 actor.getRelations().add(target);

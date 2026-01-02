@@ -23,7 +23,6 @@ import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.PageContainer;
@@ -74,7 +73,7 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Output Page Definition ====================
 
     @TransformRule(
-        name = "OperationOutputPageDefinition",
+        name = OPERATION_OUTPUT_PAGE_DEFINITION,
         description = "Transform ESM OperationForm to UI PageDefinition for output view"
     )
     @Greedy
@@ -90,13 +89,10 @@ public class OperationFormOutputTransformations {
             // Get the ClassType from the TransferObjectType that contains the OperationForm
             // This is the ClassType (e.g., E2) whose OperationType.getOutput() we should use
             // to match what the test assertions expect
+            // ETL: var targetClass = s.getTransferObjectType().equivalent("ClassType")
             ClassType containerClassType = null;
             if (tot != null) {
-                try {
-                    containerClassType = ctx.equivalent(tot, ClassType.class);
-                } catch (Exception e) {
-                    LOG.debug("Could not get ClassType for TOT: {}", tot.getName());
-                }
+                containerClassType = ctx.equivalent(tot, CLASS_TYPE);
             }
 
             // Determine if this is an inherited operation (operation defined in a parent class)
@@ -105,15 +101,11 @@ public class OperationFormOutputTransformations {
             boolean isInheritedOperation = false;
             ClassType operationOwnerClassType = null;
             if (op != null && op.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.Class) {
-                try {
-                    hu.blackbelt.judo.meta.esm.structure.Class opOwner = (hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer();
-                    operationOwnerClassType = ctx.equivalent(opOwner, ClassType.class);
-                    // It's inherited if containerClassType exists and is different from the operation owner
-                    isInheritedOperation = containerClassType != null && operationOwnerClassType != null
-                        && containerClassType != operationOwnerClassType;
-                } catch (Exception e) {
-                    LOG.debug("Could not determine if operation is inherited: {}", op.getName());
-                }
+                hu.blackbelt.judo.meta.esm.structure.Class opOwner = (hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer();
+                operationOwnerClassType = ctx.equivalent(opOwner, CLASS_TYPE);
+                // It's inherited if containerClassType exists and is different from the operation owner
+                isInheritedOperation = containerClassType != null && operationOwnerClassType != null
+                    && containerClassType != operationOwnerClassType;
             }
 
             OperationParameterType outputParam = null;
@@ -166,11 +158,7 @@ public class OperationFormOutputTransformations {
 
                 // Last fallback: use ctx.equivalent to get/create OperationType
                 if (uiOp == null && op != null) {
-                    try {
-                        uiOp = ctx.equivalent(op, OperationType.class);
-                    } catch (Exception e) {
-                        LOG.debug("Could not get OperationType for: {}", op.getName());
-                    }
+                    uiOp = ctx.equivalent(op, OPERATION_TYPE);
                 }
 
                 // Get the output from the OperationType
@@ -178,19 +166,15 @@ public class OperationFormOutputTransformations {
 
                 // If still null, try to create via ctx.equivalent (non-discriminated for same class)
                 if (outputParam == null && op != null && op.getOutput() != null) {
-                    try {
-                        outputParam = ctx.equivalent(op.getOutput(), OperationParameterType.class);
-                        LOG.info("Created non-discriminated OperationParameterType for output: {} (id={})",
-                            outputParam != null ? outputParam.getName() : "null",
-                            outputParam != null ? System.identityHashCode(outputParam) : "null");
+                    outputParam = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
+                    LOG.info("Created non-discriminated OperationParameterType for output: {} (id={})",
+                        outputParam != null ? outputParam.getName() : "null",
+                        outputParam != null ? System.identityHashCode(outputParam) : "null");
 
-                        // Update the OperationType's output if it's the original (non-cloned) type
-                        if (outputParam != null && uiOp != null && uiOp.getOutput() == null && uiOp.getOriginalOperationType() == null) {
-                            uiOp.setOutput(outputParam);
-                            LOG.debug("Set OperationType output: {}", outputParam.getName());
-                        }
-                    } catch (Exception e) {
-                        LOG.debug("Could not create OperationParameterType for output: {}", op.getName());
+                    // Update the OperationType's output if it's the original (non-cloned) type
+                    if (outputParam != null && uiOp != null && uiOp.getOutput() == null && uiOp.getOriginalOperationType() == null) {
+                        uiOp.setOutput(outputParam);
+                        LOG.debug("Set OperationType output: {}", outputParam.getName());
                     }
                 }
             }
@@ -208,13 +192,10 @@ public class OperationFormOutputTransformations {
             target.setDataElement(outputParam);
 
             // Add to application pages
-            try {
-                Application app = ctx.equivalent(actorType, Application.class);
-                if (app != null) {
-                    app.getPages().add(target);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find Application equivalent for actorType: {}", actorType.getName());
+            // ETL: actorType.equivalent("Application").pages.add(t)
+            Application app = ctx.equivalent(actorType, APPLICATION);
+            if (app != null) {
+                app.getPages().add(target);
             }
 
             // Set name: root.fqName() + "::" + op.name.anchor("Output::View")
@@ -222,15 +203,11 @@ public class OperationFormOutputTransformations {
             target.setName(EsmVisualElementExtensions.fqName((VisualElement) root) + "::" + anchor(op.getName(), "Output::View"));
 
             // Set container from op.output.target.view
+            // ETL: t.container = op.output.target.view.equivalent("TransferObjectViewPageContainer")
             TransferObjectView outputView = getOutputView(op);
             PageContainer container = null;
             if (outputView != null) {
-                try {
-                    container = ctx.equivalentDiscriminated(outputView, PageContainer.class,
-                        "TransferObjectViewPageContainer", null);
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewPageContainer equivalent for output view");
-                }
+                container = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
             }
             // Create inline container if lookup failed
             if (container == null) {
@@ -244,7 +221,7 @@ public class OperationFormOutputTransformations {
                     // Set titleAttribute if defined
                     if (outputView.getTitleAttribute() != null) {
                         hu.blackbelt.judo.meta.ui.data.AttributeType titleAttr = ctx.equivalent(
-                            outputView.getTitleAttribute(), hu.blackbelt.judo.meta.ui.data.AttributeType.class);
+                            outputView.getTitleAttribute(), ATTRIBUTE_TYPE);
                         if (titleAttr != null) {
                             container.setTitleAttribute(titleAttr);
                         }
@@ -280,45 +257,45 @@ public class OperationFormOutputTransformations {
             }
 
             // Add BackAction (always)
-            try {
-                Action backAction = ctx.equivalentDiscriminated(source, Action.class,
-                    "OperationFormOutputBackAction", null);
-                if (backAction != null) {
-                    target.getActions().add(backAction);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not find OperationFormOutputBackAction equivalent");
+            // ETL: t.actions.add(s.equivalent("OperationFormOutputBackAction"))
+            Action backAction = ctx.equivalent(source, OPERATION_FORM_OUTPUT_BACK_ACTION);
+            if (backAction != null) {
+                target.getActions().add(backAction);
             }
 
             // Conditional actions based on mapped status
             if (outputTarget != null && outputTarget.isMapped()) {
-                // Get OperationParameterType for action's ownerDataElement
-                hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType = null;
-                try {
-                    outputParamType = ctx.equivalent(op.getOutput(), hu.blackbelt.judo.meta.ui.data.OperationParameterType.class);
-                } catch (Exception e) {
-                    LOG.debug("Could not find OperationParameterType equivalent for output");
-                }
-
                 // RefreshAction if isRefreshSupported
+                // ETL: t.actions.add(s.equivalent("OperationFormOutputRefreshAction"))
                 if (EsmClassExtensions.isRefreshSupported(outputTarget, esmUtils)) {
-                    Action refreshAction = createRefreshAction(source, op, actorType, outputParamType, ctx);
-                    target.getActions().add(refreshAction);
+                    Action refreshAction = ctx.equivalent(source, OPERATION_FORM_OUTPUT_REFRESH_ACTION);
+                    if (refreshAction != null) {
+                        target.getActions().add(refreshAction);
+                    }
                 }
 
                 // CancelAction and UpdateAction if isUpdateSupported
+                // ETL: t.actions.add(s.equivalent("OperationFormOutputCancelAction"))
+                // ETL: t.actions.add(s.equivalent("OperationFormOutputUpdateAction"))
                 if (EsmClassExtensions.isUpdateSupported(outputTarget, esmUtils)) {
-                    Action cancelAction = createCancelAction(source, op, actorType, outputParamType, ctx);
-                    target.getActions().add(cancelAction);
+                    Action cancelAction = ctx.equivalent(source, OPERATION_FORM_OUTPUT_CANCEL_ACTION);
+                    if (cancelAction != null) {
+                        target.getActions().add(cancelAction);
+                    }
 
-                    Action updateAction = createUpdateAction(source, op, actorType, outputParamType, ctx);
-                    target.getActions().add(updateAction);
+                    Action updateAction = ctx.equivalent(source, OPERATION_FORM_OUTPUT_UPDATE_ACTION);
+                    if (updateAction != null) {
+                        target.getActions().add(updateAction);
+                    }
                 }
 
                 // DeleteAction if isDeleteSupported
+                // ETL: t.actions.add(s.equivalent("OperationFormOutputDeleteAction"))
                 if (EsmClassExtensions.isDeleteSupported(outputTarget, esmUtils)) {
-                    Action deleteAction = createDeleteAction(source, op, actorType, outputParamType, ctx);
-                    target.getActions().add(deleteAction);
+                    Action deleteAction = ctx.equivalent(source, OPERATION_FORM_OUTPUT_DELETE_ACTION);
+                    if (deleteAction != null) {
+                        target.getActions().add(deleteAction);
+                    }
                 }
 
                 // TODO: OperationForm call actions from targetView.getAllOperationForms()
@@ -326,6 +303,12 @@ public class OperationFormOutputTransformations {
 
                 // Add tabular reference field actions
                 // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, false))
+                // Get OperationParameterType for action's ownerDataElement
+                hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType = null;
+                if (op != null && op.getOutput() != null) {
+                    outputParamType = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
+                }
+
                 if (outputView != null) {
                     for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(outputView)) {
                         if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
@@ -349,36 +332,31 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Form Output Back Action ====================
 
     @TransformRule(
-        name = "OperationFormOutputBackAction",
+        name = OPERATION_FORM_OUTPUT_BACK_ACTION,
         description = "Transform ESM OperationForm to UI Action for back navigation"
     )
     @Lazy
     public TransformFunction<OperationForm, Action> operationFormOutputBackAction() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
             // Set ownerDataElement
+            // ETL: t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(...)
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Set actionDefinition from output view's BackActionDefinition
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewBackActionDefinition")
             TransferObjectView outputView = getOutputView(op);
             if (outputView != null) {
-                try {
-                    ActionDefinition backDef = ctx.equivalentDiscriminated(outputView, ActionDefinition.class,
-                        "TransferObjectViewBackActionDefinition", null);
-                    if (backDef != null) {
-                        target.setActionDefinition(backDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewBackActionDefinition equivalent");
+                ActionDefinition backDef = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
+                if (backDef != null) {
+                    target.setActionDefinition(backDef);
                 }
             }
 
@@ -394,36 +372,31 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Form Output Refresh Action ====================
 
     @TransformRule(
-        name = "OperationFormOutputRefreshAction",
+        name = OPERATION_FORM_OUTPUT_REFRESH_ACTION,
         description = "Transform ESM OperationForm to UI Action for refresh"
     )
     @Lazy
     public TransformFunction<OperationForm, Action> operationFormOutputRefreshAction() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
 
             // Set ownerDataElement
+            // ETL: t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(...)
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Set actionDefinition from output view's RefreshActionDefinition
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewRefreshActionDefinition")
             TransferObjectView outputView = getOutputView(op);
             if (outputView != null) {
-                try {
-                    ActionDefinition refreshDef = ctx.equivalentDiscriminated(outputView, ActionDefinition.class,
-                        "TransferObjectViewRefreshActionDefinition", null);
-                    if (refreshDef != null) {
-                        target.setActionDefinition(refreshDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewRefreshActionDefinition equivalent");
+                ActionDefinition refreshDef = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
+                if (refreshDef != null) {
+                    target.setActionDefinition(refreshDef);
                 }
             }
 
@@ -435,36 +408,31 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Form Output Update Action ====================
 
     @TransformRule(
-        name = "OperationFormOutputUpdateAction",
+        name = OPERATION_FORM_OUTPUT_UPDATE_ACTION,
         description = "Transform ESM OperationForm to UI Action for update"
     )
     @Lazy
     public TransformFunction<OperationForm, Action> operationFormOutputUpdateAction() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
 
             // Set ownerDataElement
+            // ETL: t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(...)
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Set actionDefinition from output view's UpdateActionDefinition
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewUpdateActionDefinition")
             TransferObjectView outputView = getOutputView(op);
             if (outputView != null) {
-                try {
-                    ActionDefinition updateDef = ctx.equivalentDiscriminated(outputView, ActionDefinition.class,
-                        "TransferObjectViewUpdateActionDefinition", null);
-                    if (updateDef != null) {
-                        target.setActionDefinition(updateDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewUpdateActionDefinition equivalent");
+                ActionDefinition updateDef = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
+                if (updateDef != null) {
+                    target.setActionDefinition(updateDef);
                 }
             }
 
@@ -476,14 +444,12 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Form Output Cancel Action ====================
 
     @TransformRule(
-        name = "OperationFormOutputCancelAction",
+        name = OPERATION_FORM_OUTPUT_CANCEL_ACTION,
         description = "Transform ESM OperationForm to UI Action for cancel"
     )
     @Lazy
     public TransformFunction<OperationForm, Action> operationFormOutputCancelAction() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
@@ -491,17 +457,13 @@ public class OperationFormOutputTransformations {
             // Note: ETL does NOT set ownerDataElement for CancelAction
 
             // Set actionDefinition from output view's CancelActionDefinition
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewCancelActionDefinition")
             Operation op = getOperationMember(source);
             TransferObjectView outputView = getOutputView(op);
             if (outputView != null) {
-                try {
-                    ActionDefinition cancelDef = ctx.equivalentDiscriminated(outputView, ActionDefinition.class,
-                        "TransferObjectViewCancelActionDefinition", null);
-                    if (cancelDef != null) {
-                        target.setActionDefinition(cancelDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewCancelActionDefinition equivalent");
+                ActionDefinition cancelDef = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
+                if (cancelDef != null) {
+                    target.setActionDefinition(cancelDef);
                 }
             }
 
@@ -513,36 +475,31 @@ public class OperationFormOutputTransformations {
     // ==================== Operation Form Output Delete Action ====================
 
     @TransformRule(
-        name = "OperationFormOutputDeleteAction",
+        name = OPERATION_FORM_OUTPUT_DELETE_ACTION,
         description = "Transform ESM OperationForm to UI Action for delete"
     )
     @Lazy
     public TransformFunction<OperationForm, Action> operationFormOutputDeleteAction() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
 
             // Set ownerDataElement
+            // ETL: t.ownerDataElement = s.getOperationReference().getMember().mapOperationType(...)
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
             target.setOwnerDataElement(uiOp);
 
             // Set actionDefinition from output view's DeleteActionDefinition
+            // ETL: t.actionDefinition = s.getOperationReference().getMember().output.target.view.equivalent("TransferObjectViewDeleteActionDefinition")
             TransferObjectView outputView = getOutputView(op);
             if (outputView != null) {
-                try {
-                    ActionDefinition deleteDef = ctx.equivalentDiscriminated(outputView, ActionDefinition.class,
-                        "TransferObjectViewDeleteActionDefinition", null);
-                    if (deleteDef != null) {
-                        target.setActionDefinition(deleteDef);
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find TransferObjectViewDeleteActionDefinition equivalent");
+                ActionDefinition deleteDef = ctx.equivalent(outputView, TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
+                if (deleteDef != null) {
+                    target.setActionDefinition(deleteDef);
                 }
             }
 
@@ -647,6 +604,7 @@ public class OperationFormOutputTransformations {
     /**
      * Map ESM Operation to UI OperationType.
      * Retrieves the OperationType from the ClassType's operations to ensure the same instance is used.
+     * ETL: op.mapOperationType(targetClass, s)
      */
     private OperationType mapOperationType(Operation op, ClassType ownerClass, OperationForm source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -655,13 +613,9 @@ public class OperationFormOutputTransformations {
         }
 
         // Try to get existing OperationType via equivalence first
-        try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
-            if (opType != null) {
-                return opType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+        if (opType != null) {
+            return opType;
         }
 
         // Try to find OperationType from ownerClass operations (ensures same instance as what test retrieves)
@@ -674,29 +628,20 @@ public class OperationFormOutputTransformations {
         }
 
         // Create new OperationType inline if needed (fallback)
-        ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.createTarget(OperationType.class);
+        opType = ctx.createTarget(OperationType.class);
         opType.setName(op.getName());
 
         // Map input/output parameter types to match what OperationTransformations does
         if (op.getInput() != null) {
-            try {
-                OperationParameterType inputType = ctx.equivalent(op.getInput(), OperationParameterType.class);
-                if (inputType != null) {
-                    opType.setInput(inputType);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not get input OperationParameterType: {}", e.getMessage());
+            OperationParameterType inputType = ctx.equivalent(op.getInput(), OPERATION_INPUT_PARAMETER_TYPE);
+            if (inputType != null) {
+                opType.setInput(inputType);
             }
         }
         if (op.getOutput() != null) {
-            try {
-                OperationParameterType outputType = ctx.equivalent(op.getOutput(), OperationParameterType.class);
-                if (outputType != null) {
-                    opType.setOutput(outputType);
-                }
-            } catch (Exception e) {
-                LOG.debug("Could not get output OperationParameterType: {}", e.getMessage());
+            OperationParameterType outputType = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
+            if (outputType != null) {
+                opType.setOutput(outputType);
             }
         }
 
@@ -721,13 +666,9 @@ public class OperationFormOutputTransformations {
         container.setType(hu.blackbelt.judo.meta.ui.PageContainerType.VIEW);
 
         // Add to Application's containers to avoid dangling reference
-        try {
-            Application app = ctx.equivalent(actorType, Application.class);
-            if (app != null) {
-                app.getPageContainers().add(container);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not add container to Application: {}", e.getMessage());
+        Application app = ctx.equivalent(actorType, APPLICATION);
+        if (app != null) {
+            app.getPageContainers().add(container);
         }
 
         LOG.debug("Created inline PageContainer: {}", container.getName());
@@ -750,81 +691,4 @@ public class OperationFormOutputTransformations {
         }
     }
 
-    // ==================== Helper Methods for Creating Actions ====================
-
-    private Action createRefreshAction(OperationForm source, Operation op, ActorType actorType,
-            hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        // fqName(source) already includes the operation name (e.g., ::getRackForRowAction), so don't add op.getName() again
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
-        if (outputParamType != null) {
-            action.setOwnerDataElement(outputParamType);
-        }
-
-        // Use ctx.createTarget() to properly register ActionDefinition in target model
-        hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RefreshActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("OperationFormOutputRefreshAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createCancelAction(OperationForm source, Operation op, ActorType actorType,
-            hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        // fqName(source) already includes the operation name
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
-        if (outputParamType != null) {
-            action.setOwnerDataElement(outputParamType);
-        }
-
-        // Use ctx.createTarget() to properly register ActionDefinition in target model
-        hu.blackbelt.judo.meta.ui.CancelActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.CancelActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("OperationFormOutputCancelAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createUpdateAction(OperationForm source, Operation op, ActorType actorType,
-            hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        // fqName(source) already includes the operation name
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
-        if (outputParamType != null) {
-            action.setOwnerDataElement(outputParamType);
-        }
-
-        // Use ctx.createTarget() to properly register ActionDefinition in target model
-        hu.blackbelt.judo.meta.ui.UpdateActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.UpdateActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("OperationFormOutputUpdateAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createDeleteAction(OperationForm source, Operation op, ActorType actorType,
-            hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        // fqName(source) already includes the operation name
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
-        if (outputParamType != null) {
-            action.setOwnerDataElement(outputParamType);
-        }
-
-        // Use ctx.createTarget() to properly register ActionDefinition in target model
-        hu.blackbelt.judo.meta.ui.DeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.DeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("OperationFormOutputDeleteAction: {}", action.getName());
-        return action;
-    }
 }

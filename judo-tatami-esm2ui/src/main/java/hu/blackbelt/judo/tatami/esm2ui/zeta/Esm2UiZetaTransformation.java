@@ -264,7 +264,8 @@ public class Esm2UiZetaTransformation {
         ctx.registerTargetPackage(hu.blackbelt.judo.meta.ui.data.DataPackage.eINSTANCE, true);
 
         // Enable automatic addition of root elements to target resource
-        // This restores legacy behavior where createTarget() adds elements to the resource
+        // This restores legacy behavior where createTarget() adds elements to the resource.
+        // Elements become properly contained when added to containment references.
         ctx.setAutoAddRootElements(true);
 
         // Enable ETL compatibility mode for activity-based processing

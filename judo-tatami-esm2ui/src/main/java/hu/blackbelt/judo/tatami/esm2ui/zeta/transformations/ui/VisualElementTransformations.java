@@ -150,9 +150,9 @@ public class VisualElementTransformations {
             hu.blackbelt.judo.meta.ui.VisualElement target =
                 ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class);
 
-            // Get icon from the lazy VisualElementIcon rule (matches ETL: s.equivalent("VisualElementIcon"))
+            // Get icon from the lazy VisualElementIcon rule - ETL: s.equivalent("VisualElementIcon")
             // The guard on VisualElementIcon checks hasIcon, so this may return null
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             if (icon != null) {
                 target.setIcon(icon);
             }

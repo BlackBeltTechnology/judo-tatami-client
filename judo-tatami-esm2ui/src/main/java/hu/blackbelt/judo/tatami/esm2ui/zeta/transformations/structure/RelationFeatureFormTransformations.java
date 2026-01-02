@@ -26,7 +26,6 @@ import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CreateActionDefinition;
@@ -133,13 +132,12 @@ public class RelationFeatureFormTransformations {
                 return null;
             }
 
-            // Try to get PageContainer - be careful about type conflicts
-            Object containerObj = ctx.equivalent(tot.getForm(), PageContainer.class);
-            if (!(containerObj instanceof PageContainer)) {
+            // ETL: t.container = s.target.form.equivalent("TransferObjectFormPageContainer")
+            PageContainer container = ctx.equivalent(tot.getForm(), "TransferObjectFormPageContainer");
+            if (container == null) {
                 LOG.debug("Skipping RelationFeatureForm for {} - no valid PageContainer", source.getName());
                 return null;
             }
-            PageContainer container = (PageContainer) containerObj;
 
             // Now create the target since we have a valid container
             PageDefinition target = ctx.createTarget(PageDefinition.class);
@@ -165,7 +163,8 @@ public class RelationFeatureFormTransformations {
             }
 
             // Set dataElement - map relation type
-            ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
+            // ETL: t.dataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
+            ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");
             RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
             target.setDataElement(relationType);
 
@@ -175,19 +174,25 @@ public class RelationFeatureFormTransformations {
                 application.getPages().add(target);
             }
 
-            // Add actions
+            // Add actions - ETL: t.actions.add(s.equivalent("RuleName"))
             // Back action is always added
-            Action backAction = createBackAction(source, actorType, ctx);
-            target.getActions().add(backAction);
+            Action backAction = ctx.equivalent(source, RELATION_FEATURE_FORM_BACK_ACTION);
+            if (backAction != null) {
+                target.getActions().add(backAction);
+            }
 
             // Create action is always added
-            Action createAction = createCreateAction(source, actorType, ctx);
-            target.getActions().add(createAction);
+            Action createAction = ctx.equivalent(source, RELATION_FEATURE_FORM_CREATE_ACTION);
+            if (createAction != null) {
+                target.getActions().add(createAction);
+            }
 
             // GetTemplate action if supported
             if (esmUtils.isGetTemplateSupported(tot)) {
-                Action getTemplateAction = createGetTemplateAction(source, actorType, ctx);
-                target.getActions().add(getTemplateAction);
+                Action getTemplateAction = ctx.equivalent(source, RELATION_FEATURE_FORM_GET_TEMPLATE_ACTION);
+                if (getTemplateAction != null) {
+                    target.getActions().add(getTemplateAction);
+                }
             }
 
             // Add tabular reference field actions
@@ -209,14 +214,62 @@ public class RelationFeatureFormTransformations {
     // ==================== Action Rules ====================
 
     @TransformRule(
+        name = RELATION_FEATURE_FORM_BACK_ACTION,
+        description = "Create Back action for RelationFeatureForm"
+    )
+    @Lazy
+    public TransformFunction<RelationFeature, Action> relationFeatureFormBackAction() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
+
+            // ETL: t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
+            ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");
+            RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.form.equivalent("TransferObjectFormBackActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            BackActionDefinition actionDef = ctx.equivalent(targetType.getForm(), TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureFormBackAction: {}", action.getName());
+            return action;
+        };
+    }
+
+    @TransformRule(
         name = RELATION_FEATURE_FORM_CREATE_ACTION,
         description = "Create Create action for RelationFeatureForm"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormCreateAction() {
         return (source, ctx) -> {
-            return createCreateAction(source, ctx.getAttribute("actorType"), ctx);
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
+
+            // ETL: t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
+            ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");
+            RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.form.equivalent("TransferObjectFormCreateActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            CreateActionDefinition actionDef = ctx.equivalent(targetType.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            // ETL: t.targetPageDefinition = s.getMember().equivalent("RelationFeatureView")
+            if (source.getMember() != null) {
+                PageDefinition viewPage = ctx.equivalent(source.getMember(), RELATION_FEATURE_VIEW);
+                action.setTargetPageDefinition(viewPage);
+            }
+
+            LOG.debug("RelationFeatureFormCreateAction: {}", action.getName());
+            return action;
         };
     }
 
@@ -225,96 +278,22 @@ public class RelationFeatureFormTransformations {
         description = "Create GetTemplate action for RelationFeatureForm"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormGetTemplateAction() {
         return (source, ctx) -> {
-            return createGetTemplateAction(source, ctx.getAttribute("actorType"), ctx);
-        };
-    }
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
 
-    @TransformRule(
-        name = RELATION_FEATURE_FORM_BACK_ACTION,
-        description = "Create Back action for RelationFeatureForm"
-    )
-    @Lazy
-    @Greedy
-    public TransformFunction<RelationFeature, Action> relationFeatureFormBackAction() {
-        return (source, ctx) -> {
-            return createBackAction(source, ctx.getAttribute("actorType"), ctx);
+            // ETL: t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            GetTemplateActionDefinition actionDef = ctx.equivalent(targetType.getForm(), TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureFormGetTemplateAction: {}", action.getName());
+            return action;
         };
     }
 
     // ==================== Helper Methods ====================
-
-    private Action createBackAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
-
-        // Set ownerDataElement
-        ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
-        RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectForm
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
-            targetType.getForm(), TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureFormBackAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createCreateAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
-
-        // Set ownerDataElement
-        ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
-        RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectForm
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        CreateActionDefinition actionDef = (CreateActionDefinition) ctx.equivalent(
-            targetType.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        // Set targetPageDefinition to RelationFeatureView
-        // Note: The ETL uses s.getMember().equivalent("RelationFeatureView")
-        // We look up via getMember() to get the correct PageDefinition
-        // Use type checking since ctx.equivalent may return different types
-        if (source.getMember() != null) {
-            try {
-                Object viewPageObj = ctx.equivalent(source.getMember(), PageDefinition.class);
-                if (viewPageObj instanceof PageDefinition) {
-                    action.setTargetPageDefinition((PageDefinition) viewPageObj);
-                }
-            } catch (ClassCastException e) {
-                // Type conflict - skip setting the target page definition
-                LOG.debug("Could not get PageDefinition for {}: {}", source.getName(), e.getMessage());
-            }
-        }
-
-        LOG.debug("RelationFeatureFormCreateAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createGetTemplateAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
-
-        // Create GetTemplateActionDefinition inline
-        GetTemplateActionDefinition actionDef = ctx.createTarget(GetTemplateActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureFormGetTemplateAction: {}", action.getName());
-        return action;
-    }
 
     private RelationType mapRelationType(RelationFeature source, ClassType containerClassType,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {

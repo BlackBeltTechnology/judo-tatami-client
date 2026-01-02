@@ -224,7 +224,7 @@ public class RackInspectBenchmarkTest {
                 if (e.getMessage() != null && e.getMessage().contains("All constraints have been satisfied")) {
                     log.debug("Ignoring EVL quirk exception: {}", e.getMessage());
                 } else if (!uiModel.isValid()) {
-                    log.error("UI Validation failed: {}", e.getMessage());
+                    log.error("UI Validation failed ({} mode): {}", mode, e.getMessage());
                     log.error("Diagnostics: {}", uiModel.getDiagnosticsAsString());
                     throw e;
                 }

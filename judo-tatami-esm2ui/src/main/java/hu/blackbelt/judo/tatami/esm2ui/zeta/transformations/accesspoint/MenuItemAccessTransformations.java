@@ -188,19 +188,10 @@ public class MenuItemAccessTransformations {
 
     private NavigationItem getMenuItemGroupNavigationItem(MenuItemGroup menuGroup,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // First, try to get already-created equivalent using discriminated lookup
-        try {
-            NavigationItem result = ctx.equivalentDiscriminated(menuGroup, NavigationItem.class, MENU_ITEM_GROUP, null);
-            if (result != null) {
-                return result;
-            }
-        } catch (Exception e) {
-            // Not yet created, will trigger below
-        }
-        // Trigger the transformation and check the result type
-        Object equivalent = ctx.equivalent(menuGroup, NavigationItem.class);
-        if (equivalent instanceof NavigationItem) {
-            return (NavigationItem) equivalent;
+        // Use rule-named equivalent lookup - ETL: s.equivalent("MenuItemGroup")
+        NavigationItem result = ctx.equivalent(menuGroup, MENU_ITEM_GROUP);
+        if (result != null) {
+            return result;
         }
         LOG.debug("Could not get NavigationItem for MenuItemGroup: {}", menuGroup.getName());
         return null;

@@ -29,7 +29,6 @@ import hu.blackbelt.judo.meta.esm.ui.OperationForm;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.ActionDefinition;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CancelActionDefinition;
@@ -133,13 +132,12 @@ public class RelationFeatureViewTransformations {
                 return null;
             }
 
-            // Try to get PageContainer - be careful about type conflicts
-            Object containerObj = ctx.equivalent(tot.getView(), PageContainer.class);
-            if (!(containerObj instanceof PageContainer)) {
+            // Try to get PageContainer - ETL: s.target.view.equivalent("TransferObjectViewPageContainer")
+            PageContainer container = ctx.equivalent(tot.getView(), "TransferObjectViewPageContainer");
+            if (container == null) {
                 LOG.debug("Skipping RelationFeatureView for {} - no valid PageContainer", source.getName());
                 return null;
             }
-            PageContainer container = (PageContainer) containerObj;
 
             // Now create the target since we have a valid container
             PageDefinition target = ctx.createTarget(PageDefinition.class);
@@ -165,7 +163,8 @@ public class RelationFeatureViewTransformations {
             }
 
             // Set dataElement - map relation type
-            ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
+            // ETL: s.eContainer.equivalent("ClassType")
+            ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");
             RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
             target.setDataElement(relationType);
 
@@ -175,30 +174,40 @@ public class RelationFeatureViewTransformations {
                 application.getPages().add(target);
             }
 
-            // Add actions
+            // Add actions - ETL pattern: t.actions.add(s.equivalent("RuleName"))
             // Back action is always added
-            Action backAction = createBackAction(source, actorType, ctx);
-            target.getActions().add(backAction);
+            Action backAction = ctx.equivalent(source, RELATION_FEATURE_VIEW_BACK_ACTION);
+            if (backAction != null) {
+                target.getActions().add(backAction);
+            }
 
             // Refresh action if supported
             if (esmUtils.isRefreshSupported(tot)) {
-                Action refreshAction = createRefreshAction(source, actorType, ctx);
-                target.getActions().add(refreshAction);
+                Action refreshAction = ctx.equivalent(source, RELATION_FEATURE_VIEW_REFRESH_ACTION);
+                if (refreshAction != null) {
+                    target.getActions().add(refreshAction);
+                }
             }
 
             // Update and Cancel actions if update is supported
             if (EsmRelationFeatureExtensions.isUpdateSupported(source)) {
-                Action cancelAction = createCancelAction(source, actorType, ctx);
-                target.getActions().add(cancelAction);
+                Action cancelAction = ctx.equivalent(source, RELATION_FEATURE_VIEW_CANCEL_ACTION);
+                if (cancelAction != null) {
+                    target.getActions().add(cancelAction);
+                }
 
-                Action updateAction = createUpdateAction(source, actorType, ctx);
-                target.getActions().add(updateAction);
+                Action updateAction = ctx.equivalent(source, RELATION_FEATURE_VIEW_UPDATE_ACTION);
+                if (updateAction != null) {
+                    target.getActions().add(updateAction);
+                }
             }
 
             // Delete action if supported
             if (EsmRelationFeatureExtensions.isDeleteSupported(source)) {
-                Action deleteAction = createDeleteAction(source, actorType, ctx);
-                target.getActions().add(deleteAction);
+                Action deleteAction = ctx.equivalent(source, RELATION_FEATURE_VIEW_DELETE_ACTION);
+                if (deleteAction != null) {
+                    target.getActions().add(deleteAction);
+                }
             }
 
             // Add operation form call actions
@@ -236,10 +245,22 @@ public class RelationFeatureViewTransformations {
         description = "Create Back action for RelationFeatureView"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewBackAction() {
         return (source, ctx) -> {
-            return createBackAction(source, ctx.getAttribute("actorType"), ctx);
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
+
+            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
+            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            BackActionDefinition actionDef = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureViewBackAction: {}", action.getName());
+            return action;
         };
     }
 
@@ -248,10 +269,22 @@ public class RelationFeatureViewTransformations {
         description = "Create Refresh action for RelationFeatureView"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewRefreshAction() {
         return (source, ctx) -> {
-            return createRefreshAction(source, ctx.getAttribute("actorType"), ctx);
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
+
+            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
+            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            RefreshActionDefinition actionDef = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureViewRefreshAction: {}", action.getName());
+            return action;
         };
     }
 
@@ -260,10 +293,22 @@ public class RelationFeatureViewTransformations {
         description = "Create Update action for RelationFeatureView"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewUpdateAction() {
         return (source, ctx) -> {
-            return createUpdateAction(source, ctx.getAttribute("actorType"), ctx);
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
+
+            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
+            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            UpdateActionDefinition actionDef = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureViewUpdateAction: {}", action.getName());
+            return action;
         };
     }
 
@@ -272,10 +317,22 @@ public class RelationFeatureViewTransformations {
         description = "Create Cancel action for RelationFeatureView"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewCancelAction() {
         return (source, ctx) -> {
-            return createCancelAction(source, ctx.getAttribute("actorType"), ctx);
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
+
+            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
+            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            CancelActionDefinition actionDef = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureViewCancelAction: {}", action.getName());
+            return action;
         };
     }
 
@@ -284,105 +341,26 @@ public class RelationFeatureViewTransformations {
         description = "Create Delete action for RelationFeatureView"
     )
     @Lazy
-    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewDeleteAction() {
         return (source, ctx) -> {
-            return createDeleteAction(source, ctx.getAttribute("actorType"), ctx);
+            Action action = ctx.createTarget(Action.class);
+            action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
+
+            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
+            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            action.setOwnerDataElement(relationType);
+
+            // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition")
+            TransferObjectType targetType = (TransferObjectType) source.getTarget();
+            DeleteActionDefinition actionDef = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
+            action.setActionDefinition(actionDef);
+
+            LOG.debug("RelationFeatureViewDeleteAction: {}", action.getName());
+            return action;
         };
     }
 
     // ==================== Helper Methods ====================
-
-    private Action createBackAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
-
-        // Set ownerDataElement to RelationFeature equivalent
-        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectView
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
-            targetType.getView(), TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureViewBackAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createRefreshAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
-
-        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectView
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        RefreshActionDefinition actionDef = (RefreshActionDefinition) ctx.equivalent(
-            targetType.getView(), TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureViewRefreshAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createUpdateAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
-
-        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectView
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        UpdateActionDefinition actionDef = (UpdateActionDefinition) ctx.equivalent(
-            targetType.getView(), TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureViewUpdateAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createCancelAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
-
-        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectView
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        CancelActionDefinition actionDef = (CancelActionDefinition) ctx.equivalent(
-            targetType.getView(), TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureViewCancelAction: {}", action.getName());
-        return action;
-    }
-
-    private Action createDeleteAction(RelationFeature source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
-
-        RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
-        action.setOwnerDataElement(relationType);
-
-        // Reference shared ActionDefinition from TransferObjectView
-        TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        DeleteActionDefinition actionDef = (DeleteActionDefinition) ctx.equivalent(
-            targetType.getView(), TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        LOG.debug("RelationFeatureViewDeleteAction: {}", action.getName());
-        return action;
-    }
 
     private RelationType mapRelationType(RelationFeature source, ClassType containerClassType,
             ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -409,35 +387,33 @@ public class RelationFeatureViewTransformations {
     /**
      * Create an operation form call action for a view.
      * Mirrors the ETL logic for operation forms in relationFeatureView.etl.
+     * ETL: var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
      */
     private Action createOperationFormCallAction(OperationForm operationForm, RelationFeature source,
             ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Check action definition first BEFORE creating the Action to avoid orphaned objects
-        ActionDefinition actionDef = getActionDefinitionForView(operationForm, actorType, ctx);
-        if (actionDef == null) {
-            // Could not create valid action definition - skip this action
-            LOG.debug("Skipping OperationFormCallAction - no valid action definition for: {}",
+        // ETL: operationForm.equivalentDiscriminated("OperationFormCallAction", id)
+        Action action = ctx.equivalentDiscriminated(operationForm, Action.class, "OperationFormCallAction", discriminator);
+        if (action == null) {
+            LOG.debug("Skipping OperationFormCallAction - equivalentDiscriminated returned null for: {}",
                     EsmVisualElementExtensions.fqName(operationForm));
             return null;
         }
 
-        Action action = ctx.createTarget(Action.class);
+        // ETL: operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
+        // operationForm.getDiscriminator() = actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm"
+        String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
+        ActionDefinition actionDef = getActionDefinitionForView(operationForm, operationFormDiscriminator, ctx);
+        action.setActionDefinition(actionDef);
 
-        String actionId = discriminator + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction";
-        action.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallAction");
-
-        // Set owner data element (the relation feature mapped to RelationType)
-        ClassType containerClassType = ctx.equivalent(source.eContainer(), ClassType.class);
+        // ETL: operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
+        ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");
         RelationType ownerDataElement = mapRelationType(source, containerClassType, actorType, ctx);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Set action definition
-        action.setActionDefinition(actionDef);
-
-        // Set target data element (the mapped OperationType)
+        // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm)
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, "ClassType");
         Operation op = operationForm.getOperationReference() != null ? operationForm.getOperationReference().getMember() : null;
         if (op != null && classType != null) {
             OperationType opType = mapOperationType(op, classType, ctx);
@@ -454,29 +430,36 @@ public class RelationFeatureViewTransformations {
     /**
      * Get action definition for view - creates appropriate action definition based on input type.
      * Mirrors getActionDefinitionForView from operationForm.eol.
+     *
+     * ETL pattern:
+     * - hasInputParameter() && hasSelectorInput(): equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
+     * - hasInputParameter() && !hasSelectorInput(): equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
+     * - !hasInputParameter(): equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
      */
-    private ActionDefinition getActionDefinitionForView(OperationForm source, ActorType actorType,
+    private ActionDefinition getActionDefinitionForView(OperationForm source, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (EsmOperationFormExtensions.hasInputParameter(source)) {
             if (EsmOperationFormExtensions.hasSelectorInput(source)) {
-                // Selector input - create OpenOperationInputSelectorActionDefinition
+                // Selector input - get OpenOperationInputSelectorActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                        "OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminator);
                 return actionDef;
             } else {
-                // Form input - create OpenOperationInputFormActionDefinition
+                // Form input - get OpenOperationInputFormActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                        "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
                 return actionDef;
             }
         } else {
             // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
-            // This mirrors ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
             hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
                 ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
-                    "OperationFormTableNonBulkCallActionDefinition", null);
+                    "OperationFormTableNonBulkCallActionDefinition", discriminator);
             if (actionDef == null) {
                 LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
                     EsmVisualElementExtensions.fqName(source));
@@ -486,31 +469,33 @@ public class RelationFeatureViewTransformations {
     }
 
     /**
+     * Get the operationForm discriminator.
+     * Mirrors getDiscriminator() / getOperationFormDiscriminator() from operationForm.eol.
+     * Returns: actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm"
+     */
+    private String getOperationFormDiscriminator(OperationForm source, ActorType actorType) {
+        return actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationForm";
+    }
+
+    /**
      * Set targetPageDefinition based on input/output parameters.
      */
     private void setTargetPageDefinition(Action action, OperationForm source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        try {
-            if (EsmOperationFormExtensions.hasInputParameter(source)) {
-                if (EsmOperationFormExtensions.hasSelectorInput(source)) {
-                    // Selector page
-                    PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationFormMappedInputSelectorCallOperationPageDefinition", null);
-                    action.setTargetPageDefinition(selectorPage);
-                } else {
-                    // Form page
-                    PageDefinition formPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationUnmappedInputPageDefinition", null);
-                    action.setTargetPageDefinition(formPage);
-                }
-            } else if (EsmOperationFormExtensions.hasOutputParameter(source)) {
-                // Output page
-                PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                    "OperationOutputPageDefinition", null);
-                action.setTargetPageDefinition(outputPage);
+        if (EsmOperationFormExtensions.hasInputParameter(source)) {
+            if (EsmOperationFormExtensions.hasSelectorInput(source)) {
+                // Selector page
+                PageDefinition selectorPage = ctx.equivalent(source, "OperationFormMappedInputSelectorCallOperationPageDefinition");
+                action.setTargetPageDefinition(selectorPage);
+            } else {
+                // Form page
+                PageDefinition formPage = ctx.equivalent(source, "OperationUnmappedInputPageDefinition");
+                action.setTargetPageDefinition(formPage);
             }
-        } catch (Exception e) {
-            LOG.debug("Could not find target page for operation form: {}", EsmVisualElementExtensions.fqName(source));
+        } else if (EsmOperationFormExtensions.hasOutputParameter(source)) {
+            // Output page
+            PageDefinition outputPage = ctx.equivalent(source, "OperationOutputPageDefinition");
+            action.setTargetPageDefinition(outputPage);
         }
     }
 

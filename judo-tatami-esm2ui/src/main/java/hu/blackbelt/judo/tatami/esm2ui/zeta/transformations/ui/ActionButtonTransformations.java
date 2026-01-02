@@ -61,13 +61,9 @@ public class ActionButtonTransformations {
         description = "Transform ESM ActionButton with SUBMIT action to UI CustomActionDefinition"
     )
     @Lazy
-    @Greedy
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
-    @Guard(method = "isSubmitAction")
     public TransformFunction<ActionButton, CustomActionDefinition> actionButtonSubmitActionDefinition() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Submit");
@@ -85,17 +81,33 @@ public class ActionButtonTransformations {
         description = "Transform ESM ActionButton with CANCEL action to UI BackActionDefinition"
     )
     @Lazy
-    @Greedy
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
-    @Guard(method = "isCancelAction")
     public TransformFunction<ActionButton, BackActionDefinition> actionButtonCancelActionDefinition() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
 
             LOG.debug("ActionButtonCancelActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Action Button Custom Action Definition ====================
+
+    @TransformRule(
+        name = "ActionButtonCustomActionDefinition",
+        description = "Transform ESM ActionButton to UI CustomActionDefinition"
+    )
+    @Lazy
+    @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
+    public TransformFunction<ActionButton, CustomActionDefinition> actionButtonCustomActionDefinition() {
+        return (source, ctx) -> {
+            CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
+
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Custom");
+
+            LOG.debug("ActionButtonCustomActionDefinition: {}", target.getName());
             return target;
         };
     }
@@ -132,41 +144,28 @@ public class ActionButtonTransformations {
                 target.setFit(asUiFit(source.getFit()));
             }
 
-            // Set icon - use discriminated lookup for VisualElementIcon rule
-            Icon icon = ctx.equivalentDiscriminated(source, Icon.class, VISUAL_ELEMENT_ICON, null);
-            if (icon == null && source.getIconName() != null && !source.getIconName().isEmpty()) {
-                // Create icon inline if discriminated lookup fails
-                icon = createIcon(source, actorType, ctx);
-            }
+            // Set icon - ETL: s.equivalent("VisualElementIcon")
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
 
 
             // Set action definition based on action type
             LOG.debug("ActionButton action type: {} for {}", source.getAction(), source.getName());
             if (source.getAction() == Action.SUBMIT) {
-                // Use equivalentDiscriminated to invoke the lazy ActionButtonSubmitActionDefinition rule
-                CustomActionDefinition submitAction = ctx.equivalentDiscriminated(source, CustomActionDefinition.class, "ActionButtonSubmitActionDefinition", null);
-                if (submitAction == null) {
-                    // Create inline if rule lookup fails
-                    submitAction = createSubmitActionDefinition(source, actorType, ctx);
-                }
+                // ETL: s.equivalent("ActionButtonSubmitActionDefinition")
+                CustomActionDefinition submitAction = ctx.equivalent(source, "ActionButtonSubmitActionDefinition");
                 target.setActionDefinition(submitAction);
                 target.setButtonStyle("contained");
             } else if (source.getAction() == Action.CANCEL) {
-                // Use equivalentDiscriminated to invoke the lazy ActionButtonCancelActionDefinition rule
-                BackActionDefinition cancelAction = ctx.equivalentDiscriminated(source, BackActionDefinition.class, "ActionButtonCancelActionDefinition", null);
-                if (cancelAction == null) {
-                    // Create inline if rule lookup fails
-                    cancelAction = createCancelActionDefinition(source, actorType, ctx);
-                }
+                // ETL: s.equivalent("ActionButtonCancelActionDefinition")
+                BackActionDefinition cancelAction = ctx.equivalent(source, "ActionButtonCancelActionDefinition");
                 target.setActionDefinition(cancelAction);
                 target.setButtonStyle("text");
             } else {
-                // Fallback for any other action type - create a custom action definition
-                CustomActionDefinition customAction = createCustomActionDefinition(source, actorType, ctx);
+                // Other action types - use custom action definition
+                CustomActionDefinition customAction = ctx.equivalent(source, "ActionButtonCustomActionDefinition");
                 target.setActionDefinition(customAction);
                 target.setButtonStyle("contained");
-                LOG.debug("Created fallback CustomActionDefinition for action type: {}", source.getAction());
             }
 
             LOG.debug("ActionButtonVisualElement: {}", target.getName());

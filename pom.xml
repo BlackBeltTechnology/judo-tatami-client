@@ -67,7 +67,7 @@
         <judo-tatami-core-version>1.1.4.20251214_173626_269243c0_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
         
         <!-- Zeta framework version -->
-        <judo-zeta-version>1.0.0.20260101_194517_5ca60796_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
+        <judo-zeta-version>1.0.0-SNAPSHOT</judo-zeta-version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->

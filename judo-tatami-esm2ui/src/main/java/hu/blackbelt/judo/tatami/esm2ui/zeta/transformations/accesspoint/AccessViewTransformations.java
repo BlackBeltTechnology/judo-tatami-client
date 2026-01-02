@@ -635,7 +635,9 @@ public class AccessViewTransformations {
     private Action createOperationFormCallAction(OperationForm operationForm, Access source, ActorType actorType,
             String discriminator, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Check action definition first BEFORE creating the Action to avoid orphaned objects
-        ActionDefinition actionDef = getActionDefinitionForView(operationForm, actorType, ctx);
+        // ETL: operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
+        String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
+        ActionDefinition actionDef = getActionDefinitionForView(operationForm, operationFormDiscriminator, ctx);
         if (actionDef == null) {
             // Could not create valid action definition - skip this action
             LOG.debug("Skipping OperationFormCallAction - no valid action definition for: {}", EsmVisualElementExtensions.fqName(operationForm));
@@ -672,35 +674,52 @@ public class AccessViewTransformations {
 
     /**
      * Get action definition for view - creates appropriate action definition based on input type.
+     * Mirrors getActionDefinitionForView from operationForm.eol.
+     *
+     * ETL pattern:
+     * - hasInputParameter() && hasSelectorInput(): equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
+     * - hasInputParameter() && !hasSelectorInput(): equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
+     * - !hasInputParameter(): equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
      */
-    private ActionDefinition getActionDefinitionForView(OperationForm source, ActorType actorType,
+    private ActionDefinition getActionDefinitionForView(OperationForm source, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (EsmOperationFormExtensions.hasInputParameter(source)) {
             if (EsmOperationFormExtensions.hasSelectorInput(source)) {
-                // Selector input - create OpenOperationInputSelectorActionDefinition
+                // Selector input - get OpenOperationInputSelectorActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                        "OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminator);
                 return actionDef;
             } else {
-                // Form input - create OpenOperationInputFormActionDefinition
+                // Form input - get OpenOperationInputFormActionDefinition via equivalentDiscriminated
+                // ETL: ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
                 hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
-                    ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
-                actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
+                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                        "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
                 return actionDef;
             }
         } else {
             // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
-            // This mirrors ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId);
+            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
             hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
                 ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
-                    "OperationFormTableNonBulkCallActionDefinition", null);
+                    "OperationFormTableNonBulkCallActionDefinition", discriminator);
             if (actionDef == null) {
                 LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
                     EsmVisualElementExtensions.fqName(source));
             }
             return actionDef;
         }
+    }
+
+    /**
+     * Get the operationForm discriminator.
+     * Mirrors getDiscriminator() / getOperationFormDiscriminator() from operationForm.eol.
+     * Returns: actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm"
+     */
+    private String getOperationFormDiscriminator(OperationForm source, ActorType actorType) {
+        return actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationForm";
     }
 
     /**
@@ -1090,14 +1109,10 @@ public class AccessViewTransformations {
         actionDef.setIsContainedRelationAction(true);
         action.setActionDefinition(actionDef);
 
-        // Set target page definition - find from RelationFeatureForm using discriminated lookup
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set target page definition - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
@@ -1218,8 +1233,8 @@ public class AccessViewTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkDeleteActionDefinition")
+        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1233,8 +1248,8 @@ public class AccessViewTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowRemoveActionDefinition")
+        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1248,8 +1263,8 @@ public class AccessViewTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableBulkRemoveActionDefinition")
+        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -1283,14 +1298,10 @@ public class AccessViewTransformations {
         actionDef.setIsContainedRelationAction(true);
         action.setActionDefinition(actionDef);
 
-        // Set target page definition - find from RelationFeatureForm using discriminated lookup
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set target page definition - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
@@ -1304,24 +1315,14 @@ public class AccessViewTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation.getTarget() instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) relation.getTarget();
-            ClassType classType = ctx.equivalent(tot, ClassType.class);
-            actionDef.setTargetType(classType);
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableInlineCreateRowActionDefinition")
+        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
-        // Set target page definition - find from RelationFeatureForm using discriminated lookup
-        try {
-            PageDefinition formPage = ctx.equivalentDiscriminated(relation, PageDefinition.class, RELATION_FEATURE_FORM, null);
-            if (formPage != null) {
-                action.setTargetPageDefinition(formPage);
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find RelationFeatureForm for: {}", relation.getName());
+        // Set target page definition - ETL: relation.equivalent("RelationFeatureForm")
+        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+        if (formPage != null) {
+            action.setTargetPageDefinition(formPage);
         }
 
         return action;
