@@ -302,9 +302,10 @@ public class RelationFeatureViewTransformations {
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
-        // Create BackActionDefinition inline
-        BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
+        // Reference shared ActionDefinition from TransferObjectView
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
+            targetType.getView(), TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureViewBackAction: {}", action.getName());
@@ -319,9 +320,10 @@ public class RelationFeatureViewTransformations {
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
-        // Create RefreshActionDefinition inline
-        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
+        // Reference shared ActionDefinition from TransferObjectView
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        RefreshActionDefinition actionDef = (RefreshActionDefinition) ctx.equivalent(
+            targetType.getView(), TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureViewRefreshAction: {}", action.getName());
@@ -336,9 +338,10 @@ public class RelationFeatureViewTransformations {
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
-        // Create UpdateActionDefinition inline
-        UpdateActionDefinition actionDef = ctx.createTarget(UpdateActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
+        // Reference shared ActionDefinition from TransferObjectView
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        UpdateActionDefinition actionDef = (UpdateActionDefinition) ctx.equivalent(
+            targetType.getView(), TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureViewUpdateAction: {}", action.getName());
@@ -353,9 +356,10 @@ public class RelationFeatureViewTransformations {
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
-        // Create CancelActionDefinition inline
-        CancelActionDefinition actionDef = ctx.createTarget(CancelActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
+        // Reference shared ActionDefinition from TransferObjectView
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        CancelActionDefinition actionDef = (CancelActionDefinition) ctx.equivalent(
+            targetType.getView(), TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureViewCancelAction: {}", action.getName());
@@ -370,9 +374,10 @@ public class RelationFeatureViewTransformations {
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
 
-        // Create DeleteActionDefinition inline
-        DeleteActionDefinition actionDef = ctx.createTarget(DeleteActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
+        // Reference shared ActionDefinition from TransferObjectView
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        DeleteActionDefinition actionDef = (DeleteActionDefinition) ctx.equivalent(
+            targetType.getView(), TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureViewDeleteAction: {}", action.getName());

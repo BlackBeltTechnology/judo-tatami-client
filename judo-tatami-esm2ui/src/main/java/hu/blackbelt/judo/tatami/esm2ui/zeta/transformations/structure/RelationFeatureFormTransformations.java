@@ -256,9 +256,10 @@ public class RelationFeatureFormTransformations {
         RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
         action.setOwnerDataElement(relationType);
 
-        // Create BackActionDefinition inline
-        BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
+        // Reference shared ActionDefinition from TransferObjectForm
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
+            targetType.getForm(), TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureFormBackAction: {}", action.getName());
@@ -275,9 +276,10 @@ public class RelationFeatureFormTransformations {
         RelationType relationType = mapRelationType(source, containerClassType, actorType, ctx);
         action.setOwnerDataElement(relationType);
 
-        // Create CreateActionDefinition inline
-        CreateActionDefinition actionDef = ctx.createTarget(CreateActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
+        // Reference shared ActionDefinition from TransferObjectForm
+        TransferObjectType targetType = (TransferObjectType) source.getTarget();
+        CreateActionDefinition actionDef = (CreateActionDefinition) ctx.equivalent(
+            targetType.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Set targetPageDefinition to RelationFeatureView

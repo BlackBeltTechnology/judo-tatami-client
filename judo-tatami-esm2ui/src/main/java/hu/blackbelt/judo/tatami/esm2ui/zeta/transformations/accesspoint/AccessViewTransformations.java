@@ -430,9 +430,10 @@ public class AccessViewTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline to avoid ctx.equivalent type conflicts
+        // Reference shared ActionDefinition from TransferObjectView
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        BackActionDefinition actionDef = createBackActionDefinition(tot, actorType, ctx);
+        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
+            tot.getView(), TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -446,9 +447,10 @@ public class AccessViewTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline to avoid ctx.equivalent type conflicts
+        // Reference shared ActionDefinition from TransferObjectView
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        RefreshActionDefinition actionDef = createRefreshActionDefinition(tot, actorType, ctx);
+        RefreshActionDefinition actionDef = (RefreshActionDefinition) ctx.equivalent(
+            tot.getView(), TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -462,9 +464,10 @@ public class AccessViewTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline to avoid ctx.equivalent type conflicts
+        // Reference shared ActionDefinition from TransferObjectView
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        UpdateActionDefinition actionDef = createUpdateActionDefinition(tot, actorType, ctx);
+        UpdateActionDefinition actionDef = (UpdateActionDefinition) ctx.equivalent(
+            tot.getView(), TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -478,9 +481,10 @@ public class AccessViewTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline to avoid ctx.equivalent type conflicts
+        // Reference shared ActionDefinition from TransferObjectView
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        CancelActionDefinition actionDef = createCancelActionDefinition(tot, actorType, ctx);
+        CancelActionDefinition actionDef = (CancelActionDefinition) ctx.equivalent(
+            tot.getView(), TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -494,9 +498,10 @@ public class AccessViewTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline to avoid ctx.equivalent type conflicts
+        // Reference shared ActionDefinition from TransferObjectView
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        DeleteActionDefinition actionDef = createDeleteActionDefinition(tot, actorType, ctx);
+        DeleteActionDefinition actionDef = (DeleteActionDefinition) ctx.equivalent(
+            tot.getView(), TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
