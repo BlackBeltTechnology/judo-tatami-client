@@ -675,8 +675,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Set targetPageDefinition to the RelationFeatureView page
@@ -702,8 +702,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.FilterActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.FilterActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.FilterActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -716,8 +716,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RefreshActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -730,8 +730,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.ExportActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.ExportActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.ExportActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -744,9 +744,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
-        actionDef.setIsContainedRelationAction(true);
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Set targetPageDefinition to RelationFeatureForm
@@ -769,9 +768,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
-        actionDef.setIsContainedRelationAction(true);
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Set targetPageDefinition
@@ -794,10 +792,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use OpenAddSelectorActionDefinition for Add selectors
-        hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
-        actionDef.setIsContainedRelationAction(true);
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -864,8 +860,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.ClearActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.ClearActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.ClearActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -878,8 +874,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -892,9 +888,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
-        actionDef.setIsBulk(true);
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -907,8 +902,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.RemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -921,9 +916,8 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
-        actionDef.setIsBulk(true);
+        // Use shared ActionDefinition from TabularReferenceFieldTableTransformations
+        hu.blackbelt.judo.meta.ui.BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
