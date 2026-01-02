@@ -212,10 +212,13 @@ public class AccessFormTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            BackActionDefinition actionDef = ctx.equivalent(tot.getForm(), BackActionDefinition.class);
-            target.setActionDefinition(actionDef);
+            BackActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
+                BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
 
             LOG.debug("AccessFormBackAction: {}", target.getName());
             return target;
@@ -243,10 +246,13 @@ public class AccessFormTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            CreateActionDefinition actionDef = ctx.equivalent(tot.getForm(), CreateActionDefinition.class);
-            target.setActionDefinition(actionDef);
+            CreateActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
+                CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
 
             // Set target page definition (the view page to navigate to after create)
             PageDefinition viewPage = ctx.equivalent(source, PageDefinition.class);
@@ -274,10 +280,13 @@ public class AccessFormTransformations {
 
             target.setName(EsmAccessExtensions.fqName(source) + "::GetTemplate");
 
-            // Set action definition
+            // Set action definition - use equivalentDiscriminated to properly trigger the lazy rule
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            GetTemplateActionDefinition actionDef = ctx.equivalent(tot.getForm(), GetTemplateActionDefinition.class);
-            target.setActionDefinition(actionDef);
+            GetTemplateActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getForm(),
+                GetTemplateActionDefinition.class, TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
 
             LOG.debug("AccessFormGetTemplateAction: {}", target.getName());
             return target;
@@ -326,9 +335,10 @@ public class AccessFormTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline
+        // Reference shared ActionDefinition from TransferObjectForm
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        BackActionDefinition actionDef = createBackActionDefinition(tot, actorType, ctx);
+        BackActionDefinition actionDef = (BackActionDefinition) ctx.equivalent(
+            tot.getForm(), TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -342,9 +352,10 @@ public class AccessFormTransformations {
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline
+        // Reference shared ActionDefinition from TransferObjectForm
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        CreateActionDefinition actionDef = createCreateActionDefinition(tot, actorType, ctx);
+        CreateActionDefinition actionDef = (CreateActionDefinition) ctx.equivalent(
+            tot.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         // Note: targetPageDefinition would link to AccessViewPageDefinition but may not be created yet
@@ -358,9 +369,10 @@ public class AccessFormTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmAccessExtensions.fqName(source) + "::GetTemplate");
 
-        // Create action definition inline
+        // Reference shared ActionDefinition from TransferObjectForm
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        GetTemplateActionDefinition actionDef = createGetTemplateActionDefinition(tot, actorType, ctx);
+        GetTemplateActionDefinition actionDef = (GetTemplateActionDefinition) ctx.equivalent(
+            tot.getForm(), TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -482,9 +494,17 @@ public class AccessFormTransformations {
         backIcon.setIconName("arrow-left");
         backIcon.setName(form.getName() + "::BackIcon");
         backButton.setIcon(backIcon);
-        BackActionDefinition backActionDef = ctx.createTarget(BackActionDefinition.class);
-        backActionDef.setName(fqName + "::Back");
-        backButton.setActionDefinition(backActionDef);
+        // Reference shared ActionDefinition from TransferObjectForm
+        BackActionDefinition backActionDef = ctx.equivalentDiscriminated(form,
+            BackActionDefinition.class, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION, null);
+        if (backActionDef != null) {
+            backButton.setActionDefinition(backActionDef);
+        } else {
+            // Fallback: create inline ActionDefinition if shared one not available
+            backActionDef = ctx.createTarget(BackActionDefinition.class);
+            backActionDef.setName(fqName + "::Back::ActionDef");
+            backButton.setActionDefinition(backActionDef);
+        }
         buttonGroup.getButtons().add(backButton);
 
         // Add Create button
@@ -495,9 +515,17 @@ public class AccessFormTransformations {
         createIcon.setIconName("content-save");
         createIcon.setName(form.getName() + "::CreateIcon");
         createButton.setIcon(createIcon);
-        CreateActionDefinition createActionDef = ctx.createTarget(CreateActionDefinition.class);
-        createActionDef.setName(fqName + "::Create");
-        createButton.setActionDefinition(createActionDef);
+        // Reference shared ActionDefinition from TransferObjectForm
+        CreateActionDefinition createActionDef = ctx.equivalentDiscriminated(form,
+            CreateActionDefinition.class, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION, null);
+        if (createActionDef != null) {
+            createButton.setActionDefinition(createActionDef);
+        } else {
+            // Fallback: create inline ActionDefinition if shared one not available
+            createActionDef = ctx.createTarget(CreateActionDefinition.class);
+            createActionDef.setName(fqName + "::Create::ActionDef");
+            createButton.setActionDefinition(createActionDef);
+        }
         buttonGroup.getButtons().add(createButton);
 
         LOG.debug("FormPageActionsButtonGroup: {}", buttonGroup.getName());

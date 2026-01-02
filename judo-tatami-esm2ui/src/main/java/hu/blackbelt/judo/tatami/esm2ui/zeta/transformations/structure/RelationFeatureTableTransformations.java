@@ -439,13 +439,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create OpenCreateFormActionDefinition inline
+        // Reference shared ActionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
-        actionDef.setTargetType(classType);
-        action.setActionDefinition(actionDef);
+        if (tot.getTable() != null) {
+            OpenCreateFormActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                OpenCreateFormActionDefinition.class, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -456,13 +458,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Inline::Create::Row");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create InlineCreateRowActionDefinition inline
+        // Reference shared ActionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        InlineCreateRowActionDefinition actionDef = ctx.createTarget(InlineCreateRowActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Inline::Create::Row");
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
-        actionDef.setTargetType(classType);
-        action.setActionDefinition(actionDef);
+        if (tot.getTable() != null) {
+            InlineCreateRowActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                InlineCreateRowActionDefinition.class, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -475,10 +479,15 @@ public class RelationFeatureTableTransformations {
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
-        // Create ClearActionDefinition inline
-        ClearActionDefinition actionDef = ctx.createTarget(ClearActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Clear");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            ClearActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                ClearActionDefinition.class, TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -489,13 +498,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::View");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create OpenPageActionDefinition inline
+        // Reference shared ActionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::View");
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
-        actionDef.setTargetType(classType);
-        action.setActionDefinition(actionDef);
+        if (tot.getTable() != null) {
+            OpenPageActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                OpenPageActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -508,10 +519,15 @@ public class RelationFeatureTableTransformations {
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
-        // Create RemoveActionDefinition inline
-        RemoveActionDefinition actionDef = ctx.createTarget(RemoveActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Remove");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            RemoveActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                RemoveActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -524,10 +540,15 @@ public class RelationFeatureTableTransformations {
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
-        // Create BulkRemoveActionDefinition inline
-        BulkRemoveActionDefinition actionDef = ctx.createTarget(BulkRemoveActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkRemove");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            BulkRemoveActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                BulkRemoveActionDefinition.class, TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -538,10 +559,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::RowDelete");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create DeleteActionDefinition inline
-        DeleteActionDefinition actionDef = ctx.createTarget(DeleteActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::RowDelete");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            DeleteActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                DeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -552,10 +578,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkDelete");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create BulkDeleteActionDefinition inline
-        BulkDeleteActionDefinition actionDef = ctx.createTarget(BulkDeleteActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkDelete");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            BulkDeleteActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                BulkDeleteActionDefinition.class, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -566,9 +597,15 @@ public class RelationFeatureTableTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        ExportActionDefinition actionDef = ctx.createTarget(ExportActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
-        action.setActionDefinition(actionDef);
+        // Reference shared ActionDefinition from TransferObjectTable
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            ExportActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                ExportActionDefinition.class, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         return action;
     }
@@ -581,14 +618,15 @@ public class RelationFeatureTableTransformations {
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
-        // Create OpenPageActionDefinition inline for add selector
+        // Reference shared ActionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add::Open");
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
-        actionDef.setTargetType(classType);
-
-        action.setActionDefinition(actionDef);
+        if (tot.getTable() != null) {
+            OpenPageActionDefinition actionDef = ctx.equivalentDiscriminated(tot.getTable(),
+                OpenPageActionDefinition.class, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION, null);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         // Set targetPageDefinition on Action to trigger the lazy page creation
         PageDefinition addSelectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
