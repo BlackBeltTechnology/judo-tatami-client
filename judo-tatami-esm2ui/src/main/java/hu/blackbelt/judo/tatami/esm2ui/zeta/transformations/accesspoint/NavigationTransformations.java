@@ -81,8 +81,10 @@ public class NavigationTransformations {
                             // Create Action inline if not found
                             action = ctx.createTarget(Action.class);
                             action.setName(operationForm.getName() + "::OperationFormCallAction");
+                        }
 
-                            // Set actionDefinition
+                        // Set actionDefinition if not already set
+                        if (action.getActionDefinition() == null) {
                             hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = ctx.equivalentDiscriminated(operationForm,
                                 hu.blackbelt.judo.meta.ui.ActionDefinition.class, "OperationFormCallActionDefinition", null);
                             if (actionDef == null) {
@@ -100,14 +102,15 @@ public class NavigationTransformations {
                                 actionDef = inlineDef;
                             }
                             action.setActionDefinition(actionDef);
-
-                            // Set ownerDataElement
-                            if (menuOp.getTargetTransferObjectType() != null) {
-                                hu.blackbelt.judo.meta.ui.data.ClassType ownerType = ctx.equivalent(
-                                    menuOp.getTargetTransferObjectType(), hu.blackbelt.judo.meta.ui.data.ClassType.class);
-                                action.setOwnerDataElement(ownerType);
-                            }
                         }
+
+                        // Set ownerDataElement if not already set
+                        if (action.getOwnerDataElement() == null && menuOp.getTargetTransferObjectType() != null) {
+                            hu.blackbelt.judo.meta.ui.data.ClassType ownerType = ctx.equivalent(
+                                menuOp.getTargetTransferObjectType(), hu.blackbelt.judo.meta.ui.data.ClassType.class);
+                            action.setOwnerDataElement(ownerType);
+                        }
+
                         action.setIsMenuAction(true);
                         target.getActions().add(action);
                     }

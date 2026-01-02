@@ -690,7 +690,8 @@ public class RelationFeatureTableTransformations {
             // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorOpenPageActionDefinition")
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
             if (targetType != null && targetType.getTable() != null) {
-                OpenPageActionDefinition actionDef = ctx.equivalent(targetType.getTable(), TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
+                hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(
+                    targetType.getTable(), TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
                 action.setActionDefinition(actionDef);
             }
 
@@ -723,7 +724,8 @@ public class RelationFeatureTableTransformations {
             // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableSetSelectorOpenPageActionDefinition")
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
             if (targetType != null && targetType.getTable() != null) {
-                OpenPageActionDefinition actionDef = ctx.equivalent(targetType.getTable(), TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
+                hu.blackbelt.judo.meta.ui.OpenSetSelectorActionDefinition actionDef = ctx.equivalent(
+                    targetType.getTable(), TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
                 action.setActionDefinition(actionDef);
             }
 

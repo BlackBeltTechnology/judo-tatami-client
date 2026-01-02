@@ -387,7 +387,6 @@ public class OperationFormTransformations {
         description = "Transform ESM OperationForm to UI Action"
     )
     @Lazy
-    @Greedy
     public TransformFunction<OperationForm, Action> operationFormCallAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -395,6 +394,21 @@ public class OperationFormTransformations {
             Action target = ctx.createTarget(Action.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormCallAction");
+
+            // Set actionDefinition - required field, caller may override with discriminated version
+            String discriminator = actorType != null
+                ? actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationForm"
+                : null;
+            ActionDefinition actionDef = getActionDefinitionForView(source, discriminator, ctx);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            } else {
+                // Fallback: create inline ActionDefinition
+                InputFormCallOperationActionDefinition fallbackDef = ctx.createTarget(InputFormCallOperationActionDefinition.class);
+                fallbackDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
+                target.setActionDefinition(fallbackDef);
+                LOG.debug("OperationFormCallAction: Created fallback ActionDefinition for: {}", EsmVisualElementExtensions.fqName(source));
+            }
 
             // Set targetPageDefinition based on input/output parameters
             if (EsmOperationFormExtensions.hasInputParameter(source)) {

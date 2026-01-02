@@ -495,11 +495,14 @@ public class TransferObjectTableTransformations {
         targetTypes = hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class
     )
     @Lazy
-    @Greedy
     public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition> transferObjectTableAddSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
+            LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: INVOKED for source: {} (class: {})",
+                source.getName(), source.getClass().getName());
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
+            LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: owner={} actorType={}",
+                owner != null ? owner.getName() : "null", actorType != null ? actorType.getName() : "null");
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
             hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class);
@@ -509,7 +512,7 @@ public class TransferObjectTableTransformations {
             // ETL: t.selectorFor = s.eContainer.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
             // For now we leave selectorFor unset as it requires cross-reference to form
 
-            LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: {}", target.getName());
+            LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: CREATED {}", target.getName());
             return target;
         };
     }
@@ -522,7 +525,6 @@ public class TransferObjectTableTransformations {
         targetTypes = OpenSetSelectorActionDefinition.class
     )
     @Lazy
-    @Greedy
     public TransformFunction<TransferObjectTable, OpenSetSelectorActionDefinition> transferObjectTableSetSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
