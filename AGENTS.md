@@ -25,10 +25,14 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 ### Key Rules
 
-1. **Use `equivalent()` and `equivalentDiscriminated()` exactly as ETL does**
-   - When ETL uses `equivalent("RuleName")` → ZETA must use `ctx.equivalent("RuleName")`
-   - When ETL uses `equivalentDiscriminated("RuleName", discriminator)` → ZETA must use `ctx.equivalentDiscriminated("RuleName", discriminator)`
+1. **CRITICAL: Always use rule name with `equivalent()` and `equivalentDiscriminated()` calls**
+   - ✅ CORRECT: `ctx.equivalent(source, RULE_NAME)` - uses specific rule name constant
+   - ✅ CORRECT: `ctx.equivalentDiscriminated(source, RULE_NAME, discriminator)`
+   - ❌ WRONG: `ctx.equivalent(source, TargetType.class)` - picks any matching rule, creates duplicates!
+   - When ETL uses `equivalent("RuleName")` → ZETA must use `ctx.equivalent(source, "RuleName")`
+   - When ETL uses `equivalentDiscriminated("RuleName", discriminator)` → ZETA must use `ctx.equivalentDiscriminated(source, "RuleName", discriminator)`
    - The ZETA framework handles caching automatically - **do NOT implement custom cache mechanisms**
+   - **Never create target objects inline as fallback** when equivalent() returns null - this creates duplicate elements
 
 2. **Use `ctx.createTarget()` instead of factory methods**
    - ✅ CORRECT: `Action action = ctx.createTarget(Action.class);`
@@ -63,6 +67,35 @@ Previous implementations contain workarounds that should be replaced with proper
 - Custom cache mechanisms → Use `ctx.equivalent()` / `ctx.equivalentDiscriminated()`
 - `UiFactory.eINSTANCE.create*()` calls → Use `ctx.createTarget()`
 - `IdExtensions.setId()` calls → Let ZETA handle XMI IDs automatically
+- `ctx.equivalent(source, TargetType.class)` → Use `ctx.equivalent(source, RULE_NAME)` with rule name constant
+- Inline fallback creation (e.g., `if (result == null) { result = ctx.createTarget(...); }`) → Remove fallback, trust the transformation rules
+
+**Example - Using Named equivalent() Calls:**
+```java
+// Rule name constants in Esm2UiConstraintNames.java
+public static final String RELATION_TYPE = "RelationType";
+public static final String ACCESS = "Access";
+
+// ✅ CORRECT: Use rule name constant
+RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
+
+// ✅ CORRECT: Check type and use appropriate rule
+if (source instanceof Access) {
+    return (RelationType) ctx.equivalent(source, ACCESS);
+} else {
+    return (RelationType) ctx.equivalent(source, RELATION_TYPE);
+}
+
+// ❌ WRONG: Using target class picks any matching rule, creates duplicates
+RelationType relationType = ctx.equivalent(source, RelationType.class);
+
+// ❌ WRONG: Inline fallback creation duplicates transformation rule output
+RelationType relationType = ctx.equivalent(source, RelationType.class);
+if (relationType == null) {
+    relationType = ctx.createTarget(RelationType.class);  // NEVER DO THIS!
+    // ...set properties...
+}
+```
 
 ### Implementation Levels (Dependency Order)
 
