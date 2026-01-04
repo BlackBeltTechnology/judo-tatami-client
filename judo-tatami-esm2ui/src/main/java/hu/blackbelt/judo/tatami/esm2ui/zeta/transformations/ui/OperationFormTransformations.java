@@ -590,40 +590,35 @@ public class OperationFormTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         // Check if actionContainer is defined
         if (source.getActionContainer() != null) {
+            PageContainer pageContainer = null;
             if (source.getActionContainer() instanceof TransferObjectForm) {
-                PageContainer pageContainer = ctx.equivalent(source.getActionContainer(), PageContainer.class);
-                if (pageContainer != null) {
-                    ButtonGroup behaviourGroup = getBehaviourActionGroup(pageContainer);
-                    if (behaviourGroup != null) {
-                        behaviourGroup.getButtons().add(target);
-                    }
-                }
+                // Use named lookup for TransferObjectForm
+                pageContainer = ctx.equivalent(source.getActionContainer(), TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
             } else if (source.getActionContainer() instanceof TransferObjectView) {
-                PageContainer pageContainer = ctx.equivalent(source.getActionContainer(), PageContainer.class);
-                if (pageContainer != null) {
-                    ButtonGroup behaviourGroup = getBehaviourActionGroup(pageContainer);
-                    if (behaviourGroup != null) {
-                        behaviourGroup.getButtons().add(target);
-                    }
-                }
+                // Use named lookup for TransferObjectView
+                pageContainer = ctx.equivalent(source.getActionContainer(), TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
             } else if (source.getActionContainer() instanceof TransferObjectTable) {
-                PageContainer pageContainer = ctx.equivalent(source.getActionContainer(), PageContainer.class);
-                if (pageContainer != null) {
-                    ButtonGroup behaviourGroup = getBehaviourActionGroup(pageContainer);
-                    if (behaviourGroup != null) {
-                        behaviourGroup.getButtons().add(target);
-                    }
-                }
+                // Use named lookup for TransferObjectTable
+                pageContainer = ctx.equivalent(source.getActionContainer(), TRANSFER_OBJECT_TABLE_PAGE_CONTAINER);
             } else if (source.getActionContainer() instanceof Group) {
                 Group group = (Group) source.getActionContainer();
                 if (group.isFrame()) {
-                    Flex flex = ctx.equivalent(group, Flex.class);
+                    // For Group, use named lookup for Flex (GROUP rule produces Flex)
+                    Flex flex = ctx.equivalent(group, GROUP);
                     if (flex != null) {
                         ButtonGroup behaviourGroup = getBehaviourActionGroup(flex);
                         if (behaviourGroup != null) {
                             behaviourGroup.getButtons().add(target);
                         }
                     }
+                }
+                return; // Group case handled above
+            }
+
+            if (pageContainer != null) {
+                ButtonGroup behaviourGroup = getBehaviourActionGroup(pageContainer);
+                if (behaviourGroup != null) {
+                    behaviourGroup.getButtons().add(target);
                 }
             }
         } else {
@@ -676,26 +671,25 @@ public class OperationFormTransformations {
     private hu.blackbelt.judo.meta.ui.VisualElement getUiContainer(
             hu.blackbelt.judo.meta.esm.ui.VisualElement source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source instanceof TransferObjectForm || source instanceof TransferObjectTable
-                || source instanceof TransferObjectView || source instanceof Group
-                || source instanceof hu.blackbelt.judo.meta.esm.ui.TabBar) {
-            // Try to get Flex equivalent, with type checking to handle framework quirks
-            try {
-                Object equiv = ctx.equivalent(source, Flex.class);
-                if (equiv instanceof Flex) {
-                    return (Flex) equiv;
-                } else if (equiv != null) {
-                    LOG.debug("Expected Flex but got {} for: {}", equiv.getClass().getSimpleName(), source.getName());
-                }
-            } catch (ClassCastException e) {
-                LOG.debug("ClassCastException getting Flex equivalent for: {}", source.getName());
-            }
-            return null;
+        // Use named lookups based on source type to get the Flex equivalent
+        Flex flex = null;
+        if (source instanceof TransferObjectForm) {
+            flex = ctx.equivalent(source, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT);
+        } else if (source instanceof TransferObjectTable) {
+            flex = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
+        } else if (source instanceof TransferObjectView) {
+            flex = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
+        } else if (source instanceof Group) {
+            flex = ctx.equivalent(source, GROUP);
+        } else if (source instanceof hu.blackbelt.judo.meta.esm.ui.TabBar) {
+            flex = ctx.equivalent(source, TAB_BAR);
         } else if (source instanceof ActionGroup) {
-            return ctx.equivalent(source, ButtonGroup.class);
+            return ctx.equivalent(source, BUTTON_GROUP);
         }
-        LOG.warn("Missing UI container for: {}", source.getName());
-        return null;
+        if (flex == null && !(source instanceof ActionGroup)) {
+            LOG.warn("Missing UI container for: {}", source.getName());
+        }
+        return flex;
     }
 
     private ButtonGroup getBehaviourActionGroup(PageContainer pageContainer) {

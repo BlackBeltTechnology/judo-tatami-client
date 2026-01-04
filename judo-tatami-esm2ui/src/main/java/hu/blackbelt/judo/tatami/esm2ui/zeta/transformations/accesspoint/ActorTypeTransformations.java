@@ -313,8 +313,8 @@ public class ActorTypeTransformations {
 
             target.setName(fqName(source) + "::DashboardPage");
 
-            // Get or create container
-            PageContainer container = ctx.equivalent(source, PageContainer.class);
+            // Get or create container - use named lookup
+            PageContainer container = ctx.equivalent(source, EMPTY_DASHBOARD_PAGE_CONTAINER);
             if (container == null) {
                 // Container transformation hasn't run yet, create it now
                 container = createEmptyDashboardPageContainer(source, actorType, ctx);

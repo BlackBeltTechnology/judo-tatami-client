@@ -88,13 +88,12 @@ public class RelationFeatureTableAddSelectorTransformations {
                 return null;
             }
 
-            // Try to get PageContainer - be careful about type conflicts
-            Object containerObj = ctx.equivalent(tot.getTable(), PageContainer.class);
-            if (!(containerObj instanceof PageContainer)) {
+            // Try to get PageContainer - use named lookup, not class-based
+            PageContainer container = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_PAGE_CONTAINER);
+            if (container == null) {
                 LOG.debug("Skipping RelationFeatureTableAddSelector for {} - no valid PageContainer", source.getName());
                 return null;
             }
-            PageContainer container = (PageContainer) containerObj;
 
             // Now create the target since we have a valid container
             PageDefinition target = ctx.createTarget(PageDefinition.class);
