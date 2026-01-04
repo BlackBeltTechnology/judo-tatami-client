@@ -315,31 +315,63 @@ Differences: 4 missing, 4 extra, 42 value mismatch
 
 ---
 
-## Phase 5: Level 4 - Consumer Rules
+## Phase 5: Level 4 - Consumer Rules ⏳ IN PROGRESS
 
-**Goal**: Verify PageDefinition and VisualElement population.
+**Goal**: Replace class-based lookups with named lookups and verify element population.
 
-### Task 5.1: PageDefinition Action Population
+**Status**: IN PROGRESS - Fixed PageContainer and Flex lookups, more work needed.
 
-**Files**: All PageDefinition-creating transformations
+### Task 5.1: Fix Class-Based PageContainer Lookups ✅
 
-- [ ] Verify PageDefinition.actions correctly populated via `ctx.equivalent(source, "RuleName")`
-- [ ] Verify all expected Actions present
-- [ ] PageDefinition count: 566 (currently 535 - 31 missing)
+**Files Fixed**:
+- `RelationFeatureTableSetSelectorTransformations.java`: `PageContainer.class` → `TRANSFER_OBJECT_TABLE_PAGE_CONTAINER`
+- `RelationFeatureTableAddSelectorTransformations.java`: `PageContainer.class` → `TRANSFER_OBJECT_TABLE_PAGE_CONTAINER`
+- `ActorTypeTransformations.java`: `PageContainer.class` → `EMPTY_DASHBOARD_PAGE_CONTAINER`
+- `OperationFormTransformations.java`: Type-specific PageContainer lookups
 
-### Task 5.2: VisualElement Button ActionDefinitions
+### Task 5.2: Fix Class-Based Flex Lookups ✅
 
-**Files**: All VisualElement-creating transformations
+**Files Fixed**:
+- `OperationFormTransformations.java` `getUiContainer()`: Type-specific Flex lookups
+  - `TransferObjectForm` → `TRANSFER_OBJECT_FORM_VISUAL_ELEMENT`
+  - `TransferObjectView` → `TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT`
+  - `TransferObjectTable` → `TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT`
+  - `Group` → `GROUP`
+  - `TabBar` → `TAB_BAR`
+  - `ActionGroup` → `BUTTON_GROUP`
 
-- [ ] Verify Button.actionDefinition correctly set via `ctx.equivalent(source, "RuleName")`
-- [ ] Verify Icon elements created correctly: 4,557 (currently 4,312 - 245 missing)
+### Task 5.3: Fix Remaining Class-Based Lookups ⏳
 
-### Task 5.3: Level 4 Verification
+**Remaining class-based lookups to fix**:
+- `PageDefinition.class` lookups (8 locations)
+- `BackActionDefinition.class`, `FilterActionDefinition.class` lookups
+- `Icon.class`, `Application.class`, `NavigationController.class`, etc.
 
-- [ ] Run `RackInspectBenchmarkTest`
-- [ ] Verify total element count matches ETL: 23,500 (currently 26,384)
+### Task 5.4: Level 4 Verification
+
+- [ ] Run `Esm2UiExternalModelTest`
+- [ ] PageDefinition count: ETL 566 vs ZETA 525 (41 missing)
+- [ ] Total elements: ETL 23,499 vs ZETA 12,301 (~11,198 missing)
 - [ ] Verify all type counts match
 - [ ] Run full test suite
+
+**Test Results (2026-01-04 after Tasks 5.1-5.2)**:
+```
+ETL output elements:  23,499
+ZETA output elements: 12,301 (unchanged from Phase 4)
+ZETA is 2.18x FASTER than ETL
+
+Differences: 50 total
+- 4 missing: NavigationItems
+- 4 extra: NavigationItems
+- 42 value mismatch: dialogSize, ActionDefinition naming, lookups
+- Pages: 566 vs 525 (41 missing)
+```
+
+**Analysis**: The class-based lookup fixes in Tasks 5.1-5.2 did not change element count. This suggests:
+1. These lookups were working via fallback mechanisms
+2. The ~11,000 missing elements are from other causes
+3. Need deeper investigation into why ZETA produces fewer elements
 
 ---
 
