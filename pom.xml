@@ -65,6 +65,7 @@
         <judo-meta-esm-version>1.2.0.20251215_215725_30b713c5_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
         <judo-meta-ui-version>1.1.0.20251215_013241_01ff7955_feature_JNG_6349_AddZetaValidatiob</judo-meta-ui-version>
         <judo-tatami-core-version>1.1.4.20251214_173626_269243c0_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
+        <judo-tatami-base-version>1.1.6.20260104_163307_490d85f3_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
         
         <!-- Zeta framework version -->
         <judo-zeta-version>1.0.0.20260104_150012_6d24b690_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
@@ -246,6 +247,11 @@
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-core</artifactId>
                 <version>${judo-tatami-core-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-test-utils</artifactId>
+                <version>${judo-tatami-base-version}</version>
             </dependency>
 
             <dependency>
