@@ -25,12 +25,27 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Extension methods for ESM Access elements.
  * Equivalent to operations/esm/accesspoint/access.eol
  */
 @ExtensionMethod(Access.class)
 public class EsmAccessExtensions {
+
+    /**
+     * Local cache for fqName results.
+     */
+    private static final Map<Integer, String> FQNAME_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Clear the fqName cache. Call this at the start of each transformation.
+     */
+    public static void clearCache() {
+        FQNAME_CACHE.clear();
+    }
 
     public EsmAccessExtensions() {
         // Required by Zeta framework
@@ -44,9 +59,17 @@ public class EsmAccessExtensions {
      */
     @Cached
     public static String fqName(Access self) {
-        return EsmNamespaceExtensions.namespaceElementFqName(
+        int key = System.identityHashCode(self);
+        String cached = FQNAME_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        String result = EsmNamespaceExtensions.namespaceElementFqName(
                 (hu.blackbelt.judo.meta.esm.namespace.NamespaceElement) self.eContainer())
                 + "::" + self.getName();
+        FQNAME_CACHE.put(key, result);
+        return result;
     }
 
     /**

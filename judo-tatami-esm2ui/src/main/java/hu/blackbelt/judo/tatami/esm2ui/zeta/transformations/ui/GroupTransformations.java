@@ -326,12 +326,11 @@ public class GroupTransformations {
             return;
         }
 
-        // Handle TransferObjectView parent - add to the view's Flex via viewContainerMap
+        // Handle TransferObjectView parent - add to the view's Flex
         if (source.eContainer() instanceof TransferObjectView) {
             TransferObjectView view = (TransferObjectView) source.eContainer();
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
-            PageContainer pageContainer = viewContainerMap != null ? viewContainerMap.get(view) : null;
+            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
+            PageContainer pageContainer = ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
             if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
                 hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
                 if (firstChild instanceof Flex) {
@@ -400,39 +399,19 @@ public class GroupTransformations {
     }
 
     /**
-     * Gets or creates the Flex for a TransferObjectForm.
-     * First checks formFlexMap, then tries to trigger the TransferObjectFormVisualElement rule.
+     * Gets the Flex for a TransferObjectForm using named ctx.equivalent().
+     * The Flex is the first child of the PageContainer created by TransferObjectFormPageContainer rule.
      */
     private Flex getOrCreateFormFlex(TransferObjectForm form,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // First, check formFlexMap for existing Flex
-        @SuppressWarnings("unchecked")
-        java.util.Map<TransferObjectForm, Flex> formFlexMap = ctx.getAttribute("formFlexMap");
-        if (formFlexMap != null && formFlexMap.containsKey(form)) {
-            return formFlexMap.get(form);
-        }
-
-        // Try to trigger TransferObjectFormVisualElement rule via ctx.equivalent
-        try {
-            Flex flex = ctx.equivalent(form, Flex.class);
-            if (flex != null) {
-                return flex;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not trigger TransferObjectFormVisualElement for form: {}", form.getName());
-        }
-
-        // Fall back to formContainerMap (for Flex created inline by AccessFormTransformations)
-        @SuppressWarnings("unchecked")
-        java.util.Map<Object, PageContainer> formContainerMap = ctx.getAttribute("formContainerMap");
-        PageContainer pageContainer = formContainerMap != null ? formContainerMap.get(form) : null;
+        // Use named equivalent to get the PageContainer created by TransferObjectFormPageContainer rule
+        PageContainer pageContainer = ctx.equivalent(form, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
         if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
             hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
             if (firstChild instanceof Flex) {
                 return (Flex) firstChild;
             }
         }
-
         return null;
     }
 

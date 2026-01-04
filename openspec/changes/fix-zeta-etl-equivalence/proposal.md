@@ -622,13 +622,207 @@ After each phase:
 4. Shared utility methods for common transformation patterns
 5. Clean, minimal code with no legacy workarounds
 
+## Phase 6: Parallel Execution Thread-Safety ❌ BLOCKED
+
+**Status:** BLOCKED - Requires Zeta framework changes
+
+### Problem Statement
+
+After enabling parallel execution in ZETA (4.33x speedup potential), the transformation produces incorrect results:
+- 874 extra Icon elements with null containers
+- ~2,500-2,800 missing elements (Actions, PageDefinitions, etc.)
+- Intermittent NPE: `Cannot invoke "eDirectResource()" because "preparedResult" is null`
+
+### Attempted Fixes (in judo-tatami-client)
+
+| Approach | Result | Details |
+|----------|--------|---------|
+| ConcurrentHashMap for context maps | ✅ Applied | Fixed map corruption, but NOT sufficient |
+| Double-checked locking for map init | ✅ Applied | Fixed init race, but NOT sufficient |
+| `autoAddRootElements=false` + post-process | ❌ Failed | Major regression: 110 vs 23,335 elements |
+| `enableDeferredWrites()` | ❌ Failed | Breaks transformation: `getName()` returns null |
+| Remove orphan Icons in post-process | Partial | Still missing ~2,800 elements |
+
+### Root Cause: EMF Containment Race Conditions
+
+The fundamental issue is that **EMF containment operations are NOT thread-safe**. This is a Zeta framework limitation, not a judo-tatami-client issue.
+
+During parallel execution:
+1. `parent.setIcon(icon)` is called concurrently by multiple threads
+2. EMF's bidirectional reference updates race with each other
+3. Internal EMF state becomes corrupted, causing:
+   - NPE during element iteration
+   - Lost containment: `child.eContainer() == null` when it shouldn't be
+   - Missing elements that were never properly contained
+
+**This is documented in Zeta's parallel-execution.md:**
+> | Direct Resource modification | ❌ No | Avoid in parallel rules |
+
+### Why Client-Side Fixes Don't Work
+
+**`autoAddRootElements=false`:**
+- The transformation has NO explicit `addToResource()` calls
+- ALL elements rely on `autoAddRootElements=true` to be staged
+- Result: Only 110 elements created (those contained by explicitly-added roots)
+
+**`enableDeferredWrites()`:**
+- Defers ALL EMF setter operations until commit phase
+- Transformation logic reads from target model during execution (e.g., `relationType.getName()`)
+- With deferred writes, these reads return null, breaking the transformation
+
+### Required Fix (in judo-zeta framework)
+
+The fix must be implemented in the Zeta framework:
+
+1. **Phase 1.2** (from `fix-parallel-execution-race-conditions` proposal):
+   - Synchronize all EMF containment operations
+   - Wrap `Resource.getContents().add()` and containment setters
+
+2. **Phase 2** (long-term):
+   - Thread-Isolated Architecture
+   - Each worker has isolated local state
+   - All containment operations in single-threaded merge phase
+
+**Current Zeta Status** (from `fix-parallel-execution-race-conditions/tasks.md`):
+```
+- [ ] **1.2 Synchronize EMF Resource operations** ← NOT DONE
+- [x] **1.3.2 Add locking to equivalentDiscriminated()** ← Done (fixes NPE)
+- [ ] **Phase 2: Thread-Isolated Architecture** ← DEFERRED
+```
+
+### Workaround
+
+Until Zeta implements the fix, **disable parallel mode**:
+
+```java
+// In Esm2UiZetaTransformation.java
+TransformationExecutor executor = TransformationExecutor.builder()
+        .parallel(false)  // Sequential mode is thread-safe
+        .build();
+```
+
+### Files Modified (applied but insufficient)
+
+These changes were applied but do NOT fix the EMF containment race condition:
+
+- `TransferObjectFormTransformations.java` - ConcurrentHashMap + double-checked locking
+- `TransferObjectViewTransformations.java` - ConcurrentHashMap + double-checked locking
+- `AccessFormTransformations.java` - ConcurrentHashMap + double-checked locking
+
+### Documentation
+
+See `PARALLEL_EXECUTION_ISSUES.md` for comprehensive analysis and test results.
+
+---
+
+## Phase 7: Replace Context Maps with equivalent() Calls
+
+**Status:** TODO
+
+### Problem Statement
+
+The transformation code uses context attribute maps (`formContainerMap`, `viewContainerMap`, `formFlexMap`) to cache and look up transformed elements. This diverges from ETL semantics and causes thread-safety issues in parallel mode.
+
+### ETL Analysis Findings
+
+**ETL Rule Structure (from transferObjectForm.etl, transferObjectView.etl):**
+
+1. **PageContainer rules are @greedy** (not @lazy):
+   - `TransferObjectFormPageContainer` - transforms TransferObjectForm → PageContainer
+   - `TransferObjectViewPageContainer` - transforms TransferObjectView → PageContainer
+
+2. **Flex (VisualElement) rules are @lazy**:
+   - `TransferObjectFormVisualElement` - transforms TransferObjectForm → Flex
+   - `TransferObjectViewVisualElement` - transforms TransferObjectView → Flex
+
+3. **Consumer rules use named equivalent()**:
+   ```etl
+   // From accessForm.etl (line ~15)
+   t.container = s.target.form.equivalent("TransferObjectFormPageContainer");
+
+   // From accessView.etl (line ~15)
+   t.container = s.target.view.equivalent("TransferObjectViewPageContainer");
+   ```
+
+### The Real Issue: Class-Based vs Rule-Named Lookup
+
+**Current ZETA Consumer Code (IconTransformations.java:154-158):**
+```java
+// WRONG - class-based lookup finds nothing because rule is registered by NAME
+pageContainer = ctx.equivalent(parent, hu.blackbelt.judo.meta.ui.PageContainer.class);
+```
+
+**Correct Pattern (matches ETL):**
+```java
+// CORRECT - rule-named lookup matches the producer rule name
+if (parent instanceof TransferObjectForm) {
+    pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
+} else if (parent instanceof TransferObjectView) {
+    pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
+}
+```
+
+### Why Context Maps Were Added
+
+The context maps were a workaround because:
+1. Consumer used `ctx.equivalent(parent, PageContainer.class)` - class-based
+2. Producer registered as `@TransformRule(name = TRANSFER_OBJECT_FORM_PAGE_CONTAINER)` - named
+3. Class-based lookup couldn't find the named rule → returned null
+4. Map was added to bridge the gap
+
+### The Fix
+
+1. **Remove context maps** from producer rules (no longer needed)
+2. **Change consumer calls** from class-based to rule-named:
+
+| Consumer File | Current (Wrong) | Fixed |
+|---------------|-----------------|-------|
+| IconTransformations.java | `ctx.equivalent(parent, PageContainer.class)` | `ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER)` or `TRANSFER_OBJECT_VIEW_PAGE_CONTAINER` |
+| DataFieldTransformations.java | `viewContainerMap.get(parent)` | `ctx.equivalent(parent, RULE_NAME)` |
+| PlaceholderTransformations.java | `viewContainerMap.get(parent)` | `ctx.equivalent(parent, RULE_NAME)` |
+| TabBarTransformations.java | `viewContainerMap.get(parent)` | `ctx.equivalent(parent, RULE_NAME)` |
+| DividerTransformations.java | `viewContainerMap.get(parent)` | `ctx.equivalent(parent, RULE_NAME)` |
+| GroupTransformations.java | `formFlexMap.get(parent)` | `ctx.equivalent(parent, TRANSFER_OBJECT_FORM_FLEX)` |
+| ButtonGroupTransformations.java | Map lookups | Named `ctx.equivalent()` |
+
+### Context Maps to Remove
+
+| Map | Producer Location | Action |
+|-----|-------------------|--------|
+| `formContainerMap` | TransferObjectFormTransformations.java:119-132 | Remove - rule is @Greedy, equivalent() will find it |
+| `viewContainerMap` | TransferObjectViewTransformations.java:111-124 | Remove - rule is @Greedy, equivalent() will find it |
+| `formContainerMap` | AccessFormTransformations.java:108-121 | Remove |
+| `viewContainerMap` | AccessViewTransformations.java:112-117 | Remove |
+| `formFlexMap` | TransferObjectFormTransformations.java:384-397 | Remove - Flex rule is @Lazy, equivalent() will find it |
+| `formFlexMap` | AccessFormTransformations.java:454-471 | Remove |
+
+### Benefits
+
+1. **Thread-safe**: `ctx.equivalent()` uses internal locking - no race conditions
+2. **Matches ETL semantics**: Same pattern as original ETL transformation
+3. **Automatic caching**: Framework handles caching, no manual map management
+4. **Simpler code**: Remove map initialization, null checks, and double-checked locking
+
+### Implementation Steps
+
+For each context map:
+1. ~~Identify the corresponding ETL rule~~ ✓ Done - rules are @Greedy PageContainer and @Lazy Flex
+2. ~~Create matching @Lazy rule in ZETA~~ ✓ Already exists
+3. Remove `map.put(source, target)` from producer rules
+4. Replace consumer `map.get(source)` with `ctx.equivalent(source, RULE_NAME)` using correct rule name based on source type
+5. Remove map initialization code
+6. Run tests to verify equivalent output
+
+---
+
 ## Known Zeta Framework Issues to Report
 
 When Zeta features don't work as expected, document here:
 
 | Issue | Description | Status |
 |-------|-------------|--------|
-| (none currently) | | |
+| equivalentDiscriminated() locking | Missing locking in equivalentDiscriminated() caused duplicate elements in parallel mode | ✅ Fixed in Zeta snapshot |
+| EMF containment race conditions | EMF containment operations (`setIcon()`, `list.add()`) are not thread-safe, causing lost containment and missing elements in parallel mode | ❌ OPEN - Requires Zeta Phase 1.2 or Phase 2 |
 
 ## References
 

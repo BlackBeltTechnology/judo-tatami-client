@@ -26,12 +26,28 @@ import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 import org.eclipse.emf.ecore.EObject;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Extension methods for ESM namespace elements.
  * Equivalent to operations/esm/namespace/namespaceElement.eol
  */
 @ExtensionMethod(NamespaceElement.class)
 public class EsmNamespaceExtensions {
+
+    /**
+     * Local cache for namespaceElementFqName results.
+     * Uses identity-based key to avoid issues with overridden equals/hashCode.
+     */
+    private static final Map<Integer, String> FQNAME_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Clear the fqName cache. Call this at the start of each transformation.
+     */
+    public static void clearCache() {
+        FQNAME_CACHE.clear();
+    }
 
     public EsmNamespaceExtensions() {
         // Required by Zeta framework
@@ -46,14 +62,22 @@ public class EsmNamespaceExtensions {
      */
     @Cached
     public static String namespaceElementFqName(NamespaceElement self) {
+        int key = System.identityHashCode(self);
+        String cached = FQNAME_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
         StringBuilder fqName = new StringBuilder(self.getName());
         EObject container = self.eContainer();
-        
+
         while (container instanceof Package) {
             fqName.insert(0, ((Package) container).getName() + "::");
             container = container.eContainer();
         }
-        
-        return fqName.toString();
+
+        String result = fqName.toString();
+        FQNAME_CACHE.put(key, result);
+        return result;
     }
 }

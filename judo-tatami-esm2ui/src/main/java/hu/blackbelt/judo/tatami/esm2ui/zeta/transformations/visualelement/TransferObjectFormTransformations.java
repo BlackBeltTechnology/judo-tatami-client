@@ -116,14 +116,7 @@ public class TransferObjectFormTransformations {
                 target.getActionButtonGroups().add(buttonGroup);
             }
 
-            // Add to formContainerMap so other rules can find it
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> formContainerMap = ctx.getAttribute("formContainerMap");
-            if (formContainerMap == null) {
-                formContainerMap = new java.util.HashMap<>();
-                ctx.setAttribute("formContainerMap", formContainerMap);
-            }
-            formContainerMap.put(source, target);
+            // Note: No need for formContainerMap - consumers use ctx.equivalent(source, TRANSFER_OBJECT_FORM_PAGE_CONTAINER)
 
             LOG.debug("TransferObjectFormPageContainer: {}", target.getName());
             return target;
@@ -355,34 +348,15 @@ public class TransferObjectFormTransformations {
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, Flex> transferObjectFormVisualElement() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
+            // Note: @Lazy rules are cached by the framework - no need for manual caching
+            // Consumers use ctx.equivalent(source, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT)
 
-            // Check if we already have a Flex for this form in formContainerMap
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> formContainerMap = ctx.getAttribute("formContainerMap");
-            if (formContainerMap != null && formContainerMap.containsKey(source)) {
-                PageContainer pc = formContainerMap.get(source);
-                if (!pc.getChildren().isEmpty() && pc.getChildren().get(0) instanceof Flex) {
-                    return (Flex) pc.getChildren().get(0);
-                }
-            }
-
-            // Create the Flex
             Flex target = ctx.createTarget(Flex.class);
 
             target.setName(source.getName());
             target.setLabel(null); // we don't need labels for root visual elements
             target.setCol(12.0);
             target.setRow(12.0);
-
-            // Store in formFlexMap for lookup
-            @SuppressWarnings("unchecked")
-            java.util.Map<TransferObjectForm, Flex> formFlexMap = ctx.getAttribute("formFlexMap");
-            if (formFlexMap == null) {
-                formFlexMap = new java.util.HashMap<>();
-                ctx.setAttribute("formFlexMap", formFlexMap);
-            }
-            formFlexMap.put(source, target);
 
             LOG.debug("TransferObjectFormVisualElement: {}", target.getName());
             return target;

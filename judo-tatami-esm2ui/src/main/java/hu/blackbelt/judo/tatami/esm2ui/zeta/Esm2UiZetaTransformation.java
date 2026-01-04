@@ -55,6 +55,7 @@ import hu.blackbelt.judo.zeta.common.ExtensionMethodRegistry;
 import hu.blackbelt.judo.zeta.common.ModelProvider;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationExecutor;
+import hu.blackbelt.judo.zeta.transformation.core.TransformationMetrics;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationRegistry;
 import org.eclipse.emf.common.util.ECollections;
 import org.slf4j.Logger;
@@ -218,6 +219,7 @@ public class Esm2UiZetaTransformation {
      * @param uiUtils    utility class for UI operations
      * @param applicationType the application type
      * @param applicationColumns number of columns in the application layout
+     * @param parallel   whether to execute transformation rules in parallel
      */
     public void executeForActorType(
             EsmModel esmModel,
@@ -226,7 +228,8 @@ public class Esm2UiZetaTransformation {
             EsmUtils esmUtils,
             UiUtils uiUtils,
             String applicationType,
-            Integer applicationColumns) {
+            Integer applicationColumns,
+            boolean parallel) {
 
         log.debug("Executing Zeta transformation for actor type: {}", actorType.getName());
 
@@ -259,14 +262,16 @@ public class Esm2UiZetaTransformation {
         ctx.setPreferredSourceAlias("esm");
 
         // Register target packages so ZETA knows where to create target elements
-        // Second parameter (true) adds elements to resource automatically
-        ctx.registerTargetPackage(UiPackage.eINSTANCE, true);
-        ctx.registerTargetPackage(hu.blackbelt.judo.meta.ui.data.DataPackage.eINSTANCE, true);
+        // Second parameter (false) - don't add elements to resource automatically
+        // Only the Application root element should be explicitly added via ctx.addToResource()
+        ctx.registerTargetPackage(UiPackage.eINSTANCE, false);
+        ctx.registerTargetPackage(hu.blackbelt.judo.meta.ui.data.DataPackage.eINSTANCE, false);
 
-        // Enable automatic addition of root elements to target resource
-        // This restores legacy behavior where createTarget() adds elements to the resource.
-        // Elements become properly contained when added to containment references.
-        ctx.setAutoAddRootElements(true);
+        // Disable automatic addition of root elements to target resource
+        // ETL semantics: elements are only in Resource.getContents() if they're true root elements.
+        // With autoAddRootElements=false, createTarget() doesn't add elements to the resource.
+        // Only the Application (the true root) should be added explicitly via ctx.addToResource().
+        ctx.setAutoAddRootElements(false);
 
         // Enable ETL compatibility mode for activity-based processing
         // This enables @ActivityBased rules to only process activated elements
@@ -287,39 +292,128 @@ public class Esm2UiZetaTransformation {
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
-                .parallel(false)  // Sequential for now to ensure correctness
+                .parallel(parallel)
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
 
         // Get all source elements from the ESM model
+        long modelIterStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         java.util.Collection<org.eclipse.emf.ecore.EObject> sourceElements =
             modelProvider.getAllContents(esmModel.getResourceSet(), org.eclipse.emf.ecore.EObject.class);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addModelIterationNanos(System.nanoTime() - modelIterStart);
+        }
+
+        // Start timing the transformation
+        TransformationMetrics.startTransformation();
 
         executor.transform(sourceElements);
 
+
         // Fix missing ClassTypes in dataElements - some ClassTypes may be created before their Application exists
+        long postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         fixMissingClassTypesInDataElements(actorType, ctx);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Add inherited elements (equivalent to ETL post block calling addMissedInheritedElements)
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         addMissedInheritedElements(actorType, ctx);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Fix CallOperationActionDefinition.operation references to point to cloned OperationTypes
         // This must run AFTER addMissedInheritedElements because that's when cloned OperationTypes are created
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         fixCallOperationActionDefinitions(actorType, ctx, uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Post-processing
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         postExecution(uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Fix targetPageDefinition references after postExecution to ensure all pages are available
         // This must run AFTER postExecution because that's when all pages are finalized
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         fixTargetPageDefinitions(actorType, ctx, uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Apply all pending XMI IDs to ensure elements added through containment have proper IDs
         // This must be called after all transformations complete to catch elements that were
         // created via ctx.createTarget() but added to the model through containment references
+        long stagingStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         ctx.applyAllPendingXmiIds();
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addStagingCommitNanos(System.nanoTime() - stagingStart);
+        }
+
+        // Clean up orphaned root elements from Resource.getContents()
+        // With autoAddRootElements=true, all elements created via createTarget() are added to
+        // the resource. When they're added to containment references, EMF should automatically
+        // remove them from Resource.getContents(), but this doesn't always happen correctly.
+        // This step explicitly removes elements that have a container (i.e., are properly contained).
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        cleanupOrphanedRootElements(uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
+        // End timing the transformation
+        TransformationMetrics.endTransformation();
 
         log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
+    }
+
+    /**
+     * Clean up orphaned root elements from the target model's resource.
+     * With autoAddRootElements=true, createTarget() adds all elements to Resource.getContents().
+     * EMF should remove them when they're added to containment references, but this doesn't
+     * always work correctly. This method explicitly removes elements that have a container.
+     */
+    private void cleanupOrphanedRootElements(UiModel uiModel) {
+        org.eclipse.emf.ecore.resource.Resource resource = uiModel.getResource();
+        if (resource == null) {
+            log.warn("cleanupOrphanedRootElements: No resource found in UiModel");
+            return;
+        }
+
+        int beforeCount = resource.getContents().size();
+
+        // Collect elements that have a container (i.e., are properly contained)
+        java.util.List<org.eclipse.emf.ecore.EObject> toRemove = new java.util.ArrayList<>();
+        for (org.eclipse.emf.ecore.EObject element : resource.getContents()) {
+            if (element.eContainer() != null) {
+                toRemove.add(element);
+            }
+        }
+
+        // Remove elements that have a container
+        resource.getContents().removeAll(toRemove);
+
+        // Also remove non-Application elements that shouldn't be root elements
+        // Only Application should be a root element in the UI model
+        java.util.List<org.eclipse.emf.ecore.EObject> nonAppRoots = new java.util.ArrayList<>();
+        for (org.eclipse.emf.ecore.EObject element : resource.getContents()) {
+            if (!(element instanceof Application)) {
+                nonAppRoots.add(element);
+            }
+        }
+        resource.getContents().removeAll(nonAppRoots);
+
+        int afterCount = resource.getContents().size();
+        if (toRemove.size() > 0 || nonAppRoots.size() > 0) {
+            log.debug("cleanupOrphanedRootElements: removed {} contained elements, {} non-Application roots (before={}, after={})",
+                    toRemove.size(), nonAppRoots.size(), beforeCount, afterCount);
+        }
     }
 
     /**
@@ -1159,7 +1253,8 @@ public class Esm2UiZetaTransformation {
     }
 
     /**
-     * Execute the full transformation for all actor types.
+     * Execute the transformation with sequential (non-parallel) execution.
+     * This is the default for backward compatibility.
      *
      * @param esmModel the source ESM model
      * @param uiModel  the target UI model
@@ -1171,6 +1266,28 @@ public class Esm2UiZetaTransformation {
             UiModel uiModel,
             String applicationType,
             Integer applicationColumns) {
+        execute(esmModel, uiModel, applicationType, applicationColumns, false);
+    }
+
+    /**
+     * Execute the transformation with configurable parallel execution.
+     *
+     * @param esmModel   the source ESM model
+     * @param uiModel    the target UI model
+     * @param applicationType the application type
+     * @param applicationColumns number of columns in the application layout
+     * @param parallel   whether to execute transformation rules in parallel
+     */
+    public void execute(
+            EsmModel esmModel,
+            UiModel uiModel,
+            String applicationType,
+            Integer applicationColumns,
+            boolean parallel) {
+
+        // Clear extension method caches at the start of each transformation
+        // to ensure fresh state and avoid stale cached values
+        clearExtensionCaches();
 
         EsmUtils esmUtils = new EsmUtils();
         UiUtils uiUtils = new UiUtils();
@@ -1180,6 +1297,8 @@ public class Esm2UiZetaTransformation {
                 .uri(esmModel.getUri())
                 .build();
 
+        log.info("Executing Zeta transformation (parallel={})", parallel);
+
         for (ActorType actorType : esmResource.getStreamOfEsmAccesspointActorType().collect(Collectors.toList())) {
             executeForActorType(
                     esmModel,
@@ -1188,8 +1307,21 @@ public class Esm2UiZetaTransformation {
                     esmUtils,
                     uiUtils,
                     applicationType,
-                    applicationColumns
+                    applicationColumns,
+                    parallel
             );
         }
+    }
+
+    /**
+     * Clear all extension method caches.
+     * This should be called at the start of each transformation to ensure
+     * fresh state and avoid stale cached values between runs.
+     */
+    private void clearExtensionCaches() {
+        EsmVisualElementExtensions.clearCache();
+        EsmNamespaceExtensions.clearCache();
+        EsmAccessExtensions.clearCache();
+        EsmRelationFeatureExtensions.clearCache();
     }
 }

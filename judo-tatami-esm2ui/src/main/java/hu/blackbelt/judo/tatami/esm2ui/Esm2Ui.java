@@ -220,7 +220,8 @@ public class Esm2Ui {
                 parameter.esmModel,
                 parameter.uiModel,
                 parameter.applicationType,
-                parameter.applicationColumns
+                parameter.applicationColumns,
+                parameter.parallel
         );
         // Note: post-processing is handled inside Esm2UiZetaTransformation
     }

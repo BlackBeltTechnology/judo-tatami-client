@@ -100,21 +100,12 @@ public class AccessViewTransformations {
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessViewPageDefinition";
             target.setName(EsmAccessExtensions.fqName(source) + "::AccessViewPage");
 
-            // Set container from view - always create inline to avoid ctx.equivalent type conflicts
-            // ctx.equivalent(view, PageContainer.class) may return RefreshActionDefinition etc.
-            // Store the mapping in context for TabularReferenceFieldTableTransformations to use
+            // Set container from view - ETL: t.container = s.target.view.equivalent("TransferObjectViewPageContainer")
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
-            PageContainer container = createPageContainer(targetType, actorType, ctx);
+            PageContainer container = ctx.equivalent(targetType.getView(), TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
             target.setContainer(container);
 
-            // Store view -> PageContainer mapping in context for child transformations
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
-            if (viewContainerMap == null) {
-                viewContainerMap = new java.util.HashMap<>();
-                ctx.setAttribute("viewContainerMap", viewContainerMap);
-            }
-            viewContainerMap.put(targetType.getView(), container);
+            // Note: No need for viewContainerMap - use ctx.equivalent() to get the PageContainer
 
             // Set data element - use named equivalent for Access
             RelationType dataElement = (RelationType) ctx.equivalent(source, ACCESS);
@@ -550,81 +541,8 @@ public class AccessViewTransformations {
         return actionDef;
     }
 
-    private PageContainer createPageContainer(TransferObjectType targetType, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        hu.blackbelt.judo.meta.esm.ui.TransferObjectView view = targetType.getView();
-
-        PageContainer container = ctx.createTarget(PageContainer.class);
-
-        container.setName(targetType.getName() + "::View");
-        // Only set label if titleFrom is not ATTRIBUTE (when using attribute for title, label should be null)
-        if (view.getTitleFrom() != hu.blackbelt.judo.meta.esm.ui.TitleFrom.ATTRIBUTE) {
-            container.setLabel(view.getLabel() != null ? view.getLabel() : view.getName());
-        }
-        container.setType(PageContainerType.VIEW);
-
-        // Set titleFrom if defined
-        if (view.getTitleFrom() != null) {
-            container.setTitleFrom(asUiTitleFrom(view.getTitleFrom()));
-        }
-
-        // Set titleAttribute if defined
-        if (view.getTitleAttribute() != null) {
-            hu.blackbelt.judo.meta.ui.data.AttributeType titleAttr = ctx.equivalent(view.getTitleAttribute(), hu.blackbelt.judo.meta.ui.data.AttributeType.class);
-            if (titleAttr != null) {
-                container.setTitleAttribute(titleAttr);
-            }
-        }
-
-        // Copy annotations from ESM view to UI container
-        for (hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation : view.getAppliedAnnotations()) {
-            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = getOrCreateAnnotation(esmAnnotation, actorType, ctx);
-            container.getAnnotations().add(uiAnnotation);
-        }
-
-        // Set additionalMaskAttributes
-        for (hu.blackbelt.judo.meta.esm.structure.DataFeature feature : view.getAdditionalMaskFeatures()) {
-            hu.blackbelt.judo.meta.ui.data.AttributeType attrType = ctx.equivalent(feature, hu.blackbelt.judo.meta.ui.data.AttributeType.class);
-            if (attrType != null) {
-                container.getAdditionalMaskAttributes().add(attrType);
-            }
-        }
-
-        // Set data element
-        ClassType classType = ctx.equivalent(targetType, ClassType.class);
-        container.setDataElement(classType);
-
-        // Set generate visual properties hook if defined
-        if (view.isGenerateVisualPropertiesHook()) {
-            container.setGenerateVisualPropertiesHook(true);
-        }
-
-        // Add Flex child - the visual element that contains the view components
-        Flex flex = createViewFlex(view, actorType, ctx);
-        container.getChildren().add(flex);
-
-        // Add to application
-        Application application = ctx.equivalent(actorType, Application.class);
-        if (application != null) {
-            application.getPageContainers().add(container);
-        }
-
-        LOG.debug("PageContainer for view: {}", container.getName());
-        return container;
-    }
-
-    private Flex createViewFlex(hu.blackbelt.judo.meta.esm.ui.TransferObjectView source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Flex flex = ctx.createTarget(Flex.class);
-
-        flex.setName(source.getName());
-        flex.setLabel(null); // we don't need labels for root visual elements
-        flex.setCol(12.0);
-        flex.setRow(12.0);
-
-        LOG.debug("TransferObjectViewVisualElement (Flex): {}", flex.getName());
-        return flex;
-    }
+    // Note: createPageContainer() removed - use ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER) instead
+    // Note: createViewFlex() removed - use ctx.equivalent(view, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT) instead
 
     // ==================== Operation Form Call Action ====================
 

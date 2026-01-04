@@ -165,6 +165,10 @@ public class ActorTypeTransformations {
             // Note: Annotations are added to availableAnnotations by AnnotationTransformations.annotation()
             // which runs as a greedy rule for all ESM annotations. We don't add them here to avoid duplicates.
 
+            // Explicitly add Application to the Resource - this is the only true root element
+            // With autoAddRootElements=false, we must add root elements explicitly
+            ctx.addToResource(target);
+
             return target;
         };
     }

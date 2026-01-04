@@ -383,6 +383,211 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 
 ---
 
+## Phase 6: Parallel Execution Thread-Safety ❌ BLOCKED
+
+**Status**: BLOCKED - Requires Zeta framework changes (see `fix-parallel-execution-race-conditions` proposal in judo-zeta)
+
+**Performance Potential**: 4.33x speedup (8,730ms sequential → 2,015ms parallel)
+
+### Task 6.1: Fix TransferObjectFormTransformations Thread-Safety ✅ DONE (insufficient)
+
+**File**: `TransferObjectFormTransformations.java`
+
+- [x] Changed `HashMap` to `ConcurrentHashMap` for `formContainerMap`
+- [x] Changed `HashMap` to `ConcurrentHashMap` for `formFlexMap`
+- [x] Added double-checked locking for map initialization
+
+**Result**: Applied but does NOT fix parallel execution issues
+
+### Task 6.2: Fix TransferObjectViewTransformations Thread-Safety ✅ DONE (insufficient)
+
+**File**: `TransferObjectViewTransformations.java`
+
+- [x] Changed `HashMap` to `ConcurrentHashMap` for `viewContainerMap`
+- [x] Added double-checked locking for map initialization
+
+**Result**: Applied but does NOT fix parallel execution issues
+
+### Task 6.3: Fix AccessFormTransformations Thread-Safety ✅ DONE (insufficient)
+
+**File**: `AccessFormTransformations.java`
+
+- [x] Changed `HashMap` to `ConcurrentHashMap` for `formContainerMap`
+- [x] Added double-checked locking for map initialization
+
+**Result**: Applied but does NOT fix parallel execution issues
+
+### Task 6.4: Alternative Approaches Tested ❌ ALL FAILED
+
+| Approach | Result |
+|----------|--------|
+| `autoAddRootElements=false` + post-process root addition | Major regression: 110 vs 23,335 elements |
+| `enableDeferredWrites()` | Breaks transformation: property reads return null |
+| Remove orphan Icons in post-process | Partial: still missing ~2,800 elements |
+
+### Task 6.5: Root Cause Identified
+
+**Root Cause**: EMF containment operations are NOT thread-safe
+
+The issue is in the Zeta framework, NOT judo-tatami-client:
+- `parent.setIcon(icon)` races with other threads
+- EMF's bidirectional reference updates corrupt internal state
+- Results in: NPE, lost containment, missing elements
+
+**Required Zeta Fix** (from `fix-parallel-execution-race-conditions` proposal):
+- Phase 1.2: Synchronize EMF containment operations
+- Phase 2: Thread-Isolated Architecture
+
+### Task 6.6: Workaround Applied
+
+Until Zeta implements the fix, parallel mode is disabled:
+
+```java
+// Esm2UiZetaTransformation.java
+TransformationExecutor executor = TransformationExecutor.builder()
+        .parallel(false)  // Disabled until Zeta fixes EMF containment race
+        .build();
+```
+
+### Task 6.7: Documentation
+
+- [x] Created `PARALLEL_EXECUTION_ISSUES.md` with comprehensive analysis
+- [x] Updated proposal.md with Phase 6 blocked status
+- [x] Documented all attempted fixes and their results
+
+---
+
+## Phase 7: Replace Context Maps with equivalent() Calls ✅ COMPLETE
+
+**Status**: COMPLETE
+
+**Goal**: Remove manual context attribute maps and use `ctx.equivalent()` instead, matching ETL semantics and enabling thread-safe parallel execution.
+
+### ETL Analysis Findings
+
+**Key Discovery**: The issue is **class-based vs rule-named lookup**, not missing rules.
+
+1. **PageContainer rules are @Greedy** (not @Lazy):
+   - `TransferObjectFormPageContainer` - rule exists in ZETA
+   - `TransferObjectViewPageContainer` - rule exists in ZETA
+
+2. **Flex (VisualElement) rules are @Lazy**:
+   - `TransferObjectFormVisualElement` - rule exists in ZETA
+   - `TransferObjectViewVisualElement` - rule exists in ZETA
+
+3. **The Real Bug**: Consumer code uses class-based lookup:
+   ```java
+   // WRONG - class-based lookup doesn't find named rules
+   ctx.equivalent(parent, PageContainer.class)
+
+   // CORRECT - rule-named lookup
+   ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER)
+   ```
+
+### Task 7.1: Remove formContainerMap from TransferObjectFormTransformations ✅
+
+**File**: `TransferObjectFormTransformations.java`
+
+- [x] Check ETL rule: `TransferObjectFormPageContainer` (✓ @greedy, confirmed)
+- [x] ZETA rule exists: `transferObjectFormPageContainer()` (✓ @Greedy)
+- [x] Remove lines 119-132 (formContainerMap initialization and put)
+- [x] Note: Consumers must use `ctx.equivalent(form, TRANSFER_OBJECT_FORM_PAGE_CONTAINER)`
+- [x] Run tests to verify
+
+### Task 7.2: Remove formContainerMap from AccessFormTransformations ✅
+
+**File**: `AccessFormTransformations.java`
+
+- [x] Check ETL rule: `AccessFormPageDefinition` uses `s.target.form.equivalent("TransferObjectFormPageContainer")`
+- [x] Note: This file should NOT have its own PageContainer rule - it should call TransferObjectFormPageContainer
+- [x] Remove lines 108-121 (formContainerMap initialization and put)
+- [x] Use `ctx.equivalent(source.getTarget().getForm(), TRANSFER_OBJECT_FORM_PAGE_CONTAINER)`
+- [x] Run tests to verify
+
+### Task 7.3: Remove viewContainerMap from TransferObjectViewTransformations ✅
+
+**File**: `TransferObjectViewTransformations.java`
+
+- [x] Check ETL rule: `TransferObjectViewPageContainer` (✓ @greedy, confirmed)
+- [x] ZETA rule exists: `transferObjectViewPageContainer()` (✓ @Greedy)
+- [x] Remove lines 111-124 (viewContainerMap initialization and put)
+- [x] Note: Consumers must use `ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER)`
+- [x] Run tests to verify
+
+### Task 7.4: Remove viewContainerMap from AccessViewTransformations ✅
+
+**File**: `AccessViewTransformations.java`
+
+- [x] Check ETL rule: `AccessViewPageDefinition` uses `s.target.view.equivalent("TransferObjectViewPageContainer")`
+- [x] Note: This file should NOT have its own PageContainer rule - it should call TransferObjectViewPageContainer
+- [x] Remove lines 112-117 (viewContainerMap initialization and put)
+- [x] Use `ctx.equivalent(source.getTarget().getView(), TRANSFER_OBJECT_VIEW_PAGE_CONTAINER)`
+- [x] Run tests to verify
+
+### Task 7.5: Remove formFlexMap from TransferObjectFormTransformations ✅
+
+**File**: `TransferObjectFormTransformations.java`
+
+- [x] Check ETL rule: `TransferObjectFormVisualElement` (✓ @lazy, confirmed)
+- [x] ZETA rule exists: `transferObjectFormVisualElement()` (✓ @Lazy)
+- [x] Remove lines 384-397 (formFlexMap initialization and put)
+- [x] Note: Consumers must use `ctx.equivalent(form, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT)`
+- [x] Run tests to verify
+
+### Task 7.6: Remove formFlexMap from AccessFormTransformations ✅
+
+**File**: `AccessFormTransformations.java`
+
+- [x] Check ETL rule: @lazy rules call `s.equivalent("TransferObjectFormVisualElement")`
+- [x] Note: This file should NOT have its own Flex rule - it should call TransferObjectFormVisualElement
+- [x] Remove lines 454-471 (formFlexMap initialization and put)
+- [x] Use `ctx.equivalent(source.getTarget().getForm(), TRANSFER_OBJECT_FORM_VISUAL_ELEMENT)`
+- [x] Run tests to verify
+
+### Task 7.7: Update All Consumer Files - Fix Class-Based Lookups ✅
+
+**Critical Fix**: Replace class-based lookups with rule-named lookups.
+
+**Pattern to fix in each file:**
+```java
+// BEFORE (broken):
+pageContainer = viewContainerMap.get(parent);
+if (pageContainer == null) {
+    pageContainer = ctx.equivalent(parent, PageContainer.class);  // WRONG!
+}
+
+// AFTER (correct):
+if (parent instanceof TransferObjectForm) {
+    pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
+} else if (parent instanceof TransferObjectView) {
+    pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
+}
+```
+
+Files that read from context maps need to be updated to use `ctx.equivalent()`:
+
+- [x] PlaceholderTransformations.java - viewContainerMap.get()
+- [x] DataFieldTransformations.java - viewContainerMap.get()
+- [x] IconTransformations.java - viewContainerMap.get()
+- [x] TabBarTransformations.java - viewContainerMap.get()
+- [x] TextFieldTransformations.java - viewContainerMap.get()
+- [x] DividerTransformations.java - viewContainerMap.get()
+- [x] GroupTransformations.java - viewContainerMap.get(), formContainerMap.get(), formFlexMap.get()
+- [x] ButtonGroupTransformations.java - viewContainerMap.get(), formContainerMap.get()
+- [x] TabularReferenceFieldButtonTransformations.java - viewContainerMap.get()
+- [x] OperationFormTransformations.java - viewContainerMap.get()
+
+### Task 7.8: Phase 7 Verification ✅
+
+- [x] Run `RackInspectBenchmarkTest` in sequential mode
+- [x] Verify element counts match ETL baseline (root elements: expected=1, actual=1)
+- [x] Fixed autoAddRootElements regression by setting `autoAddRootElements=false` and explicit `addToResource()` for Application only
+- [x] Added `cleanupOrphanedRootElements()` method to ensure only Application is a root element
+- [ ] Run parallel mode test - pending (Phase 6 blocked on Zeta framework changes)
+- [x] Verify no context attribute maps remain (grep for `getAttribute.*Map`)
+
+---
+
 ## Completion Checklist
 
 - [x] Phase 0 complete: Resource alias set to "esm", XMI IDs use `(esm/...)` pattern
@@ -391,10 +596,27 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 - [ ] Level 2 complete: InlineCreateRowActionDefinition = 76
 - [ ] Level 3 complete: Action count = 5,043, Button count = 3,271
 - [ ] Level 4 complete: Total elements = 23,500
+- [x] Phase 6: Thread-safety improvements applied (ConcurrentHashMap, double-checked locking)
+- [ ] ~~Phase 6 complete: Parallel execution produces identical results to sequential~~ **BLOCKED** - Requires Zeta framework changes
+- [x] Phase 7 complete: All context maps replaced with equivalent() calls
 - [ ] Shared utilities created
 - [ ] Legacy workarounds removed
 - [ ] Full test suite passes with Zeta mode
 - [ ] No null equivalent errors in logs
+
+### Phase 6 Blocked Status
+
+Phase 6 (parallel execution) is blocked pending Zeta framework changes:
+
+1. **Phase 7 completed**: ✅ All context maps replaced with `ctx.equivalent()` calls
+   - Custom caching eliminated - `ctx.equivalent()` uses internal locking for thread-safety
+
+2. **Still blocked**: Zeta framework changes required
+   - **Issue**: EMF containment operations are not thread-safe
+   - **Location**: judo-zeta `fix-parallel-execution-race-conditions` proposal
+   - **Required**: Phase 1.2 (synchronize containment) or Phase 2 (thread-isolated architecture)
+
+**Current Workaround**: Parallel mode disabled (`parallel=false`) until Zeta framework fixes EMF containment race conditions
 
 ---
 

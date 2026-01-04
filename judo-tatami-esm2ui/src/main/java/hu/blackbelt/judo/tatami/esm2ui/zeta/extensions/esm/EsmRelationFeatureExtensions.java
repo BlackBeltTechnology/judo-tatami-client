@@ -29,12 +29,27 @@ import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Extension methods for ESM RelationFeature elements.
  * Equivalent to operations/esm/structure/relationFeature.eol
  */
 @ExtensionMethod(RelationFeature.class)
 public class EsmRelationFeatureExtensions {
+
+    /**
+     * Local cache for fqName results.
+     */
+    private static final Map<Integer, String> FQNAME_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Clear the fqName cache. Call this at the start of each transformation.
+     */
+    public static void clearCache() {
+        FQNAME_CACHE.clear();
+    }
 
     public EsmRelationFeatureExtensions() {
         // Required by Zeta framework
@@ -74,9 +89,17 @@ public class EsmRelationFeatureExtensions {
      */
     @Cached
     public static String fqName(RelationFeature self) {
-        return EsmNamespaceExtensions.namespaceElementFqName(
-                (hu.blackbelt.judo.meta.esm.namespace.NamespaceElement) self.eContainer()) 
+        int key = System.identityHashCode(self);
+        String cached = FQNAME_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        String result = EsmNamespaceExtensions.namespaceElementFqName(
+                (hu.blackbelt.judo.meta.esm.namespace.NamespaceElement) self.eContainer())
                 + "::" + self.getName();
+        FQNAME_CACHE.put(key, result);
+        return result;
     }
 
     /**

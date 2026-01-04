@@ -635,23 +635,20 @@ public class OperationFormTransformations {
                 if (buttonGroup != null) {
                     buttonGroup.getButtons().add(target);
                 }
-            } else if (source.eContainer() instanceof TransferObjectView ||
-                       source.eContainer() instanceof TransferObjectForm) {
-                // Add to the Flex child of PageContainer for views/forms
-                @SuppressWarnings("unchecked")
-                java.util.Map<Object, hu.blackbelt.judo.meta.ui.PageContainer> viewContainerMap =
-                    ctx.getAttribute("viewContainerMap");
-                hu.blackbelt.judo.meta.ui.PageContainer pageContainer = null;
-                if (viewContainerMap != null) {
-                    pageContainer = viewContainerMap.get(source.eContainer());
-                }
-                if (pageContainer == null) {
-                    try {
-                        pageContainer = ctx.equivalent(source.eContainer(), hu.blackbelt.judo.meta.ui.PageContainer.class);
-                    } catch (ClassCastException e) {
-                        // ignore
+            } else if (source.eContainer() instanceof TransferObjectView) {
+                // Add to the Flex child of PageContainer for views
+                // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
+                hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(source.eContainer(), TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
+                if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
+                    hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
+                    if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
+                        ((hu.blackbelt.judo.meta.ui.Flex) firstChild).getChildren().add(target);
                     }
                 }
+            } else if (source.eContainer() instanceof TransferObjectForm) {
+                // Add to the Flex child of PageContainer for forms
+                // Use named equivalent to get the PageContainer created by TransferObjectFormPageContainer rule
+                hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(source.eContainer(), TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
                 if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
                     hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
                     if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {

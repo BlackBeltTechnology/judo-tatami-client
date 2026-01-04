@@ -30,12 +30,32 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.XMIResource;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Extension methods for ESM VisualElement elements.
  * Equivalent to operations/esm/ui/visualElement.eol
  */
 @ExtensionMethod(VisualElement.class)
 public class EsmVisualElementExtensions {
+
+    /**
+     * Local cache for fqName results to avoid repeated computation.
+     * Uses identity-based key (System.identityHashCode) to ensure proper caching
+     * even if equals/hashCode are overridden on EMF objects.
+     *
+     * <p>This cache is necessary because direct static calls to fqName() bypass
+     * the @Cached annotation which only works through ExtensionMethodRegistry.invoke().</p>
+     */
+    private static final Map<Integer, String> FQNAME_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * Clear the fqName cache. Call this at the start of each transformation.
+     */
+    public static void clearCache() {
+        FQNAME_CACHE.clear();
+    }
 
     public EsmVisualElementExtensions() {
         // Required by Zeta framework
@@ -111,6 +131,22 @@ public class EsmVisualElementExtensions {
      */
     @Cached
     public static String fqName(VisualElement self) {
+        // Use identity hash for cache key to avoid issues with overridden equals/hashCode
+        int key = System.identityHashCode(self);
+        String cached = FQNAME_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        String result = computeFqName(self);
+        FQNAME_CACHE.put(key, result);
+        return result;
+    }
+
+    /**
+     * Compute the fully qualified name (internal method without caching).
+     */
+    private static String computeFqName(VisualElement self) {
         // Special case: TableOperation returns just the container's fqName (skipping itself)
         // This matches ETL: operation ESM!esm::ui::TableOperation fqName() { return self.eContainer.fqName(); }
         if (self instanceof TableOperation) {

@@ -108,14 +108,7 @@ public class TransferObjectViewTransformations {
                 target.getActionButtonGroups().add(buttonGroup);
             }
 
-            // Add to viewContainerMap so child transformations can find this PageContainer
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
-            if (viewContainerMap == null) {
-                viewContainerMap = new java.util.HashMap<>();
-                ctx.setAttribute("viewContainerMap", viewContainerMap);
-            }
-            viewContainerMap.put(source, target);
+            // Note: No need for viewContainerMap - consumers use ctx.equivalent(source, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER)
 
             // ETL: t.generateVisualPropertiesHook = true (if defined)
             if (source.isGenerateVisualPropertiesHook()) {

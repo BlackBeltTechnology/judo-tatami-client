@@ -100,38 +100,12 @@ public class AccessFormTransformations {
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessFormPageDefinition";
             target.setName(EsmAccessExtensions.fqName(source) + "::AccessFormPage");
 
-            // Set container from form - create inline
+            // Set container from form - ETL: t.container = s.target.form.equivalent("TransferObjectFormPageContainer")
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
-            PageContainer container = createFormPageContainer(targetType, actorType, ctx);
+            PageContainer container = ctx.equivalent(targetType.getForm(), TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
             target.setContainer(container);
 
-            // Store form -> PageContainer mapping in context for child transformations
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> formContainerMap = ctx.getAttribute("formContainerMap");
-            if (formContainerMap == null) {
-                formContainerMap = new java.util.HashMap<>();
-                ctx.setAttribute("formContainerMap", formContainerMap);
-            }
-            formContainerMap.put(targetType.getForm(), container);
-
-            // Add ActionGroup-based ButtonGroups to the container
-            // (triggered here to ensure formContainerMap is populated first)
-            if (targetType.getForm() != null) {
-                for (hu.blackbelt.judo.meta.esm.ui.VisualElement component : targetType.getForm().getComponents()) {
-                    if (component instanceof hu.blackbelt.judo.meta.esm.ui.ActionGroup) {
-                        hu.blackbelt.judo.meta.esm.ui.ActionGroup actionGroup =
-                            (hu.blackbelt.judo.meta.esm.ui.ActionGroup) component;
-                        if (actionGroup.getActionContainer() == targetType.getForm()) {
-                            // Trigger ButtonGroup transformation
-                            hu.blackbelt.judo.meta.ui.ButtonGroup buttonGroup = ctx.equivalent(actionGroup,
-                                hu.blackbelt.judo.meta.ui.ButtonGroup.class);
-                            if (buttonGroup != null && !container.getActionButtonGroups().contains(buttonGroup)) {
-                                container.getActionButtonGroups().add(buttonGroup);
-                            }
-                        }
-                    }
-                }
-            }
+            // Note: No need for formContainerMap - we use ctx.equivalent() to get the PageContainer
 
             // Set data element - use named equivalent to get Access -> RelationType
             RelationType dataElement = (RelationType) ctx.equivalent(source, ACCESS);
@@ -398,75 +372,8 @@ public class AccessFormTransformations {
         return actionDef;
     }
 
-    private PageContainer createFormPageContainer(TransferObjectType targetType, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        TransferObjectForm form = targetType.getForm();
-
-        PageContainer container = ctx.createTarget(PageContainer.class);
-
-        container.setName(targetType.getName() + "::Form");
-        container.setLabel(form.getLabel() != null ? form.getLabel() : form.getName());
-        container.setType(PageContainerType.FORM);
-
-        // Copy annotations from ESM form to UI container
-        for (hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation : form.getAppliedAnnotations()) {
-            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = getOrCreateAnnotation(esmAnnotation, actorType, ctx);
-            container.getAnnotations().add(uiAnnotation);
-        }
-
-        // Set data element
-        ClassType classType = ctx.equivalent(targetType, ClassType.class);
-        container.setDataElement(classType);
-
-        // Set generate visual properties hook if defined
-        if (form.isGenerateVisualPropertiesHook()) {
-            container.setGenerateVisualPropertiesHook(true);
-        }
-
-        // Add Flex child - the visual element that contains the form components
-        Flex flex = createFormFlex(form, actorType, ctx);
-        container.getChildren().add(flex);
-
-        // Add PageActions ButtonGroup with Back and Create buttons
-        hu.blackbelt.judo.meta.ui.ButtonGroup pageActions = createFormPageActionsButtonGroup(form, targetType, actorType, ctx);
-        container.getActionButtonGroups().add(pageActions);
-
-        // Add to application
-        Application application = ctx.equivalent(actorType, Application.class);
-        if (application != null) {
-            application.getPageContainers().add(container);
-        }
-
-        LOG.debug("PageContainer for form: {}", container.getName());
-        return container;
-    }
-
-    private Flex createFormFlex(TransferObjectForm source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // First check if Flex already exists in formFlexMap
-        @SuppressWarnings("unchecked")
-        java.util.Map<TransferObjectForm, Flex> formFlexMap = ctx.getAttribute("formFlexMap");
-        if (formFlexMap != null && formFlexMap.containsKey(source)) {
-            return formFlexMap.get(source);
-        }
-
-        Flex flex = ctx.createTarget(Flex.class);
-
-        flex.setName(source.getName());
-        flex.setLabel(null); // we don't need labels for root visual elements
-        flex.setCol(12.0);
-        flex.setRow(12.0);
-
-        // Store in formFlexMap for lookup
-        if (formFlexMap == null) {
-            formFlexMap = new java.util.HashMap<>();
-            ctx.setAttribute("formFlexMap", formFlexMap);
-        }
-        formFlexMap.put(source, flex);
-
-        LOG.debug("TransferObjectFormVisualElement (Flex): {}", flex.getName());
-        return flex;
-    }
+    // Note: createFormPageContainer() removed - use ctx.equivalent(form, TRANSFER_OBJECT_FORM_PAGE_CONTAINER) instead
+    // Note: createFormFlex() removed - use ctx.equivalent(form, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT) instead
 
     private ButtonGroup createFormPageActionsButtonGroup(TransferObjectForm form,
             TransferObjectType targetType, ActorType actorType,

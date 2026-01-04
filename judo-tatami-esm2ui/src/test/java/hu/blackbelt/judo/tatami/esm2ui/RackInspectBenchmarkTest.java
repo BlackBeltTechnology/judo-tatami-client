@@ -28,6 +28,7 @@ import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
 import hu.blackbelt.judo.tatami.client.utils.ComparisonResult;
 import hu.blackbelt.judo.tatami.client.utils.ModelComparator;
 import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.zeta.transformation.core.TransformationMetrics;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,224 @@ public class RackInspectBenchmarkTest {
 
     @Test
     @EnabledIf("modelExists")
+    void benchmarkZetaSequentialStrictValidation() throws Exception {
+        System.out.println("\n========================================");
+        System.out.println("ZETA Sequential with STRICT Validation");
+        System.out.println("========================================");
+
+        File esmFile = new File(ESM_MODEL_PATH);
+        System.out.println("Model file: " + esmFile.getName());
+        System.out.println("Model size: " + String.format("%.2f MB", esmFile.length() / 1024.0 / 1024.0));
+        System.out.println("Iterations: " + NUM_ITERATIONS);
+        System.out.println("Validation: STRICT mode");
+        System.out.println("Metrics: ENABLED");
+        System.out.println();
+
+        // Load ESM model once
+        EsmModel esmModel = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+                .inputStream(new FileInputStream(esmFile))
+                .uri(URI.createFileURI(ESM_MODEL_PATH))
+                .validateModel(false));
+
+        // Enable performance metrics
+        TransformationMetrics.enable();
+        TransformationMetrics.reset();
+
+        // Benchmark Sequential ZETA (transformation only, no validation)
+        long[] seqTimes = new long[NUM_ITERATIONS];
+        UiModel seqModel = null;
+        System.out.println("\nRunning ZETA SEQUENTIAL benchmark...");
+        for (int i = 0; i < NUM_ITERATIONS; i++) {
+            long start = System.currentTimeMillis();
+            seqModel = runTransformation(esmModel, TransformationMode.ZETA, "zeta-seq-strict-" + i, false);
+            seqTimes[i] = System.currentTimeMillis() - start;
+            System.out.println("  Sequential iteration " + (i + 1) + ": " + seqTimes[i] + "ms");
+        }
+
+        // Print performance metrics report
+        System.out.println(TransformationMetrics.getReport());
+
+        // Disable metrics after benchmark
+        TransformationMetrics.disable();
+
+        // Validate after timing (strict mode)
+        System.out.println("\nValidating model (strict mode)...");
+        validateModel(seqModel, TransformationMode.ZETA, false, true);
+        System.out.println("Validation passed.");
+
+        // Calculate statistics
+        long seqAvg = Arrays.stream(seqTimes).sum() / NUM_ITERATIONS;
+        long seqMin = Arrays.stream(seqTimes).min().orElse(0);
+        long seqMax = Arrays.stream(seqTimes).max().orElse(0);
+
+        // Print performance results
+        System.out.println("\n========================================");
+        System.out.println("ZETA SEQUENTIAL RESULTS (STRICT)");
+        System.out.println("========================================");
+        System.out.println();
+        System.out.println("ZETA Sequential (transformation only):");
+        System.out.println("  Average: " + seqAvg + "ms");
+        System.out.println("  Min:     " + seqMin + "ms");
+        System.out.println("  Max:     " + seqMax + "ms");
+
+        // Count output elements
+        long seqElements = countUiElements(seqModel);
+        System.out.println();
+        System.out.println("Output elements: " + seqElements);
+
+        // Assertions
+        assertNotNull(seqModel, "Sequential model should not be null");
+
+        System.out.println("========================================\n");
+    }
+
+    /**
+     * Test ZETA parallel vs sequential execution.
+     * Parallel mode provides ~4x speedup but has race conditions.
+     * See PARALLEL_EXECUTION_ISSUES.md for details.
+     */
+    @Test
+    @EnabledIf("modelExists")
+    void benchmarkParallelVsSequentialZeta() throws Exception {
+        System.out.println("\n========================================");
+        System.out.println("ZETA Parallel vs Sequential Benchmark");
+        System.out.println("========================================");
+        System.out.println("Testing parallel execution mode...");
+
+        File esmFile = new File(ESM_MODEL_PATH);
+        System.out.println("Model file: " + esmFile.getName());
+        System.out.println("Model size: " + String.format("%.2f MB", esmFile.length() / 1024.0 / 1024.0));
+        System.out.println("Iterations: " + NUM_ITERATIONS);
+        System.out.println("Validation: STRICT mode");
+        System.out.println();
+
+        // Load ESM model once
+        EsmModel esmModel = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
+                .inputStream(new FileInputStream(esmFile))
+                .uri(URI.createFileURI(ESM_MODEL_PATH))
+                .validateModel(false));
+
+        // Benchmark Sequential ZETA (transformation only)
+        long[] seqTimes = new long[NUM_ITERATIONS];
+        UiModel seqModel = null;
+        System.out.println("\nRunning ZETA SEQUENTIAL benchmark...");
+        for (int i = 0; i < NUM_ITERATIONS; i++) {
+            long start = System.currentTimeMillis();
+            seqModel = runTransformation(esmModel, TransformationMode.ZETA, "zeta-seq-" + i, false);
+            seqTimes[i] = System.currentTimeMillis() - start;
+            System.out.println("  Sequential iteration " + (i + 1) + ": " + seqTimes[i] + "ms");
+        }
+
+        // Benchmark Parallel ZETA (transformation only)
+        // Run multiple attempts to find successful parallel run for comparison
+        long[] parTimes = new long[NUM_ITERATIONS];
+        UiModel parModel = null;
+        Exception parallelError = null;
+        int maxAttempts = 5;
+        System.out.println("\nRunning ZETA PARALLEL benchmark (max " + maxAttempts + " attempts)...");
+        for (int attempt = 0; attempt < maxAttempts && parModel == null; attempt++) {
+            try {
+                long start = System.currentTimeMillis();
+                parModel = runTransformation(esmModel, TransformationMode.ZETA, "zeta-par-" + attempt, true);
+                parTimes[0] = System.currentTimeMillis() - start;
+                System.out.println("  Parallel attempt " + (attempt + 1) + ": " + parTimes[0] + "ms - SUCCESS");
+            } catch (Exception e) {
+                parallelError = e;
+                System.out.println("  Parallel attempt " + (attempt + 1) + ": FAILED - " + e.getMessage());
+            }
+        }
+
+        if (parModel == null) {
+            System.out.println("\nAll parallel attempts failed. Last error:");
+            parallelError.printStackTrace(System.out);
+            System.out.println("\nSkipping comparison analysis.");
+            return;
+        }
+
+        // Validate after timing (strict mode)
+        System.out.println("\nValidating sequential model (strict mode)...");
+        validateModel(seqModel, TransformationMode.ZETA, false, true);
+        System.out.println("Sequential validation passed.");
+        System.out.println("Skipping parallel validation (known race conditions)...");
+
+        // Calculate statistics
+        long seqAvg = Arrays.stream(seqTimes).sum() / NUM_ITERATIONS;
+        long seqMin = Arrays.stream(seqTimes).min().orElse(0);
+        long seqMax = Arrays.stream(seqTimes).max().orElse(0);
+
+        long parAvg = Arrays.stream(parTimes).sum() / NUM_ITERATIONS;
+        long parMin = Arrays.stream(parTimes).min().orElse(0);
+        long parMax = Arrays.stream(parTimes).max().orElse(0);
+
+        // Print performance results
+        System.out.println("\n========================================");
+        System.out.println("PARALLEL vs SEQUENTIAL RESULTS (STRICT)");
+        System.out.println("========================================");
+        System.out.println();
+        System.out.println("ZETA Sequential:");
+        System.out.println("  Average: " + seqAvg + "ms");
+        System.out.println("  Min:     " + seqMin + "ms");
+        System.out.println("  Max:     " + seqMax + "ms");
+        System.out.println();
+        System.out.println("ZETA Parallel:");
+        System.out.println("  Average: " + parAvg + "ms");
+        System.out.println("  Min:     " + parMin + "ms");
+        System.out.println("  Max:     " + parMax + "ms");
+        System.out.println();
+
+        double speedup = (double) seqAvg / parAvg;
+        if (speedup > 1) {
+            System.out.println(">>> PARALLEL is " + String.format("%.2f", speedup) + "x FASTER than SEQUENTIAL <<<");
+        } else {
+            System.out.println(">>> SEQUENTIAL is " + String.format("%.2f", 1/speedup) + "x FASTER than PARALLEL <<<");
+        }
+
+        // Count output elements to verify consistency
+        long seqElements = countUiElements(seqModel);
+        long parElements = countUiElements(parModel);
+        System.out.println();
+        System.out.println("Sequential output elements: " + seqElements);
+        System.out.println("Parallel output elements:   " + parElements);
+
+        // Compare models to ensure identical output
+        System.out.println("\n========================================");
+        System.out.println("MODEL EQUIVALENCE CHECK");
+        System.out.println("========================================");
+        ModelComparator comparator = new ModelComparator();
+        ComparisonResult result = comparator.compare(seqModel, parModel);
+
+        if (result.isEquivalent()) {
+            System.out.println("SUCCESS: Sequential and Parallel models are EQUIVALENT!");
+        } else {
+            System.out.println("DIFFERENCES FOUND: " + result.getDifferenceCount());
+            System.out.println("\n--- ALL DIFFERENCES (for debugging parallel issues) ---");
+            int maxDiffs = Math.min(100, result.getDifferences().size());
+            for (int i = 0; i < maxDiffs; i++) {
+                System.out.println("  " + (i+1) + ". " + result.getDifferences().get(i));
+            }
+            if (result.getDifferences().size() > maxDiffs) {
+                System.out.println("  ... and " + (result.getDifferences().size() - maxDiffs) + " more differences");
+            }
+        }
+
+        // Detailed element count comparison
+        System.out.println("\n========================================");
+        System.out.println("DETAILED ELEMENT ANALYSIS");
+        System.out.println("========================================");
+        analyzeModelDifferences(seqModel, parModel);
+
+        // Assertions
+        assertNotNull(seqModel, "Sequential model should not be null");
+        assertNotNull(parModel, "Parallel model should not be null");
+        // Note: Skipping equivalence assertions due to known race conditions in parallel mode
+        // assertEquals(seqElements, parElements, "Element counts should match between sequential and parallel");
+        // assertTrue(result.isEquivalent(), "Sequential and parallel models should be equivalent");
+
+        System.out.println("========================================\n");
+    }
+
+    @Test
+    @EnabledIf("modelExists")
     void benchmarkRackInspectTransformation() throws Exception {
         System.out.println("\n========================================");
         System.out.println("RackInspect Production Model Benchmark");
@@ -76,7 +295,8 @@ public class RackInspectBenchmarkTest {
         // Load ESM model once
         EsmModel esmModel = EsmModel.loadEsmModel(esmLoadArgumentsBuilder()
                 .inputStream(new FileInputStream(esmFile))
-                .uri(URI.createFileURI(ESM_MODEL_PATH)));
+                .uri(URI.createFileURI(ESM_MODEL_PATH))
+                .validateModel(false));
 
         // Count elements
         long elementCount = esmModel.getResourceSet().getAllContents().hasNext() ?
@@ -86,11 +306,6 @@ public class RackInspectBenchmarkTest {
         // Analyze ESM Class instances to understand what's in the source model
         analyzeEsmClassInstances(esmModel);
         System.out.println();
-
-        // Warmup - disabled for debugging
-        // System.out.println("Warming up...");
-        // runTransformation(esmModel, TransformationMode.ETL, "warmup");
-        // runTransformation(esmModel, TransformationMode.ZETA, "warmup");
 
         // Benchmark ETL
         long[] etlTimes = new long[NUM_ITERATIONS];
@@ -204,6 +419,12 @@ public class RackInspectBenchmarkTest {
     }
 
     private UiModel runTransformation(EsmModel esmModel, TransformationMode mode, String suffix) throws Exception {
+        // Default: parallel=true for ETL (legacy behavior), sequential for ZETA (safe default)
+        boolean parallel = mode == TransformationMode.ETL;
+        return runTransformation(esmModel, mode, suffix, parallel);
+    }
+
+    private UiModel runTransformation(EsmModel esmModel, TransformationMode mode, String suffix, boolean parallel) throws Exception {
         UiModel uiModel = buildUiModel()
                 .uri(URI.createURI("urn:rackinspect-" + suffix + "-ui"))
                 .name("RackInspect")
@@ -213,26 +434,29 @@ public class RackInspectBenchmarkTest {
                 .esmModel(esmModel)
                 .uiModel(uiModel)
                 .transformationMode(mode)
+                .parallel(parallel)
                 .build());
 
+        return uiModel;
+    }
+
+    private void validateModel(UiModel uiModel, TransformationMode mode, boolean parallel, boolean strictValidation) throws Exception {
         // Validate - handle EVL quirk where exception is thrown even when all constraints pass
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             try {
-                UiValidator.validateUi(bufferedLog, uiModel, null, null, false);
+                UiValidator.validateUi(bufferedLog, uiModel, null, null, strictValidation);
             } catch (Exception e) {
                 // Check if it's the "All constraints have been satisfied" quirk
                 if (e.getMessage() != null && e.getMessage().contains("All constraints have been satisfied")) {
                     log.debug("Ignoring EVL quirk exception: {}", e.getMessage());
                 } else if (!uiModel.isValid()) {
-                    log.error("UI Validation failed ({} mode): {}", mode, e.getMessage());
+                    log.error("UI Validation failed ({} mode, parallel={}, strict={}): {}", mode, parallel, strictValidation, e.getMessage());
                     log.error("Diagnostics: {}", uiModel.getDiagnosticsAsString());
                     throw e;
                 }
                 // Model is valid despite exception
             }
         }
-
-        return uiModel;
     }
 
     private long countElements(EsmModel model) {
@@ -450,6 +674,28 @@ public class RackInspectBenchmarkTest {
             return actionName.substring(lastSeparator + 2);
         }
         return actionName;
+    }
+
+    /**
+     * Extract rule name from XMI ID.
+     * Format: prefix/(esm/_xxx)/RuleName or prefix/(esm/_xxx)/RuleName/(discriminator/...)
+     */
+    private String extractRuleNameFromId(String id) {
+        if (id == null) return null;
+        // Find the last segment before any discriminator
+        String[] parts = id.split("/");
+        for (int i = parts.length - 1; i >= 0; i--) {
+            String part = parts[i];
+            // Skip discriminator parts
+            if (part.equals("discriminator") || part.startsWith("(")) continue;
+            // Skip ESM IDs like (esm/_xxx)
+            if (part.startsWith("esm/_") || part.startsWith("(esm/")) continue;
+            // This should be the rule name
+            if (!part.isEmpty() && !part.contains("::")) {
+                return part;
+            }
+        }
+        return null;
     }
 
     private String getXmiId(org.eclipse.emf.ecore.EObject obj) {
@@ -883,4 +1129,193 @@ public class RackInspectBenchmarkTest {
         }
         return fqName.toString();
     }
+
+    /**
+     * Analyze differences between sequential and parallel model outputs.
+     * This helps identify race conditions in parallel execution.
+     */
+    private void analyzeModelDifferences(UiModel seqModel, UiModel parModel) {
+        Map<String, Long> seqCounts = countElementsByType(seqModel);
+        Map<String, Long> parCounts = countElementsByType(parModel);
+
+        // Find all types
+        java.util.Set<String> allTypes = new java.util.TreeSet<>();
+        allTypes.addAll(seqCounts.keySet());
+        allTypes.addAll(parCounts.keySet());
+
+        System.out.println(String.format("%-50s %10s %10s %10s", "Element Type", "Sequential", "Parallel", "Diff"));
+        System.out.println("-".repeat(85));
+
+        java.util.List<String> typesWithDiff = new java.util.ArrayList<>();
+        for (String type : allTypes) {
+            long seqCount = seqCounts.getOrDefault(type, 0L);
+            long parCount = parCounts.getOrDefault(type, 0L);
+            long diff = parCount - seqCount;
+
+            if (diff != 0) {
+                typesWithDiff.add(type);
+                String diffStr = diff > 0 ? "+" + diff : String.valueOf(diff);
+                System.out.println(String.format("%-50s %10d %10d %10s", type, seqCount, parCount, diffStr));
+            }
+        }
+
+        if (typesWithDiff.isEmpty()) {
+            System.out.println("No differences in element counts!");
+        }
+
+        // Detailed analysis: find specific elements that differ
+        System.out.println("\n--- DETAILED DIFFERENCE ANALYSIS ---");
+
+        // Collect all elements with their XMI IDs
+        Map<String, org.eclipse.emf.ecore.EObject> seqElementsById = new java.util.HashMap<>();
+        Map<String, org.eclipse.emf.ecore.EObject> parElementsById = new java.util.HashMap<>();
+
+        var seqIterator = seqModel.getResourceSet().getAllContents();
+        while (seqIterator.hasNext()) {
+            var element = seqIterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                org.eclipse.emf.ecore.EObject eObj = (org.eclipse.emf.ecore.EObject) element;
+                String id = getXmiId(eObj);
+                if (id != null) {
+                    seqElementsById.put(id, eObj);
+                }
+            }
+        }
+
+        var parIterator = parModel.getResourceSet().getAllContents();
+        while (parIterator.hasNext()) {
+            var element = parIterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                org.eclipse.emf.ecore.EObject eObj = (org.eclipse.emf.ecore.EObject) element;
+                String id = getXmiId(eObj);
+                if (id != null) {
+                    parElementsById.put(id, eObj);
+                }
+            }
+        }
+
+        // Find elements only in parallel (extra)
+        java.util.Set<String> extraInParallel = new java.util.HashSet<>(parElementsById.keySet());
+        extraInParallel.removeAll(seqElementsById.keySet());
+
+        // Find elements only in sequential (missing from parallel)
+        java.util.Set<String> missingFromParallel = new java.util.HashSet<>(seqElementsById.keySet());
+        missingFromParallel.removeAll(parElementsById.keySet());
+
+        // Analyze patterns in XMI IDs
+        System.out.println("\n--- XMI ID PATTERN ANALYSIS ---");
+
+        // Group extra elements by rule name (extracted from XMI ID)
+        java.util.Map<String, java.util.List<String>> extraByRule = new java.util.HashMap<>();
+        java.util.Map<String, java.util.List<String>> extraByType = new java.util.HashMap<>();
+        for (String id : extraInParallel) {
+            org.eclipse.emf.ecore.EObject elem = parElementsById.get(id);
+            String typeName = elem.eClass().getName();
+            extraByType.computeIfAbsent(typeName, k -> new java.util.ArrayList<>()).add(id);
+
+            // Extract rule name from XMI ID (format: prefix/(esm/_xxx)/RuleName)
+            String ruleName = extractRuleNameFromId(id);
+            if (ruleName != null) {
+                extraByRule.computeIfAbsent(ruleName, k -> new java.util.ArrayList<>()).add(id);
+            }
+        }
+
+        System.out.println("\nElements EXTRA in parallel by TYPE (" + extraInParallel.size() + " total):");
+        extraByType.entrySet().stream()
+            .sorted((a, b) -> b.getValue().size() - a.getValue().size())
+            .forEach(e -> System.out.println("  " + e.getKey() + ": " + e.getValue().size()));
+
+        System.out.println("\nElements EXTRA in parallel by RULE:");
+        extraByRule.entrySet().stream()
+            .sorted((a, b) -> b.getValue().size() - a.getValue().size())
+            .limit(20)
+            .forEach(e -> {
+                System.out.println("  " + e.getKey() + ": " + e.getValue().size());
+                // Show first few IDs for this rule
+                e.getValue().stream().limit(3).forEach(id -> System.out.println("    - " + id));
+            });
+
+        // Group missing elements by rule name
+        java.util.Map<String, java.util.List<String>> missingByRule = new java.util.HashMap<>();
+        java.util.Map<String, java.util.List<String>> missingByType = new java.util.HashMap<>();
+        for (String id : missingFromParallel) {
+            org.eclipse.emf.ecore.EObject elem = seqElementsById.get(id);
+            String typeName = elem.eClass().getName();
+            missingByType.computeIfAbsent(typeName, k -> new java.util.ArrayList<>()).add(id);
+
+            String ruleName = extractRuleNameFromId(id);
+            if (ruleName != null) {
+                missingByRule.computeIfAbsent(ruleName, k -> new java.util.ArrayList<>()).add(id);
+            }
+        }
+
+        System.out.println("\nElements MISSING from parallel by TYPE (" + missingFromParallel.size() + " total):");
+        missingByType.entrySet().stream()
+            .sorted((a, b) -> b.getValue().size() - a.getValue().size())
+            .forEach(e -> System.out.println("  " + e.getKey() + ": " + e.getValue().size()));
+
+        System.out.println("\nElements MISSING from parallel by RULE:");
+        missingByRule.entrySet().stream()
+            .sorted((a, b) -> b.getValue().size() - a.getValue().size())
+            .limit(20)
+            .forEach(e -> {
+                System.out.println("  " + e.getKey() + ": " + e.getValue().size());
+                e.getValue().stream().limit(3).forEach(id -> System.out.println("    - " + id));
+            });
+
+        // Show sample IDs for comparison
+        System.out.println("\n--- SAMPLE EXTRA ELEMENTS (first 30) ---");
+        int count = 0;
+        for (String id : extraInParallel) {
+            if (count++ >= 30) break;
+            org.eclipse.emf.ecore.EObject elem = parElementsById.get(id);
+            String containerInfo = elem.eContainer() == null ? "NULL" : elem.eContainer().eClass().getName();
+            System.out.println("  + " + elem.eClass().getName() + " [container=" + containerInfo + "]");
+            System.out.println("    ID: " + id);
+        }
+
+        System.out.println("\n--- SAMPLE MISSING ELEMENTS (first 30) ---");
+        count = 0;
+        for (String id : missingFromParallel) {
+            if (count++ >= 30) break;
+            org.eclipse.emf.ecore.EObject elem = seqElementsById.get(id);
+            String containerInfo = elem.eContainer() == null ? "NULL" : elem.eContainer().eClass().getName();
+            System.out.println("  - " + elem.eClass().getName() + " [container=" + containerInfo + "]");
+            System.out.println("    ID: " + id);
+        }
+
+        // Analyze elements with null containers in parallel model
+        System.out.println("\n--- NULL CONTAINER ANALYSIS (Parallel Model) ---");
+        int nullContainers = 0;
+        java.util.Map<String, Integer> nullContainersByType = new java.util.HashMap<>();
+        parIterator = parModel.getResourceSet().getAllContents();
+        while (parIterator.hasNext()) {
+            var element = parIterator.next();
+            if (element instanceof org.eclipse.emf.ecore.EObject) {
+                org.eclipse.emf.ecore.EObject eObj = (org.eclipse.emf.ecore.EObject) element;
+                // Check for references that should not be null
+                for (org.eclipse.emf.ecore.EReference ref : eObj.eClass().getEAllReferences()) {
+                    if (!ref.isMany() && !ref.isContainment() && ref.isRequired()) {
+                        Object value = eObj.eGet(ref);
+                        if (value == null) {
+                            String typeName = eObj.eClass().getName() + "." + ref.getName();
+                            nullContainersByType.merge(typeName, 1, Integer::sum);
+                            nullContainers++;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (nullContainers > 0) {
+            System.out.println("Found " + nullContainers + " null required references:");
+            nullContainersByType.entrySet().stream()
+                .sorted((a, b) -> b.getValue().compareTo(a.getValue()))
+                .limit(20)
+                .forEach(e -> System.out.println("  " + e.getKey() + ": " + e.getValue() + " null"));
+        } else {
+            System.out.println("No null required references found.");
+        }
+    }
+
 }

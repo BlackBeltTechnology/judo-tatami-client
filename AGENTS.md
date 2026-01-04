@@ -1550,6 +1550,86 @@ public TransformFunction<EClass, Table> childB() {
 | `rule R ... to t: RDBMS!Table` (model binding) | `@To(alias = "rdbms", type = Table.class)` |
 | Multiple sources (Cartesian product) | Multiple `@Transform` annotations + `MultiSourceTransformFunction` |
 
+## Extension Methods and @Cached Annotation
+
+Extension methods provide reusable helper functionality for transformations. The `@Cached` annotation enables automatic result caching for expensive operations.
+
+### CRITICAL: @Cached Only Works Through ExtensionMethodRegistry
+
+**The `@Cached` annotation is ONLY applied when methods are invoked through `ExtensionMethodRegistry.invoke()`.** Direct static method calls bypass the caching mechanism entirely!
+
+```java
+// ❌ WRONG: Direct static call - @Cached NOT applied, no caching!
+String fqName = EsmVisualElementExtensions.fqName(source);
+
+// ✅ CORRECT: Through registry - @Cached IS applied, results cached!
+String fqName = (String) extensionRegistry.invoke(source, "fqName");
+
+// ✅ CORRECT: Through TransformationContext.call() - @Cached IS applied!
+String fqName = ctx.call(source, "fqName", String.class);
+```
+
+### Performance Impact
+
+This is a **major performance concern**. For example, `fqName()` traverses the containment hierarchy on every call:
+
+```java
+@Cached  // Only works through registry!
+public static String fqName(VisualElement self) {
+    String fqName = self.getName();
+    EObject container = self.eContainer();
+    if (container instanceof VisualElement) {
+        fqName = fqName((VisualElement) container) + "::" + self.getName();  // Recursive!
+    }
+    return fqName;
+}
+```
+
+With 295+ `fqName()` calls as direct static methods:
+- Each call traverses O(depth) containment hierarchy
+- No caching = repeated expensive computation
+- Can add seconds to transformation time
+
+### How to Fix
+
+**Option 1: Route calls through ExtensionMethodRegistry**
+
+```java
+// In transformation rule:
+@TransformRule(name = "MyRule")
+public TransformFunction<VisualElement, UIElement> myRule() {
+    return (source, ctx) -> {
+        // Use ctx.call() which routes through ExtensionMethodRegistry
+        String fqName = ctx.call(source, "fqName", String.class);
+        // ...
+    };
+}
+```
+
+**Option 2: Add manual caching in extension methods**
+
+```java
+public class EsmVisualElementExtensions {
+    // Manual cache when @Cached can't be used
+    private static final Map<EObject, String> fqNameCache = new ConcurrentHashMap<>();
+
+    public static String fqName(VisualElement self) {
+        return fqNameCache.computeIfAbsent(self, s -> computeFqName((VisualElement) s));
+    }
+
+    private static String computeFqName(VisualElement self) {
+        // Original expensive computation
+    }
+}
+```
+
+### Best Practices
+
+1. **Prefer `ctx.call()` over direct static calls** for `@Cached` methods
+2. **Profile before optimizing** - use `TransformationMetrics` to identify slow methods
+3. **Document uncached calls** - if direct calls are needed, document the performance trade-off
+4. **Consider manual caching** for frequently-called expensive methods
+
 ## Dependencies
 
 - `zeta-common` - Shared utilities (ModelProvider, ExtensionMethodRegistry)

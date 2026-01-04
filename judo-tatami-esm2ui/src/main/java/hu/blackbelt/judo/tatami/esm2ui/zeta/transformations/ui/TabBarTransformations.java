@@ -112,10 +112,8 @@ public class TabBarTransformations {
         // Handle TransferObjectView parent specially - the Flex is created inline as a child of PageContainer
         if (source.eContainer() instanceof TransferObjectView) {
             TransferObjectView view = (TransferObjectView) source.eContainer();
-            // Look up the PageContainer from the viewContainerMap in context
-            @SuppressWarnings("unchecked")
-            java.util.Map<Object, PageContainer> viewContainerMap = ctx.getAttribute("viewContainerMap");
-            PageContainer pageContainer = viewContainerMap != null ? viewContainerMap.get(view) : null;
+            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
+            PageContainer pageContainer = ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
             if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
                 // The first child of the PageContainer is the Flex for the view
                 hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
