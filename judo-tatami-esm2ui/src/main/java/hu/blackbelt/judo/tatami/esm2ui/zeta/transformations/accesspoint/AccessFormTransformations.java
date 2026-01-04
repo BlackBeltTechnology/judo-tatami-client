@@ -125,17 +125,23 @@ public class AccessFormTransformations {
                 application.getPages().add(target);
             }
 
-            // Add back action
-            Action backAction = createBackAction(source, actorType, ctx);
-            target.getActions().add(backAction);
+            // Add back action - use ctx.equivalent() to invoke @Lazy rule
+            Action backAction = ctx.equivalent(source, ACCESS_FORM_BACK_ACTION);
+            if (backAction != null) {
+                target.getActions().add(backAction);
+            }
 
-            // Add create action
-            Action createAction = createCreateAction(source, actorType, ctx);
-            target.getActions().add(createAction);
+            // Add create action - use ctx.equivalent() to invoke @Lazy rule
+            Action createAction = ctx.equivalent(source, ACCESS_FORM_CREATE_ACTION);
+            if (createAction != null) {
+                target.getActions().add(createAction);
+            }
 
-            // Add get template action
-            Action getTemplateAction = createGetTemplateAction(source, actorType, ctx);
-            target.getActions().add(getTemplateAction);
+            // Add get template action - use ctx.equivalent() to invoke @Lazy rule
+            Action getTemplateAction = ctx.equivalent(source, ACCESS_FORM_GET_TEMPLATE_ACTION);
+            if (getTemplateAction != null) {
+                target.getActions().add(getTemplateAction);
+            }
 
             // Set generate actions hook if defined
             if (targetType.getForm() != null && targetType.getForm().isGenerateActionsHook()) {
@@ -439,7 +445,7 @@ public class AccessFormTransformations {
 
         // Set target data element (the mapped OperationType)
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         Operation op = operationForm.getOperationReference() != null ? operationForm.getOperationReference().getMember() : null;
         if (op != null && classType != null) {
             OperationType opType = mapOperationType(op, classType, operationForm, ctx);
@@ -540,7 +546,7 @@ public class AccessFormTransformations {
         if (tot == null) {
             return actionsToAdd;
         }
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         RelationType targetDataElement = mapRelationType(relation, classType, ctx);
 
         // Get owner data element (the access) - use named equivalent
@@ -713,7 +719,7 @@ public class AccessFormTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }
@@ -735,7 +741,7 @@ public class AccessFormTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }

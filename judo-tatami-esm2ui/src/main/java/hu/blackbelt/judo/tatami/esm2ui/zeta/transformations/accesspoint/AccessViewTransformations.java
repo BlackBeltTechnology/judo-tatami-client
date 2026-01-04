@@ -117,15 +117,15 @@ public class AccessViewTransformations {
                 application.getPages().add(target);
             }
 
-            // Add back action
-            Action backAction = createBackAction(source, actorType, ctx);
+            // Add back action - use ctx.equivalent() to invoke @Lazy rule
+            Action backAction = ctx.equivalent(source, ACCESS_VIEW_BACK_ACTION);
             if (backAction != null) {
                 target.getActions().add(backAction);
             }
 
             // Add refresh action if supported
             if (isRefreshSupported(source)) {
-                Action refreshAction = createRefreshAction(source, actorType, ctx);
+                Action refreshAction = ctx.equivalent(source, ACCESS_VIEW_REFRESH_ACTION);
                 if (refreshAction != null) {
                     target.getActions().add(refreshAction);
                 }
@@ -133,11 +133,11 @@ public class AccessViewTransformations {
 
             // Add update/cancel actions if supported
             if (isUpdateSupported(source)) {
-                Action cancelAction = createCancelAction(source, actorType, ctx);
+                Action cancelAction = ctx.equivalent(source, ACCESS_VIEW_CANCEL_ACTION);
                 if (cancelAction != null) {
                     target.getActions().add(cancelAction);
                 }
-                Action updateAction = createUpdateAction(source, actorType, ctx);
+                Action updateAction = ctx.equivalent(source, ACCESS_VIEW_UPDATE_ACTION);
                 if (updateAction != null) {
                     target.getActions().add(updateAction);
                 }
@@ -145,7 +145,7 @@ public class AccessViewTransformations {
 
             // Add delete action if supported
             if (isDeleteSupported(source)) {
-                Action deleteAction = createDeleteAction(source, actorType, ctx);
+                Action deleteAction = ctx.equivalent(source, ACCESS_VIEW_DELETE_ACTION);
                 if (deleteAction != null) {
                     target.getActions().add(deleteAction);
                 }
@@ -222,9 +222,9 @@ public class AccessViewTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use named lookup for TransferObjectView ActionDefinition
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            BackActionDefinition actionDef = ctx.equivalent(tot.getView(), BackActionDefinition.class);
+            BackActionDefinition actionDef = ctx.equivalent(tot.getView(), TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("AccessViewBackAction: {}", target.getName());
@@ -253,9 +253,9 @@ public class AccessViewTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use named lookup for TransferObjectView ActionDefinition
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            RefreshActionDefinition actionDef = ctx.equivalent(tot.getView(), RefreshActionDefinition.class);
+            RefreshActionDefinition actionDef = ctx.equivalent(tot.getView(), TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("AccessViewRefreshAction: {}", target.getName());
@@ -284,9 +284,9 @@ public class AccessViewTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use named lookup for TransferObjectView ActionDefinition
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            UpdateActionDefinition actionDef = ctx.equivalent(tot.getView(), UpdateActionDefinition.class);
+            UpdateActionDefinition actionDef = ctx.equivalent(tot.getView(), TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("AccessViewUpdateAction: {}", target.getName());
@@ -315,9 +315,9 @@ public class AccessViewTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use named lookup for TransferObjectView ActionDefinition
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            CancelActionDefinition actionDef = ctx.equivalent(tot.getView(), CancelActionDefinition.class);
+            CancelActionDefinition actionDef = ctx.equivalent(tot.getView(), TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("AccessViewCancelAction: {}", target.getName());
@@ -346,9 +346,9 @@ public class AccessViewTransformations {
             RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
             target.setOwnerDataElement(ownerDataElement);
 
-            // Set action definition
+            // Set action definition - use named lookup for TransferObjectView ActionDefinition
             TransferObjectType tot = (TransferObjectType) source.getTarget();
-            DeleteActionDefinition actionDef = ctx.equivalent(tot.getView(), DeleteActionDefinition.class);
+            DeleteActionDefinition actionDef = ctx.equivalent(tot.getView(), TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
             LOG.debug("AccessViewDeleteAction: {}", target.getName());
@@ -576,7 +576,7 @@ public class AccessViewTransformations {
 
         // Set target data element (the mapped OperationType)
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         Operation op = operationForm.getOperationReference() != null ? operationForm.getOperationReference().getMember() : null;
         if (op != null && classType != null) {
             OperationType opType = mapOperationType(op, classType, operationForm, ctx);
@@ -710,7 +710,7 @@ public class AccessViewTransformations {
         if (tot == null) {
             return actionsToAdd;
         }
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         RelationType targetDataElement = mapRelationType(relation, classType, ctx);
 
         // Get owner data element (the access) - use named equivalent for Access
@@ -952,7 +952,7 @@ public class AccessViewTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }
@@ -974,7 +974,7 @@ public class AccessViewTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }
