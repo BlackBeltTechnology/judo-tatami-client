@@ -231,31 +231,36 @@ ZETA is 2.38x FASTER than ETL
 
 ---
 
-## Phase 4: Level 3 - Action Rules
+## Phase 4: Level 3 - Action Rules ⏳ IN PROGRESS
+
+**Status**: IN PROGRESS - Tasks 4.1-4.3 complete, remaining tasks pending.
 
 **Goal**: Convert Action creation to use `ctx.equivalent()` and `ctx.equivalentDiscriminated()`.
 
-### Task 4.1: AccessView Actions
+### Task 4.1: AccessView Actions ✅
 
 **File**: `AccessViewTransformations.java`
 
-- [ ] Replace inline Action creation with `ctx.equivalent(source, "RuleName")` calls
-- [ ] Use shared ActionDefinitions from Level 1
-- [ ] Remove duplicate ActionDefinition creation
+- [x] Replace inline Action creation with `ctx.equivalent(source, ACCESS_VIEW_BACK_ACTION)` calls
+- [x] Use shared ActionDefinitions via named lookups (e.g., `TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION`)
+- [x] Fix ClassType lookups to use `CLASS_TYPE` constant instead of `ClassType.class`
 
-### Task 4.2: AccessForm Actions
+**Changes**: PageDefinition creation now invokes @Lazy Action rules instead of inline helper methods.
+
+### Task 4.2: AccessForm Actions ✅
 
 **File**: `AccessFormTransformations.java`
 
-- [ ] Replace inline Action creation with `ctx.equivalent(source, "RuleName")` calls
-- [ ] Use shared ActionDefinitions from Level 1
+- [x] Replace inline Action creation with `ctx.equivalent(source, ACCESS_FORM_BACK_ACTION)` calls
+- [x] Use shared ActionDefinitions via named lookups
+- [x] Fix ClassType lookups to use `CLASS_TYPE` constant
 
-### Task 4.3: AccessTable Actions
+### Task 4.3: AccessTable Actions ✅
 
 **File**: `AccessTableTransformations.java`
 
-- [ ] Replace inline Action creation with `ctx.equivalent(source, "RuleName")` calls
-- [ ] Use shared ActionDefinitions from Level 1
+- [x] Already uses `ctx.equivalentDiscriminated()` correctly for Actions
+- [x] No class-based lookups to fix
 
 ### Task 4.4: RelationFeatureView Actions
 
@@ -301,6 +306,13 @@ action.setName(action.getName() + "::" + relation.getName());
 - [ ] Verify Button count: 3,271 (currently 2,724 - 547 missing)
 - [ ] Verify no validation errors
 - [ ] Verify no null equivalent errors
+
+**Test Results (2026-01-04 after Tasks 4.1-4.3)**:
+```
+ETL output elements:  23,499
+ZETA output elements: 13,946 (was 14,100 before - removed 154 duplicates)
+ZETA is 2.66x FASTER than ETL
+```
 
 ---
 
