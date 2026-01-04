@@ -238,7 +238,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::SetSelector::Set");
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
             actionDef.setTargetType(classType);
         }
         action.setActionDefinition(actionDef);

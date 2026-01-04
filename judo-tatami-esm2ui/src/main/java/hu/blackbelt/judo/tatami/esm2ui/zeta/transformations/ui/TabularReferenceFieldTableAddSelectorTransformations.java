@@ -243,7 +243,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Add");
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
             actionDef.setTargetType(classType);
         }
         action.setActionDefinition(actionDef);
@@ -325,7 +325,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::CreateOpen");
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
             actionDef.setTargetType(classType);
         }
         action.setActionDefinition(actionDef);

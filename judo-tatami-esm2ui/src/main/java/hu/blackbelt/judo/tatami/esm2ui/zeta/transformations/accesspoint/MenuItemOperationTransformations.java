@@ -78,7 +78,7 @@ public class MenuItemOperationTransformations {
             ActionDefinition actionDef = getActionDefinitionForView(source, ctx);
             target.setActionDefinition(actionDef);
             if (actionDef != null && source.getTargetTransferObjectType() != null) {
-                ClassType targetType = ctx.equivalent(source.getTargetTransferObjectType(), ClassType.class);
+                ClassType targetType = ctx.equivalent(source.getTargetTransferObjectType(), CLASS_TYPE);
                 actionDef.setTargetType(targetType);
             }
 
@@ -238,8 +238,8 @@ public class MenuItemOperationTransformations {
         hu.blackbelt.judo.meta.esm.operation.Operation op = menuItemOp.getTargetOperation();
         hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot = menuItemOp.getTargetTransferObjectType();
         if (op != null && tot != null) {
-            hu.blackbelt.judo.meta.ui.data.ClassType targetClass = ctx.equivalent(tot, hu.blackbelt.judo.meta.ui.data.ClassType.class);
-            hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(op, hu.blackbelt.judo.meta.ui.data.OperationType.class);
+            hu.blackbelt.judo.meta.ui.data.ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
+            hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
             target.setOperation(opType);
         }
 

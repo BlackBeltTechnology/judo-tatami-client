@@ -116,7 +116,7 @@ public class ClaimTransformations {
             return null;
         }
 
-        ClassType classType = ctx.equivalent(container, ClassType.class);
+        ClassType classType = ctx.equivalent(container, CLASS_TYPE);
         if (classType != null) {
             // Find the attribute by name in the ClassType
             for (AttributeType attr : classType.getAttributes()) {
@@ -127,6 +127,6 @@ public class ClaimTransformations {
         }
 
         // Fallback: try to get equivalent directly
-        return ctx.equivalent(attribute, AttributeType.class);
+        return ctx.equivalent(attribute, ATTRIBUTE_TYPE);
     }
 }

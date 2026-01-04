@@ -100,7 +100,7 @@ public class OperationTransformations {
 
             // Add to class type
             if (source.eContainer() instanceof Class) {
-                ClassType classType = ctx.equivalent((Class) source.eContainer(), ClassType.class);
+                ClassType classType = ctx.equivalent((Class) source.eContainer(), CLASS_TYPE);
                 if (classType != null) {
                     classType.getOperations().add(target);
                 }
@@ -227,7 +227,7 @@ public class OperationTransformations {
 
             // Get target type - skip creating if ClassType doesn't exist (target is required)
             ClassType targetType = source.getTarget() != null ?
-                ctx.equivalent(source.getTarget(), ClassType.class) : null;
+                ctx.equivalent(source.getTarget(), CLASS_TYPE) : null;
             if (targetType == null) {
                 LOG.debug("Skipping OperationOutputParameterType [{}] - no valid target ClassType", source.getName());
                 return null;
@@ -295,7 +295,7 @@ public class OperationTransformations {
 
             // Get target type - skip creating if ClassType doesn't exist (target is required)
             ClassType targetType = source.getTarget() != null ?
-                ctx.equivalent(source.getTarget(), ClassType.class) : null;
+                ctx.equivalent(source.getTarget(), CLASS_TYPE) : null;
             if (targetType == null) {
                 LOG.debug("Skipping OperationInputParameterType [{}] - no valid target ClassType", source.getName());
                 return null;
@@ -363,7 +363,7 @@ public class OperationTransformations {
 
             // Get target type - skip creating if ClassType doesn't exist (target is required)
             ClassType targetType = source.getTarget() != null ?
-                ctx.equivalent(source.getTarget(), ClassType.class) : null;
+                ctx.equivalent(source.getTarget(), CLASS_TYPE) : null;
             if (targetType == null) {
                 LOG.debug("Skipping OperationFaultParameterType [{}] - no valid target ClassType", source.getName());
                 return null;

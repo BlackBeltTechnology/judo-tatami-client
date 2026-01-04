@@ -210,7 +210,7 @@ public class RelationFeatureTableAddSelectorTransformations {
         TransferObjectType tot = (TransferObjectType) source.getTarget();
         OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         actionDef.setTargetType(classType);
         action.setActionDefinition(actionDef);
 

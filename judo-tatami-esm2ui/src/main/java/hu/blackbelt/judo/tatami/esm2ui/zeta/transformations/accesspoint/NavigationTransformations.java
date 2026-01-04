@@ -107,7 +107,7 @@ public class NavigationTransformations {
                         // Set ownerDataElement if not already set
                         if (action.getOwnerDataElement() == null && menuOp.getTargetTransferObjectType() != null) {
                             hu.blackbelt.judo.meta.ui.data.ClassType ownerType = ctx.equivalent(
-                                menuOp.getTargetTransferObjectType(), hu.blackbelt.judo.meta.ui.data.ClassType.class);
+                                menuOp.getTargetTransferObjectType(), CLASS_TYPE);
                             action.setOwnerDataElement(ownerType);
                         }
 

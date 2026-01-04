@@ -92,7 +92,7 @@ public class ActorTypeTransformations {
             target.setNavigationController(navController);
 
             // Set actor - use getOrCreate pattern for lazy creation
-            ClassType actor = ctx.equivalent(source, ClassType.class);
+            ClassType actor = ctx.equivalent(source, CLASS_TYPE);
             if (actor == null) {
                 // Actor transformation hasn't run yet, create it now
                 actor = createActor(source, actorType, ctx);
@@ -123,7 +123,7 @@ public class ActorTypeTransformations {
             // Set principal - use equivalent() which will trigger lazy ClassType rule
             if (source.getPrincipal() != null) {
                 LOG.debug("Principal found: {}", source.getPrincipal().getName());
-                ClassType principalType = ctx.equivalent(source.getPrincipal(), ClassType.class);
+                ClassType principalType = ctx.equivalent(source.getPrincipal(), CLASS_TYPE);
                 // Always ensure principal is in dataElements
                 if (principalType != null && !target.getDataElements().contains(principalType)) {
                     target.getDataElements().add(principalType);
@@ -291,7 +291,7 @@ public class ActorTypeTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             // Get or create actor ClassType - required for dataElement
-            ClassType actorClassType = ctx.equivalent(source, ClassType.class);
+            ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
             if (actorClassType == null) {
                 actorClassType = createActor(source, actorType, ctx);
             }
@@ -359,7 +359,7 @@ public class ActorTypeTransformations {
                 application.getPageContainers().add(target);
             }
 
-            ClassType actorClassType = ctx.equivalent(source, ClassType.class);
+            ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
             target.setDataElement(actorClassType);
 
             LOG.debug("EmptyDashboardPageContainer: {}", target.getName());
@@ -533,7 +533,7 @@ public class ActorTypeTransformations {
             application.getPageContainers().add(target);
         }
 
-        ClassType actorClassType = ctx.equivalent(source, ClassType.class);
+        ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
         target.setDataElement(actorClassType);
 
         LOG.debug("Created EmptyDashboardPageContainer inline: {}", target.getName());

@@ -114,7 +114,7 @@ public class DataFieldTransformations {
                 DataFeature member = getMember(dataFeature);
                 Class transferObjectType = getTransferObjectType(source);
                 if (transferObjectType != null && member != null) {
-                    ClassType classType = ctx.equivalent(transferObjectType, ClassType.class);
+                    ClassType classType = ctx.equivalent(transferObjectType, CLASS_TYPE);
                     AttributeType attrType = mapAttributeType(member, classType, ctx);
                     // Note: setAttributeType may not exist on VisualElement base class
                     // This would need to be set on specific subclasses if needed
@@ -1036,7 +1036,7 @@ public class DataFieldTransformations {
         // Get the ClassType for the TransferObjectType from the source DataField
         Class transferObjectType = getTransferObjectType(source);
         if (transferObjectType != null) {
-            ClassType classType = ctx.equivalent(transferObjectType, ClassType.class);
+            ClassType classType = ctx.equivalent(transferObjectType, CLASS_TYPE);
             if (classType != null) {
                 // Look for the attribute by name in the ClassType
                 String attrName = dataFeature.getName();
@@ -1049,7 +1049,7 @@ public class DataFieldTransformations {
         }
         // Fallback: try direct equivalence
         try {
-            return ctx.equivalent(dataFeature, AttributeType.class);
+            return ctx.equivalent(dataFeature, ATTRIBUTE_TYPE);
         } catch (Exception e) {
             LOG.debug("Could not map attributeType for DataFeature: {}", dataFeature.getName());
             return null;
@@ -1066,7 +1066,7 @@ public class DataFieldTransformations {
         // Get the ClassType for the TransferObjectType
         Class transferObjectType = getTransferObjectType(source);
         if (transferObjectType != null) {
-            ClassType classType = ctx.equivalent(transferObjectType, ClassType.class);
+            ClassType classType = ctx.equivalent(transferObjectType, CLASS_TYPE);
             if (classType != null) {
                 // Look for the attribute by name in the ClassType
                 String attrName = member.getName();
@@ -1080,7 +1080,7 @@ public class DataFieldTransformations {
 
         // Fallback: try direct equivalence
         try {
-            return ctx.equivalent(member, AttributeType.class);
+            return ctx.equivalent(member, ATTRIBUTE_TYPE);
         } catch (Exception e) {
             LOG.debug("Could not map attributeType for DataField: {}", source.getName());
             return null;

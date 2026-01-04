@@ -82,7 +82,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and class info
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             // Check if dataElement (OperationType) can be created - required for PageDefinition
             if (op == null || targetClass == null) {
@@ -242,7 +242,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and set ownerDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
                 OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
@@ -308,7 +308,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and set ownerDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
                 OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
@@ -357,7 +357,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and set operation
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
                 OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
@@ -430,7 +430,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation info for action definition and data element
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType classType = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType classType = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType opType = (op != null && classType != null) ? mapOperationType(op, classType, source, ctx) : null;
 
             if (actionDef != null) {
@@ -490,7 +490,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and set ownerDataElement/targetDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
                 OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
@@ -543,7 +543,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get operation and set ownerDataElement/targetDataElement
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-            ClassType targetClass = tot != null ? ctx.equivalent(tot, ClassType.class) : null;
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
                 OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
@@ -702,7 +702,7 @@ public class OperationFormCallOperationSelectorTransformations {
             hu.blackbelt.judo.meta.esm.structure.Class opContainer = (hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer();
             ClassType opContainerClassType = null;
             try {
-                opContainerClassType = ctx.equivalent(opContainer, ClassType.class);
+                opContainerClassType = ctx.equivalent(opContainer, CLASS_TYPE);
             } catch (Exception e) {
                 // Ignore
             }
@@ -716,7 +716,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Get the original OperationType
             OperationType original = null;
             try {
-                original = ctx.equivalent(op, OperationType.class);
+                original = ctx.equivalent(op, OPERATION_TYPE);
             } catch (Exception e) {
                 // Ignore
             }
@@ -742,7 +742,7 @@ public class OperationFormCallOperationSelectorTransformations {
 
         // For non-inherited operations, get via equivalence
         try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
+            OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
             if (opType != null) {
                 return opType;
             }

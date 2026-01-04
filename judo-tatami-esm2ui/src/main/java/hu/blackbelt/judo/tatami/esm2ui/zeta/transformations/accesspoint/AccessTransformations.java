@@ -34,6 +34,7 @@ import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACTOR;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.CLASS_TYPE;
 
 /**
  * Transformation rules for ESM Access to UI RelationType.
@@ -73,7 +74,7 @@ public class AccessTransformations {
             target.setRelationKind(RelationKind.STATIC);
 
             // Set target class type
-            ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(source.getTarget(), CLASS_TYPE);
             target.setTarget(targetType);
 
             // Set behaviours

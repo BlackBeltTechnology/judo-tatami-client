@@ -147,7 +147,7 @@ public class OperationFormTransformations {
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             if (op != null && tot != null) {
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 OperationType opType = mapOperationType(op, classType, source, ctx);
                 target.setDataElement(opType);
             }
@@ -251,7 +251,7 @@ public class OperationFormTransformations {
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             if (op != null && tot != null) {
-                ClassType targetClass = ctx.equivalent(tot, ClassType.class);
+                ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
                 OperationType opType = mapOperationType(op, targetClass, source, ctx);
                 target.setOperation(opType);
             }
@@ -282,7 +282,7 @@ public class OperationFormTransformations {
             if (op != null && op.getInput() != null && op.getInput().getTarget() != null) {
                 Object inputTarget = op.getInput().getTarget();
                 if (inputTarget instanceof TransferObjectType) {
-                    ClassType targetType = ctx.equivalent((TransferObjectType) inputTarget, ClassType.class);
+                    ClassType targetType = ctx.equivalent((TransferObjectType) inputTarget, CLASS_TYPE);
                     target.setTargetType(targetType);
                 }
             }
@@ -352,7 +352,7 @@ public class OperationFormTransformations {
             ClassType classType = null;
             OperationType opType = null;
             if (op != null && tot != null) {
-                classType = ctx.equivalent(tot, ClassType.class);
+                classType = ctx.equivalent(tot, CLASS_TYPE);
                 opType = mapOperationType(op, classType, source, ctx);
                 target.setDataElement(opType);
             }
@@ -487,7 +487,7 @@ public class OperationFormTransformations {
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             if (op != null && tot != null) {
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 OperationType opType = mapOperationType(op, classType, source, ctx);
                 if (opType != null) {
                     opType.setPostCallAccessNavigation(target);
@@ -757,7 +757,7 @@ public class OperationFormTransformations {
 
         // Fallback to getting OperationType via equivalence (for non-inherited operations)
         try {
-            OperationType opType = ctx.equivalent(op, OperationType.class);
+            OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
             if (opType != null) {
                 return opType;
             }
@@ -884,7 +884,7 @@ public class OperationFormTransformations {
         Operation op = getOperationMember(source);
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
         if (op != null && tot != null) {
-            ClassType targetClass = ctx.equivalent(tot, ClassType.class);
+            ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
             OperationType opType = mapOperationType(op, targetClass, source, ctx);
             target.setOperation(opType);
         }

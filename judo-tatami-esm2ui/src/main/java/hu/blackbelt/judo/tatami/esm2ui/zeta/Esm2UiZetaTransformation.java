@@ -492,7 +492,7 @@ public class Esm2UiZetaTransformation {
 
         // For each directly exposed class, ensure its ClassType is in dataElements
         for (hu.blackbelt.judo.meta.esm.structure.Class exposedClass : directlyExposed) {
-            ClassType classType = ctx.equivalent(exposedClass, ClassType.class);
+            ClassType classType = ctx.equivalent(exposedClass, CLASS_TYPE);
             if (classType != null && !application.getDataElements().contains(classType)) {
                 application.getDataElements().add(classType);
                 log.info("fixMissingClassTypesInDataElements: Added ClassType {} to Application {} dataElements",
@@ -506,7 +506,7 @@ public class Esm2UiZetaTransformation {
                 TransferObjectType tot = (TransferObjectType) clazz;
                 boolean hasUI = tot.getView() != null || tot.getForm() != null || tot.getTable() != null;
                 if (hasUI) {
-                    ClassType classType = ctx.equivalent(clazz, ClassType.class);
+                    ClassType classType = ctx.equivalent(clazz, CLASS_TYPE);
                     if (classType != null && !application.getDataElements().contains(classType)) {
                         application.getDataElements().add(classType);
                         log.info("fixMissingClassTypesInDataElements: Added ClassType {} (has UI) to Application {} dataElements",
@@ -919,7 +919,7 @@ public class Esm2UiZetaTransformation {
      */
     private void addMissedInheritedElementsForType(TransferObjectType source, ActorType actorType, TransformationContext ctx) {
         log.info("addMissedInheritedElementsForType: START processing {}", source.getName());
-        ClassType target = ctx.equivalent(source, ClassType.class);
+        ClassType target = ctx.equivalent(source, CLASS_TYPE);
         if (target == null) {
             log.info("addMissedInheritedElementsForType: No ClassType equivalent found for {}", source.getName());
             return;
@@ -1016,7 +1016,7 @@ public class Esm2UiZetaTransformation {
      */
     private AttributeType mapAttributeType(DataFeature attribute, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
         hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) attribute.eContainer();
-        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+        ClassType originalClassType = ctx.equivalent(originalContainer, CLASS_TYPE);
 
         if (targetClassType == null || originalClassType == targetClassType) {
             // Same class type, just get the existing attribute
@@ -1024,7 +1024,7 @@ public class Esm2UiZetaTransformation {
                     .filter(a -> a.getName().equals(attribute.getName()))
                     .findFirst().orElse(null);
             if (existing == null) {
-                existing = ctx.equivalent(attribute, AttributeType.class);
+                existing = ctx.equivalent(attribute, ATTRIBUTE_TYPE);
             }
             return existing;
         }
@@ -1066,7 +1066,7 @@ public class Esm2UiZetaTransformation {
      */
     private RelationType mapRelationType(RelationFeature relation, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
         hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) relation.eContainer();
-        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+        ClassType originalClassType = ctx.equivalent(originalContainer, CLASS_TYPE);
 
         if (targetClassType == null || originalClassType == targetClassType) {
             // Same class type, just get the existing relation
@@ -1127,7 +1127,7 @@ public class Esm2UiZetaTransformation {
      */
     private OperationType mapOperationType(Operation operation, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
         hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) operation.eContainer();
-        ClassType originalClassType = ctx.equivalent(originalContainer, ClassType.class);
+        ClassType originalClassType = ctx.equivalent(originalContainer, CLASS_TYPE);
 
         log.debug("mapOperationType ENTRY: {} -> {} (original container: {}, originalClassType: {})",
             operation.getName(), targetClassType != null ? targetClassType.getName() : "null",
@@ -1143,7 +1143,7 @@ public class Esm2UiZetaTransformation {
                 : null;
             if (existing == null) {
                 try {
-                    existing = ctx.equivalent(operation, OperationType.class);
+                    existing = ctx.equivalent(operation, OPERATION_TYPE);
                 } catch (Exception e) {
                     log.debug("Could not get OperationType via ctx.equivalent: {}", e.getMessage());
                 }
@@ -1175,7 +1175,7 @@ public class Esm2UiZetaTransformation {
         }
         if (original == null) {
             try {
-                original = ctx.equivalent(operation, OperationType.class);
+                original = ctx.equivalent(operation, OPERATION_TYPE);
             } catch (Exception e) {
                 log.debug("Could not get original OperationType via ctx.equivalent: {}", e.getMessage());
             }

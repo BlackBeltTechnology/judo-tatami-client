@@ -74,7 +74,7 @@ public class RelationFeatureTransformations {
         target.setIsReadOnly(isReadOnly(source));
 
         // Set target class type
-        ClassType targetType = ctx.equivalent(source.getTarget(), ClassType.class);
+        ClassType targetType = ctx.equivalent(source.getTarget(), CLASS_TYPE);
         target.setTarget(targetType);
 
         // Set member type
@@ -126,7 +126,7 @@ public class RelationFeatureTransformations {
 
             // Add to container class type
             if (source.eContainer() instanceof Class) {
-                ClassType classType = ctx.equivalent((Class) source.eContainer(), ClassType.class);
+                ClassType classType = ctx.equivalent((Class) source.eContainer(), CLASS_TYPE);
                 if (classType != null) {
                     classType.getRelations().add(target);
                 }

@@ -170,7 +170,7 @@ public class ColumnTransformations {
             EObject grandparent = container.eContainer();
             if (grandparent instanceof TransferObjectType) {
                 TransferObjectType tot = (TransferObjectType) grandparent;
-                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                 if (classType != null) {
                     // Look for existing attribute by name in the ClassType
                     String attrName = member.getName();
@@ -181,7 +181,7 @@ public class ColumnTransformations {
                     }
                     // If not found by name, try to get via equivalence
                     try {
-                        return ctx.equivalent(member, AttributeType.class);
+                        return ctx.equivalent(member, ATTRIBUTE_TYPE);
                     } catch (Exception e) {
                         LOG.debug("Could not find AttributeType for member: {}", member.getName());
                     }
@@ -191,7 +191,7 @@ public class ColumnTransformations {
 
         // Fallback: try direct equivalence
         try {
-            return ctx.equivalent(member, AttributeType.class);
+            return ctx.equivalent(member, ATTRIBUTE_TYPE);
         } catch (Exception e) {
             LOG.debug("Could not map attributeType for column: {}", source.getName());
         }

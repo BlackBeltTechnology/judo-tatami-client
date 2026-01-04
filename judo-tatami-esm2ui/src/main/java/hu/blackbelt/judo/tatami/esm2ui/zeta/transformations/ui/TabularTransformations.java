@@ -113,7 +113,7 @@ public class TabularTransformations {
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
                         if (tot != null) {
                             try {
-                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                                 AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
                                 if (attrType != null) {
                                     target.getAdditionalMaskAttributes().add(attrType);
@@ -184,7 +184,7 @@ public class TabularTransformations {
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
                         if (tot != null) {
                             try {
-                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                                 AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
                                 if (attrType != null) {
                                     target.getAdditionalMaskAttributes().add(attrType);
@@ -237,7 +237,7 @@ public class TabularTransformations {
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType((VisualElement) grandparent);
                         if (tot != null) {
                             try {
-                                ClassType classType = ctx.equivalent(tot, ClassType.class);
+                                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                                 AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
                                 target.setAttributeType(attrType);
                             } catch (Exception e) {
@@ -304,7 +304,7 @@ public class TabularTransformations {
                     if (grandparent instanceof TransferObjectType) {
                         TransferObjectType tot = (TransferObjectType) grandparent;
                         try {
-                            ClassType classType = ctx.equivalent(tot, ClassType.class);
+                            ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
                             AttributeType attrType = mapAttributeType(source.getDataFeature().getMember(), classType, ctx);
                             target.setAttributeType(attrType);
                         } catch (Exception e) {
@@ -373,7 +373,7 @@ public class TabularTransformations {
 
         // Try to get existing AttributeType via equivalence
         try {
-            AttributeType attrType = ctx.equivalent(dataFeature, AttributeType.class);
+            AttributeType attrType = ctx.equivalent(dataFeature, ATTRIBUTE_TYPE);
             if (attrType != null) {
                 return attrType;
             }

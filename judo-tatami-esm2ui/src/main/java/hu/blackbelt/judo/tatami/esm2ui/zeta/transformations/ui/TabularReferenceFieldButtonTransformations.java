@@ -179,7 +179,7 @@ public class TabularReferenceFieldButtonTransformations {
         // Set target type from relation target
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
             actionDef.setTargetType(classType);
         }
 
@@ -197,7 +197,7 @@ public class TabularReferenceFieldButtonTransformations {
         // Set target type from relation target
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, ClassType.class);
+            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
             actionDef.setTargetType(classType);
         }
 

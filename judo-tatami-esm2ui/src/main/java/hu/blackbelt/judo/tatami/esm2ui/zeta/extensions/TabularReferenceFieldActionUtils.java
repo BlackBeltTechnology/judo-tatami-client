@@ -92,7 +92,7 @@ public final class TabularReferenceFieldActionUtils {
         if (tot == null) {
             return actionsToAdd;
         }
-        ClassType classType = ctx.equivalent(tot, ClassType.class);
+        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         RelationType targetDataElement = mapRelationType(relation, classType, ctx);
 
         RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
@@ -287,7 +287,7 @@ public final class TabularReferenceFieldActionUtils {
         }
 
         String tabularDiscriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceField";
-        ClassType targetClassType = ctx.equivalent(targetTot, ClassType.class);
+        ClassType targetClassType = ctx.equivalent(targetTot, CLASS_TYPE);
 
         // Get RelationType for ownerDataElement - use named equivalent
         RelationType relationDataElement = null;
@@ -331,7 +331,7 @@ public final class TabularReferenceFieldActionUtils {
                 } else {
                     // Get the TransferObjectType for non-bulk operations
                     TransferObjectType sourceTot = EsmVisualElementExtensions.getTransferObjectType(source);
-                    ClassType sourceClassType = sourceTot != null ? ctx.equivalent(sourceTot, ClassType.class) : null;
+                    ClassType sourceClassType = sourceTot != null ? ctx.equivalent(sourceTot, CLASS_TYPE) : null;
                     operationCallAction = createOperationFormTableTableCallAction(
                         operationForm, relation, sourceClassType, relationDataElement, actorType, discriminator, tabularDiscriminatorId, ctx);
                 }
@@ -630,7 +630,7 @@ public final class TabularReferenceFieldActionUtils {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }
@@ -651,7 +651,7 @@ public final class TabularReferenceFieldActionUtils {
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
         actionDef.setIsContainedRelationAction(true);
         if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), ClassType.class);
+            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
             if (targetType != null) {
                 actionDef.setTargetType(targetType);
             }
@@ -977,7 +977,7 @@ public final class TabularReferenceFieldActionUtils {
 
         // Try to get existing OperationType via equivalence
         try {
-            hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(op, hu.blackbelt.judo.meta.ui.data.OperationType.class);
+            hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
             if (opType != null) {
                 return opType;
             }

@@ -125,7 +125,7 @@ public class DataFeatureTransformations {
             // Add to class type
             if (source.eContainer() instanceof Class) {
                 Class container = (Class) source.eContainer();
-                ClassType classType = ctx.equivalent(container, ClassType.class);
+                ClassType classType = ctx.equivalent(container, CLASS_TYPE);
                 if (classType != null) {
                     classType.getAttributes().add(target);
                 }
@@ -313,7 +313,7 @@ public class DataFeatureTransformations {
 
         // Fallback - try generic lookup (may have issues)
         LOG.warn("Unknown DataType subclass: {}, attempting generic lookup", source.getClass().getName());
-        return ctx.equivalent(source, DataType.class);
+        return ctx.equivalent(source, DATA_TYPE);
     }
 
     // Inline creation methods for DataTypes
