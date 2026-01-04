@@ -383,39 +383,22 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 
 ---
 
-## Phase 6: Parallel Execution Thread-Safety ❌ BLOCKED
+## Phase 6: Parallel Execution Thread-Safety ⚠️ PARTIALLY WORKING
 
-**Status**: BLOCKED - Requires Zeta framework changes (see `fix-parallel-execution-race-conditions` proposal in judo-zeta)
+**Status**: PARTIALLY WORKING - Runs without crashes, 4.73x speedup, but output not equivalent
 
-**Performance Potential**: 4.33x speedup (8,730ms sequential → 2,015ms parallel)
+**Performance Results** (after Phase 7 completion):
 
-### Task 6.1: Fix TransferObjectFormTransformations Thread-Safety ✅ DONE (insufficient)
+| Metric | Sequential | Parallel | Notes |
+|--------|------------|----------|-------|
+| Time | ~11,630ms | ~2,456ms | Benchmark test |
+| **Speedup** | - | **4.73x** | Significant improvement |
+| Stability | ✅ Stable | ✅ Stable | No crashes after Phase 7 |
+| Output | ✅ Correct | ⚠️ Differences | Still has race conditions |
 
-**File**: `TransferObjectFormTransformations.java`
+### Task 6.1-6.3: Thread-Safety Fixes ✅ SUPERSEDED
 
-- [x] Changed `HashMap` to `ConcurrentHashMap` for `formContainerMap`
-- [x] Changed `HashMap` to `ConcurrentHashMap` for `formFlexMap`
-- [x] Added double-checked locking for map initialization
-
-**Result**: Applied but does NOT fix parallel execution issues
-
-### Task 6.2: Fix TransferObjectViewTransformations Thread-Safety ✅ DONE (insufficient)
-
-**File**: `TransferObjectViewTransformations.java`
-
-- [x] Changed `HashMap` to `ConcurrentHashMap` for `viewContainerMap`
-- [x] Added double-checked locking for map initialization
-
-**Result**: Applied but does NOT fix parallel execution issues
-
-### Task 6.3: Fix AccessFormTransformations Thread-Safety ✅ DONE (insufficient)
-
-**File**: `AccessFormTransformations.java`
-
-- [x] Changed `HashMap` to `ConcurrentHashMap` for `formContainerMap`
-- [x] Added double-checked locking for map initialization
-
-**Result**: Applied but does NOT fix parallel execution issues
+**Note**: Tasks 6.1-6.3 (ConcurrentHashMap changes) are now superseded by Phase 7 which removed all context maps entirely. The `ctx.equivalent()` framework handles caching with internal thread-safety.
 
 ### Task 6.4: Alternative Approaches Tested ❌ ALL FAILED
 
@@ -432,7 +415,7 @@ See: `ZETA_GUARD_SPECIFICATION.md` for updated analysis.
 The issue is in the Zeta framework, NOT judo-tatami-client:
 - `parent.setIcon(icon)` races with other threads
 - EMF's bidirectional reference updates corrupt internal state
-- Results in: NPE, lost containment, missing elements
+- Results in: lost containment, missing/extra elements
 
 **Required Zeta Fix** (from `fix-parallel-execution-race-conditions` proposal):
 - Phase 1.2: Synchronize EMF containment operations
@@ -440,12 +423,12 @@ The issue is in the Zeta framework, NOT judo-tatami-client:
 
 ### Task 6.6: Workaround Applied
 
-Until Zeta implements the fix, parallel mode is disabled:
+Until Zeta implements the fix, parallel mode is disabled by default:
 
 ```java
 // Esm2UiZetaTransformation.java
 TransformationExecutor executor = TransformationExecutor.builder()
-        .parallel(false)  // Disabled until Zeta fixes EMF containment race
+        .parallel(parallel)  // Controlled by parameter, defaults to false for ZETA
         .build();
 ```
 
@@ -454,6 +437,19 @@ TransformationExecutor executor = TransformationExecutor.builder()
 - [x] Created `PARALLEL_EXECUTION_ISSUES.md` with comprehensive analysis
 - [x] Updated proposal.md with Phase 6 blocked status
 - [x] Documented all attempted fixes and their results
+
+### Task 6.8: Re-test After Phase 7 ✅ DONE (2026-01-04)
+
+**Test**: `RackInspectBenchmarkTest#benchmarkParallelVsSequentialZeta`
+
+**Results**:
+- ✅ Parallel mode runs without crashes (previously had NPEs)
+- ✅ 4.73x speedup achieved (11,630ms → 2,456ms)
+- ⚠️ Output differences remain:
+  - Extra elements in parallel: `CloneAttributeType` elements
+  - Missing elements in parallel: Some `Action`, `PageDefinition` elements
+
+**Conclusion**: Phase 7 (removing context maps) significantly improved parallel stability, but full equivalence still requires Zeta framework changes to synchronize EMF containment operations.
 
 ---
 
@@ -596,27 +592,37 @@ Files that read from context maps need to be updated to use `ctx.equivalent()`:
 - [ ] Level 2 complete: InlineCreateRowActionDefinition = 76
 - [ ] Level 3 complete: Action count = 5,043, Button count = 3,271
 - [ ] Level 4 complete: Total elements = 23,500
-- [x] Phase 6: Thread-safety improvements applied (ConcurrentHashMap, double-checked locking)
-- [ ] ~~Phase 6 complete: Parallel execution produces identical results to sequential~~ **BLOCKED** - Requires Zeta framework changes
+- [x] Phase 6: Thread-safety improvements applied (superseded by Phase 7)
+- [x] Phase 6: Re-tested after Phase 7 - 4.73x speedup, stable, but not equivalent
+- [ ] ~~Phase 6 complete: Parallel execution produces identical results~~ **BLOCKED** - Requires Zeta framework EMF synchronization
 - [x] Phase 7 complete: All context maps replaced with equivalent() calls
 - [ ] Shared utilities created
 - [ ] Legacy workarounds removed
 - [ ] Full test suite passes with Zeta mode
 - [ ] No null equivalent errors in logs
 
-### Phase 6 Blocked Status
+### Phase 6 Status Summary
 
-Phase 6 (parallel execution) is blocked pending Zeta framework changes:
+Phase 6 (parallel execution) is **partially working** after Phase 7 completion:
 
-1. **Phase 7 completed**: ✅ All context maps replaced with `ctx.equivalent()` calls
-   - Custom caching eliminated - `ctx.equivalent()` uses internal locking for thread-safety
+| Aspect | Before Phase 7 | After Phase 7 |
+|--------|----------------|---------------|
+| Stability | ❌ NPE crashes | ✅ Stable |
+| Speedup | ~4.3x (when it worked) | **4.73x** |
+| Output | ❌ Many missing elements | ⚠️ Small differences |
+| Usable | ❌ No | ⚠️ For non-critical use |
 
-2. **Still blocked**: Zeta framework changes required
-   - **Issue**: EMF containment operations are not thread-safe
-   - **Location**: judo-zeta `fix-parallel-execution-race-conditions` proposal
-   - **Required**: Phase 1.2 (synchronize containment) or Phase 2 (thread-isolated architecture)
+**What Phase 7 fixed**:
+- ✅ Eliminated custom context maps (race condition source)
+- ✅ All caching now via `ctx.equivalent()` with internal locking
+- ✅ No more NPE crashes in parallel mode
 
-**Current Workaround**: Parallel mode disabled (`parallel=false`) until Zeta framework fixes EMF containment race conditions
+**Still blocked for full equivalence**:
+- **Issue**: EMF containment operations (`setIcon()`, `getChildren().add()`) are not thread-safe
+- **Location**: judo-zeta `fix-parallel-execution-race-conditions` proposal
+- **Required**: Phase 1.2 (synchronize containment) or Phase 2 (thread-isolated architecture)
+
+**Current Workaround**: Parallel mode disabled by default (`parallel=false`) for production use. Can be enabled for performance testing.
 
 ---
 
