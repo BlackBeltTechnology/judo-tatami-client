@@ -309,9 +309,16 @@ public class Esm2UiZetaTransformation {
 
         executor.transform(sourceElements);
 
+        // Fix orphaned OperationTypes and OperationParameterTypes
+        // This must run FIRST because other post-processing steps depend on OperationTypes being properly contained
+        long postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        fixOrphanedOperationTypes(actorType, ctx);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
 
         // Fix missing ClassTypes in dataElements - some ClassTypes may be created before their Application exists
-        long postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         fixMissingClassTypesInDataElements(actorType, ctx);
         if (TransformationMetrics.isEnabled()) {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
@@ -470,17 +477,140 @@ public class Esm2UiZetaTransformation {
     }
 
     /**
-     * Fix CallOperationActionDefinition.operation references to point to cloned OperationTypes.
-     * During transformation, CallOperationActionDefinition.operation is set to the original OperationType
-     * (from the class that defines the operation). However, for inherited operations, the test expects
-     * it to reference the cloned OperationType from the inheriting class.
+     * Fix orphaned OperationTypes and OperationParameterTypes that weren't properly contained during transformation.
      *
-     * This method iterates through all CallOperationActionDefinitions and updates the operation
-     * reference to point to the cloned OperationType from the correct ClassType.
+     * This happens when:
+     * 1. OperationType is created but its containing ClassType wasn't available yet (ClassType lookup returned null)
+     * 2. OperationParameterType is created but OperationType wasn't attached to any resource
+     *
+     * This fix must run BEFORE other post-processing steps that depend on OperationTypes/OperationParameterTypes
+     * being properly contained (e.g., OperationFormInputTransformations checks inputParam.eResource()).
      */
+    private void fixOrphanedOperationTypes(ActorType actorType, TransformationContext ctx) {
+        Application application = ctx.equivalent(actorType, APPLICATION);
+        if (application == null) {
+            log.warn("fixOrphanedOperationTypes: No Application found for actorType {}", actorType.getName());
+            return;
+        }
+
+        int fixedOperationTypes = 0;
+        int fixedInputParams = 0;
+        int fixedOutputParams = 0;
+        int fixedFaultParams = 0;
+        int fixedClassTypeTargets = 0;
+
+        // Get all Operations for this actorType's exposed classes
+        for (hu.blackbelt.judo.meta.esm.structure.Class exposedClass : EsmActorTypeExtensions.getExposedClasses(actorType)) {
+            if (!(exposedClass instanceof TransferObjectType)) {
+                continue;
+            }
+            TransferObjectType tot = (TransferObjectType) exposedClass;
+            ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
+
+            if (classType == null) {
+                log.debug("fixOrphanedOperationTypes: No ClassType for {}", tot.getName());
+                continue;
+            }
+
+            // Ensure ClassType is in dataElements (needed for eResource to work)
+            if (!application.getDataElements().contains(classType)) {
+                application.getDataElements().add(classType);
+                log.debug("fixOrphanedOperationTypes: Added ClassType {} to dataElements", classType.getName());
+            }
+
+            // Process all operations on this TransferObjectType
+            for (Operation op : tot.getOperations()) {
+                OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+                if (opType == null) {
+                    log.debug("fixOrphanedOperationTypes: No OperationType for {}.{}", tot.getName(), op.getName());
+                    continue;
+                }
+
+                // Fix OperationType containment if not contained
+                if (opType.eContainer() == null) {
+                    if (!classType.getOperations().contains(opType)) {
+                        classType.getOperations().add(opType);
+                        fixedOperationTypes++;
+                        log.debug("fixOrphanedOperationTypes: Added OperationType {} to ClassType {}",
+                            opType.getName(), classType.getName());
+                    }
+                }
+
+                // Fix input parameter
+                if (op.getInput() != null && opType.getInput() == null) {
+                    hu.blackbelt.judo.meta.ui.data.OperationParameterType inputParam =
+                        ctx.equivalent(op.getInput(), OPERATION_INPUT_PARAMETER_TYPE);
+                    if (inputParam != null) {
+                        opType.setInput(inputParam);
+                        fixedInputParams++;
+                        log.debug("fixOrphanedOperationTypes: Fixed input param for OperationType {}", opType.getName());
+                    }
+                }
+
+                // Fix input parameter target ClassType if null
+                if (opType.getInput() != null && opType.getInput().getTarget() == null && op.getInput() != null) {
+                    hu.blackbelt.judo.meta.esm.structure.Class inputTarget = op.getInput().getTarget();
+                    if (inputTarget != null) {
+                        ClassType inputTargetClassType = ctx.equivalent(inputTarget, CLASS_TYPE);
+                        if (inputTargetClassType != null) {
+                            opType.getInput().setTarget(inputTargetClassType);
+                            fixedClassTypeTargets++;
+                            log.debug("fixOrphanedOperationTypes: Fixed input param target for OperationType {}", opType.getName());
+                        }
+                    }
+                }
+
+                // Fix output parameter
+                if (op.getOutput() != null && opType.getOutput() == null) {
+                    hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParam =
+                        ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
+                    if (outputParam != null) {
+                        opType.setOutput(outputParam);
+                        fixedOutputParams++;
+                        log.debug("fixOrphanedOperationTypes: Fixed output param for OperationType {}", opType.getName());
+                    }
+                }
+
+                // Fix output parameter target ClassType if null
+                if (opType.getOutput() != null && opType.getOutput().getTarget() == null && op.getOutput() != null) {
+                    hu.blackbelt.judo.meta.esm.structure.Class outputTarget = op.getOutput().getTarget();
+                    if (outputTarget != null) {
+                        ClassType outputTargetClassType = ctx.equivalent(outputTarget, CLASS_TYPE);
+                        if (outputTargetClassType != null) {
+                            opType.getOutput().setTarget(outputTargetClassType);
+                            fixedClassTypeTargets++;
+                            log.debug("fixOrphanedOperationTypes: Fixed output param target for OperationType {}", opType.getName());
+                        }
+                    }
+                }
+
+                // Fix fault parameters
+                for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : op.getFaults()) {
+                    boolean hasFault = opType.getFaults().stream()
+                        .anyMatch(f -> f.getName().equals(fault.getName()));
+                    if (!hasFault) {
+                        hu.blackbelt.judo.meta.ui.data.OperationParameterType faultParam =
+                            ctx.equivalent(fault, OPERATION_FAULT_PARAMETER_TYPE);
+                        if (faultParam != null) {
+                            opType.getFaults().add(faultParam);
+                            fixedFaultParams++;
+                            log.debug("fixOrphanedOperationTypes: Fixed fault param {} for OperationType {}",
+                                fault.getName(), opType.getName());
+                        }
+                    }
+                }
+            }
+        }
+
+        if (fixedOperationTypes > 0 || fixedInputParams > 0 || fixedOutputParams > 0 || fixedFaultParams > 0 || fixedClassTypeTargets > 0) {
+            log.info("fixOrphanedOperationTypes: Fixed {} OperationTypes, {} input params, {} output params, {} fault params, {} ClassType targets",
+                fixedOperationTypes, fixedInputParams, fixedOutputParams, fixedFaultParams, fixedClassTypeTargets);
+        }
+    }
+
     private void fixMissingClassTypesInDataElements(ActorType actorType, TransformationContext ctx) {
         // Get the Application for this actorType
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
         if (application == null) {
             log.warn("fixMissingClassTypesInDataElements: No Application found for actorType {}", actorType.getName());
             return;
@@ -517,6 +647,15 @@ public class Esm2UiZetaTransformation {
         }
     }
 
+    /**
+     * Fix CallOperationActionDefinition.operation references to point to cloned OperationTypes.
+     * During transformation, CallOperationActionDefinition.operation is set to the original OperationType
+     * (from the class that defines the operation). However, for inherited operations, the test expects
+     * it to reference the cloned OperationType from the inheriting class.
+     *
+     * This method iterates through all CallOperationActionDefinitions and updates the operation
+     * reference to point to the cloned OperationType from the correct ClassType.
+     */
     private void fixCallOperationActionDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
         UiModelResourceSupport uiResource = UiModelResourceSupport.uiModelResourceSupportBuilder()
                 .resourceSet(uiModel.getResourceSet())
@@ -535,7 +674,7 @@ public class Esm2UiZetaTransformation {
 
         // Get all ClassTypes for lookup
         java.util.Map<String, ClassType> classTypesByName = new java.util.HashMap<>();
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
         if (application != null) {
             for (DataElement de : application.getDataElements()) {
                 if (de instanceof ClassType) {
@@ -858,7 +997,7 @@ public class Esm2UiZetaTransformation {
      */
     private void fixTargetPageDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
         // Get Application from ctx.equivalent (this is where pages are added during transformation)
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
 
         if (application == null) {
             log.debug("fixTargetPageDefinitions: application is null for {}", EsmActorTypeExtensions.fqName(actorType));

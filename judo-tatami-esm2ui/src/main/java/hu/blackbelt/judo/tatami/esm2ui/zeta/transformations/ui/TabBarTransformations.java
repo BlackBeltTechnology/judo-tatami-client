@@ -74,7 +74,7 @@ public class TabBarTransformations {
             target.setRow(source.getRow());
 
             // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
 
             // Set orientation

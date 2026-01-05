@@ -87,7 +87,7 @@ public class DataTypeOperationTransformations {
             target.setName("BooleanOperation");
 
             // Add to application's dataTypes
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -127,7 +127,7 @@ public class DataTypeOperationTransformations {
             target.setName("NumericOperation");
 
             // Add to application's dataTypes
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -173,7 +173,7 @@ public class DataTypeOperationTransformations {
             target.setName("EnumerationOperation");
 
             // Add to application's dataTypes
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -215,7 +215,7 @@ public class DataTypeOperationTransformations {
             target.setName("StringOperation");
 
             // Add to application's dataTypes
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }

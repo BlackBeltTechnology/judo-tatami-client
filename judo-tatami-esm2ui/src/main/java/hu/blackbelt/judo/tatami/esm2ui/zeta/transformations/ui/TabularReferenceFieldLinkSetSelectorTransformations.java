@@ -80,6 +80,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
         description = "Transform ESM TabularReferenceField (LINK) to UI PageDefinition for set selector"
     )
     @Greedy
+    @Lazy  // Also @Lazy to be triggered via equivalent() from other rules
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, PageDefinition> linkSetSelectorPageDefinition() {
         return (source, ctx) -> {
@@ -110,7 +111,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
             target.setDataElement(dataElement);
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -303,19 +304,19 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
         Action action = ctx.createTarget(Action.class);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
 
-        // Get target page definition - RelationFeatureForm
-        PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+        // Get target page definition - RelationFeatureForm - use named lookup
+        PageDefinition formPage = ctx.equivalent(relFeature, RELATION_FEATURE_FORM);
         action.setTargetPageDefinition(formPage);
 
         // Create action definition - OpenCreateFormActionDefinition
         OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
         actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::SetSelector::Create::Open");
 
-        // Set target type from the target TransferObjectType's table
+        // Set target type from the target TransferObjectType's table - use named lookup
         if (member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
             if (targetTot.getTable() != null) {
-                OpenCreateFormActionDefinition tableActionDef = ctx.equivalent(targetTot.getTable(), OpenCreateFormActionDefinition.class);
+                OpenCreateFormActionDefinition tableActionDef = ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
                 if (tableActionDef != null) {
                     action.setActionDefinition(tableActionDef);
                 } else {

@@ -112,7 +112,7 @@ public class AccessViewTransformations {
             target.setDataElement(dataElement);
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -1255,7 +1255,7 @@ public class AccessViewTransformations {
         uiAnnotation.setName(esmAnnotation.getName());
 
         // Add to application's available annotations (containment reference)
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
         if (application != null) {
             application.getAvailableAnnotations().add(uiAnnotation);
         }

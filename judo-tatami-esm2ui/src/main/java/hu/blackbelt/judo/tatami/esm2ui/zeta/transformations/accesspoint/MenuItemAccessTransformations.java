@@ -65,8 +65,8 @@ public class MenuItemAccessTransformations {
 
             NavigationItem target = createBaseNavigationItem(source, ctx, actorType);
 
-            // Set target to access table page
-            PageDefinition tablePage = ctx.equivalent(source.getAccess(), PageDefinition.class);
+            // Set target to access table page - use named lookup
+            PageDefinition tablePage = ctx.equivalent(source.getAccess(), ACCESS_TABLE_PAGE_DEFINITION);
             target.setTarget(tablePage);
 
             return target;
@@ -87,8 +87,8 @@ public class MenuItemAccessTransformations {
 
             NavigationItem target = createBaseNavigationItem(source, ctx, actorType);
 
-            // Set target to access view page
-            PageDefinition viewPage = ctx.equivalent(source.getAccess(), PageDefinition.class);
+            // Set target to access view page - use named lookup
+            PageDefinition viewPage = ctx.equivalent(source.getAccess(), ACCESS_VIEW_PAGE_DEFINITION);
             target.setTarget(viewPage);
 
             return target;
@@ -179,7 +179,7 @@ public class MenuItemAccessTransformations {
                 parentGroup.getItems().add(target);
             }
         } else {
-            NavigationController navController = ctx.equivalent(actorType, NavigationController.class);
+            NavigationController navController = ctx.equivalent(actorType, NAVIGATION_CONTROLLER);
             if (navController != null) {
                 navController.getItems().add(target);
             }

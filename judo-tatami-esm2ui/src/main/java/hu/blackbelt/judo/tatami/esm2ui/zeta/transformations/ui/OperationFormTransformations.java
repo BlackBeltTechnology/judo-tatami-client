@@ -626,7 +626,7 @@ public class OperationFormTransformations {
             // Note: TableOperation case is excluded by the isValidOperationForm guard,
             // so we don't need to handle it here
             if (source.eContainer() instanceof ActionGroup) {
-                ButtonGroup buttonGroup = ctx.equivalent(source.eContainer(), ButtonGroup.class);
+                ButtonGroup buttonGroup = ctx.equivalent(source.eContainer(), BUTTON_GROUP);
                 if (buttonGroup != null) {
                     buttonGroup.getButtons().add(target);
                 }

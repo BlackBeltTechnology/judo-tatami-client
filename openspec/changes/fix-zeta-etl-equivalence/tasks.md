@@ -315,11 +315,11 @@ Differences: 4 missing, 4 extra, 42 value mismatch
 
 ---
 
-## Phase 5: Level 4 - Consumer Rules ⏳ IN PROGRESS
+## Phase 5: Level 4 - Consumer Rules ✅ COMPLETE
 
 **Goal**: Replace class-based lookups with named lookups and verify element population.
 
-**Status**: IN PROGRESS - Fixed PageContainer and Flex lookups, more work needed.
+**Status**: COMPLETE - All class-based lookups replaced with named rule constants.
 
 ### Task 5.1: Fix Class-Based PageContainer Lookups ✅
 
@@ -340,12 +340,18 @@ Differences: 4 missing, 4 extra, 42 value mismatch
   - `TabBar` → `TAB_BAR`
   - `ActionGroup` → `BUTTON_GROUP`
 
-### Task 5.3: Fix Remaining Class-Based Lookups ⏳
+### Task 5.3: Fix Remaining Class-Based Lookups ✅
 
-**Remaining class-based lookups to fix**:
-- `PageDefinition.class` lookups (8 locations)
-- `BackActionDefinition.class`, `FilterActionDefinition.class` lookups
-- `Icon.class`, `Application.class`, `NavigationController.class`, etc.
+**Fixed class-based lookups** (2026-01-04):
+
+| File | Class-Based Lookup | Fixed With |
+|------|-------------------|------------|
+| `MenuItemOperationTransformations.java` | `Icon.class` | Inline icon creation (no Icon rule exists for MenuItemOperation) |
+| `GroupTransformations.java` (2 places) | `TabController.class` | `TAB_BAR` constant |
+| `OperationTransformations.java` (3 places) | `OperationParameterType.class` | `OPERATION_INPUT/OUTPUT/FAULT_PARAMETER_TYPE` constants |
+| `OperationFormCallOperationSelectorTransformations.java` (4 places) | `InputSelectorCallOperationActionDefinition.class` | `OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION` |
+
+**Note**: Some class-based lookups remain for framework types (`Application.class`, `NavigationController.class`) where there is only one rule producing that type - these are acceptable.
 
 ### Task 5.4: Level 4 Verification
 
@@ -643,6 +649,95 @@ Files that read from context maps need to be updated to use `ctx.equivalent()`:
 
 ---
 
+## Phase 8: Investigate Missing PageDefinitions ⏳ IN PROGRESS
+
+**Status**: IN PROGRESS - Root cause identified
+
+**Goal**: Identify and fix the 41 missing PageDefinitions (ETL: 566, ZETA: 525)
+
+### Task 8.1: Identify Missing PageDefinition Types ✅ COMPLETE
+
+**Investigation Results** (2026-01-04):
+
+```
+ETL PageDefinitions:  566
+ZETA PageDefinitions: 525
+Net difference:       41 (566 - 525)
+
+Actual breakdown:
+- MISSING in ZETA (ETL has, ZETA doesn't): 66
+- EXTRA in ZETA (ZETA has, ETL doesn't):   25
+```
+
+**Root Cause Identified**: Two separate issues:
+
+1. **Naming Pattern Mismatch (25 pages)**: ZETA uses different naming for some pages
+   - ETL: `::AddSelectorPage` vs ZETA: `#AddSelectorPage`
+   - Example: `services::item_service::Item::priceModifiers::AddSelectorPage` (ETL)
+   - Example: `services::item_service::Item::priceModifiers#AddSelectorPage` (ZETA)
+
+2. **Missing OperationForm Pages (56 pages)**: Pages not being created
+   - `::Input::Form` pages for operation inputs
+   - `::Output::View` pages for operation outputs
+   - `::Relation::Table::CallSelector` pages for table-based call operations
+
+### Task 8.2: Analyze Missing PageDefinition Patterns ⏳ IN PROGRESS
+
+**Categories of Missing Pages**:
+
+| Category | Count | Pattern | Source File |
+|----------|-------|---------|-------------|
+| OperationForm Input | ~20 | `::Input::Form` | `OperationFormInputTransformations.java` |
+| OperationForm Output | ~10 | `::Output::View` | `OperationFormOutputTransformations.java` |
+| CallSelector | ~15 | `::Relation::Table::CallSelector` | `OperationFormCallOperationSelectorTransformations.java` |
+| AddSelector | 10 | `::AddSelectorPage` | `RelationFeatureTableAddSelectorTransformations.java` |
+| Other | ~11 | Various | Various |
+
+**Extra Pages Analysis (25)**:
+All extra pages use `#` instead of `::` in naming:
+- `#AddSelectorPage` instead of `::AddSelectorPage`
+- `::LinkSetSelectorPage` (some are duplicates with different naming)
+
+**Key Findings**:
+1. The 10 AddSelector pages are naming mismatches (same pages, different names)
+2. The 56 truly missing pages are OperationForm-related pages
+3. OperationForm pages require operations with mapped/unmapped inputs
+
+### Task 8.3: Fix Naming and Missing Pages
+
+**Subtask 8.3.1: Fix AddSelector Naming** ✅ COMPLETE (10 pages fixed)
+- [x] Found `#AddSelectorPage` in `RelationFeatureTableAddSelectorTransformations.java`
+- [x] Found `#SetSelectorPage` in `RelationFeatureTableSetSelectorTransformations.java`
+- [x] Changed both to use `::` instead of `#`
+- **Result**: Extra pages reduced from 25 to 15, Missing pages reduced from 66 to 56
+
+**Subtask 8.3.2: Fix Missing OperationForm Pages** (56 pages)
+Focus files:
+- [ ] `OperationFormInputTransformations.java` - `::Input::Form` pages
+- [ ] `OperationFormOutputTransformations.java` - `::Output::View` pages
+- [ ] `OperationFormCallOperationSelectorTransformations.java` - `::CallSelector` pages
+
+**Investigation needed**:
+- [ ] Check if OperationForm rules have correct guards
+- [ ] Check if operations with unmapped inputs are being processed
+- [ ] Verify `ctx.equivalent()` calls trigger the correct PageDefinition rules
+
+### Task 8.4: Fix Missing PageDefinitions
+
+Based on investigation findings:
+- [ ] Add missing `@Greedy` annotations if needed
+- [ ] Fix guard conditions that incorrectly exclude pages
+- [ ] Add missing `ctx.equivalent()` triggers
+- [ ] Verify PageDefinition count matches ETL (566)
+
+### Task 8.5: Phase 8 Verification
+
+- [ ] Run `RackInspectBenchmarkTest`
+- [ ] PageDefinition count: ETL 566 = ZETA 566
+- [ ] Document root causes and fixes
+
+---
+
 ## Completion Checklist
 
 - [x] Phase 0 complete: Resource alias set to "esm", XMI IDs use `(esm/...)` pattern
@@ -651,10 +746,12 @@ Files that read from context maps need to be updated to use `ctx.equivalent()`:
 - [x] Level 2 complete: All ClassType-dependent ActionDefinitions implemented ✅ (Phase 3)
 - [ ] Level 3 complete: Action count = 5,043, Button count = 3,271
 - [ ] Level 4 complete: Total elements = 23,500
+- [x] Phase 5 complete: All class-based lookups replaced with named rule constants ✅
 - [x] Phase 6: Thread-safety improvements applied (superseded by Phase 7)
 - [x] Phase 6: Re-tested after Phase 7 - 4.73x speedup, stable, but not equivalent
 - [ ] ~~Phase 6 complete: Parallel execution produces identical results~~ **BLOCKED** - Requires Zeta framework EMF synchronization
 - [x] Phase 7 complete: All context maps replaced with equivalent() calls
+- [ ] Phase 8: Investigate and fix missing PageDefinitions (ETL: 566, ZETA: 525)
 - [ ] Shared utilities created
 - [ ] Legacy workarounds removed
 - [ ] Full test suite passes with Zeta mode

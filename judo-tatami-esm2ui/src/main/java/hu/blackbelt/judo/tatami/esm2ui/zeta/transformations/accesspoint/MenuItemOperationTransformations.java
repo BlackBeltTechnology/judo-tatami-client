@@ -70,9 +70,14 @@ public class MenuItemOperationTransformations {
             target.setName(fqName(actorType) + "::MenuItemOperation::" + source.getName());
             target.setLabel(source.getLabel());
 
-            // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
-            target.setIcon(icon);
+            // Set icon - create inline if iconName is present
+            // MenuItemOperation has getIconName(), but there's no separate Icon rule for it
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = ctx.createTarget(Icon.class);
+                icon.setIconName(source.getIconName());
+                icon.setName(source.getName() + "::Icon");
+                target.setIcon(icon);
+            }
 
             // Set action definition using the appropriate rule based on operation type
             ActionDefinition actionDef = getActionDefinitionForView(source, ctx);
@@ -116,12 +121,12 @@ public class MenuItemOperationTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, ActorType actorType) {
         MenuItemGroup menuGroup = source.getMenuGroup();
         if (menuGroup != null) {
-            NavigationItem parentGroup = ctx.equivalent(menuGroup, NavigationItem.class);
+            NavigationItem parentGroup = ctx.equivalent(menuGroup, MENU_ITEM_GROUP);
             if (parentGroup != null) {
                 parentGroup.getItems().add(target);
             }
         } else {
-            NavigationController navController = ctx.equivalent(actorType, NavigationController.class);
+            NavigationController navController = ctx.equivalent(actorType, NAVIGATION_CONTROLLER);
             if (navController != null) {
                 navController.getItems().add(target);
             }

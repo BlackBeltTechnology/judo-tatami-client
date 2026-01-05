@@ -71,7 +71,7 @@ public class MenuItemGroupTransformations {
 
             // Set icon
             if (hasIcon(source)) {
-                Icon icon = ctx.equivalent(source, Icon.class);
+                Icon icon = ctx.equivalent(source, MENU_ITEM_GROUP_ICON);
                 target.setIcon(icon);
             }
 
@@ -151,7 +151,7 @@ public class MenuItemGroupTransformations {
                 parentGroup.getItems().add(target);
             }
         } else {
-            NavigationController navController = ctx.equivalent(actorType, NavigationController.class);
+            NavigationController navController = ctx.equivalent(actorType, NAVIGATION_CONTROLLER);
             if (navController != null) {
                 navController.getItems().add(target);
             }

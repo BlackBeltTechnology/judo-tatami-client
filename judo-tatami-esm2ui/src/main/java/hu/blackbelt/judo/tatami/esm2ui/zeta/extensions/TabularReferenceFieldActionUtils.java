@@ -207,9 +207,9 @@ public final class TabularReferenceFieldActionUtils {
                 // ETL: if (relation.target.isFormDefined() and relation.isCreateSupported())
                 if (targetTot != null && EsmClassExtensions.isFormDefined(targetTot)
                         && EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils)) {
-                    // Get the Add Selector page to add actions to it
+                    // Get the Add Selector page to add actions to it - use named lookup
                     try {
-                        PageDefinition addSelectorPage = ctx.equivalent(source, PageDefinition.class);
+                        PageDefinition addSelectorPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION);
                         if (addSelectorPage != null) {
                             if (source.isIsInlineEditable()) {
                                 // ETL: addSelectorPage.actions.add(inlineCreateRowAction)
@@ -790,11 +790,11 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Set targetPageDefinition to RelationFeatureForm
+        // Set targetPageDefinition to RelationFeatureForm - use named lookup
         RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
         if (relFeature != null) {
             try {
-                PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+                PageDefinition formPage = ctx.equivalent(relFeature, RELATION_FEATURE_FORM);
                 action.setTargetPageDefinition(formPage);
             } catch (Exception e) {
                 LOG.debug("Could not get RelationFeatureForm for {}: {}", source.getName(), e.getMessage());
@@ -817,11 +817,11 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Set targetPageDefinition to RelationFeatureForm
+        // Set targetPageDefinition to RelationFeatureForm - use named lookup
         RelationFeature relFeature = relation instanceof RelationFeature ? (RelationFeature) relation : null;
         if (relFeature != null) {
             try {
-                PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+                PageDefinition formPage = ctx.equivalent(relFeature, RELATION_FEATURE_FORM);
                 action.setTargetPageDefinition(formPage);
             } catch (Exception e) {
                 LOG.debug("Could not get RelationFeatureForm for {}: {}", source.getName(), e.getMessage());

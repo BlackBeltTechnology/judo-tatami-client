@@ -120,7 +120,7 @@ public class AccessFormTransformations {
             }
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -226,8 +226,8 @@ public class AccessFormTransformations {
             CreateActionDefinition actionDef = ctx.equivalent(tot.getForm(), TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
-            // Set target page definition (the view page to navigate to after create)
-            PageDefinition viewPage = ctx.equivalent(source, PageDefinition.class);
+            // Set target page definition (the view page to navigate to after create) - use named lookup
+            PageDefinition viewPage = ctx.equivalent(source, ACCESS_VIEW_PAGE_DEFINITION);
             target.setTargetPageDefinition(viewPage);
 
             LOG.debug("AccessFormCreateAction: {}", target.getName());
@@ -403,7 +403,7 @@ public class AccessFormTransformations {
         uiAnnotation.setName(esmAnnotation.getName());
 
         // Add to application's available annotations (containment reference)
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
         if (application != null) {
             application.getAvailableAnnotations().add(uiAnnotation);
         }

@@ -382,6 +382,9 @@ public class RackInspectBenchmarkTest {
         // Print ClassType name comparison to identify exact differences
         printClassTypeComparison(etlModel, zetaModel);
 
+        // Print PageDefinition comparison to identify missing pages
+        printPageDefinitionComparison(etlModel, zetaModel);
+
         // Compare models
         System.out.println("\n========================================");
         System.out.println("MODEL COMPARISON");
@@ -970,6 +973,111 @@ public class RackInspectBenchmarkTest {
         if (extraInZeta.isEmpty() && missingInZeta.isEmpty()) {
             System.out.println("\nClassType names MATCH between ETL and ZETA!");
         }
+    }
+
+    /**
+     * Compare PageDefinition names between ETL and ZETA outputs.
+     * Identifies missing and extra PageDefinitions.
+     */
+    private void printPageDefinitionComparison(UiModel etlModel, UiModel zetaModel) {
+        System.out.println("\n========================================");
+        System.out.println("PAGEDEFINITION COMPARISON (by name)");
+        System.out.println("========================================");
+
+        // Collect all PageDefinition names from both models
+        java.util.Set<String> etlPageNames = new java.util.TreeSet<>();
+        java.util.Set<String> zetaPageNames = new java.util.TreeSet<>();
+
+        // Map to store PageDefinitions by name for analysis
+        java.util.Map<String, hu.blackbelt.judo.meta.ui.PageDefinition> etlPagesByName = new java.util.HashMap<>();
+        java.util.Map<String, hu.blackbelt.judo.meta.ui.PageDefinition> zetaPagesByName = new java.util.HashMap<>();
+
+        var etlIterator = etlModel.getResourceSet().getAllContents();
+        while (etlIterator.hasNext()) {
+            var element = etlIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.PageDefinition) {
+                hu.blackbelt.judo.meta.ui.PageDefinition page = (hu.blackbelt.judo.meta.ui.PageDefinition) element;
+                String name = page.getName();
+                if (name != null) {
+                    etlPageNames.add(name);
+                    etlPagesByName.put(name, page);
+                }
+            }
+        }
+
+        var zetaIterator = zetaModel.getResourceSet().getAllContents();
+        while (zetaIterator.hasNext()) {
+            var element = zetaIterator.next();
+            if (element instanceof hu.blackbelt.judo.meta.ui.PageDefinition) {
+                hu.blackbelt.judo.meta.ui.PageDefinition page = (hu.blackbelt.judo.meta.ui.PageDefinition) element;
+                String name = page.getName();
+                if (name != null) {
+                    zetaPageNames.add(name);
+                    zetaPagesByName.put(name, page);
+                }
+            }
+        }
+
+        System.out.println("ETL PageDefinitions: " + etlPageNames.size());
+        System.out.println("ZETA PageDefinitions: " + zetaPageNames.size());
+
+        // Find PageDefinitions in ZETA but not in ETL (extra)
+        java.util.Set<String> extraInZeta = new java.util.TreeSet<>(zetaPageNames);
+        extraInZeta.removeAll(etlPageNames);
+
+        // Find PageDefinitions in ETL but not in ZETA (missing)
+        java.util.Set<String> missingInZeta = new java.util.TreeSet<>(etlPageNames);
+        missingInZeta.removeAll(zetaPageNames);
+
+        if (!extraInZeta.isEmpty()) {
+            System.out.println("\n*** EXTRA PageDefinitions in ZETA (not in ETL): " + extraInZeta.size());
+            for (String name : extraInZeta) {
+                System.out.println("  + " + name);
+            }
+        }
+
+        if (!missingInZeta.isEmpty()) {
+            System.out.println("\n*** MISSING PageDefinitions in ZETA (in ETL): " + missingInZeta.size());
+
+            // Categorize by pattern
+            java.util.Map<String, java.util.List<String>> byCategory = new java.util.TreeMap<>();
+            for (String name : missingInZeta) {
+                String category = categorizePageName(name);
+                byCategory.computeIfAbsent(category, k -> new java.util.ArrayList<>()).add(name);
+            }
+
+            System.out.println("\n  By Category:");
+            for (var entry : byCategory.entrySet()) {
+                System.out.println("    " + entry.getKey() + ": " + entry.getValue().size() + " missing");
+            }
+
+            System.out.println("\n  Full list:");
+            for (String name : missingInZeta) {
+                hu.blackbelt.judo.meta.ui.PageDefinition etlPage = etlPagesByName.get(name);
+                String dataElement = etlPage != null && etlPage.getDataElement() != null
+                    ? etlPage.getDataElement().getName() : "null";
+                System.out.println("  - " + name + " (dataElement: " + dataElement + ")");
+            }
+        }
+
+        if (extraInZeta.isEmpty() && missingInZeta.isEmpty()) {
+            System.out.println("\nPageDefinition names MATCH between ETL and ZETA!");
+        }
+    }
+
+    private String categorizePageName(String name) {
+        if (name.contains("::AccessViewPage")) return "AccessView";
+        if (name.contains("::AccessFormPage")) return "AccessForm";
+        if (name.contains("::AccessTablePage")) return "AccessTable";
+        if (name.contains("::RelationViewPage") || name.contains("::ViewPage")) return "RelationFeatureView";
+        if (name.contains("::RelationFormPage") || name.contains("::FormPage")) return "RelationFeatureForm";
+        if (name.contains("::RelationTablePage") || name.contains("::TablePage")) return "RelationFeatureTable";
+        if (name.contains("::SetSelectorPage")) return "SetSelector";
+        if (name.contains("::AddSelectorPage")) return "AddSelector";
+        if (name.contains("::LinkSetSelectorPage")) return "LinkSetSelector";
+        if (name.contains("::OperationInputPage") || name.contains("::OperationOutputPage")) return "OperationForm";
+        if (name.contains("::CallOperationSelectorPage")) return "CallOperationSelector";
+        return "Other";
     }
 
     /**

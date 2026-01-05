@@ -81,7 +81,7 @@ public class TypeTransformations {
             target.setName(fqName(source));
             
             // Add to application's data types
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -111,7 +111,7 @@ public class TypeTransformations {
             target.setMaxLength(source.getMaxLength());
             
             // Add to application
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -138,7 +138,7 @@ public class TypeTransformations {
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -163,7 +163,7 @@ public class TypeTransformations {
             
             target.setName(fqName(source));
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -188,7 +188,7 @@ public class TypeTransformations {
             
             target.setName(fqName(source));
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -213,7 +213,7 @@ public class TypeTransformations {
             
             target.setName(fqName(source));
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -238,7 +238,7 @@ public class TypeTransformations {
             
             target.setName(fqName(source));
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -272,7 +272,7 @@ public class TypeTransformations {
                 }
             });
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -297,7 +297,7 @@ public class TypeTransformations {
             
             target.setName(fqName(source));
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -331,7 +331,7 @@ public class TypeTransformations {
                 }
             }
 
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
@@ -413,7 +413,7 @@ public class TypeTransformations {
             
             // Note: UI NumericType doesn't have setUnitName - unit info is not transferred
             
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }

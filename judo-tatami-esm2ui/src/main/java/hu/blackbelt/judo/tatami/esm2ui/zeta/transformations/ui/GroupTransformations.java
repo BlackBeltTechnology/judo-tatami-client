@@ -193,7 +193,8 @@ public class GroupTransformations {
             // (Flex must exist before Tab is created since Tab.element references the Flex)
             if (source.eContainer() instanceof TabBar) {
                 TabBar tabBar = (TabBar) source.eContainer();
-                TabController tabController = ctx.equivalent(tabBar, TabController.class);
+                // Use named rule lookup - TAB_BAR rule creates TabController
+                TabController tabController = ctx.equivalent(tabBar, TAB_BAR);
                 if (tabController != null) {
                     Tab tab = ctx.createTarget(Tab.class);
                     tab.setElement(target);
@@ -249,32 +250,15 @@ public class GroupTransformations {
             // Get parent TabBar and add this tab to it
             if (source.eContainer() instanceof TabBar) {
                 TabBar tabBar = (TabBar) source.eContainer();
-                TabController tabController = ctx.equivalent(tabBar, TabController.class);
+                // Use named rule lookup - TAB_BAR rule creates TabController
+                TabController tabController = ctx.equivalent(tabBar, TAB_BAR);
                 if (tabController != null) {
                     tabController.getTabs().add(target);
                 }
             }
 
-            // Set the element reference to the Group's Flex
-            // First try to get from groupFlexMap (populated by GroupVisualElement rule)
-            // Fall back to ctx.equivalent if needed
-            @SuppressWarnings("unchecked")
-            java.util.Map<Group, Flex> groupFlexMap = ctx.getAttribute("groupFlexMap");
-            Flex groupFlex = null;
-            if (groupFlexMap != null) {
-                groupFlex = groupFlexMap.get(source);
-            }
-            if (groupFlex == null) {
-                // Try to trigger the GroupVisualElement rule via equivalent
-                try {
-                    hu.blackbelt.judo.meta.ui.VisualElement element = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.VisualElement.class);
-                    if (element instanceof Flex) {
-                        groupFlex = (Flex) element;
-                    }
-                } catch (Exception e) {
-                    LOG.debug("Could not find Flex equivalent for Group: {}", source.getName());
-                }
-            }
+            // Set the element reference to the Group's Flex using named equivalent
+            Flex groupFlex = ctx.equivalent(source, GROUP);
             target.setElement(groupFlex);
 
             if (groupFlex != null) {
@@ -344,7 +328,7 @@ public class GroupTransformations {
         if (source.eContainer() instanceof TransferObjectForm) {
             TransferObjectForm form = (TransferObjectForm) source.eContainer();
 
-            // Get the form's Flex from formFlexMap or trigger its creation
+            // Get the form's Flex using named ctx.equivalent()
             Flex formFlex = getOrCreateFormFlex(form, ctx);
             if (formFlex != null) {
                 formFlex.getChildren().add(target);

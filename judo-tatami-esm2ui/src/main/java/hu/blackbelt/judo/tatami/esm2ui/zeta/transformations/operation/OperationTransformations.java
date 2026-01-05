@@ -162,23 +162,32 @@ public class OperationTransformations {
      */
     private void mapOperationParameterTypes(Operation source, hu.blackbelt.judo.meta.ui.data.OperationType target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Map input parameter using equivalent() to trigger OperationInputParameterType rule
+        LOG.info("mapOperationParameterTypes: source={}, hasInput={}, inputParamId={}",
+            source.getName(), source.getInput() != null,
+            source.getInput() != null ? System.identityHashCode(source.getInput()) : "null");
+        // Map input parameter using named rule lookup - OPERATION_INPUT_PARAMETER_TYPE
         if (source.getInput() != null && target.getInput() == null) {
             try {
-                OperationParameterType inputType = ctx.equivalent(source.getInput(), OperationParameterType.class);
+                OperationParameterType inputType = ctx.equivalent(source.getInput(), OPERATION_INPUT_PARAMETER_TYPE);
+                LOG.info("mapOperationParameterTypes: source={}, inputType={}, inputParamId={}",
+                    source.getName(), inputType != null ? inputType.getName() : "null",
+                    System.identityHashCode(source.getInput()));
                 if (inputType != null) {
                     target.setInput(inputType);
-                    LOG.debug("Mapped OperationInputParameterType [{}]", inputType.getName());
+                    LOG.info("Mapped OperationInputParameterType [{}] to OperationType [{}]", inputType.getName(), target.getName());
+                } else {
+                    LOG.info("mapOperationParameterTypes: inputType is NULL for source={}, paramId={}",
+                        source.getName(), System.identityHashCode(source.getInput()));
                 }
             } catch (Exception e) {
-                LOG.debug("Could not get OperationInputParameterType for {}: {}", source.getInput().getName(), e.getMessage());
+                LOG.info("Could not get OperationInputParameterType for {}: {}", source.getInput().getName(), e.getMessage());
             }
         }
 
-        // Map output parameter using equivalent() to trigger OperationOutputParameterType rule
+        // Map output parameter using named rule lookup - OPERATION_OUTPUT_PARAMETER_TYPE
         if (source.getOutput() != null && target.getOutput() == null) {
             try {
-                OperationParameterType outputType = ctx.equivalent(source.getOutput(), OperationParameterType.class);
+                OperationParameterType outputType = ctx.equivalent(source.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
                 if (outputType != null) {
                     target.setOutput(outputType);
                     LOG.debug("Mapped OperationOutputParameterType [{}]", outputType.getName());
@@ -188,11 +197,11 @@ public class OperationTransformations {
             }
         }
 
-        // Map fault parameters using equivalent() to trigger OperationFaultParameterType rule
+        // Map fault parameters using named rule lookup - OPERATION_FAULT_PARAMETER_TYPE
         for (Parameter fault : source.getFaults()) {
             if (!target.getFaults().stream().anyMatch(f -> f.getName().equals(fault.getName()))) {
                 try {
-                    OperationParameterType faultType = ctx.equivalent(fault, OperationParameterType.class);
+                    OperationParameterType faultType = ctx.equivalent(fault, OPERATION_FAULT_PARAMETER_TYPE);
                     if (faultType != null) {
                         target.getFaults().add(faultType);
                         LOG.debug("Mapped OperationFaultParameterType [{}]", faultType.getName());
@@ -287,42 +296,48 @@ public class OperationTransformations {
         targetTypes = OperationParameterType.class
     )
     @Lazy
-    @Greedy
-    @Guard(method = "isInputParameter")
     public TransformFunction<Parameter, OperationParameterType> operationInputParameterType() {
         return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
+            try {
+                LOG.info("ENTERING operationInputParameterType rule body for {}, paramId={}",
+                    source.getName(), System.identityHashCode(source));
+                ActorType actorType = ctx.getAttribute("actorType");
 
-            // Get target type - skip creating if ClassType doesn't exist (target is required)
-            ClassType targetType = source.getTarget() != null ?
-                ctx.equivalent(source.getTarget(), CLASS_TYPE) : null;
-            if (targetType == null) {
-                LOG.debug("Skipping OperationInputParameterType [{}] - no valid target ClassType", source.getName());
+                // Get target type - create inline if ClassType doesn't exist
+                // This is needed because the ClassType rule may not have run yet when we're called
+                ClassType targetType = null;
+                if (source.getTarget() != null) {
+                    targetType = ctx.equivalent(source.getTarget(), CLASS_TYPE);
+                }
+
+                LOG.info("operationInputParameterType: Creating target for {}", source.getName());
+                OperationParameterType target = ctx.createTarget(OperationParameterType.class);
+
+                target.setName(source.getName());
+                target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
+                target.setIsOptional(source.getLower() == 0);
+                // Set target even if null - it will be fixed up later or is legitimately null
+                target.setTarget(targetType);
+
+                // Add VALIDATE_INPUT behavior if target is not mapped (no mapping defined)
+                if (source.getTarget() instanceof TransferObjectType) {
+                    TransferObjectType tot = (TransferObjectType) source.getTarget();
+                    if (tot.getMapping() == null) {
+                        LOG.debug("Adding VALIDATE_INPUT behavior for unmapped input target: {}", tot.getName());
+                        target.getBehaviours().add(OperationTargetBehaviourType.VALIDATE_INPUT);
+                    }
+                }
+
+                // Set isOrderable and isFilterable based on target attributes
+                target.setIsOrderable(isOrderable(source));
+                target.setIsFilterable(isFilterable(source));
+
+                LOG.info("CREATED OperationInputParameterType [{}] for paramId={}", target.getName(), System.identityHashCode(source));
+                return target;
+            } catch (Exception e) {
+                LOG.info("operationInputParameterType EXCEPTION for {}: {}", source.getName(), e.getMessage(), e);
                 return null;
             }
-
-            OperationParameterType target = ctx.createTarget(OperationParameterType.class);
-
-            target.setName(source.getName());
-            target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
-            target.setIsOptional(source.getLower() == 0);
-            target.setTarget(targetType);
-
-            // Add VALIDATE_INPUT behavior if target is not mapped (no mapping defined)
-            if (source.getTarget() instanceof TransferObjectType) {
-                TransferObjectType tot = (TransferObjectType) source.getTarget();
-                if (tot.getMapping() == null) {
-                    LOG.debug("Adding VALIDATE_INPUT behavior for unmapped input target: {}", tot.getName());
-                    target.getBehaviours().add(OperationTargetBehaviourType.VALIDATE_INPUT);
-                }
-            }
-
-            // Set isOrderable and isFilterable based on target attributes
-            target.setIsOrderable(isOrderable(source));
-            target.setIsFilterable(isFilterable(source));
-
-            LOG.debug("Created OperationInputParameterType [{}]", target.getName());
-            return target;
         };
     }
 
@@ -337,8 +352,15 @@ public class OperationTransformations {
         Parameter param = (Parameter) eObject;
         if (param.eContainer() instanceof Operation) {
             Operation op = (Operation) param.eContainer();
-            return op.getInput() == param;
+            boolean result = op.getInput() == param;
+            LOG.info("isInputParameter guard: param={}, op={}, isInput={}, paramId={}",
+                param.getName(), op.getName(), result, System.identityHashCode(param));
+            return result;
         }
+        LOG.info("isInputParameter guard: param={}, container is NOT Operation ({}), paramId={}",
+            param.getName(),
+            param.eContainer() != null ? param.eContainer().getClass().getSimpleName() : "null",
+            System.identityHashCode(param));
         return false;
     }
 

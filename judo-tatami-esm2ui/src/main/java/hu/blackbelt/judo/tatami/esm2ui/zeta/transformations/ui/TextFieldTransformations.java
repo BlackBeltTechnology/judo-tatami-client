@@ -81,7 +81,7 @@ public class TextFieldTransformations {
             }
 
             // Set icon
-            Icon icon = ctx.equivalent(source, Icon.class);
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
 
             target.setSourceId(IdExtensions.getId(source));

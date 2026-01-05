@@ -86,18 +86,14 @@ public class OperationFormInputTransformations {
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
 
-            // Check if dataElement (uiOp.input) exists and is valid - required for PageDefinition
+            // ETL equivalent: t.dataElement = uiOp.input; (no null checks)
+            // OperationParameterType is created lazily when needed
             OperationParameterType inputParam = uiOp != null ? uiOp.getInput() : null;
-            if (inputParam == null || inputParam.getTarget() == null || inputParam.eResource() == null) {
-                LOG.debug("Skipping OperationUnmappedInputPageDefinition for {} - no valid input parameter type",
-                    EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
 
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
-            // Set dataElement to uiOp.input (required, verified above)
-            target.setDataElement(uiOp.getInput());
+            // Set dataElement to uiOp.input (matches ETL: t.dataElement = uiOp.input;)
+            target.setDataElement(inputParam);
 
             // Add to application pages
             // ETL: actorType.equivalent("Application").pages.add(t)
@@ -175,7 +171,7 @@ public class OperationFormInputTransformations {
                 target.setGenerateActionsHook(true);
             }
 
-            LOG.debug("OperationUnmappedInputPageDefinition: {}", target.getName());
+            LOG.info("CREATED OperationUnmappedInputPageDefinition: {}", target.getName());
             return target;
         };
     }
@@ -322,11 +318,22 @@ public class OperationFormInputTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         Operation op = getOperationMember(source);
 
-        // Guard: actorType.getOperations().includes(op) AND hasValidParameterPages() AND hasFormInput()
-        return op != null
-            && EsmActorTypeExtensions.getOperations(actorType).contains(op)
-            && EsmOperationFormExtensions.hasValidParameterPages(source)
-            && EsmOperationFormExtensions.hasFormInput(source);
+        // Debug: trace guard evaluation for all OperationForms
+        String sourceFqName = EsmVisualElementExtensions.fqName(source);
+        boolean opExists = op != null;
+        boolean opInActorType = opExists && EsmActorTypeExtensions.getOperations(actorType).contains(op);
+        boolean validPages = EsmOperationFormExtensions.hasValidParameterPages(source);
+        boolean hasFormInputFlag = EsmOperationFormExtensions.hasFormInput(source);
+        boolean result = opExists && opInActorType && validPages && hasFormInputFlag;
+
+        if (!result) {
+            LOG.info("hasFormInput GUARD FAILED for {}: op={}, opInActorType={}, validPages={}, hasFormInput={}",
+                sourceFqName, opExists, opInActorType, validPages, hasFormInputFlag);
+        } else {
+            LOG.info("hasFormInput GUARD PASSED for {}", sourceFqName);
+        }
+
+        return result;
     }
 
     // ==================== Helper Methods ====================

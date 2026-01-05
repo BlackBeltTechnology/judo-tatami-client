@@ -179,16 +179,10 @@ public class OperationFormOutputTransformations {
                 }
             }
 
-            // Check if dataElement (output) exists and is valid - required for PageDefinition
-            if (outputParam == null || outputParam.getTarget() == null || outputParam.eResource() == null) {
-                LOG.debug("Skipping OperationOutputPageDefinition for {} - no valid output parameter type",
-                    EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
-
+            // ETL equivalent: t.dataElement = uiOp.output; (no null checks for target/eResource)
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
-            // Set dataElement to the output OperationParameterType (same instance as in OperationType)
+            // Set dataElement to the output OperationParameterType (matches ETL: t.dataElement = uiOp.output;)
             target.setDataElement(outputParam);
 
             // Add to application pages

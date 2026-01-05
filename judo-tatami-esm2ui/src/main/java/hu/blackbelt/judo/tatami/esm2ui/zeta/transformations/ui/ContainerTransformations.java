@@ -112,12 +112,12 @@ public class ContainerTransformations {
             // Set properties based on container type
             if (source instanceof Component) {
                 setVisualProperties(target, source);
-                Icon icon = ctx.equivalent(source, Icon.class);
+                Icon icon = ctx.equivalent(source, CONTAINER_VISUAL_ELEMENT_ICON);
                 target.setIcon(icon);
             } else {
                 target.setName(source.getName());
                 target.setLabel(getUiLabel(source));
-                Icon icon = ctx.equivalent(source, Icon.class);
+                Icon icon = ctx.equivalent(source, CONTAINER_VISUAL_ELEMENT_ICON);
                 target.setIcon(icon);
                 target.setCol(APPLICATION_COLUMNS);
                 target.setStretch(Stretch.BOTH);

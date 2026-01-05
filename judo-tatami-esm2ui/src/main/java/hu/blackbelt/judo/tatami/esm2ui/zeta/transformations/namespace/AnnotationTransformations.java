@@ -22,7 +22,7 @@ import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 
-import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ANNOTATION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
 /**
  * Transformation rules for ESM Annotation to UI Annotation.
@@ -71,7 +71,7 @@ public class AnnotationTransformations {
             target.setName(source.getName());
 
             // Add to application's available annotations
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getAvailableAnnotations().add(target);
             }

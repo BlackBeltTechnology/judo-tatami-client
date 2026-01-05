@@ -79,25 +79,13 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            // Get operation and class info
+            // Get operation and class info (matches ETL - no null checks, relies on guard)
             Operation op = getOperationMember(source);
             TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
-            // Check if dataElement (OperationType) can be created - required for PageDefinition
-            if (op == null || targetClass == null) {
-                LOG.debug("Skipping OperationFormMappedInputSelectorCallOperationPageDefinition for {} - missing operation or target class",
-                    EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
-
-            // Map operation type for dataElement
+            // Map operation type for dataElement (ETL: var uiOp = op.mapOperationType(targetClass, s);)
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
-            if (uiOp == null) {
-                LOG.debug("Skipping OperationFormMappedInputSelectorCallOperationPageDefinition for {} - could not create OperationType",
-                    EsmVisualElementExtensions.fqName(source));
-                return null;
-            }
 
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
@@ -209,7 +197,7 @@ public class OperationFormCallOperationSelectorTransformations {
 
             // Add to application pages
             try {
-                Application application = ctx.equivalent(actorType, Application.class);
+                Application application = ctx.equivalent(actorType, APPLICATION);
                 if (application != null) {
                     application.getPages().add(target);
                 }
@@ -252,8 +240,9 @@ public class OperationFormCallOperationSelectorTransformations {
             // Set action definition - use ctx.equivalent since the rule is now non-lazy with same guard
             try {
                 LOG.info("mappedInputSelectorCallOperationAction: looking for InputSelectorCallOperationActionDefinition for {}", EsmVisualElementExtensions.fqName(source));
+                // Use named rule lookup instead of class-based
                 InputSelectorCallOperationActionDefinition actionDef = ctx.equivalent(source,
-                    InputSelectorCallOperationActionDefinition.class);
+                    OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
                 if (actionDef != null) {
                     target.setActionDefinition(actionDef);
                     LOG.info("mappedInputSelectorCallOperationAction: SET actionDef={} op={}", actionDef.getName(), actionDef.getOperation() != null ? actionDef.getOperation().getName() : "null");
@@ -420,10 +409,10 @@ public class OperationFormCallOperationSelectorTransformations {
                 target.setIcon(icon);
             }
 
-            // Set action definition - use ctx.equivalent since both rules have same guard
+            // Set action definition - use named rule lookup instead of class-based
             InputSelectorCallOperationActionDefinition actionDef = null;
             try {
-                actionDef = ctx.equivalent(source, InputSelectorCallOperationActionDefinition.class);
+                actionDef = ctx.equivalent(source, OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
             } catch (Exception e) {
                 LOG.debug("Could not find button action definition equivalent: {}", e.getMessage());
             }
@@ -774,7 +763,7 @@ public class OperationFormCallOperationSelectorTransformations {
 
         // Add to Application's containers to avoid dangling reference
         try {
-            Application app = ctx.equivalent(actorType, Application.class);
+            Application app = ctx.equivalent(actorType, APPLICATION);
             if (app != null) {
                 app.getPageContainers().add(container);
             }
@@ -828,10 +817,10 @@ public class OperationFormCallOperationSelectorTransformations {
         icon.setName(source.getName() + "::Icon");
         target.setIcon(icon);
 
-        // Set action definition - use ctx.equivalent since both rules have same guard
+        // Set action definition - use named rule lookup instead of class-based
         InputSelectorCallOperationActionDefinition actionDef = null;
         try {
-            actionDef = ctx.equivalent(source, InputSelectorCallOperationActionDefinition.class);
+            actionDef = ctx.equivalent(source, OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
         } catch (Exception e) {
             LOG.debug("Could not find button action definition equivalent: {}", e.getMessage());
         }
@@ -892,10 +881,10 @@ public class OperationFormCallOperationSelectorTransformations {
             target.setOwnerDataElement(uiOp);
         }
 
-        // Set action definition
+        // Set action definition - use named rule lookup instead of class-based
         try {
             InputSelectorCallOperationActionDefinition actionDef = ctx.equivalent(source,
-                InputSelectorCallOperationActionDefinition.class);
+                OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
             if (actionDef != null) {
                 target.setActionDefinition(actionDef);
                 LOG.info("createMappedInputSelectorCallOperationAction: SET actionDef={} op={}",

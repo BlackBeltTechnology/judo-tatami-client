@@ -22,7 +22,7 @@ import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 
-import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.MIME_TYPE;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
 /**
  * Transformation rules for ESM MimeType to UI MimeType.
@@ -73,7 +73,7 @@ public class MimeTypeTransformations {
             target.setSubType(source.getSubType());
 
             // Add to application's mime types
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getMimeTypes().add(target);
             }

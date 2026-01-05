@@ -88,7 +88,7 @@ public class ActorTypeTransformations {
             target.setModelName(getModelName(source));
 
             // Set navigation controller
-            NavigationController navController = ctx.equivalent(source, NavigationController.class);
+            NavigationController navController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
             target.setNavigationController(navController);
 
             // Set actor - use getOrCreate pattern for lazy creation
@@ -152,7 +152,7 @@ public class ActorTypeTransformations {
             target.setTheme(theme);
 
             // Set navigation controller
-            NavigationController navigationController = ctx.equivalent(source, NavigationController.class);
+            NavigationController navigationController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
             if (navigationController == null) {
                 // NavigationController transformation hasn't run yet, create it now
                 navigationController = createNavigationController(source, actorType, ctx);
@@ -268,7 +268,7 @@ public class ActorTypeTransformations {
             target.setRealm(source.getRealm());
 
             // Add to application
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.setAuthentication(target);
             }
@@ -306,7 +306,7 @@ public class ActorTypeTransformations {
             // Set dataElement (required, verified above)
             target.setDataElement(actorClassType);
 
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -354,7 +354,7 @@ public class ActorTypeTransformations {
             target.setLabel("Dashboard");
             target.setType(PageContainerType.TABLE);
 
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPageContainers().add(target);
             }
@@ -528,7 +528,7 @@ public class ActorTypeTransformations {
         target.setLabel("Dashboard");
         target.setType(PageContainerType.TABLE);
 
-        Application application = ctx.equivalent(actorType, Application.class);
+        Application application = ctx.equivalent(actorType, APPLICATION);
         if (application != null) {
             application.getPageContainers().add(target);
         }

@@ -42,7 +42,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.CLASS_TYPE;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
 /**
  * Transformation rules for ESM Class to UI ClassType.
@@ -91,7 +91,6 @@ public class ClassTransformations {
         description = "Transform ESM Class to UI ClassType"
     )
     @Greedy
-    @ActivityBased
     @Primary
     @Lazy
     @Guard(method = "classTypeGuard")
@@ -148,7 +147,7 @@ public class ClassTransformations {
 
             // Add ClassType to Application.dataElements - matches ETL's unconditional:
             // actorType.equivalent("Application").dataElements.add(t);
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null && !application.getDataElements().contains(target)) {
                 application.getDataElements().add(target);
                 LOG.debug("Added ClassType {} to dataElements", source.getName());

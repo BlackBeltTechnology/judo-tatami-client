@@ -169,7 +169,7 @@ public class RelationFeatureViewTransformations {
             target.setDataElement(relationType);
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }

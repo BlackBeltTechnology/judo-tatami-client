@@ -102,7 +102,7 @@ public class RelationFeatureTableSetSelectorTransformations {
 
             // Set name using anchor pattern
             String fqName = EsmRelationFeatureExtensions.fqName(source);
-            target.setName(fqName + "#SetSelectorPage");
+            target.setName(fqName + "::SetSelectorPage");
 
             // Set selector flags
             target.setIsSelector(true);
@@ -129,7 +129,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             target.setDataElement(relationType);
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -226,7 +226,7 @@ public class RelationFeatureTableSetSelectorTransformations {
         // Set actionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
         if (tot.getTable() != null) {
-            BackActionDefinition actionDef = ctx.equivalent(tot.getTable(), BackActionDefinition.class);
+            BackActionDefinition actionDef = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION);
             action.setActionDefinition(actionDef);
         }
 
@@ -262,7 +262,7 @@ public class RelationFeatureTableSetSelectorTransformations {
         // Set actionDefinition from TransferObjectTable
         TransferObjectType tot = (TransferObjectType) source.getTarget();
         if (tot.getTable() != null) {
-            FilterActionDefinition actionDef = ctx.equivalent(tot.getTable(), FilterActionDefinition.class);
+            FilterActionDefinition actionDef = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION);
             action.setActionDefinition(actionDef);
         }
 

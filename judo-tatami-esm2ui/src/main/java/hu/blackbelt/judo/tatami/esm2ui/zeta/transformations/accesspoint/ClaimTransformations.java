@@ -77,7 +77,7 @@ public class ClaimTransformations {
             }
 
             // Add claim to authentication
-            Authentication authentication = ctx.equivalent(actorType, Authentication.class);
+            Authentication authentication = ctx.equivalent(actorType, AUTHENTICATION);
             if (authentication != null) {
                 authentication.getClaims().add(target);
             }

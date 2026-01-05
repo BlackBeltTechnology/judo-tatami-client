@@ -45,6 +45,7 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFi
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
+import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
@@ -79,6 +80,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         description = "Transform ESM TabularReferenceField (TABLE) to UI PageDefinition for add selector"
     )
     @Greedy
+    @Lazy  // Also @Lazy to be triggered via equivalent() from other rules
     @Guard(method = "tableAddSelectorGuard")
     public TransformFunction<TabularReferenceField, PageDefinition> tableAddSelectorPageDefinition() {
         return (source, ctx) -> {
@@ -110,7 +112,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
             target.setDataElement(dataElement);
 
             // Add to application pages
-            Application application = ctx.equivalent(actorType, Application.class);
+            Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getPages().add(target);
             }
@@ -330,11 +332,11 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         }
         action.setActionDefinition(actionDef);
 
-        // Set target page definition to RelationFeatureForm
+        // Set target page definition to RelationFeatureForm - use named lookup
         // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
         if (relFeature != null) {
             try {
-                PageDefinition formPage = ctx.equivalent(relFeature, PageDefinition.class);
+                PageDefinition formPage = ctx.equivalent(relFeature, RELATION_FEATURE_FORM);
                 action.setTargetPageDefinition(formPage);
             } catch (Exception e) {
                 LOG.debug("Could not get RelationFeatureForm for {}: {}", relFeature.getName(), e.getMessage());
