@@ -76,6 +76,8 @@ public class OperationFormOutputTransformations {
         name = OPERATION_OUTPUT_PAGE_DEFINITION,
         description = "Transform ESM OperationForm to UI PageDefinition for output view"
     )
+    // ETL rule has no @lazy/@greedy annotation, which means it runs automatically.
+    // In Zeta, this is equivalent to @Greedy (runs for all matching sources)
     @Greedy
     @Guard(method = "hasOutputParameter")
     public TransformFunction<OperationForm, PageDefinition> operationOutputPageDefinition() {

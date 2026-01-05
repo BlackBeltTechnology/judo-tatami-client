@@ -31,10 +31,24 @@ Keep this managed block so 'openspec update' can refresh the instructions.
    - ❌ WRONG: `ctx.equivalent(source, TargetType.class)` - picks any matching rule, creates duplicates!
    - When ETL uses `equivalent("RuleName")` → ZETA must use `ctx.equivalent(source, "RuleName")`
    - When ETL uses `equivalentDiscriminated("RuleName", discriminator)` → ZETA must use `ctx.equivalentDiscriminated(source, "RuleName", discriminator)`
-   - The ZETA framework handles caching automatically - **do NOT implement custom cache mechanisms**
-   - **Never create target objects inline as fallback** when equivalent() returns null - this creates duplicate elements
+   - **Never create target objects inline as fallback** when equivalent() returns null - this creates duplicate elements and breaks the ZETA framework's caching mechanism
 
-2. **Use `ctx.createTarget()` instead of factory methods**
+2. **CRITICAL: Do NOT call extension class methods directly - use ctx.call() for caching**
+   - ❌ WRONG: `EsmClassExtensions.isGenerated(container, actorType)` - bypasses cache, no caching!
+   - ✅ CORRECT: `ctx.call(source, "isGenerated", Boolean.class)` - uses ExtensionMethodRegistry, results cached!
+   - The `@Cached` annotation only works when methods are invoked through `ExtensionMethodRegistry.invoke()` or `ctx.call()`
+   - Direct static method calls completely bypass the caching mechanism
+   - This is especially important for frequently-called methods like `fqName()`, `isGenerated()`, etc.
+   - See "Extension Methods and @Cached Annotation" section for details and examples
+
+3. **Do NOT use fallback codes or inline createTarget()**
+   - ❌ WRONG: `if (result == null) { result = ctx.createTarget(...); }` - creates duplicate elements!
+   - The ZETA framework's equivalent() handles lazy rule activation automatically
+   - Inline fallback creation bypasses transformation rules, creating duplicate elements
+   - If equivalent() returns null unexpectedly, the issue is in the transformation rules, not in the calling code
+   - Trust the transformation rules and let the framework handle lazy activation
+
+4. **Use `ctx.createTarget()` instead of factory methods**
    - ✅ CORRECT: `Action action = ctx.createTarget(Action.class);`
    - ❌ WRONG: `Action action = UiFactory.eINSTANCE.createAction();`
    - Factory methods create elements outside the resource, breaking XMI ID assignment

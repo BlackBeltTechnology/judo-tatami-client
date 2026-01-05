@@ -220,16 +220,20 @@ public class RelationFeatureViewTransformations {
             }
 
             // Add tabular reference field actions
-            // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(...))
-            for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getView())) {
-                if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
-                    List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
-                            tabularReferenceField, relationType, actorType, id, esmUtils, false, ctx);
-                    target.getActions().addAll(tabularActions);
-                    // Add row/table operation call actions
-                    List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
-                            tabularReferenceField, relationType, actorType, id, ctx);
-                    target.getActions().addAll(rowTableActions);
+            // FIXED: Look in source's view (where TabularReferenceFields are defined), not target's view
+            // ETL had bug: used targetView, but TabularReferenceFields are in source's view
+            TransferObjectType sourceTot = (TransferObjectType) source.eContainer();
+            if (sourceTot.getView() != null) {
+                for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(sourceTot.getView())) {
+                    if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
+                        List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
+                                tabularReferenceField, relationType, actorType, id, esmUtils, false, ctx);
+                        target.getActions().addAll(tabularActions);
+                        // Add row/table operation call actions
+                        List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
+                                tabularReferenceField, relationType, actorType, id, ctx);
+                        target.getActions().addAll(rowTableActions);
+                    }
                 }
             }
 

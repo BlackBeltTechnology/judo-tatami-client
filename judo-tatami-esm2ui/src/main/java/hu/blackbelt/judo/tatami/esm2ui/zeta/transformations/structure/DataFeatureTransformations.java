@@ -32,8 +32,6 @@ import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.DataType;
 import hu.blackbelt.judo.meta.ui.data.MemberType;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Extends;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -93,7 +91,7 @@ public class DataFeatureTransformations {
         // Add annotations
         source.getAppliedAnnotations().forEach(annotation -> {
             hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                ctx.equivalent(annotation, ANNOTATION);
             if (uiAnnotation != null) {
                 target.getAnnotations().add(uiAnnotation);
             }
@@ -120,9 +118,7 @@ public class DataFeatureTransformations {
             // Set abstract properties
             setAbstractAttributeTypeProperties(target, source, ctx);
 
-            // Set ID
-
-            // Add to class type
+            // Add to class type (matches ETL's s.eContainer.equivalent("ClassType").attributes.add(t))
             if (source.eContainer() instanceof Class) {
                 Class container = (Class) source.eContainer();
                 ClassType classType = ctx.equivalent(container, CLASS_TYPE);
@@ -135,26 +131,33 @@ public class DataFeatureTransformations {
             target.setIsProfilePicture(source.getAppliedAnnotations().stream()
                 .anyMatch(a -> "profilePicture".equals(a.getName())));
 
-            LOG.debug("Created AttributeType [{}] into [{}]", target.getName(),
-                target.eContainer() != null ? ((ClassType) target.eContainer()).getName() : "null");
-
             return target;
         };
     }
 
     /**
      * Guard for attributeType rule - uses actorType from context.
+     * ETL guard: s.eContainer.isGenerated() and not s.isQuery
+     *
+     * Note: Following the ClassType pattern, we use a simple instanceof TransferObjectType
+     * guard instead of checking isGenerated(). In Epsilon, @lazy allows equivalent() calls
+     * to bypass the greedy guard, but in ZETA guards block both @Greedy AND equivalent() calls.
+     * Using a simple guard ensures AttributeTypes are created for all DataFeatures in
+     * TransferObjectTypes, matching ETL behavior.
      */
     public boolean attributeTypeGuard(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof DataFeature)) {
             return false;
         }
         DataFeature source = (DataFeature) eObject;
-        ActorType actorType = ctx.getAttribute("actorType");
-        boolean containerIsClass = source.eContainer() instanceof Class;
-        boolean generated = containerIsClass && isGenerated((Class) source.eContainer(), actorType);
-        boolean notQuery = !source.isIsQuery();
-        return containerIsClass && generated && notQuery;
+
+        // Check if container is a TransferObjectType (DataFeature's container should be TransferObjectType)
+        if (!(source.eContainer() instanceof TransferObjectType)) {
+            return false;
+        }
+
+        // Check if not a query
+        return !source.isIsQuery();
     }
 
     /**
@@ -231,218 +234,17 @@ public class DataFeatureTransformations {
             || dataType instanceof TimeType;
     }
 
-    private boolean isGenerated(Class clazz, ActorType actorType) {
-        // Check if this class is part of the actor type's exposed classes
-        return EsmActorTypeExtensions.getExposedClasses(actorType).contains(clazz);
-    }
-
     /**
-     * Get or create DataType using type-specific lookup to avoid framework rule matching issues.
-     * The Zeta framework has issues matching generic DataType lookups, so we do explicit type checks.
+     * Get DataType using named equivalent() call.
+     * ETL uses: s.dataType.equivalent() which dispatches to type-specific rules.
+     * ZETA uses: ctx.equivalent(source, DATA_TYPE) which invokes AbstractDataType rule.
      */
     private DataType getOrCreateDataType(hu.blackbelt.judo.meta.esm.type.DataType source,
                                           hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (source == null) {
             return null;
         }
-
-        // Try type-specific equivalent lookups
-        if (source instanceof StringType) {
-            hu.blackbelt.judo.meta.ui.data.StringType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.StringType.class);
-            if (result == null) {
-                result = createStringType((StringType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof NumericType) {
-            hu.blackbelt.judo.meta.ui.data.NumericType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.NumericType.class);
-            if (result == null) {
-                result = createNumericType((NumericType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof BooleanType) {
-            hu.blackbelt.judo.meta.ui.data.BooleanType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.BooleanType.class);
-            if (result == null) {
-                result = createBooleanType((BooleanType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof DateType) {
-            hu.blackbelt.judo.meta.ui.data.DateType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.DateType.class);
-            if (result == null) {
-                result = createDateType((DateType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof TimeType) {
-            hu.blackbelt.judo.meta.ui.data.TimeType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.TimeType.class);
-            if (result == null) {
-                result = createTimeType((TimeType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof TimestampType) {
-            hu.blackbelt.judo.meta.ui.data.TimestampType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.TimestampType.class);
-            if (result == null) {
-                result = createTimestampType((TimestampType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof hu.blackbelt.judo.meta.esm.type.BinaryType) {
-            hu.blackbelt.judo.meta.ui.data.BinaryType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.BinaryType.class);
-            if (result == null) {
-                result = createBinaryType((hu.blackbelt.judo.meta.esm.type.BinaryType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof EnumerationType) {
-            hu.blackbelt.judo.meta.ui.data.EnumerationType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
-            if (result == null) {
-                result = createEnumerationType((EnumerationType) source, ctx);
-            }
-            return result;
-        }
-        if (source instanceof PasswordType) {
-            hu.blackbelt.judo.meta.ui.data.PasswordType result = ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.PasswordType.class);
-            if (result == null) {
-                result = createPasswordType((PasswordType) source, ctx);
-            }
-            return result;
-        }
-
-        // Fallback - try generic lookup (may have issues)
-        LOG.warn("Unknown DataType subclass: {}, attempting generic lookup", source.getClass().getName());
         return ctx.equivalent(source, DATA_TYPE);
-    }
-
-    // Inline creation methods for DataTypes
-
-    private hu.blackbelt.judo.meta.ui.data.StringType createStringType(StringType source,
-                                                                        hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.StringType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.StringType.class);
-        target.setName(fqName(source));
-        target.setRegExp(source.getRegExp());
-        target.setMaxLength(source.getMaxLength());
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.NumericType createNumericType(NumericType source,
-                                                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
-        target.setName(fqName(source));
-        target.setPrecision(source.getPrecision());
-        target.setScale(source.getScale());
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.BooleanType createBooleanType(BooleanType source,
-                                                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
-        target.setName(fqName(source));
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.DateType createDateType(DateType source,
-                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
-        target.setName(fqName(source));
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.TimeType createTimeType(TimeType source,
-                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
-        target.setName(fqName(source));
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.TimestampType createTimestampType(TimestampType source,
-                                                                              hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
-        target.setName(fqName(source));
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.BinaryType createBinaryType(hu.blackbelt.judo.meta.esm.type.BinaryType source,
-                                                                        hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class);
-        target.setName(fqName(source));
-        target.setMaxFileSize(source.getMaxFileSize());
-        // Set mime types - required field
-        source.getMimeTypes().forEach(mimeType -> {
-            hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType = ctx.equivalent(mimeType, hu.blackbelt.judo.meta.ui.data.MimeType.class);
-            if (uiMimeType == null) {
-                uiMimeType = createMimeType(mimeType, ctx);
-            }
-            if (uiMimeType != null) {
-                target.getMimeTypes().add(uiMimeType);
-            }
-        });
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.MimeType createMimeType(hu.blackbelt.judo.meta.esm.namespace.MimeType source,
-                                                                    hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.MimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.MimeType.class);
-        target.setType(source.getType());
-        target.setSubType(source.getSubType());
-        // Add to application
-        hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
-        if (application != null) {
-            application.getMimeTypes().add(target);
-        }
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.EnumerationType createEnumerationType(EnumerationType source,
-                                                                                  hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
-        target.setName(fqName(source));
-
-        // Add members (required by validation)
-        for (EnumerationMember esmMember : source.getMembers()) {
-            hu.blackbelt.judo.meta.ui.data.EnumerationMember uiMember = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
-            uiMember.setName(esmMember.getName());
-            uiMember.setOrdinal(esmMember.getOrdinal());
-            target.getMembers().add(uiMember);
-        }
-
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.PasswordType createPasswordType(PasswordType source,
-                                                                            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
-        target.setName(fqName(source));
-        addDataTypeToApplication(target, ctx);
-        return target;
-    }
-
-    private void addDataTypeToApplication(DataType dataType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-        hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
-        if (application != null) {
-            application.getDataTypes().add(dataType);
-        }
     }
 
     private String fqName(hu.blackbelt.judo.meta.esm.namespace.NamespaceElement element) {

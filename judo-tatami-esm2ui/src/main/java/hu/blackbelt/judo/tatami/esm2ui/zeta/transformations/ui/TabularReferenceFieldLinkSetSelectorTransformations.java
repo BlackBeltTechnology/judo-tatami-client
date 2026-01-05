@@ -76,12 +76,11 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     // ==================== Link Set Selector Page Definition ====================
 
     @TransformRule(
-        name = TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR,
+        name = TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION,
         description = "Transform ESM TabularReferenceField (LINK) to UI PageDefinition for set selector"
     )
-    @Greedy
-    @Lazy  // Also @Lazy to be triggered via equivalent() from other rules
-    @Guard(method = "linkSetSelectorGuard")
+    @Lazy  // Triggered via equivalent() from other rules - matches ETL @lazy @greedy
+    @Greedy  // When invoked, applies to all matching elements
     public TransformFunction<TabularReferenceField, PageDefinition> linkSetSelectorPageDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");

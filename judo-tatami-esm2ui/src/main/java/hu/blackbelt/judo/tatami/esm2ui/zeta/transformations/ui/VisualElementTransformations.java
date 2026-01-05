@@ -169,7 +169,7 @@ public class VisualElementTransformations {
             source.getAppliedAnnotations().forEach(annotation -> {
                 try {
                     hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                        ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                        ctx.equivalent(annotation, ANNOTATION);
                     if (uiAnnotation != null) {
                         target.getAnnotations().add(uiAnnotation);
                     }
@@ -187,11 +187,6 @@ public class VisualElementTransformations {
 
     public boolean hasIcon(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof VisualElement)) {
-            return false;
-        }
-        // Exclude MenuItem and its subtypes (MenuItemAccess, MenuItemGroup, MenuItemOperation)
-        // as they have their own specialized transformations that handle icons differently
-        if (eObject instanceof hu.blackbelt.judo.meta.esm.ui.MenuItem) {
             return false;
         }
         VisualElement source = (VisualElement) eObject;

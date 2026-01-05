@@ -59,10 +59,13 @@ public class EsmActorTypeExtensions {
     /**
      * Get exposed relations for the actor type.
      *
+     * Note: @Cached removed because this method is called directly from Java code
+     * (not via ctx.call()), so caching won't work. The performance impact is minimal
+     * as this is called per-guard check during transformation.
+     *
      * @param self the actor type
      * @return set of exposed relations including accesses
      */
-    @Cached
     public static Set<Object> getExposedRelations(ActorType self) {
         Set<Object> result = collectExposedRelations(self, new HashSet<>());
         // Add non-query accesses

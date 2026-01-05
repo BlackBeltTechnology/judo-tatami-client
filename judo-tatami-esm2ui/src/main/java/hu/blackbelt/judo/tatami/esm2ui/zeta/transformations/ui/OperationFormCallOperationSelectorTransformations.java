@@ -637,11 +637,15 @@ public class OperationFormCallOperationSelectorTransformations {
             return false;
         }
 
-        // Check hasSelectorInput - this is the key check to distinguish from form input
-        if (!EsmOperationFormExtensions.hasSelectorInput(source)) {
-            LOG.info("hasMappedInputSelector: {} op={} - no selector input (uses form input)", EsmVisualElementExtensions.fqName(source), opName);
-            return false;
-        }
+        // Note: ETL does NOT check hasSelectorInput() in the guard
+        // The guard only checks:
+        // - s.getTransferObjectType().isDefined()
+        // - s.getTransferObjectType().isGenerated()
+        // - s.hasValidParameterPages()
+        // - s.hasInputParameter()
+        // - s.hasInputAndOutputTransferObjectGenerated()
+        // - s.getOperationReference().getMember().input.target.isTableDefined()
+        // - s.getOperationReference().getMember().input.target.isMapped()
 
         LOG.info("hasMappedInputSelector: {} op={} - PASSED all checks", EsmVisualElementExtensions.fqName(source), opName);
         return true;

@@ -135,19 +135,19 @@ public class MenuItemAccessTransformations {
         target.setName(EsmAccessExtensions.fqName(source.getAccess()) + "::NavigationItem");
         target.setLabel(source.getLabel());
 
-        // Set icon - create inline if source has icon
-        // Use ctx.createTarget() for Icon since it's contained in NavigationItem, not a separate transformation target
+        // Set icon - ETL: s.equivalent("VisualElementIcon")
+        // Use named equivalent to properly count Icon transformations
         if (hasIcon(source)) {
-            Icon icon = ctx.createTarget(Icon.class);
-            icon.setIconName(source.getIconName());
-            icon.setName(EsmAccessExtensions.fqName(source.getAccess()) + "::Icon");
-            target.setIcon(icon);
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
+            if (icon != null) {
+                target.setIcon(icon);
+            }
         }
 
         // Add annotations
         source.getAppliedAnnotations().forEach(annotation -> {
             hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                ctx.equivalent(annotation, ANNOTATION);
             if (uiAnnotation != null) {
                 target.getAnnotations().add(uiAnnotation);
             }

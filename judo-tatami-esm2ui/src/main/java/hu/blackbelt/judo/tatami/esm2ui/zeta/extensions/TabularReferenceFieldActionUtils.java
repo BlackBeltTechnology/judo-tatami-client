@@ -587,6 +587,11 @@ public final class TabularReferenceFieldActionUtils {
         actionDef.setIsContainedRelationAction(true);
         action.setActionDefinition(actionDef);
 
+        // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition")
+        // This triggers the creation of the LinkSetSelectorPage
+        PageDefinition targetPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION);
+        action.setTargetPageDefinition(targetPage);
+
         return action;
     }
 
@@ -779,6 +784,11 @@ public final class TabularReferenceFieldActionUtils {
         // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableOpenAddSelectorActionDefinition")
         hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition")
+        // This triggers the creation of the TableAddSelectorPage
+        PageDefinition targetPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION);
+        action.setTargetPageDefinition(targetPage);
 
         return action;
     }

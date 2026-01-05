@@ -80,12 +80,12 @@ public class IconTransformations {
                 target.setStretch(asUiStretch(source.getStretch()));
             }
 
-            // Set the icon reference - create inline if iconName is present
+            // Set the icon reference - use lazy ICON rule to create Icon
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
-                target.setIcon(icon);
+                Icon icon = ctx.equivalent(source, ICON);
+                if (icon != null) {
+                    target.setIcon(icon);
+                }
             }
 
             target.setSourceId(IdExtensions.getId(source));
@@ -166,8 +166,7 @@ public class IconTransformations {
         if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
             hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
                 (hu.blackbelt.judo.meta.esm.ui.Container) parent;
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.Container.class);
+            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer, CONTAINER);
             if (uiContainer != null) {
                 uiContainer.getChildren().add(target);
             }

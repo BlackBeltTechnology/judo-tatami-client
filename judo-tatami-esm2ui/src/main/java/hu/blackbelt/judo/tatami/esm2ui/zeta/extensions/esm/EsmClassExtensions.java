@@ -61,11 +61,14 @@ public class EsmClassExtensions {
      * Check if refresh operation is supported.
      * EsmUtils methods require TransferObjectType, so we cast if applicable.
      *
+     * Note: @Cached removed because this method requires esmUtils parameter
+     * which cannot be passed through ctx.call(). Direct calls bypass caching
+     * but these are fast utility methods so impact is minimal.
+     *
      * @param self the class
      * @param esmUtils the ESM utility instance
      * @return true if refresh is supported
      */
-    @Cached
     public static boolean isRefreshSupported(Class self, EsmUtils esmUtils) {
         if (self instanceof TransferObjectType) {
             return esmUtils.isRefreshSupported((TransferObjectType) self);
@@ -76,11 +79,12 @@ public class EsmClassExtensions {
     /**
      * Check if update operation is supported.
      *
+     * Note: @Cached removed because this method requires esmUtils parameter.
+     *
      * @param self the class
      * @param esmUtils the ESM utility instance
      * @return true if update is supported
      */
-    @Cached
     public static boolean isUpdateSupported(Class self, EsmUtils esmUtils) {
         if (self instanceof TransferObjectType) {
             return esmUtils.isUpdateSupported((TransferObjectType) self);
@@ -91,11 +95,12 @@ public class EsmClassExtensions {
     /**
      * Check if delete operation is supported.
      *
+     * Note: @Cached removed because this method requires esmUtils parameter.
+     *
      * @param self the class
      * @param esmUtils the ESM utility instance
      * @return true if delete is supported
      */
-    @Cached
     public static boolean isDeleteSupported(Class self, EsmUtils esmUtils) {
         if (self instanceof TransferObjectType) {
             return esmUtils.isDeleteSupported((TransferObjectType) self);
@@ -106,11 +111,12 @@ public class EsmClassExtensions {
     /**
      * Check if validate update operation is supported.
      *
+     * Note: @Cached removed because this method requires esmUtils parameter.
+     *
      * @param self the class
      * @param esmUtils the ESM utility instance
      * @return true if validate update is supported
      */
-    @Cached
     public static boolean isValidateUpdateSupported(Class self, EsmUtils esmUtils) {
         if (self instanceof TransferObjectType) {
             return esmUtils.isValidateUpdateSupported((TransferObjectType) self);
@@ -121,11 +127,12 @@ public class EsmClassExtensions {
     /**
      * Check if get template operation is supported.
      *
+     * Note: @Cached removed because this method requires esmUtils parameter.
+     *
      * @param self the class
      * @param esmUtils the ESM utility instance
      * @return true if get template is supported
      */
-    @Cached
     public static boolean isGetTemplateSupported(Class self, EsmUtils esmUtils) {
         if (self instanceof TransferObjectType) {
             return esmUtils.isGetTemplateSupported((TransferObjectType) self);

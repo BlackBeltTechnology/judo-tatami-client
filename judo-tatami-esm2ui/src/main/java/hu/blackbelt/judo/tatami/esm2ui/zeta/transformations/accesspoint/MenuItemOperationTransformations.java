@@ -70,13 +70,12 @@ public class MenuItemOperationTransformations {
             target.setName(fqName(actorType) + "::MenuItemOperation::" + source.getName());
             target.setLabel(source.getLabel());
 
-            // Set icon - create inline if iconName is present
-            // MenuItemOperation has getIconName(), but there's no separate Icon rule for it
+            // Set icon - use VISUAL_ELEMENT_ICON rule to create Icon (ETL: s.equivalent("VisualElementIcon"))
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
-                target.setIcon(icon);
+                Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
+                if (icon != null) {
+                    target.setIcon(icon);
+                }
             }
 
             // Set action definition using the appropriate rule based on operation type

@@ -26,7 +26,6 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
-import hu.blackbelt.judo.zeta.annotation.ActivityBased;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -138,8 +137,8 @@ public class ClassTransformations {
 
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
-                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                    ctx.equivalent(annotation, ANNOTATION);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
@@ -204,24 +203,10 @@ public class ClassTransformations {
     private hu.blackbelt.judo.meta.ui.data.AttributeType createInheritedAttributeType(
             hu.blackbelt.judo.meta.esm.structure.DataFeature source, ClassType targetClassType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ActorType actorType = ctx.getAttribute("actorType");
-
         // Use discriminated equivalent to create AttributeType for this specific ClassType
         String discriminator = targetClassType.getName();
-        try {
-            hu.blackbelt.judo.meta.ui.data.AttributeType attrType =
-                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class,
-                    "AttributeType", discriminator);
-            return attrType;
-        } catch (Exception e) {
-            LOG.debug("Could not create inherited AttributeType for {}: {}", source.getName(), e.getMessage());
-            // Fall back: try to get existing equivalent
-            try {
-                return ctx.equivalent(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class);
-            } catch (Exception ex) {
-                return null;
-            }
-        }
+        return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class,
+            ATTRIBUTE_TYPE, discriminator);
     }
 
     // Helper methods
@@ -295,8 +280,6 @@ public class ClassTransformations {
      * These are orphan TransferObjectTypes not referenced via equivalent() in ETL.</p>
      */
     public boolean classTypeGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Simple guard: only process TransferObjectType, not EntityType
-        // With @ActivityBased, only types activated via equivalent() calls will be processed
         return eObject instanceof TransferObjectType;
     }
 }

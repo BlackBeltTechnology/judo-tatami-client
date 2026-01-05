@@ -76,12 +76,11 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     // ==================== Table Add Selector Page Definition ====================
 
     @TransformRule(
-        name = TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR,
+        name = TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION,
         description = "Transform ESM TabularReferenceField (TABLE) to UI PageDefinition for add selector"
     )
-    @Greedy
-    @Lazy  // Also @Lazy to be triggered via equivalent() from other rules
-    @Guard(method = "tableAddSelectorGuard")
+    @Lazy  // Triggered via equivalent() from other rules - matches ETL @lazy @greedy
+    @Greedy  // When invoked, applies to all matching elements
     public TransformFunction<TabularReferenceField, PageDefinition> tableAddSelectorPageDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
