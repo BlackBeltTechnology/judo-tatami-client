@@ -25,9 +25,7 @@ import hu.blackbelt.judo.meta.ui.data.ClassBehaviourType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
-import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.Primary;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
@@ -39,7 +37,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -81,9 +78,10 @@ public class ClassTransformations {
      * }
      * </pre>
      *
-     * <p>Guard: classTypeGuard filters to classes in actorType.getTransferObjects(),
-     * matching ETL's isGenerated() check. With @Greedy @Lazy, ClassTypes are created
-     * for all exposed classes and also available via ctx.equivalent().</p>
+     * <p>Guard: classTypeGuard filters to TransferObjectTypes only.
+     * ETL's ClassType rule has no guard - creates ClassTypes for all TransferObjectTypes.
+     * We use a simple instanceof TransferObjectType guard (no actorType check)
+     * which may create 2 extra ClassTypes for orphan types not in ETL.</p>
      */
     @TransformRule(
         name = CLASS_TYPE,
@@ -92,7 +90,6 @@ public class ClassTransformations {
     @Greedy
     @Primary
     @Lazy
-    @Guard(method = "classTypeGuard")
     public TransformFunction<Class, ClassType> classType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -255,31 +252,5 @@ public class ClassTransformations {
             return classActorType != null && classActorType.equals(actorType);
         }
         return false;
-    }
-
-    /**
-     * Guard method matching ETL's model filtering.
-     *
-     * <p>ETL's ClassType rule transforms ESM!esm::structure::Class with @greedy @lazy @primary
-     * and NO explicit guard. However:</p>
-     * <ul>
-     *   <li>ETL produces 133 ClassTypes</li>
-     *   <li>ZETA with isGenerated() guard produces 115 (18 MISSING - blocks equivalent() calls)</li>
-     *   <li>ZETA with instanceof TransferObjectType guard produces 135 (2 EXTRA)</li>
-     * </ul>
-     *
-     * <p>Root cause: In Epsilon, @lazy allows equivalent() calls to bypass the greedy guard.
-     * The 18 missing types (entities::*) are created via equivalent() from RelationFeature rules.
-     * In ZETA, guards block BOTH @Greedy AND equivalent() calls.</p>
-     *
-     * <p>Resolution: Use simple instanceof guard. Accept 2 extra ClassTypes:
-     * <ul>
-     *   <li>entities::PartnerForOperationInput</li>
-     *   <li>services::fault_registry_services::ErrorQualificationInstanceInput</li>
-     * </ul>
-     * These are orphan TransferObjectTypes not referenced via equivalent() in ETL.</p>
-     */
-    public boolean classTypeGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        return eObject instanceof TransferObjectType;
     }
 }

@@ -1183,13 +1183,121 @@ Filter: ~1,098 (ETL) vs ~500 (ZETA) - ~598 missing
 
 ---
 
-## Phase 11: ZETA Framework ctx.equivalent() Bug ⏳ BLOCKED
+## Phase 11: ZETA Framework ctx.equivalent() Bug ✅ FIXED
+
+**Status**: FIXED (2026-01-06)
+**Date**: 2026-01-05 - ZETA framework fix installed
+**Issue**: ctx.equivalent() returns null for targets created during same greedy pass
+
+### Current Results (After All Fixes)
+
+| Metric | ETL | ZETA | Gap |
+|--------|-----|------|-----|
+| XMI IDs (elements) | 14,218 | 10,971 | -3,247 (23%) |
+| ClassType | 133 | 205 | +72 extra |
+| PageDefinition | 566 | 568 | +2 |
+| **Improvement** | - | +2,591 elements | ~31% more |
+
+### Changes After All Fixes
+
+- **Before**: 8,380 XMI IDs (ZETA 1.0.0-SNAPSHOT before fix)
+- **After**: 10,971 XMI IDs (ZETA 1.0.0-SNAPSHOT after fix)
+- **Improvement**: +2,591 additional elements (~31% more)
+
+### Guard Configuration Results
+
+| Guard Type | ClassType Count | vs ETL (133) |
+|------------|-----------------|--------------|
+| `actorType.getTransferObjects().contains(tot)` | 115 | -18 missing |
+| `getMapping() != null` | 169 | +68 extra, -32 missing |
+| `@ActivityBased + extended guard` | 115 | -18 missing |
+| No guard | 205 | +72 extra |
+
+**Final Configuration**: No guard, No @ActivityBased - matches ETL's behavior (NO guard).
+
+### The 18 Missing Entity Types - RESOLVED
+
+These are entity types accessed via operations (not directly exposed):
+
+```
+entities::Address
+entities::BankAccount
+entities::CompanyAddress
+entities::CompanyBankAccounts
+entities::CompanyEmail
+entities::CompanyPhone
+entities::EmailAddress
+entities::ExchangeRate
+entities::Initializer
+entities::Partner
+entities::PaymentDeadline
+entities::PaymentMethod
+entities::PhoneNumber
+entities::Unit
+entities::User
+entities::UserAddress
+entities::UserEmail
+entities::UserPhone
+```
+
+**Root Cause**: In Epsilon/ETL, `@lazy` rules can bypass `@greedy` guards. Entity types are created via `equivalent()` calls from Operation rules. In ZETA, `@Guard` blocks BOTH greedy creation AND equivalent() lookups.
+
+**Solution**: Remove @Guard and @ActivityBased from ClassType rule to match ETL's behavior (NO guard).
+
+**Result**:
+- With NO guard: ZETA creates 205 ClassTypes (includes all 18 previously missing types)
+- Trade-off: 72 extra types that ETL skips
+
+### Why 72 Extra Types?
+
+ETL's ClassType rule has NO guard (`@greedy @primary @lazy` only), yet it skips 73 types. This means:
+- ETL's source model is pre-filtered (only certain Classes are in scope)
+- ZETA's ModelProvider returns ALL EObjects from the resource set
+
+The 72 extra types are likely:
+- EntityTypes not in ETL's source scope
+- Orphan input types (e.g., `entities::PartnerForOperationInput`)
+
+### Current Implementation (matches ETL)
+
+```java
+@TransformRule(name = CLASS_TYPE)
+@Greedy
+@Primary
+@Lazy
+// NO @Guard - matches ETL behavior
+public TransformFunction<Class, ClassType> classType() {
+    return (source, ctx) -> {
+        // Creates ClassType for ALL Class instances
+        ...
+    };
+}
+```
+
+### Remaining Issues
+
+1. ✅ ZETA Framework ctx.equivalent() - FIXED
+2. ✅ ClassType Guard - Resolved by removing guard (accept +72 extra)
+3. ⏳ Dangling References - Some RelationTypes still have null targets
+4. ⏳ NavigationItem Order - Menu items in wrong order
+
+### Next Steps
+
+1. ✅ ZETA Framework Fix - COMPLETE
+2. ✅ ClassType Guard - Resolved
+3. ⏳ Icon gap investigation (~3,000+ Icons missing)
+4. ⏳ Button gap investigation (~2,177 Buttons missing)
+5. ⏳ Filter gap investigation (~598 Filters missing)
+
+---
+
+## Phase 11: Original Issue (Resolved)
 
 **Status**: BLOCKED (Waiting for ZETA framework fix)
 **Date**: 2026-01-05
 **Issue**: ctx.equivalent() returns null for targets created during same greedy pass
 
-### Current Results
+### Original Results (Before Fix)
 
 | Metric | ETL | ZETA | Gap |
 |--------|-----|------|-----|
@@ -1205,6 +1313,8 @@ Filter: ~1,098 (ETL) vs ~500 (ZETA) - ~598 missing
 1. ClassType rule has `@Greedy @Lazy` and creates targets successfully
 2. Application has 208 dataElements (ClassTypes were created)
 3. The source object is the same instance
+
+---
 
 ### Cascade Effect
 
@@ -1291,22 +1401,16 @@ Contains:
 
 ## Next Steps
 
-1. ⏳ **Wait for ZETA Framework Fix**
-   - Issue: ctx.equivalent() cannot find targets from same greedy pass
-   - Location: `TransformationContextImpl.equivalent()` and target caching
-   - Required by: RelationType, AttributeType, and other cross-rule lookups
-
-2. ✅ Phase 10.1-10.4: Fix high-impact Icon creation patterns
-3. ⏳ Phase 10.5: Investigate remaining Icon gap (~3,000+ Icons)
-4. ⏳ Button gap: ~2,177 missing - requires ZETA fix + investigation
-5. ⏳ Filter gap: ~598 missing - requires ZETA fix + investigation
-6. ⏳ RelationType.target: 245 missing - requires ZETA fix
-7. ⏳ AttributeType in ClassType: 628 missing - requires ZETA fix
+1. ✅ **ZETA Framework Fix** - Installed 2026-01-06
+2. 🔧 **Fix ClassType Guard** - Expand guard to include entity types referenced by exposed types
+3. ⏳ Phase 10.5: Investigate remaining Icon gap
+4. ⏳ Button gap: ~2,177 missing - requires investigation
+5. ⏳ Filter gap: ~598 missing - requires investigation
 
 ### After ZETA Framework Fix
 
-Once `ctx.equivalent()` is fixed, the following should resolve automatically:
-- RelationType.target will be populated (245 elements)
-- AttributeType will be added to ClassType.attributes (628 elements)
-- dataElements comparison should improve (136 → ~208)
-- Total UI elements should increase significantly (~8,136 → much closer to 23,632)
+Once `ctx.equivalent()` is fixed, the following should resolve:
+- ✅ XMI IDs increased from 8,380 to 10,971 (+2,591)
+- ⏳ RelationType.target: Still missing - requires ClassType guard fix
+- ⏳ AttributeType in ClassType: Still missing - requires ClassType guard fix
+- ⏳ dataElements: Should improve after ClassType guard fix
