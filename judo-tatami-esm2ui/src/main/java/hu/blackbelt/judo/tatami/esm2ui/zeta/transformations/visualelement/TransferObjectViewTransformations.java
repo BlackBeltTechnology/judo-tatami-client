@@ -142,6 +142,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Flex.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Flex> transferObjectViewVisualElement() {
         return (source, ctx) -> {
             Flex target = ctx.createTarget(Flex.class);
@@ -167,6 +168,7 @@ public class TransferObjectViewTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, BackActionDefinition> transferObjectViewBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -188,6 +190,7 @@ public class TransferObjectViewTransformations {
         targetTypes = RefreshActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, RefreshActionDefinition> transferObjectViewRefreshActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -209,6 +212,7 @@ public class TransferObjectViewTransformations {
         targetTypes = UpdateActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, UpdateActionDefinition> transferObjectViewUpdateActionDefinition() {
         return (source, ctx) -> {
             UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class);
@@ -233,6 +237,7 @@ public class TransferObjectViewTransformations {
         targetTypes = CancelActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, CancelActionDefinition> transferObjectViewCancelActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -254,6 +259,7 @@ public class TransferObjectViewTransformations {
         targetTypes = DeleteActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, DeleteActionDefinition> transferObjectViewDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -275,6 +281,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewBackButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -293,6 +300,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewBackButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -322,6 +330,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewRefreshButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -340,6 +349,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewRefreshButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -369,6 +379,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewDeleteButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -387,6 +398,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewDeleteButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -416,6 +428,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewCancelButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -434,6 +447,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewCancelButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -463,6 +477,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewUpdateButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -481,6 +496,7 @@ public class TransferObjectViewTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewUpdateButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -510,6 +526,7 @@ public class TransferObjectViewTransformations {
         targetTypes = ButtonGroup.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectView, ButtonGroup> transferObjectViewButtonGroup() {
         return (source, ctx) -> {
             ButtonGroup target = ctx.createTarget(ButtonGroup.class);

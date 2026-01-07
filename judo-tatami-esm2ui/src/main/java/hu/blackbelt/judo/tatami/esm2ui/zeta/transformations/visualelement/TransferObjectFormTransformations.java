@@ -131,6 +131,7 @@ public class TransferObjectFormTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
+    @Greedy
     // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, BackActionDefinition> transferObjectFormBackActionDefinition() {
         return (source, ctx) -> {
@@ -155,6 +156,7 @@ public class TransferObjectFormTransformations {
         targetTypes = CreateActionDefinition.class
     )
     @Lazy
+    @Greedy
     // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, CreateActionDefinition> transferObjectFormCreateActionDefinition() {
         return (source, ctx) -> {
@@ -199,6 +201,7 @@ public class TransferObjectFormTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectForm, Icon> transferObjectFormBackButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -217,6 +220,7 @@ public class TransferObjectFormTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectForm, Button> transferObjectFormBackButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -246,6 +250,7 @@ public class TransferObjectFormTransformations {
         targetTypes = Icon.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectForm, Icon> transferObjectFormCreateButtonIcon() {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
@@ -264,6 +269,7 @@ public class TransferObjectFormTransformations {
         targetTypes = Button.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectForm, Button> transferObjectFormCreateButton() {
         return (source, ctx) -> {
             Button target = ctx.createTarget(Button.class);
@@ -293,6 +299,7 @@ public class TransferObjectFormTransformations {
         targetTypes = ButtonGroup.class
     )
     @Lazy
+    @Greedy
     // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, ButtonGroup> transferObjectFormButtonGroup() {
         return (source, ctx) -> {
@@ -345,6 +352,7 @@ public class TransferObjectFormTransformations {
         targetTypes = Flex.class
     )
     @Lazy
+    @Greedy
     @Guard(method = "formGuard")
     public TransformFunction<TransferObjectForm, Flex> transferObjectFormVisualElement() {
         return (source, ctx) -> {

@@ -154,30 +154,35 @@ public class RelationFeatureTableAddSelectorTransformations {
 
     @TransformRule(name = RELATION_FEATURE_TABLE_ADD_SELECTOR_ADD_ACTION, description = "Add action")
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorAddAction() {
         return (source, ctx) -> createAddAction(source, ctx.getAttribute("actorType"), ctx);
     }
 
     @TransformRule(name = RELATION_FEATURE_TABLE_ADD_SELECTOR_CREATE_OPEN_ACTION, description = "Create open action")
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorCreateOpenAction() {
         return (source, ctx) -> createCreateOpenAction(source, ctx.getAttribute("actorType"), ctx);
     }
 
     @TransformRule(name = RELATION_FEATURE_TABLE_ADD_SELECTOR_BACK_ACTION, description = "Back action")
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorBackAction() {
         return (source, ctx) -> createBackAction(source, ctx.getAttribute("actorType"), ctx);
     }
 
     @TransformRule(name = RELATION_FEATURE_TABLE_ADD_SELECTOR_RANGE_ACTION, description = "Range action")
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorTableRangeAction() {
         return (source, ctx) -> createTableRangeAction(source, ctx.getAttribute("actorType"), ctx);
     }
 
     @TransformRule(name = RELATION_FEATURE_TABLE_ADD_SELECTOR_FILTER_ACTION, description = "Filter action")
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorTableFilterAction() {
         return (source, ctx) -> createTableFilterAction(source, ctx.getAttribute("actorType"), ctx);
     }

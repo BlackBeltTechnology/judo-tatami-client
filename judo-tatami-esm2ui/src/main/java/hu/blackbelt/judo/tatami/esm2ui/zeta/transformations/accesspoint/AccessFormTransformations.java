@@ -178,6 +178,7 @@ public class AccessFormTransformations {
         description = "Transform ESM Access to UI Back Action (Form)"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessFormGuard")
     public TransformFunction<Access, Action> accessFormBackAction() {
         return (source, ctx) -> {
@@ -208,6 +209,7 @@ public class AccessFormTransformations {
         description = "Transform ESM Access to UI Create Action (Form)"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessFormGuard")
     public TransformFunction<Access, Action> accessFormCreateAction() {
         return (source, ctx) -> {
@@ -242,6 +244,7 @@ public class AccessFormTransformations {
         description = "Transform ESM Access to UI GetTemplate Action (Form)"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessFormGuard")
     public TransformFunction<Access, Action> accessFormGetTemplateAction() {
         return (source, ctx) -> {

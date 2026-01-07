@@ -266,6 +266,15 @@ public final class Esm2UiConstraintNames {
     public static final String TAB_BAR = "TabBar";
     public static final String TABULAR = "Tabular";
     public static final String TABULAR_REFERENCE_FIELD_BUTTON = "TabularReferenceFieldButton";
+
+    // TabularReferenceFieldButton ActionDefinition rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION = "TabularReferenceFieldButtonOpenPageActionDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION = "TabularReferenceFieldButtonPreFetchActionDefinition";
+
+    // TabularReferenceFieldButton Action rules (lazy)
+    public static final String TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION = "TabularReferenceFieldButtonOpenPageAction";
+    public static final String TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION = "TabularReferenceFieldButtonPreFetchAction";
+
     public static final String TABULAR_REFERENCE_FIELD_LINK = "TabularReferenceFieldLink";
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR = "TabularReferenceFieldLinkSetSelector";
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION = "TabularReferenceFieldLinkSetSelectorPageDefinition";

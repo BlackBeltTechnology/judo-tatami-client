@@ -170,6 +170,7 @@ public class TransferObjectTableTransformations {
         targetTypes = BackActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, BackActionDefinition> transferObjectTableBackActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -192,6 +193,7 @@ public class TransferObjectTableTransformations {
         targetTypes = FilterActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, FilterActionDefinition> transferObjectTableTableFilterActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -214,6 +216,7 @@ public class TransferObjectTableTransformations {
         targetTypes = RefreshActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, RefreshActionDefinition> transferObjectTableTableRefreshActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -236,6 +239,7 @@ public class TransferObjectTableTransformations {
         targetTypes = CreateActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, CreateActionDefinition> transferObjectTableCreateOpenActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -259,6 +263,7 @@ public class TransferObjectTableTransformations {
         targetTypes = OpenPageActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, OpenPageActionDefinition> transferObjectTableRowViewActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -281,6 +286,7 @@ public class TransferObjectTableTransformations {
         targetTypes = RowDeleteActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, RowDeleteActionDefinition> transferObjectTableRowDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -305,6 +311,7 @@ public class TransferObjectTableTransformations {
         targetTypes = RemoveActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, RemoveActionDefinition> transferObjectTableRowRemoveActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -329,6 +336,7 @@ public class TransferObjectTableTransformations {
         targetTypes = BulkDeleteActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, BulkDeleteActionDefinition> transferObjectTableBulkDeleteActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -353,6 +361,7 @@ public class TransferObjectTableTransformations {
         targetTypes = BulkRemoveActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, BulkRemoveActionDefinition> transferObjectTableBulkRemoveActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -377,6 +386,7 @@ public class TransferObjectTableTransformations {
         targetTypes = ExportActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, ExportActionDefinition> transferObjectTableExportActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -399,6 +409,7 @@ public class TransferObjectTableTransformations {
         targetTypes = SetActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, SetActionDefinition> transferObjectTableSetSelectorSetActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -423,6 +434,7 @@ public class TransferObjectTableTransformations {
         targetTypes = AddActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, AddActionDefinition> transferObjectTableAddSelectorAddActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -447,6 +459,7 @@ public class TransferObjectTableTransformations {
         targetTypes = ClearActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, ClearActionDefinition> transferObjectTableClearActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -471,6 +484,7 @@ public class TransferObjectTableTransformations {
         targetTypes = hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition> transferObjectTableInlineCreateRowActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -495,6 +509,7 @@ public class TransferObjectTableTransformations {
         targetTypes = hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition> transferObjectTableAddSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             LOG.debug("TransferObjectTableAddSelectorOpenPageActionDefinition: INVOKED for source: {} (class: {})",
@@ -525,6 +540,7 @@ public class TransferObjectTableTransformations {
         targetTypes = OpenSetSelectorActionDefinition.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<TransferObjectTable, OpenSetSelectorActionDefinition> transferObjectTableSetSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");

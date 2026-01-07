@@ -824,6 +824,150 @@ When Zeta features don't work as expected, document here:
 | equivalentDiscriminated() locking | Missing locking in equivalentDiscriminated() caused duplicate elements in parallel mode | ✅ Fixed in Zeta snapshot |
 | EMF containment race conditions | EMF containment operations (`setIcon()`, `list.add()`) are not thread-safe, causing lost containment and missing elements in parallel mode | ❌ OPEN - Requires Zeta Phase 1.2 or Phase 2 |
 
+---
+
+## Phase 12: Current Status and Remaining Differences (2026-01-07)
+
+### Test Results with STRICT Mode and XMI ID Comparison
+
+**Command Used:**
+```bash
+mvn test -pl judo-tatami-esm2ui -Dtest=Esm2UiExternalModelTest \
+  -Djudo.test.comparison.mode=STRICT \
+  -Djudo.test.comparison.xmiIds=true
+```
+
+**Performance Results:**
+
+| Metric | ETL | ZETA | Difference |
+|--------|-----|------|------------|
+| Time | 22,302ms | 9,457ms | **-57.6% (2.36x faster)** |
+| UI Elements | 23,499 | 23,800 | +301 extra |
+| Pages | 566 | 595 | +29 extra |
+| ClassTypes | 133 | 205 | +72 extra |
+
+### Remaining Differences Summary
+
+**50 differences found** (4 missing, 32 extra, 14 value mismatch):
+
+#### 1. Application Naming Pattern
+- **ETL**: `GenericUser`
+- **ZETA**: `services::GenericUser`
+- **Impact**: NavigationController and NavigationItem names also differ
+
+#### 2. NavigationItem Naming Pattern
+- **ETL**: `GenericUser::MenuItemGroup/operationsGroup` (uses `/`)
+- **ZETA**: `services::GenericUser::MenuItemGroup::operationsGroup` (uses `::`)
+- **Count**: 4 missing, 4 extra (same items, different names)
+
+#### 3. Extra ClassTypes (72)
+ZETA creates ClassTypes for entity types that ETL doesn't create:
+- `entities::Address` (with 23 attributes)
+- `entities::BankAccount` (with 4 attributes)
+- `entities::CompanyAddress`
+- `entities::CompanyBankAccounts`
+- `entities::CompanyEmail`
+- `entities::CompanyPhone`
+- `entities::EmailAddress`
+- `entities::ExchangeRate`
+- `entities::Initializer`
+- `entities::Partner`
+- `entities::PaymentDeadline`
+- `entities::PaymentMethod`
+- `entities::PhoneNumber`
+- `entities::Unit`
+- `entities::User`
+- `entities::UserAddress`
+- `entities::UserEmail`
+- `entities::UserPhone`
+- And 54 more...
+
+**Root Cause**: ZETA's ClassType rule has NO guard (matching ETL), but ETL's source model iteration appears to be pre-filtered to only include exposed TransferObjectTypes. ZETA processes ALL Class instances from the EMF resource.
+
+#### 4. Extra PageDefinitions (29)
+ZETA creates 595 pages vs ETL's 566.
+
+#### 5. RelationType Property Differences
+Some RelationType properties differ:
+- `isOrderable`: false (ETL) vs true (ZETA)
+- `isFilterable`: false (ETL) vs true (ZETA)
+
+#### 6. ClassType.transferObjectTypeName Differences
+- **ETL**: `_default_transferobjecttypes::entities::Address`
+- **ZETA**: `entities::Address`
+
+### Fixes Applied in This Session (2026-01-07)
+
+#### Task 10.11: Fix AttributeType.dataType and ClassType Dangling References
+
+**Issue 1 - AttributeType.dataType not set:**
+- Concrete type rules (StringType, NumericType, etc.) in `TypeTransformations.java` lacked `@Greedy` annotation
+- ZETA framework tried to execute wrong type rules (e.g., NumericType for StringType)
+- Missing `@Guard` methods for type-specific filtering
+
+**Fix Applied:**
+- Added `@Greedy` and `@Guard(method = "...TypeGuard")` to all 10 concrete type rules
+- Added guard methods that check `instanceof` for correct source type
+- NumericType guard also excludes MeasuredType (subclass)
+
+**Issue 2 - ClassType dangling references:**
+- ClassTypes created by `@Lazy` rules via `ctx.equivalent()` not added to EMF resource
+
+**Fix Applied:**
+- Added `collectOrphanClassTypes()` method to `Esm2UiZetaTransformation.java`
+- Modified `cleanupOrphanedRootElements()` to preserve ClassTypes as root elements
+
+### Files Modified
+
+| File | Changes |
+|------|---------|
+| `TypeTransformations.java` | Added `@Greedy`, `@Guard` to 10 concrete type rules, added 10 guard methods |
+| `Esm2UiZetaTransformation.java` | Added `collectOrphanClassTypes()`, updated `cleanupOrphanedRootElements()` |
+| `tasks.md` | Documented Task 10.11 |
+
+### Next Steps to Achieve Full Equivalence
+
+1. **Fix Application naming**:
+   - Investigate why ZETA uses `services::GenericUser` instead of `GenericUser`
+   - Check ActorType transformation for fqName() vs getName() usage
+
+2. **Fix NavigationItem naming**:
+   - Change separator from `::` to `/` in MenuItemGroup transformations
+   - File: `MenuItemGroupTransformations.java`
+
+3. **Fix extra ClassTypes (72)**:
+   - Add guard to ClassType rule to only process exposed TransferObjectTypes
+   - Or: Filter ClassTypes in `cleanupOrphanedRootElements()` to match ETL
+   - Investigate how ETL's source iteration is pre-filtered
+
+4. **Fix RelationType properties**:
+   - Investigate `isOrderable` and `isFilterable` calculation
+   - Compare with ETL's RelationType transformation
+
+5. **Fix ClassType.transferObjectTypeName**:
+   - Check if ZETA should use fully qualified name with package prefix
+
+### Orphan Elements Still Present
+
+The test output shows many `[ORPHAN]` warnings for ActionDefinitions. These are added to the resource as root elements (intentionally) but logged as orphans. This is expected behavior - ActionDefinitions are non-contained references.
+
+### Benchmark Test Status
+
+**`Esm2UiBenchmarkTest`**: PASSES
+```
+ETL Transformation:  Average 2902ms
+ZETA Transformation: Average 980ms
+ZETA is 2.96x FASTER than ETL
+```
+
+**`Esm2UiExternalModelTest`**: PASSES with differences
+```
+Comparison mode: STRICT
+50 differences (4 missing, 32 extra, 14 value mismatch)
+```
+
+---
+
 ## References
 
 - ETL Rule Files: `judo-tatami-esm2ui/target/classes/tatami/esm2ui/transformations/ui/`

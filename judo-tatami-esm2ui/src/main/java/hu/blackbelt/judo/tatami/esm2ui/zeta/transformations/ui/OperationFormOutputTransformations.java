@@ -332,6 +332,7 @@ public class OperationFormOutputTransformations {
         description = "Transform ESM OperationForm to UI Action for back navigation"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputBackAction() {
         return (source, ctx) -> {
             Action target = ctx.createTarget(Action.class);
@@ -372,6 +373,7 @@ public class OperationFormOutputTransformations {
         description = "Transform ESM OperationForm to UI Action for refresh"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputRefreshAction() {
         return (source, ctx) -> {
             Action target = ctx.createTarget(Action.class);
@@ -408,6 +410,7 @@ public class OperationFormOutputTransformations {
         description = "Transform ESM OperationForm to UI Action for update"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputUpdateAction() {
         return (source, ctx) -> {
             Action target = ctx.createTarget(Action.class);
@@ -444,6 +447,7 @@ public class OperationFormOutputTransformations {
         description = "Transform ESM OperationForm to UI Action for cancel"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputCancelAction() {
         return (source, ctx) -> {
             Action target = ctx.createTarget(Action.class);
@@ -475,6 +479,7 @@ public class OperationFormOutputTransformations {
         description = "Transform ESM OperationForm to UI Action for delete"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputDeleteAction() {
         return (source, ctx) -> {
             Action target = ctx.createTarget(Action.class);

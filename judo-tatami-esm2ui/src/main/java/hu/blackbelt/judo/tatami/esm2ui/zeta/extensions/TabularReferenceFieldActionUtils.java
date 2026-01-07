@@ -502,9 +502,13 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition")
+        // Use the named rule instead of inline creation
+        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef =
+            ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION);
+        if (actionDef != null) {
+            action.setActionDefinition(actionDef);
+        }
 
         return action;
     }
@@ -532,9 +536,13 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition")
+        // Use the named rule instead of inline creation
+        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef =
+            ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION);
+        if (actionDef != null) {
+            action.setActionDefinition(actionDef);
+        }
 
         return action;
     }
@@ -581,11 +589,13 @@ public final class TabularReferenceFieldActionUtils {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Use OpenSetSelectorActionDefinition for Set selectors
-        hu.blackbelt.judo.meta.ui.OpenSetSelectorActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenSetSelectorActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Set::Open::Selector");
-        actionDef.setIsContainedRelationAction(true);
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition")
+        // Use the named rule instead of inline creation
+        hu.blackbelt.judo.meta.ui.OpenSetSelectorActionDefinition actionDef =
+            ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
+        if (actionDef != null) {
+            action.setActionDefinition(actionDef);
+        }
 
         // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition")
         // This triggers the creation of the LinkSetSelectorPage

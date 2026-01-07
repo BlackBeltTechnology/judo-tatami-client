@@ -144,11 +144,10 @@ public class GroupTransformations {
                 target.setFit(asUiFit(source.getFit()));
             }
 
-            // Create icon inline if source has an iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+            // ETL: t.icon = s.equivalent("VisualElementIcon")
+            // Uses the lazy VisualElementIcon rule - guard checks hasIcon
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
+            if (icon != null) {
                 target.setIcon(icon);
             }
 

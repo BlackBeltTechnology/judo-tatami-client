@@ -296,6 +296,7 @@ public class OperationTransformations {
         targetTypes = OperationParameterType.class
     )
     @Lazy
+    @Greedy
     public TransformFunction<Parameter, OperationParameterType> operationInputParameterType() {
         return (source, ctx) -> {
             try {

@@ -1181,6 +1181,144 @@ Filter: ~1,098 (ETL) vs ~500 (ZETA) - ~598 missing
 
 **Result**: Test passes with 3 tests, 0 failures. Comparison shows some icons still missing (`icon: Actual is null but expected is not`), indicating more fixes needed.
 
+### Task 10.7: Fix Inline Icon Creation in Additional Files ✅ FIXED (2026-01-06)
+
+**Files Fixed**:
+
+1. **`DataFieldTransformations.java`** - Line 100-104
+   - Changed inline Icon creation to `ctx.equivalent(source, VISUAL_ELEMENT_ICON)`
+   - Removed unused `createIcon()` helper method
+
+2. **`GroupTransformations.java`** - Line 147-152
+   - Changed inline Icon creation to `ctx.equivalent(source, VISUAL_ELEMENT_ICON)`
+
+3. **`OperationFormTransformations.java`** - Line 135-140, Line 332-337
+   - Changed inline Icon creation to use `ctx.equivalent()` with lazy icon rules:
+     - `ctx.equivalent(source, "OperationFormVisualElementIcon")` for main button
+     - `ctx.equivalent(source, "OperationFormCallButtonIcon")` for call button
+
+4. **`OperationFormTableRowTransformations.java`** - Lines 116-134, 313-329
+   - **Bug Found**: ETL does NOT set `actionDefinition` on `OperationFormTableRowCallOperationButton` and `OperationFormTableRowCallButton`
+   - **Fix**: Removed incorrect `actionDefinition` setting that was causing dangling references
+   - This fixed the `actionDefinition` dangling reference error
+
+### Task 10.8: Current Status (2026-01-06)
+
+**Test Results**:
+```
+ETL: 14,218 structured IDs
+ZETA: 11,116 structured IDs
+Gap: ~3,102 elements (22%)
+```
+
+**Dangling Reference Status**:
+- ✅ `actionDefinition` dangling reference in OperationFormTableRow - FIXED
+- ✅ `enumerationMember` dangling reference in Option - FIXED (see Task 10.9)
+
+**Summary of Icon Fixes**:
+- Fixed 4 transformation files to use `ctx.equivalent()` instead of inline Icon creation
+- Fixed incorrect `actionDefinition` setting in OperationFormTableRowTransformations
+- The actionDefinition dangling reference error has been resolved
+
+### Task 10.9: Fix enumerationMember Dangling Reference ✅ FIXED (2026-01-07)
+
+**Issue**: `enumerationMember` of Option elements contained dangling references with XMI ID `#//`
+
+**Root Cause**: Multiple issues in `TypeTransformations.java`:
+1. `enumerationType` rule lacked `@Lazy @Greedy` annotations, so `ctx.equivalent()` couldn't invoke it
+2. Class-based lookups for EnumerationMember instead of named lookups
+3. EnumerationMember lookup from discriminated contexts returned orphan elements
+
+**Fixes Applied**:
+
+1. **Added `@Lazy @Greedy` to `enumerationType` rule** - Allows on-demand invocation via `ctx.equivalent()`
+
+2. **Changed class-based lookups to named lookups**:
+   - `ctx.equivalent(esmMember, ENUMERATION_TYPE_MEMBER)` instead of `ctx.equivalent(esmMember, EnumerationMember.class)`
+   - `ctx.equivalent(esmEnumType, ENUMERATION_TYPE)` instead of `ctx.equivalent(esmEnumType, EnumerationType.class)`
+
+3. **Implemented fallback member creation** in `enumerationMemberOption`:
+   - First tries to find member by ordinal in the EnumerationType's members list
+   - If not found, creates a new member and adds it to the type
+   - This handles cases where ctx.equivalent() creates orphan members in discriminated contexts
+
+**Result**: `enumerationMember` dangling reference error **RESOLVED**
+
+**Current Status**:
+- ✅ `enumerationMember` dangling reference - FIXED
+- ⏳ `actionDefinition` dangling reference in RelationFeatureView - PARTIAL (see Task 10.10)
+
+### Task 10.10: Fix actionDefinition Dangling References ✅ FIXED (2026-01-07)
+
+**Issue**: Multiple types of `actionDefinition` contain dangling references with XMI ID `#//`
+
+**Root Cause**: ActionDefinitions created by `@Lazy @Greedy` rules were not being added to the EMF resource.
+
+**Solution Applied** (2026-01-07):
+
+1. **Added `@Greedy` to ALL `@Lazy` rules across transformation files**:
+   - `TransferObjectTableTransformations.java` - 6 ActionDefinition rules
+   - `TransferObjectFormTransformations.java` - 7 rules
+   - `RelationFeatureTableAddSelectorTransformations.java` - 5 Action rules
+   - `AccessTableTransformations.java` - 9 Action rules
+   - `AccessFormTransformations.java` - 3 Action rules
+   - `AccessViewTransformations.java` - 5 Action rules
+   - And many others...
+
+2. **Added `collectActionDefinitionsFromActions()` method** to `Esm2UiZetaTransformation.java`:
+   - Iterates over all Actions in the model
+   - Collects ActionDefinitions that are not in the resource (`eResource() == null`)
+   - Adds orphan ActionDefinitions to the resource
+   - Runs BEFORE `cleanupOrphanedRootElements()`
+
+3. **Modified `cleanupOrphanedRootElements()`**:
+   - Changed to preserve ActionDefinitions as root elements
+   - Only removes elements that are neither Application nor ActionDefinition
+
+**Result**: ✅ ActionDefinition dangling references **RESOLVED**
+
+### Task 10.11: Fix AttributeType.dataType and ClassType Dangling References ✅ FIXED (2026-01-07)
+
+**Issue**:
+1. `AttributeType.dataType` was not being set (ctx.equivalent() returning null)
+2. `ClassType` elements in `PageDefinition.dataElement` had dangling references with XMI ID `#//`
+
+**Root Cause #1 (DataType)**:
+- Concrete type rules (StringType, NumericType, etc.) in `TypeTransformations.java` lacked `@Greedy` annotation
+- ZETA framework was trying to execute rules for wrong types (e.g., NumericType rule for StringType element)
+- Missing `@Guard` methods to ensure type-specific rules only run for correct source types
+
+**Root Cause #2 (ClassType)**:
+- ClassTypes created by `@Lazy` rules via `ctx.equivalent()` were not being added to the EMF resource
+- Similar to ActionDefinition issue
+
+**Fixes Applied** (2026-01-07):
+
+1. **Added `@Greedy` and `@Guard` to all concrete type rules in `TypeTransformations.java`**:
+   - StringType, NumericType, BooleanType, DateType, TimeType, TimestampType, BinaryType, PasswordType, MeasuredType, EnumerationType
+   - Each rule now has a guard method that checks `instanceof` for the correct source type
+   - NumericType guard also excludes MeasuredType (which extends NumericType)
+
+2. **Added `collectOrphanClassTypes()` method** to `Esm2UiZetaTransformation.java`:
+   - Iterates over all elements and finds ClassType references
+   - Collects ClassTypes that are not in the resource (`eResource() == null`)
+   - Adds orphan ClassTypes to the resource
+
+3. **Modified `cleanupOrphanedRootElements()`**:
+   - Changed to also preserve ClassTypes as root elements
+   - Only removes elements that are neither Application, ActionDefinition, nor ClassType
+
+**Result**: ✅ All dangling references **RESOLVED**
+
+**Benchmark Test Results** (2026-01-07):
+```
+ETL Transformation:  Average 2902ms
+ZETA Transformation: Average 980ms
+ZETA is 2.96x FASTER than ETL
+```
+
+Model validation passes with no errors.
+
 ---
 
 ## Phase 11: ZETA Framework ctx.equivalent() Bug ✅ FIXED

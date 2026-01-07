@@ -363,6 +363,22 @@ public class Esm2UiZetaTransformation {
             TransformationMetrics.addStagingCommitNanos(System.nanoTime() - stagingStart);
         }
 
+        // Collect ActionDefinitions from Actions and add them to the resource
+        // ActionDefinitions created by @Lazy rules may not be in the resource
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        collectActionDefinitionsFromActions(uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
+        // Collect ClassTypes from references and add them to the resource
+        // ClassTypes created by @Lazy rules may not be in the resource
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        collectOrphanClassTypes(uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
         // Clean up orphaned root elements from Resource.getContents()
         // With autoAddRootElements=true, all elements created via createTarget() are added to
         // the resource. When they're added to containment references, EMF should automatically
@@ -378,6 +394,93 @@ public class Esm2UiZetaTransformation {
         TransformationMetrics.endTransformation();
 
         log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
+    }
+
+    /**
+     * Collect ActionDefinitions from Actions and add them to the resource.
+     * ActionDefinitions created by @Lazy rules may not be added to the resource automatically.
+     * This method iterates over all Actions and adds their ActionDefinitions to the resource.
+     */
+    private void collectActionDefinitionsFromActions(UiModel uiModel) {
+        org.eclipse.emf.ecore.resource.Resource resource = uiModel.getResource();
+        if (resource == null) {
+            log.warn("collectActionDefinitionsFromActions: No resource found in UiModel");
+            return;
+        }
+
+        // Use TreeIterator to find all Actions in the model
+        java.util.Set<hu.blackbelt.judo.meta.ui.ActionDefinition> actionDefs = new java.util.HashSet<>();
+        for (org.eclipse.emf.ecore.EObject root : new java.util.ArrayList<>(resource.getContents())) {
+            org.eclipse.emf.common.util.TreeIterator<org.eclipse.emf.ecore.EObject> iter = root.eAllContents();
+            while (iter.hasNext()) {
+                org.eclipse.emf.ecore.EObject obj = iter.next();
+                if (obj instanceof hu.blackbelt.judo.meta.ui.Action) {
+                    hu.blackbelt.judo.meta.ui.Action action = (hu.blackbelt.judo.meta.ui.Action) obj;
+                    hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = action.getActionDefinition();
+                    if (actionDef != null && actionDef.eResource() == null) {
+                        actionDefs.add(actionDef);
+                    }
+                }
+            }
+        }
+
+        // Add orphan ActionDefinitions to the resource
+        if (!actionDefs.isEmpty()) {
+            resource.getContents().addAll(actionDefs);
+            log.debug("collectActionDefinitionsFromActions: added {} ActionDefinitions to resource",
+                    actionDefs.size());
+        }
+    }
+
+    /**
+     * Collect orphan ClassTypes from references and add them to the resource.
+     * ClassTypes created by @Lazy rules may not be added to the resource automatically.
+     * This method iterates over all elements and finds ClassTypes that are referenced
+     * but not in any resource.
+     */
+    private void collectOrphanClassTypes(UiModel uiModel) {
+        org.eclipse.emf.ecore.resource.Resource resource = uiModel.getResource();
+        if (resource == null) {
+            log.warn("collectOrphanClassTypes: No resource found in UiModel");
+            return;
+        }
+
+        // Find all orphan ClassTypes referenced by any element in the model
+        java.util.Set<ClassType> orphanClassTypes = new java.util.HashSet<>();
+        for (org.eclipse.emf.ecore.EObject root : new java.util.ArrayList<>(resource.getContents())) {
+            org.eclipse.emf.common.util.TreeIterator<org.eclipse.emf.ecore.EObject> iter = root.eAllContents();
+            while (iter.hasNext()) {
+                org.eclipse.emf.ecore.EObject obj = iter.next();
+                // Check all references of this object for orphan ClassTypes
+                for (org.eclipse.emf.ecore.EReference ref : obj.eClass().getEAllReferences()) {
+                    if (!ref.isContainment()) {
+                        Object value = obj.eGet(ref);
+                        if (value instanceof ClassType) {
+                            ClassType classType = (ClassType) value;
+                            if (classType.eResource() == null) {
+                                orphanClassTypes.add(classType);
+                            }
+                        } else if (value instanceof java.util.Collection) {
+                            for (Object item : (java.util.Collection<?>) value) {
+                                if (item instanceof ClassType) {
+                                    ClassType classType = (ClassType) item;
+                                    if (classType.eResource() == null) {
+                                        orphanClassTypes.add(classType);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Add orphan ClassTypes to the resource
+        if (!orphanClassTypes.isEmpty()) {
+            resource.getContents().addAll(orphanClassTypes);
+            log.debug("collectOrphanClassTypes: added {} ClassTypes to resource",
+                    orphanClassTypes.size());
+        }
     }
 
     /**
@@ -407,10 +510,14 @@ public class Esm2UiZetaTransformation {
         resource.getContents().removeAll(toRemove);
 
         // Also remove non-Application elements that shouldn't be root elements
-        // Only Application should be a root element in the UI model
+        // Application, ActionDefinitions, and ClassTypes should be root elements in the UI model
+        // ActionDefinitions are referenced by Actions but not contained - they must be root elements
+        // ClassTypes may be orphaned if created via @Lazy and not added to Application.dataElements
         java.util.List<org.eclipse.emf.ecore.EObject> nonAppRoots = new java.util.ArrayList<>();
         for (org.eclipse.emf.ecore.EObject element : resource.getContents()) {
-            if (!(element instanceof Application)) {
+            if (!(element instanceof Application)
+                    && !(element instanceof hu.blackbelt.judo.meta.ui.ActionDefinition)
+                    && !(element instanceof ClassType)) {
                 nonAppRoots.add(element);
             }
         }

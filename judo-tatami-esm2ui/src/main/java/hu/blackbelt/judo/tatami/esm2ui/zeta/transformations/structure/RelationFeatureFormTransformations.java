@@ -218,6 +218,7 @@ public class RelationFeatureFormTransformations {
         description = "Create Back action for RelationFeatureForm"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormBackAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -245,6 +246,7 @@ public class RelationFeatureFormTransformations {
         description = "Create Create action for RelationFeatureForm"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormCreateAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -278,6 +280,7 @@ public class RelationFeatureFormTransformations {
         description = "Create GetTemplate action for RelationFeatureForm"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormGetTemplateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);

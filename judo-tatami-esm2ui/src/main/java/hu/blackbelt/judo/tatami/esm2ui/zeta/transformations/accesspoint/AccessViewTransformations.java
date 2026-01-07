@@ -208,6 +208,7 @@ public class AccessViewTransformations {
         description = "Transform ESM Access to UI Back Action"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessViewGuard")
     public TransformFunction<Access, Action> accessViewBackAction() {
         return (source, ctx) -> {
@@ -238,6 +239,7 @@ public class AccessViewTransformations {
         description = "Transform ESM Access to UI Refresh Action"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessViewGuard")
     public TransformFunction<Access, Action> accessViewRefreshAction() {
         return (source, ctx) -> {
@@ -268,6 +270,7 @@ public class AccessViewTransformations {
         description = "Transform ESM Access to UI Update Action"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessViewGuard")
     public TransformFunction<Access, Action> accessViewUpdateAction() {
         return (source, ctx) -> {
@@ -298,6 +301,7 @@ public class AccessViewTransformations {
         description = "Transform ESM Access to UI Cancel Action"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessViewGuard")
     public TransformFunction<Access, Action> accessViewCancelAction() {
         return (source, ctx) -> {
@@ -328,6 +332,7 @@ public class AccessViewTransformations {
         description = "Transform ESM Access to UI Delete Action"
     )
     @Lazy
+    @Greedy
     @Guard(method = "accessViewGuard")
     public TransformFunction<Access, Action> accessViewDeleteAction() {
         return (source, ctx) -> {

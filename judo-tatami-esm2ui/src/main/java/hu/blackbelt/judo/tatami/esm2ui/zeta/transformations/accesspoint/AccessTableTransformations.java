@@ -242,6 +242,7 @@ public class AccessTableTransformations {
         description = "Create Back action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableBackAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -268,6 +269,7 @@ public class AccessTableTransformations {
         description = "Create Filter action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableTableFilterAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -294,6 +296,7 @@ public class AccessTableTransformations {
         description = "Create Refresh action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableTableRefreshAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -320,6 +323,7 @@ public class AccessTableTransformations {
         description = "Create Create action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableCreateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -350,6 +354,7 @@ public class AccessTableTransformations {
         description = "Create InlineCreateRow action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableInlineCreateRowAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -380,6 +385,7 @@ public class AccessTableTransformations {
         description = "Create RowView action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableRowViewAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -410,6 +416,7 @@ public class AccessTableTransformations {
         description = "Create RowDelete action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableRowDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -436,6 +443,7 @@ public class AccessTableTransformations {
         description = "Create BulkDelete action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableBulkDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -462,6 +470,7 @@ public class AccessTableTransformations {
         description = "Create Export action for AccessTable"
     )
     @Lazy
+    @Greedy
     public TransformFunction<Access, Action> accessTableExportAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);

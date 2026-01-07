@@ -31,6 +31,7 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFi
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
+import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
@@ -100,14 +101,20 @@ public class TabularReferenceFieldButtonTransformations {
                 target.setRelationName(member.getName());
             }
 
-            // Create and set action definition
-            OpenPageActionDefinition actionDef = createOpenPageActionDefinition(source, member, actorType, ctx);
-            target.setActionDefinition(actionDef);
+            // Create and set action definition using named rule lookup
+            // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition")
+            OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
 
             // Create and set pre-fetch action definition for single-valued relations (upper == 1)
+            // ETL: t.preFetchActionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition")
             if (member != null && member.getUpper() == 1) {
-                PreFetchActionDefinition preFetchActionDef = createPreFetchActionDefinition(source, member, actorType, ctx);
-                target.setPreFetchActionDefinition(preFetchActionDef);
+                PreFetchActionDefinition preFetchActionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION);
+                if (preFetchActionDef != null) {
+                    target.setPreFetchActionDefinition(preFetchActionDef);
+                }
             }
 
             // Set disabled flag based on root type
@@ -167,42 +174,81 @@ public class TabularReferenceFieldButtonTransformations {
         return icon;
     }
 
-    // ==================== Action Definition Creation ====================
+    // ==================== Action Definition Transformation Rules ====================
 
-    private OpenPageActionDefinition createOpenPageActionDefinition(TabularReferenceField source,
-            ReferenceTypedElement member, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::OpenPage");
-        actionDef.setSourceId(IdExtensions.getId(source));
+    /**
+     * ETL: rule TabularReferenceFieldButtonOpenPageActionDefinition
+     *   transform s : ESM!TabularReferenceField to t : UI!OpenPageActionDefinition
+     */
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION,
+        description = "Create OpenPageActionDefinition for TabularReferenceField button"
+    )
+    @Lazy
+    @Greedy
+    @Guard(method = "isButtonType")
+    public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceFieldButtonOpenPageActionDefinition() {
+        return (source, ctx) -> {
+            OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
+            actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::OpenPage");
+            actionDef.setSourceId(IdExtensions.getId(source));
 
-        // Set target type from relation target
-        if (member != null && member.getTarget() instanceof TransferObjectType) {
-            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
-            actionDef.setTargetType(classType);
-        }
+            // Set target type from relation target
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+            if (member != null && member.getTarget() instanceof TransferObjectType) {
+                TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+                ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
+                actionDef.setTargetType(classType);
+            }
 
-        LOG.debug("TabularReferenceFieldButtonOpenPageActionDefinition: {}", actionDef.getName());
-        return actionDef;
+            LOG.debug("TabularReferenceFieldButtonOpenPageActionDefinition: {}", actionDef.getName());
+            return actionDef;
+        };
     }
 
-    private PreFetchActionDefinition createPreFetchActionDefinition(TabularReferenceField source,
-            ReferenceTypedElement member, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::PreFetch");
-        actionDef.setSourceId(IdExtensions.getId(source));
+    /**
+     * ETL: rule TabularReferenceFieldButtonPreFetchActionDefinition
+     *   transform s : ESM!TabularReferenceField to t : UI!PreFetchActionDefinition
+     */
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION,
+        description = "Create PreFetchActionDefinition for TabularReferenceField button"
+    )
+    @Lazy
+    @Greedy
+    @Guard(method = "isButtonTypeWithSingleValuedRelation")
+    public TransformFunction<TabularReferenceField, PreFetchActionDefinition> tabularReferenceFieldButtonPreFetchActionDefinition() {
+        return (source, ctx) -> {
+            PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class);
+            actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::PreFetch");
+            actionDef.setSourceId(IdExtensions.getId(source));
 
-        // Set target type from relation target
-        if (member != null && member.getTarget() instanceof TransferObjectType) {
-            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
-            actionDef.setTargetType(classType);
+            // Set target type from relation target
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+            if (member != null && member.getTarget() instanceof TransferObjectType) {
+                TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+                ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
+                actionDef.setTargetType(classType);
+            }
+
+            LOG.debug("TabularReferenceFieldButtonPreFetchActionDefinition: {}", actionDef.getName());
+            return actionDef;
+        };
+    }
+
+    /**
+     * Guard for PreFetchActionDefinition - only for button type with single-valued relation (upper == 1).
+     */
+    public boolean isButtonTypeWithSingleValuedRelation(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!isButtonType(eObject, ctx)) {
+            return false;
         }
-
-        LOG.debug("TabularReferenceFieldButtonPreFetchActionDefinition: {}", actionDef.getName());
-        return actionDef;
+        TabularReferenceField source = (TabularReferenceField) eObject;
+        var relationFeature = source.getRelationFeature();
+        ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+        return member != null && member.getUpper() == 1;
     }
 
     // ==================== Helper Methods ====================

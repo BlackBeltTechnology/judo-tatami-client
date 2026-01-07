@@ -520,6 +520,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create Refresh button"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRefreshButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -538,6 +539,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create Export button"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableExportButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -557,6 +559,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableCreateButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -576,6 +579,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableInlineCreateButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -651,6 +655,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create BulkDelete button"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableBulkDeleteButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -669,6 +674,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create RowView button"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRowViewButton() {
         return (source, ctx) -> {
             Button button = ctx.createTarget(Button.class);
@@ -727,6 +733,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create table action ButtonGroup"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, ButtonGroup> tabularReferenceTableButtonGroup() {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
@@ -839,6 +846,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create row action ButtonGroup"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, ButtonGroup> tabularReferenceTableRowButtonGroup() {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
@@ -893,6 +901,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create FilterActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, FilterActionDefinition> tabularReferenceTableFilterActionDefinition() {
         return (source, ctx) -> {
             FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class);
@@ -908,6 +917,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create RefreshActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, RefreshActionDefinition> tabularReferenceTableRefreshActionDefinition() {
         return (source, ctx) -> {
             RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
@@ -923,6 +933,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create ExportActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, ExportActionDefinition> tabularReferenceTableExportActionDefinition() {
         return (source, ctx) -> {
             ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class);
@@ -938,6 +949,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create OpenCreateFormActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenCreateFormActionDefinition> tabularReferenceTableOpenCreateFormActionDefinition() {
         return (source, ctx) -> {
             OpenCreateFormActionDefinition target = ctx.createTarget(OpenCreateFormActionDefinition.class);
@@ -965,6 +977,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create InlineCreateRowActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, InlineCreateRowActionDefinition> tabularReferenceTableInlineCreateRowActionDefinition() {
         return (source, ctx) -> {
             InlineCreateRowActionDefinition target = ctx.createTarget(InlineCreateRowActionDefinition.class);
@@ -990,6 +1003,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create OpenAddSelectorActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenAddSelectorActionDefinition> tabularReferenceTableOpenAddSelectorActionDefinition() {
         return (source, ctx) -> {
             OpenAddSelectorActionDefinition target = ctx.createTarget(OpenAddSelectorActionDefinition.class);
@@ -1017,6 +1031,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create ClearActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, ClearActionDefinition> tabularReferenceTableClearActionDefinition() {
         return (source, ctx) -> {
             ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
@@ -1032,6 +1047,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create BulkRemoveActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, BulkRemoveActionDefinition> tabularReferenceTableBulkRemoveActionDefinition() {
         return (source, ctx) -> {
             BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
@@ -1057,6 +1073,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create BulkDeleteActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, BulkDeleteActionDefinition> tabularReferenceTableBulkDeleteActionDefinition() {
         return (source, ctx) -> {
             BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
@@ -1082,6 +1099,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create OpenPageActionDefinition for TabularReferenceField table row view"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceTableRowViewActionDefinition() {
         return (source, ctx) -> {
             OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
@@ -1106,6 +1124,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create RemoveActionDefinition for TabularReferenceField table row"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, RemoveActionDefinition> tabularReferenceTableRowRemoveActionDefinition() {
         return (source, ctx) -> {
             RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
@@ -1130,6 +1149,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create RowDeleteActionDefinition for TabularReferenceField table row"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, RowDeleteActionDefinition> tabularReferenceTableRowDeleteActionDefinition() {
         return (source, ctx) -> {
             RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
@@ -1154,6 +1174,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create AutocompleteAddActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteAddActionDefinition> tabularReferenceTableAutocompleteAddActionDefinition() {
         return (source, ctx) -> {
             AutocompleteAddActionDefinition target = ctx.createTarget(AutocompleteAddActionDefinition.class);
@@ -1178,6 +1199,7 @@ public class TabularReferenceFieldTableTransformations {
         description = "Create AutocompleteRangeActionDefinition for TabularReferenceField table"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteRangeActionDefinition> tabularReferenceTableAutocompleteRangeActionDefinition() {
         return (source, ctx) -> {
             AutocompleteRangeActionDefinition target = ctx.createTarget(AutocompleteRangeActionDefinition.class);
@@ -1205,6 +1227,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableFilterAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1221,6 +1244,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRefreshAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1237,6 +1261,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableExportAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1253,6 +1278,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableCreateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1278,6 +1304,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableInlineCreateRowAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1303,6 +1330,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAddSelectorOpenPageAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1324,6 +1352,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableClearAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1340,6 +1369,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableBulkRemoveAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1356,6 +1386,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableBulkDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1372,6 +1403,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowViewAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1397,6 +1429,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowRemoveAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1413,6 +1446,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1429,6 +1463,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAutocompleteRangeAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -1445,6 +1480,7 @@ public class TabularReferenceFieldTableTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAutocompleteAddAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);

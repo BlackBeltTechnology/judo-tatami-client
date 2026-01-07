@@ -183,6 +183,7 @@ public class OperationFormInputTransformations {
         description = "Transform ESM OperationForm to UI Action for back navigation"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationUnmappedInputBackAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");

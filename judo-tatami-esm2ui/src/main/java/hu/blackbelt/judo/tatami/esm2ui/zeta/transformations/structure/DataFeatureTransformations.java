@@ -237,14 +237,14 @@ public class DataFeatureTransformations {
     /**
      * Get DataType using named equivalent() call.
      * ETL uses: s.dataType.equivalent() which dispatches to type-specific rules.
-     * ZETA uses: ctx.equivalent(source, DATA_TYPE) which invokes AbstractDataType rule.
+     * ZETA uses: ctx.equivalent(source, ABSTRACT_DATA_TYPE) which invokes AbstractDataType rule.
      */
     private DataType getOrCreateDataType(hu.blackbelt.judo.meta.esm.type.DataType source,
                                           hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (source == null) {
             return null;
         }
-        return ctx.equivalent(source, DATA_TYPE);
+        return ctx.equivalent(source, ABSTRACT_DATA_TYPE);
     }
 
     private String fqName(hu.blackbelt.judo.meta.esm.namespace.NamespaceElement element) {

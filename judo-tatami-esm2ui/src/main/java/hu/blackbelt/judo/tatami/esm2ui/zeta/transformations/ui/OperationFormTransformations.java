@@ -132,11 +132,10 @@ public class OperationFormTransformations {
             }
             // sourceId is set via the id naming convention
 
-            // Create icon inline if source has iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+            // ETL: t.icon = s.equivalent("OperationFormVisualElementIcon")
+            // Uses the lazy OperationFormVisualElementIcon rule - guard checks hasIcon
+            Icon icon = ctx.equivalent(source, "OperationFormVisualElementIcon");
+            if (icon != null) {
                 target.setIcon(icon);
             }
 
@@ -330,11 +329,10 @@ public class OperationFormTransformations {
             Button target = ctx.createTarget(Button.class);
 
 
-            // Create icon inline if source has iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+            // ETL: t.icon = s.equivalent("OperationFormCallButtonIcon")
+            // Uses the lazy OperationFormCallButtonIcon rule - guard checks hasIcon
+            Icon icon = ctx.equivalent(source, "OperationFormCallButtonIcon");
+            if (icon != null) {
                 target.setIcon(icon);
             }
 
@@ -387,6 +385,7 @@ public class OperationFormTransformations {
         description = "Transform ESM OperationForm to UI Action"
     )
     @Lazy
+    @Greedy
     public TransformFunction<OperationForm, Action> operationFormCallAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");

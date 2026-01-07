@@ -249,6 +249,7 @@ public class RelationFeatureViewTransformations {
         description = "Create Back action for RelationFeatureView"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewBackAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -273,6 +274,7 @@ public class RelationFeatureViewTransformations {
         description = "Create Refresh action for RelationFeatureView"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewRefreshAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -297,6 +299,7 @@ public class RelationFeatureViewTransformations {
         description = "Create Update action for RelationFeatureView"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewUpdateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -321,6 +324,7 @@ public class RelationFeatureViewTransformations {
         description = "Create Cancel action for RelationFeatureView"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewCancelAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -345,6 +349,7 @@ public class RelationFeatureViewTransformations {
         description = "Create Delete action for RelationFeatureView"
     )
     @Lazy
+    @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -408,7 +413,16 @@ public class RelationFeatureViewTransformations {
         // operationForm.getDiscriminator() = actorType.name + "/(esm/" + operationForm.getId() + ")/OperationForm"
         String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
         ActionDefinition actionDef = getActionDefinitionForView(operationForm, operationFormDiscriminator, ctx);
-        action.setActionDefinition(actionDef);
+        // Validate actionDef is not orphan (has valid URI)
+        if (actionDef != null) {
+            String uri = actionDef.eResource() != null ?
+                actionDef.eResource().getURIFragment(actionDef) : "#//";
+            if (!"#//".equals(uri)) {
+                action.setActionDefinition(actionDef);
+            } else {
+                LOG.warn("Skipping orphan actionDefinition for OperationFormCallAction: {}", action.getName());
+            }
+        }
 
         // ETL: operationCallAction.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
         ClassType containerClassType = ctx.equivalent(source.eContainer(), "ClassType");

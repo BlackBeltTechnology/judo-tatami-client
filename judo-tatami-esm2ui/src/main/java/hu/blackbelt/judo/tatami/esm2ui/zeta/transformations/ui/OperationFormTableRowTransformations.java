@@ -117,21 +117,8 @@ public class OperationFormTableRowTransformations {
                 target.setTooltipText(source.getTooltipText());
             }
 
-            // Set action definition - check if this is a mapped input operation
-            Operation op = getOperationMember(source);
-            if (op != null && op.getInput() != null) {
-                // For operations with input, use OpenOperationInputSelectorActionDefinition
-                // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition")
-                OpenOperationInputSelectorActionDefinition actionDef = ctx.equivalent(source,
-                        OPERATION_FORM_TABLE_ROW_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
-                target.setActionDefinition(actionDef);
-            } else {
-                // For parameterless operations, use ParameterlessCallOperationActionDefinition
-                // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition")
-                ParameterlessCallOperationActionDefinition actionDef = ctx.equivalent(source,
-                        OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION);
-                target.setActionDefinition(actionDef);
-            }
+            // NOTE: ETL does NOT set actionDefinition on this button
+            // The button's action is determined by the action that uses it, not the button itself
 
             LOG.debug("OperationFormTableRowCallOperationButton: {}", target.getName());
             return target;
@@ -323,10 +310,8 @@ public class OperationFormTableRowTransformations {
                 target.setTooltipText(source.getTooltipText());
             }
 
-            // Set action definition
-            // ETL: t.actionDefinition = s.equivalent("OperationFormTableRowCallActionDefinition")
-            ParameterlessCallOperationActionDefinition actionDef = ctx.equivalent(source, OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION);
-            target.setActionDefinition(actionDef);
+            // NOTE: ETL does NOT set actionDefinition on this button
+            // The button's action is determined by the action that uses it, not the button itself
 
             LOG.debug("OperationFormTableRowCallButton: {}", target.getName());
             return target;

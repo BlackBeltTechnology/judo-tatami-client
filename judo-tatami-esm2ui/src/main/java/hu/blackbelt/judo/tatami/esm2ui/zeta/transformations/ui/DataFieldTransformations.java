@@ -95,12 +95,10 @@ public class DataFieldTransformations {
             
             setVisualProperties(target, source);
 
-            // Create icon inline if source has iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                ActorType actorType = ctx.getAttribute("actorType");
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
+            // ETL: t.icon = s.equivalent("VisualElementIcon")
+            // Uses the lazy VisualElementIcon rule - guard checks hasIcon
+            Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
+            if (icon != null) {
                 target.setIcon(icon);
             }
             target.setSourceId(IdExtensions.getId(source));
@@ -926,14 +924,6 @@ public class DataFieldTransformations {
                 target.getAnnotations().add(uiAnnotation);
             }
         });
-    }
-
-    private Icon createIcon(DataField source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.createTarget(Icon.class);
-        icon.setIconName(source.getIconName());
-        icon.setName(source.getName() + "::Icon");
-        return icon;
     }
 
     private void addToContainer(DataField source, VisualElement target,

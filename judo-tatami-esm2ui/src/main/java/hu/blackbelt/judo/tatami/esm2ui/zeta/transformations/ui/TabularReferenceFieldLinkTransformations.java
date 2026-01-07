@@ -351,6 +351,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create TabularReferenceFieldLink ButtonGroup"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, ButtonGroup> tabularReferenceFieldLinkButtonGroup() {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
@@ -542,6 +543,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create View OpenPageActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceFieldLinkViewActionDefinition() {
         return (source, ctx) -> {
             OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
@@ -566,6 +568,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create OpenCreateFormActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenCreateFormActionDefinition> tabularReferenceFieldLinkCreateOpenActionDefinition() {
         return (source, ctx) -> {
             OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
@@ -594,6 +597,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create RowDeleteActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, RowDeleteActionDefinition> tabularReferenceFieldLinkDeleteActionDefinition() {
         return (source, ctx) -> {
             RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
@@ -618,6 +622,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create OpenSetSelectorActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, OpenSetSelectorActionDefinition> tabularReferenceFieldLinkSetSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             OpenSetSelectorActionDefinition actionDef = ctx.createTarget(OpenSetSelectorActionDefinition.class);
@@ -646,6 +651,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create UnsetActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, UnsetActionDefinition> tabularReferenceFieldLinkUnsetActionDefinition() {
         return (source, ctx) -> {
             UnsetActionDefinition actionDef = ctx.createTarget(UnsetActionDefinition.class);
@@ -670,6 +676,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create AutocompleteRangeActionDefinition"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteRangeActionDefinition> tabularReferenceFieldLinkAutocompleteRangeActionDefinition() {
         return (source, ctx) -> {
             AutocompleteRangeActionDefinition actionDef = ctx.createTarget(AutocompleteRangeActionDefinition.class);
@@ -739,6 +746,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkViewAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -762,6 +770,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkCreateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -784,6 +793,7 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create Delete action"
     )
     @Lazy
+    @Greedy
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -801,6 +811,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkSetSelectorOpenPageAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -821,6 +832,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkUnsetAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -838,6 +850,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteRangeAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -855,6 +868,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteSetAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
@@ -872,6 +886,7 @@ public class TabularReferenceFieldLinkTransformations {
     )
     @Greedy
     @Lazy
+
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkRefreshAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class);
