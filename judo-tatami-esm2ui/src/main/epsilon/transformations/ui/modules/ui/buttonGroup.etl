@@ -16,6 +16,9 @@ rule ButtonGroupVisualElement
             t.featuredActions = s.featuredActions;
         }
 
+        t.isFab = s.isFloatingActionButton;
+        t.alignment = s.getUiActionGroupAlignment();
+
 //	    if (s.action == ESM!esm::ui::Action#SUBMIT) {
 //	        t.action = s.equivalent("ActionButtonSubmit");
 //	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {

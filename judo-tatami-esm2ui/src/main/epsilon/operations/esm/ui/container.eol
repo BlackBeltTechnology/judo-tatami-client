@@ -16,7 +16,7 @@ operation ESM!esm::ui::Container getAllOperationForms() : List {
     operationForms.addAll(self.components.selectByKind(ESM!esm::ui::OperationForm).select(o | o.hasValidParameterPages()));
     for (container in self.components.select(c | c.isKindOf(ESM!esm::ui::Container) or c.isKindOf(ESM!esm::ui::ActionGroup))) {
         if (container.isKindOf(ESM!esm::ui::ActionGroup)) {
-            operationForms.addAll(container.actions);
+            operationForms.addAll(container.actions.selectByKind(ESM!esm::ui::OperationForm));
         } else {
             operationForms.addAll(container.getAllOperationForms());
         }
