@@ -136,3 +136,15 @@ operation ESM!esm::ui::TransferObjectTable getTableRepresentation() : Any {
     }
     return UI!ui::TableRepresentation#TABLE;
 }
+
+@cached
+operation ESM!esm::ui::ActionGroup getUiActionGroupAlignment() : Any {
+    if (self.alignment == ESM!esm::ui::ActionGroupAlignment#TOP_LEFT) {
+        return UI!ui::Alignment#TOP_LEFT;
+    } else if (self.alignment == ESM!esm::ui::ActionGroupAlignment#TOP_RIGHT) {
+        return UI!ui::Alignment#TOP_RIGHT;
+    } else if (self.alignment == ESM!esm::ui::ActionGroupAlignment#BOTTOM_LEFT) {
+        return UI!ui::Alignment#BOTTOM_LEFT;
+    }
+    return UI!ui::Alignment#BOTTOM_RIGHT;
+}
