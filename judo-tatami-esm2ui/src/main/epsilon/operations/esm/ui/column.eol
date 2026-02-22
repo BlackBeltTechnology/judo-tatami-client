@@ -1,0 +1,23 @@
+@cached
+operation ESM!esm::ui::Column toUiColumn(id : String) : Any {
+    if (self.isTypeOf(ESM!esm::ui::DataColumn)) {
+        return self.equivalentDiscriminated("TableColumn", id);
+    } else {
+        return self.equivalentDiscriminated("TableRelationColumn", id);
+    }
+}
+
+@cached
+operation ESM!esm::ui::Column getUiSort() : Any {
+    if (self.sort == ESM!esm::ui::ColumnSort#ASC) {
+        return UI!ui::Sort#ASC;
+    } else if (self.sort == ESM!esm::ui::ColumnSort#DESC) {
+        return UI!ui::Sort#DESC;
+    }
+    return UI!ui::Sort#NONE;
+}
+
+@cached
+operation ESM!esm::ui::RelationColumn isQueryComponent() : Boolean {
+    return false;
+}

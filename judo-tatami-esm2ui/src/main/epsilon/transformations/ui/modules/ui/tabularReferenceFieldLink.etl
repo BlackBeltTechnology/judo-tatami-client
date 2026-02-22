@@ -33,7 +33,7 @@ rule TabularReferenceFieldRelationDefinedLink
     	s.eContainer.uiContainer().children.add(t);
 
 	    for (column in s.columns.select(c | not c.isQueryComponent())) {
-		    var col = column.equivalentDiscriminated("TableColumn", id);
+		    var col = column.toUiColumn(id);
 	        t.parts.add(col);
 	    }
 
