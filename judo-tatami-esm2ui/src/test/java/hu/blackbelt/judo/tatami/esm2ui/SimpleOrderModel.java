@@ -41,6 +41,8 @@ import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newEnume
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newTimestampTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newActionButtonBuilder;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newActionGroupBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataColumnBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newDataFieldBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.newOperationFormBuilder;
@@ -69,6 +71,10 @@ import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
 import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.ui.Action;
+import hu.blackbelt.judo.meta.esm.ui.ActionGroup;
+import hu.blackbelt.judo.meta.esm.ui.ActionGroupAlignment;
+import hu.blackbelt.judo.meta.esm.ui.BooleanWidget;
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
 import hu.blackbelt.judo.meta.esm.ui.DataField;
 import hu.blackbelt.judo.meta.esm.ui.Horizontal;
@@ -143,9 +149,16 @@ public class SimpleOrderModel {
                 .build();
         orderReceived.setBinding(orderReceived);
 
+        DataMember orderIsActive = newDataMemberBuilder()
+                .withName("isActive")
+                .withMemberType(MemberType.STORED)
+                .withDataType(boolType)
+                .build();
+        orderIsActive.setBinding(orderIsActive);
+
         EntityType order = newEntityTypeBuilder()
                 .withName("Order")
-                .withAttributes(orderDate,orderCustomer,orderReceived)
+                .withAttributes(orderDate,orderCustomer,orderReceived,orderIsActive)
                 .build();
         order.setMapping(newMappingBuilder().withTarget(order).build());
 
@@ -538,6 +551,34 @@ public class SimpleOrderModel {
 
         //Order View
         setViewForTransferObjectType(order);
+
+        // Add ActionGroup with FAB and alignment to Order view
+        ActionGroup orderFabGroup = newActionGroupBuilder()
+                .withActionContainer(order.getView())
+                .withName("orderFabGroup")
+                .withLabel("Order FAB Actions")
+                .withIsFloatingActionButton(true)
+                .withAlignment(ActionGroupAlignment.TOP_RIGHT)
+                .withFeaturedActions(0)
+                .withActions(
+                        newActionButtonBuilder()
+                                .withName("virtualAction")
+                                .withLabel("Virtual Action")
+                                .withAction(Action.VIRTUAL)
+                                .build()
+                )
+                .build();
+        useTransferObjectView(order.getView()).withComponents(orderFabGroup).build();
+
+        // Add BooleanWidget.SWITCH DataField for isActive to Order form
+        DataField switchField = newDataFieldBuilder()
+                .withName("isActiveSwitchField")
+                .withLabel("IS ACTIVE")
+                .withDataFeature(orderIsActive)
+                .withCol(3)
+                .withBooleanWidget(BooleanWidget.SWITCH)
+                .build();
+        useTransferObjectForm(order.getForm()).withComponents(switchField).build();
 
         //International Order Form
         formForTest = internationalOrder.getForm();

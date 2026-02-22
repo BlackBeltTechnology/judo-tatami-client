@@ -53,11 +53,28 @@ rule BooleanTypeCheckbox
         guard: s.getTransferObjectType().isGenerated()
                 and not s.dataFeature.getMember().isQuery
                 and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BooleanType)
-                and (s.booleanWidget.isUndefined() or s.booleanWidget <> ESM!esm::ui::BooleanWidget#COMBO)
+                and (s.booleanWidget.isUndefined() or (s.booleanWidget <> ESM!esm::ui::BooleanWidget#COMBO and s.booleanWidget <> ESM!esm::ui::BooleanWidget#SWITCH))
             s.eContainer.uiContainer().children.add(t);
             t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeCheckbox");
             t.valueLabelPlacement = s.valueLabelPlacement.asUiPlacement();
             log.debug("BooleanTypeCheckbox: " + t.name);
+}
+
+@greedy
+rule BooleanTypeSwitch
+    transform s: ESM!esm::ui::DataField
+    to t: UI!ui::Switch
+    extends AbstractDataFieldVisualElement {
+        guard: s.getTransferObjectType().isGenerated()
+                and not s.dataFeature.getMember().isQuery
+                and s.dataFeature.getMember().getDataType().isTypeOf(ESM!esm::type::BooleanType)
+                and s.booleanWidget == ESM!esm::ui::BooleanWidget#SWITCH
+            s.eContainer.uiContainer().children.add(t);
+            t.setId(actorType.name + "/(esm/" + s.getId() + ")/BooleanTypeSwitch");
+            if (s.tooltipText.isDefined()) {
+                t.tooltipText = s.tooltipText;
+            }
+            log.debug("BooleanTypeSwitch: " + t.name);
 }
 
 @greedy

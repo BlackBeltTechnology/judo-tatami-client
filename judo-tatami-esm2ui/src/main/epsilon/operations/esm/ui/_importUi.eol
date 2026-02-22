@@ -3,6 +3,7 @@ import "container.eol";
 import "dataField.eol";
 
 import "tabularReferenceField.eol";
+import "column.eol";
 import "dataColumn.eol";
 import "tabular.eol";
 
