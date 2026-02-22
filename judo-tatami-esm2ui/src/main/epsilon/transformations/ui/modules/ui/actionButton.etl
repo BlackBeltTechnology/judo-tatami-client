@@ -4,43 +4,47 @@ import "visualElement.etl";
 rule ActionButtonSubmitActionDefinition
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::CustomActionDefinition
-    extends AbstractVisualElementActionDefinition {    
-        guard: s.action == ESM!esm::ui::Action#SUBMIT and s.getTransferObjectType().isGenerated()      
+    extends AbstractVisualElementActionDefinition {
+        guard: s.action == ESM!esm::ui::Action#SUBMIT and s.getTransferObjectType().isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonSubmitActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
     	t.actionName="SUBMIT";
-        log.debug("ActionButtonSubmitActionDefinition: " + t.name);    
+        log.debug("ActionButtonSubmitActionDefinition: " + t.name);
 }
 
 @lazy
 rule ActionButtonCancelActionDefinition
     transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::BackActionDefinition 
+    to t: UI!ui::BackActionDefinition
     extends AbstractVisualElementActionDefinition {
         guard: s.action == ESM!esm::ui::Action#CANCEL and s.getTransferObjectType().isGenerated()
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
     	//t.type = UI!ui::ActionType#BUTTON;
-        log.debug("ActionButtonCancelActionDefinition: " + t.name);    
+        log.debug("ActionButtonCancelActionDefinition: " + t.name);
 }
 
-/* TODO: Add to ESM
 @lazy
-rule ActionButtonCancelActionDefinition
+rule ActionButtonVirtualActionDefinition
     transform s: ESM!esm::ui::ActionButton
-    to t: UI!ui::CustomActionDefinition 
+    to t: UI!ui::CustomActionDefinition
     extends AbstractVisualElementActionDefinition {
-        guard: s.action == ESM!esm::ui::Action#CUSTOM and s.getTransferObjectType().isGenerated()
-	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonCancelActionDefinition");
-    	//t.type = UI!ui::ActionType#BUTTON;
-        log.debug("ActionButtonCancelActionDefinition: " + t.name);    
+        guard: s.action == ESM!esm::ui::Action#VIRTUAL and s.getTransferObjectType().isGenerated()
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVirtualActionDefinition");
+    	t.actionName="VIRTUAL";
+        log.debug("ActionButtonVirtualActionDefinition: " + t.name);
 }
-*/
 
 rule ActionButtonVisualElement
     transform s: ESM!esm::ui::ActionButton
     to t: UI!ui::Button {
 		guard: s.getTransferObjectType().isGenerated()
-    	s.eContainer.uiContainer().children.add(t);
+
+        if (s.eContainer.isTypeOf(ESM!esm::ui::ActionGroup)) {
+            s.eContainer.uiContainer().buttons.add(t);
+        } else {
+    	    s.eContainer.uiContainer().children.add(t);
+        }
+
 	    t.setVisualProperties(s);
 	    t.icon = s.equivalent("VisualElementIcon");
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/ActionButtonVisualElement");
@@ -51,11 +55,13 @@ rule ActionButtonVisualElement
 	    } else if (s.action == ESM!esm::ui::Action#CANCEL) {
 	        t.actionDefinition = s.equivalent("ActionButtonCancelActionDefinition");
 	        t.buttonStyle = "text";
+	    } else if (s.action == ESM!esm::ui::Action#VIRTUAL) {
+	        t.actionDefinition = s.equivalent("ActionButtonVirtualActionDefinition");
+	        t.buttonStyle = "contained";
 	    }
-		// TODO: Add ESM custom
 
 	    // ret.disabled = page.pageType <> UI!ui::PageType#OPERATION_INPUT;
 
         __pos.put(t, __pos.get(s) ?: 0);
-        log.debug("ActionButtonVisualElement: " + t.name);    
+        log.debug("ActionButtonVisualElement: " + t.name);
 }

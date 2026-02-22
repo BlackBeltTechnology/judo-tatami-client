@@ -1700,22 +1700,19 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
 
         Operation operation1 = newOperationBuilder()
                 .withName("operation1")
-                .withOperationType(OperationType.INSTANCE)
-                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withOperationType(OperationType.STATIC)
                 .withBinding("operation1")
                 .build();
 
         Operation operation2 = newOperationBuilder()
                 .withName("operation2")
-                .withOperationType(OperationType.INSTANCE)
-                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withOperationType(OperationType.STATIC)
                 .withBinding("operation2")
                 .build();
 
         Operation operation3 = newOperationBuilder()
                 .withName("operation3")
-                .withOperationType(OperationType.INSTANCE)
-                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withOperationType(OperationType.STATIC)
                 .withBinding("operation3")
                 .build();
 
@@ -1814,5 +1811,331 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(Set.of("operation3Form"), thirdGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
         assertEquals(Set.of("Operation 3"), thirdGroup.getButtons().stream().map(VisualElement::getLabel).collect(Collectors.toSet()));
         assertEquals(0, thirdGroup.getFeaturedActions());
+    }
+
+    @Test
+    void testActionGroupFabAndAlignment() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+
+        DataMember attribute = newDataMemberBuilder().withName("attr").withDataType(str).build();
+        attribute.setBinding(attribute);
+
+        Operation operation1 = newOperationBuilder()
+                .withName("operation1")
+                .withOperationType(OperationType.INSTANCE)
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("operation1")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName("E1")
+                .withAttributes(attribute)
+                .withOperations(operation1)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1).withLower(0).withUpper(-1).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, str).build();
+
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        OperationForm operationForm1 = newOperationFormBuilder()
+                .withName("opForm1")
+                .withLabel("Op 1")
+                .withOperation("operation1")
+                .build();
+
+        ActionGroup actionGroup = newActionGroupBuilder()
+                .withActionContainer(e1.getView())
+                .withName("fabGroup")
+                .withLabel("FAB Group")
+                .withActions(operationForm1)
+                .withIsFloatingActionButton(true)
+                .withAlignment(ActionGroupAlignment.TOP_LEFT)
+                .withFeaturedActions(1)
+                .build();
+
+        useTransferObjectView(e1.getView())
+                .withComponents(actionGroup)
+                .build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
+                .filter(p -> p.getName().endsWith("ViewPage") && p.getDataElement().getName().equals(access1.getName()))
+                .findAny();
+        assertTrue(e1ViewPage.isPresent());
+
+        ButtonGroup fabGroup = e1ViewPage.get().getContainer().getActionButtonGroups().stream()
+                .filter(b -> b.getName().equals("fabGroup"))
+                .findFirst().orElseThrow();
+
+        assertTrue(fabGroup.isIsFab());
+        assertEquals(hu.blackbelt.judo.meta.ui.Alignment.TOP_LEFT, fabGroup.getAlignment());
+        assertEquals(1, fabGroup.getFeaturedActions());
+    }
+
+    @Test
+    void testVirtualActionButton() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+
+        DataMember attribute = newDataMemberBuilder().withName("attr").withDataType(str).build();
+        attribute.setBinding(attribute);
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName("E1")
+                .withCreateable(true)
+                .withAttributes(attribute)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1).withLower(0).withUpper(-1).withCreateable(true).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, str).build();
+
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        useTransferObjectForm(e1.getForm()).withComponents(
+                newGroupBuilder().withName("groupForButtons")
+                        .withComponents(
+                                newActionButtonBuilder().withName("virtualBtn")
+                                        .withLabel("Custom")
+                                        .withRow(1).withCol(1)
+                                        .withAction(Action.VIRTUAL)
+                                        .build(),
+                                newActionButtonBuilder().withName("submitBtn")
+                                        .withLabel("Submit")
+                                        .withRow(2).withCol(1)
+                                        .withAction(Action.SUBMIT)
+                                        .build()
+                        ).build()
+        ).build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream()
+                .filter(p -> p.getName().endsWith("FormPage") && p.getDataElement().getName().equals(access1.getName()))
+                .findAny();
+        assertTrue(e1FormPage.isPresent());
+
+        final Optional<Button> virtualButton = allUi(Button.class)
+                .filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getName().equals("virtualBtn"))
+                .findAny();
+        assertTrue(virtualButton.isPresent());
+        assertTrue(virtualButton.get().getActionDefinition() instanceof CustomActionDefinition);
+        assertEquals("VIRTUAL", ((CustomActionDefinition) virtualButton.get().getActionDefinition()).getActionName());
+        assertEquals("contained", virtualButton.get().getButtonStyle());
+
+        final Optional<Button> submitButton = allUi(Button.class)
+                .filter(b -> b.getPageContainer().equals(e1FormPage.get().getContainer()) && b.getName().equals("submitBtn"))
+                .findAny();
+        assertTrue(submitButton.isPresent());
+        assertTrue(submitButton.get().getActionDefinition() instanceof CustomActionDefinition);
+        assertEquals("SUBMIT", ((CustomActionDefinition) submitButton.get().getActionDefinition()).getActionName());
+    }
+
+    @Test
+    void testActionButtonInActionGroup() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(256).build();
+
+        DataMember attribute = newDataMemberBuilder().withName("attr").withDataType(str).build();
+        attribute.setBinding(attribute);
+
+        Operation operation1 = newOperationBuilder()
+                .withName("operation1")
+                .withOperationType(OperationType.INSTANCE)
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("operation1")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName("E1")
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(attribute)
+                .withOperations(operation1)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1).withLower(0).withUpper(-1).withCreateable(true).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, str).build();
+
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        OperationForm operationForm1 = newOperationFormBuilder()
+                .withName("opForm1")
+                .withLabel("Op 1")
+                .withOperation("operation1")
+                .build();
+
+        ActionButton virtualButton = newActionButtonBuilder()
+                .withName("virtualBtn")
+                .withLabel("Virtual")
+                .withAction(Action.VIRTUAL)
+                .build();
+
+        ActionGroup actionGroup = newActionGroupBuilder()
+                .withActionContainer(e1.getView())
+                .withName("mixedGroup")
+                .withLabel("Mixed Group")
+                .withActions(operationForm1, virtualButton)
+                .build();
+
+        useTransferObjectView(e1.getView())
+                .withComponents(actionGroup)
+                .build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
+                .filter(p -> p.getName().endsWith("ViewPage") && p.getDataElement().getName().equals(access1.getName()))
+                .findAny();
+        assertTrue(e1ViewPage.isPresent());
+
+        ButtonGroup mixedGroup = e1ViewPage.get().getContainer().getActionButtonGroups().stream()
+                .filter(b -> b.getName().equals("mixedGroup"))
+                .findFirst().orElseThrow();
+
+        assertEquals(2, mixedGroup.getButtons().size());
+        assertEquals(Set.of("opForm1", "virtualBtn"),
+                mixedGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void testBooleanSwitchWidget() throws Exception {
+        final String MODEL_NAME = "Model";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        BooleanType boolType = newBooleanTypeBuilder().withName("boolean").build();
+
+        DataMember switchAttribute = newDataMemberBuilder().withName("isActive").withDataType(boolType).build();
+        switchAttribute.setBinding(switchAttribute);
+
+        DataMember checkboxAttribute = newDataMemberBuilder().withName("isEnabled").withDataType(boolType).build();
+        checkboxAttribute.setBinding(checkboxAttribute);
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName("E1")
+                .withCreateable(true)
+                .withAttributes(switchAttribute, checkboxAttribute)
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1).withLower(0).withUpper(-1).withCreateable(true).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, boolType).build();
+
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        useTransferObjectForm(e1.getForm()).withComponents(
+                newDataFieldBuilder()
+                        .withName("switchField")
+                        .withLabel("Is Active")
+                        .withDataFeature(switchAttribute)
+                        .withBooleanWidget(BooleanWidget.SWITCH)
+                        .build(),
+                newDataFieldBuilder()
+                        .withName("checkboxField")
+                        .withLabel("Is Enabled")
+                        .withDataFeature(checkboxAttribute)
+                        .build()
+        ).build();
+
+        esmModel.addContent(model);
+        transform();
+
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        final Optional<PageDefinition> e1FormPage = application.get().getPages().stream()
+                .filter(p -> p.getName().endsWith("FormPage") && p.getDataElement().getName().equals(access1.getName()))
+                .findAny();
+        assertTrue(e1FormPage.isPresent());
+
+        // Switch widget should be produced for BooleanWidget.SWITCH
+        Optional<hu.blackbelt.judo.meta.ui.Switch> switchWidget = allUi(hu.blackbelt.judo.meta.ui.Switch.class)
+                .filter(s -> s.getPageContainer().equals(e1FormPage.get().getContainer()) && s.getName().equals("switchField"))
+                .findAny();
+        assertTrue(switchWidget.isPresent(), "BooleanWidget.SWITCH should produce a Switch widget");
+
+        // Checkbox should still be produced for default boolean
+        Optional<Checkbox> checkboxWidget = allUi(Checkbox.class)
+                .filter(c -> c.getPageContainer().equals(e1FormPage.get().getContainer()) && c.getName().equals("checkboxField"))
+                .findAny();
+        assertTrue(checkboxWidget.isPresent(), "Default boolean should still produce a Checkbox widget");
+
+        // Verify no Switch for the checkbox field
+        Optional<hu.blackbelt.judo.meta.ui.Switch> noSwitch = allUi(hu.blackbelt.judo.meta.ui.Switch.class)
+                .filter(s -> s.getPageContainer().equals(e1FormPage.get().getContainer()) && s.getName().equals("checkboxField"))
+                .findAny();
+        assertFalse(noSwitch.isPresent(), "Default boolean should NOT produce a Switch widget");
     }
 }

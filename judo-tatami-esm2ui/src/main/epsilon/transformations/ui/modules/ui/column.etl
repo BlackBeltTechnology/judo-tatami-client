@@ -23,7 +23,40 @@ rule TableColumn
         if (s.formatValue.isDefined()) {
             t.formatValue = s.formatValue;
         }
-        t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+
+        if (s.dataFeature.isDefined()) {
+            t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
+        }
+}
+
+@lazy
+@greedy
+rule TableRelationColumn
+    transform s: ESM!esm::ui::RelationColumn
+    to t: UI!ui::Column {
+        t.name = s.name;
+        t.col = 2d;
+        t.row = 1d;
+        t.format = "%s";
+        t.label = s.getUiLabel();
+        if (s.customImplementation.isDefined()) {
+            t.customImplementation = s.customImplementation;
+        }
+        if (s.sort.isDefined()) {
+            t.sort = s.getUiSort();
+        }
+        if (s.sortPrecedence.isDefined()) {
+            t.sortPrecedence = s.sortPrecedence;
+        }
+        if (s.width.isDefined()) {
+            t.width = s.width;
+        }
+        if (s.formatValue.isDefined()) {
+            t.formatValue = s.formatValue;
+        }
+
+        t.representsRelation = s.relationFeature.getMember().mapRelationType(s.eContainer.eContainer.equivalent("ClassType"));
+        t.representationOfRelation = s.dataFeatureOfRelationFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
 }
 
 @lazy
@@ -31,7 +64,7 @@ rule TableColumn
 rule TableColumnFilter
     transform s: ESM!esm::ui::DataColumn
     to t: UI!ui::Filter {
-        guard: not s.eContainer.userDefinedFilters()
+        guard: not s.eContainer.userDefinedFilters() and s.dataFeature.isDefined()
         t.name = s.name.anchor("Filter");
         t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"));
         t.label = s.getUiLabel();
