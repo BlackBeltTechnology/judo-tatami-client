@@ -30,7 +30,9 @@ import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.RelationType;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
@@ -331,5 +333,217 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertFalse(table2.getColumns().get(1).isFormatValue());
 
         assertEquals(TableRepresentation.CARD, table3.getRepresentationComponent());
+    }
+
+    @Test
+    void testRelationColumns() throws Exception {
+        final String MODEL_NAME = "Model";
+
+        StringType string = newStringTypeBuilder().withName("string")
+                .withMaxLength(256)
+                .build();
+
+        // E3 is the target entity — has an attribute "label" that will be the display attribute
+        DataMember labelAttribute = newDataMemberBuilder()
+                .withName("label")
+                .withMemberType(MemberType.STORED)
+                .withDataType(string)
+                .build();
+        labelAttribute.setBinding(labelAttribute);
+
+        final EntityType e3 = newEntityTypeBuilder()
+                .withName("E3")
+                .withAttributes(labelAttribute)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("e3Table")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("label")
+                                                .withDataFeature(labelAttribute)
+                                                .build()
+                                )
+                )
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e3.setMappedEntity(e3);
+
+        // E2 has a data attribute and a relation to E3
+        DataMember emailAttribute = newDataMemberBuilder()
+                .withName("email")
+                .withMemberType(MemberType.STORED)
+                .withDataType(string)
+                .build();
+        emailAttribute.setBinding(emailAttribute);
+
+        OneWayRelationMember e3Relation = newOneWayRelationMemberBuilder()
+                .withName("relatedE3")
+                .withTarget(e3)
+                .withLower(0)
+                .withUpper(-1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .build();
+        e3Relation.setBinding(e3Relation);
+
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName("E2")
+                .withAttributes(emailAttribute)
+                .withRelations(e3Relation)
+                .withForm(
+                        newTransferObjectFormBuilder()
+                                .withName("e2Form")
+                                .withLabel("E2 Form")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("email")
+                                                                .withDataFeature(emailAttribute)
+                                                                .build()
+                                                )
+                                                .build()
+                                )
+                                .build()
+                )
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("e2Table")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("email")
+                                                .withDataFeature(emailAttribute)
+                                                .build(),
+                                        newRelationColumnBuilder()
+                                                .withName("relatedE3")
+                                                .withRelationFeature(e3Relation)
+                                                .withDataFeatureOfRelationFeature(labelAttribute)
+                                                .build()
+                                )
+                )
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e2.setMappedEntity(e2);
+
+        // E1 has a collection relation to E2 — this drives the TabularReferenceField
+        OneWayRelationMember e2sRelation = newOneWayRelationMemberBuilder()
+                .withName("e2s")
+                .withTarget(e2)
+                .withLower(0)
+                .withUpper(-1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .build();
+        e2sRelation.setBinding(e2sRelation);
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName("E1")
+                .withRelations(e2sRelation)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .build();
+        e1.setMappedEntity(e1);
+
+        TabularReferenceField tabularWithMixedColumns = newTabularReferenceFieldBuilder()
+                .withName("MixedTable")
+                .withLabel("Mixed Table")
+                .withRelationFeature(e2sRelation)
+                .withColumns(
+                        newDataColumnBuilder()
+                                .withName("email")
+                                .withSort(ColumnSort.ASC)
+                                .withDataFeature(emailAttribute)
+                                .build(),
+                        newRelationColumnBuilder()
+                                .withName("relatedE3")
+                                .withSort(ColumnSort.DESC)
+                                .withRelationFeature(e3Relation)
+                                .withDataFeatureOfRelationFeature(labelAttribute)
+                                .build()
+                )
+                .build();
+
+        TransferObjectView viewForE1 = newTransferObjectViewBuilder()
+                .withName("viewForE1")
+                .withComponents(tabularWithMixedColumns)
+                .build();
+
+        useEntityType(e1).withView(viewForE1).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("Actor")
+                .withRealm("sandbox")
+                .build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, e2, e3, string).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        // Find the application
+        final Optional<Application> application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny();
+        assertTrue(application.isPresent());
+
+        // Find the view page for E1
+        final Optional<PageDefinition> e1ViewPage = application.get().getPages().stream()
+                .filter(p -> p.getDataElement().getName().equals(access1.getName())).findAny();
+        assertTrue(e1ViewPage.isPresent());
+
+        // Navigate to the table
+        final PageContainer container = e1ViewPage.get().getContainer();
+        final Flex flexFromView = (Flex) container.getChildren().stream()
+                .filter(c -> c instanceof Flex && c.getName().equals(e1.getView().getName()))
+                .findAny().orElseThrow();
+
+        final Table table = (Table) flexFromView.getChildren().stream()
+                .filter(c -> c.getName().startsWith(tabularWithMixedColumns.getName()))
+                .findAny().orElseThrow();
+
+        // 6.2: Assert correct number of columns (both DataColumn and RelationColumn mapped)
+        assertEquals(2, table.getColumns().size());
+
+        // Find columns by name
+        Column emailCol = table.getColumns().stream()
+                .filter(c -> c.getName().equals("email")).findAny().orElseThrow();
+        Column relationCol = table.getColumns().stream()
+                .filter(c -> c.getName().equals("relatedE3")).findAny().orElseThrow();
+
+        // 6.3: DataColumn-based column has attributeType set and representsRelation null
+        assertNotNull(emailCol.getAttributeType());
+        assertEquals("email", emailCol.getAttributeType().getName());
+        assertNull(emailCol.getRepresentsRelation());
+        assertEquals(Sort.ASC, emailCol.getSort());
+
+        // 6.4: RelationColumn-based column has representsRelation and representationOfRelation set, attributeType null
+        assertNull(relationCol.getAttributeType());
+        assertNotNull(relationCol.getRepresentsRelation());
+        assertTrue(relationCol.getRepresentsRelation() instanceof RelationType);
+        assertEquals("relatedE3", relationCol.getRepresentsRelation().getName());
+        assertNotNull(relationCol.getRepresentationOfRelation());
+        assertTrue(relationCol.getRepresentationOfRelation() instanceof AttributeType);
+        assertEquals("label", relationCol.getRepresentationOfRelation().getName());
+        assertEquals(Sort.DESC, relationCol.getSort());
+
+        // 6.5: No filter created for the RelationColumn
+        assertTrue(table.getFilters().stream()
+                .noneMatch(f -> f.getName().contains("relatedE3")));
     }
 }
