@@ -1,124 +1,92 @@
-# Maven Plugin
+# maven-plugin Specification
 
-## Overview
+## Purpose
 
-Maven Mojo that exposes the ESM-to-UI transformation workflow as a build step. Handles artifact resolution, classloader configuration, model loading, and result persistence.
+Provides a Maven plugin that integrates the JUDO Tatami Client transformation pipeline into Maven builds. The plugin's `default-workflow` goal resolves ESM model artifacts, executes the transformation workflow, and saves the resulting models to the build output directory.
 
-## Mojo Configuration
+## Architecture
 
-**Class:** `DefaultWorkflowMojo`
-**Goal:** `default-workflow`
-**Default Phase:** `COMPILE`
-**Dependency Resolution:** `COMPILE` scope
+- **DefaultWorkflowMojo** — Maven Mojo (`@Mojo(name="default-workflow", defaultPhase=COMPILE)`) that serves as the entry point. It resolves model artifacts (via Aether or file system), configures and creates a `DefaultWorkflowClient`, executes the pipeline, and saves output using `DefaultClientWorkflowSave`. Supports `mvn:` and `file:` URL protocols and can extract models from archives (JAR, ZIP, TAR, GZIP, BZIP2).
+- **ClientParam** — Parameter POJO for model configuration with `uri`, `load`, and `save` fields.
+- **AdditionalFile** — Parameter POJO for extra files with `source` and `dest` fields.
 
-## Maven Parameters
+Key Maven parameters: `esm`, `ui`, `destination`, `modelName`, `runInParallel`, `enableMetrics`, `ignoreEsm2Ui`, `validateModels`, `overrides`, `additionalFiles`, `saveModels`.
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `esm` | String | -- | ESM model artifact (mvn: URL or file path) |
-| `ui` | String | -- | UI model artifact (mvn: URL or file path) |
-| `destination` | File | `target/classes/model` | Output directory |
-| `modelName` | String | -- | Model identifier |
-| `runInParallel` | Boolean | true | Parallelization flag |
-| `enableMetrics` | Boolean | true | Metrics collection |
-| `ignoreEsm2Ui` | Boolean | false | Skip transformation |
-| `validateModels` | Boolean | false | Run validation |
-| `overrides` | List\<String\> | -- | Override URIs |
-| `additionalFiles` | List\<AdditionalFile\> | -- | Extra files to include |
-| `saveModels` | Boolean | false | Persist output models |
+## Requirements
 
-## Artifact Resolution
+### Requirement: Maven goal execution
 
-### Supported URL Formats
+The plugin SHALL provide a `default-workflow` goal that executes during the `compile` phase by default.
 
-- `mvn:groupId/artifactId/version` -- Maven artifact
-- `file:///path/to/file` -- Local file
-- Relative file paths
+#### Scenario: Standard execution with ESM artifact
+- **GIVEN** a Maven project with the plugin configured and `esm` parameter set to a Maven artifact URL (`mvn:groupId:artifactId:version!path`)
+- **WHEN** the `compile` phase is executed
+- **THEN** the plugin SHALL resolve the artifact, load the ESM model, run the transformation, and save results to the `destination` directory
 
-### Archive Support
+#### Scenario: Execution with file-based ESM model
+- **GIVEN** `esm` parameter set to a `file:` URL
+- **WHEN** `execute()` is called
+- **THEN** the model SHALL be loaded directly from the file system without artifact resolution
 
-Extracts models from:
-- JAR files
-- ZIP files
-- TAR.GZ archives
-- TAR.BZ2 archives
+### Requirement: Artifact resolution
 
-### Aether Integration
+The plugin SHALL resolve Maven artifacts using the Aether repository system.
 
-Uses Maven Aether for artifact resolution:
-- `RepositorySystem` and `RepositorySystemSession`
-- Remote repository resolution
-- Local repository cache
+#### Scenario: Resolve artifact from remote repository
+- **GIVEN** an `esm` parameter in `mvn:groupId:artifactId:version` format
+- **WHEN** `getArtifact(url)` is called
+- **THEN** the artifact SHALL be resolved from configured Maven repositories and the local file path returned
 
-## Classloader Configuration
+#### Scenario: Resolve artifact with embedded path
+- **GIVEN** an artifact URL with embedded path (`mvn:groupId:artifactId:version!internal/path.model`)
+- **WHEN** `getArtifact(url)` is called
+- **THEN** the artifact SHALL be resolved and the file at the internal path SHALL be extracted from the archive
 
-The Mojo configures a custom URLClassLoader combining:
-1. Project compile classpath
-2. Plugin classpath
-3. Additional dependency JARs
+### Requirement: Archive extraction
 
-This ensures Epsilon, EMF, and metamodel classes are available during transformation.
+The plugin SHALL extract model files from compressed archives.
 
-## Execution Flow
+#### Scenario: Extract from JAR/ZIP archive
+- **GIVEN** a resolved artifact that is a JAR or ZIP file and a path within the archive
+- **WHEN** `getFileFromArchive(archive, path)` is called
+- **THEN** the file at the specified path SHALL be extracted to a temporary location and its path returned
 
-1. Set context classloader with project + plugin dependencies
-2. Resolve ESM artifact and load model name
-3. Create `DefaultWorkflowClient`
-4. Load ESM/UI models via `WorkflowHelper`
-5. Execute `startDefaultWorkflow()`
-6. Save models if `saveModels=true` or error occurred
+### Requirement: Auto-detect model name
 
-## Configuration Classes
+The plugin SHALL auto-detect the model name from the ESM model content when `modelName` is not explicitly configured.
 
-### ClientParam
+#### Scenario: Model name not set
+- **GIVEN** `modelName` parameter is null
+- **WHEN** `execute()` is called
+- **THEN** the model name SHALL be derived from the first `Application` element found in the ESM model's resource set
 
-- `uri` (String) -- model URI
-- `load` (Boolean, default true)
-- `save` (Boolean, default true)
+### Requirement: Classloader configuration
 
-### AdditionalFile
+The plugin SHALL configure a URLClassLoader containing all project and plugin dependencies.
 
-- `dest` (String) -- destination path
-- `source` (String) -- source path
+#### Scenario: Set context classloader
+- **WHEN** `execute()` starts
+- **THEN** `setContextClassLoader()` SHALL create a URLClassLoader with compile classpath entries and plugin artifacts, and set it as the thread's context classloader
 
-## Plugin Test Module
+### Requirement: Model overrides
 
-**Module:** `judo-tatami-client-workflow-maven-plugin-test`
+The plugin SHALL support applying model overrides from additional artifacts.
 
-Tests 3 execution modes:
-1. ESM from file to UI
-2. ESM from Maven artifact to UI
-3. ESM from file with overrides to UI
+#### Scenario: Override models provided
+- **GIVEN** an `overrides` list containing one or more artifact URLs
+- **WHEN** `execute()` is called
+- **THEN** each override artifact SHALL be resolved and its model content SHALL be applied on top of the base ESM model
 
-Uses `maven-verifier-plugin` to verify output files exist.
+### Requirement: Save models to destination
 
-## Build Configuration
+The plugin SHALL save transformed models to the configured destination directory.
 
-### OSGi Manifest
+#### Scenario: Default destination
+- **GIVEN** no custom `destination` configured
+- **WHEN** the workflow completes successfully
+- **THEN** models SHALL be saved to `${project.basedir}/target/classes/model`
 
-The esm2ui module bundles transformation scripts:
-```
-Esm2Ui-Transformation-ScriptRoot: tatami/esm2ui/transformations/ui
-```
-
-### Resource Bundling
-
-Epsilon scripts from `src/main/epsilon/` are copied to `target/classes/tatami/esm2ui/` and included in the bundle JAR.
-
-## Key Files
-
-| File | Purpose |
-|------|---------|
-| `judo-tatami-client-workflow-maven-plugin/.../DefaultWorkflowMojo.java` | Maven Mojo |
-| `judo-tatami-client-workflow-maven-plugin/.../ClientParam.java` | Model config |
-| `judo-tatami-client-workflow-maven-plugin/.../AdditionalFile.java` | Extra file config |
-| `judo-tatami-client-workflow-maven-plugin-test/pom.xml` | Integration test config |
-
-## Dependencies
-
-- `maven-plugin-api` (3.1.0)
-- `maven-artifact` (2.2.1)
-- `maven-project` (2.0.6)
-- `maven-core` (3.2.3)
-- `commons-compress` (1.20) -- archive extraction
-- `swagger-core` (1.5.21) -- API metadata
+#### Scenario: Save intermediate models
+- **GIVEN** `saveModels=true`
+- **WHEN** the workflow completes
+- **THEN** intermediate transformation models SHALL also be persisted alongside final output
