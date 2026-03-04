@@ -32,6 +32,14 @@ Key facts:
 - [judo-tatami-client-workflow-maven-plugin-test/pom.xml](judo-tatami-client-workflow-maven-plugin-test/pom.xml): Integration tests for the Maven plugin using Maven Verifier
 - [judo-tatami-client-workflow-maven-plugin-docs/pom.xml](judo-tatami-client-workflow-maven-plugin-docs/pom.xml): AsciiDoc documentation for the Maven plugin
 
+## Depends on
+
+- [judo-meta-esm](../../models/judo-meta-esm): models/judo-meta-esm
+- [judo-meta-ui](../../models/judo-meta-ui): models/judo-meta-ui
+- [osgi-repackaged-bundles](../../packages/osgi-repackaged-bundles): packages/osgi-repackaged-bundles
+- [judo-tatami-core](../judo-tatami-core): runtime/judo-tatami-core
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+
 ## Optional
 
 - [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD build, test, deploy, and release pipeline
