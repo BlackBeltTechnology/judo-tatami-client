@@ -135,6 +135,10 @@ public class NavigationTransformations {
     // ==================== Helper Methods ====================
 
     private String fqName(NamespaceElement element) {
+        // ETL: ActorType.fqName() returns just the simple name
+        if (element instanceof ActorType) {
+            return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions.fqName((ActorType) element);
+        }
         return EsmNamespaceExtensions.namespaceElementFqName(element);
     }
 }

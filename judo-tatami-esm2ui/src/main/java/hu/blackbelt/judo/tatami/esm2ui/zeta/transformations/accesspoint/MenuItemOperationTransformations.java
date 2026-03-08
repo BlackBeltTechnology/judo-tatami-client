@@ -67,7 +67,8 @@ public class MenuItemOperationTransformations {
 
             NavigationItem target = ctx.createTarget(NavigationItem.class);
 
-            target.setName(fqName(actorType) + "::MenuItemOperation::" + source.getName());
+            // ETL: s.eContainer.fqName().anchor("MenuItemOperation", s.name) = "ActorName::MenuItemOperation/opName"
+            target.setName(fqName(actorType) + "::MenuItemOperation/" + source.getName());
             target.setLabel(source.getLabel());
 
             // Set icon - use VISUAL_ELEMENT_ICON rule to create Icon (ETL: s.equivalent("VisualElementIcon"))
@@ -145,6 +146,10 @@ public class MenuItemOperationTransformations {
     }
 
     private String fqName(NamespaceElement element) {
+        // ETL: ActorType.fqName() returns just the simple name
+        if (element instanceof ActorType) {
+            return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions.fqName((ActorType) element);
+        }
         StringBuilder fqName = new StringBuilder(element.getName());
         EObject container = element.eContainer();
         while (container instanceof Package) {

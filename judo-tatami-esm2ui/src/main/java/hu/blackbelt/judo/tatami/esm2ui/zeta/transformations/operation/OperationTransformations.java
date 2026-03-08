@@ -463,30 +463,13 @@ public class OperationTransformations {
     }
 
     private boolean hasOrderableDataType(DataFeature attr) {
-        // Check data type is orderable (String, Numeric, Date, Timestamp, Time)
-        DataType dataType = attr.getDataType();
-        if (dataType == null) {
-            return false;
-        }
-        return dataType instanceof StringType
-            || dataType instanceof NumericType
-            || dataType instanceof DateType
-            || dataType instanceof TimestampType
-            || dataType instanceof TimeType;
+        // ETL: a.memberType <> TRANSIENT and (MAPPED implies binding.memberType <> TRANSIENT)
+        //      and (DERIVED implies eContainer.mapping.isDefined()) and (dataType checks)
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isOrderableAttribute(attr);
     }
 
     private boolean hasFilterableDataType(DataFeature attr) {
-        // Check data type is filterable (String, Numeric, Boolean, Date, Enumeration, Timestamp, Time)
-        DataType dataType = attr.getDataType();
-        if (dataType == null) {
-            return false;
-        }
-        return dataType instanceof StringType
-            || dataType instanceof NumericType
-            || dataType instanceof BooleanType
-            || dataType instanceof DateType
-            || dataType instanceof EnumerationType
-            || dataType instanceof TimestampType
-            || dataType instanceof TimeType;
+        // ETL: same memberType checks + broader dataType list including Boolean and Enumeration
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isFilterableAttribute(attr);
     }
 }

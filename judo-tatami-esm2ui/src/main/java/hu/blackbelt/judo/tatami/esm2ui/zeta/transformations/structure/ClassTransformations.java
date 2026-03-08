@@ -219,13 +219,10 @@ public class ClassTransformations {
     }
 
     private String transferObjectTypeName(Class clazz) {
-        if (clazz instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) clazz;
-            if (tot.getMapping() != null && tot.getMapping().getTarget() != null) {
-                return fqName(tot.getMapping().getTarget());
-            }
-        }
-        return fqName(clazz);
+        // ETL: s.transferObjectTypeName() — from class.eol
+        // EntityType → "_default_transferobjecttypes::" + fqName
+        // Other → namespaceElementFqName
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.transferObjectTypeName(clazz);
     }
 
     private void setPackageNameTokens(ClassType target, Class source) {

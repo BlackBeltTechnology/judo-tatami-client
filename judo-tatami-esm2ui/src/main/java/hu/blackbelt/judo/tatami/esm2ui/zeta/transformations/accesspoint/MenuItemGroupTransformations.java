@@ -66,7 +66,8 @@ public class MenuItemGroupTransformations {
 
 
             LOG.debug("Create Navigation Group: {}", source.getName());
-            target.setName(fqName(actorType) + "::MenuItemGroup::" + source.getName());
+            // ETL: s.eContainer.fqName().anchor("MenuItemGroup", s.name) = "ActorName::MenuItemGroup/groupName"
+            target.setName(fqName(actorType) + "::MenuItemGroup/" + source.getName());
             target.setLabel(source.getLabel());
 
             // Set icon
@@ -106,7 +107,8 @@ public class MenuItemGroupTransformations {
             Icon target = ctx.createTarget(Icon.class);
 
             target.setIconName(source.getIconName());
-            target.setName(fqName(actorType) + "::MenuItemGroupIcon::" + source.getName());
+            // ETL: s.eContainer.fqName().anchor("MenuItemGroupIcon", s.name)
+            target.setName(fqName(actorType) + "::MenuItemGroupIcon/" + source.getName());
 
             return target;
         };
@@ -186,6 +188,10 @@ public class MenuItemGroupTransformations {
     }
 
     private String fqName(NamespaceElement element) {
+        // ETL: ActorType.fqName() returns just the simple name
+        if (element instanceof ActorType) {
+            return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions.fqName((ActorType) element);
+        }
         StringBuilder fqName = new StringBuilder(element.getName());
         EObject container = element.eContainer();
         while (container instanceof Package) {

@@ -212,15 +212,39 @@ public class DataFeatureTransformations {
     }
 
     private boolean isFilterable(DataFeature feature) {
+        // ETL: s.eContainer.mapping.isDefined() and s.memberType <> TRANSIENT and
+        //      (s.memberType == MAPPED implies s.binding?.memberType <> TRANSIENT) and
+        //      (s.memberType == DERIVED implies s.eContainer.mapping.isDefined()) and
+        //      (dataType checks)
+
         // Check if container is a TransferObjectType with mapping
-        if (feature.eContainer() instanceof TransferObjectType) {
-            TransferObjectType container = (TransferObjectType) feature.eContainer();
-            if (container.getMapping() == null) {
+        if (!(feature.eContainer() instanceof TransferObjectType)) {
+            return false;
+        }
+        TransferObjectType container = (TransferObjectType) feature.eContainer();
+        if (container.getMapping() == null) {
+            return false;
+        }
+
+        // Check memberType != TRANSIENT
+        if (feature instanceof DataMember) {
+            DataMember member = (DataMember) feature;
+            hu.blackbelt.judo.meta.esm.structure.MemberType memberType = member.getMemberType();
+
+            if (memberType == hu.blackbelt.judo.meta.esm.structure.MemberType.TRANSIENT) {
                 return false;
             }
-        } else {
-            // Not a TransferObjectType, cannot determine mapping
-            return false;
+
+            // MAPPED implies binding.memberType != TRANSIENT
+            if (memberType == hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED) {
+                if (member.getBinding() == null
+                        || (member.getBinding() instanceof DataMember
+                            && ((DataMember) member.getBinding()).getMemberType() == hu.blackbelt.judo.meta.esm.structure.MemberType.TRANSIENT)) {
+                    return false;
+                }
+            }
+
+            // DERIVED implies eContainer.mapping.isDefined() — already checked above
         }
 
         // Check if data type is filterable

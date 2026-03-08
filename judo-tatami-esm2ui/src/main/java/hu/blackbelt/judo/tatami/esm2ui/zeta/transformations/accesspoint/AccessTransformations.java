@@ -207,18 +207,16 @@ public class AccessTransformations {
      * Based on access.eol: self.target.mapping.isDefined() and (self.lower < self.upper or self.upper == -1)
      */
     private boolean isOrderSupported(Access access) {
-        return access.getTarget() instanceof TransferObjectType
-                && ((TransferObjectType) access.getTarget()).getMapping() != null
-                && (access.getLower() < access.getUpper() || access.getUpper() == -1);
+        // ETL: s.isOrderSupported() — from referenceTypedElement.eol
+        // Checks target.mapping != null and target has orderable attributes
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isOrderSupported(access);
     }
 
     /**
      * Check if filter operation is supported.
-     * Based on access.eol
+     * ETL: s.isFilterSupported() — from referenceTypedElement.eol
      */
     private boolean isFilterSupported(Access access) {
-        return access.getTarget() instanceof TransferObjectType
-                && ((TransferObjectType) access.getTarget()).getMapping() != null
-                && (access.getLower() < access.getUpper() || access.getUpper() == -1);
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isFilterSupported(access);
     }
 }

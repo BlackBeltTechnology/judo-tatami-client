@@ -110,13 +110,18 @@ public class TransferObjectFormTransformations {
             Flex flex = createFormFlex(source, actorType, ctx);
             target.getChildren().add(flex);
 
+            // Set templateAction and onInit - ETL: t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition")
+            GetTemplateActionDefinition getTemplateDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
+            if (getTemplateDef != null) {
+                target.setOnInit(getTemplateDef);
+                target.setTemplateAction(getTemplateDef);
+            }
+
             // Add ButtonGroup with operation call buttons - ETL: s.equivalent("TransferObjectFormButtonGroup")
             ButtonGroup buttonGroup = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BUTTON_GROUP);
             if (buttonGroup != null) {
                 target.getActionButtonGroups().add(buttonGroup);
             }
-
-            // Note: No need for formContainerMap - consumers use ctx.equivalent(source, TRANSFER_OBJECT_FORM_PAGE_CONTAINER)
 
             LOG.debug("TransferObjectFormPageContainer: {}", target.getName());
             return target;
@@ -188,6 +193,10 @@ public class TransferObjectFormTransformations {
 
             target.setName(fqName(source) + "::GetTemplate");
 
+            // Set targetType - ETL: t.targetType = s.eContainer.equivalent("ClassType")
+            ClassType targetType = ctx.equivalent(getOwner(source), CLASS_TYPE);
+            target.setTargetType(targetType);
+
             LOG.debug("TransferObjectFormGetTemplateActionDefinition: {}", target.getName());
             return target;
         };
@@ -206,7 +215,7 @@ public class TransferObjectFormTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("arrow-left");
-            target.setName(source.getName() + "::BackIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectFormBackButtonIcon: {}", target.getName());
             return target;
         };
@@ -255,7 +264,7 @@ public class TransferObjectFormTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("content-save");
-            target.setName(source.getName() + "::CreateIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectFormCreateButtonIcon: {}", target.getName());
             return target;
         };

@@ -112,13 +112,16 @@ public class TypeTransformations {
             // Set string-specific properties
             target.setRegExp(source.getRegExp());
             target.setMaxLength(source.getMaxLength());
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("StringOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, STRING_OPERATION));
+
             // Add to application
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created StringType: {}", target.getName());
             return target;
         };
@@ -136,18 +139,21 @@ public class TypeTransformations {
     public TransformFunction<NumericType, hu.blackbelt.judo.meta.ui.data.NumericType> numericType() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
-            
+
             hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
-            
+
             target.setName(fqName(source));
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("NumericOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, NUMERIC_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created NumericType: {}", target.getName());
             return target;
         };
@@ -169,12 +175,15 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
             
             target.setName(fqName(source));
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("BooleanOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, BOOLEAN_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created BooleanType: {}", target.getName());
             return target;
         };
@@ -194,14 +203,17 @@ public class TypeTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             
             hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
-            
+
             target.setName(fqName(source));
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("NumericOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, NUMERIC_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created DateType: {}", target.getName());
             return target;
         };
@@ -221,14 +233,17 @@ public class TypeTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             
             hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
-            
+
             target.setName(fqName(source));
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("NumericOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, NUMERIC_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created TimeType: {}", target.getName());
             return target;
         };
@@ -248,14 +263,17 @@ public class TypeTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             
             hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
-            
+
             target.setName(fqName(source));
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("NumericOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, NUMERIC_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created TimestampType: {}", target.getName());
             return target;
         };
@@ -311,14 +329,17 @@ public class TypeTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             
             hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
-            
+
             target.setName(fqName(source));
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("StringOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, STRING_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created PasswordType: {}", target.getName());
             return target;
         };
@@ -341,6 +362,9 @@ public class TypeTransformations {
             hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
 
             target.setName(fqName(source));
+
+            // Set operator (ETL: t.operator = actorType.equivalent("EnumerationOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, ENUMERATION_OPERATION));
 
             // Add members - they are created by enumerationTypeMember rule
             for (EnumerationMember esmMember : source.getMembers()) {
@@ -475,14 +499,15 @@ public class TypeTransformations {
             target.setName(fqName(source));
             target.setPrecision(source.getPrecision());
             target.setScale(source.getScale());
-            
-            // Note: UI NumericType doesn't have setUnitName - unit info is not transferred
-            
+
+            // Set operator (ETL: t.operator = actorType.equivalent("NumericOperation"))
+            target.setOperator((hu.blackbelt.judo.meta.ui.data.EnumerationType) ctx.equivalent(actorType, NUMERIC_OPERATION));
+
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null) {
                 application.getDataTypes().add(target);
             }
-            
+
             LOG.debug("Created MeasuredType: {}", target.getName());
             return target;
         };

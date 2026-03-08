@@ -211,7 +211,7 @@ public class EsmReferenceTypedElementExtensions {
 
     // Helper methods
 
-    private static boolean isOrderableAttribute(DataFeature attr) {
+    public static boolean isOrderableAttribute(DataFeature attr) {
         // Check if DataFeature is actually a DataMember (which has getMemberType)
         if (!(attr instanceof DataMember)) {
             return false;
@@ -249,7 +249,7 @@ public class EsmReferenceTypedElementExtensions {
                 || dataType instanceof BooleanType;
     }
 
-    private static boolean isFilterableAttribute(DataFeature attr) {
+    public static boolean isFilterableAttribute(DataFeature attr) {
         // Check if DataFeature is actually a DataMember (which has getMemberType)
         if (!(attr instanceof DataMember)) {
             return false;

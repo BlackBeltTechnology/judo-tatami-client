@@ -404,6 +404,11 @@ public class ActorTypeTransformations {
     }
 
     private String fqName(NamespaceElement element) {
+        // ETL: ActorType.fqName() returns just the simple name
+        // ETL: Class/NamespaceElement.fqName() returns package-qualified name
+        if (element instanceof ActorType) {
+            return EsmActorTypeExtensions.fqName((ActorType) element);
+        }
         StringBuilder fqName = new StringBuilder(element.getName());
         EObject container = element.eContainer();
         while (container instanceof Package) {
@@ -586,14 +591,12 @@ public class ActorTypeTransformations {
             target.setIsMapped(tot.getMapping() != null);
             target.setIsOptional(tot.getMapping() != null);
 
-            // Set transferObjectTypeName
-            if (tot.getMapping() != null && tot.getMapping().getTarget() != null) {
-                target.setTransferObjectTypeName(fqName(tot.getMapping().getTarget()));
-            } else {
-                target.setTransferObjectTypeName(fqName(source));
-            }
+            // Set transferObjectTypeName — ETL: s.transferObjectTypeName() from class.eol
+            target.setTransferObjectTypeName(
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.transferObjectTypeName(source));
         } else {
-            target.setTransferObjectTypeName(fqName(source));
+            target.setTransferObjectTypeName(
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.transferObjectTypeName(source));
         }
 
         LOG.debug("Created ClassType inline: {}", target.getName());

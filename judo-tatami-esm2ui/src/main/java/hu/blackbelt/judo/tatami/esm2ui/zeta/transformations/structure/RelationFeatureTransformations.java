@@ -392,11 +392,13 @@ public class RelationFeatureTransformations {
     }
 
     private boolean isOrderSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "order");
+        // ETL: s.isOrderSupported() — checks target.mapping != null and target has orderable attributes
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isOrderSupported(feature);
     }
 
     private boolean isFilterSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "filter");
+        // ETL: s.isFilterSupported() — checks target.mapping != null and target has filterable attributes
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isFilterSupported(feature);
     }
 
     private boolean isInlineCreateSupported(RelationFeature feature) {

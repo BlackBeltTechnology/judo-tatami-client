@@ -286,7 +286,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("arrow-left");
-            target.setName(source.getName() + "::BackIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewBackButtonIcon: {}", target.getName());
             return target;
         };
@@ -335,7 +335,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("refresh");
-            target.setName(source.getName() + "::RefreshIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewRefreshButtonIcon: {}", target.getName());
             return target;
         };
@@ -384,7 +384,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("delete_forever");
-            target.setName(source.getName() + "::DeleteIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewDeleteButtonIcon: {}", target.getName());
             return target;
         };
@@ -433,7 +433,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("cancel");
-            target.setName(source.getName() + "::CancelIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewCancelButtonIcon: {}", target.getName());
             return target;
         };
@@ -482,7 +482,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Icon target = ctx.createTarget(Icon.class);
             target.setIconName("content-save");
-            target.setName(source.getName() + "::UpdateIcon");
+            target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewUpdateButtonIcon: {}", target.getName());
             return target;
         };
