@@ -1,0 +1,47 @@
+# JUDO Tatami Client
+
+> Transforms ESM (Enterprise Structural Model) models into UI models using Eclipse Epsilon ETL, orchestrated by a workflow engine with parallel execution, caching, validation, and metrics collection.
+
+Key facts:
+- Java 21, Maven 3.9.4 multi-module project (6 modules)
+- Uses Eclipse Epsilon ETL for model-to-model transformation (ESM to UI)
+- Built on Eclipse EMF metamodel framework with OSGi bundle packaging
+- Workflow engine from Tatami Core for pipeline orchestration
+- CI-friendly versioning via `${revision}` resolved by flatten-maven-plugin
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview, module structure diagrams, quick start, and build commands
+- [AGENTS.md](AGENTS.md): Developer guide with architecture details, ETL patterns, build commands, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines
+- [Maven Plugin README](judo-tatami-client-workflow-maven-plugin/README.md): Plugin configuration and usage reference
+
+## Modules — Transformation
+
+- [judo-tatami-esm2ui/pom.xml](judo-tatami-esm2ui/pom.xml): Core ESM to UI transformation engine using Epsilon ETL scripts; contains transformation rules, EOL operations, and Java orchestration classes
+- [judo-tatami-ui-validation/pom.xml](judo-tatami-ui-validation/pom.xml): Validates generated UI models for correctness via UiValidationWork
+
+## Modules — Orchestration
+
+- [judo-tatami-client-workflow/pom.xml](judo-tatami-client-workflow/pom.xml): Pipeline orchestration using Tatami Core WorkFlowEngine; chains model loading, transformation, validation, and persistence
+
+## Modules — Build Integration
+
+- [judo-tatami-client-workflow-maven-plugin/pom.xml](judo-tatami-client-workflow-maven-plugin/pom.xml): Maven plugin exposing the full pipeline as the `default-workflow` goal in the compile phase
+- [judo-tatami-client-workflow-maven-plugin-test/pom.xml](judo-tatami-client-workflow-maven-plugin-test/pom.xml): Integration tests for the Maven plugin using Maven Verifier
+- [judo-tatami-client-workflow-maven-plugin-docs/pom.xml](judo-tatami-client-workflow-maven-plugin-docs/pom.xml): AsciiDoc documentation for the Maven plugin
+
+## Depends on
+
+- [judo-meta-esm](../../models/judo-meta-esm): ESM metamodel — business entities, operations, access points, and UI structures
+- [judo-meta-ui](../../models/judo-meta-ui): UI metamodel — pages, containers, tables, inputs, and data bindings
+- [osgi-repackaged-bundles](../../packages/osgi-repackaged-bundles): Third-party libraries repackaged as OSGi bundles for Karaf
+- [judo-tatami-core](../judo-tatami-core): EMF transformation trace tracking and composable workflow engine
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
+
+## Optional
+
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD build, test, deploy, and release pipeline
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD pipeline and branch handling details
+- [pom.xml](pom.xml): Parent POM with dependency versions, plugin management, and build profiles
