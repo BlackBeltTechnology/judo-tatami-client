@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Detached;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -93,11 +94,11 @@ public class OperationFormTableBulkOperationCallTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            // Set visual properties
-            target.setName(source.getName());
-            if (source.getLabel() != null) {
-                target.setLabel(source.getLabel());
-            }
+            // Set visual properties - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
+                    target, source, new java.util.HashMap<>());
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
             target.setButtonStyle("text");
 
             // Note: Icon is commented out in ETL, so we skip it here
@@ -143,6 +144,7 @@ public class OperationFormTableBulkOperationCallTransformations {
             BulkCallOperationActionDefinition target = ctx.createTarget(BulkCallOperationActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Bulk");
+            // Note: ETL does NOT set sourceId on BulkCallActionDefinition
 
             // Get operation info
             Operation op = getOperationMember(source);
@@ -320,15 +322,9 @@ public class OperationFormTableBulkOperationCallTransformations {
             return opType;
         }
 
-        // Fallback: Create new OperationType inline if not found
-        opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        LOG.debug("mapOperationType: could not find OperationType for {} in {}", op.getName(),
+                ownerClass != null ? ownerClass.getName() : "null");
+        return null;
     }
 }

@@ -297,9 +297,9 @@ public class TypeTransformations {
             target.setName(fqName(source));
             target.setMaxFileSize(source.getMaxFileSize());
             
-            // Set mime types
+            // Set mime types - ETL: m.equivalent("MimeType")
             source.getMimeTypes().forEach(mimeType -> {
-                hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType = ctx.equivalent(mimeType, hu.blackbelt.judo.meta.ui.data.MimeType.class);
+                hu.blackbelt.judo.meta.ui.data.MimeType uiMimeType = ctx.equivalent(mimeType, MIME_TYPE);
                 if (uiMimeType != null) {
                     target.getMimeTypes().add(uiMimeType);
                 }
@@ -351,7 +351,6 @@ public class TypeTransformations {
         name = ENUMERATION_TYPE,
         description = "Transform ESM EnumerationType to UI EnumerationType"
     )
-    @Lazy
     @Greedy
     @Guard(method = "enumerationTypeGuard")
     @Extends(ABSTRACT_DATA_TYPE)
@@ -393,7 +392,6 @@ public class TypeTransformations {
         sourceTypes = EnumerationMember.class,
         targetTypes = hu.blackbelt.judo.meta.ui.data.EnumerationMember.class
     )
-    @Lazy
     @Greedy
     public TransformFunction<EnumerationMember, hu.blackbelt.judo.meta.ui.data.EnumerationMember> enumerationTypeMember() {
         return (source, ctx) -> {

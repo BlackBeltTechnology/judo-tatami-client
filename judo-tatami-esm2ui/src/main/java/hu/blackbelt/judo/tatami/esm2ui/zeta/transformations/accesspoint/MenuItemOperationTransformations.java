@@ -204,14 +204,17 @@ public class MenuItemOperationTransformations {
             }
         }
 
-        // No input - use OperationFormCallActionDefinition (InputFormCallOperationActionDefinition)
+        // No input - use OperationFormTableNonBulkCallActionDefinition (ParameterlessCallOperationActionDefinition)
+        // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+        ActorType actorType = ctx.getAttribute("actorType");
+        String discriminator = actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationForm";
         ActionDefinition result = ctx.equivalentDiscriminated(operationForm, ActionDefinition.class,
-            "OperationFormCallActionDefinition", null);
+            OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
         if (result != null) {
             return result;
         }
         // Fallback to creating inline
-        return createInputFormCallOperationActionDefinition(source, ctx);
+        return createParameterlessCallOperationActionDefinition(source, ctx);
     }
 
     private ActionDefinition createOpenOperationInputSelectorActionDefinition(
@@ -231,6 +234,27 @@ public class MenuItemOperationTransformations {
         hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition target =
             ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class);
         target.setName(source.getName() + "::OpenOperationInputFormActionDefinition");
+        return target;
+    }
+
+    private ActionDefinition createParameterlessCallOperationActionDefinition(
+            MenuItemOperation menuItemOp,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = menuItemOp.getOperationForm();
+        hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition target =
+            ctx.createTarget(hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class);
+        target.setName(operationForm.getName() + "::TableOperation");
+
+        // Set operation
+        hu.blackbelt.judo.meta.esm.operation.Operation op = menuItemOp.getTargetOperation();
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot = menuItemOp.getTargetTransferObjectType();
+        if (op != null && tot != null) {
+            hu.blackbelt.judo.meta.ui.data.ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
+            hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(op, OPERATION_TYPE);
+            target.setOperation(opType);
+            target.setTargetType(targetClass);
+        }
+
         return target;
     }
 

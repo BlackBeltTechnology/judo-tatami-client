@@ -17,10 +17,13 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.MenuItemOperation;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.NavigationController;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmNamespaceExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -28,7 +31,6 @@ import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
-import org.eclipse.emf.ecore.EObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,32 +85,70 @@ public class NavigationTransformations {
                             action.setName(operationForm.getName() + "::OperationFormCallAction");
                         }
 
-                        // Set actionDefinition if not already set
+                        // Set actionDefinition using getActionDefinitionForView dispatch
+                        // ETL: action.actionDefinition = menuItem.operationForm.getActionDefinitionForView(menuItem.operationForm.getDiscriminator())
                         if (action.getActionDefinition() == null) {
-                            hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = ctx.equivalentDiscriminated(operationForm,
-                                hu.blackbelt.judo.meta.ui.ActionDefinition.class, "OperationFormCallActionDefinition", null);
-                            if (actionDef == null) {
-                                // Create inline ActionDefinition
-                                hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition inlineDef =
-                                    ctx.createTarget(hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class);
-                                inlineDef.setName(operationForm.getName() + "::InputFormCallOperationActionDefinition");
-
-                                // Set operation if available
-                                if (menuOp.getTargetOperation() != null && menuOp.getTargetTransferObjectType() != null) {
-                                    hu.blackbelt.judo.meta.ui.data.OperationType opType = ctx.equivalent(
-                                        menuOp.getTargetOperation(), hu.blackbelt.judo.meta.ui.data.OperationType.class);
-                                    inlineDef.setOperation(opType);
-                                }
-                                actionDef = inlineDef;
+                            String opFormDiscriminator = actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationForm";
+                            hu.blackbelt.judo.meta.ui.ActionDefinition actionDef =
+                                getActionDefinitionForView(operationForm, opFormDiscriminator, ctx);
+                            if (actionDef != null) {
+                                action.setActionDefinition(actionDef);
                             }
-                            action.setActionDefinition(actionDef);
                         }
 
-                        // Set ownerDataElement if not already set
-                        if (action.getOwnerDataElement() == null && menuOp.getTargetTransferObjectType() != null) {
-                            hu.blackbelt.judo.meta.ui.data.ClassType ownerType = ctx.equivalent(
-                                menuOp.getTargetTransferObjectType(), CLASS_TYPE);
+                        // ETL: action.ownerDataElement = menuItem.targetTransferObjectType.equivalent("ClassType")
+                        hu.blackbelt.judo.meta.ui.data.ClassType ownerType = null;
+                        if (menuOp.getTargetTransferObjectType() != null) {
+                            ownerType = ctx.equivalent(menuOp.getTargetTransferObjectType(), CLASS_TYPE);
                             action.setOwnerDataElement(ownerType);
+                        }
+
+                        // ETL: action.targetDataElement = menuItem.targetOperation.mapOperationType(
+                        //          menuItem.targetTransferObjectType.equivalent("ClassType"), menuItem.operationForm)
+                        Operation targetOp = menuOp.getTargetOperation();
+                        if (targetOp != null && ownerType != null) {
+                            OperationType uiOp = mapOperationType(targetOp, ownerType, ctx);
+                            if (uiOp != null) {
+                                action.setTargetDataElement(uiOp);
+                            }
+                        }
+
+                        // ETL: override targetPageDefinition based on menu operation's target
+                        if (targetOp != null) {
+                            if (targetOp.getInput() != null && targetOp.getInput().getTarget() != null
+                                    && !((TransferObjectType) targetOp.getInput().getTarget()).isMapped()) {
+                                // Unmapped input
+                                try {
+                                    PageDefinition formPage = ctx.equivalent(operationForm, "OperationUnmappedInputPageDefinition");
+                                    if (formPage != null) {
+                                        action.setTargetPageDefinition(formPage);
+                                    }
+                                } catch (Exception e) {
+                                    LOG.debug("Could not find OperationUnmappedInputPageDefinition");
+                                }
+                            } else if (targetOp.getInput() != null && targetOp.getInput().getTarget() != null
+                                    && ((TransferObjectType) targetOp.getInput().getTarget()).isMapped()) {
+                                // Mapped input (selector)
+                                try {
+                                    PageDefinition selectorPage = ctx.equivalent(operationForm,
+                                        "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+                                    if (selectorPage != null) {
+                                        action.setTargetPageDefinition(selectorPage);
+                                    }
+                                } catch (Exception e) {
+                                    LOG.debug("Could not find OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+                                }
+                            } else if (targetOp.getOutput() != null) {
+                                // Output only
+                                try {
+                                    PageDefinition outputPage = ctx.equivalent(operationForm, "OperationOutputPageDefinition");
+                                    if (outputPage != null) {
+                                        action.setTargetPageDefinition(outputPage);
+                                    }
+                                } catch (Exception e) {
+                                    LOG.debug("Could not find OperationOutputPageDefinition");
+                                }
+                            }
                         }
 
                         action.setIsMenuAction(true);
@@ -133,6 +173,48 @@ public class NavigationTransformations {
     }
 
     // ==================== Helper Methods ====================
+
+    /**
+     * Get the action definition for view context - dispatches based on input type.
+     * ETL: operationForm.getActionDefinitionForView(discriminatorId)
+     */
+    private hu.blackbelt.judo.meta.ui.ActionDefinition getActionDefinitionForView(
+            hu.blackbelt.judo.meta.esm.ui.OperationForm source, String discriminator,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions.hasInputParameter(source)) {
+            if (hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions.hasSelectorInput(source)) {
+                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ActionDefinition.class,
+                    "OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminator);
+            } else {
+                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ActionDefinition.class,
+                    "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
+            }
+        } else {
+            return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ActionDefinition.class,
+                OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
+        }
+    }
+
+    /**
+     * Map ESM Operation to UI OperationType.
+     * Searches ownerClass operations by name first, then falls back to ctx.equivalent.
+     */
+    private OperationType mapOperationType(Operation op, hu.blackbelt.judo.meta.ui.data.ClassType ownerClass,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (ownerClass != null) {
+            for (OperationType existingOp : ownerClass.getOperations()) {
+                if (op.getName().equals(existingOp.getName())) {
+                    return existingOp;
+                }
+            }
+        }
+        try {
+            return ctx.equivalent(op, OPERATION_TYPE);
+        } catch (Exception e) {
+            LOG.debug("Could not find OperationType for: {}", op.getName());
+            return null;
+        }
+    }
 
     private String fqName(NamespaceElement element) {
         // ETL: ActorType.fqName() returns just the simple name

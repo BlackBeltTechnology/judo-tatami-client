@@ -112,6 +112,9 @@ public class ContainerTransformations {
             // Set properties based on container type
             if (source instanceof Component) {
                 setVisualProperties(target, source);
+                // Set conditional visibility properties (enabledBy, hiddenBy) - ETL: setVisualProperties lines 40-46
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                        target, (Component) source, ctx);
                 Icon icon = ctx.equivalent(source, CONTAINER_VISUAL_ELEMENT_ICON);
                 target.setIcon(icon);
             } else {
@@ -259,16 +262,14 @@ public class ContainerTransformations {
     }
 
     private boolean isVerticalGrow(Component component) {
-        // Note: Component.getVerticalStretch() doesn't exist in current API
-        // Check if component has vertical grow setting
-        // return component.getVerticalStretch() != null;
-        return false;
+        // ETL: component.isVerticalGrow()
+        // Returns true when stretch == VERTICAL || stretch == BOTH
+        return component.isVerticalGrow();
     }
 
     private boolean isHorizontalGrow(Component component) {
-        // Note: Component.getHorizontalStretch() doesn't exist in current API
-        // Check if component has horizontal grow setting
-        // return component.getHorizontalStretch() != null;
-        return false;
+        // ETL: component.isHorizontalGrow()
+        // Returns true when stretch == HORIZONTAL || stretch == BOTH
+        return component.isHorizontalGrow();
     }
 }

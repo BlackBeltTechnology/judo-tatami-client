@@ -152,58 +152,13 @@ public class ClassTransformations {
             // Set isPrincipal - only TransferObjectType has getActorType()
             target.setIsPrincipal(isPrincipal(source, actorType));
 
-            // Add inherited attributes from parent types
-            addInheritedAttributes(source, target, ctx);
+            // NOTE: Inherited attributes are NOT added here.
+            // ETL adds them in a POST block via addMissedInheritedElements() which
+            // only processes TransferObjectTypes (not EntityTypes).
+            // ZETA's equivalent is in Esm2UiZetaTransformation.addMissedInheritedElements().
 
             return target;
         };
-    }
-
-    /**
-     * Add inherited attributes from parent types to the ClassType.
-     * This ensures that inherited attributes are available in child ClassTypes.
-     */
-    private void addInheritedAttributes(Class source, ClassType target,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Collect all parent classes through generalizations
-        for (hu.blackbelt.judo.meta.esm.structure.Generalization gen : source.getGeneralizations()) {
-            Class parentClass = gen.getTarget();
-            if (parentClass == null) continue;
-
-            // Get attributes from the parent class directly
-            for (hu.blackbelt.judo.meta.esm.structure.DataFeature attr : parentClass.getAttributes()) {
-                // Create AttributeType for each inherited attribute, adding it to this ClassType
-                hu.blackbelt.judo.meta.ui.data.AttributeType existingAttr = findAttributeByName(target, attr.getName());
-                if (existingAttr == null) {
-                    // Create a new AttributeType for the inherited attribute
-                    hu.blackbelt.judo.meta.ui.data.AttributeType inheritedAttr =
-                        createInheritedAttributeType(attr, target, ctx);
-                    if (inheritedAttr != null) {
-                        target.getAttributes().add(inheritedAttr);
-                    }
-                }
-            }
-            // Recursively add from parent's parents
-            addInheritedAttributes(parentClass, target, ctx);
-        }
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.AttributeType findAttributeByName(ClassType classType, String name) {
-        for (hu.blackbelt.judo.meta.ui.data.AttributeType attr : classType.getAttributes()) {
-            if (name != null && name.equals(attr.getName())) {
-                return attr;
-            }
-        }
-        return null;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.AttributeType createInheritedAttributeType(
-            hu.blackbelt.judo.meta.esm.structure.DataFeature source, ClassType targetClassType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Use discriminated equivalent to create AttributeType for this specific ClassType
-        String discriminator = targetClassType.getName();
-        return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.data.AttributeType.class,
-            ATTRIBUTE_TYPE, discriminator);
     }
 
     // Helper methods

@@ -23,6 +23,7 @@ import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExtensions;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationBehaviourType;
@@ -67,6 +68,8 @@ public class RelationFeatureTransformations {
      */
     private void setAbstractRelationTypeProperties(RelationType target, RelationFeature source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        EsmUtils esmUtils = ctx.getAttribute("esmUtils");
+
         // Set basic properties
         target.setName(source.getName());
         target.setIsCollection(source.getUpper() == -1);
@@ -81,7 +84,7 @@ public class RelationFeatureTransformations {
         target.setMemberType(convertMemberType(source));
 
         // Set inline creatable
-        if (isInlineCreateSupported(source)) {
+        if (EsmRelationFeatureExtensions.isInlineCreateSupported(source, esmUtils)) {
             target.setIsInlineCreatable(true);
         }
 
@@ -89,7 +92,7 @@ public class RelationFeatureTransformations {
         target.setRelationKind(convertRelationKind(source));
 
         // Set behaviours
-        setBehaviours(source, target, targetType);
+        setBehaviours(source, target, targetType, esmUtils);
 
         // Set orderable and filterable
         target.setIsOrderable(isOrderSupported(source));
@@ -252,57 +255,57 @@ public class RelationFeatureTransformations {
         }
     }
 
-    private void setBehaviours(RelationFeature source, RelationType target, ClassType targetType) {
-        if (isListSupported(source)) {
+    private void setBehaviours(RelationFeature source, RelationType target, ClassType targetType, EsmUtils esmUtils) {
+        if (EsmReferenceTypedElementExtensions.isListSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.LIST);
         }
-        if (isCreateSupported(source)) {
+        if (EsmReferenceTypedElementExtensions.isCreateSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.CREATE);
             if (targetType != null) {
                 targetType.setIsForCreateOrUpdateType(true);
             }
         }
-        if (isSetSupported(source)) {
+        if (EsmRelationFeatureExtensions.isSetSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.SET);
         }
-        if (isUnsetSupported(source)) {
+        if (EsmRelationFeatureExtensions.isUnsetSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.UNSET);
         }
-        if (isAddSupported(source)) {
+        if (EsmRelationFeatureExtensions.isAddSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.ADD);
         }
-        if (isRemoveSupported(source)) {
+        if (EsmRelationFeatureExtensions.isRemoveSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.REMOVE);
         }
-        if (isGetRangeSupported(source)) {
+        if (EsmRelationFeatureExtensions.isGetRangeSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.RANGE);
             target.setIsOptional(true);
         }
-        if (isValidateCreateSupported(source)) {
+        if (EsmReferenceTypedElementExtensions.isValidateCreateSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.VALIDATE_CREATE);
             if (targetType != null) {
                 targetType.setIsForCreateOrUpdateType(true);
             }
         }
-        if (isRefreshSupported(source)) {
+        if (EsmReferenceTypedElementExtensions.isRefreshSupported(source)) {
             target.getBehaviours().add(RelationBehaviourType.REFRESH);
         }
-        if (isExportSupported(source)) {
+        if (EsmReferenceTypedElementExtensions.isExportSupported(source, esmUtils)) {
             target.getBehaviours().add(RelationBehaviourType.EXPORT);
         }
-        if (isUpdateSupported(source)) {
+        if (EsmRelationFeatureExtensions.isUpdateSupported(source)) {
             target.getBehaviours().add(RelationBehaviourType.UPDATE);
             if (targetType != null) {
                 targetType.setIsForCreateOrUpdateType(true);
             }
         }
-        if (isValidateUpdateSupported(source)) {
+        if (EsmReferenceTypedElementExtensions.isValidateUpdateSupported(source)) {
             target.getBehaviours().add(RelationBehaviourType.VALIDATE_UPDATE);
             if (targetType != null) {
                 targetType.setIsForCreateOrUpdateType(true);
             }
         }
-        if (isDeleteSupported(source)) {
+        if (EsmRelationFeatureExtensions.isDeleteSupported(source)) {
             target.getBehaviours().add(RelationBehaviourType.DELETE);
         }
 
@@ -313,8 +316,8 @@ public class RelationFeatureTransformations {
     }
 
     private boolean isReadOnly(RelationFeature feature) {
-        return feature.getMemberType() == MemberType.DERIVED ||
-               feature.getAppliedAnnotations().stream().anyMatch(a -> "readOnly".equals(a.getName()));
+        // ETL: s.isReadOnly() — use the metamodel method directly
+        return feature.isReadOnly();
     }
 
     private boolean isExposedRelation(RelationFeature relation, ActorType actorType) {
@@ -332,64 +335,8 @@ public class RelationFeatureTransformations {
 
     // Behaviour check methods - RelationFeature doesn't have getBehaviours() directly
     // We need to use EsmRelationFeatureExtensions or check the target's capabilities
-    private boolean hasBehaviour(RelationFeature feature, String behaviourName) {
-        // RelationFeature doesn't have a getBehaviours() method
-        // The behaviours are determined by the target class capabilities
-        // For now, return false and rely on the extension methods
-        return false;
-    }
-
-    private boolean isListSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "list");
-    }
-
-    private boolean isCreateSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "create");
-    }
-
-    private boolean isSetSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "set");
-    }
-
-    private boolean isUnsetSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "unset");
-    }
-
-    private boolean isAddSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "add");
-    }
-
-    private boolean isRemoveSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "remove");
-    }
-
-    private boolean isGetRangeSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "getRange");
-    }
-
-    private boolean isValidateCreateSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "validateCreate");
-    }
-
-    private boolean isRefreshSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "refresh");
-    }
-
-    private boolean isExportSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "export");
-    }
-
-    private boolean isUpdateSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "update");
-    }
-
-    private boolean isValidateUpdateSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "validateUpdate");
-    }
-
-    private boolean isDeleteSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "delete");
-    }
+    // Behaviour check methods are now delegated to EsmRelationFeatureExtensions
+    // and EsmReferenceTypedElementExtensions which properly use EsmUtils.
 
     private boolean isOrderSupported(RelationFeature feature) {
         // ETL: s.isOrderSupported() — checks target.mapping != null and target has orderable attributes
@@ -401,7 +348,4 @@ public class RelationFeatureTransformations {
         return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions.isFilterSupported(feature);
     }
 
-    private boolean isInlineCreateSupported(RelationFeature feature) {
-        return hasBehaviour(feature, "inlineCreate");
-    }
 }

@@ -294,26 +294,115 @@ public class OperationFormOutputTransformations {
                     }
                 }
 
-                // TODO: OperationForm call actions from targetView.getAllOperationForms()
-                // This requires complex discriminated lookup and action configuration
+                // OperationForm call actions from targetView.getAllOperationForms()
+                // ETL: for (operationForm in targetView.getAllOperationForms()) {
+                //   var operationCallAction = operationForm.equivalentDiscriminated("OperationFormCallAction", id);
+                //   operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
+                //   operationCallAction.ownerDataElement = uiOp;
+                //   operationCallAction.targetDataElement = uiOp;
+                //   if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
+                //       operationCallAction.targetPageDefinition = t;
+                //   }
+                //   t.actions.add(operationCallAction);
+                // }
+                TransferObjectView targetView = getOutputView(op);
+                if (targetView != null) {
+                    // Get the uiOp (OperationType) for ownerDataElement/targetDataElement
+                    OperationType uiOp = null;
+                    if (containerClassType != null && op != null) {
+                        for (OperationType existingOp : containerClassType.getOperations()) {
+                            if (op.getName().equals(existingOp.getName())) {
+                                uiOp = existingOp;
+                                break;
+                            }
+                        }
+                    }
+                    if (uiOp == null && operationOwnerClassType != null && op != null) {
+                        for (OperationType existingOp : operationOwnerClassType.getOperations()) {
+                            if (op.getName().equals(existingOp.getName())) {
+                                uiOp = existingOp;
+                                break;
+                            }
+                        }
+                    }
+                    if (uiOp == null && op != null) {
+                        uiOp = ctx.equivalent(op, OPERATION_TYPE);
+                    }
+
+                    for (OperationForm operationForm : EsmContainerExtensions.getAllOperationForms(targetView)) {
+                        // ETL: operationForm.equivalentDiscriminated("OperationFormCallAction", id)
+                        Action operationCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
+                            "OperationFormCallAction", id);
+                        if (operationCallAction != null) {
+                            // ETL: operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
+                            String opFormDiscriminator = actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationForm";
+                            ActionDefinition actionDef = getActionDefinitionForView(operationForm, opFormDiscriminator, ctx);
+                            if (actionDef != null) {
+                                operationCallAction.setActionDefinition(actionDef);
+                            }
+
+                            // ETL: operationCallAction.ownerDataElement = uiOp
+                            operationCallAction.setOwnerDataElement(uiOp);
+                            // ETL: operationCallAction.targetDataElement = uiOp
+                            operationCallAction.setTargetDataElement(uiOp);
+
+                            // ETL: if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target)
+                            //          operationCallAction.targetPageDefinition = t;
+                            // In Epsilon, ?. returns null when receiver is null, and null == null is true.
+                            // So we compare the full chain results with null propagation.
+                            Object opInputTarget = (op != null && op.getInput() != null)
+                                ? op.getInput().getTarget() : null;
+                            Operation formOp = (operationForm != null && operationForm.getOperationReference() != null)
+                                ? operationForm.getOperationReference().getMember() : null;
+                            Object formOpInputTarget = (formOp != null && formOp.getInput() != null)
+                                ? formOp.getInput().getTarget() : null;
+                            if (opInputTarget == formOpInputTarget) {
+                                operationCallAction.setTargetPageDefinition(target);
+                            }
+
+                            target.getActions().add(operationCallAction);
+                        }
+                    }
+                }
 
                 // Add tabular reference field actions
                 // Mirrors ETL: t.actions.addAll(tabularReferenceField.calculateActions(id, uiOp, false))
-                // Get OperationParameterType for action's ownerDataElement
-                hu.blackbelt.judo.meta.ui.data.OperationParameterType outputParamType = null;
-                if (op != null && op.getOutput() != null) {
-                    outputParamType = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
+                // ETL passes uiOp (OperationType) as ownerDataElement, NOT the output OperationParameterType
+                OperationType operationTypeForActions = null;
+                if (op != null) {
+                    // Try to find the OperationType from containerClassType first
+                    if (containerClassType != null) {
+                        for (OperationType existingOp : containerClassType.getOperations()) {
+                            if (op.getName().equals(existingOp.getName())) {
+                                operationTypeForActions = existingOp;
+                                break;
+                            }
+                        }
+                    }
+                    // Fallback to operation owner ClassType
+                    if (operationTypeForActions == null && operationOwnerClassType != null) {
+                        for (OperationType existingOp : operationOwnerClassType.getOperations()) {
+                            if (op.getName().equals(existingOp.getName())) {
+                                operationTypeForActions = existingOp;
+                                break;
+                            }
+                        }
+                    }
+                    // Last fallback
+                    if (operationTypeForActions == null) {
+                        operationTypeForActions = ctx.equivalent(op, OPERATION_TYPE);
+                    }
                 }
 
                 if (outputView != null) {
                     for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(outputView)) {
                         if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
                             List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
-                                    tabularReferenceField, outputParamType, actorType, id, esmUtils, false, ctx);
+                                    tabularReferenceField, operationTypeForActions, actorType, id, esmUtils, false, ctx);
                             target.getActions().addAll(tabularActions);
                             // Add row/table operation call actions
                             List<Action> rowTableActions = TabularReferenceFieldActionUtils.calculateReferencedRelationTableAndRowActions(
-                                    tabularReferenceField, outputParamType, actorType, id, ctx);
+                                    tabularReferenceField, operationTypeForActions, actorType, id, ctx);
                             target.getActions().addAll(rowTableActions);
                         }
                     }
@@ -628,30 +717,39 @@ public class OperationFormOutputTransformations {
             }
         }
 
-        // Create new OperationType inline if needed (fallback)
-        opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
+        // No inline fallback creation - trust the transformation rules
+        return null;
+    }
 
-        // Map input/output parameter types to match what OperationTransformations does
-        if (op.getInput() != null) {
-            OperationParameterType inputType = ctx.equivalent(op.getInput(), OPERATION_INPUT_PARAMETER_TYPE);
-            if (inputType != null) {
-                opType.setInput(inputType);
+    /**
+     * Get the action definition for view context - dispatches based on input type.
+     * Mirrors getActionDefinitionForView from operationForm.eol.
+     *
+     * ETL pattern:
+     * - hasInputParameter() && hasSelectorInput(): equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
+     * - hasInputParameter() && !hasSelectorInput(): equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
+     * - !hasInputParameter(): equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+     */
+    private ActionDefinition getActionDefinitionForView(OperationForm source, String discriminator,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (EsmOperationFormExtensions.hasInputParameter(source)) {
+            if (EsmOperationFormExtensions.hasSelectorInput(source)) {
+                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition.class,
+                    "OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminator);
+            } else {
+                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                    "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
             }
-        }
-        if (op.getOutput() != null) {
-            OperationParameterType outputType = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
-            if (outputType != null) {
-                opType.setOutput(outputType);
+        } else {
+            hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
+                ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
+                    OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
+            if (actionDef == null) {
+                LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
+                    EsmVisualElementExtensions.fqName(source));
             }
+            return actionDef;
         }
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
     }
 
     /**

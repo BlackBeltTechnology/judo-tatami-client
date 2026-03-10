@@ -34,8 +34,6 @@ import hu.blackbelt.judo.meta.ui.FilterActionDefinition;
 import hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.SelectorRangeActionDefinition;
-import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
@@ -110,11 +108,9 @@ public class RelationFeatureTableAddSelectorTransformations {
 
             // Set dialog properties
             target.setOpenInDialog(true);
-            if (tot.getTable().getSelectorDialogSize() != null) {
-                target.setDialogSize(EsmDialogSizeExtensions.asUiDialogSize(tot.getTable().getSelectorDialogSize()));
-            } else {
-                target.setDialogSize(DialogSize.MD);
-            }
+            DialogSize dialogSize = tot.getTable().getSelectorDialogSize() != null
+                    ? EsmDialogSizeExtensions.asUiDialogSize(tot.getTable().getSelectorDialogSize()) : null;
+            target.setDialogSize(dialogSize != null ? dialogSize : DialogSize.MD);
 
             // Set container
             target.setContainer(container);
@@ -195,10 +191,14 @@ public class RelationFeatureTableAddSelectorTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create AddActionDefinition inline
-        AddActionDefinition actionDef = ctx.createTarget(AddActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            AddActionDefinition actionDef = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         LOG.debug("RelationFeatureTableAddSelectorAddAction: {}", action.getName());
         return action;
@@ -210,13 +210,28 @@ public class RelationFeatureTableAddSelectorTransformations {
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
-        // Create OpenCreateFormActionDefinition inline
+        // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition")
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
-        ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-        actionDef.setTargetType(classType);
-        action.setActionDefinition(actionDef);
+        if (tot.getTable() != null) {
+            OpenCreateFormActionDefinition actionDef = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
+
+        // ETL: t.targetPageDefinition = s.equivalent("RelationFeatureForm")
+        // with override: if s.staticCreateAccess.isDefined() then s.staticCreateAccess.equivalent("AccessFormPageDefinition")
+        if (source.getStaticCreateAccess() != null) {
+            PageDefinition formPage = ctx.equivalent(source.getStaticCreateAccess(), ACCESS_FORM_PAGE_DEFINITION);
+            if (formPage != null) {
+                action.setTargetPageDefinition(formPage);
+            }
+        } else {
+            PageDefinition formPage = ctx.equivalent(source, RELATION_FEATURE_FORM);
+            if (formPage != null) {
+                action.setTargetPageDefinition(formPage);
+            }
+        }
 
         LOG.debug("RelationFeatureTableAddSelectorCreateOpenAction: {}", action.getName());
         return action;
@@ -247,10 +262,15 @@ public class RelationFeatureTableAddSelectorTransformations {
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
-        // Create SelectorRangeActionDefinition inline
-        SelectorRangeActionDefinition actionDef = ctx.createTarget(SelectorRangeActionDefinition.class);
-        actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Range");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableTableRefreshActionDefinition")
+        // "we are mapping range to refresh since on the UI it is represented as such"
+        TransferObjectType tot = (TransferObjectType) source.getTarget();
+        if (tot.getTable() != null) {
+            hu.blackbelt.judo.meta.ui.RefreshActionDefinition actionDef = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION);
+            if (actionDef != null) {
+                action.setActionDefinition(actionDef);
+            }
+        }
 
         LOG.debug("RelationFeatureTableAddSelectorTableRangeAction: {}", action.getName());
         return action;

@@ -73,13 +73,27 @@ public class TabularReferenceFieldButtonTransformations {
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
             Button target = ctx.createTarget(Button.class);
-            target.setSourceId(IdExtensions.getId(source));
 
-            // Set visual properties
+            // Set visual properties (ETL: t.setVisualProperties(s))
             target.setName(source.getName());
             if (source.getLabel() != null) {
                 target.setLabel(source.getLabel());
             }
+            target.setCol((double) source.getCol());
+            target.setRow((double) source.getRow());
+            if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.LOOSE);
+            } else if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.TIGHT);
+            }
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+            if (source.isCustomImplementation()) {
+                target.setCustomImplementation(true);
+            }
+
+            // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s) includes these
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
 
             // Set button style
             if (source.getButtonStyle() != null) {
@@ -253,43 +267,19 @@ public class TabularReferenceFieldButtonTransformations {
 
     // ==================== Helper Methods ====================
 
+    /**
+     * Add TabularReferenceField button to its parent UI container.
+     * ETL: s.eContainer.uiContainer().children.add(t)
+     */
     private void addToContainer(TabularReferenceField source, Button target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         EObject parent = source.eContainer();
-
-        // For TransferObjectView, add to the Flex child of PageContainer
-        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView) {
-            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
-            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
-                    flex.getChildren().add(target);
-                    return;
-                }
-            }
-        } else if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
-            // Use named equivalent to get the PageContainer created by TransferObjectFormPageContainer rule
-            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
-                    flex.getChildren().add(target);
-                    return;
-                }
-            }
-        }
-
-        // For other containers, add directly
-        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.Container.class);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.ui.VisualElement uiContainer =
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.getUiContainer(
+                    (hu.blackbelt.judo.meta.esm.ui.VisualElement) parent, ctx);
+            if (uiContainer instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiContainer).getChildren().add(target);
             }
         }
     }

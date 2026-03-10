@@ -84,7 +84,7 @@ public class TabularTransformations {
             // Create icon for labeled element
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
                 Icon icon = createIcon(source.getIconName(),
-                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Icon", ctx);
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Icon", target.getName(), ctx);
                 target.setIcon(icon);
             }
 
@@ -105,29 +105,32 @@ public class TabularTransformations {
             // since it's not available on the base Tabular interface
 
             // Add additional mask attributes
+            // ETL: dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"))
+            // Must use full mapAttributeType with clone logic for cross-ClassType members
             if (source.getAdditionalMaskFeatures() != null) {
                 for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
-                    DataFeature dataFeature = dataFeatureRef.getMember();
-                    if (dataFeature != null) {
+                    hu.blackbelt.judo.meta.esm.structure.DataMember dataMember = dataFeatureRef.getMember();
+                    if (dataMember != null) {
                         VisualElement root = getRoot(source);
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
                         if (tot != null) {
                             try {
                                 ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                                AttributeType attrType = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                                        .mapAttributeType(dataMember, classType, ctx);
                                 if (attrType != null) {
                                     target.getAdditionalMaskAttributes().add(attrType);
                                 }
                             } catch (Exception e) {
-                                LOG.debug("Could not map additional mask attribute: {}", dataFeature.getName());
+                                LOG.debug("Could not map additional mask attribute: {}", dataMember.getName());
                             }
                         }
                     }
                 }
             }
 
-            // Note: showTotalCount (countRows) is set in concrete subtype transformations
-            // since it's not available on the base Tabular interface
+            // ETL: t.showTotalCount = s.countRows
+            target.setShowTotalCount(source.isCountRows());
 
             // Set checkbox selection using the extension method
             target.setCheckboxSelection(EsmTabularExtensions.getCheckboxSelection(source));
@@ -158,7 +161,7 @@ public class TabularTransformations {
             // Create icon for labeled element
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
                 Icon icon = createIcon(source.getIconName(),
-                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularLink/Icon", ctx);
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularLink/Icon", target.getName(), ctx);
                 target.setIcon(icon);
             }
 
@@ -176,21 +179,24 @@ public class TabularTransformations {
             });
 
             // Add additional mask attributes
+            // ETL: dataFeature.getMember().mapAttributeType(s.getRoot().getTransferObjectType().equivalent("ClassType"))
+            // Must use full mapAttributeType with clone logic for cross-ClassType members
             if (source.getAdditionalMaskFeatures() != null) {
                 for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
-                    DataFeature dataFeature = dataFeatureRef.getMember();
-                    if (dataFeature != null) {
+                    hu.blackbelt.judo.meta.esm.structure.DataMember dataMember = dataFeatureRef.getMember();
+                    if (dataMember != null) {
                         VisualElement root = getRoot(source);
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(root);
                         if (tot != null) {
                             try {
                                 ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                                AttributeType attrType = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                                        .mapAttributeType(dataMember, classType, ctx);
                                 if (attrType != null) {
                                     target.getAdditionalMaskAttributes().add(attrType);
                                 }
                             } catch (Exception e) {
-                                LOG.debug("Could not map additional mask attribute: {}", dataFeature.getName());
+                                LOG.debug("Could not map additional mask attribute: {}", dataMember.getName());
                             }
                         }
                     }
@@ -227,31 +233,44 @@ public class TabularTransformations {
             target.setRow((double) source.getRow());
 
             // Set attributeType from dataFeature
+            // ETL: t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"))
             if (source.getDataFeature() != null && source.getDataFeature().getMember() != null) {
                 DataFeature dataFeature = source.getDataFeature().getMember();
-                // Get the parent container's parent (should be the Tabular's ClassType equivalent)
+                // Get the parent container's parent: DataFilter → Tabular → TransferObjectType
                 EObject container = source.eContainer();
                 if (container != null) {
                     EObject grandparent = container.eContainer();
-                    if (grandparent instanceof VisualElement) {
+                    ClassType classType = null;
+                    if (grandparent instanceof TransferObjectType) {
+                        // Direct TransferObjectType grandparent (e.g., TransferObjectTable in TransferObjectType)
+                        try {
+                            classType = ctx.equivalent((TransferObjectType) grandparent, CLASS_TYPE);
+                        } catch (Exception e) {
+                            LOG.debug("Could not get ClassType for TransferObjectType grandparent: {}", e.getMessage());
+                        }
+                    } else if (grandparent instanceof VisualElement) {
+                        // VisualElement grandparent (e.g., TabularReferenceField in a view)
                         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType((VisualElement) grandparent);
                         if (tot != null) {
                             try {
-                                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-                                AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
-                                target.setAttributeType(attrType);
+                                classType = ctx.equivalent(tot, CLASS_TYPE);
                             } catch (Exception e) {
-                                LOG.debug("Could not map attributeType for filter: {}", source.getName());
+                                LOG.debug("Could not get ClassType for VisualElement grandparent: {}", e.getMessage());
                             }
                         }
+                    }
+                    if (classType != null) {
+                        AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
+                        target.setAttributeType(attrType);
                     }
                 }
             }
 
             // Create icon for labeled element
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+            // ETL: t.createIconForLabeledElement(s.iconName, ...) which sets icon.iconName and icon.name = self.name.anchor("Icon")
+            if (source.getIconName() != null && !source.getIconName().trim().isEmpty()) {
                 Icon icon = createIcon(source.getIconName(),
-                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularFilter/Icon", ctx);
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularFilter/Icon", target.getName(), ctx);
                 target.setIcon(icon);
             }
 
@@ -277,73 +296,21 @@ public class TabularTransformations {
         };
     }
 
-    // ==================== Table Column Filter ====================
-
-    @TransformRule(
-        name = "TableColumnFilter",
-        description = "Transform ESM DataColumn to UI Filter for column-based filtering"
-    )
-    @Lazy
-    @Greedy
-    @Guard(method = "columnFilterGuard")
-    public TransformFunction<DataColumn, Filter> tableColumnFilter() {
-        return (source, ctx) -> {
-            ActorType actorType = ctx.getAttribute("actorType");
-
-            Filter target = ctx.createTarget(Filter.class);
-
-            // ETL: t.name = s.name.anchor("Filter")
-            target.setName(source.getName() + "::Filter");
-            target.setLabel(EsmDataColumnExtensions.getUiLabel(source));
-
-            // Set attributeType - ETL: t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"))
-            if (source.getDataFeature() != null && source.getDataFeature().getMember() != null) {
-                EObject container = source.eContainer();
-                if (container != null) {
-                    EObject grandparent = container.eContainer();
-                    if (grandparent instanceof TransferObjectType) {
-                        TransferObjectType tot = (TransferObjectType) grandparent;
-                        try {
-                            ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-                            AttributeType attrType = mapAttributeType(source.getDataFeature().getMember(), classType, ctx);
-                            target.setAttributeType(attrType);
-                        } catch (Exception e) {
-                            LOG.debug("Could not map attributeType for column filter: {}", source.getName());
-                        }
-                    }
-                }
-            }
-
-            LOG.debug("TableColumnFilter: {}", target.getName());
-            return target;
-        };
-    }
-
-    /**
-     * Guard for TableColumnFilter rule.
-     * ETL guard: not s.eContainer.userDefinedFilters()
-     */
-    public boolean columnFilterGuard(EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (!(eObject instanceof DataColumn)) {
-            return false;
-        }
-        DataColumn source = (DataColumn) eObject;
-        EObject container = source.eContainer();
-        if (container instanceof Tabular) {
-            return !EsmTabularExtensions.userDefinedFilters((Tabular) container);
-        }
-        return true;
-    }
+    // TableColumnFilter rule moved to ColumnTransformations.java to avoid duplicate rule names
 
     // ==================== Helper Methods ====================
 
     /**
      * Create an Icon element.
      */
-    private Icon createIcon(String iconName, String id,
+    private Icon createIcon(String iconName, String id, String ownerName,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         Icon icon = ctx.createTarget(Icon.class);
         icon.setIconName(iconName);
+        // ETL: icon.name = self.name.anchor("Icon")
+        if (ownerName != null) {
+            icon.setName(ownerName + "::Icon");
+        }
         return icon;
     }
 
@@ -363,30 +330,50 @@ public class TabularTransformations {
 
     /**
      * Map ESM DataFeature to UI AttributeType.
-     * Mirrors the mapAttributeType operation from dataFeature.eol.
+     * Used for TabularFilter attributeType and column attributeType.
+     * ETL equivalent: dataFeature.eol mapAttributeType() — simple name lookup (no clone).
      */
-    private AttributeType mapAttributeType(DataFeature dataFeature, ClassType ownerClass,
+    private AttributeType mapAttributeType(DataFeature dataFeature, ClassType targetClass,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (dataFeature == null || ownerClass == null) {
+        if (dataFeature == null || targetClass == null) {
             return null;
         }
 
-        // Try to get existing AttributeType via equivalence
-        try {
-            AttributeType attrType = ctx.equivalent(dataFeature, ATTRIBUTE_TYPE);
-            if (attrType != null) {
-                return attrType;
-            }
-        } catch (Exception e) {
-            LOG.debug("Could not find AttributeType equivalent for: {}", dataFeature.getName());
+        // ETL: self = dataFeature.getMember()
+        hu.blackbelt.judo.meta.esm.structure.DataMember member = dataFeature.getMember();
+        if (member == null) {
+            return null;
         }
 
-        // Find by name in owner class attributes
-        String featureName = dataFeature.getName();
-        for (AttributeType attr : ownerClass.getAttributes()) {
-            if (featureName.equals(attr.getName())) {
+        // ETL: var originalClassType = self.eContainer.equivalent("ClassType")
+        ClassType originalClassType = null;
+        if (member.eContainer() instanceof TransferObjectType) {
+            originalClassType = ctx.equivalent((TransferObjectType) member.eContainer(), CLASS_TYPE);
+        }
+
+        String memberName = member.getName();
+
+        // Try targetClass first (covers both same-class and cross-class cases)
+        for (AttributeType attr : targetClass.getAttributes()) {
+            if (memberName.equals(attr.getName())) {
                 return attr;
             }
+        }
+
+        // Try originalClassType if different
+        if (originalClassType != null && originalClassType != targetClass) {
+            for (AttributeType attr : originalClassType.getAttributes()) {
+                if (memberName.equals(attr.getName())) {
+                    return attr;
+                }
+            }
+        }
+
+        // Fallback: direct equivalent
+        try {
+            return ctx.equivalent(member, ATTRIBUTE_TYPE);
+        } catch (Exception e) {
+            LOG.debug("Could not find AttributeType equivalent for: {}", memberName);
         }
 
         return null;

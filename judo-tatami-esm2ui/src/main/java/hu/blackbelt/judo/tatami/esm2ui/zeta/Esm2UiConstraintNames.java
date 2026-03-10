@@ -181,7 +181,7 @@ public final class Esm2UiConstraintNames {
     // ===== UI transformations =====
     public static final String ACTION_BUTTON = "ActionButton";
     public static final String BUTTON_GROUP = "ButtonGroup";
-    public static final String COLUMN = "Column";
+    public static final String COLUMN = "TableColumn";
     public static final String CONTAINER = "Container";
     public static final String CONTAINER_VISUAL_ELEMENT_ICON = "ContainerVisualElementIcon";
     public static final String CONTAINER_FRAME = "ContainerFrame";
@@ -245,6 +245,7 @@ public final class Esm2UiConstraintNames {
     // OperationFormMappedInput rules (lazy)
     public static final String OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION = "OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition";
     public static final String OPERATION_FORM_MAPPED_INPUT_SELECTOR_CALL_OPERATION_PAGE_DEFINITION = "OperationFormMappedInputSelectorCallOperationPageDefinition";
+    public static final String OPERATION_FORM_MAPPED_INPUT_SELECTOR_CALL_OPERATION_PAGE_DEFINITION_FOR_MENU_OPERATIONS = "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations";
 
     // OperationFormInput rules (lazy)
     public static final String OPERATION_UNMAPPED_INPUT_PAGE_DEFINITION = "OperationUnmappedInputPageDefinition";

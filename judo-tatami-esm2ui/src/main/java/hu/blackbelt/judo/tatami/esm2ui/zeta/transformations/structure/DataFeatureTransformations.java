@@ -28,6 +28,7 @@ import hu.blackbelt.judo.meta.esm.type.PasswordType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.type.TimeType;
 import hu.blackbelt.judo.meta.esm.type.TimestampType;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.DataType;
@@ -138,12 +139,6 @@ public class DataFeatureTransformations {
     /**
      * Guard for attributeType rule - uses actorType from context.
      * ETL guard: s.eContainer.isGenerated() and not s.isQuery
-     *
-     * Note: Following the ClassType pattern, we use a simple instanceof TransferObjectType
-     * guard instead of checking isGenerated(). In Epsilon, @lazy allows equivalent() calls
-     * to bypass the greedy guard, but in ZETA guards block both @Greedy AND equivalent() calls.
-     * Using a simple guard ensures AttributeTypes are created for all DataFeatures in
-     * TransferObjectTypes, matching ETL behavior.
      */
     public boolean attributeTypeGuard(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (!(eObject instanceof DataFeature)) {
@@ -151,8 +146,16 @@ public class DataFeatureTransformations {
         }
         DataFeature source = (DataFeature) eObject;
 
-        // Check if container is a TransferObjectType (DataFeature's container should be TransferObjectType)
+        // Check if container is a TransferObjectType
         if (!(source.eContainer() instanceof TransferObjectType)) {
+            return false;
+        }
+
+        TransferObjectType container = (TransferObjectType) source.eContainer();
+        ActorType actorType = ctx.getAttribute("actorType");
+
+        // ETL: s.eContainer.isGenerated() — only create attributes for TransferObjectTypes exposed to this actorType
+        if (!EsmClassExtensions.isGenerated(container, actorType)) {
             return false;
         }
 
@@ -259,16 +262,17 @@ public class DataFeatureTransformations {
     }
 
     /**
-     * Get DataType using named equivalent() call.
-     * ETL uses: s.dataType.equivalent() which dispatches to type-specific rules.
-     * ZETA uses: ctx.equivalent(source, ABSTRACT_DATA_TYPE) which invokes AbstractDataType rule.
+     * Get DataType using class-based equivalent() call.
+     * ETL uses: s.dataType.equivalent() — unnamed, dispatches to whichever concrete rule
+     * (StringType, NumericType, etc.) transformed this DataType.
+     * ZETA: Use class-based lookup since the concrete @Greedy rules already executed.
      */
     private DataType getOrCreateDataType(hu.blackbelt.judo.meta.esm.type.DataType source,
                                           hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (source == null) {
             return null;
         }
-        return ctx.equivalent(source, ABSTRACT_DATA_TYPE);
+        return ctx.equivalent(source, DataType.class);
     }
 
     private String fqName(hu.blackbelt.judo.meta.esm.namespace.NamespaceElement element) {

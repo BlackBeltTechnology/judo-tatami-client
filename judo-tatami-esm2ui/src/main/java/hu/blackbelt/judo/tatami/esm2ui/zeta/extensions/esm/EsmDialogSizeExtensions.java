@@ -45,7 +45,9 @@ public class EsmDialogSizeExtensions {
         if (esmDialogSize == null) {
             return null;
         }
-        
+
+        // ETL's asUiDialogSize() only handles XS/SM/MD/LG/XL - returns null for UNDEFINED
+        // In ETL, assigning null to PageDefinition.dialogSize leaves the EMF default (XS)
         switch (esmDialogSize) {
             case XS:
                 return DialogSize.XS;
@@ -58,7 +60,7 @@ public class EsmDialogSizeExtensions {
             case XL:
                 return DialogSize.XL;
             default:
-                return DialogSize.MD;
+                return null;
         }
     }
 }

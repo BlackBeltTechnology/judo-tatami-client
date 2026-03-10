@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Detached;
@@ -117,6 +118,7 @@ public class OperationFormTableTableOperationCallTransformations {
             OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableNonBulkCallButton::Open::Selector");
+            // Note: ETL does NOT extend AbstractVisualElementActionDefinition, so no sourceId
 
             // Set target type from transfer object type
             // ETL: t.targetType = s.getTransferObjectType().equivalent("ClassType")
@@ -152,6 +154,7 @@ public class OperationFormTableTableOperationCallTransformations {
             OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
+            // Note: ETL does NOT extend AbstractVisualElementActionDefinition, so no sourceId
 
             // Set target type from transfer object type
             // ETL: t.targetType = s.getTransferObjectType().equivalent("ClassType")
@@ -181,6 +184,8 @@ public class OperationFormTableTableOperationCallTransformations {
             ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::TableOperation");
+            // ETL: OperationFormTableNonBulkCallActionDefinition does NOT extend AbstractVisualElementActionDefinition
+            // so sourceId is NOT set
 
             // Get operation info
             Operation op = getOperationMember(source);
@@ -240,11 +245,11 @@ public class OperationFormTableTableOperationCallTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            // Set visual properties
-            target.setName(source.getName());
-            if (source.getLabel() != null) {
-                target.setLabel(source.getLabel());
-            }
+            // ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
+                    target, source, new java.util.HashMap<>());
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
             target.setButtonStyle("text");
 
             // ETL: t.icon = s.equivalent("OperationFormTableNonBulkCallOperationButtonIcon")
@@ -337,15 +342,7 @@ public class OperationFormTableTableOperationCallTransformations {
             return opType;
         }
 
-        // Fallback: Create new OperationType inline if not found
-        opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        return null;
     }
 }

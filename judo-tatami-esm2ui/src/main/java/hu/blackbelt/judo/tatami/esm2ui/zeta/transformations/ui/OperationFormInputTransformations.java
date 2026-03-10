@@ -435,16 +435,8 @@ public class OperationFormInputTransformations {
             return opType;
         }
 
-        // Create new OperationType inline if needed
-        opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        return null;
     }
 
     /**

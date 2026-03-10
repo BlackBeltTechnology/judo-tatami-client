@@ -110,11 +110,9 @@ public class RelationFeatureTableSetSelectorTransformations {
 
             // Set dialog properties
             target.setOpenInDialog(true);
-            if (tot.getTable().getSelectorDialogSize() != null) {
-                target.setDialogSize(EsmDialogSizeExtensions.asUiDialogSize(tot.getTable().getSelectorDialogSize()));
-            } else {
-                target.setDialogSize(DialogSize.MD);
-            }
+            DialogSize dialogSize = tot.getTable().getSelectorDialogSize() != null
+                    ? EsmDialogSizeExtensions.asUiDialogSize(tot.getTable().getSelectorDialogSize()) : null;
+            target.setDialogSize(dialogSize != null ? dialogSize : DialogSize.MD);
 
             // Set container
             target.setContainer(container);
@@ -198,6 +196,7 @@ public class RelationFeatureTableSetSelectorTransformations {
         // Create SetActionDefinition inline
         SetActionDefinition actionDef = ctx.createTarget(SetActionDefinition.class);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set");
+        actionDef.setSourceId(IdExtensions.getId(source));
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureTableSetSelectorSetAction: {}", action.getName());
@@ -214,6 +213,7 @@ public class RelationFeatureTableSetSelectorTransformations {
         TransferObjectType tot = (TransferObjectType) source.getTarget();
         OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
+        actionDef.setSourceId(IdExtensions.getId(source));
         ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         actionDef.setTargetType(classType);
         action.setActionDefinition(actionDef);
@@ -250,6 +250,7 @@ public class RelationFeatureTableSetSelectorTransformations {
         // Create SelectorRangeActionDefinition inline
         SelectorRangeActionDefinition actionDef = ctx.createTarget(SelectorRangeActionDefinition.class);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Range");
+        actionDef.setSourceId(IdExtensions.getId(source));
         action.setActionDefinition(actionDef);
 
         LOG.debug("RelationFeatureTableSetSelectorTableRangeAction: {}", action.getName());

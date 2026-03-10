@@ -84,16 +84,16 @@ public class ButtonGroupTransformations {
                 addToContainer(source, target, ctx);
             }
 
-            // Set visual properties
-            target.setName(source.getName());
-            if (source.getLabel() != null) {
-                target.setLabel(source.getLabel());
-            }
+            // Set visual properties - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
+                    target, source, new java.util.HashMap<>());
+            // Set conditional properties (enabledBy, hiddenBy)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
 
             // Set icon
             Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
-
 
             // Set featured actions count
             if (source.getFeaturedActions() > 0) {
@@ -118,15 +118,31 @@ public class ButtonGroupTransformations {
 
     // ==================== Helper Methods ====================
 
+    /**
+     * Add ButtonGroup to its parent UI container.
+     * ETL: s.eContainer.uiContainer().children.add(t)
+     * uiContainer() dispatches based on source type to get the correct Flex equivalent.
+     */
     private void addToContainer(ActionGroup source, ButtonGroup target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.Container.class);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.esm.ui.VisualElement esmContainer =
+                (hu.blackbelt.judo.meta.esm.ui.VisualElement) source.eContainer();
+            // Use named lookups matching ETL's uiContainer() dispatch
+            hu.blackbelt.judo.meta.ui.VisualElement uiContainer = null;
+            if (esmContainer instanceof TransferObjectForm) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof TransferObjectView) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectTable) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.Group) {
+                uiContainer = ctx.equivalent(esmContainer, GROUP);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TabBar) {
+                uiContainer = ctx.equivalent(esmContainer, TAB_BAR);
+            }
+            if (uiContainer instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiContainer).getChildren().add(target);
             }
         }
     }

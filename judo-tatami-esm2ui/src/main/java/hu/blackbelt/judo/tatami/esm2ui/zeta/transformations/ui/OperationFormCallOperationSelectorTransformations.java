@@ -108,13 +108,10 @@ public class OperationFormCallOperationSelectorTransformations {
                         LOG.debug("Could not find TransferObjectTablePageContainer equivalent for table");
                     }
 
-                    // Handle dialog size
-                    if (table.getSelectorDialogSize() != null) {
-                        DialogSize dialogSize = EsmDialogSizeExtensions.asUiDialogSize(table.getSelectorDialogSize());
-                        target.setDialogSize(dialogSize);
-                    } else {
-                        target.setDialogSize(DialogSize.MD);
-                    }
+                    // ETL: t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD
+                    DialogSize dlgSize = table.getSelectorDialogSize() != null
+                            ? EsmDialogSizeExtensions.asUiDialogSize(table.getSelectorDialogSize()) : null;
+                    target.setDialogSize(dlgSize != null ? dlgSize : DialogSize.MD);
 
                     // Handle generateActionsHook
                     if (table.isGenerateActionsHook()) {
@@ -161,6 +158,11 @@ public class OperationFormCallOperationSelectorTransformations {
             // Create the call operation action inline to ensure it's properly registered
             Action callAction = createMappedInputSelectorCallOperationAction(source, actorType, op, targetClass, ctx);
             if (callAction != null) {
+                // ETL: when !hasOutputParameter(), targetPageDefinition = s.equivalent("...PageDefinition")
+                // Since the action is inline and the page is being created here, set the self-reference
+                if (!EsmOperationFormExtensions.hasOutputParameter(source)) {
+                    callAction.setTargetPageDefinition(target);
+                }
                 target.getActions().add(callAction);
                 LOG.info("Added callAction to PageDefinition: {}", callAction.getName());
             }
@@ -210,6 +212,119 @@ public class OperationFormCallOperationSelectorTransformations {
         };
     }
 
+    // ==================== Mapped Input Selector Call Operation Page Definition (Menu Operations) ====================
+
+    @TransformRule(
+        name = "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations",
+        description = "Transform ESM OperationForm to UI PageDefinition for mapped input selector (menu operations)"
+    )
+    @Greedy
+    @Guard(method = "hasMappedInputSelectorForMenuOperation")
+    public TransformFunction<OperationForm, PageDefinition> mappedInputSelectorCallOperationPageDefinitionForMenuOperations() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            hu.blackbelt.judo.meta.esm.ui.MenuItemOperation menuOp =
+                (hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer();
+
+            // Get operation and class info from MenuItemOperation (not from OperationForm container)
+            Operation op = menuOp.getTargetOperation();
+            TransferObjectType tot = menuOp.getTargetTransferObjectType();
+            ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
+            OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
+
+            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Relation::Table::CallSelector");
+            target.setDataElement(uiOp);
+
+            // Set container from table equivalent
+            PageContainer container = null;
+            hu.blackbelt.judo.meta.esm.ui.TransferObjectTable table = null;
+            if (op.getInput() != null && op.getInput().getTarget() instanceof TransferObjectType) {
+                TransferObjectType inputTot = (TransferObjectType) op.getInput().getTarget();
+                table = inputTot.getTable();
+                if (table != null) {
+                    try {
+                        container = ctx.equivalentDiscriminated(table, PageContainer.class,
+                            "TransferObjectTablePageContainer", null);
+                    } catch (Exception e) {
+                        LOG.debug("Could not find TransferObjectTablePageContainer for menu operation");
+                    }
+
+                    DialogSize dlgSize = table.getSelectorDialogSize() != null
+                            ? EsmDialogSizeExtensions.asUiDialogSize(table.getSelectorDialogSize()) : null;
+                    target.setDialogSize(dlgSize != null ? dlgSize : DialogSize.MD);
+
+                    if (table.isGenerateActionsHook()) {
+                        target.setGenerateActionsHook(true);
+                    }
+                }
+            }
+            if (container == null) {
+                container = createPageContainer(source, actorType, "SelectorTable", ctx);
+            }
+            target.setContainer(container);
+            target.setIsSelector(true);
+            target.setOpenInDialog(true);
+
+            // ETL: t.container.getBehaviourActionGroup().buttons.add(s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButton"))
+            try {
+                Button callButton = ctx.equivalent(source,
+                    "OperationFormMappedInputCallOperationSelectorCallOperationButton");
+                if (callButton != null) {
+                    ButtonGroup behaviourGroup = getBehaviourActionGroup(container);
+                    if (behaviourGroup != null) {
+                        behaviourGroup.getButtons().add(callButton);
+                    }
+                }
+            } catch (Exception e) {
+                LOG.debug("Could not get OperationFormMappedInputCallOperationSelectorCallOperationButton: {}", e.getMessage());
+            }
+
+            // ETL: t.actions.add(s.equivalent("OperationFormMappedInputSelectorCallOperationAction"))
+            try {
+                Action callAction = ctx.equivalent(source,
+                    "OperationFormMappedInputSelectorCallOperationAction");
+                if (callAction != null) {
+                    target.getActions().add(callAction);
+                }
+            } catch (Exception e) {
+                LOG.debug("Could not get OperationFormMappedInputSelectorCallOperationAction: {}", e.getMessage());
+            }
+
+            // ETL: t.actions.add(s.equivalent("OperationFormMappedInputSelectorBackAction"))
+            try {
+                Action backAction = ctx.equivalent(source,
+                    "OperationFormMappedInputSelectorBackAction");
+                if (backAction != null) target.getActions().add(backAction);
+            } catch (Exception e) { /* skip */ }
+
+            // ETL: t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableFilterAction"))
+            try {
+                Action filterAction = ctx.equivalent(source,
+                    "OperationFormMappedInputSelectorTableFilterAction");
+                if (filterAction != null) target.getActions().add(filterAction);
+            } catch (Exception e) { /* skip */ }
+
+            // ETL: t.actions.add(s.equivalent("OperationFormMappedInputSelectorTableRangeAction"))
+            try {
+                Action rangeAction = ctx.equivalent(source,
+                    "OperationFormMappedInputSelectorTableRangeAction");
+                if (rangeAction != null) target.getActions().add(rangeAction);
+            } catch (Exception e) { /* skip */ }
+
+            // Add to application pages
+            try {
+                Application application = ctx.equivalent(actorType, APPLICATION);
+                if (application != null) {
+                    application.getPages().add(target);
+                }
+            } catch (Exception e) { /* skip */ }
+
+            LOG.info("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations: {}", target.getName());
+            return target;
+        };
+    }
+
     // ==================== Mapped Input Selector Call Operation Action ====================
 
     @TransformRule(
@@ -218,7 +333,6 @@ public class OperationFormCallOperationSelectorTransformations {
     )
     @Lazy
     @Greedy
-    @Guard(method = "hasMappedInputSelector")
     public TransformFunction<OperationForm, Action> mappedInputSelectorCallOperationAction() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -227,9 +341,9 @@ public class OperationFormCallOperationSelectorTransformations {
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormMappedInputSelectorCallOperationAction");
 
-            // Get operation and set ownerDataElement
+            // Get operation and set ownerDataElement (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
@@ -256,15 +370,15 @@ public class OperationFormCallOperationSelectorTransformations {
             // Set target page definition based on output parameter
             try {
                 if (EsmOperationFormExtensions.hasOutputParameter(source)) {
-                    PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationOutputPageDefinition", null);
+                    // ETL: t.targetPageDefinition = s.equivalent("OperationOutputPageDefinition")
+                    PageDefinition outputPage = ctx.equivalent(source, "OperationOutputPageDefinition");
                     if (outputPage != null) {
                         target.setTargetPageDefinition(outputPage);
                     }
                 } else {
-                    // Placeholder - mapped input selector call actions should not have inputs
-                    PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationFormMappedInputSelectorCallOperationPageDefinition", null);
+                    // ETL: t.targetPageDefinition = s.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition")
+                    PageDefinition selectorPage = ctx.equivalent(source,
+                        "OperationFormMappedInputSelectorCallOperationPageDefinition");
                     if (selectorPage != null) {
                         target.setTargetPageDefinition(selectorPage);
                     }
@@ -294,9 +408,9 @@ public class OperationFormCallOperationSelectorTransformations {
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
-            // Get operation and set ownerDataElement
+            // Get operation and set ownerDataElement (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
@@ -333,8 +447,8 @@ public class OperationFormCallOperationSelectorTransformations {
         name = "OperationFormMappedInputCallOperationSelectorCallOperationActionDefinition",
         description = "Transform ESM OperationForm to UI InputSelectorCallOperationActionDefinition"
     )
+    @Lazy
     @Greedy
-    @Guard(method = "hasMappedInputSelector")
     public TransformFunction<OperationForm, InputSelectorCallOperationActionDefinition> mappedInputCallOperationSelectorCallOperationActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -342,10 +456,12 @@ public class OperationFormCallOperationSelectorTransformations {
             InputSelectorCallOperationActionDefinition target = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
+            // ETL: extends AbstractVisualElementActionDefinition which sets sourceId = s.getID()
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
-            // Get operation and set operation
+            // Get operation and set operation (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
@@ -366,7 +482,6 @@ public class OperationFormCallOperationSelectorTransformations {
     )
     @Lazy
     @Greedy
-    @Guard(method = "hasMappedInputSelector")
     public TransformFunction<OperationForm, Icon> mappedInputCallOperationSelectorCallOperationButtonIcon() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -389,7 +504,6 @@ public class OperationFormCallOperationSelectorTransformations {
     )
     @Lazy
     @Greedy
-    @Guard(method = "hasMappedInputSelector")
     public TransformFunction<OperationForm, Button> mappedInputCallOperationSelectorCallOperationButton() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -401,12 +515,15 @@ public class OperationFormCallOperationSelectorTransformations {
             target.setLabel("Submit");
             target.setButtonStyle("contained");
 
-            // Create icon inline if source has iconName
-            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.createTarget(Icon.class);
-                icon.setIconName(source.getIconName());
-                icon.setName(source.getName() + "::Icon");
-                target.setIcon(icon);
+            // ETL: t.icon = s.equivalent("OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon")
+            try {
+                Icon icon = ctx.equivalent(source,
+                    "OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
+                if (icon != null) {
+                    target.setIcon(icon);
+                }
+            } catch (Exception e) {
+                LOG.debug("Could not get button icon: {}", e.getMessage());
             }
 
             // Set action definition - use named rule lookup instead of class-based
@@ -416,9 +533,9 @@ public class OperationFormCallOperationSelectorTransformations {
             } catch (Exception e) {
                 LOG.debug("Could not find button action definition equivalent: {}", e.getMessage());
             }
-            // Get operation info for action definition and data element
+            // Get operation info for action definition and data element (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType classType = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType opType = (op != null && classType != null) ? mapOperationType(op, classType, source, ctx) : null;
 
@@ -476,9 +593,9 @@ public class OperationFormCallOperationSelectorTransformations {
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
 
-            // Get operation and set ownerDataElement/targetDataElement
+            // Get operation and set ownerDataElement/targetDataElement (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
@@ -529,9 +646,9 @@ public class OperationFormCallOperationSelectorTransformations {
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
 
-            // Get operation and set ownerDataElement/targetDataElement
+            // Get operation and set ownerDataElement/targetDataElement (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
 
             if (op != null && targetClass != null) {
@@ -651,16 +768,73 @@ public class OperationFormCallOperationSelectorTransformations {
         return true;
     }
 
+    /**
+     * Guard for menu operation mapped input selector.
+     * ETL guard from navigation.etl OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations:
+     *   s.eContainer.isKindOf(MenuItemOperation)
+     *   and s.eContainer.targetTransferObjectType.isDefined()
+     *   and s.eContainer.targetTransferObjectType.isGenerated()
+     *   and s.hasValidParameterPages()
+     *   and s.eContainer.targetOperation.input.isDefined()
+     *   and s.hasInputAndOutputTransferObjectGenerated()
+     *   and s.eContainer.targetOperation.input.target.isTableDefined()
+     *   and s.eContainer.targetOperation.input.target.isMapped()
+     */
+    public boolean hasMappedInputSelectorForMenuOperation(org.eclipse.emf.ecore.EObject eObject,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof OperationForm)) return false;
+        OperationForm source = (OperationForm) eObject;
+        if (!(source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation)) return false;
+
+        hu.blackbelt.judo.meta.esm.ui.MenuItemOperation menuOp =
+            (hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer();
+        ActorType actorType = ctx.getAttribute("actorType");
+
+        TransferObjectType targetTot = menuOp.getTargetTransferObjectType();
+        if (targetTot == null) return false;
+        if (!EsmClassExtensions.isGenerated(targetTot, actorType)) return false;
+        if (!EsmOperationFormExtensions.hasValidParameterPages(source)) return false;
+
+        Operation targetOp = menuOp.getTargetOperation();
+        if (targetOp == null || targetOp.getInput() == null) return false;
+        if (!EsmOperationFormExtensions.hasInputAndOutputTransferObjectGenerated(source, actorType)) return false;
+
+        if (!(targetOp.getInput().getTarget() instanceof TransferObjectType)) return false;
+        TransferObjectType inputTot = (TransferObjectType) targetOp.getInput().getTarget();
+        if (!EsmClassExtensions.isTableDefined(inputTot)) return false;
+        if (!inputTot.isMapped()) return false;
+
+        return true;
+    }
+
     // ==================== Helper Methods ====================
 
     /**
      * Get the operation member from operation reference.
+     * For menu operations, falls back to MenuItemOperation.targetOperation.
      */
     private Operation getOperationMember(OperationForm source) {
         if (source.getOperationReference() != null) {
             return source.getOperationReference().getMember();
         }
+        // Fallback for menu operations
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+            return ((hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer()).getTargetOperation();
+        }
         return null;
+    }
+
+    /**
+     * Get the TransferObjectType for an OperationForm.
+     * For regular operations, walks up the containment hierarchy.
+     * For menu operations, uses MenuItemOperation.targetTransferObjectType.
+     */
+    private TransferObjectType getTransferObjectTypeForOperationForm(OperationForm source) {
+        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+        if (tot == null && source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+            tot = ((hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer()).getTargetTransferObjectType();
+        }
+        return tot;
     }
 
     /**
@@ -689,17 +863,18 @@ public class OperationFormCallOperationSelectorTransformations {
             }
         }
 
-        // Check if this is an inherited operation (op's container differs from the TransferObjectType that maps to ownerClass)
+        // Check if this is an inherited operation (op's container is a superclass of the ownerClass's source type)
         boolean isInherited = false;
-        if (ownerClass != null && op.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.Class) {
-            hu.blackbelt.judo.meta.esm.structure.Class opContainer = (hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer();
-            ClassType opContainerClassType = null;
-            try {
-                opContainerClassType = ctx.equivalent(opContainer, CLASS_TYPE);
-            } catch (Exception e) {
-                // Ignore
+        if (ownerClass != null && op.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType opContainer =
+                (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) op.eContainer();
+            // Get the source TransferObjectType for ownerClass
+            hu.blackbelt.judo.meta.esm.structure.TransferObjectType ownerTot =
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions.getTransferObjectType(source);
+            if (ownerTot != null && !opContainer.equals(ownerTot)) {
+                // Only treat as inherited if opContainer is actually a superclass of ownerTot
+                isInherited = ownerTot.getAllSuperClasses().contains(opContainer);
             }
-            isInherited = opContainerClassType != null && !opContainerClassType.equals(ownerClass);
         }
 
         if (isInherited && ownerClass != null) {
@@ -728,6 +903,37 @@ public class OperationFormCallOperationSelectorTransformations {
                 cloned.setOriginalOperationType(original);
             }
 
+            // Create SEPARATE OperationParameterType instances for this ClassType context
+            // This avoids EMF containment issues where setting input/output on a clone
+            // MOVES the child from the original, leaving the original with null.
+            String discriminator = IdExtensions.getId(ownerClass);
+            if (op.getInput() != null) {
+                try {
+                    hu.blackbelt.judo.meta.ui.data.OperationParameterType inputType =
+                        ctx.equivalentDiscriminated(op.getInput(),
+                            hu.blackbelt.judo.meta.ui.data.OperationParameterType.class,
+                            OPERATION_INPUT_PARAMETER_TYPE, discriminator);
+                    if (inputType != null) {
+                        cloned.setInput(inputType);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not set input for cloned {}: {}", op.getName(), e.getMessage());
+                }
+            }
+            if (op.getOutput() != null) {
+                try {
+                    hu.blackbelt.judo.meta.ui.data.OperationParameterType outputType =
+                        ctx.equivalentDiscriminated(op.getOutput(),
+                            hu.blackbelt.judo.meta.ui.data.OperationParameterType.class,
+                            OPERATION_OUTPUT_PARAMETER_TYPE, discriminator);
+                    if (outputType != null) {
+                        cloned.setOutput(outputType);
+                    }
+                } catch (Exception e) {
+                    LOG.debug("Could not set output for cloned {}: {}", op.getName(), e.getMessage());
+                }
+            }
+
             // Add to ownerClass
             ownerClass.getOperations().add(cloned);
             return cloned;
@@ -743,16 +949,8 @@ public class OperationFormCallOperationSelectorTransformations {
             LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
         }
 
-        // Create new OperationType inline if needed
-        OperationType opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        return null;
     }
 
     /**

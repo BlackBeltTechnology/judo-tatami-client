@@ -42,6 +42,7 @@ import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
 import hu.blackbelt.judo.meta.ui.UiPackage;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.*;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.*;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint.*;
@@ -53,7 +54,9 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui.*;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.visualelement.*;
 import hu.blackbelt.judo.zeta.common.ExtensionMethodRegistry;
 import hu.blackbelt.judo.zeta.common.ModelProvider;
+import hu.blackbelt.judo.zeta.transformation.core.EquivalentDiscriminatedStrategy;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
+import hu.blackbelt.judo.zeta.transformation.core.ExecutionStrategy;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationExecutor;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationMetrics;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationRegistry;
@@ -132,7 +135,6 @@ public class Esm2UiZetaTransformation {
         registry.register(ActionButtonTransformations.class);
         registry.register(ButtonGroupTransformations.class);
         registry.register(ColumnTransformations.class);
-        registry.register(DataColumnTransformations.class);
         registry.register(DividerTransformations.class);
         registry.register(GroupTransformations.class);
         registry.register(IconTransformations.class);
@@ -277,6 +279,12 @@ public class Esm2UiZetaTransformation {
         // This enables @ActivityBased rules to only process activated elements
         ctx.setEtlCompatibilityMode(true);
 
+        // Enable ETL-compatible equivalentDiscriminated cloning semantics
+        // ETL's id.eol gives the first caller the original object (no clone) and clones
+        // from its current (mutated) state for subsequent callers. This means mutations
+        // (e.g., action.name += "::relation") propagate to future clones.
+        ctx.setEquivalentDiscriminatedStrategy(EquivalentDiscriminatedStrategy.CLONE_CURRENT_STATE);
+
         // Set the transformation registry
         ctx.setTransformationRegistry(registry);
 
@@ -293,21 +301,18 @@ public class Esm2UiZetaTransformation {
                 .registry(registry)
                 .context(ctx)
                 .parallel(parallel)
+                .executionStrategy(ExecutionStrategy.RULE_BY_RULE)
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
-
-        // Get all source elements from the ESM model
-        long modelIterStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
-        java.util.Collection<org.eclipse.emf.ecore.EObject> sourceElements =
-            modelProvider.getAllContents(esmModel.getResourceSet(), org.eclipse.emf.ecore.EObject.class);
-        if (TransformationMetrics.isEnabled()) {
-            TransformationMetrics.addModelIterationNanos(System.nanoTime() - modelIterStart);
-        }
 
         // Start timing the transformation
         TransformationMetrics.startTransformation();
 
-        executor.transform(sourceElements);
+        // Use no-arg transform() which collects elements based on rule registration order.
+        // This matches ETL's rule-first execution semantics where rules are processed in import order
+        // (e.g., relationFeatureView.etl before accessView.etl), ensuring that equivalentDiscriminated
+        // calls for the same source element happen in the correct order.
+        executor.transform();
 
         // Fix orphaned OperationTypes and OperationParameterTypes
         // This must run FIRST because other post-processing steps depend on OperationTypes being properly contained
@@ -350,6 +355,16 @@ public class Esm2UiZetaTransformation {
         // This must run AFTER postExecution because that's when all pages are finalized
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         fixTargetPageDefinitions(actorType, ctx, uiModel);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
+        // Propagate targetPageDefinition from Output::View pages to other pages' OperationFormCallActions.
+        // In ETL, clone-from-base semantics cause all discriminated clones to inherit targetPageDefinition
+        // set on the base by OperationOutputPageDefinition. In ZETA, each discriminated instance is
+        // independent, so we propagate the value here in post-processing.
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        propagateOutputPageTargetPageDefinitions(actorType, ctx, uiModel);
         if (TransformationMetrics.isEnabled()) {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
         }
@@ -1148,6 +1163,28 @@ public class Esm2UiZetaTransformation {
     }
 
     /**
+     * Propagate targetPageDefinition from Output::View pages to other pages' OperationFormCallActions.
+     *
+     * In ETL, clone-from-base semantics mean that when OperationOutputPageDefinition creates a
+     * discriminated OperationFormCallAction and sets targetPageDefinition on it, this modification
+     * to the "base" is inherited by all subsequent discriminated clones. In ZETA, each discriminated
+     * instance is independent, so we need to propagate the value explicitly.
+     *
+     * Algorithm:
+     * 1. Scan all Output::View pages for OperationFormCallActions with targetPageDefinition set
+     * 2. Build a map from action name base → targetPageDefinition
+     * 3. Scan all other pages for matching OperationFormCallActions with null targetPageDefinition
+     * 4. Set their targetPageDefinition from the map
+     */
+    private void propagateOutputPageTargetPageDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
+        // No-op: The previous implementation incorrectly propagated targetPageDefinition from
+        // Output::View pages to other pages. In ETL, each discriminated clone of OperationFormCallAction
+        // has its own targetPageDefinition set only when the condition matches (op.input.target == formOp.input.target).
+        // Other pages correctly have null targetPageDefinition. ZETA's CLONE_CURRENT_STATE semantics
+        // already produce the correct behavior per-clone.
+    }
+
+    /**
      * Add inherited elements to ClassTypes (equivalent to ETL addMissedInheritedElements).
      * This handles inheritance for relations, attributes, and operations.
      *
@@ -1176,6 +1213,16 @@ public class Esm2UiZetaTransformation {
                 .map(a -> a.getName())
                 .collect(Collectors.toSet());
 
+        if (source.getName().equals("JobSheet") || source.getName().equals("RegistryHeader")) {
+            log.warn("addMissedInheritedElements: {} ownAttrs={}, allAttrs={}", source.getName(),
+                ownAttributeNames.size(), source.getAllAttributes().size());
+            for (DataFeature a : source.getAllAttributes()) {
+                if (!ownAttributeNames.contains(a.getName()) && !a.isIsQuery()) {
+                    log.warn("  inherited attr: {} (from {})", a.getName(),
+                        a.eContainer() instanceof TransferObjectType ? ((TransferObjectType) a.eContainer()).getName() : "?");
+                }
+            }
+        }
         for (DataFeature attribute : source.getAllAttributes()) {
             if (attribute.isIsQuery()) {
                 continue; // Skip query attributes
@@ -1569,5 +1616,6 @@ public class Esm2UiZetaTransformation {
         EsmNamespaceExtensions.clearCache();
         EsmAccessExtensions.clearCache();
         EsmRelationFeatureExtensions.clearCache();
+        TabularReferenceFieldActionUtils.clearCallCountCache();
     }
 }

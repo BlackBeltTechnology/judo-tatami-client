@@ -31,9 +31,12 @@ import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.RefreshActionDefinition;
 import hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmAccessExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
@@ -182,6 +185,8 @@ public class AccessTableTransformations {
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/AccessTablePageDefinition";
             if (targetType != null && targetType.getTable() != null) {
                 String tableDiscriminatorId = actorType.getName() + "/(esm/" + IdExtensions.getId(targetType.getTable()) + ")/TransferObjectTable";
+                // ETL: s.target.equivalent("ClassType")
+                ClassType classType = ctx.equivalent(targetType, CLASS_TYPE);
 
                 // ETL: for (tableOperation in s.target.table.rowOperations) ...
                 for (hu.blackbelt.judo.meta.esm.ui.TableOperation rowOperation : targetType.getTable().getRowOperations()) {
@@ -189,12 +194,15 @@ public class AccessTableTransformations {
                     if (operationForm == null) continue;
 
                     // ETL: var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableRowCallAction", id)
+                    // TabularReferenceFieldActionUtils.registerTablePageInvocation(operationForm,"OperationFormTableRowCallAction");
                     Action operationCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
                             "OperationFormTableRowCallAction", id);
                     if (operationCallAction != null) {
                         // ETL: operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId)
                         hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = getActionDefinitionForTableRow(operationForm, tableDiscriminatorId, ctx);
                         operationCallAction.setActionDefinition(actionDef);
+                        // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm)
+                        setOperationTargetDataElement(operationCallAction, operationForm, classType, ctx);
                         // ETL: operationCallAction.ownerDataElement = s.equivalent("Access")
                         operationCallAction.setOwnerDataElement(dataElement);
                         target.getActions().add(operationCallAction);
@@ -208,21 +216,26 @@ public class AccessTableTransformations {
 
                     if (tableOperation.isIsBulk()) {
                         // ETL: var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableBulkCallAction", id)
+                        // TabularReferenceFieldActionUtils.registerTablePageInvocation(operationForm,"OperationFormTableBulkCallAction");
                         Action operationCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
                                 "OperationFormTableBulkCallAction", id);
                         if (operationCallAction != null) {
-                            // Note: Bulk actions have a different ActionDefinition pattern - not implementing here
+                            // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(...)
+                            setOperationTargetDataElement(operationCallAction, operationForm, classType, ctx);
                             operationCallAction.setOwnerDataElement(dataElement);
                             target.getActions().add(operationCallAction);
                         }
                     } else {
                         // ETL: var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", id)
+                        // TabularReferenceFieldActionUtils.registerTablePageInvocation(operationForm,"OperationFormTableTableCallAction");
                         Action operationCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
                                 "OperationFormTableTableCallAction", id);
                         if (operationCallAction != null) {
                             // ETL: operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId)
                             hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = getActionDefinitionForTableNonBulk(operationForm, tableDiscriminatorId, ctx);
                             operationCallAction.setActionDefinition(actionDef);
+                            // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(...)
+                            setOperationTargetDataElement(operationCallAction, operationForm, classType, ctx);
                             operationCallAction.setOwnerDataElement(dataElement);
                             target.getActions().add(operationCallAction);
                         }
@@ -336,7 +349,7 @@ public class AccessTableTransformations {
             // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableCreateOpenActionDefinition")
             TransferObjectType targetType = (TransferObjectType) source.getTarget();
             if (targetType != null && targetType.getTable() != null) {
-                CreateActionDefinition actionDef = ctx.equivalent(targetType.getTable(), TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
+                hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(targetType.getTable(), TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
                 action.setActionDefinition(actionDef);
             }
 
@@ -546,14 +559,115 @@ public class AccessTableTransformations {
                     "OperationFormTableRowMappedInputCallSelectorOpenPageActionDefinition", discriminator);
             } else {
                 // ETL: ret = self.equivalentDiscriminated("OperationFormTableRowOpenPageUnmappedInputActionDefinition", discriminatorId)
-                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition ret = ctx.equivalentDiscriminated(source,
+                    hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
                     "OperationFormTableRowOpenPageUnmappedInputActionDefinition", discriminator);
+                // ETL: ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
+                if (ret != null) {
+                    String referrerDiscriminator = getReferrerDiscriminator(source, ctx);
+                    hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition formFor = ctx.equivalentDiscriminated(source,
+                        hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class, "OperationFormCallActionDefinition", referrerDiscriminator);
+                    if (formFor != null) {
+                        ret.setFormFor(formFor);
+                    }
+                }
+                return ret;
             }
         } else {
             // ETL: ret = self.equivalentDiscriminated("OperationFormTableRowCallActionDefinition", discriminatorId)
             return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
                 "OperationFormTableRowCallActionDefinition", discriminator);
         }
+    }
+
+    /**
+     * Set targetDataElement on an operation call action.
+     * ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(classType, operationForm)
+     */
+    private void setOperationTargetDataElement(Action action, hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
+            ClassType classType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (operationForm.getOperationReference() != null && operationForm.getOperationReference().getMember() != null) {
+            hu.blackbelt.judo.meta.esm.operation.Operation op = operationForm.getOperationReference().getMember();
+            OperationType opType = mapOperationType(op, classType, operationForm, ctx);
+            action.setTargetDataElement(opType);
+        }
+    }
+
+    /**
+     * Map operation to OperationType.
+     * Mirrors mapOperationType from operation.eol.
+     */
+    private OperationType mapOperationType(hu.blackbelt.judo.meta.esm.operation.Operation op, ClassType classType,
+            hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (op == null) {
+            return null;
+        }
+
+        // ETL: var originalClassType = self.eContainer.equivalent("ClassType")
+        hu.blackbelt.judo.meta.esm.structure.Class originalContainer =
+                (op.eContainer() instanceof hu.blackbelt.judo.meta.esm.structure.Class)
+                    ? (hu.blackbelt.judo.meta.esm.structure.Class) op.eContainer() : null;
+        ClassType originalClassType = originalContainer != null ? ctx.equivalent(originalContainer, CLASS_TYPE) : null;
+
+        ClassType effectiveTarget = classType;
+
+        // ETL: if form is a TableOperation row/bulk inside TabularReferenceField, reassign effectiveTarget
+        if (operationForm != null
+                && operationForm.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.TableOperation) {
+            hu.blackbelt.judo.meta.esm.ui.TableOperation tableOp =
+                    (hu.blackbelt.judo.meta.esm.ui.TableOperation) operationForm.eContainer();
+            boolean isRowOp = tableOp.eContainingFeature() != null
+                    && "rowOperations".equals(tableOp.eContainingFeature().getName());
+            if ((isRowOp || tableOp.isIsBulk())
+                    && tableOp.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.TabularReferenceField) {
+                hu.blackbelt.judo.meta.esm.ui.TabularReferenceField trf =
+                        (hu.blackbelt.judo.meta.esm.ui.TabularReferenceField) tableOp.eContainer();
+                if (trf.getRelationFeature() != null && trf.getRelationFeature().getMember() != null) {
+                    var relation = trf.getRelationFeature().getMember();
+                    if (relation.getTarget() != null) {
+                        ClassType relTargetClassType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
+                        if (relTargetClassType != null) {
+                            effectiveTarget = relTargetClassType;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Look up in effectiveTarget or originalClassType
+        if (effectiveTarget == null || effectiveTarget == originalClassType) {
+            OperationType existing = null;
+            if (originalClassType != null && originalClassType.getOperations() != null) {
+                existing = originalClassType.getOperations().stream()
+                        .filter(ot -> ot.getName().equals(op.getName()))
+                        .findFirst().orElse(null);
+            }
+            if (existing == null) {
+                try {
+                    existing = ctx.equivalent(op, OPERATION_TYPE);
+                } catch (Exception e) {
+                    LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+                }
+            }
+            return existing;
+        }
+
+        // Different class type - look up in effectiveTarget first
+        OperationType existing = effectiveTarget.getOperations() != null
+                ? effectiveTarget.getOperations().stream()
+                    .filter(ot -> ot.getName().equals(op.getName()))
+                    .findFirst().orElse(null)
+                : null;
+        if (existing != null) {
+            return existing;
+        }
+        try {
+            return ctx.equivalent(op, OPERATION_TYPE);
+        } catch (Exception e) {
+            LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
+        }
+        return null;
     }
 
     /**
@@ -570,13 +684,47 @@ public class AccessTableTransformations {
                     "OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition", discriminator);
             } else {
                 // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition", discriminatorId)
-                return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition ret = ctx.equivalentDiscriminated(source,
+                    hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
                     "OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition", discriminator);
+                // ETL: ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator());
+                if (ret != null) {
+                    String referrerDiscriminator = getReferrerDiscriminator(source, ctx);
+                    hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition formFor = ctx.equivalentDiscriminated(source,
+                        hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition.class, "OperationFormCallActionDefinition", referrerDiscriminator);
+                    if (formFor != null) {
+                        ret.setFormFor(formFor);
+                    }
+                }
+                return ret;
             }
         } else {
             // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
             return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
                 "OperationFormTableNonBulkCallActionDefinition", discriminator);
         }
+    }
+
+    /**
+     * Get the referrer discriminator for an operation form.
+     * ETL: actorType.name + "/(esm/" + self.getOperationReference().getMember().input.target.form.getId() + ")/TransferObjectForm"
+     */
+    private String getReferrerDiscriminator(hu.blackbelt.judo.meta.esm.ui.OperationForm source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        String actorName = actorType != null ? actorType.getName() : "";
+        try {
+            hu.blackbelt.judo.meta.esm.operation.Operation op = source.getOperationReference().getMember();
+            if (op != null && op.getInput() != null && op.getInput().getTarget() != null) {
+                hu.blackbelt.judo.meta.esm.structure.TransferObjectType inputTarget =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) op.getInput().getTarget();
+                if (inputTarget.getForm() != null) {
+                    return actorName + "/(esm/" + IdExtensions.getId(inputTarget.getForm()) + ")/TransferObjectForm";
+                }
+            }
+        } catch (Exception e) {
+            LOG.debug("getReferrerDiscriminator failed: {}", e.getMessage());
+        }
+        return null;
     }
 }

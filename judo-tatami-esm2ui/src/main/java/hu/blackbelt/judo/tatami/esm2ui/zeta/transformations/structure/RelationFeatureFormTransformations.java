@@ -103,11 +103,14 @@ public class RelationFeatureFormTransformations {
         if (!EsmReferenceTypedElementExtensions.isCreateSupported(source, esmUtils)) {
             return false;
         }
-        if (source.eContainer() instanceof TransferObjectType) {
-            TransferObjectType container = (TransferObjectType) source.eContainer();
-            if (!EsmClassExtensions.isGenerated(container, actorType)) {
-                return false;
-            }
+        // ETL: s.eContainer.isGenerated() — in ETL, calling isGenerated() on a non-TransferObjectType
+        // returns undefined (falsy), so the guard fails. ZETA must match this behavior.
+        if (!(source.eContainer() instanceof TransferObjectType)) {
+            return false;
+        }
+        TransferObjectType container = (TransferObjectType) source.eContainer();
+        if (!EsmClassExtensions.isGenerated(container, actorType)) {
+            return false;
         }
         return true;
     }

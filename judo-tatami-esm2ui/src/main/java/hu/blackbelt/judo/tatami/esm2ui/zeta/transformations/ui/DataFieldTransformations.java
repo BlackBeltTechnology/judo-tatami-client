@@ -53,6 +53,7 @@ import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Extends;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -430,12 +431,13 @@ public class DataFieldTransformations {
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
-            
-            // Note: DataField.getFormatValue() doesn't exist in current API
-            // if (source.getFormatValue() != null) {
-            //     target.setFormatValue(source.getFormatValue());
-            // }
-            
+
+            // Set attributeType
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
             LOG.debug("MeasuredTypeInput: {}", target.getName());
             return target;
         };
@@ -465,8 +467,10 @@ public class DataFieldTransformations {
                 target.setAttributeType(attrType);
             }
 
-            // Set onBlur
-            target.setOnBlur(source.isOnBlur());
+            // Set onBlur - ETL only sets when true (leaves unset/null otherwise)
+            if (source.isOnBlur()) {
+                target.setOnBlur(true);
+            }
 
             // Set typeahead
             target.setIsTypeAheadField(source.isIsTypeAheadField());
@@ -795,8 +799,9 @@ public class DataFieldTransformations {
         }
         DataField source = (DataField) eObject;
         ActorType actorType = ctx.getAttribute("actorType");
-        return isGenerated(source, actorType) && !isQuery(source) && 
-            getDataType(source) instanceof NumericType;
+        return isGenerated(source, actorType) && !isQuery(source) &&
+            getDataType(source) instanceof NumericType &&
+            !(getDataType(source) instanceof MeasuredType);
     }
 
     public boolean isMeasuredTypeInput(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -906,11 +911,20 @@ public class DataFieldTransformations {
         if (source.isCustomImplementation()) {
             target.setCustomImplementation(true);
         }
+        // Set isInCard - ETL: t.isInCard = s.isInCard()
+        target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+        // Set onBlur - ETL: if (component.isOnBlur) { self.onBlur = true }
+        if (source.isOnBlur()) {
+            target.setOnBlur(true);
+        }
     }
 
     private void setVisualPropertiesWithIcon(VisualElement target, DataField source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         setVisualProperties(target, source);
+        // Set conditional visibility properties (enabledBy, hiddenBy) - ETL: setVisualProperties lines 40-46
+        hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                target, source, ctx);
         // Get icon - ETL: s.equivalent("VisualElementIcon")
         Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
         target.setIcon(icon);
@@ -926,49 +940,19 @@ public class DataFieldTransformations {
         });
     }
 
+    /**
+     * Add DataField to its parent UI container.
+     * ETL: s.eContainer.uiContainer().children.add(t)
+     */
     private void addToContainer(DataField source, VisualElement target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         org.eclipse.emf.ecore.EObject parent = source.eContainer();
-
-        // For TransferObjectView, add to the Flex child of PageContainer
-        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView) {
-            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
-            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
-                    flex.getChildren().add(target);
-                    return;
-                }
-            }
-        } else if (parent instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
-            // Use named equivalent to get the PageContainer created by TransferObjectFormPageContainer rule
-            hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(parent, TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                    hu.blackbelt.judo.meta.ui.Flex flex = (hu.blackbelt.judo.meta.ui.Flex) firstChild;
-                    flex.getChildren().add(target);
-                    return;
-                }
-            }
-        }
-
-        // For other containers, add directly
-        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
-            // Try to get Container equivalent - may return non-Container types like Frame
-            try {
-                hu.blackbelt.judo.meta.ui.Container uiContainer =
-                    ctx.equivalent(esmContainer, hu.blackbelt.judo.meta.ui.Container.class);
-                if (uiContainer != null) {
-                    uiContainer.getChildren().add(target);
-                }
-            } catch (ClassCastException e) {
-                // Parent is not a Container (e.g., Frame) - skip adding
-                LOG.debug("Parent of DataField is not a UI Container: {}", e.getMessage());
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.ui.VisualElement uiContainer =
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.getUiContainer(
+                    (hu.blackbelt.judo.meta.esm.ui.VisualElement) parent, ctx);
+            if (uiContainer instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiContainer).getChildren().add(target);
             }
         }
     }
@@ -1053,18 +1037,15 @@ public class DataFieldTransformations {
             return null;
         }
 
-        // Get the ClassType for the TransferObjectType
+        // ETL: s.dataFeature.getMember().mapAttributeType(s.getTransferObjectType().equivalent("ClassType"))
+        // Use full mapAttributeType with clone logic for cross-ClassType members
+        hu.blackbelt.judo.meta.esm.structure.DataMember dataMember = member.getMember();
         Class transferObjectType = getTransferObjectType(source);
-        if (transferObjectType != null) {
+        if (dataMember != null && transferObjectType != null) {
             ClassType classType = ctx.equivalent(transferObjectType, CLASS_TYPE);
             if (classType != null) {
-                // Look for the attribute by name in the ClassType
-                String attrName = member.getName();
-                for (AttributeType attr : classType.getAttributes()) {
-                    if (attrName != null && attrName.equals(attr.getName())) {
-                        return attr;
-                    }
-                }
+                return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                        .mapAttributeType(dataMember, classType, ctx);
             }
         }
 
@@ -1079,9 +1060,11 @@ public class DataFieldTransformations {
 
     private Placement convertPlacement(hu.blackbelt.judo.meta.esm.ui.Placement placement) {
         if (placement == null) {
-            return Placement.END;
+            return Placement.DEFAULT;
         }
         switch (placement) {
+            case DEFAULT:
+                return Placement.DEFAULT;
             case START:
                 return Placement.START;
             case END:
@@ -1091,7 +1074,7 @@ public class DataFieldTransformations {
             case BOTTOM:
                 return Placement.BOTTOM;
             default:
-                return Placement.END;
+                return Placement.DEFAULT;
         }
     }
 

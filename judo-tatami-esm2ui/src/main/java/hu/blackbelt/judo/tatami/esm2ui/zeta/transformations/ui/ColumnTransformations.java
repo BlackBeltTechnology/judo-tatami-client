@@ -149,6 +149,12 @@ public class ColumnTransformations {
      * Map an ESM DataColumn's dataFeature.member to a UI AttributeType.
      *
      * ETL equivalent: s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"))
+     *
+     * The ETL mapAttributeType logic:
+     * 1. Gets originalClassType = dataFeature.eContainer.equivalent("ClassType")
+     * 2. If targetClassType == originalClassType: look up attribute by name, fallback to equivalent("AttributeType")
+     * 3. If targetClassType != originalClassType: look up in targetClassType by name,
+     *    if not found: clone via equivalentDiscriminated("CloneAttributeType", discriminator, targetClassType.getId())
      */
     private AttributeType mapAttributeType(DataColumn source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         DataFeatureReference dataFeatureRef = source.getDataFeature();
@@ -158,42 +164,78 @@ public class ColumnTransformations {
 
         DataFeature member = dataFeatureRef.getMember();
         if (member == null) {
-            // Fallback: try to get the feature itself if member is not set
             return null;
         }
 
-        // Get the ClassType for the container (TransferObjectType)
-        // ETL: s.eContainer.eContainer.equivalent("ClassType")
-        // DataColumn -> Tabular -> TransferObjectTable/TabularReferenceField -> TransferObjectType
+        // Get targetClassType: s.eContainer.eContainer.equivalent("ClassType")
+        // DataColumn -> Tabular/TabularReferenceField -> TransferObjectType
+        ClassType targetClassType = null;
         EObject container = source.eContainer();
         if (container != null) {
             EObject grandparent = container.eContainer();
             if (grandparent instanceof TransferObjectType) {
-                TransferObjectType tot = (TransferObjectType) grandparent;
-                ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
-                if (classType != null) {
-                    // Look for existing attribute by name in the ClassType
-                    String attrName = member.getName();
-                    for (AttributeType attr : classType.getAttributes()) {
-                        if (attrName.equals(attr.getName())) {
-                            return attr;
-                        }
-                    }
-                    // If not found by name, try to get via equivalence
-                    try {
-                        return ctx.equivalent(member, ATTRIBUTE_TYPE);
-                    } catch (Exception e) {
-                        LOG.debug("Could not find AttributeType for member: {}", member.getName());
-                    }
-                }
+                targetClassType = ctx.equivalent((TransferObjectType) grandparent, CLASS_TYPE);
             }
         }
 
-        // Fallback: try direct equivalence
-        try {
-            return ctx.equivalent(member, ATTRIBUTE_TYPE);
-        } catch (Exception e) {
-            LOG.debug("Could not map attributeType for column: {}", source.getName());
+        // Get originalClassType: member.eContainer.equivalent("ClassType")
+        ClassType originalClassType = null;
+        if (member.eContainer() instanceof TransferObjectType) {
+            originalClassType = ctx.equivalent((TransferObjectType) member.eContainer(), CLASS_TYPE);
+        }
+
+        if (targetClassType == null || originalClassType == null || originalClassType == targetClassType) {
+            // Same class or undefined: look up attribute by name in originalClassType
+            ClassType lookupClass = originalClassType != null ? originalClassType : targetClassType;
+            if (lookupClass != null) {
+                String attrName = member.getName();
+                for (AttributeType attr : lookupClass.getAttributes()) {
+                    if (attrName.equals(attr.getName())) {
+                        return attr;
+                    }
+                }
+            }
+            // Fallback to direct equivalent
+            try {
+                return ctx.equivalent(member, ATTRIBUTE_TYPE);
+            } catch (Exception e) {
+                LOG.debug("Could not find AttributeType for member: {}", member.getName());
+            }
+        } else {
+            // Different class: look up in targetClassType first
+            String attrName = member.getName();
+            if (attrName != null && (attrName.contains("documentGenerationIsHidden") || attrName.contains("completionCertificateIsDefinedOnOffer"))) {
+                LOG.warn("ColumnTransformations CLONE path: member={}, originalClassType={}, targetClassType={}",
+                    attrName, originalClassType.getName(), targetClassType.getName());
+            }
+            for (AttributeType attr : targetClassType.getAttributes()) {
+                if (attrName.equals(attr.getName())) {
+                    return attr;
+                }
+            }
+            // Not found — clone via equivalentDiscriminated
+            // ETL: self.equivalentDiscriminated("CloneAttributeType", actorType.name + "/(esm/" + self.getId() + ")/AttributeType", targetClassType.getId())
+            String targetClassId = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions.getId(targetClassType);
+            try {
+                AttributeType cloned = ctx.equivalentDiscriminated(member, AttributeType.class, CLONE_ATTRIBUTE_TYPE, targetClassId);
+                if (cloned != null) {
+                    // Set originalAttributeType reference
+                    AttributeType origAttr = null;
+                    for (AttributeType attr : originalClassType.getAttributes()) {
+                        if (attrName.equals(attr.getName())) {
+                            origAttr = attr;
+                            break;
+                        }
+                    }
+                    if (origAttr != null) {
+                        cloned.setOriginalAttributeType(origAttr);
+                    }
+                    targetClassType.getAttributes().add(cloned);
+                    return cloned;
+                }
+            } catch (Exception e) {
+                LOG.debug("Could not clone AttributeType for member: {} in {}", member.getName(), targetClassType.getName());
+            }
         }
 
         return null;

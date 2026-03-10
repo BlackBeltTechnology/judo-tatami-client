@@ -81,8 +81,11 @@ public class ActorTypeTransformations {
 
             LOG.debug("Application: {}", source.getName());
 
-            // Set version from model
-            // target.setVersion(getModelVersion(source));
+            // Set version from model - ETL: t.version = esmUtils.getModel(s).version
+            hu.blackbelt.judo.meta.esm.namespace.Model esmModel = getModel(source);
+            if (esmModel != null && esmModel.getVersion() != null) {
+                target.setVersion(esmModel.getVersion());
+            }
 
             target.setName(fqName(source));
             target.setModelName(getModelName(source));
@@ -359,7 +362,7 @@ public class ActorTypeTransformations {
                 application.getPageContainers().add(target);
             }
 
-            ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
+            ClassType actorClassType = ctx.equivalent(source, ACTOR);
             target.setDataElement(actorClassType);
 
             LOG.debug("EmptyDashboardPageContainer: {}", target.getName());

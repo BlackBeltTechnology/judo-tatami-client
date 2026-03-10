@@ -30,6 +30,8 @@ import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.ActionDefinition;
 import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition;
+import hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.CancelActionDefinition;
 import hu.blackbelt.judo.meta.ui.DeleteActionDefinition;
@@ -103,11 +105,14 @@ public class RelationFeatureViewTransformations {
         if (!EsmClassExtensions.isViewDefined(target)) {
             return false;
         }
-        if (source.eContainer() instanceof TransferObjectType) {
-            TransferObjectType container = (TransferObjectType) source.eContainer();
-            if (!EsmClassExtensions.isGenerated(container, actorType)) {
-                return false;
-            }
+        // ETL: s.eContainer.isGenerated() — in ETL, calling isGenerated() on a non-TransferObjectType
+        // returns undefined (falsy), so the guard fails. ZETA must match this behavior.
+        if (!(source.eContainer() instanceof TransferObjectType)) {
+            return false;
+        }
+        TransferObjectType container = (TransferObjectType) source.eContainer();
+        if (!EsmClassExtensions.isGenerated(container, actorType)) {
+            return false;
         }
         return true;
     }
@@ -220,11 +225,9 @@ public class RelationFeatureViewTransformations {
             }
 
             // Add tabular reference field actions
-            // FIXED: Look in source's view (where TabularReferenceFields are defined), not target's view
-            // ETL had bug: used targetView, but TabularReferenceFields are in source's view
-            TransferObjectType sourceTot = (TransferObjectType) source.eContainer();
-            if (sourceTot.getView() != null) {
-                for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(sourceTot.getView())) {
+            // ETL: for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable()))
+            if (tot.getView() != null) {
+                for (TabularReferenceField tabularReferenceField : EsmContainerExtensions.getAllTabularReferenceFields(tot.getView())) {
                     if (EsmTabularReferenceFieldExtensions.isAvailable(tabularReferenceField)) {
                         List<Action> tabularActions = TabularReferenceFieldActionUtils.calculateActions(
                                 tabularReferenceField, relationType, actorType, id, esmUtils, false, ctx);
@@ -467,9 +470,24 @@ public class RelationFeatureViewTransformations {
             } else {
                 // Form input - get OpenOperationInputFormActionDefinition via equivalentDiscriminated
                 // ETL: ret = self.equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
-                hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition actionDef =
-                    ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition.class,
+                OpenOperationInputFormActionDefinition actionDef =
+                    ctx.equivalentDiscriminated(source, OpenOperationInputFormActionDefinition.class,
                         "OperationFormOpenPageUnmappedInputActionDefinition", discriminator);
+                // ETL: ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator())
+                if (actionDef != null) {
+                    String referrerDiscriminator = getReferrerDiscriminator(source, ctx);
+                    if (referrerDiscriminator != null) {
+                        try {
+                            InputFormCallOperationActionDefinition formFor = ctx.equivalentDiscriminated(source,
+                                InputFormCallOperationActionDefinition.class, "OperationFormCallActionDefinition", referrerDiscriminator);
+                            if (formFor != null) {
+                                actionDef.setFormFor(formFor);
+                            }
+                        } catch (Exception e) {
+                            LOG.debug("Could not resolve formFor for OperationFormOpenPageUnmappedInputActionDefinition: {}", e.getMessage());
+                        }
+                    }
+                }
                 return actionDef;
             }
         } else {
@@ -496,6 +514,28 @@ public class RelationFeatureViewTransformations {
     }
 
     /**
+     * Get the referrer discriminator for an operation form.
+     * ETL: actorType.name + "/(esm/" + self.getOperationReference().getMember().input.target.form.getId() + ")/TransferObjectForm"
+     */
+    private String getReferrerDiscriminator(OperationForm source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        String actorName = actorType != null ? actorType.getName() : "";
+        try {
+            Operation op = source.getOperationReference().getMember();
+            if (op != null && op.getInput() != null && op.getInput().getTarget() != null) {
+                TransferObjectType inputTarget = (TransferObjectType) op.getInput().getTarget();
+                if (inputTarget.getForm() != null) {
+                    return actorName + "/(esm/" + IdExtensions.getId(inputTarget.getForm()) + ")/TransferObjectForm";
+                }
+            }
+        } catch (Exception e) {
+            LOG.debug("getReferrerDiscriminator failed: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * Set targetPageDefinition based on input/output parameters.
      */
     private void setTargetPageDefinition(Action action, OperationForm source,
@@ -515,6 +555,9 @@ public class RelationFeatureViewTransformations {
             PageDefinition outputPage = ctx.equivalent(source, "OperationOutputPageDefinition");
             action.setTargetPageDefinition(outputPage);
         }
+        // Note: for void operations (no input, no output), targetPageDefinition is left null.
+        // ETL clone-from-base semantics propagate the output page's targetPageDefinition to all clones,
+        // but this is handled in post-processing (propagateOutputPageTargetPageDefinitions).
     }
 
     /**

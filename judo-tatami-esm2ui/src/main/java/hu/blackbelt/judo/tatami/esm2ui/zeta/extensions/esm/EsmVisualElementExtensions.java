@@ -161,6 +161,12 @@ public class EsmVisualElementExtensions {
         EObject container = self.eContainer();
         if (container instanceof VisualElement) {
             fqName = fqName((VisualElement) container) + "::" + self.getName();
+        } else if (container instanceof hu.blackbelt.judo.meta.esm.accesspoint.ActorType) {
+            // For MenuItems contained by ActorType
+            // ETL: ActorType.fqName() returns self.name
+            hu.blackbelt.judo.meta.esm.accesspoint.ActorType actor =
+                (hu.blackbelt.judo.meta.esm.accesspoint.ActorType) container;
+            fqName = actor.getName() + "::" + self.getName();
         } else if (container instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
             // For views/forms/tables contained by TransferObjectType (EntityType, etc.)
             // Use namespaceElementFqName to get full package path like ETL does

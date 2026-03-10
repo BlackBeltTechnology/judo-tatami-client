@@ -51,6 +51,7 @@ import hu.blackbelt.judo.meta.ui.data.MemberType;
 import hu.blackbelt.judo.meta.ui.data.RelationKind;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
@@ -146,11 +147,41 @@ public class TabularReferenceFieldTableTransformations {
             Table target = ctx.createTarget(Table.class);
             target.setSourceId(IdExtensions.getId(source));
 
-            // Set visual properties
+            // Set visual properties - ETL: t.setVisualProperties(s)
             target.setName(source.getName());
             target.setLabel(source.getLabel());
-            target.setCol(APPLICATION_COLUMNS);
-            target.setRow(12.0);
+            target.setCol((double) source.getCol());
+            target.setRow((double) source.getRow());
+            // Set fit from source
+            if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.LOOSE);
+            } else if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.TIGHT);
+            }
+            // Set stretch from source
+            if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.HORIZONTAL) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL);
+            } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.VERTICAL) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL);
+            } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.BOTH) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
+            }
+            // Set isInCard
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+            // Set customImplementation
+            target.setCustomImplementation(source.isCustomImplementation());
+
+            // Set onBlur - TabularReferenceField extends Widget via ReferenceField
+            if (source instanceof hu.blackbelt.judo.meta.esm.ui.Widget) {
+                hu.blackbelt.judo.meta.esm.ui.Widget widget = (hu.blackbelt.judo.meta.esm.ui.Widget) source;
+                if (widget.isOnBlur()) {
+                    target.setOnBlur(true);
+                }
+            }
+
+            // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
 
             // ETL: t.icon = s.equivalent("TabularReferenceFieldTableIcon")
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
@@ -252,10 +283,6 @@ public class TabularReferenceFieldTableTransformations {
                     target.getAnnotations().add(uiAnnotation);
                 }
             });
-
-            if (source.isCountRows()) {
-                target.setShowTotalCount(true);
-            }
 
             // ETL: if (s.representationComponent == "tag") ...
             if (TableRepresentation.TAG.equals(target.getRepresentationComponent())) {
@@ -834,7 +861,94 @@ public class TabularReferenceFieldTableTransformations {
                 }
             }
 
-            // TODO: Add tableOperations buttons (OperationForm related)
+            // ETL: for (tableOperation in s.tableOperations) { ... }
+            ActorType actorType = ctx.getAttribute("actorType");
+            if (actorType != null) {
+                String buttonGroupId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableButtonGroup";
+                String discriminator = EsmTabularReferenceFieldExtensions.getDiscriminator(source, actorType.getName());
+
+                for (hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation : source.getTableOperations()) {
+                    hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = tableOperation.getOperationForm();
+                    if (operationForm != null) {
+                        if (tableOperation.isIsBulk()) {
+                            // ETL: operationForm.equivalentDiscriminated("OperationFormTableBulkCallOperationButton", id)
+                            Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                                OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON, buttonGroupId);
+                            if (opButton != null) {
+                                // ETL: button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id)
+                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                    OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON_ICON, buttonGroupId);
+                                if (opIcon != null) {
+                                    opButton.setIcon(opIcon);
+                                }
+
+                                // ETL: button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", s.getDiscriminator())
+                                hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = ctx.equivalentDiscriminated(operationForm,
+                                    hu.blackbelt.judo.meta.ui.ActionDefinition.class,
+                                    OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION, discriminator);
+                                if (actionDef != null) {
+                                    opButton.setActionDefinition(actionDef);
+                                    actionDef.setIsContainedRelationAction(true);
+                                    // ETL: button.actionDefinition.targetType = relation.target.equivalent("ClassType")
+                                    if (relation != null && relation.getTarget() instanceof TransferObjectType) {
+                                        hu.blackbelt.judo.meta.ui.data.ClassType targetClassType = ctx.equivalent(
+                                            (TransferObjectType) relation.getTarget(), CLASS_TYPE);
+                                        if (targetClassType != null) {
+                                            actionDef.setTargetType(targetClassType);
+                                        }
+                                    }
+                                }
+
+                                // ETL: button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id)
+                                if (operationForm.getConfirmationMessage() != null
+                                        && !operationForm.getConfirmationMessage().trim().isEmpty()) {
+                                    hu.blackbelt.judo.meta.ui.Confirmation confirmation = ctx.equivalentDiscriminated(
+                                        operationForm, hu.blackbelt.judo.meta.ui.Confirmation.class,
+                                        OPERATION_FORM_CONFIRMATION, buttonGroupId);
+                                    if (confirmation != null) {
+                                        opButton.setConfirmation(confirmation);
+                                    }
+                                }
+
+                                buttonGroup.getButtons().add(opButton);
+                            }
+                        } else {
+                            // ETL: operationForm.equivalentDiscriminated("OperationFormTableNonBulkCallOperationButton", id)
+                            Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                                OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON, buttonGroupId);
+                            if (opButton != null) {
+                                // ETL: button.icon = operationForm.equivalent("OperationFormTableNonBulkCallOperationButtonIcon", id)
+                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                    OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON, buttonGroupId);
+                                if (opIcon != null) {
+                                    opButton.setIcon(opIcon);
+                                }
+
+                                // ETL: button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(s.getDiscriminator())
+                                hu.blackbelt.judo.meta.ui.ActionDefinition actionDef =
+                                    TabularReferenceFieldActionUtils.getActionDefinitionForTableNonBulk(operationForm, discriminator, ctx);
+                                if (actionDef != null) {
+                                    opButton.setActionDefinition(actionDef);
+                                    actionDef.setIsContainedRelationAction(false);
+                                }
+
+                                // ETL: button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id)
+                                if (operationForm.getConfirmationMessage() != null
+                                        && !operationForm.getConfirmationMessage().trim().isEmpty()) {
+                                    hu.blackbelt.judo.meta.ui.Confirmation confirmation = ctx.equivalentDiscriminated(
+                                        operationForm, hu.blackbelt.judo.meta.ui.Confirmation.class,
+                                        OPERATION_FORM_CONFIRMATION, buttonGroupId);
+                                    if (confirmation != null) {
+                                        opButton.setConfirmation(confirmation);
+                                    }
+                                }
+
+                                buttonGroup.getButtons().add(opButton);
+                            }
+                        }
+                    }
+                }
+            }
 
             LOG.debug("TabularReferenceTableButtonGroup: {}", buttonGroup.getName());
             return buttonGroup;
@@ -887,7 +1001,66 @@ public class TabularReferenceFieldTableTransformations {
                 }
             }
 
-            // TODO: Add rowOperations buttons (OperationForm related)
+            // ETL: for (tableOperation in s.rowOperations) { ... }
+            ActorType actorType = ctx.getAttribute("actorType");
+            if (actorType != null) {
+                String rowButtonGroupId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TabularReferenceTableRowButtonGroup";
+                String discriminator = EsmTabularReferenceFieldExtensions.getDiscriminator(source, actorType.getName());
+
+                for (hu.blackbelt.judo.meta.esm.ui.TableOperation tableOperation : source.getRowOperations()) {
+                    hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = tableOperation.getOperationForm();
+                    if (operationForm != null) {
+                        // ETL: operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButton", id)
+                        Button opButton = ctx.equivalentDiscriminated(operationForm, Button.class,
+                            OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON, rowButtonGroupId);
+                        if (opButton != null) {
+                            // ETL: button.dataElement = op.mapOperationType(s.relationFeature.getMember().target.equivalent("ClassType"), operationForm)
+                            hu.blackbelt.judo.meta.esm.operation.Operation op = TabularReferenceFieldActionUtils.getOperationMember(operationForm);
+                            if (op != null && relation != null && relation.getTarget() instanceof TransferObjectType) {
+                                hu.blackbelt.judo.meta.ui.data.ClassType targetClassType = ctx.equivalent(
+                                    (TransferObjectType) relation.getTarget(), CLASS_TYPE);
+                                if (targetClassType != null) {
+                                    hu.blackbelt.judo.meta.ui.data.OperationType opType =
+                                        TabularReferenceFieldActionUtils.mapOperationType(op, targetClassType, actorType, ctx);
+                                    if (opType != null) {
+                                        opButton.setDataElement(opType);
+                                    }
+                                }
+                            }
+
+                            // ETL: if (operationForm.hasIcon()) button.icon = operationForm.equivalentDiscriminated("OperationFormTableRowCallOperationButtonIcon", id)
+                            if (operationForm.getIconName() != null && !operationForm.getIconName().isEmpty()) {
+                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                    OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON_ICON, rowButtonGroupId);
+                                if (opIcon != null) {
+                                    opButton.setIcon(opIcon);
+                                }
+                            }
+
+                            // ETL: button.actionDefinition = operationForm.getActionDefinitionForTableRow(s.getDiscriminator())
+                            hu.blackbelt.judo.meta.ui.ActionDefinition actionDef =
+                                TabularReferenceFieldActionUtils.getActionDefinitionForTableRow(operationForm, discriminator, ctx);
+                            if (actionDef != null) {
+                                opButton.setActionDefinition(actionDef);
+                                actionDef.setIsContainedRelationAction(true);
+                            }
+
+                            // ETL: button.confirmation = operationForm.equivalentDiscriminated("OperationFormConfirmation", id)
+                            if (operationForm.getConfirmationMessage() != null
+                                    && !operationForm.getConfirmationMessage().trim().isEmpty()) {
+                                hu.blackbelt.judo.meta.ui.Confirmation confirmation = ctx.equivalentDiscriminated(
+                                    operationForm, hu.blackbelt.judo.meta.ui.Confirmation.class,
+                                    OPERATION_FORM_CONFIRMATION, rowButtonGroupId);
+                                if (confirmation != null) {
+                                    opButton.setConfirmation(confirmation);
+                                }
+                            }
+
+                            buttonGroup.getButtons().add(opButton);
+                        }
+                    }
+                }
+            }
 
             LOG.debug("TabularReferenceTableRowButtonGroup: {}", buttonGroup.getName());
             return buttonGroup;
@@ -906,6 +1079,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             LOG.debug("TabularReferenceTableFilterActionDefinition: {}", target.getName());
             return target;
@@ -922,6 +1096,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             LOG.debug("TabularReferenceTableRefreshActionDefinition: {}", target.getName());
             return target;
@@ -938,6 +1113,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             LOG.debug("TabularReferenceTableExportActionDefinition: {}", target.getName());
             return target;
@@ -954,6 +1130,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             OpenCreateFormActionDefinition target = ctx.createTarget(OpenCreateFormActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             // ETL: t.formFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectFormCreateActionDefinition")
@@ -982,6 +1159,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             InlineCreateRowActionDefinition target = ctx.createTarget(InlineCreateRowActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             // ETL: t.targetType = s.relationFeature.getMember().target.equivalent("ClassType")
@@ -1008,18 +1186,13 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             OpenAddSelectorActionDefinition target = ctx.createTarget(OpenAddSelectorActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             // ETL: t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
-            var relationFeature = source.getRelationFeature();
-            ReferenceTypedElement relation = relationFeature != null ? relationFeature.getMember() : null;
-            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-                TransferObjectType tot = (TransferObjectType) relation.getTarget();
-                if (tot.getTable() != null) {
-                    hu.blackbelt.judo.meta.ui.AddActionDefinition selectorFor = ctx.equivalent(tot.getTable(), TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION);
-                    target.setSelectorFor(selectorFor);
-                }
-            }
+            // ETL navigates to .target.form (TransferObjectForm), but the rule transforms TransferObjectTable.
+            // Since TransferObjectForm is not a TransferObjectTable, ETL's equivalent() returns null.
+            // So selectorFor is intentionally left null to match ETL behavior.
 
             LOG.debug("TabularReferenceTableOpenAddSelectorActionDefinition: {}", target.getName());
             return target;
@@ -1036,6 +1209,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             LOG.debug("TabularReferenceTableClearActionDefinition: {}", target.getName());
             return target;
@@ -1052,6 +1226,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             target.setIsBulk(true);
 
@@ -1078,6 +1253,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
             target.setIsBulk(true);
 
@@ -1104,6 +1280,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::View");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             var relationFeature = source.getRelationFeature();
@@ -1129,6 +1306,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             var relationFeature = source.getRelationFeature();
@@ -1154,6 +1332,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             var relationFeature = source.getRelationFeature();
@@ -1179,6 +1358,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             AutocompleteAddActionDefinition target = ctx.createTarget(AutocompleteAddActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteAdd");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             var relationFeature = source.getRelationFeature();
@@ -1204,6 +1384,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             AutocompleteRangeActionDefinition target = ctx.createTarget(AutocompleteRangeActionDefinition.class);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
+            target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
 
             var relationFeature = source.getRelationFeature();

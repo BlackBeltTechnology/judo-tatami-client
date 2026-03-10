@@ -20,6 +20,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.Button;
@@ -79,7 +80,7 @@ public class TransferObjectViewTransformations {
             PageContainer target = ctx.createTarget(PageContainer.class);
 
             target.setName(fqName(source));
-            target.setLabel(getUiLabel(source));
+            target.setLabel(source.getLabel());
             target.setType(PageContainerType.VIEW);
 
             // ETL: t.dataElement = s.eContainer.equivalent("ClassType")
@@ -122,11 +123,49 @@ public class TransferObjectViewTransformations {
                 target.setTitleFrom(hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE);
             }
 
-            // ETL: titleAttribute handling (if titleFrom is ATTRIBUTE)
+            // ETL: if (t.titleFrom == ATTRIBUTE) t.titleAttribute = s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"))
             if (target.getTitleFrom() == hu.blackbelt.judo.meta.ui.TitleFrom.ATTRIBUTE && source.getTitleAttribute() != null) {
-                // Map the title attribute - simplified version
-                // Full ETL: s.titleAttribute.getMember().mapAttributeType(s.titleAttribute.eContainer.equivalent("ClassType"))
-                LOG.debug("TransferObjectViewPageContainer: titleAttribute mapping not yet implemented for {}", source.getName());
+                hu.blackbelt.judo.meta.esm.structure.DataFeature titleDataFeature = source.getTitleAttribute();
+                hu.blackbelt.judo.meta.esm.structure.DataMember member = titleDataFeature.getMember();
+                if (member != null && titleDataFeature.eContainer() != null) {
+                    hu.blackbelt.judo.meta.ui.data.ClassType titleClassType = ctx.equivalent(titleDataFeature.eContainer(), CLASS_TYPE);
+                    if (titleClassType != null) {
+                        String memberName = member.getName();
+                        hu.blackbelt.judo.meta.ui.data.AttributeType attr = titleClassType.getAttributes().stream()
+                                .filter(a -> memberName.equals(a.getName()))
+                                .findFirst()
+                                .orElse(null);
+                        // ETL fallback: if not found in classType.attributes, use member.equivalent("AttributeType")
+                        if (attr == null) {
+                            attr = ctx.equivalent(member, ATTRIBUTE_TYPE);
+                        }
+                        if (attr != null) {
+                            target.setTitleAttribute(attr);
+                        }
+                    }
+                }
+            }
+
+            // ETL: for (dataFeature in s.additionalMaskFeatures) {
+            //          var attributeType = dataFeature.getMember().mapAttributeType(s.eContainer.equivalent("ClassType"));
+            //          t.additionalMaskAttributes.add(attributeType);
+            //      }
+            if (source.getAdditionalMaskFeatures() != null && classType != null) {
+                LOG.warn("additionalMaskFeatures loop: view={}, classType={}, count={}",
+                    source.getName(), classType.getName(), source.getAdditionalMaskFeatures().size());
+                for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
+                    hu.blackbelt.judo.meta.esm.structure.DataMember member = dataFeatureRef.getMember();
+                    if (member != null) {
+                        // ETL: dataFeature.getMember().mapAttributeType(s.eContainer.equivalent("ClassType"))
+                        // Must use full mapAttributeType with clone logic for cross-ClassType members
+                        hu.blackbelt.judo.meta.ui.data.AttributeType attr =
+                                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                                        .mapAttributeType(member, classType, ctx);
+                        if (attr != null) {
+                            target.getAdditionalMaskAttributes().add(attr);
+                        }
+                    }
+                }
             }
 
             LOG.debug("TransferObjectViewPageContainer: {}", target.getName());
@@ -147,13 +186,66 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             Flex target = ctx.createTarget(Flex.class);
 
-            // ETL: t.name = s.name
+            Integer applicationColumns = ctx.getAttribute("applicationColumns");
+            if (applicationColumns == null) applicationColumns = 12;
+
+            // ETL: extends AbstractContainerVisualElement
             target.setName(source.getName());
-            // ETL: t.label = null (we don't need labels for root visual elements)
             target.setLabel(null);
-            // Default col/row
-            target.setCol(12.0);
-            target.setRow(12.0);
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
+            target.setCol(applicationColumns.doubleValue());
+            target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
+
+            // Map layout direction
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.HORIZONTAL) {
+                target.setDirection(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL);
+            } else if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL) {
+                target.setDirection(hu.blackbelt.judo.meta.ui.Axis.VERTICAL);
+            }
+
+            // Map justify -> mainAxisAlignment
+            if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.START) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.END) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.END);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_AROUND) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEAROUND);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_BETWEEN) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN);
+            } else {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.CENTER);
+            }
+
+            // Map align -> crossAxisAlignment
+            if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.END) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.END);
+            } else if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.STRETCH) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            } else if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.CENTER) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.CENTER);
+            } else {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.START);
+            }
+
+            // ETL container.etl lines 68-73: Override crossAxisAlignment to STRETCH
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.HORIZONTAL
+                    && !source.getComponents().isEmpty()
+                    && source.getComponents().stream().allMatch(c -> c.isVerticalGrow())) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            }
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL
+                    && !source.getComponents().isEmpty()
+                    && source.getComponents().stream().allMatch(c -> c.isHorizontalGrow())) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            }
+
+            // Frame
+            if (source.isFrame()) {
+                hu.blackbelt.judo.meta.ui.Frame frame = ctx.equivalent(source, "ContainerFrame");
+                if (frame != null) {
+                    target.setFrame(frame);
+                }
+            }
 
             LOG.debug("TransferObjectViewVisualElement: {}", target.getName());
             return target;
@@ -176,6 +268,7 @@ public class TransferObjectViewTransformations {
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
             target.setName(fqName(source) + "::Back");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.debug("TransferObjectViewBackActionDefinition: {}", target.getName());
             return target;
@@ -198,6 +291,7 @@ public class TransferObjectViewTransformations {
             RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
 
             target.setName(fqName(source) + "::Refresh");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.debug("TransferObjectViewRefreshActionDefinition: {}", target.getName());
             return target;
@@ -218,6 +312,7 @@ public class TransferObjectViewTransformations {
             UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class);
 
             target.setName(fqName(source) + "::Update");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             // ETL: if (s.autoCloseOnSave.isDefined()) { t.autoCloseOnSave = s.autoCloseOnSave; }
             if (source.isAutoCloseOnSave()) {
@@ -245,6 +340,7 @@ public class TransferObjectViewTransformations {
             CancelActionDefinition target = ctx.createTarget(CancelActionDefinition.class);
 
             target.setName(fqName(source) + "::Cancel");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.debug("TransferObjectViewCancelActionDefinition: {}", target.getName());
             return target;
@@ -267,6 +363,7 @@ public class TransferObjectViewTransformations {
             DeleteActionDefinition target = ctx.createTarget(DeleteActionDefinition.class);
 
             target.setName(fqName(source) + "::Delete");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.debug("TransferObjectViewDeleteActionDefinition: {}", target.getName());
             return target;
@@ -562,6 +659,10 @@ public class TransferObjectViewTransformations {
             return false;
         }
         TransferObjectView source = (TransferObjectView) eObject;
+        // ETL guard: s.components.size() > 0 and s.eContainer.isGenerated()
+        if (source.getComponents().isEmpty()) {
+            return false;
+        }
         ActorType actorType = ctx.getAttribute("actorType");
         TransferObjectType owner = getOwner(source);
         return owner != null && isGenerated(owner, actorType);

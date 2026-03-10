@@ -116,9 +116,9 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
                 application.getPages().add(target);
             }
 
-            // Set container from target type's table
+            // Set container - ETL: t.container = s.relationFeature.getMember().target.table.equivalent("TransferObjectTablePageContainer")
             if (targetTot != null && targetTot.getTable() != null) {
-                PageContainer container = createPageContainer(targetTot, actorType, ctx);
+                PageContainer container = ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_PAGE_CONTAINER);
                 target.setContainer(container);
             }
 
@@ -128,11 +128,10 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
 
             // Set dialog properties
             target.setOpenInDialog(true);
-            if (source.getSelectorDialogSize() != null) {
-                target.setDialogSize(EsmDialogSizeExtensions.asUiDialogSize(source.getSelectorDialogSize()));
-            } else {
-                target.setDialogSize(DialogSize.MD);
-            }
+            // ETL: t.dialogSize = dialogSize.isDefined() ? dialogSize : UI!ui::DialogSize#MD
+            DialogSize dialogSize = source.getSelectorDialogSize() != null
+                    ? EsmDialogSizeExtensions.asUiDialogSize(source.getSelectorDialogSize()) : null;
+            target.setDialogSize(dialogSize != null ? dialogSize : DialogSize.MD);
 
             // Create and add actions
             RelationType ownerDataElement = target.getDataElement() instanceof RelationType
@@ -239,15 +238,13 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
-        // Create action definition inline
-        AddActionDefinition actionDef = ctx.createTarget(AddActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Add");
+        // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableAddSelectorAddActionDefinition")
         if (member != null && member.getTarget() instanceof TransferObjectType) {
             TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
-            actionDef.setTargetType(classType);
+            if (targetTot.getTable() != null) {
+                action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION));
+            }
         }
-        action.setActionDefinition(actionDef);
 
         LOG.debug("TabularReferenceFieldTableAddSelectorAddAction: {}", action.getName());
         return action;
@@ -260,10 +257,13 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement(ownerDataElement);
 
-        // Create action definition inline
-        BackActionDefinition actionDef = ctx.createTarget(BackActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Back");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableBackActionDefinition")
+        if (member != null && member.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+            if (targetTot.getTable() != null) {
+                action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION));
+            }
+        }
 
         LOG.debug("TabularReferenceFieldTableAddSelectorBackAction: {}", action.getName());
         return action;
@@ -277,10 +277,13 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
-        // Create action definition inline
-        FilterActionDefinition actionDef = ctx.createTarget(FilterActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Filter");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableTableFilterActionDefinition")
+        if (member != null && member.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+            if (targetTot.getTable() != null) {
+                action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION));
+            }
+        }
 
         LOG.debug("TabularReferenceFieldTableAddSelectorTableFilterAction: {}", action.getName());
         return action;
@@ -294,10 +297,13 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
 
-        // Create action definition inline (mapped to refresh as per ETL comment)
-        RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::Range");
-        action.setActionDefinition(actionDef);
+        // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableTableRefreshActionDefinition")
+        if (member != null && member.getTarget() instanceof TransferObjectType) {
+            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+            if (targetTot.getTable() != null) {
+                action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION));
+            }
+        }
 
         LOG.debug("TabularReferenceFieldTableAddSelectorTableRangeAction: {}", action.getName());
         return action;

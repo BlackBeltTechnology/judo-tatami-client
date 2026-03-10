@@ -363,9 +363,10 @@ public class AccessFormTransformations {
         CreateActionDefinition actionDef = ctx.createTarget(CreateActionDefinition.class);
         actionDef.setName(tot.getName() + "::Form::Create");
 
-        // Set autoOpenAfterCreate if defined on the form
-        if (tot.getForm() != null && tot.getForm().isAutoOpenAfterCreate()) {
-            actionDef.setAutoOpenAfterCreate(true);
+        // ETL: if (s.autoOpenAfterCreate.isDefined()) t.autoOpenAfterCreate = s.autoOpenAfterCreate
+        // isDefined() on EBoolean is always true, so always set the value
+        if (tot.getForm() != null) {
+            actionDef.setAutoOpenAfterCreate(tot.getForm().isAutoOpenAfterCreate());
         }
 
         return actionDef;
@@ -685,9 +686,17 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView")
+        if (relation != null) {
+            PageDefinition viewPage = ctx.equivalent(relation, RELATION_FEATURE_VIEW);
+            if (viewPage != null) {
+                action.setTargetPageDefinition(viewPage);
+            }
+        }
 
         return action;
     }
@@ -700,8 +709,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.DeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.DeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition")
+        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -715,15 +724,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
-            if (targetType != null) {
-                actionDef.setTargetType(targetType);
-            }
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition")
+        hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -737,15 +739,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
-        actionDef.setIsContainedRelationAction(true);
-        if (relation.getTarget() instanceof TransferObjectType) {
-            ClassType targetType = ctx.equivalent(relation.getTarget(), CLASS_TYPE);
-            if (targetType != null) {
-                actionDef.setTargetType(targetType);
-            }
-        }
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition")
+        hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -759,9 +754,15 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Set::Open::Selector");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition")
+        PageDefinition selectorPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION);
+        if (selectorPage != null) {
+            action.setTargetPageDefinition(selectorPage);
+        }
 
         return action;
     }
@@ -774,8 +775,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.UnsetActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.UnsetActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition")
+        hu.blackbelt.judo.meta.ui.UnsetActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -789,9 +790,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
-        actionDef.setIsContainedRelationAction(true);
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_OPEN_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -805,9 +805,17 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenPageActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowViewActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView")
+        if (relation != null) {
+            PageDefinition viewPage = ctx.equivalent(relation, RELATION_FEATURE_VIEW);
+            if (viewPage != null) {
+                action.setTargetPageDefinition(viewPage);
+            }
+        }
 
         return action;
     }
@@ -820,8 +828,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.FilterActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.FilterActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableFilterActionDefinition")
+        hu.blackbelt.judo.meta.ui.FilterActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -835,9 +843,15 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableOpenAddSelectorActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldTableAddSelectorPageDefinition")
+        PageDefinition selectorPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION);
+        if (selectorPage != null) {
+            action.setTargetPageDefinition(selectorPage);
+        }
 
         return action;
     }
@@ -850,8 +864,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.ClearActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.ClearActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableClearActionDefinition")
+        hu.blackbelt.judo.meta.ui.ClearActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -865,8 +879,8 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableRowDeleteActionDefinition")
+        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
 
         return action;
@@ -925,10 +939,17 @@ public class AccessFormTransformations {
         action.setTargetDataElement(targetDataElement);
         action.setOwnerDataElement(ownerDataElement);
 
-        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
-        actionDef.setIsContainedRelationAction(true);
+        // ETL: t.actionDefinition = s.equivalent("TabularReferenceTableOpenCreateFormActionDefinition")
+        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION);
         action.setActionDefinition(actionDef);
+
+        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
+        if (relation != null) {
+            PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
+            if (formPage != null) {
+                action.setTargetPageDefinition(formPage);
+            }
+        }
 
         return action;
     }

@@ -66,7 +66,10 @@ public class ActionButtonTransformations {
         return (source, ctx) -> {
             CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
 
-            target.setName(EsmVisualElementExtensions.fqName(source) + "::Submit");
+            // ETL: AbstractVisualElementActionDefinition sets name = s.fqName() + "::" + t.resolveActionNameAnchor(null)
+            // For CustomActionDefinition, resolveActionNameAnchor returns "Action" (the default)
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Action");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
             target.setActionName("SUBMIT");
 
             LOG.debug("ActionButtonSubmitActionDefinition: {}", target.getName());
@@ -86,7 +89,10 @@ public class ActionButtonTransformations {
         return (source, ctx) -> {
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
-            target.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
+            // ETL: AbstractVisualElementActionDefinition sets name = s.fqName() + "::" + t.resolveActionNameAnchor(null)
+            // For BackActionDefinition, resolveActionNameAnchor returns "Back"
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.debug("ActionButtonCancelActionDefinition: {}", target.getName());
             return target;
@@ -144,10 +150,19 @@ public class ActionButtonTransformations {
                 target.setFit(asUiFit(source.getFit()));
             }
 
+            // Set isInCard - ETL: t.isInCard = s.isInCard()
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+
+            // ETL: if (component.customImplementation.isDefined()) self.customImplementation = component.customImplementation
+            // isDefined() on EBoolean is always true (primitives are never null), so always set value
+            target.setCustomImplementation(source.isCustomImplementation());
+
+            // Set conditional properties (enabledBy, hiddenBy, etc.) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(target, source, ctx);
+
             // Set icon - ETL: s.equivalent("VisualElementIcon")
             Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
-
 
             // Set action definition based on action type
             LOG.debug("ActionButton action type: {} for {}", source.getAction(), source.getName());
@@ -162,10 +177,8 @@ public class ActionButtonTransformations {
                 target.setActionDefinition(cancelAction);
                 target.setButtonStyle("text");
             } else {
-                // Other action types - use custom action definition
-                CustomActionDefinition customAction = ctx.equivalent(source, "ActionButtonCustomActionDefinition");
-                target.setActionDefinition(customAction);
-                target.setButtonStyle("contained");
+                // Other/custom action types - no actionDefinition and no buttonStyle
+                // ETL doesn't set actionDefinition or buttonStyle for non-submit/non-cancel buttons
             }
 
             LOG.debug("ActionButtonVisualElement: {}", target.getName());
@@ -204,23 +217,41 @@ public class ActionButtonTransformations {
     // ==================== Helper Methods ====================
 
     private boolean isGenerated(ActionButton source, ActorType actorType) {
-        // Check if the visual element has an associated TransferObjectType that is generated for this actorType
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
-        if (tot == null) {
-            return false;
-        }
-        return EsmClassExtensions.isGenerated(tot, actorType);
+        return (tot != null) && EsmClassExtensions.isGenerated(tot, actorType);
     }
 
+    /**
+     * Add ActionButton to its parent UI container.
+     * ETL: s.eContainer.uiContainer().children.add(t)
+     * uiContainer() dispatches based on source type to get the correct Flex equivalent.
+     */
     private void addToContainer(ActionButton source, Button target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.Container.class);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.esm.ui.VisualElement esmContainer =
+                (hu.blackbelt.judo.meta.esm.ui.VisualElement) source.eContainer();
+            // Use named lookups matching ETL's uiContainer() dispatch
+            hu.blackbelt.judo.meta.ui.VisualElement uiContainer = null;
+            if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectForm) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectView) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TransferObjectTable) {
+                uiContainer = ctx.equivalent(esmContainer, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.Group) {
+                uiContainer = ctx.equivalent(esmContainer, GROUP);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.TabBar) {
+                uiContainer = ctx.equivalent(esmContainer, TAB_BAR);
+            } else if (esmContainer instanceof hu.blackbelt.judo.meta.esm.ui.ActionGroup) {
+                hu.blackbelt.judo.meta.ui.ButtonGroup bg = ctx.equivalent(esmContainer, BUTTON_GROUP);
+                if (bg != null) {
+                    bg.getButtons().add(target);
+                }
+                return;
+            }
+            if (uiContainer instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiContainer).getChildren().add(target);
             }
         }
     }

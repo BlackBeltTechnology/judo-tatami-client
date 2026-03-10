@@ -19,7 +19,6 @@ import hu.blackbelt.judo.meta.esm.ui.TabBar;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
 import hu.blackbelt.judo.meta.ui.Flex;
 import hu.blackbelt.judo.meta.ui.Icon;
-import hu.blackbelt.judo.meta.ui.PageContainer;
 import hu.blackbelt.judo.meta.ui.TabController;
 import hu.blackbelt.judo.meta.ui.TabOrientation;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
@@ -77,6 +76,18 @@ public class TabBarTransformations {
             Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
 
+            // Set fit - ETL: setVisualProperties sets fit if LOOSE or TIGHT
+            if (source.getFit() != null) {
+                if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
+                    target.setFit(hu.blackbelt.judo.meta.ui.Fit.LOOSE);
+                } else if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
+                    target.setFit(hu.blackbelt.judo.meta.ui.Fit.TIGHT);
+                }
+            }
+
+            // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+
             // Set orientation
             if (source.getOrientation() != null) {
                 if (source.getOrientation() == hu.blackbelt.judo.meta.esm.ui.TabOrientation.VERTICAL) {
@@ -88,7 +99,6 @@ public class TabBarTransformations {
 
             // Add to parent container
             addToContainer(source, target, ctx);
-
 
             LOG.debug("TabBarVisualElement: {}", target.getName());
             return target;
@@ -107,31 +117,19 @@ public class TabBarTransformations {
 
     // ==================== Helper Methods ====================
 
+    /**
+     * Add TabBar to its parent UI container.
+     * ETL: s.eContainer.uiContainer().children.add(t)
+     */
     private void addToContainer(TabBar source, TabController target,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Handle TransferObjectView parent specially - the Flex is created inline as a child of PageContainer
-        if (source.eContainer() instanceof TransferObjectView) {
-            TransferObjectView view = (TransferObjectView) source.eContainer();
-            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
-            PageContainer pageContainer = ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                // The first child of the PageContainer is the Flex for the view
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof Flex) {
-                    ((Flex) firstChild).getChildren().add(target);
-                }
-            }
-            return;
-        }
-
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            // Get the Flex equivalent (most containers are transformed to Flex)
-            hu.blackbelt.judo.meta.ui.VisualElement uiElement = ctx.equivalent(esmContainer,
-                hu.blackbelt.judo.meta.ui.VisualElement.class);
-            if (uiElement instanceof hu.blackbelt.judo.meta.ui.Container) {
-                ((hu.blackbelt.judo.meta.ui.Container) uiElement).getChildren().add(target);
+        org.eclipse.emf.ecore.EObject parent = source.eContainer();
+        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.ui.VisualElement uiContainer =
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.getUiContainer(
+                    (hu.blackbelt.judo.meta.esm.ui.VisualElement) parent, ctx);
+            if (uiContainer instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiContainer).getChildren().add(target);
             }
         }
     }

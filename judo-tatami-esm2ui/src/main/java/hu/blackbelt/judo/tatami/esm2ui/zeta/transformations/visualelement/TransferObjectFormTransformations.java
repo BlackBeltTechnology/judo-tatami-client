@@ -88,7 +88,7 @@ public class TransferObjectFormTransformations {
             PageContainer target = ctx.createTarget(PageContainer.class);
 
             target.setName(fqName(source));
-            target.setLabel(getUiLabel(source));
+            target.setLabel(source.getLabel());
             target.setType(PageContainerType.FORM);
 
             // Set data element
@@ -106,9 +106,11 @@ public class TransferObjectFormTransformations {
                 application.getPageContainers().add(target);
             }
 
-            // Add Flex child - the visual element that contains the form components
-            Flex flex = createFormFlex(source, actorType, ctx);
-            target.getChildren().add(flex);
+            // Add Flex child - ETL: t.children.add(s.equivalent("TransferObjectFormVisualElement"))
+            Flex flex = ctx.equivalent(source, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT);
+            if (flex != null) {
+                target.getChildren().add(flex);
+            }
 
             // Set templateAction and onInit - ETL: t.onInit = s.equivalent("TransferObjectFormGetTemplateActionDefinition")
             GetTemplateActionDefinition getTemplateDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_GET_TEMPLATE_ACTION_DEFINITION);
@@ -147,6 +149,7 @@ public class TransferObjectFormTransformations {
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
             target.setName(fqName(source) + "::Back");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             LOG.info("TransferObjectFormBackActionDefinition CREATED: {}", target.getName());
             return target;
@@ -170,6 +173,10 @@ public class TransferObjectFormTransformations {
             CreateActionDefinition target = ctx.createTarget(CreateActionDefinition.class);
 
             target.setName(fqName(source) + "::Create");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
+
+            // ETL: if (s.autoOpenAfterCreate.isDefined()) t.autoOpenAfterCreate = s.autoOpenAfterCreate
+            target.setAutoOpenAfterCreate(source.isAutoOpenAfterCreate());
 
             LOG.debug("TransferObjectFormCreateActionDefinition: {}", target.getName());
             return target;
@@ -192,6 +199,7 @@ public class TransferObjectFormTransformations {
             GetTemplateActionDefinition target = ctx.createTarget(GetTemplateActionDefinition.class);
 
             target.setName(fqName(source) + "::GetTemplate");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
 
             // Set targetType - ETL: t.targetType = s.eContainer.equivalent("ClassType")
             ClassType targetType = ctx.equivalent(getOwner(source), CLASS_TYPE);
@@ -362,7 +370,7 @@ public class TransferObjectFormTransformations {
     )
     @Lazy
     @Greedy
-    @Guard(method = "formGuard")
+    // Note: ETL has no guard on this @lazy rule - it's called on-demand via equivalent
     public TransformFunction<TransferObjectForm, Flex> transferObjectFormVisualElement() {
         return (source, ctx) -> {
             // Note: @Lazy rules are cached by the framework - no need for manual caching
@@ -370,10 +378,68 @@ public class TransferObjectFormTransformations {
 
             Flex target = ctx.createTarget(Flex.class);
 
+            Integer applicationColumns = ctx.getAttribute("applicationColumns");
+            if (applicationColumns == null) applicationColumns = 12;
+
+            // ETL: extends AbstractContainerVisualElement
             target.setName(source.getName());
-            target.setLabel(null); // we don't need labels for root visual elements
-            target.setCol(12.0);
-            target.setRow(12.0);
+            target.setLabel(null);
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
+            target.setCol(applicationColumns.doubleValue());
+            target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
+
+            // Map layout direction
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.HORIZONTAL) {
+                target.setDirection(hu.blackbelt.judo.meta.ui.Axis.HORIZONTAL);
+            } else if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL) {
+                target.setDirection(hu.blackbelt.judo.meta.ui.Axis.VERTICAL);
+            }
+
+            // Map justify -> mainAxisAlignment
+            if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.START) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.END) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.END);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_AROUND) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEAROUND);
+            } else if (source.getEffectiveJustify() == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_BETWEEN) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN);
+            } else {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.CENTER);
+            }
+
+            // Map align -> crossAxisAlignment
+            if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.END) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.END);
+            } else if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.STRETCH) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            } else if (source.getEffectiveAlign() == hu.blackbelt.judo.meta.esm.ui.Align.CENTER) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.CENTER);
+            } else {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.START);
+            }
+
+            // ETL container.etl lines 68-73: Override crossAxisAlignment to STRETCH
+            // when layout is HORIZONTAL and all components have isVerticalGrow,
+            // or VERTICAL and all components have isHorizontalGrow
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.HORIZONTAL
+                    && !source.getComponents().isEmpty()
+                    && source.getComponents().stream().allMatch(c -> c.isVerticalGrow())) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            }
+            if (source.getEffectiveLayout() == hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL
+                    && !source.getComponents().isEmpty()
+                    && source.getComponents().stream().allMatch(c -> c.isHorizontalGrow())) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            }
+
+            // Frame
+            if (source.isFrame()) {
+                hu.blackbelt.judo.meta.ui.Frame frame = ctx.equivalent(source, "ContainerFrame");
+                if (frame != null) {
+                    target.setFrame(frame);
+                }
+            }
 
             LOG.debug("TransferObjectFormVisualElement: {}", target.getName());
             return target;
@@ -387,6 +453,10 @@ public class TransferObjectFormTransformations {
             return false;
         }
         TransferObjectForm source = (TransferObjectForm) eObject;
+        // ETL guard: s.components.size() > 0 and s.eContainer.isGenerated()
+        if (source.getComponents().isEmpty()) {
+            return false;
+        }
         ActorType actorType = ctx.getAttribute("actorType");
         TransferObjectType owner = getOwner(source);
         return owner != null && isGenerated(owner, actorType);
@@ -437,18 +507,8 @@ public class TransferObjectFormTransformations {
         return form.getName();
     }
 
-    private Flex createFormFlex(TransferObjectForm source, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Flex flex = ctx.createTarget(Flex.class);
-
-        flex.setName(source.getName());
-        flex.setLabel(null); // we don't need labels for root visual elements
-        flex.setCol(12.0);
-        flex.setRow(12.0);
-
-        LOG.debug("TransferObjectFormVisualElement (Flex): {}", flex.getName());
-        return flex;
-    }
+    // createFormFlex removed - now using ctx.equivalent(source, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT)
+    // to properly get the Flex from the lazy TransferObjectFormVisualElement rule
 
     /**
      * Get all OperationForms that refer to this TransferObjectForm as their input parameter form.
@@ -473,7 +533,8 @@ public class TransferObjectFormTransformations {
             }
 
             // Find OperationForms that reference this operation
-            // We need to search through the actor's transfer objects to find operation forms
+            // ETL uses OperationForm.all() which is a global search across all containers
+            // We need to search through the actor's transfer objects AND menu items
             for (TransferObjectType tot : EsmActorTypeExtensions.getTransferObjects(actorType)) {
                 // Check view's operation forms
                 if (tot.getView() != null) {
@@ -489,6 +550,27 @@ public class TransferObjectFormTransformations {
                         if (opFormMatchesOperation(opForm, op) && EsmOperationFormExtensions.hasFormInput(opForm)) {
                             result.add(opForm);
                         }
+                    }
+                }
+                // Check table's operation forms
+                if (tot.getTable() != null) {
+                    List<OperationForm> tableOpForms = new java.util.ArrayList<>();
+                    collectOperationForms(tot.getTable(), tableOpForms);
+                    for (OperationForm opForm : tableOpForms) {
+                        if (opFormMatchesOperation(opForm, op) && EsmOperationFormExtensions.hasFormInput(opForm)) {
+                            result.add(opForm);
+                        }
+                    }
+                }
+            }
+
+            // Also check menu-level operation forms (MenuItemOperation)
+            for (hu.blackbelt.judo.meta.esm.ui.MenuItem menuItem : actorType.getMenuItems()) {
+                if (menuItem instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+                    hu.blackbelt.judo.meta.esm.ui.MenuItemOperation menuOp = (hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) menuItem;
+                    OperationForm opForm = menuOp.getOperationForm();
+                    if (opForm != null && opFormMatchesOperation(opForm, op) && EsmOperationFormExtensions.hasFormInput(opForm)) {
+                        result.add(opForm);
                     }
                 }
             }
@@ -551,7 +633,13 @@ public class TransferObjectFormTransformations {
 
         // Set dataElement (operation type)
         Operation op = getOperationMember(operationForm);
+        // For menu-level operations, getTransferObjectType() returns null since OperationForm
+        // is inside MenuItemOperation, not a TransferObjectType. Use MenuItemOperation.targetTransferObjectType.
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(operationForm);
+        if (tot == null && operationForm.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+            hu.blackbelt.judo.meta.esm.ui.MenuItemOperation menuOp = (hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) operationForm.eContainer();
+            tot = menuOp.getTargetTransferObjectType();
+        }
         if (op != null && tot != null) {
             ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
             OperationType opType = mapOperationType(op, classType, operationForm, actorType, ctx);

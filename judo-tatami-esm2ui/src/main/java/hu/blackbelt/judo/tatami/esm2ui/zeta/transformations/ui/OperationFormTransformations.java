@@ -36,6 +36,7 @@ import hu.blackbelt.judo.meta.ui.Flex;
 import hu.blackbelt.judo.meta.ui.GetTemplateActionDefinition;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.InputFormCallOperationActionDefinition;
+import hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition;
 import hu.blackbelt.judo.meta.ui.OpenOperationInputFormActionDefinition;
 import hu.blackbelt.judo.meta.ui.OpenOperationInputSelectorActionDefinition;
@@ -132,6 +133,9 @@ public class OperationFormTransformations {
             }
             // sourceId is set via the id naming convention
 
+            // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+
             // ETL: t.icon = s.equivalent("OperationFormVisualElementIcon")
             // Uses the lazy OperationFormVisualElementIcon rule - guard checks hasIcon
             Icon icon = ctx.equivalent(source, "OperationFormVisualElementIcon");
@@ -152,11 +156,20 @@ public class OperationFormTransformations {
             }
 
             // Set actionDefinition using discriminator
-            String discriminator = getDiscriminator(source);
+            String discriminator = getDiscriminator(source, ctx);
             ActionDefinition actionDef = getActionDefinitionForView(source, discriminator, ctx);
             if (actionDef != null) {
                 target.setActionDefinition(actionDef);
             }
+
+            // ETL: if (component.customImplementation.isDefined()) self.customImplementation = component.customImplementation
+            if (source.eIsSet(source.eClass().getEStructuralFeature("customImplementation"))) {
+                target.setCustomImplementation(source.isCustomImplementation());
+            }
+
+            // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
 
             // Set tooltip if defined
             if (source.getTooltipText() != null) {
@@ -246,9 +259,9 @@ public class OperationFormTransformations {
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::FormCall");
 
-            // Set operation
+            // Set operation (with menu operation fallback)
             Operation op = getOperationMember(source);
-            TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
             if (op != null && tot != null) {
                 ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
                 OperationType opType = mapOperationType(op, targetClass, source, ctx);
@@ -410,42 +423,30 @@ public class OperationFormTransformations {
             }
 
             // Set targetPageDefinition based on input/output parameters
+            // ETL: s.equivalent("RuleName") - plain equivalent by rule name (NOT discriminated)
             if (EsmOperationFormExtensions.hasInputParameter(source)) {
                 if (EsmOperationFormExtensions.hasSelectorInput(source)) {
                     // Has selector (mapped) input
-                    try {
-                        if (source.eContainer() instanceof MenuItemOperation) {
-                            // Menu operations use different discriminator
-                            PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                                "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations", null);
-                            target.setTargetPageDefinition(selectorPage);
-                        } else {
-                            PageDefinition selectorPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                                "OperationFormMappedInputSelectorCallOperationPageDefinition", null);
-                            target.setTargetPageDefinition(selectorPage);
-                        }
-                    } catch (Exception e) {
-                        LOG.debug("Could not find selector page for: {}", EsmVisualElementExtensions.fqName(source));
+                    if (source.eContainer() instanceof MenuItemOperation) {
+                        PageDefinition selectorPage = (PageDefinition) ctx.equivalent(source,
+                            "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+                        target.setTargetPageDefinition(selectorPage);
+                    } else {
+                        PageDefinition selectorPage = (PageDefinition) ctx.equivalent(source,
+                            "OperationFormMappedInputSelectorCallOperationPageDefinition");
+                        target.setTargetPageDefinition(selectorPage);
                     }
                 } else {
                     // Has unmapped (form) input
-                    try {
-                        PageDefinition formPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                            "OperationUnmappedInputPageDefinition", null);
-                        target.setTargetPageDefinition(formPage);
-                    } catch (Exception e) {
-                        LOG.debug("Could not find form page for: {}", EsmVisualElementExtensions.fqName(source));
-                    }
+                    PageDefinition formPage = (PageDefinition) ctx.equivalent(source,
+                        "OperationUnmappedInputPageDefinition");
+                    target.setTargetPageDefinition(formPage);
                 }
             } else if (EsmOperationFormExtensions.hasOutputParameter(source)) {
                 // No input but has output
-                try {
-                    PageDefinition outputPage = ctx.equivalentDiscriminated(source, PageDefinition.class,
-                        "OperationOutputPageDefinition", null);
-                    target.setTargetPageDefinition(outputPage);
-                } catch (Exception e) {
-                    LOG.debug("Could not find output page for: {}", EsmVisualElementExtensions.fqName(source));
-                }
+                PageDefinition outputPage = (PageDefinition) ctx.equivalent(source,
+                    "OperationOutputPageDefinition");
+                target.setTargetPageDefinition(outputPage);
             }
 
             LOG.debug("OperationFormCallAction: {}", target.getName());
@@ -622,37 +623,17 @@ public class OperationFormTransformations {
             }
         } else {
             // Add to parent container
-            // Note: TableOperation case is excluded by the isValidOperationForm guard,
-            // so we don't need to handle it here
+            // ETL: s.eContainer.uiContainer().children.add(t) or s.eContainer.uiContainer().buttons.add(t)
             if (source.eContainer() instanceof ActionGroup) {
+                // ETL: s.eContainer.uiContainer().buttons.add(t) — uiContainer() for ActionGroup returns ButtonGroup
                 ButtonGroup buttonGroup = ctx.equivalent(source.eContainer(), BUTTON_GROUP);
                 if (buttonGroup != null) {
                     buttonGroup.getButtons().add(target);
                 }
-            } else if (source.eContainer() instanceof TransferObjectView) {
-                // Add to the Flex child of PageContainer for views
-                // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
-                hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(source.eContainer(), TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
-                if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                    hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                    if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                        ((hu.blackbelt.judo.meta.ui.Flex) firstChild).getChildren().add(target);
-                    }
-                }
-            } else if (source.eContainer() instanceof TransferObjectForm) {
-                // Add to the Flex child of PageContainer for forms
-                // Use named equivalent to get the PageContainer created by TransferObjectFormPageContainer rule
-                hu.blackbelt.judo.meta.ui.PageContainer pageContainer = ctx.equivalent(source.eContainer(), TRANSFER_OBJECT_FORM_PAGE_CONTAINER);
-                if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                    hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                    if (firstChild instanceof hu.blackbelt.judo.meta.ui.Flex) {
-                        ((hu.blackbelt.judo.meta.ui.Flex) firstChild).getChildren().add(target);
-                    }
-                }
-            } else if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-                hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                    (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-                hu.blackbelt.judo.meta.ui.VisualElement uiElement = getUiContainer(esmContainer, ctx);
+            } else if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+                // ETL: s.eContainer.uiContainer().children.add(t) — uiContainer() returns the Flex equivalent
+                hu.blackbelt.judo.meta.ui.VisualElement uiElement = getUiContainer(
+                    (hu.blackbelt.judo.meta.esm.ui.VisualElement) source.eContainer(), ctx);
                 if (uiElement instanceof hu.blackbelt.judo.meta.ui.Container) {
                     ((hu.blackbelt.judo.meta.ui.Container) uiElement).getChildren().add(target);
                 }
@@ -661,34 +642,12 @@ public class OperationFormTransformations {
     }
 
     /**
-     * Get the UI container equivalent for an ESM VisualElement.
-     * Mirrors the uiContainer() operation from visualElement.eol.
-     *
-     * Note: Due to Zeta framework behavior with type matching, we need to safely
-     * try to get the Flex equivalent and handle cases where a different type is returned.
+     * Delegates to the shared uiContainer() dispatch in UiVisualElementExtensions.
      */
     private hu.blackbelt.judo.meta.ui.VisualElement getUiContainer(
             hu.blackbelt.judo.meta.esm.ui.VisualElement source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Use named lookups based on source type to get the Flex equivalent
-        Flex flex = null;
-        if (source instanceof TransferObjectForm) {
-            flex = ctx.equivalent(source, TRANSFER_OBJECT_FORM_VISUAL_ELEMENT);
-        } else if (source instanceof TransferObjectTable) {
-            flex = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
-        } else if (source instanceof TransferObjectView) {
-            flex = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
-        } else if (source instanceof Group) {
-            flex = ctx.equivalent(source, GROUP);
-        } else if (source instanceof hu.blackbelt.judo.meta.esm.ui.TabBar) {
-            flex = ctx.equivalent(source, TAB_BAR);
-        } else if (source instanceof ActionGroup) {
-            return ctx.equivalent(source, BUTTON_GROUP);
-        }
-        if (flex == null && !(source instanceof ActionGroup)) {
-            LOG.warn("Missing UI container for: {}", source.getName());
-        }
-        return flex;
+        return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.getUiContainer(source, ctx);
     }
 
     private ButtonGroup getBehaviourActionGroup(PageContainer pageContainer) {
@@ -713,12 +672,30 @@ public class OperationFormTransformations {
 
     /**
      * Get the operation member from operation reference.
+     * For menu operations, falls back to MenuItemOperation.targetOperation.
      */
     private Operation getOperationMember(OperationForm source) {
         if (source.getOperationReference() != null) {
             return source.getOperationReference().getMember();
         }
+        // Fallback for menu operations
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+            return ((hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer()).getTargetOperation();
+        }
         return null;
+    }
+
+    /**
+     * Get the TransferObjectType for an OperationForm.
+     * For regular operations, walks up the containment hierarchy.
+     * For menu operations, uses MenuItemOperation.targetTransferObjectType.
+     */
+    private TransferObjectType getTransferObjectTypeForOperationForm(OperationForm source) {
+        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+        if (tot == null && source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) {
+            tot = ((hu.blackbelt.judo.meta.esm.ui.MenuItemOperation) source.eContainer()).getTargetTransferObjectType();
+        }
+        return tot;
     }
 
     /**
@@ -758,36 +735,19 @@ public class OperationFormTransformations {
             LOG.debug("Could not find OperationType equivalent for: {}", op.getName());
         }
 
-        // Create new OperationType inline if needed
-        ActorType actorType = ctx.getAttribute("actorType");
-        OperationType opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        return null;
     }
 
     /**
      * Get the discriminator string for the operation form.
      * This is used to look up the correct action definition.
      */
-    private String getDiscriminator(OperationForm source) {
-        if (EsmOperationFormExtensions.hasInputParameter(source)) {
-            if (EsmOperationFormExtensions.hasSelectorInput(source)) {
-                // Mapped (selector) input - look for selector action definition
-                return "OperationFormMappedInputCallSelectorOpenPageActionDefinition";
-            } else {
-                // Unmapped (form) input - look for form action definition
-                return "OperationFormOpenPageUnmappedInputActionDefinition";
-            }
-        } else {
-            // No input (possibly output only or parameterless)
-            return "OperationFormCallActionDefinition";
-        }
+    private String getDiscriminator(OperationForm source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // ETL: self.getOperationFormDiscriminator() = actorType.name + "/(esm/" + self.getId() + ")/OperationForm"
+        ActorType actorType = ctx.getAttribute("actorType");
+        String actorName = actorType != null ? actorType.getName() : "";
+        return actorName + "/(esm/" + IdExtensions.getId(source) + ")/OperationForm";
     }
 
     /**
@@ -815,23 +775,35 @@ public class OperationFormTransformations {
                 return createOpenOperationInputSelectorActionDefinition(source, actorType, ctx);
             } else {
                 // Return OpenOperationInputFormActionDefinition
+                ActionDefinition result = null;
                 try {
-                    ActionDefinition result = ctx.equivalentDiscriminated(source, OpenOperationInputFormActionDefinition.class,
+                    result = ctx.equivalentDiscriminated(source, OpenOperationInputFormActionDefinition.class,
                         "OperationFormOpenPageUnmappedInputActionDefinition", null);
-                    if (result != null) {
-                        return result;
-                    }
                 } catch (Exception e) {
                     LOG.debug("Lazy rule lookup failed, creating inline: {}", e.getMessage());
                 }
-                // Create inline
-                return createOpenOperationInputFormActionDefinition(source, actorType, ctx);
+                if (result == null) {
+                    result = createOpenOperationInputFormActionDefinition(source, actorType, ctx);
+                }
+                // ETL: ret.formFor = self.equivalentDiscriminated("OperationFormCallActionDefinition", self.getReferrerDiscriminator())
+                if (result instanceof OpenOperationInputFormActionDefinition) {
+                    String referrerDiscriminator = getReferrerDiscriminator(source, ctx);
+                    try {
+                        InputFormCallOperationActionDefinition formFor = ctx.equivalentDiscriminated(source,
+                            InputFormCallOperationActionDefinition.class, "OperationFormCallActionDefinition", referrerDiscriminator);
+                        ((OpenOperationInputFormActionDefinition) result).setFormFor(formFor);
+                    } catch (Exception e) {
+                        LOG.debug("Could not set formFor: {}", e.getMessage());
+                    }
+                }
+                return result;
             }
         } else {
-            // No input - return call action definition
+            // No input - return ParameterlessCallOperationActionDefinition
+            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
             try {
-                ActionDefinition result = ctx.equivalentDiscriminated(source, InputFormCallOperationActionDefinition.class,
-                    "OperationFormCallActionDefinition", null);
+                ActionDefinition result = ctx.equivalentDiscriminated(source, ParameterlessCallOperationActionDefinition.class,
+                    OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
                 if (result != null) {
                     return result;
                 }
@@ -839,8 +811,30 @@ public class OperationFormTransformations {
                 LOG.debug("Lazy rule lookup failed, creating inline: {}", e.getMessage());
             }
             // Create inline
-            return createInputFormCallOperationActionDefinition(source, actorType, ctx);
+            return createParameterlessCallOperationActionDefinition(source, actorType, ctx);
         }
+    }
+
+    /**
+     * Get the referrer discriminator for an operation form.
+     * ETL: actorType.name + "/(esm/" + self.getOperationReference().getMember().input.target.form.getId() + ")/TransferObjectForm"
+     */
+    private String getReferrerDiscriminator(OperationForm source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ActorType actorType = ctx.getAttribute("actorType");
+        String actorName = actorType != null ? actorType.getName() : "";
+        try {
+            hu.blackbelt.judo.meta.esm.operation.Operation op = source.getOperationReference().getMember();
+            if (op != null && op.getInput() != null && op.getInput().getTarget() != null) {
+                hu.blackbelt.judo.meta.esm.structure.TransferObjectType inputTarget =
+                    (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) op.getInput().getTarget();
+                if (inputTarget.getForm() != null) {
+                    return actorName + "/(esm/" + IdExtensions.getId(inputTarget.getForm()) + ")/TransferObjectForm";
+                }
+            }
+        } catch (Exception e) {
+            LOG.debug("getReferrerDiscriminator failed: {}", e.getMessage());
+        }
+        return null;
     }
 
     /**
@@ -883,6 +877,31 @@ public class OperationFormTransformations {
         }
 
         LOG.debug("Created inline InputFormCallOperationActionDefinition: {}", target.getName());
+        return target;
+    }
+
+    /**
+     * Create ParameterlessCallOperationActionDefinition inline.
+     * Used for operations without input parameters (view context).
+     */
+    private ParameterlessCallOperationActionDefinition createParameterlessCallOperationActionDefinition(
+            OperationForm source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+        target.setName(EsmVisualElementExtensions.fqName(source) + "::TableOperation");
+        // ETL: OperationFormTableNonBulkCallActionDefinition does NOT extend AbstractVisualElementActionDefinition
+        // so sourceId is NOT set
+
+        // Set operation
+        Operation op = getOperationMember(source);
+        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
+        if (op != null && tot != null) {
+            ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
+            OperationType opType = mapOperationType(op, targetClass, source, ctx);
+            target.setOperation(opType);
+            target.setTargetType(targetClass);
+        }
+
+        LOG.debug("Created inline ParameterlessCallOperationActionDefinition: {}", target.getName());
         return target;
     }
 

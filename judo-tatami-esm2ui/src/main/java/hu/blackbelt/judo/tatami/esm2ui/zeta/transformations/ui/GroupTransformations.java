@@ -116,6 +116,13 @@ public class GroupTransformations {
                 target.setCustomImplementation(true);
             }
 
+            // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+
+            // Set conditional visibility properties (enabledBy, hiddenBy) - ETL: setVisualProperties lines 40-46
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             // Set layout properties
             target.setCol((double) source.getCol());
             target.setRow((double) source.getRow());
@@ -123,23 +130,45 @@ public class GroupTransformations {
             // Calculate effective layout (handles parent inheritance for DEFAULT)
             hu.blackbelt.judo.meta.esm.ui.Layout effectiveLayout = getEffectiveLayout(source);
 
-            // Set alignment properties based on effective layout direction
-            // For HORIZONTAL: horizontal -> mainAxis, vertical -> crossAxis
-            // For VERTICAL: vertical -> mainAxis, horizontal -> crossAxis
-            boolean isHorizontal = effectiveLayout != hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL;
-            if (isHorizontal) {
-                target.setMainAxisAlignment(asUiMainAxisAlignmentFromHorizontal(source.getHorizontal()));
-                target.setCrossAxisAlignment(asUiCrossAxisAlignmentFromVertical(source.getVertical()));
+            // Set alignment from ETL's AbstractContainerVisualElement
+            // ETL uses getEffectiveJustify() -> mainAxisAlignment, getEffectiveAlign() -> crossAxisAlignment
+            hu.blackbelt.judo.meta.esm.ui.Justify effectiveJustify = source.getEffectiveJustify();
+            if (effectiveJustify == hu.blackbelt.judo.meta.esm.ui.Justify.START) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.START);
+            } else if (effectiveJustify == hu.blackbelt.judo.meta.esm.ui.Justify.END) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.END);
+            } else if (effectiveJustify == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_AROUND) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEAROUND);
+            } else if (effectiveJustify == hu.blackbelt.judo.meta.esm.ui.Justify.SPACE_BETWEEN) {
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.SPACEBETWEEN);
             } else {
-                target.setMainAxisAlignment(asUiMainAxisAlignmentFromVertical(source.getVertical()));
-                target.setCrossAxisAlignment(asUiCrossAxisAlignmentFromHorizontal(source.getHorizontal()));
+                target.setMainAxisAlignment(hu.blackbelt.judo.meta.ui.MainAxisAlignment.CENTER);
             }
 
-            // Override crossAxisAlignment to STRETCH when group has components
-            // (all components in a vertical group stretch horizontally, all components in horizontal group stretch vertically)
-            if (!source.getComponents().isEmpty()) {
+            hu.blackbelt.judo.meta.esm.ui.Align effectiveAlign = source.getEffectiveAlign();
+            if (effectiveAlign == hu.blackbelt.judo.meta.esm.ui.Align.END) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.END);
+            } else if (effectiveAlign == hu.blackbelt.judo.meta.esm.ui.Align.STRETCH) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            } else if (effectiveAlign == hu.blackbelt.judo.meta.esm.ui.Align.CENTER) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.CENTER);
+            } else {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.START);
+            }
+
+            // Handle stretch override for all vertical/horizontal grow components
+            // ETL: AbstractContainerVisualElement sets crossAxisAlignment = STRETCH when all children grow
+            if (effectiveLayout == hu.blackbelt.judo.meta.esm.ui.Layout.HORIZONTAL &&
+                !source.getComponents().isEmpty() &&
+                source.getComponents().stream().allMatch(c -> c.isVerticalGrow())) {
                 target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
             }
+            if (effectiveLayout == hu.blackbelt.judo.meta.esm.ui.Layout.VERTICAL &&
+                !source.getComponents().isEmpty() &&
+                source.getComponents().stream().allMatch(c -> c.isHorizontalGrow())) {
+                target.setCrossAxisAlignment(hu.blackbelt.judo.meta.ui.CrossAxisAlignment.STRETCH);
+            }
+
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
@@ -309,47 +338,14 @@ public class GroupTransformations {
             return;
         }
 
-        // Handle TransferObjectView parent - add to the view's Flex
-        if (source.eContainer() instanceof TransferObjectView) {
-            TransferObjectView view = (TransferObjectView) source.eContainer();
-            // Use named equivalent to get the PageContainer created by TransferObjectViewPageContainer rule
-            PageContainer pageContainer = ctx.equivalent(view, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
-            if (pageContainer != null && !pageContainer.getChildren().isEmpty()) {
-                hu.blackbelt.judo.meta.ui.VisualElement firstChild = pageContainer.getChildren().get(0);
-                if (firstChild instanceof Flex) {
-                    ((Flex) firstChild).getChildren().add(target);
-                }
-            }
-            return;
-        }
-
-        // Handle TransferObjectForm parent - add to the form's Flex
-        if (source.eContainer() instanceof TransferObjectForm) {
-            TransferObjectForm form = (TransferObjectForm) source.eContainer();
-
-            // Get the form's Flex using named ctx.equivalent()
-            Flex formFlex = getOrCreateFormFlex(form, ctx);
-            if (formFlex != null) {
-                formFlex.getChildren().add(target);
-            }
-            return;
-        }
-
-        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) source.eContainer();
-            try {
-                // Try to get as VisualElement first, then check if it's a Container
-                hu.blackbelt.judo.meta.ui.VisualElement uiElement = ctx.equivalent(esmContainer,
-                    hu.blackbelt.judo.meta.ui.VisualElement.class);
-                if (uiElement instanceof hu.blackbelt.judo.meta.ui.Container) {
-                    ((hu.blackbelt.judo.meta.ui.Container) uiElement).getChildren().add(target);
-                } else if (uiElement instanceof Frame) {
-                    // Frame is not a Container, but we can add to its container if it has one
-                    LOG.debug("Parent is a Frame, not a Container - skipping addToContainer for {}", source.getName());
-                }
-            } catch (ClassCastException e) {
-                LOG.debug("Could not cast equivalent to Container for {}: {}", source.getName(), e.getMessage());
+        // ETL: s.eContainer.uiContainer().children.add(t)
+        // Use the shared uiContainer dispatch for all container types
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement) {
+            hu.blackbelt.judo.meta.ui.VisualElement uiElement =
+                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.getUiContainer(
+                    (hu.blackbelt.judo.meta.esm.ui.VisualElement) source.eContainer(), ctx);
+            if (uiElement instanceof hu.blackbelt.judo.meta.ui.Container) {
+                ((hu.blackbelt.judo.meta.ui.Container) uiElement).getChildren().add(target);
             }
         }
     }

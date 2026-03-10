@@ -100,11 +100,11 @@ public class OperationFormTableRowTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
-            // Set visual properties
-            target.setName(source.getName());
-            if (source.getLabel() != null) {
-                target.setLabel(source.getLabel());
-            }
+            // Set visual properties - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
+                    target, source, new java.util.HashMap<>());
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
             target.setButtonStyle("contained");
 
             // ETL: t.icon = s.equivalent("OperationFormTableRowCallOperationButtonIcon")
@@ -420,15 +420,7 @@ public class OperationFormTableRowTransformations {
             return opType;
         }
 
-        // Fallback: Create new OperationType inline if not found
-        opType = ctx.createTarget(OperationType.class);
-        opType.setName(op.getName());
-
-        // Add to owner class operations if owner class is provided
-        if (ownerClass != null && !ownerClass.getOperations().contains(opType)) {
-            ownerClass.getOperations().add(opType);
-        }
-
-        return opType;
+        // No inline fallback creation - trust the transformation rules
+        return null;
     }
 }

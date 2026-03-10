@@ -96,14 +96,42 @@ public class TabularReferenceFieldLinkTransformations {
 
             Link target = ctx.createTarget(Link.class);
 
-            // Set basic properties
+            // Set basic properties - ETL: t.setVisualProperties(s)
             target.setName(source.getName());
             target.setLabel(source.getLabel());
-            target.setCol(APPLICATION_COLUMNS);
+            target.setCol((double) source.getCol());
+            target.setRow((double) source.getRow());
+            // Set fit from source
+            if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.LOOSE);
+            } else if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
+                target.setFit(hu.blackbelt.judo.meta.ui.Fit.TIGHT);
+            }
+            // Set stretch from source
+            if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.HORIZONTAL) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL);
+            } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.VERTICAL) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL);
+            } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.BOTH) {
+                target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
+            }
+            // Set isInCard
+            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
+            // Set customImplementation
+            if (source.isCustomImplementation()) {
+                target.setCustomImplementation(true);
+            }
             target.setSourceId(IdExtensions.getId(source));
 
-            // Set onBlur
-            target.setOnBlur(source.isOnBlur());
+            // Set onBlur - ETL only sets when true (leaves unset/null otherwise)
+            if (source.isOnBlur()) {
+                target.setOnBlur(true);
+            }
+
+            // Set conditional properties (enabledBy, hiddenBy, requiredBy, minValueBy, maxValueBy)
+            // ETL: t.setVisualProperties(s) also calls these via visualElement.eol lines 40-58
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
 
             // Set autocomplete rows
             if (source.getAutocompleteRows() != null) {
@@ -162,7 +190,7 @@ public class TabularReferenceFieldLinkTransformations {
                     if (!EsmDataColumnExtensions.isQueryComponent(dataColumn)) {
                         // ETL uses equivalentDiscriminated with the baseId
                         hu.blackbelt.judo.meta.ui.Column uiColumn = ctx.equivalentDiscriminated(
-                            dataColumn, hu.blackbelt.judo.meta.ui.Column.class, DATA_COLUMN, baseId);
+                            dataColumn, hu.blackbelt.judo.meta.ui.Column.class, COLUMN, baseId);
                         if (uiColumn != null) {
                             target.getParts().add(uiColumn);
                         }
@@ -631,15 +659,9 @@ public class TabularReferenceFieldLinkTransformations {
             actionDef.setIsContainedRelationAction(true);
 
             // ETL: t.selectorFor = s.relationFeature.getMember().target.form.equivalent("TransferObjectTableSetSelectorSetActionDefinition")
-            ReferenceTypedElement relation = getRelationMember(source);
-            if (relation != null && relation.getTarget() instanceof TransferObjectType) {
-                TransferObjectType tot = (TransferObjectType) relation.getTarget();
-                if (tot.getForm() != null) {
-                    hu.blackbelt.judo.meta.ui.SetActionDefinition selectorFor = ctx.equivalent(
-                        tot.getForm(), TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION);
-                    actionDef.setSelectorFor(selectorFor);
-                }
-            }
+            // ETL navigates to .target.form (TransferObjectForm), but the rule transforms TransferObjectTable.
+            // Since TransferObjectForm is not a TransferObjectTable, ETL's equivalent() returns null.
+            // So selectorFor is intentionally left null to match ETL behavior.
 
             LOG.debug("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition: {}", actionDef.getName());
             return actionDef;
