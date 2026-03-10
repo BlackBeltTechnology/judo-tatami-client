@@ -1,0 +1,841 @@
+package hu.blackbelt.judo.tatami.esm2ui.dual;
+
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Ui
+ * %%
+ * Copyright (C) 2018 - 2025 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
+import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.*;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
+
+import hu.blackbelt.judo.meta.esm.accesspoint.Access;
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.namespace.Package;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.ui.*;
+
+/**
+ * Reusable minimal ESM model builders for DUAL tests.
+ * Each builder method creates the minimal model needed to trigger
+ * a specific ETL/Zeta difference pattern.
+ */
+public final class TestModelBuilders {
+
+    private TestModelBuilders() {
+    }
+
+    // Shared data types
+    private static StringType stringType() {
+        return newStringTypeBuilder().withName("String").withMaxLength(256).build();
+    }
+
+    private static NumericType integerType() {
+        return newNumericTypeBuilder().withName("Integer").withScale(0).withPrecision(9).build();
+    }
+
+    private static BooleanType booleanType() {
+        return newBooleanTypeBuilder().withName("Boolean").build();
+    }
+
+    private static DateType dateType() {
+        return newDateTypeBuilder().withName("Date").build();
+    }
+
+    private static Package typesPackage(DataType... types) {
+        return newPackageBuilder().withName("types").withElements(types).build();
+    }
+
+    /**
+     * Task 1.2: Tabular reference field link model.
+     * Triggers DIFF-001 (targetPageDefinition null) and BODY-5 (relation chains).
+     *
+     * Structure: ActorType + EntityType with RelationFeature (upper=1) + TabularReferenceField + View
+     */
+    public static Model buildTabularReferenceFieldLinkModel() {
+        StringType string = stringType();
+        NumericType integer = integerType();
+
+        // Target entity for the relation
+        DataMember targetName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        targetName.setBinding(targetName);
+
+        EntityType targetEntity = newEntityTypeBuilder()
+                .withName("TargetEntity")
+                .withAttributes(targetName)
+                .build();
+        targetEntity.setMapping(newMappingBuilder().withTarget(targetEntity).build());
+
+        // Source entity with a single-valued relation (upper=1)
+        DataMember sourceName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        sourceName.setBinding(sourceName);
+
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder()
+                .withName("targetRef")
+                .withTarget(targetEntity)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withLower(0)
+                .withUpper(1) // single-valued — triggers link view action
+                .build();
+        relation.setBinding(relation);
+
+        EntityType sourceEntity = newEntityTypeBuilder()
+                .withName("SourceEntity")
+                .withAttributes(sourceName)
+                .withRelations(relation)
+                .build();
+        sourceEntity.setMapping(newMappingBuilder().withTarget(sourceEntity).build());
+
+        // UI: TabularReferenceField referencing the relation
+        DataColumn targetNameCol = newDataColumnBuilder()
+                .withName("name").withLabel("Name").withVisible(true).withDataFeature(targetName).build();
+
+        TabularReferenceField tabularRef = newTabularReferenceFieldBuilder()
+                .withName("targetRef")
+                .withLabel("Target Ref")
+                .withRelationFeature(relation)
+                .withCol(12)
+                .withColumns(targetNameCol)
+                .build();
+
+        // View for source entity with the tabular reference
+        TransferObjectView sourceView = newTransferObjectViewBuilder()
+                .withName("SourceEntityView")
+                .withLabel("Source Entity View")
+                .withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(sourceName).withCol(6).build(),
+                        tabularRef)
+                .build();
+        sourceEntity.setView(sourceView);
+
+        // Form and Table for source entity
+        TransferObjectForm sourceForm = newTransferObjectFormBuilder()
+                .withName("SourceEntityForm").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(sourceName).withCol(6).build())
+                .build();
+        sourceEntity.setForm(sourceForm);
+
+        TransferObjectTable sourceTable = newTransferObjectTableBuilder()
+                .withName("SourceEntity").withLabel("Source Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(sourceName).build())
+                .build();
+        sourceEntity.setTable(sourceTable);
+
+        // Target entity UI elements
+        TransferObjectView targetView = newTransferObjectViewBuilder()
+                .withName("TargetEntityView").withLabel("Target Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(targetName).withCol(6).build())
+                .build();
+        targetEntity.setView(targetView);
+
+        TransferObjectForm targetForm = newTransferObjectFormBuilder()
+                .withName("TargetEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(targetName).withCol(6).build())
+                .build();
+        targetEntity.setForm(targetForm);
+
+        TransferObjectTable targetTable = newTransferObjectTableBuilder()
+                .withName("TargetEntity").withLabel("Target Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(targetName).build())
+                .build();
+        targetEntity.setTable(targetTable);
+
+        // Actor type with accesses
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appSources = newOneWayRelationMemberBuilder()
+                .withName("sources").withTarget(sourceEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::SourceEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appSources).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessSource = newAccessBuilder()
+                .withName("sources").withTarget(sourceEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessTarget = newAccessBuilder()
+                .withName("targets").withTarget(targetEntity)
+                .withLower(0).withUpper(-1).build();
+        useActorType(actor).withAccesses(accessSource, accessTarget).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string, integer), sourceEntity, targetEntity, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.3: Operation form table model.
+     * Triggers DIFF-002 (orphan ActionDefinitions), CAT-4, BODY-6 (bulk/non-bulk ops).
+     *
+     * Structure: ActorType + EntityType with BoundOperation + OperationForm with Table
+     */
+    public static Model buildOperationFormTableModel() {
+        StringType string = stringType();
+        NumericType integer = integerType();
+
+        // Entity with attributes
+        DataMember itemName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        itemName.setBinding(itemName);
+
+        DataMember itemCount = newDataMemberBuilder()
+                .withName("count").withMemberType(MemberType.STORED).withDataType(integer).build();
+        itemCount.setBinding(itemCount);
+
+        EntityType item = newEntityTypeBuilder()
+                .withName("Item")
+                .withAttributes(itemName, itemCount)
+                .build();
+        item.setMapping(newMappingBuilder().withTarget(item).build());
+
+        // Result transfer object
+        DataMember resultMsg = newDataMemberBuilder()
+                .withName("message").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+
+        TransferObjectType result = newTransferObjectTypeBuilder()
+                .withName("ProcessResult")
+                .withAttributes(resultMsg)
+                .build();
+
+        // ProcessResult needs UI elements since it's used as operation output
+        result.setView(newTransferObjectViewBuilder()
+                .withName("ProcessResultView").withLabel("Process Result").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(resultMsg).withCol(12).build())
+                .build());
+        result.setForm(newTransferObjectFormBuilder()
+                .withName("ProcessResultForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(resultMsg).withCol(12).build())
+                .build());
+        result.setTable(newTransferObjectTableBuilder()
+                .withName("ProcessResult").withLabel("Process Results")
+                .withColumns(newDataColumnBuilder().withName("message").withLabel("Message")
+                        .withVisible(true).withDataFeature(resultMsg).build())
+                .build());
+
+        // Bound operation on entity
+        Operation processOp = newOperationBuilder()
+                .withName("process")
+                .withOperationType(OperationType.INSTANCE)
+                .withOutput(newParameterBuilder().withName("output").withTarget(result)
+                        .withLower(1).withUpper(1).build())
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(item).withOperations(processOp).build();
+
+        // UI elements for item
+        TransferObjectView itemView = newTransferObjectViewBuilder()
+                .withName("ItemView").withLabel("Item View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(itemName).withCol(6).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withDataFeature(itemCount).withCol(6).build(),
+                        newOperationFormBuilder().withName("process").withLabel("Process")
+                                .withCol(12).withStretch(Stretch.BOTH).withOperation("process").build())
+                .build();
+        item.setView(itemView);
+
+        TransferObjectForm itemForm = newTransferObjectFormBuilder()
+                .withName("ItemForm").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(itemName).withCol(6).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withDataFeature(itemCount).withCol(6).build())
+                .build();
+        item.setForm(itemForm);
+
+        TransferObjectTable itemTable = newTransferObjectTableBuilder()
+                .withName("Item").withLabel("Items")
+                .withColumns(
+                        newDataColumnBuilder().withName("name").withLabel("Name")
+                                .withVisible(true).withDataFeature(itemName).build(),
+                        newDataColumnBuilder().withName("count").withLabel("Count")
+                                .withVisible(true).withDataFeature(itemCount).build())
+                .build();
+        item.setTable(itemTable);
+
+        // Actor type
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appItems = newOneWayRelationMemberBuilder()
+                .withName("items").withTarget(item)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::Item")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appItems).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("items").withTarget(item)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string, integer), item, result, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.4: Actor type navigation model.
+     * Triggers BODY-1 (inline fallback paths in ActorTypeTransformations).
+     *
+     * Structure: ActorType with principal + Access elements
+     */
+    public static Model buildActorTypeNavigationModel() {
+        StringType string = stringType();
+
+        // Simple entity
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("NavEntity")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // UI for entity
+        TransferObjectView entityView = newTransferObjectViewBuilder()
+                .withName("NavEntityView").withLabel("Nav Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build();
+        entity.setView(entityView);
+
+        TransferObjectForm entityForm = newTransferObjectFormBuilder()
+                .withName("NavEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build();
+        entity.setForm(entityForm);
+
+        TransferObjectTable entityTable = newTransferObjectTableBuilder()
+                .withName("NavEntity").withLabel("Nav Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .build();
+        entity.setTable(entityTable);
+
+        // Actor with principal
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("NavApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::NavEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.5: Form with properties model.
+     * Triggers BODY-2 (missing titleFrom, annotations, formatValue) and BODY-3 (hardcoded values).
+     *
+     * Structure: EntityType with TransferObjectForm/Table + DataFields with columns
+     */
+    public static Model buildFormWithPropertiesModel() {
+        StringType string = stringType();
+        NumericType integer = integerType();
+        DateType date = dateType();
+
+        // Entity with varied data types
+        DataMember name = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).withRequired(true).build();
+        name.setBinding(name);
+
+        DataMember count = newDataMemberBuilder()
+                .withName("count").withMemberType(MemberType.STORED).withDataType(integer).build();
+        count.setBinding(count);
+
+        DataMember created = newDataMemberBuilder()
+                .withName("created").withMemberType(MemberType.STORED).withDataType(date).build();
+        created.setBinding(created);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("FormEntity")
+                .withAttributes(name, count, created)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // Form with data fields
+        TransferObjectForm form = newTransferObjectFormBuilder()
+                .withName("FormEntityForm").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withIconName("text_fields").withDataFeature(name).withCol(6).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withIconName("dialpad").withDataFeature(count).withCol(3).build(),
+                        newDataFieldBuilder().withName("created").withLabel("Created")
+                                .withIconName("calendar_today").withDataFeature(created).withCol(3).build())
+                .build();
+        entity.setForm(form);
+
+        // View
+        TransferObjectView view = newTransferObjectViewBuilder()
+                .withName("FormEntityView").withLabel("Form Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(name).withCol(6).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withDataFeature(count).withCol(3).build(),
+                        newDataFieldBuilder().withName("created").withLabel("Created")
+                                .withDataFeature(created).withCol(3).build())
+                .build();
+        entity.setView(view);
+
+        // Table with columns
+        TransferObjectTable table = newTransferObjectTableBuilder()
+                .withName("FormEntity").withLabel("Form Entities")
+                .withColumns(
+                        newDataColumnBuilder().withName("name").withLabel("Name")
+                                .withVisible(true).withDataFeature(name).build(),
+                        newDataColumnBuilder().withName("count").withLabel("Count")
+                                .withVisible(true).withDataFeature(count).build(),
+                        newDataColumnBuilder().withName("created").withLabel("Created")
+                                .withVisible(true).withDataFeature(created).build())
+                .build();
+        entity.setTable(table);
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::FormEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string, integer, date), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.6: Nested group model.
+     * Triggers BODY-3 (getEffectiveJustify/Align).
+     *
+     * Structure: EntityType with nested Groups (justify/align set) + DataFields
+     */
+    public static Model buildNestedGroupModel() {
+        StringType string = stringType();
+
+        DataMember field1 = newDataMemberBuilder()
+                .withName("field1").withMemberType(MemberType.STORED).withDataType(string).build();
+        field1.setBinding(field1);
+
+        DataMember field2 = newDataMemberBuilder()
+                .withName("field2").withMemberType(MemberType.STORED).withDataType(string).build();
+        field2.setBinding(field2);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("GroupEntity")
+                .withAttributes(field1, field2)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // Form with nested groups that have justify/align set
+        Group innerGroup = newGroupBuilder()
+                .withName("innerGroup")
+                .withLabel("Inner Group")
+                .withCol(12)
+                .withHorizontal(Horizontal.CENTER)
+                .withVertical(Vertical.CENTER)
+                .withComponents(
+                        newDataFieldBuilder().withName("field2").withLabel("Field 2")
+                                .withDataFeature(field2).withCol(6).build())
+                .build();
+
+        Group outerGroup = newGroupBuilder()
+                .withName("outerGroup")
+                .withLabel("Outer Group")
+                .withCol(12)
+                .withHorizontal(Horizontal.LEFT)
+                .withVertical(Vertical.TOP)
+                .withComponents(
+                        newDataFieldBuilder().withName("field1").withLabel("Field 1")
+                                .withDataFeature(field1).withCol(6).build(),
+                        innerGroup)
+                .build();
+
+        TransferObjectForm form = newTransferObjectFormBuilder()
+                .withName("GroupEntityForm").withFrame(false)
+                .withComponents(outerGroup)
+                .build();
+        entity.setForm(form);
+
+        // Simple view and table
+        TransferObjectView view = newTransferObjectViewBuilder()
+                .withName("GroupEntityView").withLabel("Group Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("field1").withLabel("Field 1")
+                                .withDataFeature(field1).withCol(6).build(),
+                        newDataFieldBuilder().withName("field2").withLabel("Field 2")
+                                .withDataFeature(field2).withCol(6).build())
+                .build();
+        entity.setView(view);
+
+        TransferObjectTable table = newTransferObjectTableBuilder()
+                .withName("GroupEntity").withLabel("Group Entities")
+                .withColumns(
+                        newDataColumnBuilder().withName("field1").withLabel("Field 1")
+                                .withVisible(true).withDataFeature(field1).build(),
+                        newDataColumnBuilder().withName("field2").withLabel("Field 2")
+                                .withVisible(true).withDataFeature(field2).build())
+                .build();
+        entity.setTable(table);
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::GroupEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.7: Data type attribute model.
+     * Triggers BODY-5 (equivalent targets) and CAT-3 (discriminated calls).
+     *
+     * Structure: EntityType with various DataType attributes + RelationFeature with annotations
+     */
+    public static Model buildDataTypeAttributeModel() {
+        StringType string = stringType();
+        NumericType integer = integerType();
+        BooleanType bool = booleanType();
+
+        // Entity with multiple data types
+        DataMember nameAttr = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).withRequired(true).build();
+        nameAttr.setBinding(nameAttr);
+
+        DataMember countAttr = newDataMemberBuilder()
+                .withName("count").withMemberType(MemberType.STORED).withDataType(integer).build();
+        countAttr.setBinding(countAttr);
+
+        DataMember activeAttr = newDataMemberBuilder()
+                .withName("active").withMemberType(MemberType.STORED).withDataType(bool).build();
+        activeAttr.setBinding(activeAttr);
+
+        // Related entity
+        DataMember relatedName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        relatedName.setBinding(relatedName);
+
+        EntityType relatedEntity = newEntityTypeBuilder()
+                .withName("RelatedEntity")
+                .withAttributes(relatedName)
+                .build();
+        relatedEntity.setMapping(newMappingBuilder().withTarget(relatedEntity).build());
+
+        // Relation
+        OneWayRelationMember relation = newOneWayRelationMemberBuilder()
+                .withName("related").withTarget(relatedEntity)
+                .withMemberType(MemberType.STORED).withRelationKind(RelationKind.ASSOCIATION)
+                .withLower(0).withUpper(-1).build();
+        relation.setBinding(relation);
+
+        EntityType mainEntity = newEntityTypeBuilder()
+                .withName("MainEntity")
+                .withAttributes(nameAttr, countAttr, activeAttr)
+                .withRelations(relation)
+                .build();
+        mainEntity.setMapping(newMappingBuilder().withTarget(mainEntity).build());
+
+        // UI for related entity
+        TransferObjectView relView = newTransferObjectViewBuilder()
+                .withName("RelatedEntityView").withLabel("Related Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(relatedName).withCol(6).build())
+                .build();
+        relatedEntity.setView(relView);
+        relatedEntity.setForm(newTransferObjectFormBuilder().withName("RelatedEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(relatedName).withCol(6).build()).build());
+        relatedEntity.setTable(newTransferObjectTableBuilder().withName("RelatedEntity").withLabel("Related Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(relatedName).build()).build());
+
+        // UI for main entity with tabular reference
+        TabularReferenceField tabRef = newTabularReferenceFieldBuilder()
+                .withName("related").withLabel("Related").withRelationFeature(relation).withCol(12)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(relatedName).build())
+                .build();
+
+        TransferObjectView mainView = newTransferObjectViewBuilder()
+                .withName("MainEntityView").withLabel("Main Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(nameAttr).withCol(4).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withDataFeature(countAttr).withCol(4).build(),
+                        newDataFieldBuilder().withName("active").withLabel("Active")
+                                .withDataFeature(activeAttr).withCol(4).build(),
+                        tabRef)
+                .build();
+        mainEntity.setView(mainView);
+
+        mainEntity.setForm(newTransferObjectFormBuilder().withName("MainEntityForm").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(nameAttr).withCol(4).build(),
+                        newDataFieldBuilder().withName("count").withLabel("Count")
+                                .withDataFeature(countAttr).withCol(4).build(),
+                        newDataFieldBuilder().withName("active").withLabel("Active")
+                                .withDataFeature(activeAttr).withCol(4).build())
+                .build());
+
+        mainEntity.setTable(newTransferObjectTableBuilder().withName("MainEntity").withLabel("Main Entities")
+                .withColumns(
+                        newDataColumnBuilder().withName("name").withLabel("Name")
+                                .withVisible(true).withDataFeature(nameAttr).build(),
+                        newDataColumnBuilder().withName("count").withLabel("Count")
+                                .withVisible(true).withDataFeature(countAttr).build(),
+                        newDataColumnBuilder().withName("active").withLabel("Active")
+                                .withVisible(true).withDataFeature(activeAttr).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appMains = newOneWayRelationMemberBuilder()
+                .withName("mains").withTarget(mainEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::MainEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appMains).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessMain = newAccessBuilder()
+                .withName("mains").withTarget(mainEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessRelated = newAccessBuilder()
+                .withName("relateds").withTarget(relatedEntity)
+                .withLower(0).withUpper(-1).build();
+        useActorType(actor).withAccesses(accessMain, accessRelated).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string, integer, bool), mainEntity, relatedEntity, application, actor)
+                .build();
+    }
+
+    /**
+     * Task 1.8: Multi-operation model.
+     * Triggers CAT-3 (equivalentDiscriminated with .class).
+     *
+     * Structure: EntityType with multiple BoundOperations on same TabularReferenceField
+     */
+    public static Model buildMultiOperationModel() {
+        StringType string = stringType();
+        NumericType integer = integerType();
+
+        // Target entity for relations
+        DataMember targetName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        targetName.setBinding(targetName);
+
+        EntityType targetEntity = newEntityTypeBuilder()
+                .withName("OpTarget")
+                .withAttributes(targetName)
+                .build();
+        targetEntity.setMapping(newMappingBuilder().withTarget(targetEntity).build());
+
+        // Main entity with multiple operations
+        DataMember mainName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        mainName.setBinding(mainName);
+
+        OneWayRelationMember targets = newOneWayRelationMemberBuilder()
+                .withName("targets").withTarget(targetEntity)
+                .withMemberType(MemberType.STORED).withRelationKind(RelationKind.COMPOSITION)
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        targets.setBinding(targets);
+
+        // Multiple operations
+        Operation op1 = newOperationBuilder()
+                .withName("processA").withOperationType(OperationType.INSTANCE)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+
+        Operation op2 = newOperationBuilder()
+                .withName("processB").withOperationType(OperationType.INSTANCE)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+
+        EntityType mainEntity = newEntityTypeBuilder()
+                .withName("OpMain")
+                .withAttributes(mainName)
+                .withRelations(targets)
+                .withOperations(op1, op2)
+                .build();
+        mainEntity.setMapping(newMappingBuilder().withTarget(mainEntity).build());
+
+        // UI for target
+        targetEntity.setView(newTransferObjectViewBuilder()
+                .withName("OpTargetView").withLabel("Op Target View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(targetName).withCol(6).build()).build());
+        targetEntity.setForm(newTransferObjectFormBuilder().withName("OpTargetForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(targetName).withCol(6).build()).build());
+        targetEntity.setTable(newTransferObjectTableBuilder().withName("OpTarget").withLabel("Op Targets")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(targetName).build()).build());
+
+        // UI for main entity with tabular reference + operations
+        TabularReferenceField tabRef = newTabularReferenceFieldBuilder()
+                .withName("targets").withLabel("Targets").withRelationFeature(targets).withCol(12)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(targetName).build())
+                .build();
+
+        mainEntity.setView(newTransferObjectViewBuilder()
+                .withName("OpMainView").withLabel("Op Main View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(mainName).withCol(6).build(),
+                        tabRef,
+                        newOperationFormBuilder().withName("processA").withLabel("Process A")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("processA").build(),
+                        newOperationFormBuilder().withName("processB").withLabel("Process B")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("processB").build())
+                .build());
+        mainEntity.setForm(newTransferObjectFormBuilder().withName("OpMainForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(mainName).withCol(6).build()).build());
+        mainEntity.setTable(newTransferObjectTableBuilder().withName("OpMain").withLabel("Op Mains")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(mainName).build()).build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appMains = newOneWayRelationMemberBuilder()
+                .withName("mains").withTarget(mainEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::OpMain")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appMains).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("mains").withTarget(mainEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessTarget = newAccessBuilder()
+                .withName("targets").withTarget(targetEntity)
+                .withLower(0).withUpper(-1).build();
+        useActorType(actor).withAccesses(access, accessTarget).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string, integer), mainEntity, targetEntity, application, actor)
+                .build();
+    }
+}

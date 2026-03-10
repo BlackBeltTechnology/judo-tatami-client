@@ -116,6 +116,14 @@ public final class TabularReferenceFieldActionUtils {
         if (relation == null) {
             return actionsToAdd;
         }
+        if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
+            LOG.warn("CALC_ACTIONS: field={}, relation={}@{}, name={}, target={}",
+                EsmVisualElementExtensions.fqName(source),
+                relation.getClass().getSimpleName(), System.identityHashCode(relation),
+                relation instanceof hu.blackbelt.judo.meta.esm.structure.RelationFeature
+                    ? ((hu.blackbelt.judo.meta.esm.structure.RelationFeature) relation).getName() : "N/A",
+                relation.getTarget() != null ? relation.getTarget().getName() : "null");
+        }
 
         // Get target data element
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
@@ -664,9 +672,24 @@ public final class TabularReferenceFieldActionUtils {
 
         // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView")
         if (relation instanceof RelationFeature) {
+            if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
+                RelationFeature rf = (RelationFeature) relation;
+                boolean inCache = ctx.getElementResolutionCache().getByRule(relation, RELATION_FEATURE_VIEW) != null;
+                System.err.println("LINK_VIEW_ACTION: field=" + EsmVisualElementExtensions.fqName(source)
+                    + " relation=" + relation.getClass().getSimpleName() + "@" + System.identityHashCode(relation)
+                    + " name=" + rf.getName()
+                    + " target=" + (rf.getTarget() != null ? rf.getTarget().getName() : "null")
+                    + " isViewDefined=" + (rf.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType
+                        ? EsmClassExtensions.isViewDefined((hu.blackbelt.judo.meta.esm.structure.TransferObjectType) rf.getTarget()) : "N/A")
+                    + " inCache=" + inCache
+                    + " currentPass=" + ctx.getCurrentGreedyPassRuleName());
+            }
             PageDefinition viewPage = ctx.equivalent((RelationFeature) relation, RELATION_FEATURE_VIEW);
             if (viewPage != null) {
                 action.setTargetPageDefinition(viewPage);
+            }
+            if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
+                System.err.println("LINK_VIEW_ACTION RESULT: viewPage=" + (viewPage != null ? viewPage.getName() : "null"));
             }
         }
 
@@ -820,7 +843,6 @@ public final class TabularReferenceFieldActionUtils {
         // Set targetPageDefinition to the RelationFeatureView page
         if (relation instanceof RelationFeature) {
             RelationFeature relFeature = (RelationFeature) relation;
-            // ETL: relFeature.equivalent("RelationFeatureView")
             PageDefinition viewPage = ctx.equivalent(relFeature, RELATION_FEATURE_VIEW);
             if (viewPage != null) {
                 action.setTargetPageDefinition(viewPage);
