@@ -116,15 +116,6 @@ public final class TabularReferenceFieldActionUtils {
         if (relation == null) {
             return actionsToAdd;
         }
-        if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
-            LOG.warn("CALC_ACTIONS: field={}, relation={}@{}, name={}, target={}",
-                EsmVisualElementExtensions.fqName(source),
-                relation.getClass().getSimpleName(), System.identityHashCode(relation),
-                relation instanceof hu.blackbelt.judo.meta.esm.structure.RelationFeature
-                    ? ((hu.blackbelt.judo.meta.esm.structure.RelationFeature) relation).getName() : "N/A",
-                relation.getTarget() != null ? relation.getTarget().getName() : "null");
-        }
-
         // Get target data element
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
         if (tot == null) {
@@ -162,7 +153,10 @@ public final class TabularReferenceFieldActionUtils {
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined(linkTargetTot)
                     && relationMemberTypeNotTransient
                     && !isForm) || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceFieldLinkViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                Action linkViewAction = createTabularReferenceFieldLinkViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                if (linkViewAction != null) {
+                    actionsToAdd.add(linkViewAction);
+                }
             }
 
             // Refresh action for association links
@@ -658,41 +652,18 @@ public final class TabularReferenceFieldActionUtils {
 
     private static Action createTabularReferenceFieldLinkViewAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, DataElement ownerDataElement, ActorType actorType, String discriminator, TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkViewAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition")
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef =
-            ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION);
-        if (actionDef != null) {
-            action.setActionDefinition(actionDef);
+        // ETL: var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction", discriminator);
+        // The ETL rule body sets name, actionDefinition, targetPageDefinition.
+        // calculateActions then sets targetDataElement and ownerDataElement on the clone.
+        // Using equivalentDiscriminated matches ETL's cloning semantics: the rule body
+        // evaluates targetPageDefinition ONCE on the original; recursive calls during
+        // the body execution get clones of the pre-body state (null targetPageDefinition).
+        Action action = ctx.equivalentDiscriminated(source, Action.class,
+                TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
         }
-
-        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView")
-        if (relation instanceof RelationFeature) {
-            if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
-                RelationFeature rf = (RelationFeature) relation;
-                boolean inCache = ctx.getElementResolutionCache().getByRule(relation, RELATION_FEATURE_VIEW) != null;
-                System.err.println("LINK_VIEW_ACTION: field=" + EsmVisualElementExtensions.fqName(source)
-                    + " relation=" + relation.getClass().getSimpleName() + "@" + System.identityHashCode(relation)
-                    + " name=" + rf.getName()
-                    + " target=" + (rf.getTarget() != null ? rf.getTarget().getName() : "null")
-                    + " isViewDefined=" + (rf.getTarget() instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType
-                        ? EsmClassExtensions.isViewDefined((hu.blackbelt.judo.meta.esm.structure.TransferObjectType) rf.getTarget()) : "N/A")
-                    + " inCache=" + inCache
-                    + " currentPass=" + ctx.getCurrentGreedyPassRuleName());
-            }
-            PageDefinition viewPage = ctx.equivalent((RelationFeature) relation, RELATION_FEATURE_VIEW);
-            if (viewPage != null) {
-                action.setTargetPageDefinition(viewPage);
-            }
-            if (EsmVisualElementExtensions.fqName(source).contains("rackDimensionTemplateGroup")) {
-                System.err.println("LINK_VIEW_ACTION RESULT: viewPage=" + (viewPage != null ? viewPage.getName() : "null"));
-            }
-        }
-
         return action;
     }
 

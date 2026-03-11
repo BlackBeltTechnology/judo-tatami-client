@@ -843,7 +843,10 @@ public class AccessViewTransformations {
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined(linkTargetTot)
                     && (relFeature == null || relFeature.getMemberType() != hu.blackbelt.judo.meta.esm.structure.MemberType.TRANSIENT)
                     && !isForm) || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceFieldLinkViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                Action linkViewAction = createTabularReferenceFieldLinkViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                if (linkViewAction != null) {
+                    actionsToAdd.add(linkViewAction);
+                }
             }
 
             // Refresh action for association links
@@ -1110,23 +1113,14 @@ public class AccessViewTransformations {
     private Action createTabularReferenceFieldLinkViewAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkViewAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition")
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureView")
-        if (relation != null) {
-            PageDefinition viewPage = ctx.equivalent(relation, RELATION_FEATURE_VIEW);
-            if (viewPage != null) {
-                action.setTargetPageDefinition(viewPage);
-            }
+        // ETL: var tabularReferenceFieldLinkViewAction = self.equivalentDiscriminated("TabularReferenceFieldLinkViewAction", discriminator);
+        // Using equivalentDiscriminated matches ETL's cloning semantics for recursive calls.
+        Action action = ctx.equivalentDiscriminated(source, Action.class,
+                TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
         }
-
         return action;
     }
 

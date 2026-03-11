@@ -91,45 +91,29 @@ public class RelationFeatureViewTransformations {
         RelationFeature source = (RelationFeature) eObject;
         ActorType actorType = ctx.getAttribute("actorType");
 
-        boolean debugThis = source.getName() != null && source.getName().contains("rackDimensionTemplateGroup");
-        if (debugThis) {
-            String currentPass = ctx.getCurrentGreedyPassRuleName();
-            boolean isGreedyPass = RELATION_FEATURE_VIEW.equals(currentPass);
-            boolean inCache = ctx.getElementResolutionCache().getByRule(source, RELATION_FEATURE_VIEW) != null;
-            System.err.println("GUARD EVAL [" + source.getName() + "@" + System.identityHashCode(source) + "]: type=" + source.getClass().getSimpleName()
-                    + " isGreedyPass=" + isGreedyPass + " currentPass=" + currentPass + " inCache=" + inCache);
-        }
-
         // guard: s.eContainer != actorType and not s.isQuery and s.target.isViewDefined() and s.eContainer.isGenerated()
         if (source.eContainer() == actorType) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: eContainer == actorType");
             return false;
         }
         if (source.isIsQuery()) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: isQuery");
             return false;
         }
         if (!(source.getTarget() instanceof TransferObjectType)) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: target not TransferObjectType");
             return false;
         }
         TransferObjectType target = (TransferObjectType) source.getTarget();
         if (!EsmClassExtensions.isViewDefined(target)) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: !isViewDefined target=" + target.getName() + " view=" + (target.getView() != null ? "exists" : "null"));
             return false;
         }
         // ETL: s.eContainer.isGenerated() — in ETL, calling isGenerated() on a non-TransferObjectType
         // returns undefined (falsy), so the guard fails. ZETA must match this behavior.
         if (!(source.eContainer() instanceof TransferObjectType)) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: eContainer not TransferObjectType");
             return false;
         }
         TransferObjectType container = (TransferObjectType) source.eContainer();
         if (!EsmClassExtensions.isGenerated(container, actorType)) {
-            if (debugThis) System.err.println("GUARD FAIL [" + source.getName() + "@" + System.identityHashCode(source) + "]: !isGenerated container=" + container.getName());
             return false;
         }
-        if (debugThis) System.err.println("GUARD PASS [" + source.getName() + "@" + System.identityHashCode(source) + "]: container=" + container.getName() + " target=" + target.getName());
         return true;
     }
 
@@ -145,10 +129,6 @@ public class RelationFeatureViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
-            if (source.getName() != null && source.getName().contains("rackDimensionTemplateGroup")) {
-                LOG.warn("RULE BODY [{}@{}]: executing rule body", source.getName(), System.identityHashCode(source));
-            }
-
             // ETL semantics: the guard is the only filter. Once guard passes, the rule body
             // MUST always produce a target. Do NOT add null-returns here — they diverge from ETL.
             TransferObjectType tot = (TransferObjectType) source.getTarget();

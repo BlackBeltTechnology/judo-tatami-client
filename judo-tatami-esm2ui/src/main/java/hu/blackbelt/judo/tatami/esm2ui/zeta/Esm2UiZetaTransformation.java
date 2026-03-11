@@ -354,7 +354,12 @@ public class Esm2UiZetaTransformation {
         // Fix targetPageDefinition references after postExecution to ensure all pages are available
         // This must run AFTER postExecution because that's when all pages are finalized
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
-        fixTargetPageDefinitions(actorType, ctx, uiModel);
+        // fixTargetPageDefinitions: REMOVED - with proper equivalentDiscriminated CLONE_CURRENT_STATE
+        // semantics, lazy rules now correctly set targetPageDefinition on the original, and clones
+        // inherit the value at clone time. Actions with null targetPageDefinition are intentionally
+        // null (matching ETL recursive cloning semantics). The fixTargetPageDefinitions workaround
+        // was incorrectly overwriting these null values.
+        // fixTargetPageDefinitions(actorType, ctx, uiModel);
         if (TransformationMetrics.isEnabled()) {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
         }
