@@ -235,7 +235,18 @@ public final class TabularReferenceFieldActionUtils {
 
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined((TransferObjectType) relation.getTarget()) && !isForm)
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                addDiscriminatedAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                Action rowViewAction = ctx.equivalentDiscriminated(source, Action.class, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator);
+                if (rowViewAction != null) {
+                    rowViewAction.setTargetDataElement(targetDataElement);
+                    rowViewAction.setOwnerDataElement(ownerDataElement);
+                    // ETL: tabularReferenceTableRowViewAction.targetPageDefinition = self.relationFeature.getMember().equivalent("RelationFeatureView")
+                    // Set targetPageDefinition from caller context (matches ETL calculateActions behavior)
+                    if (relation instanceof RelationFeature) {
+                        PageDefinition viewPage = ctx.equivalent(relation, RELATION_FEATURE_VIEW);
+                        rowViewAction.setTargetPageDefinition(viewPage);
+                    }
+                    actionsToAdd.add(rowViewAction);
+                }
             }
 
             if (!(isForm && (relFeature != null && relFeature.getRelationKind() == hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION))) {

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiCorrectnessTest -Dsurefire.useFile=false)",
+      "Bash(openspec list --json)",
+      "Bash(npx openspec list --json)"
+    ]
+  }
+}

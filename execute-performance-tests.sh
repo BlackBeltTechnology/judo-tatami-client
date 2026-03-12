@@ -6,7 +6,7 @@
 #   ./execute-performance-tests.sh [options]
 #
 # Options:
-#   --test TEST           Test to run: benchmark, external (default), rackinspect, all
+#   --test TEST           Test to run: benchmark, external (default), rackinspect, correctness, all
 #   --iterations N        Number of ZETA iterations per model (default: 3)
 #   --models-dir PATH     Additional directory to discover models
 #   --no-warmup           Disable warmup phase
@@ -57,9 +57,9 @@ done
 
 # Validate test selection
 case "$TEST" in
-    benchmark|external|rackinspect|all) ;;
+    benchmark|external|rackinspect|correctness|all) ;;
     *)
-        echo "Invalid test: $TEST (must be benchmark, external, rackinspect, or all)"
+        echo "Invalid test: $TEST (must be benchmark, external, rackinspect, correctness, or all)"
         exit 1
         ;;
 esac
@@ -67,9 +67,11 @@ esac
 run_test() {
     local test_name="$1"
     local test_class="$2"
+    local tag="${3:-performance}"
 
-    echo "=== ESM2UI ${test_name} Performance Tests ==="
+    echo "=== ESM2UI ${test_name} Tests ==="
     echo "  Test class:      $test_class"
+    echo "  Tag:             $tag"
     echo "  Iterations:      $ITERATIONS"
     echo "  Warmup:          $WARMUP"
     echo "  Comparison mode: $COMPARISON_MODE"
@@ -78,12 +80,13 @@ run_test() {
 
     MVN_ARGS=(
         test
-        -Pperformance
         -pl judo-tatami-esm2ui
         "-Dtest=$test_class"
         "-Djudo.test.zeta.iterations=$ITERATIONS"
         "-Djudo.test.warmup=$WARMUP"
         "-Djudo.test.comparison.mode=$COMPARISON_MODE"
+        "-Dgroups=$tag"
+        "-DexcludedGroups="
     )
 
     if [ -n "$MODELS_DIR" ]; then
@@ -109,6 +112,9 @@ case "$TEST" in
     rackinspect)
         run_test "RackInspect" "RackInspectBenchmarkTest"
         ;;
+    correctness)
+        run_test "Correctness (tatami-tests discovery)" "Esm2UiCorrectnessTest" "external"
+        ;;
     all)
         run_test "Benchmark" "Esm2UiBenchmarkTest"
         echo ""
@@ -119,5 +125,9 @@ case "$TEST" in
         echo "================================================================"
         echo ""
         run_test "RackInspect" "RackInspectBenchmarkTest"
+        echo ""
+        echo "================================================================"
+        echo ""
+        run_test "Correctness (tatami-tests discovery)" "Esm2UiCorrectnessTest" "external"
         ;;
 esac

@@ -23,28 +23,18 @@ import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.ui.Action;
-import hu.blackbelt.judo.meta.ui.UiFactory;
-import hu.blackbelt.judo.meta.ui.AddActionDefinition;
 import hu.blackbelt.judo.meta.ui.Application;
-import hu.blackbelt.judo.meta.ui.BackActionDefinition;
 import hu.blackbelt.judo.meta.ui.DialogSize;
-import hu.blackbelt.judo.meta.ui.FilterActionDefinition;
-import hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition;
 import hu.blackbelt.judo.meta.ui.PageContainer;
-import hu.blackbelt.judo.meta.ui.PageContainerType;
 import hu.blackbelt.judo.meta.ui.PageDefinition;
-import hu.blackbelt.judo.meta.ui.RefreshActionDefinition;
-import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDialogSizeExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularReferenceFieldExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
-import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
 import hu.blackbelt.judo.zeta.annotation.TransformationContext;
@@ -309,46 +299,71 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
         return action;
     }
 
-    // ==================== Helper Methods ====================
+    // ==================== Add Selector Create/InlineCreate Action Rules ====================
 
-    private PageContainer createPageContainer(TransferObjectType targetType, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.createTarget(PageContainer.class);
-        container.setName(targetType.getName() + "::AddSelector::Table");
-        container.setType(PageContainerType.TABLE);
-        return container;
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_CREATE_OPEN_ACTION,
+        description = "Create open action for add selector page"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TabularReferenceField, Action> tableAddSelectorTableCreateOpenAction() {
+        return (source, ctx) -> {
+            Action action = ctx.createTarget(Action.class);
+            // ETL: t.name = s.fqName() + "::Table::Create::Open"
+            action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
+
+            // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+            if (member instanceof RelationFeature) {
+                PageDefinition formPage = ctx.equivalent(member, RELATION_FEATURE_FORM);
+                action.setTargetPageDefinition(formPage);
+            }
+
+            // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableCreateOpenActionDefinition")
+            if (member != null && member.getTarget() instanceof TransferObjectType) {
+                TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+                if (targetTot.getTable() != null) {
+                    action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION));
+                }
+            }
+
+            LOG.debug("TabularReferenceFieldTableAddSelectorTableCreateOpenAction: {}", action.getName());
+            return action;
+        };
     }
 
-    private Action createTableCreateOpenAction(TabularReferenceField source, ReferenceTypedElement member,
-            RelationFeature relFeature, RelationType ownerDataElement, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
-        action.setOwnerDataElement(ownerDataElement);
-        action.setTargetDataElement(ownerDataElement);
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION,
+        description = "Inline create row action for add selector page"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TabularReferenceField, Action> tableAddSelectorTableInlineCreateRowAction() {
+        return (source, ctx) -> {
+            Action action = ctx.createTarget(Action.class);
+            // ETL: t.name = s.fqName() + "::Inline::Create::Row"
+            action.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
 
-        // Create action definition
-        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
-        actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AddSelector::CreateOpen");
-        if (member != null && member.getTarget() instanceof TransferObjectType) {
-            TransferObjectType targetTot = (TransferObjectType) member.getTarget();
-            ClassType classType = ctx.equivalent(targetTot, CLASS_TYPE);
-            actionDef.setTargetType(classType);
-        }
-        action.setActionDefinition(actionDef);
-
-        // Set target page definition to RelationFeatureForm - use named lookup
-        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
-        if (relFeature != null) {
-            try {
-                PageDefinition formPage = ctx.equivalent(relFeature, RELATION_FEATURE_FORM);
+            // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
+            var relationFeature = source.getRelationFeature();
+            ReferenceTypedElement member = relationFeature != null ? relationFeature.getMember() : null;
+            if (member instanceof RelationFeature) {
+                PageDefinition formPage = ctx.equivalent(member, RELATION_FEATURE_FORM);
                 action.setTargetPageDefinition(formPage);
-            } catch (Exception e) {
-                LOG.debug("Could not get RelationFeatureForm for {}: {}", relFeature.getName(), e.getMessage());
             }
-        }
 
-        LOG.debug("TabularReferenceFieldTableAddSelectorTableCreateOpenAction: {}", action.getName());
-        return action;
+            // ETL: t.actionDefinition = s.relationFeature.getMember().target.table.equivalent("TransferObjectTableInlineCreateRowActionDefinition")
+            if (member != null && member.getTarget() instanceof TransferObjectType) {
+                TransferObjectType targetTot = (TransferObjectType) member.getTarget();
+                if (targetTot.getTable() != null) {
+                    action.setActionDefinition(ctx.equivalent(targetTot.getTable(), TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION));
+                }
+            }
+
+            LOG.debug("TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction: {}", action.getName());
+            return action;
+        };
     }
 }

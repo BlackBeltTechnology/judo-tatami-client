@@ -575,7 +575,17 @@ public class AccessFormTransformations {
             // Multi-valued table actions
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined((TransferObjectType) relation.getTarget()) && !isForm)
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                Action rowViewAction = ctx.equivalentDiscriminated(source, Action.class, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator);
+                if (rowViewAction != null) {
+                    rowViewAction.setTargetDataElement(targetDataElement);
+                    rowViewAction.setOwnerDataElement(ownerDataElement);
+                    // ETL: tabularReferenceTableRowViewAction.targetPageDefinition = self.relationFeature.getMember().equivalent("RelationFeatureView")
+                    if (relation instanceof RelationFeature) {
+                        PageDefinition viewPage = ctx.equivalent(relation, RELATION_FEATURE_VIEW);
+                        rowViewAction.setTargetPageDefinition(viewPage);
+                    }
+                    actionsToAdd.add(rowViewAction);
+                }
             }
 
             if (!(isForm && (relFeature != null && relFeature.getRelationKind() == hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION))) {
