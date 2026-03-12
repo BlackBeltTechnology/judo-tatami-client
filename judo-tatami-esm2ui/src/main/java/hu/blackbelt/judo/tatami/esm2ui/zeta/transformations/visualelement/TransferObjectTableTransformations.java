@@ -1792,10 +1792,13 @@ public class TransferObjectTableTransformations {
                             "OperationFormTableNonBulkCallOperationButton", buttonGroupId);
                         if (opButton != null) {
                             // ETL: button.icon = operationForm.equivalent("OperationFormTableNonBulkCallOperationButtonIcon", id)
-                            Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
-                                "OperationFormTableNonBulkCallOperationButtonIcon", buttonGroupId);
-                            if (opIcon != null) {
-                                opButton.setIcon(opIcon);
+                            // Guard: only call equivalentDiscriminated when iconName is present, otherwise ETL returns null
+                            if (operationForm.getIconName() != null && !operationForm.getIconName().isEmpty()) {
+                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                    "OperationFormTableNonBulkCallOperationButtonIcon", buttonGroupId);
+                                if (opIcon != null) {
+                                    opButton.setIcon(opIcon);
+                                }
                             }
 
                             // ETL: button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId)

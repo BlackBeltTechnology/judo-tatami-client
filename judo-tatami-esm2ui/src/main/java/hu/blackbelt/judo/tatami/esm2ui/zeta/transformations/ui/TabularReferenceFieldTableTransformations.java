@@ -918,10 +918,13 @@ public class TabularReferenceFieldTableTransformations {
                                 OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON, buttonGroupId);
                             if (opButton != null) {
                                 // ETL: button.icon = operationForm.equivalent("OperationFormTableNonBulkCallOperationButtonIcon", id)
-                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
-                                    OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON, buttonGroupId);
-                                if (opIcon != null) {
-                                    opButton.setIcon(opIcon);
+                                // Guard: only call equivalentDiscriminated when iconName is present, otherwise ETL returns null
+                                if (operationForm.getIconName() != null && !operationForm.getIconName().isEmpty()) {
+                                    Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                        OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON, buttonGroupId);
+                                    if (opIcon != null) {
+                                        opButton.setIcon(opIcon);
+                                    }
                                 }
 
                                 // ETL: button.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(s.getDiscriminator())

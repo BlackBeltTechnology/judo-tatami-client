@@ -179,7 +179,7 @@ public final class Esm2UiConstraintNames {
     public static final String MENU_ITEM_OPERATION = "MenuItemOperation";
 
     // ===== UI transformations =====
-    public static final String ACTION_BUTTON = "ActionButton";
+    public static final String ACTION_BUTTON = "ActionButtonVisualElement";
     public static final String BUTTON_GROUP = "ButtonGroup";
     public static final String COLUMN = "TableColumn";
     public static final String CONTAINER = "Container";
@@ -205,7 +205,7 @@ public final class Esm2UiConstraintNames {
     public static final String TIME_TYPE_TIME_INPUT = "TimeTypeTimeInput";
     public static final String PASSWORD_TYPE_INPUT = "PasswordTypeInput";
     public static final String DIVIDER = "Divider";
-    public static final String GROUP = "Group";
+    public static final String GROUP = "GroupVisualElement";
     public static final String ICON = "Icon";
     public static final String OPERATION_FORM_VISUAL_ELEMENT = "OperationFormVisualElement";
     public static final String OPERATION_FORM_CALL_OPERATION_SELECTOR = "OperationFormCallOperationSelector";

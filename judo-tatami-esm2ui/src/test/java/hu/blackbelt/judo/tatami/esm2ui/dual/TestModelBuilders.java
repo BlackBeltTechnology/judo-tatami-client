@@ -838,4 +838,279 @@ public final class TestModelBuilders {
                 .withElements(typesPackage(string, integer), mainEntity, targetEntity, application, actor)
                 .build();
     }
+
+    /**
+     * PROB-1 (correctness test): RelationFeature with createable=true + target has form defined.
+     *
+     * Verifies that both ETL and Zeta generate the Create::Open action on AddSelectorPage
+     * when the target entity has a form defined and the relation is createable.
+     * Initially suspected a Zeta bug (EsmClassExtensions.isFormDefined direct call), but
+     * confirmed both transformations produce identical output — this is a GREEN test.
+     */
+    public static Model buildRelationWithCreateSupportedModel() {
+        StringType string = stringType();
+
+        // Child entity with a form (makes isFormDefined()=true)
+        DataMember childName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        childName.setBinding(childName);
+
+        EntityType childEntity = newEntityTypeBuilder()
+                .withName("ChildEntity")
+                .withAttributes(childName)
+                .build();
+        childEntity.setMapping(newMappingBuilder().withTarget(childEntity).build());
+        childEntity.setView(newTransferObjectViewBuilder()
+                .withName("ChildEntityView").withLabel("Child Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(childName).withCol(6).build())
+                .build());
+        childEntity.setForm(newTransferObjectFormBuilder()
+                .withName("ChildEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(childName).withCol(6).build())
+                .build());
+        childEntity.setTable(newTransferObjectTableBuilder()
+                .withName("ChildEntity").withLabel("Child Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(childName).build())
+                .build());
+
+        // Parent entity with multi-valued ASSOCIATION relation (createable=true) to child
+        DataMember parentName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        parentName.setBinding(parentName);
+
+        OneWayRelationMember childrenRelation = newOneWayRelationMemberBuilder()
+                .withName("children")
+                .withTarget(childEntity)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withLower(0)
+                .withUpper(-1)  // multi-valued → triggers AddSelector page
+                .withCreateable(true)  // makes isCreateSupported()=true
+                .build();
+        childrenRelation.setBinding(childrenRelation);
+
+        EntityType parentEntity = newEntityTypeBuilder()
+                .withName("ParentEntity")
+                .withAttributes(parentName)
+                .withRelations(childrenRelation)
+                .build();
+        parentEntity.setMapping(newMappingBuilder().withTarget(parentEntity).build());
+
+        // View for parent with TabularReferenceField (triggers AddSelectorPage creation)
+        TabularReferenceField tabRef = newTabularReferenceFieldBuilder()
+                .withName("children").withLabel("Children").withRelationFeature(childrenRelation).withCol(12)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(childName).build())
+                .build();
+
+        parentEntity.setView(newTransferObjectViewBuilder()
+                .withName("ParentEntityView").withLabel("Parent Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(parentName).withCol(6).build(),
+                        tabRef)
+                .build());
+        parentEntity.setForm(newTransferObjectFormBuilder()
+                .withName("ParentEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(parentName).withCol(6).build())
+                .build());
+        parentEntity.setTable(newTransferObjectTableBuilder()
+                .withName("ParentEntity").withLabel("Parent Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(parentName).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appParents = newOneWayRelationMemberBuilder()
+                .withName("parents").withTarget(parentEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::ParentEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appParents).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessParent = newAccessBuilder()
+                .withName("parents").withTarget(parentEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessChild = newAccessBuilder()
+                .withName("children").withTarget(childEntity)
+                .withLower(0).withUpper(-1).build();
+        useActorType(actor).withAccesses(accessParent, accessChild).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), parentEntity, childEntity, application, actor)
+                .build();
+    }
+
+    /**
+     * PROB-3: ActionButton with action=VIRTUAL inside a TransferObjectView.
+     *
+     * Triggers the missing VIRTUAL branch in Zeta's ActionButtonTransformations.
+     * ETL sets actionDefinition=CustomActionDefinition(actionName="VIRTUAL") and
+     * buttonStyle="contained"; Zeta's else block does nothing.
+     */
+    public static Model buildVirtualActionButtonModel() {
+        StringType string = stringType();
+
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("ButtonEntity")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // View with a VIRTUAL ActionButton
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("ButtonEntityView").withLabel("Button Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(entityName).withCol(10).build(),
+                        newActionButtonBuilder()
+                                .withName("doVirtual").withLabel("Do Virtual")
+                                .withAction(Action.VIRTUAL)
+                                .withCol(2)
+                                .build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("ButtonEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setTable(newTransferObjectTableBuilder()
+                .withName("ButtonEntity").withLabel("Button Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::ButtonEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * PROB-4: TransferObjectTable with non-bulk TableOperation.
+     *
+     * Triggers the orphaned ParameterlessCallOperationActionDefinition in Zeta's
+     * OperationFormTableTableOperationCallTransformations: the action definition is
+     * created but not attached to a containing element.
+     */
+    public static Model buildNonBulkTableOperationModel() {
+        StringType string = stringType();
+
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("OpEntity")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // Static operation (no input, no output) — EVL requires non-bulk TableOperation in TransferObjectTable to be STATIC
+        Operation doAction = newOperationBuilder()
+                .withName("doAction")
+                .withOperationType(OperationType.STATIC)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(entity).withOperations(doAction).build();
+
+        // OperationForm referencing the operation (used inside the TableOperation)
+        OperationForm opForm = newOperationFormBuilder()
+                .withName("doAction").withLabel("Do Action")
+                .withCol(12).withStretch(Stretch.BOTH)
+                .withOperation("doAction")
+                .build();
+
+        // Table with non-bulk TableOperation containing the OperationForm
+        // NOTE: withOperation(doAction) is required — getOperationReference() on OperationForm
+        // returns tableOperation.getOperation() directly when inside a TableOperation
+        TransferObjectTable table = newTransferObjectTableBuilder()
+                .withName("OpEntity").withLabel("Op Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .withTableOperations(newTableOperationBuilder()
+                        .withName("doAction").withLabel("Do Action")
+                        .withIsBulk(false)    // non-bulk → OperationFormTableNonBulkCallActionDefinition
+                        .withOperation(doAction)  // required for getOperationReference() resolution
+                        .withOperationForm(opForm)
+                        .build())
+                .build();
+        entity.setTable(table);
+
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("OpEntityView").withLabel("Op Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("OpEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::OpEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
 }

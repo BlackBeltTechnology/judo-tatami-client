@@ -99,21 +99,23 @@ public class ActionButtonTransformations {
         };
     }
 
-    // ==================== Action Button Custom Action Definition ====================
+    // ==================== Action Button Virtual Action Definition ====================
 
     @TransformRule(
-        name = "ActionButtonCustomActionDefinition",
-        description = "Transform ESM ActionButton to UI CustomActionDefinition"
+        name = "ActionButtonVirtualActionDefinition",
+        description = "Transform ESM ActionButton with VIRTUAL action to UI CustomActionDefinition"
     )
     @Lazy
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
-    public TransformFunction<ActionButton, CustomActionDefinition> actionButtonCustomActionDefinition() {
+    public TransformFunction<ActionButton, CustomActionDefinition> actionButtonVirtualActionDefinition() {
         return (source, ctx) -> {
             CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
 
-            target.setName(EsmVisualElementExtensions.fqName(source) + "::Custom");
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::Action");
+            target.setSourceId(EsmVisualElementExtensions.getID(source));
+            target.setActionName("VIRTUAL");
 
-            LOG.debug("ActionButtonCustomActionDefinition: {}", target.getName());
+            LOG.debug("ActionButtonVirtualActionDefinition: {}", target.getName());
             return target;
         };
     }
@@ -176,9 +178,11 @@ public class ActionButtonTransformations {
                 BackActionDefinition cancelAction = ctx.equivalent(source, "ActionButtonCancelActionDefinition");
                 target.setActionDefinition(cancelAction);
                 target.setButtonStyle("text");
-            } else {
-                // Other/custom action types - no actionDefinition and no buttonStyle
-                // ETL doesn't set actionDefinition or buttonStyle for non-submit/non-cancel buttons
+            } else if (source.getAction() == Action.VIRTUAL) {
+                // ETL: s.equivalent("ActionButtonVirtualActionDefinition")
+                CustomActionDefinition virtualAction = ctx.equivalent(source, "ActionButtonVirtualActionDefinition");
+                target.setActionDefinition(virtualAction);
+                target.setButtonStyle("contained");
             }
 
             LOG.debug("ActionButtonVisualElement: {}", target.getName());
@@ -204,6 +208,15 @@ public class ActionButtonTransformations {
         ActionButton source = (ActionButton) eObject;
         ActorType actorType = ctx.getAttribute("actorType");
         return source.getAction() == Action.CANCEL && isGenerated(source, actorType);
+    }
+
+    public boolean isVirtualAction(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof ActionButton)) {
+            return false;
+        }
+        ActionButton source = (ActionButton) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return source.getAction() == Action.VIRTUAL && isGenerated(source, actorType);
     }
 
     public boolean isGenerated(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {

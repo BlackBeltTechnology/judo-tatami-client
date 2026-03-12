@@ -14,6 +14,7 @@ Maps `ESM!DataField` to specific UI input widgets based on the field's data type
 |----------|-----------|----------|
 | BinaryType | `BinaryTypeInput` | `BinaryTypeInput` |
 | BooleanType (ternary) | `TrinaryLogicCombo` | `BooleanTypeTrinaryLogicCombo` |
+| BooleanType (switch) | `Switch` | `BooleanTypeSwitch` |
 | BooleanType (binary) | `Checkbox` | `BooleanTypeCheckbox` |
 | DateType | `DateInput` | `DateTypeInput` |
 | EnumerationType (radio) | `EnumerationRadio` | `EnumerationTypeRadio` |
@@ -28,7 +29,7 @@ Maps `ESM!DataField` to specific UI input widgets based on the field's data type
 | TimestampType | `DateTimeInput` | `TimestampTypeDateTimeInput` |
 | TimeType | `TimeInput` | `TimeTypeTimeInput` |
 
-All rules are `@greedy` -- they fire automatically when the guard matches.
+All rules are `@greedy` -- they fire automatically when the guard matches. `BooleanTypeCheckbox` guard excludes both `COMBO` and `SWITCH` variants; `BooleanTypeSwitch` only fires when `booleanWidget == BooleanWidget#SWITCH`.
 
 ## Layout Widgets
 
