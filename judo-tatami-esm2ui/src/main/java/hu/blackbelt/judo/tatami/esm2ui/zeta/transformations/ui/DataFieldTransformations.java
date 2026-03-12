@@ -125,7 +125,7 @@ public class DataFieldTransformations {
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
                 hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    ctx.equivalent(annotation, ANNOTATION);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
@@ -933,7 +933,7 @@ public class DataFieldTransformations {
         // Copy annotations
         source.getAppliedAnnotations().forEach(annotation -> {
             hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                ctx.equivalent(annotation, ANNOTATION);
             if (uiAnnotation != null) {
                 target.getAnnotations().add(uiAnnotation);
             }

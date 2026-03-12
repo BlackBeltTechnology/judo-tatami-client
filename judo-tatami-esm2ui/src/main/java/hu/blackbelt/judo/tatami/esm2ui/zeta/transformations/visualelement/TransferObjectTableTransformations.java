@@ -1042,7 +1042,11 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            ActorType actorType = ctx.getAttribute("actorType");
+            // ETL bug: TransferObjectTableRowDeleteButtonIcon sets its ID to TransferObjectTableRowViewButtonIcon
+            // We must replicate this for equivalence
+            String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableRowViewButtonIcon";
+            Icon target = ctx.createTarget(Icon.class, id);
             target.setIconName("delete_forever");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableRowDeleteButtonIcon: {}", target.getName());

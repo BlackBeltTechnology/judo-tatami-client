@@ -94,12 +94,8 @@ public class ActorTypeTransformations {
             NavigationController navController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
             target.setNavigationController(navController);
 
-            // Set actor - use getOrCreate pattern for lazy creation
-            ClassType actor = ctx.equivalent(source, CLASS_TYPE);
-            if (actor == null) {
-                // Actor transformation hasn't run yet, create it now
-                actor = createActor(source, actorType, ctx);
-            }
+            // Set actor - equivalent() triggers lazy ACTOR rule (not CLASS_TYPE - Actor is a separate rule for ActorType)
+            ClassType actor = ctx.equivalent(source, ACTOR);
             target.setActor(actor);
             if (actor != null) {
                 target.getDataElements().add(actor);
@@ -142,24 +138,12 @@ public class ActorTypeTransformations {
                 target.setDefaultMenuLayout(convertMenuLayout(source.getMenuOrientation()));
             }
 
-            // Set theme - always create a new Theme for this Application
-            // Theme is a containment reference, so each Application must have its own Theme instance
-            Theme theme = ctx.createTarget(Theme.class);
-            if (source.getTextPrimaryColor() != null) theme.setTextPrimaryColor(source.getTextPrimaryColor());
-            if (source.getTextSecondaryColor() != null) theme.setTextSecondaryColor(source.getTextSecondaryColor());
-            if (source.getPrimaryColor() != null) theme.setPrimaryColor(source.getPrimaryColor());
-            if (source.getSubtitleColor() != null) theme.setSubtitleColor(source.getSubtitleColor());
-            if (source.getSecondaryColor() != null) theme.setSecondaryColor(source.getSecondaryColor());
-            if (source.getBackgroundColor() != null) theme.setBackgroundColor(source.getBackgroundColor());
-            if (source.getPaperBackgroundColor() != null) theme.setPaperBackgroundColor(source.getPaperBackgroundColor());
+            // Set theme via equivalent() to match ETL: t.theme = s.equivalent("Theme")
+            Theme theme = ctx.equivalent(source, THEME);
             target.setTheme(theme);
 
-            // Set navigation controller
+            // Set navigation controller - equivalent() triggers lazy NAVIGATION_CONTROLLER rule if not yet run
             NavigationController navigationController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
-            if (navigationController == null) {
-                // NavigationController transformation hasn't run yet, create it now
-                navigationController = createNavigationController(source, actorType, ctx);
-            }
             target.setNavigationController(navigationController);
 
             // Note: ClassTypes add themselves to Application.dataElements when transformed
@@ -237,13 +221,10 @@ public class ActorTypeTransformations {
             setPackageNameTokens(target, source);
             target.setIsActor(true);
 
-            // Add annotations - create inline if not available
+            // Add annotations - equivalent() triggers lazy ANNOTATION rule if not yet run
             source.getAppliedAnnotations().forEach(annotation -> {
                 hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-                if (uiAnnotation == null) {
-                    uiAnnotation = createAnnotation(annotation, actorType, ctx);
-                }
+                    ctx.equivalent(annotation, ANNOTATION);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
@@ -293,16 +274,8 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            // Get or create actor ClassType - required for dataElement
-            ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
-            if (actorClassType == null) {
-                actorClassType = createActor(source, actorType, ctx);
-            }
-            if (actorClassType == null) {
-                LOG.debug("Skipping EmptyDashboardPageDefinition for {} - could not create actor ClassType",
-                    source.getName());
-                return null;
-            }
+            // Get actor ClassType - equivalent() triggers lazy ACTOR rule
+            ClassType actorClassType = ctx.equivalent(source, ACTOR);
 
             PageDefinition target = ctx.createTarget(PageDefinition.class);
 
@@ -316,19 +289,15 @@ public class ActorTypeTransformations {
 
             target.setName(fqName(source) + "::DashboardPage");
 
-            // Get or create container - use named lookup
+            // Get container - equivalent() triggers lazy EMPTY_DASHBOARD_PAGE_CONTAINER rule if not yet run
             PageContainer container = ctx.equivalent(source, EMPTY_DASHBOARD_PAGE_CONTAINER);
-            if (container == null) {
-                // Container transformation hasn't run yet, create it now
-                container = createEmptyDashboardPageContainer(source, actorType, ctx);
-            }
             target.setContainer(container);
             target.setDashboard(true);
 
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
                 hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    ctx.equivalent(annotation, ANNOTATION);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
@@ -463,161 +432,6 @@ public class ActorTypeTransformations {
         return null;
     }
 
-    /**
-     * Create ClassType (Actor) inline when equivalent is not available.
-     * This is used when Application rule runs before Actor rule.
-     */
-    private ClassType createActor(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ClassType target = ctx.createTarget(ClassType.class);
-
-        // ETL's ActorType.fqName() returns just the simple name, not the full package path
-        target.setName(source.getName());
-        target.setSimpleName(source.getName());
-        setPackageNameTokens(target, source);
-        target.setIsActor(true);
-
-        // Add annotations - create inline if not available
-        source.getAppliedAnnotations().forEach(annotation -> {
-            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-            if (uiAnnotation == null) {
-                uiAnnotation = createAnnotation(annotation, actorType, ctx);
-            }
-            if (uiAnnotation != null) {
-                target.getAnnotations().add(uiAnnotation);
-            }
-        });
-
-        LOG.debug("Create class type (Actor): {}", target.getName());
-        return target;
-    }
-
-    /**
-     * Create Theme inline when equivalent is not available.
-     * This is used when Application rule runs before Theme rule.
-     */
-    private Theme createTheme(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Theme target = ctx.createTarget(Theme.class);
-
-
-        if (source.getTextPrimaryColor() != null) {
-            target.setTextPrimaryColor(source.getTextPrimaryColor());
-        }
-        if (source.getTextSecondaryColor() != null) {
-            target.setTextSecondaryColor(source.getTextSecondaryColor());
-        }
-        if (source.getPrimaryColor() != null) {
-            target.setPrimaryColor(source.getPrimaryColor());
-        }
-        if (source.getSubtitleColor() != null) {
-            target.setSubtitleColor(source.getSubtitleColor());
-        }
-        if (source.getSecondaryColor() != null) {
-            target.setSecondaryColor(source.getSecondaryColor());
-        }
-        if (source.getBackgroundColor() != null) {
-            target.setBackgroundColor(source.getBackgroundColor());
-        }
-        if (source.getPaperBackgroundColor() != null) {
-            target.setPaperBackgroundColor(source.getPaperBackgroundColor());
-        }
-
-        return target;
-    }
-
-    /**
-     * Create PageContainer (EmptyDashboardPageContainer) inline when equivalent is not available.
-     * This is used when EmptyDashboardPageDefinition rule runs before EmptyDashboardPageContainer rule.
-     */
-    private PageContainer createEmptyDashboardPageContainer(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer target = ctx.createTarget(PageContainer.class);
-
-        target.setName(fqName(source) + "::Dashboard");
-        target.setLabel("Dashboard");
-        target.setType(PageContainerType.TABLE);
-
-        Application application = ctx.equivalent(actorType, APPLICATION);
-        if (application != null) {
-            application.getPageContainers().add(target);
-        }
-
-        ClassType actorClassType = ctx.equivalent(source, CLASS_TYPE);
-        target.setDataElement(actorClassType);
-
-        LOG.debug("Created EmptyDashboardPageContainer inline: {}", target.getName());
-        return target;
-    }
-
-    /**
-     * Create Annotation inline when equivalent is not available.
-     * This is used when Actor/Application rules run before Annotation rules.
-     */
-    private hu.blackbelt.judo.meta.ui.data.Annotation createAnnotation(
-            hu.blackbelt.judo.meta.esm.namespace.Annotation source,
-            ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-
-        hu.blackbelt.judo.meta.ui.data.Annotation target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
-
-        target.setName(source.getName());
-
-        // Note: Do NOT add to availableAnnotations here - the caller (application() rule)
-        // handles adding with duplicate check. AnnotationTransformations.annotation() also
-        // adds annotations, so adding here would cause duplicates.
-
-        LOG.debug("Created Annotation inline: {}", target.getName());
-        return target;
-    }
-
-    /**
-     * Create ClassType inline when equivalent is not available.
-     * This is used when Application rule runs before ClassType rules.
-     */
-    private ClassType createClassType(
-            hu.blackbelt.judo.meta.esm.structure.Class source,
-            ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-
-        ClassType target = ctx.createTarget(ClassType.class);
-
-        target.setName(fqName(source));
-        target.setSimpleName(source.getName());
-        setPackageNameTokens(target, source);
-
-        // Set isPrincipal for TransferObjectType
-        if (source instanceof hu.blackbelt.judo.meta.esm.structure.TransferObjectType) {
-            hu.blackbelt.judo.meta.esm.structure.TransferObjectType tot =
-                (hu.blackbelt.judo.meta.esm.structure.TransferObjectType) source;
-            target.setIsPrincipal(tot.getActorType() != null && tot.getActorType().equals(actorType));
-
-            // Set mapping properties
-            target.setIsMapped(tot.getMapping() != null);
-            target.setIsOptional(tot.getMapping() != null);
-
-            // Set transferObjectTypeName — ETL: s.transferObjectTypeName() from class.eol
-            target.setTransferObjectTypeName(
-                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.transferObjectTypeName(source));
-        } else {
-            target.setTransferObjectTypeName(
-                hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.transferObjectTypeName(source));
-        }
-
-        LOG.debug("Created ClassType inline: {}", target.getName());
-        return target;
-    }
-
-    /**
-     * Create NavigationController inline when equivalent is not available.
-     * This is used when Application rule runs before NavigationController rule.
-     */
-    private NavigationController createNavigationController(ActorType source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        NavigationController target = ctx.createTarget(NavigationController.class);
-
-        target.setName(fqName(source) + "::NavigationController");
-
-        LOG.debug("Created NavigationController inline: {}", target.getName());
-        return target;
-    }
 
     private void setPackageNameTokens(ClassType target, hu.blackbelt.judo.meta.esm.structure.Class source) {
         java.util.List<String> tokens = new java.util.ArrayList<>();

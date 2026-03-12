@@ -20,11 +20,7 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui;
  * #L%
  */
 
-import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.LabeledElement;
-import hu.blackbelt.judo.meta.ui.NamedElement;
-import hu.blackbelt.judo.meta.ui.UiFactory;
-import hu.blackbelt.judo.meta.ui.VisualElement;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
@@ -37,25 +33,6 @@ public class UiLabeledElementExtensions {
 
     public UiLabeledElementExtensions() {
         // Required by Zeta framework
-    }
-
-    /**
-     * Create an icon for a visual element (which is both NamedElement and LabeledElement).
-     *
-     * @param self the visual element
-     * @param iconName the icon name
-     * @param id the icon ID
-     */
-    public static void createIconForVisualElement(VisualElement self, String iconName, String id) {
-        if (iconName != null && !iconName.trim().isEmpty()) {
-            Icon icon = UiFactory.eINSTANCE.createIcon();
-            icon.setIconName(iconName);
-            if (self.getName() != null) {
-                icon.setName(anchor(self.getName(), "Icon"));
-            }
-            self.setIcon(icon);
-            // Note: setId would need to be handled through resource ID mechanism
-        }
     }
 
     /**
@@ -82,14 +59,4 @@ public class UiLabeledElementExtensions {
             && !self.getIcon().getIconName().trim().isEmpty();
     }
 
-    /**
-     * Create an anchor string from base and anchor parts.
-     *
-     * @param base the base string
-     * @param anchor the anchor part
-     * @return the anchored string
-     */
-    private static String anchor(String base, String anchor) {
-        return base + "::" + anchor;
-    }
 }

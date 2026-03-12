@@ -104,7 +104,7 @@ public class OperationFormTransformations {
     // ==================== Operation Form Visual Element ====================
 
     @TransformRule(
-        name = OPERATION_FORM,
+        name = OPERATION_FORM_VISUAL_ELEMENT,
         description = "Transform ESM OperationForm to UI Button"
     )
     @Greedy
@@ -115,6 +115,8 @@ public class OperationFormTransformations {
 
             Button target = ctx.createTarget(Button.class);
 
+            // ETL: var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement"
+            // Used as discriminator for equivalentDiscriminated calls
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormVisualElement";
 
             // Set visual properties (setVisualProperties equivalent)

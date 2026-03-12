@@ -393,28 +393,6 @@ public class AccessFormTransformations {
         return buttonGroup;
     }
 
-    private hu.blackbelt.judo.meta.ui.data.Annotation getOrCreateAnnotation(
-            hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Try to find existing annotation via equivalence
-        hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(esmAnnotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-        if (uiAnnotation != null) {
-            return uiAnnotation;
-        }
-
-        // Create new annotation and register with application
-        uiAnnotation = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
-        uiAnnotation.setName(esmAnnotation.getName());
-
-        // Add to application's available annotations (containment reference)
-        Application application = ctx.equivalent(actorType, APPLICATION);
-        if (application != null) {
-            application.getAvailableAnnotations().add(uiAnnotation);
-        }
-
-        return uiAnnotation;
-    }
-
     // ==================== Operation Form Call Action ====================
 
     /**
@@ -597,11 +575,11 @@ public class AccessFormTransformations {
             // Multi-valued table actions
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined((TransferObjectType) relation.getTarget()) && !isForm)
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceTableRowViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (!(isForm && (relFeature != null && relFeature.getRelationKind() == hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION))) {
-                actionsToAdd.add(createTabularReferenceTableFilterAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_FILTER_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             // Create action (OpenCreateForm or InlineCreate)
@@ -610,30 +588,30 @@ public class AccessFormTransformations {
                     && ((relationTargetActionsEnabled && esmUtils != null && EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils))
                         || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils)))) {
                 if (source.isIsInlineEditable()) {
-                    actionsToAdd.add(createTabularReferenceTableInlineCreateRowAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
                 } else {
-                    actionsToAdd.add(createTabularReferenceTableCreateAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_CREATE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
                 }
             }
 
             if (relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isAddSupported(relFeature, esmUtils)) {
-                actionsToAdd.add(createTabularReferenceTableAddSelectorOpenPageAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (relationTargetActionsEnabled && relFeature != null && esmUtils != null
                     && (EsmRelationFeatureExtensions.isSetSupported(relFeature, esmUtils) || EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceTableClearAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (relationTargetActionsEnabled && relFeature != null && EsmRelationFeatureExtensions.isDeleteSupported(relFeature)) {
-                actionsToAdd.add(createTabularReferenceTableRowDeleteAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
-                actionsToAdd.add(createTabularReferenceTableBulkDeleteAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if ((relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isRemoveSupported(relFeature, esmUtils))
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils) && isForm)) {
-                actionsToAdd.add(createTabularReferenceTableRowRemoveAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
-                actionsToAdd.add(createTabularReferenceTableBulkRemoveAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
         }
 
@@ -789,6 +767,17 @@ public class AccessFormTransformations {
         action.setActionDefinition(actionDef);
 
         return action;
+    }
+
+    private void addDiscriminatedTableAction(List<Action> actionsToAdd, TabularReferenceField source,
+            String ruleName, String discriminator, RelationType targetDataElement, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = ctx.equivalentDiscriminated(source, Action.class, ruleName, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
+            actionsToAdd.add(action);
+        }
     }
 
     private Action createTabularReferenceTableRowViewAction(TabularReferenceField source, ReferenceTypedElement relation,

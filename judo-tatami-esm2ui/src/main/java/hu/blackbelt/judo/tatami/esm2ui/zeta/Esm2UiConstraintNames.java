@@ -207,7 +207,7 @@ public final class Esm2UiConstraintNames {
     public static final String DIVIDER = "Divider";
     public static final String GROUP = "Group";
     public static final String ICON = "Icon";
-    public static final String OPERATION_FORM = "OperationForm";
+    public static final String OPERATION_FORM_VISUAL_ELEMENT = "OperationFormVisualElement";
     public static final String OPERATION_FORM_CALL_OPERATION_SELECTOR = "OperationFormCallOperationSelector";
     public static final String OPERATION_FORM_CONFIRMATION = "OperationFormConfirmation";
     public static final String OPERATION_FORM_INPUT = "OperationFormInput";
@@ -318,15 +318,17 @@ public final class Esm2UiConstraintNames {
     public static final String TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION = "TabularReferenceFieldLinkAutocompleteSetAction";
     public static final String TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION = "TabularReferenceFieldLinkRefreshAction";
 
-    public static final String TABULAR_REFERENCE_FIELD_TABLE = "TabularReferenceFieldTable";
+    public static final String TABULAR_REFERENCE_FIELD_TABLE = "TabularReferenceFieldRelationDefinedTable";
     public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR = "TabularReferenceFieldTableAddSelector";
     public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION = "TabularReferenceFieldTableAddSelectorPageDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_CREATE_OPEN_ACTION = "TabularReferenceFieldTableAddSelectorTableCreateOpenAction";
+    public static final String TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION = "TabularReferenceFieldTableAddSelectorTableInlineCreateRowAction";
 
     // TabularReferenceFieldTable ActionDefinition rules (lazy)
     public static final String TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION = "TabularReferenceTableFilterActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION = "TabularReferenceTableRefreshActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION = "TabularReferenceTableExportActionDefinition";
-    public static final String TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION = "TabularReferenceTableOpenCreateFormActionDefinition";
+    public static final String TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION = "TabularReferenceTableCreateOpenActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION = "TabularReferenceTableInlineCreateRowActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION = "TabularReferenceTableOpenAddSelectorActionDefinition";
     public static final String TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION = "TabularReferenceTableClearActionDefinition";

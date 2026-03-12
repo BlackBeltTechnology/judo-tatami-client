@@ -20,9 +20,6 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions;
  * #L%
  */
 
-import hu.blackbelt.judo.meta.ui.Axis;
-import hu.blackbelt.judo.meta.ui.Flex;
-import hu.blackbelt.judo.meta.ui.UiFactory;
 
 /**
  * Utility extension methods for transformations.
@@ -65,37 +62,4 @@ public class TransformationUtilsExtensions {
         }
     }
 
-    /**
-     * Create a horizontal flex container.
-     *
-     * @param name the name
-     * @param col column span
-     * @param row row span
-     * @return the flex element
-     */
-    public static Flex createHorizontalFlex(String name, double col, double row) {
-        Flex flex = UiFactory.eINSTANCE.createFlex();
-        flex.setName(name);
-        flex.setCol(col);
-        flex.setRow(row);
-        flex.setDirection(Axis.HORIZONTAL);
-        return flex;
-    }
-
-    /**
-     * Create a vertical flex container.
-     *
-     * @param name the name
-     * @param col column span
-     * @param row row span
-     * @return the flex element
-     */
-    public static Flex createVerticalFlex(String name, double col, double row) {
-        Flex flex = UiFactory.eINSTANCE.createFlex();
-        flex.setName(name);
-        flex.setCol(col);
-        flex.setRow(row);
-        flex.setDirection(Axis.VERTICAL);
-        return flex;
-    }
 }

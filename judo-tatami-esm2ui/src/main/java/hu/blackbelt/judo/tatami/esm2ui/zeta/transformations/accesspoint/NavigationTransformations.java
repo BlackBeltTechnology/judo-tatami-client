@@ -76,13 +76,11 @@ public class NavigationTransformations {
                     MenuItemOperation menuOp = (MenuItemOperation) menuItem;
                     hu.blackbelt.judo.meta.esm.ui.OperationForm operationForm = menuOp.getOperationForm();
                     if (operationForm != null) {
-                        // Try to find existing Action via equivalentDiscriminated
+                        // ETL: menuItem.operationForm.equivalentDiscriminated("OperationFormCallAction", discriminator)
                         Action action = ctx.equivalentDiscriminated(operationForm, Action.class,
                             "OperationFormCallAction", null);
                         if (action == null) {
-                            // Create Action inline if not found
-                            action = ctx.createTarget(Action.class);
-                            action.setName(operationForm.getName() + "::OperationFormCallAction");
+                            continue;
                         }
 
                         // Set actionDefinition using getActionDefinitionForView dispatch

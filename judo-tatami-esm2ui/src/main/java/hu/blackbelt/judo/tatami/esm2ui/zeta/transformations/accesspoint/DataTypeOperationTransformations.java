@@ -105,7 +105,8 @@ public class DataTypeOperationTransformations {
 
     private void createBooleanOperationEquals(ActorType source, EnumerationType parent, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        EnumerationMember member = ctx.createTarget(EnumerationMember.class);
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/BooleanOperationEquals";
+        EnumerationMember member = ctx.createTarget(EnumerationMember.class, id);
         member.setOrdinal(0);
         member.setName("equals");
         parent.getMembers().add(member);
@@ -151,7 +152,8 @@ public class DataTypeOperationTransformations {
     private void createNumericOperationMember(ActorType source, EnumerationType parent, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
-        EnumerationMember member = ctx.createTarget(EnumerationMember.class);
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix;
+        EnumerationMember member = ctx.createTarget(EnumerationMember.class, id);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);
@@ -193,7 +195,8 @@ public class DataTypeOperationTransformations {
     private void createEnumerationOperationMember(ActorType source, EnumerationType parent, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
-        EnumerationMember member = ctx.createTarget(EnumerationMember.class);
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix;
+        EnumerationMember member = ctx.createTarget(EnumerationMember.class, id);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);
@@ -241,7 +244,8 @@ public class DataTypeOperationTransformations {
     private void createStringOperationMember(ActorType source, EnumerationType parent, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx,
             int ordinal, String name, String idSuffix) {
-        EnumerationMember member = ctx.createTarget(EnumerationMember.class);
+        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + idSuffix;
+        EnumerationMember member = ctx.createTarget(EnumerationMember.class, id);
         member.setOrdinal(ordinal);
         member.setName(name);
         parent.getMembers().add(member);

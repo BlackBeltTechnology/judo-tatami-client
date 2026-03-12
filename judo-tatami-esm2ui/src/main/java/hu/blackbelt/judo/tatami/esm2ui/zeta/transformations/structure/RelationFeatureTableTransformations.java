@@ -124,7 +124,7 @@ public class RelationFeatureTableTransformations {
     // ==================== Main Rule ====================
 
     @TransformRule(
-        name = RELATION_FEATURE_TABLE_PAGE_DEFINITION,
+        name = RELATION_FEATURE_TABLE,
         description = "Transform ESM RelationFeature to UI PageDefinition (Table)"
     )
     @Greedy

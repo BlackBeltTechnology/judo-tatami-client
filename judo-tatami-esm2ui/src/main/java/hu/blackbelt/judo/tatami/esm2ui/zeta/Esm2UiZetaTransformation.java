@@ -285,6 +285,10 @@ public class Esm2UiZetaTransformation {
         // (e.g., action.name += "::relation") propagate to future clones.
         ctx.setEquivalentDiscriminatedStrategy(EquivalentDiscriminatedStrategy.CLONE_CURRENT_STATE);
 
+        // Set global ID prefix to match ETL semantics
+        // ETL prefixes all XMI IDs with actorType.name: actor/(esm/_sourceId)/RuleName
+        ctx.setGlobalIdPrefix(actorType.getName());
+
         // Set the transformation registry
         ctx.setTransformationRegistry(registry);
 

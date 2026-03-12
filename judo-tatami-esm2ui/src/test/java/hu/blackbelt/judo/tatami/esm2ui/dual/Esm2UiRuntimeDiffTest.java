@@ -21,8 +21,7 @@ import org.junit.jupiter.api.*;
  * DUAL tests for runtime diffs (DIFF-001, DIFF-002).
  *
  * <p>Each test builds a minimal ESM model, runs both ETL and Zeta,
- * and asserts the outputs are identical. Tests are {@code @Disabled}
- * until the corresponding fix is applied (TDD RED phase).
+ * and asserts the outputs are identical.
  */
 @Tag("runtime-diff")
 @Tag("dual")
@@ -31,7 +30,6 @@ class Esm2UiRuntimeDiffTest extends AbstractDualTest {
     // ---- DIFF-001: targetPageDefinition null on TabularReferenceFieldLinkViewAction ----
 
     @Test
-    @Disabled("Known difference: DIFF-001 — targetPageDefinition null in Zeta")
     @DisplayName("DIFF-001: TabularReferenceFieldLinkViewAction.targetPageDefinition")
     void testDiff001_targetPageDefinitionNull(TestInfo testInfo) throws Exception {
         Model model = TestModelBuilders.buildTabularReferenceFieldLinkModel();
@@ -42,7 +40,6 @@ class Esm2UiRuntimeDiffTest extends AbstractDualTest {
     // ---- DIFF-002: Orphan ParameterlessCallOperationActionDefinition at resource root ----
 
     @Test
-    @Disabled("Known difference: DIFF-002 — orphan ActionDefinitions at Zeta resource root")
     @DisplayName("DIFF-002: Orphan ActionDefinitions at resource root")
     void testDiff002_orphanActionDefinitions(TestInfo testInfo) throws Exception {
         Model model = TestModelBuilders.buildOperationFormTableModel();

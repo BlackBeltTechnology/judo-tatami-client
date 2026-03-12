@@ -554,29 +554,26 @@ public class AccessViewTransformations {
      */
     private Action createOperationFormCallAction(OperationForm operationForm, Access source, ActorType actorType,
             String discriminator, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Check action definition first BEFORE creating the Action to avoid orphaned objects
-        // ETL: operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
-        String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
-        ActionDefinition actionDef = getActionDefinitionForView(operationForm, operationFormDiscriminator, ctx);
-        if (actionDef == null) {
-            // Could not create valid action definition - skip this action
-            LOG.debug("Skipping OperationFormCallAction - no valid action definition for: {}", EsmVisualElementExtensions.fqName(operationForm));
+        // ETL: operationForm.equivalentDiscriminated("OperationFormCallAction", id)
+        // Creates a discriminated clone from the lazy OperationFormCallAction rule
+        Action action = ctx.equivalentDiscriminated(operationForm, Action.class, "OperationFormCallAction", discriminator);
+        if (action == null) {
+            LOG.debug("Skipping OperationFormCallAction - equivalentDiscriminated returned null for: {}", EsmVisualElementExtensions.fqName(operationForm));
             return null;
         }
 
-        Action action = ctx.createTarget(Action.class);
+        // ETL: operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator())
+        String operationFormDiscriminator = getOperationFormDiscriminator(operationForm, actorType);
+        ActionDefinition actionDef = getActionDefinitionForView(operationForm, operationFormDiscriminator, ctx);
+        if (actionDef != null) {
+            action.setActionDefinition(actionDef);
+        }
 
-        String actionId = discriminator + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationFormCallAction";
-        action.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallAction");
-
-        // Set owner data element (the access) - use named equivalent for Access
+        // ETL: operationCallAction.ownerDataElement = s.equivalent("Access")
         RelationType ownerDataElement = (RelationType) ctx.equivalent(source, ACCESS);
         action.setOwnerDataElement(ownerDataElement);
 
-        // Set action definition
-        action.setActionDefinition(actionDef);
-
-        // Set target data element (the mapped OperationType)
+        // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(...)
         TransferObjectType tot = (TransferObjectType) source.getTarget();
         ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
         Operation op = operationForm.getOperationReference() != null ? operationForm.getOperationReference().getMember() : null;
@@ -584,9 +581,6 @@ public class AccessViewTransformations {
             OperationType opType = mapOperationType(op, classType, operationForm, ctx);
             action.setTargetDataElement(opType);
         }
-
-        // Set targetPageDefinition based on input/output parameters
-        setTargetPageDefinition(action, operationForm, ctx);
 
         LOG.debug("Created OperationFormCallAction for view: {}", action.getName());
         return action;
@@ -916,21 +910,21 @@ public class AccessViewTransformations {
             // Multi-valued table actions
             if ((relationTargetActionsEnabled && EsmClassExtensions.isViewDefined((TransferObjectType) relation.getTarget()) && !isForm)
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceTableRowViewAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (!(isForm && (relFeature != null && relFeature.getRelationKind() == hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION))) {
-                actionsToAdd.add(createTabularReferenceTableFilterAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_FILTER_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (!isForm && EsmReferenceTypedElementExtensions.isRefreshSupported(relation)
                     && (relFeature != null && relFeature.getRelationKind() == hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION)) {
-                actionsToAdd.add(createTabularReferenceTableRefreshAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             // Export action
             if (!isForm && esmUtils != null && EsmReferenceTypedElementExtensions.isExportSupported(relation, esmUtils)) {
-                actionsToAdd.add(createTabularReferenceTableExportAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             // Create action (OpenCreateForm or InlineCreate)
@@ -939,47 +933,40 @@ public class AccessViewTransformations {
                     && ((relationTargetActionsEnabled && esmUtils != null && EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils))
                         || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils)))) {
                 if (source.isIsInlineEditable()) {
-                    actionsToAdd.add(createTabularReferenceTableInlineCreateRowAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
                 } else {
-                    actionsToAdd.add(createTabularReferenceTableCreateAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_CREATE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
                 }
             }
 
             if (relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isAddSupported(relFeature, esmUtils)) {
-                actionsToAdd.add(createTabularReferenceTableAddSelectorOpenPageAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
 
                 // ETL: tag representation autocomplete actions
                 if ("tag".equals(source.getRepresentationComponent())) {
-                    actionsToAdd.add(TabularReferenceFieldActionUtils.createTabularReferenceTableAutocompleteAddAction(
-                            source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
-                    actionsToAdd.add(TabularReferenceFieldActionUtils.createTabularReferenceTableAutocompleteRangeAction(
-                            source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                    addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
                 }
 
                 // ETL: Add Table::Create::Open or InlineCreateRow to the Add Selector page
-                // ETL: if (relation.target.isFormDefined() and relationTargetActionsEnabled and relation.isCreateSupported() and not isForm)
                 if (targetTot != null && EsmClassExtensions.isFormDefined(targetTot)
                         && relationTargetActionsEnabled
                         && EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils) && !isForm) {
                     try {
                         PageDefinition addSelectorPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION);
                         if (addSelectorPage != null) {
-                            // ETL uses equivalent() - last caller's ownerDataElement wins. Update existing action if present.
-                            String expectedName = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open";
-                            String expectedInlineName = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row";
-                            Action existingAction = addSelectorPage.getActions().stream()
-                                    .filter(a -> expectedName.equals(a.getName()) || expectedInlineName.equals(a.getName()))
-                                    .findFirst().orElse(null);
-                            if (existingAction != null) {
-                                existingAction.setOwnerDataElement(ownerDataElement);
-                            } else {
-                                if (source.isIsInlineEditable()) {
-                                    Action inlineCreateRowAction = TabularReferenceFieldActionUtils.createTabularReferenceTableAddSelectorInlineCreateRowAction(
-                                            source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                            if (source.isIsInlineEditable()) {
+                                Action inlineCreateRowAction = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION);
+                                if (inlineCreateRowAction != null) {
+                                    inlineCreateRowAction.setTargetDataElement(targetDataElement);
+                                    inlineCreateRowAction.setOwnerDataElement(ownerDataElement);
                                     addSelectorPage.getActions().add(inlineCreateRowAction);
-                                } else {
-                                    Action createOpenAction = TabularReferenceFieldActionUtils.createTabularReferenceTableAddSelectorCreateOpenAction(
-                                            source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx);
+                                }
+                            } else {
+                                Action createOpenAction = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_CREATE_OPEN_ACTION);
+                                if (createOpenAction != null) {
+                                    createOpenAction.setTargetDataElement(targetDataElement);
+                                    createOpenAction.setOwnerDataElement(ownerDataElement);
                                     addSelectorPage.getActions().add(createOpenAction);
                                 }
                             }
@@ -992,18 +979,18 @@ public class AccessViewTransformations {
 
             if (relationTargetActionsEnabled && relFeature != null && esmUtils != null
                     && (EsmRelationFeatureExtensions.isSetSupported(relFeature, esmUtils) || EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils))) {
-                actionsToAdd.add(createTabularReferenceTableClearAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if (relationTargetActionsEnabled && relFeature != null && EsmRelationFeatureExtensions.isDeleteSupported(relFeature)) {
-                actionsToAdd.add(createTabularReferenceTableRowDeleteAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
-                actionsToAdd.add(createTabularReferenceTableBulkDeleteAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
 
             if ((relFeature != null && esmUtils != null && EsmRelationFeatureExtensions.isRemoveSupported(relFeature, esmUtils))
                     || (relFeature != null && EsmRelationFeatureExtensions.isInlineCreateSupported(relFeature, esmUtils) && isForm)) {
-                actionsToAdd.add(createTabularReferenceTableRowRemoveAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
-                actionsToAdd.add(createTabularReferenceTableBulkRemoveAction(source, relation, targetDataElement, ownerDataElement, actorType, discriminator, ctx));
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
+                addDiscriminatedTableAction(actionsToAdd, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION, discriminator, targetDataElement, ownerDataElement, ctx);
             }
         }
 
@@ -1065,48 +1052,26 @@ public class AccessViewTransformations {
     private Action createTabularReferenceFieldButtonOpenPageAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonOpenPageAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition")
-        hu.blackbelt.judo.meta.ui.OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        // ETL: targetPageDefinition depends on cardinality
-        if (relation instanceof hu.blackbelt.judo.meta.esm.structure.RelationFeature) {
-            hu.blackbelt.judo.meta.esm.structure.RelationFeature relFeature = (hu.blackbelt.judo.meta.esm.structure.RelationFeature) relation;
-            if (relation.getUpper() == -1) {
-                // Collection: use RelationFeatureTablePageDefinition
-                hu.blackbelt.judo.meta.ui.PageDefinition tablePage = ctx.equivalent(relFeature, RELATION_FEATURE_TABLE_PAGE_DEFINITION);
-                if (tablePage != null) {
-                    action.setTargetPageDefinition(tablePage);
-                }
-            } else {
-                // Single: use RelationFeatureView
-                hu.blackbelt.judo.meta.ui.PageDefinition viewPage = ctx.equivalent(relFeature, RELATION_FEATURE_VIEW);
-                if (viewPage != null) {
-                    action.setTargetPageDefinition(viewPage);
-                }
-            }
+        // ETL: self.equivalentDiscriminated("TabularReferenceFieldButtonOpenPageAction", discriminator)
+        Action action = ctx.equivalentDiscriminated(source, Action.class,
+                TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
         }
-
         return action;
     }
 
     private Action createTabularReferenceFieldButtonPreFetchAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonPreFetchAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition")
-        hu.blackbelt.judo.meta.ui.PreFetchActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
+        // ETL: self.equivalentDiscriminated("TabularReferenceFieldButtonPreFetchAction", discriminator)
+        Action action = ctx.equivalentDiscriminated(source, Action.class,
+                TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
+        }
         return action;
     }
 
@@ -1224,6 +1189,17 @@ public class AccessViewTransformations {
         }
 
         return action;
+    }
+
+    private void addDiscriminatedTableAction(List<Action> actionsToAdd, TabularReferenceField source,
+            String ruleName, String discriminator, RelationType targetDataElement, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = ctx.equivalentDiscriminated(source, Action.class, ruleName, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
+            actionsToAdd.add(action);
+        }
     }
 
     private Action createTabularReferenceTableRowViewAction(TabularReferenceField source, ReferenceTypedElement relation,
@@ -1432,28 +1408,6 @@ public class AccessViewTransformations {
         }
 
         return action;
-    }
-
-    private hu.blackbelt.judo.meta.ui.data.Annotation getOrCreateAnnotation(
-            hu.blackbelt.judo.meta.esm.namespace.Annotation esmAnnotation, ActorType actorType,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Try to find existing annotation via equivalence
-        hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(esmAnnotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
-        if (uiAnnotation != null) {
-            return uiAnnotation;
-        }
-
-        // Create new annotation and register with application
-        uiAnnotation = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.Annotation.class);
-        uiAnnotation.setName(esmAnnotation.getName());
-
-        // Add to application's available annotations (containment reference)
-        Application application = ctx.equivalent(actorType, APPLICATION);
-        if (application != null) {
-            application.getAvailableAnnotations().add(uiAnnotation);
-        }
-
-        return uiAnnotation;
     }
 
     private hu.blackbelt.judo.meta.ui.TitleFrom asUiTitleFrom(hu.blackbelt.judo.meta.esm.ui.TitleFrom esmValue) {

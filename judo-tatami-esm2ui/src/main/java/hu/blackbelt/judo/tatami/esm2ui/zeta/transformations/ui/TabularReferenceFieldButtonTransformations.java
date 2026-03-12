@@ -20,9 +20,12 @@ import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
 import hu.blackbelt.judo.meta.esm.ui.VisualElement;
+import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
+import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.OpenPageActionDefinition;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
 import hu.blackbelt.judo.meta.ui.PreFetchActionDefinition;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
@@ -249,6 +252,85 @@ public class TabularReferenceFieldButtonTransformations {
 
             LOG.debug("TabularReferenceFieldButtonPreFetchActionDefinition: {}", actionDef.getName());
             return actionDef;
+        };
+    }
+
+    // ==================== Lazy Action Rules (called via equivalentDiscriminated) ====================
+
+    /**
+     * ETL: rule TabularReferenceFieldButtonOpenPageAction
+     *   @lazy @greedy
+     *   transform s : ESM!TabularReferenceField to t : UI!Action
+     *
+     * Called via equivalentDiscriminated from calculateActions in accessView, relationFeatureView etc.
+     */
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION,
+        description = "Create Action for TabularReferenceField button open page"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldButtonOpenPageAction() {
+        return (source, ctx) -> {
+            Action target = ctx.createTarget(Action.class);
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonOpenPageAction");
+
+            // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition")
+            OpenPageActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
+
+            // ETL: targetPageDefinition depends on cardinality
+            ReferenceTypedElement member = source.getRelationFeature() != null ? source.getRelationFeature().getMember() : null;
+            if (member instanceof RelationFeature) {
+                RelationFeature relFeature = (RelationFeature) member;
+                if (member.getUpper() == -1) {
+                    // Collection: use RelationFeatureTablePageDefinition
+                    PageDefinition tablePage = ctx.equivalent(relFeature, RELATION_FEATURE_TABLE);
+                    if (tablePage != null) {
+                        target.setTargetPageDefinition(tablePage);
+                    }
+                } else {
+                    // Single: use RelationFeatureView
+                    PageDefinition viewPage = ctx.equivalent(relFeature, RELATION_FEATURE_VIEW);
+                    if (viewPage != null) {
+                        target.setTargetPageDefinition(viewPage);
+                    }
+                }
+            }
+
+            LOG.debug("TabularReferenceFieldButtonOpenPageAction: {}", target.getName());
+            return target;
+        };
+    }
+
+    /**
+     * ETL: rule TabularReferenceFieldButtonPreFetchAction
+     *   @lazy @greedy
+     *   transform s : ESM!TabularReferenceField to t : UI!Action
+     *
+     * Called via equivalentDiscriminated from calculateActions in accessView, relationFeatureView etc.
+     */
+    @TransformRule(
+        name = TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION,
+        description = "Create Action for TabularReferenceField button pre-fetch"
+    )
+    @Lazy
+    @Greedy
+    public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldButtonPreFetchAction() {
+        return (source, ctx) -> {
+            Action target = ctx.createTarget(Action.class);
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonPreFetchAction");
+
+            // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition")
+            PreFetchActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION);
+            if (actionDef != null) {
+                target.setActionDefinition(actionDef);
+            }
+
+            LOG.debug("TabularReferenceFieldButtonPreFetchAction: {}", target.getName());
+            return target;
         };
     }
 

@@ -429,50 +429,9 @@ public class TypeTransformations {
             target.setName(source.getName());
 
             // ETL: t.enumerationMember = s.equivalent("EnumerationTypeMember")
-            // First ensure the parent EnumerationType exists with all members
-            EnumerationType esmEnumType = (EnumerationType) source.eContainer();
-            if (esmEnumType != null) {
-                hu.blackbelt.judo.meta.ui.data.EnumerationType uiEnumType =
-                    ctx.equivalent(esmEnumType, ENUMERATION_TYPE);
-                if (uiEnumType != null) {
-                    // Find the member by ordinal in the type's members
-                    hu.blackbelt.judo.meta.ui.data.EnumerationMember foundMember = null;
-                    for (hu.blackbelt.judo.meta.ui.data.EnumerationMember member : uiEnumType.getMembers()) {
-                        if (member.getOrdinal() == source.getOrdinal()) {
-                            foundMember = member;
-                            break;
-                        }
-                    }
-
-                    if (foundMember != null) {
-                        target.setEnumerationMember(foundMember);
-                    } else {
-                        // Member not found in type's list - create it directly
-                        // This handles the case where ctx.equivalent() creates an orphan member
-                        hu.blackbelt.judo.meta.ui.data.EnumerationMember newMember =
-                            ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
-                        newMember.setName(source.getName());
-                        newMember.setOrdinal(source.getOrdinal());
-                        uiEnumType.getMembers().add(newMember);
-                        target.setEnumerationMember(newMember);
-                        LOG.debug("EnumerationMemberOption: Created member {} for type {}",
-                            source.getName(), uiEnumType.getName());
-                    }
-                }
-            }
-
-            if (target.getEnumerationMember() == null) {
-                if (esmEnumType == null) {
-                    LOG.warn("EnumerationMemberOption: esmEnumType is null for {}", source.getName());
-                } else {
-                    hu.blackbelt.judo.meta.ui.data.EnumerationType checkType =
-                        ctx.equivalent(esmEnumType, ENUMERATION_TYPE);
-                    LOG.warn("EnumerationMemberOption: Could not find EnumerationMember for {} (ordinal={}), uiEnumType={}, memberCount={}",
-                        source.getName(), source.getOrdinal(),
-                        checkType != null ? checkType.getName() : "null",
-                        checkType != null ? checkType.getMembers().size() : 0);
-                }
-            }
+            hu.blackbelt.judo.meta.ui.data.EnumerationMember member =
+                ctx.equivalent(source, ENUMERATION_TYPE_MEMBER);
+            target.setEnumerationMember(member);
 
             LOG.debug("Created EnumerationMemberOption: {}", target.getName());
             return target;

@@ -130,15 +130,28 @@ public class RelationFeatureTableAddSelectorTransformations {
                 application.getPages().add(target);
             }
 
-            // Add actions
-            target.getActions().add(createAddAction(source, actorType, ctx));
-            target.getActions().add(createBackAction(source, actorType, ctx));
-            target.getActions().add(createTableFilterAction(source, actorType, ctx));
-            target.getActions().add(createTableRangeAction(source, actorType, ctx));
+            // Add actions using @Lazy rules via ctx.equivalent() - matches ETL pattern
+            // ETL: t.actions.add(s.equivalent("RelationFeatureTableAddSelectorAddAction"))
+            Action addAction = ctx.equivalent(source, RELATION_FEATURE_TABLE_ADD_SELECTOR_ADD_ACTION);
+            if (addAction != null) { target.getActions().add(addAction); }
+
+            // ETL: t.actions.add(s.equivalent("RelationFeatureTableAddSelectorBackAction"))
+            Action backAction = ctx.equivalent(source, RELATION_FEATURE_TABLE_ADD_SELECTOR_BACK_ACTION);
+            if (backAction != null) { target.getActions().add(backAction); }
+
+            // ETL: t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableFilterAction"))
+            Action filterAction = ctx.equivalent(source, RELATION_FEATURE_TABLE_ADD_SELECTOR_FILTER_ACTION);
+            if (filterAction != null) { target.getActions().add(filterAction); }
+
+            // ETL: t.actions.add(s.equivalent("RelationFeatureTableAddSelectorTableRangeAction"))
+            Action rangeAction = ctx.equivalent(source, RELATION_FEATURE_TABLE_ADD_SELECTOR_RANGE_ACTION);
+            if (rangeAction != null) { target.getActions().add(rangeAction); }
 
             // Create open action if create is supported and form is defined
+            // ETL: if (s.getMember().isCreateSupported() and s.target.isFormDefined()) t.actions.add(s.equivalent("RelationFeatureTableAddSelectorCreateOpenAction"))
             if (esmUtils.isCreateSupported(source.getMember()) && EsmClassExtensions.isFormDefined(tot)) {
-                target.getActions().add(createCreateOpenAction(source, actorType, ctx));
+                Action createOpenAction = ctx.equivalent(source, RELATION_FEATURE_TABLE_ADD_SELECTOR_CREATE_OPEN_ACTION);
+                if (createOpenAction != null) { target.getActions().add(createOpenAction); }
             }
 
             LOG.debug("RelationFeatureTableAddSelectorPageDefinition [{}]", target.getName());

@@ -34,6 +34,8 @@ import org.slf4j.LoggerFactory;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACCESS;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ACTOR;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.ANNOTATION;
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.APPLICATION;
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.CLASS_TYPE;
 
 /**
@@ -124,14 +126,14 @@ public class AccessTransformations {
             // Add annotations
             source.getAppliedAnnotations().forEach(annotation -> {
                 hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
-                    ctx.equivalent(annotation, hu.blackbelt.judo.meta.ui.data.Annotation.class);
+                    ctx.equivalent(annotation, ANNOTATION);
                 if (uiAnnotation != null) {
                     target.getAnnotations().add(uiAnnotation);
                 }
             });
 
             // Add to actor's relations - get actor from the Application
-            hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, hu.blackbelt.judo.meta.ui.Application.class);
+            hu.blackbelt.judo.meta.ui.Application application = ctx.equivalent(actorType, APPLICATION);
             ClassType actor = null;
             if (application != null) {
                 actor = application.getActor();
