@@ -65,4 +65,64 @@ class Esm2UiExternalDiffTest extends AbstractDualTest {
         DualResult result = runDual(model, testInfo);
         assertDualEquivalent(result);
     }
+
+    // ---- PROB-5: LinkSetSelector Create::Open action missing in Zeta ----
+
+    @Test
+    @DisplayName("PROB-5: LinkSetSelectorPage carries Create::Open action when isCreateSupported (ETL/Zeta parity)")
+    void testProb05_linkSetSelectorCreateOpenActionMissing(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildLinkSetSelectorCreateSupportedModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
+
+    // ---- BUG-A: Icon ClassCastException (IconIcon rule) ----
+
+    @Test
+    @DisplayName("BUG-A: Icon visual element with iconName produces IconImage with nested Icon (no ClassCastException)")
+    void testBugA_iconClassCastException(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildIconWithIconNameModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
+
+    // ---- BUG-B: additionalMaskAttributes duplicated ----
+
+    @Test
+    @DisplayName("BUG-B: Table with additionalMaskFeatures produces exactly 1 additionalMaskAttribute (no duplication)")
+    void testBugB_additionalMaskAttributesMissing(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildTableWithAdditionalMaskFeaturesModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
+
+    // ---- BUG-C: Unreachable ClassType emitted ----
+
+    @Test
+    @DisplayName("BUG-C: Unreachable TransferObjectType (T2) does NOT produce ClassType in dataElements")
+    void testBugC_unreachableClassTypeEmitted(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildUnreachableTransferObjectTypeModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
+
+    // ---- BUG-D: Annotations not propagated to PageContainer ----
+
+    @Test
+    @DisplayName("BUG-D: Annotations on TransferObjectTable/View/Form are propagated to PageContainer")
+    void testBugD_annotationNotPropagatedToContainer(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildAnnotatedTableViewModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
+
+    // ---- BUG-E: BulkCallAction.actionDefinition null ----
+
+    @Test
+    @DisplayName("BUG-E: Bulk TableOperation action carries actionDefinition (ETL/Zeta parity)")
+    void testBugE_bulkCallActionDefinitionNull(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildBulkTableOperationModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
 }

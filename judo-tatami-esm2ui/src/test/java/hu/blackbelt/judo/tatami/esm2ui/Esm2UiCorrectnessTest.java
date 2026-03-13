@@ -64,6 +64,7 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
 
     private static final String MODELS_RELATIVE_PATH = "../../judo-tatami-tests/models";
     private static final String CONVENTION_SUB_PATH = "application/model/target/generated-resources/model";
+    private static final String TATAMI_TESTS_SUB_PATH = "model";
 
     /**
      * Maximum known orphan ActionDefinition count per model.
@@ -111,8 +112,12 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         Application etlApp = getApplicationRoot(etlResult);
         Application zetaApp = getApplicationRoot(zetaResult);
 
+        if (etlApp == null && zetaApp == null) {
+            log.info("Model '{}': No Application root in either ETL or ZETA (model has no actors) — skipping comparison", config.modelName());
+            return;
+        }
         if (etlApp == null || zetaApp == null) {
-            fail("Could not find Application root element in one or both models for: " + config.modelName());
+            fail("Application root mismatch for '" + config.modelName() + "': ETL=" + (etlApp != null) + ", ZETA=" + (zetaApp != null));
             return;
         }
 
@@ -163,14 +168,17 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         Path moduleBase = resolveModuleBaseDir(Esm2UiCorrectnessTest.class);
         Path modelsDir = moduleBase.resolve(MODELS_RELATIVE_PATH).toAbsolutePath().normalize();
 
-        // Discover models from convention directory
-        Stream<ExternalModelConfig> discovered = discoverModels(modelsDir, "esm", CONVENTION_SUB_PATH);
+        // Discover models from build output convention (e.g., rackinspect)
+        Stream<ExternalModelConfig> buildOutputModels = discoverModels(modelsDir, "esm", CONVENTION_SUB_PATH);
+        // Discover models from tatami-tests convention (e.g., ActionGroupTest/model/ActionGroupTest.model)
+        Stream<ExternalModelConfig> tatamiTestModels = discoverModels(modelsDir, "esm", TATAMI_TESTS_SUB_PATH);
 
         // Merge with properties file (properties override discovered entries by name)
         Stream<ExternalModelConfig> fromProperties = loadModelConfigs(Esm2UiCorrectnessTest.class);
 
         Map<String, ExternalModelConfig> merged = new LinkedHashMap<>();
-        discovered.forEach(c -> merged.put(c.modelName(), c));
+        buildOutputModels.forEach(c -> merged.put(c.modelName(), c));
+        tatamiTestModels.forEach(c -> merged.put(c.modelName(), c));
         fromProperties.forEach(c -> merged.put(c.modelName(), c));
 
         return merged.values().stream();

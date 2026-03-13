@@ -69,8 +69,8 @@ class Esm2UiConcurrencyTest {
     }
 
     @Test
-    @DisplayName("Parallel Zeta is rejected with RULE_BY_RULE strategy")
-    void testParallelRejected(TestInfo testInfo) throws Exception {
+    @DisplayName("Parallel flag is silently ignored — CLONE_CURRENT_STATE forces sequential execution")
+    void testParallelSilentlyIgnored(TestInfo testInfo) throws Exception {
         Model model = TestModelBuilders.buildTabularReferenceFieldLinkModel();
         String testName = testInfo.getTestMethod().map(java.lang.reflect.Method::getName).orElse("test");
 
@@ -88,15 +88,16 @@ class Esm2UiConcurrencyTest {
                 .name("ConcurrencyTest")
                 .build();
 
-        // Parallel should be rejected with RULE_BY_RULE strategy
-        assertThrows(IllegalStateException.class, () ->
+        // parallel(true) is silently overridden to false inside Esm2UiZetaTransformation
+        // because CLONE_CURRENT_STATE + RULE_BY_RULE requires deterministic sequential execution
+        assertDoesNotThrow(() ->
                 executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
                         .esmModel(esmModel)
                         .uiModel(uiModel)
                         .transformationMode(TransformationMode.ZETA)
                         .parallel(true)
                         .build()),
-                "Expected IllegalStateException for parallel + RULE_BY_RULE"
+                "parallel(true) should be silently overridden to false"
         );
     }
 

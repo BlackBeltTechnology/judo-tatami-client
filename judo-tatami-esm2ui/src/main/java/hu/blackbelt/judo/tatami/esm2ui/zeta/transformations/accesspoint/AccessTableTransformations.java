@@ -220,6 +220,17 @@ public class AccessTableTransformations {
                         Action operationCallAction = ctx.equivalentDiscriminated(operationForm, Action.class,
                                 "OperationFormTableBulkCallAction", id);
                         if (operationCallAction != null) {
+                            // ETL: operationCallAction.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId)
+                            hu.blackbelt.judo.meta.ui.ActionDefinition actionDef = ctx.equivalentDiscriminated(
+                                    operationForm, hu.blackbelt.judo.meta.ui.ActionDefinition.class,
+                                    "OperationFormTableBulkCallActionDefinition", tableDiscriminatorId);
+                            if (actionDef != null) {
+                                operationCallAction.setActionDefinition(actionDef);
+                                // ETL: operationCallAction.actionDefinition.targetType = s.target.equivalent("ClassType")
+                                if (classType != null) {
+                                    actionDef.setTargetType(classType);
+                                }
+                            }
                             // ETL: operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(...)
                             setOperationTargetDataElement(operationCallAction, operationForm, classType, ctx);
                             operationCallAction.setOwnerDataElement(dataElement);

@@ -304,13 +304,9 @@ public class EsmClassExtensions {
             }
         }
 
-        // Add generalizations of self
-        self.getGeneralizations().stream()
-                .map(g -> g.getTarget())
-                .filter(target -> target != null)
-                .forEach(referencedClasses::add);
-
         // Add generalizations of referenced classes
+        // NOTE: ETL does NOT add generalizations of `self` here, only of relation/operation targets.
+        // Adding self.generalizations would incorrectly include unreachable superclasses.
         for (Class c : new HashSet<>(referencedClasses)) {
             c.getGeneralizations().stream()
                     .map(g -> g.getTarget())

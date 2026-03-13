@@ -304,12 +304,14 @@ public class Esm2UiZetaTransformation {
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
-                .parallel(parallel)
+                .parallel(false)  // CLONE_CURRENT_STATE + RULE_BY_RULE requires deterministic sequential execution
                 .executionStrategy(ExecutionStrategy.RULE_BY_RULE)
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
 
-        // Start timing the transformation
+        // Enable metrics and start timing the transformation
+        TransformationMetrics.reset();
+        TransformationMetrics.enable();
         TransformationMetrics.startTransformation();
 
         // Use no-arg transform() which collects elements based on rule registration order.
@@ -378,29 +380,30 @@ public class Esm2UiZetaTransformation {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
         }
 
-        // Apply all pending XMI IDs to ensure elements added through containment have proper IDs
-        // This must be called after all transformations complete to catch elements that were
-        // created via ctx.createTarget() but added to the model through containment references
-        long stagingStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
-        ctx.applyAllPendingXmiIds();
-        if (TransformationMetrics.isEnabled()) {
-            TransformationMetrics.addStagingCommitNanos(System.nanoTime() - stagingStart);
-        }
-
-        // Collect ActionDefinitions from Actions and add them to the resource
-        // ActionDefinitions created by @Lazy rules may not be in the resource
+        // Collect ActionDefinitions from Actions and add them to the resource BEFORE XMI ID assignment.
+        // ActionDefinitions created by @Lazy rules may not be in the resource yet.
+        // If we assign XMI IDs first, these elements appear as [ORPHAN] false positives.
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         collectActionDefinitionsFromActions(uiModel);
         if (TransformationMetrics.isEnabled()) {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
         }
 
-        // Collect ClassTypes from references and add them to the resource
-        // ClassTypes created by @Lazy rules may not be in the resource
+        // Collect ClassTypes from references and add them to the resource BEFORE XMI ID assignment.
+        // Same reasoning as ActionDefinitions above.
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         collectOrphanClassTypes(uiModel);
         if (TransformationMetrics.isEnabled()) {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
+        // Apply all pending XMI IDs to ensure elements added through containment have proper IDs.
+        // This must run AFTER collect steps so all elements are in the resource,
+        // preventing false [ORPHAN] warnings in stderr.
+        long stagingStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        ctx.applyAllPendingXmiIds();
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addStagingCommitNanos(System.nanoTime() - stagingStart);
         }
 
         // Clean up orphaned root elements from Resource.getContents()
@@ -416,6 +419,10 @@ public class Esm2UiZetaTransformation {
 
         // End timing the transformation
         TransformationMetrics.endTransformation();
+
+        // Print metrics report (matches tatami-base Psm2AsmZetaTransformation output)
+        log.info("=== TRANSFORMATION METRICS ===\n{}", TransformationMetrics.getReport());
+        TransformationMetrics.disable();
 
         log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
     }
@@ -1201,9 +1208,13 @@ public class Esm2UiZetaTransformation {
      * @param ctx the transformation context
      */
     private void addMissedInheritedElements(ActorType actorType, TransformationContext ctx) {
-        for (TransferObjectType transferObject : EsmActorTypeExtensions.getTransferObjects(actorType)) {
-            addMissedInheritedElementsForType(transferObject, actorType, ctx);
-        }
+        // ETL: for (tr in actorType.getTransferObjects()) → collectExposed does NOT follow generalizations
+        // of `self`, only generalizations of relation targets. So we use getDirectlyExposedClasses
+        // to match ETL behavior: only process types that are directly reachable (not transitive superclasses).
+        EsmActorTypeExtensions.getDirectlyExposedClasses(actorType).stream()
+                .filter(c -> c instanceof TransferObjectType)
+                .map(c -> (TransferObjectType) c)
+                .forEach(transferObject -> addMissedInheritedElementsForType(transferObject, actorType, ctx));
     }
 
     /**

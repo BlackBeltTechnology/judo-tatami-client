@@ -204,7 +204,8 @@ public final class Esm2UiConstraintNames {
     public static final String PASSWORD_TYPE_INPUT = "PasswordTypeInput";
     public static final String DIVIDER = "Divider";
     public static final String GROUP = "GroupVisualElement";
-    public static final String ICON = "Icon";
+    public static final String ICON = "IconVisualElement";
+    public static final String ICON_ICON = "IconIcon";
     public static final String OPERATION_FORM_VISUAL_ELEMENT = "OperationFormVisualElement";
     public static final String OPERATION_FORM_CALL_OPERATION_SELECTOR = "OperationFormCallOperationSelector";
     public static final String OPERATION_FORM_CONFIRMATION = "OperationFormConfirmation";
@@ -277,6 +278,12 @@ public final class Esm2UiConstraintNames {
     public static final String TABULAR_REFERENCE_FIELD_LINK = "TabularReferenceFieldLink";
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR = "TabularReferenceFieldLinkSetSelector";
     public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION = "TabularReferenceFieldLinkSetSelectorPageDefinition";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_SET_ACTION = "TabularReferenceFieldLinkSetSelectorSetAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BACK_ACTION = "TabularReferenceFieldLinkSetSelectorBackAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_FILTER_ACTION = "TabularReferenceFieldLinkSetSelectorTableFilterAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_RANGE_ACTION = "TabularReferenceFieldLinkSetSelectorTableRangeAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_CREATE_OPEN_ACTION = "TabularReferenceFieldLinkSetSelectorTableCreateOpenAction";
+    public static final String TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION = "TabularReferenceFieldLinkSetSelectorTableInlineCreateRowAction";
 
     // TabularReferenceFieldLink Icon rules (lazy)
     public static final String TABULAR_REFERENCE_FIELD_LINK_ICON = "TabularReferenceFieldLinkIcon";

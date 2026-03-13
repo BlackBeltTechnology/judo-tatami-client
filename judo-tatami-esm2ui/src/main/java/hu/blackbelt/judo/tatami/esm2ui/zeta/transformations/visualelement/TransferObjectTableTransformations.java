@@ -54,6 +54,7 @@ import hu.blackbelt.judo.meta.ui.RemoveActionDefinition;
 import hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition;
 import hu.blackbelt.judo.meta.ui.SetActionDefinition;
 import hu.blackbelt.judo.meta.ui.UiFactory;
+import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
@@ -140,6 +141,30 @@ public class TransferObjectTableTransformations {
                     target.setOnInit(onInit);
                 }
             }
+
+            // ETL: for (dataFeature in s.additionalMaskFeatures) { t.additionalMaskAttributes.add(...) }
+            for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
+                hu.blackbelt.judo.meta.esm.structure.DataMember dataMember = dataFeatureRef.getMember();
+                if (dataMember != null) {
+                    try {
+                        AttributeType attrType = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                                .mapAttributeType(dataMember, classType, ctx);
+                        if (attrType != null) {
+                            target.getAdditionalMaskAttributes().add(attrType);
+                        }
+                    } catch (Exception e) {
+                        LOG.debug("Could not map additional mask attribute for PageContainer: {}", dataMember.getName());
+                    }
+                }
+            }
+
+            // ETL: t.annotations.addAll(s.getAnnotations())
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
 
             // Add to application
             Application application = ctx.equivalent(actorType, APPLICATION);
@@ -334,6 +359,30 @@ public class TransferObjectTableTransformations {
             // transferOperationsDisplayed
             if (source.getTransferOperationsDisplayed() != null) {
                 target.setTransferOperationsDisplayed(source.getTransferOperationsDisplayed());
+            }
+
+            // ETL: t.annotations.addAll(s.getAnnotations()) (from TransferObjectTableTable rule)
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
+
+            // ETL: TabularTable abstract: for (dataFeature in s.additionalMaskFeatures) { t.additionalMaskAttributes.add(...) }
+            for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
+                hu.blackbelt.judo.meta.esm.structure.DataMember dataMember = dataFeatureRef.getMember();
+                if (dataMember != null) {
+                    try {
+                        AttributeType attrType = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions
+                                .mapAttributeType(dataMember, classType, ctx);
+                        if (attrType != null) {
+                            target.getAdditionalMaskAttributes().add(attrType);
+                        }
+                    } catch (Exception e) {
+                        LOG.debug("Could not map additional mask attribute for Table: {}", dataMember.getName());
+                    }
+                }
             }
 
             LOG.debug("TransferObjectTableTable: {}", target.getName());
@@ -1090,6 +1139,8 @@ public class TransferObjectTableTransformations {
             BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            // ETL: AbstractVisualElement: t.annotations.addAll(s.getAnnotations())
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableBackButton: {}", target.getName());
             return target;
         };
@@ -1117,6 +1168,7 @@ public class TransferObjectTableTransformations {
             SetActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableSetSelectorSetButton: {}", target.getName());
             return target;
         };
@@ -1144,6 +1196,7 @@ public class TransferObjectTableTransformations {
             AddActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableAddSelectorAddButton: {}", target.getName());
             return target;
         };
@@ -1171,6 +1224,7 @@ public class TransferObjectTableTransformations {
             FilterActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableTableFilterButton: {}", target.getName());
             return target;
         };
@@ -1198,6 +1252,7 @@ public class TransferObjectTableTransformations {
             RefreshActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableTableRefreshButton: {}", target.getName());
             return target;
         };
@@ -1225,6 +1280,7 @@ public class TransferObjectTableTransformations {
             ExportActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableExportButton: {}", target.getName());
             return target;
         };
@@ -1252,6 +1308,7 @@ public class TransferObjectTableTransformations {
             hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableCreateButton: {}", target.getName());
             return target;
         };
@@ -1279,6 +1336,7 @@ public class TransferObjectTableTransformations {
             hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableInlineCreateButton: {}", target.getName());
             return target;
         };
@@ -1306,6 +1364,7 @@ public class TransferObjectTableTransformations {
             hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableAddSelectorButton: {}", target.getName());
             return target;
         };
@@ -1333,6 +1392,7 @@ public class TransferObjectTableTransformations {
             OpenSetSelectorActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableSetSelectorButton: {}", target.getName());
             return target;
         };
@@ -1360,6 +1420,7 @@ public class TransferObjectTableTransformations {
             AddActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ADD_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableAddButton: {}", target.getName());
             return target;
         };
@@ -1387,6 +1448,7 @@ public class TransferObjectTableTransformations {
             ClearActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableClearButton: {}", target.getName());
             return target;
         };
@@ -1414,6 +1476,7 @@ public class TransferObjectTableTransformations {
             BulkRemoveActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableBulkRemoveButton: {}", target.getName());
             return target;
         };
@@ -1441,6 +1504,7 @@ public class TransferObjectTableTransformations {
             BulkDeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableBulkDeleteButton: {}", target.getName());
             return target;
         };
@@ -1468,6 +1532,7 @@ public class TransferObjectTableTransformations {
             OpenPageActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableRowViewButton: {}", target.getName());
             return target;
         };
@@ -1495,6 +1560,7 @@ public class TransferObjectTableTransformations {
             RowDeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableRowDeleteButton: {}", target.getName());
             return target;
         };
@@ -1522,6 +1588,7 @@ public class TransferObjectTableTransformations {
             RemoveActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectTableRowRemoveButton: {}", target.getName());
             return target;
         };
@@ -1751,10 +1818,13 @@ public class TransferObjectTableTransformations {
                             "OperationFormTableBulkCallOperationButton", buttonGroupId);
                         if (opButton != null) {
                             // ETL: button.icon = operationForm.equivalent("OperationFormTableBulkCallOperationButtonIcon", id)
-                            Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
-                                "OperationFormTableBulkCallOperationButtonIcon", buttonGroupId);
-                            if (opIcon != null) {
-                                opButton.setIcon(opIcon);
+                            // Guard: only call equivalentDiscriminated when iconName is present, otherwise ETL returns null
+                            if (operationForm.getIconName() != null && !operationForm.getIconName().isEmpty()) {
+                                Icon opIcon = ctx.equivalentDiscriminated(operationForm, Icon.class,
+                                    "OperationFormTableBulkCallOperationButtonIcon", buttonGroupId);
+                                if (opIcon != null) {
+                                    opButton.setIcon(opIcon);
+                                }
                             }
 
                             // ETL: button.actionDefinition = operationForm.equivalentDiscriminated("OperationFormTableBulkCallActionDefinition", discriminatorId)
@@ -1888,5 +1958,20 @@ public class TransferObjectTableTransformations {
             return label;
         }
         return table.getName();
+    }
+
+    /**
+     * ETL: AbstractVisualElement abstract rule runs for all rules that extend it,
+     * propagating t.annotations.addAll(s.getAnnotations()).
+     * Zeta button rules don't use @Extends, so we propagate manually.
+     */
+    private void addSourceAnnotations(Button target, TransferObjectTable source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
     }
 }

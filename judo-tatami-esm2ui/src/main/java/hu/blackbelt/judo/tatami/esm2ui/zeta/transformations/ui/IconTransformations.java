@@ -80,9 +80,9 @@ public class IconTransformations {
                 target.setStretch(asUiStretch(source.getStretch()));
             }
 
-            // Set the icon reference - use lazy ICON rule to create Icon
+            // Set the icon reference - use ICON_ICON rule to create UI Icon (not IconImage)
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
-                Icon icon = ctx.equivalent(source, ICON);
+                Icon icon = ctx.equivalent(source, ICON_ICON);
                 if (icon != null) {
                     target.setIcon(icon);
                 }
@@ -98,7 +98,7 @@ public class IconTransformations {
     // ==================== Icon Icon ====================
 
     @TransformRule(
-        name = "IconIcon",
+        name = ICON_ICON,
         description = "Transform ESM Icon to UI Icon (the actual icon)"
     )
     @Lazy
@@ -160,6 +160,13 @@ public class IconTransformations {
                     ((hu.blackbelt.judo.meta.ui.Flex) firstChild).getChildren().add(target);
                     return;
                 }
+            }
+        } else if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Group) {
+            // Icon inside a Group (tab) — add to the Group's Flex
+            hu.blackbelt.judo.meta.ui.Flex groupFlex = ctx.equivalent(parent, GROUP);
+            if (groupFlex != null) {
+                groupFlex.getChildren().add(target);
+                return;
             }
         }
 

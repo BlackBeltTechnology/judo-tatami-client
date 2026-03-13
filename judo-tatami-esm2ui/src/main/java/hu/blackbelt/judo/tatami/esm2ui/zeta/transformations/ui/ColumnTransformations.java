@@ -19,6 +19,7 @@ import hu.blackbelt.judo.meta.esm.structure.DataFeatureReference;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
 import hu.blackbelt.judo.meta.esm.ui.Tabular;
+import hu.blackbelt.judo.meta.esm.ui.UiPackage;
 import hu.blackbelt.judo.meta.ui.Column;
 import hu.blackbelt.judo.meta.ui.Filter;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
@@ -84,6 +85,11 @@ public class ColumnTransformations {
 
             if (source.getWidth() != null) {
                 target.setWidth(source.getWidth());
+            }
+
+            // ETL: if (s.formatValue.isDefined()) { t.formatValue = s.formatValue; }
+            if (source.eIsSet(UiPackage.Literals.COLUMN__FORMAT_VALUE)) {
+                target.setFormatValue(source.isFormatValue());
             }
 
             // Set attribute type mapping

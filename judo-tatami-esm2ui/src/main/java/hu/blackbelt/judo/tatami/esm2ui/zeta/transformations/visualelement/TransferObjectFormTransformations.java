@@ -125,6 +125,14 @@ public class TransferObjectFormTransformations {
                 target.getActionButtonGroups().add(buttonGroup);
             }
 
+            // ETL: t.annotations.addAll(s.getAnnotations())
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
+
             LOG.debug("TransferObjectFormPageContainer: {}", target.getName());
             return target;
         };
@@ -254,6 +262,7 @@ public class TransferObjectFormTransformations {
             BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_BACK_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectFormBackButton: {}", target.getName());
             return target;
         };
@@ -303,6 +312,7 @@ public class TransferObjectFormTransformations {
             CreateActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_FORM_CREATE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectFormCreateButton: {}", target.getName());
             return target;
         };
@@ -696,5 +706,19 @@ public class TransferObjectFormTransformations {
 
         // ETL: op.equivalent("OperationType")
         return ctx.equivalent(op, OPERATION_TYPE);
+    }
+
+    /**
+     * ETL: AbstractVisualElement abstract rule propagates t.annotations.addAll(s.getAnnotations()).
+     * Zeta button rules don't use @Extends, so we propagate manually.
+     */
+    private void addSourceAnnotations(Button target, hu.blackbelt.judo.meta.esm.ui.TransferObjectForm source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
     }
 }

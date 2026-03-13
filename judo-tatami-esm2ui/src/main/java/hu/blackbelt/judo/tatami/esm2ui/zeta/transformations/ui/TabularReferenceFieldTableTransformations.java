@@ -45,7 +45,6 @@ import hu.blackbelt.judo.meta.ui.RemoveActionDefinition;
 import hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition;
 import hu.blackbelt.judo.meta.ui.Table;
 import hu.blackbelt.judo.meta.ui.TableRepresentation;
-import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.data.MemberType;
 import hu.blackbelt.judo.meta.ui.data.RelationKind;
@@ -295,17 +294,7 @@ public class TabularReferenceFieldTableTransformations {
             target.setTableActionButtonGroup(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BUTTON_GROUP));
             target.setRowActionButtonGroup(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_BUTTON_GROUP));
 
-            // Add additional mask attributes
-            if (source.getAdditionalMaskFeatures() != null) {
-                for (var maskFeature : source.getAdditionalMaskFeatures()) {
-                    if (maskFeature.getMember() != null) {
-                        AttributeType attrType = ctx.equivalent(maskFeature.getMember(), ATTRIBUTE_TYPE);
-                        if (attrType != null) {
-                            target.getAdditionalMaskAttributes().add(attrType);
-                        }
-                    }
-                }
-            }
+            // Note: additionalMaskAttributes are already added by the abstract TabularTable rule (@Extends(TABULAR))
 
             // ETL: t.disabled = not (t.dataElement.memberType == STORED and t.dataElement.relationKind == AGGREGATION)
             if (target.getDataElement() != null) {

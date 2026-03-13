@@ -141,8 +141,10 @@ public class ClassTransformations {
                 }
             });
 
-            // Add ClassType to Application.dataElements - matches ETL's unconditional:
-            // actorType.equivalent("Application").dataElements.add(t);
+            // Add ClassType to Application.dataElements.
+            // ETL: actorType.equivalent("Application").dataElements.add(t)
+            // ETL's @lazy means ClassType only fires when called via equivalent().
+            // Zeta callers are responsible for only calling equivalent(CLASS_TYPE) on reachable types.
             Application application = ctx.equivalent(actorType, APPLICATION);
             if (application != null && !application.getDataElements().contains(target)) {
                 application.getDataElements().add(target);

@@ -168,6 +168,14 @@ public class TransferObjectViewTransformations {
                 }
             }
 
+            // ETL: t.annotations.addAll(s.getAnnotations())
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
+
             LOG.debug("TransferObjectViewPageContainer: {}", target.getName());
             return target;
         };
@@ -414,6 +422,7 @@ public class TransferObjectViewTransformations {
             BackActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectViewBackButton: {}", target.getName());
             return target;
         };
@@ -463,6 +472,7 @@ public class TransferObjectViewTransformations {
             RefreshActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectViewRefreshButton: {}", target.getName());
             return target;
         };
@@ -512,6 +522,7 @@ public class TransferObjectViewTransformations {
             DeleteActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectViewDeleteButton: {}", target.getName());
             return target;
         };
@@ -561,6 +572,7 @@ public class TransferObjectViewTransformations {
             CancelActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectViewCancelButton: {}", target.getName());
             return target;
         };
@@ -610,6 +622,7 @@ public class TransferObjectViewTransformations {
             UpdateActionDefinition actionDef = ctx.equivalent(source, TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
             target.setActionDefinition(actionDef);
 
+            addSourceAnnotations(target, source, ctx);
             LOG.debug("TransferObjectViewUpdateButton: {}", target.getName());
             return target;
         };
@@ -711,6 +724,20 @@ public class TransferObjectViewTransformations {
             return view.getLabel();
         }
         return view.getName();
+    }
+
+    /**
+     * ETL: AbstractVisualElement abstract rule propagates t.annotations.addAll(s.getAnnotations()).
+     * Zeta button rules don't use @Extends, so we propagate manually.
+     */
+    private void addSourceAnnotations(Button target, TransferObjectView source,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        source.getAppliedAnnotations().forEach(annotation -> {
+            hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = ctx.equivalent(annotation, ANNOTATION);
+            if (uiAnnotation != null) {
+                target.getAnnotations().add(uiAnnotation);
+            }
+        });
     }
 
 }
