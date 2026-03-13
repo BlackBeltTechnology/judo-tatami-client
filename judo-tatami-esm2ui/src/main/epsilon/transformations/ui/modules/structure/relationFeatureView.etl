@@ -56,7 +56,7 @@ rule RelationFeatureViewBackAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewBackAction");
  		t.name = s.fqName() + "::Back";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition");
         log.debug("RelationFeatureViewBackAction: " + t.name);    
 }
@@ -68,7 +68,7 @@ rule RelationFeatureViewRefreshAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewRefreshAction");
  		t.name = s.fqName() + "::Refresh";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition");
         log.debug("RelationFeatureViewRefreshAction: " + t.name);    
 }
@@ -80,7 +80,7 @@ rule RelationFeatureViewUpdateAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewUpdateAction");
  		t.name = s.fqName() + "::Update";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition");
         log.debug("RelationFeatureViewUpdateAction: " + t.name);    
 }
@@ -92,7 +92,7 @@ rule RelationFeatureViewCancelAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewCancelAction");
  		t.name = s.fqName() + "::Cancel";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition");
         log.debug("RelationFeatureViewCancelAction: " + t.name);
 }
@@ -104,7 +104,7 @@ rule RelationFeatureViewDeleteAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureViewDeleteAction");
  		t.name = s.fqName() + "::Delete";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition");
         log.debug("RelationFeatureViewDeleteAction: " + t.name);    
 }

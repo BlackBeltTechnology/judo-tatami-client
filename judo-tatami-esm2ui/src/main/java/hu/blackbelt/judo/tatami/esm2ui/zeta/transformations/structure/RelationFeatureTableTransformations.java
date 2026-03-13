@@ -345,9 +345,8 @@ public class RelationFeatureTableTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            // Note: ETL uses "RelationFeature" not "RelationType" for BackAction
-            RelationType ownerDataElement = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType ownerDataElement = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(ownerDataElement);
 
             // ETL: t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition")

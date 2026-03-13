@@ -59,7 +59,6 @@ public final class Esm2UiConstraintNames {
     public static final String ABSTRACT_RELATION_TYPE = "AbstractRelationType";
     public static final String RELATION_TYPE = "RelationType";
     public static final String CLONE_RELATION_TYPE = "CloneRelationType";
-    public static final String RELATION_FEATURE = "RelationFeature";
     public static final String RELATION_FEATURE_FORM = "RelationFeatureForm";
     public static final String RELATION_FEATURE_FORM_CREATE_ACTION = "RelationFeatureFormCreateAction";
     public static final String RELATION_FEATURE_FORM_GET_TEMPLATE_ACTION = "RelationFeatureFormGetTemplateAction";
@@ -182,7 +181,6 @@ public final class Esm2UiConstraintNames {
     public static final String ACTION_BUTTON = "ActionButtonVisualElement";
     public static final String BUTTON_GROUP = "ButtonGroup";
     public static final String COLUMN = "TableColumn";
-    public static final String CONTAINER = "Container";
     public static final String CONTAINER_VISUAL_ELEMENT_ICON = "ContainerVisualElementIcon";
     public static final String CONTAINER_FRAME = "ContainerFrame";
     public static final String ABSTRACT_CONTAINER_VISUAL_ELEMENT = "AbstractContainerVisualElement";

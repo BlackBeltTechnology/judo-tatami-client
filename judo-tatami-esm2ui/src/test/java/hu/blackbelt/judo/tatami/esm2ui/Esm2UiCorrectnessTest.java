@@ -34,7 +34,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
+import java.io.PrintStream;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,6 +65,14 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
     private static final String MODELS_RELATIVE_PATH = "../../judo-tatami-tests/models";
     private static final String CONVENTION_SUB_PATH = "application/model/target/generated-resources/model";
 
+    /**
+     * Maximum known orphan ActionDefinition count per model.
+     * These are lazy-created ActionDefinitions that end up at Resource root
+     * because no consumer rule places them into a containment hierarchy.
+     * Update this value when orphans are fixed (reduce) or new ones appear (investigate first!).
+     */
+    private static final int MAX_KNOWN_ORPHAN_ACTION_DEFINITIONS = 14;
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("externalModels")
     void testExternalModel(ExternalModelConfig config) throws Exception {
@@ -79,9 +89,23 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         EsmModel etlEsm = loadEsmModel(modelFile, config.modelName() + "-etl");
         UiModel etlResult = executeTransformation(etlEsm, TransformationMode.ETL, config.modelName() + "-etl");
 
-        // Run ZETA
+        // Run ZETA (capture stderr to count orphans)
         EsmModel zetaEsm = loadEsmModel(modelFile, config.modelName() + "-zeta");
-        UiModel zetaResult = executeTransformation(zetaEsm, TransformationMode.ZETA, config.modelName() + "-zeta");
+        ByteArrayOutputStream stderrCapture = new ByteArrayOutputStream();
+        PrintStream originalStderr = System.err;
+        PrintStream teeStderr = new PrintStream(stderrCapture) {
+            @Override public void println(String x) {
+                originalStderr.println(x);
+                super.println(x);
+            }
+        };
+        System.setErr(teeStderr);
+        UiModel zetaResult;
+        try {
+            zetaResult = executeTransformation(zetaEsm, TransformationMode.ZETA, config.modelName() + "-zeta");
+        } finally {
+            System.setErr(originalStderr);
+        }
 
         // Compare
         Application etlApp = getApplicationRoot(etlResult);
@@ -116,6 +140,23 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         }
 
         log.info("Model '{}': ETL and ZETA are EQUIVALENT", config.modelName());
+
+        // Orphan detection: count [ORPHAN] lines from ZETA framework stderr
+        String capturedStderr = stderrCapture.toString();
+        long orphanCount = capturedStderr.lines()
+                .filter(line -> line.startsWith("[ORPHAN]"))
+                .count();
+        if (orphanCount > 0) {
+            log.warn("Model '{}': ZETA produced {} orphan element(s)", config.modelName(), orphanCount);
+            capturedStderr.lines()
+                    .filter(line -> line.startsWith("[ORPHAN]"))
+                    .forEach(line -> log.info("  {}", line));
+        }
+        if (orphanCount > MAX_KNOWN_ORPHAN_ACTION_DEFINITIONS) {
+            fail("Model '" + config.modelName() + "' has " + orphanCount +
+                    " orphan element(s), exceeding the known baseline of " +
+                    MAX_KNOWN_ORPHAN_ACTION_DEFINITIONS + ". Investigate before increasing the limit.");
+        }
     }
 
     static Stream<ExternalModelConfig> externalModels() {

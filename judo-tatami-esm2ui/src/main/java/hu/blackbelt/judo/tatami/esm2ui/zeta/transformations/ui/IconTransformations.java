@@ -163,14 +163,6 @@ public class IconTransformations {
             }
         }
 
-        if (parent instanceof hu.blackbelt.judo.meta.esm.ui.Container) {
-            hu.blackbelt.judo.meta.esm.ui.Container esmContainer =
-                (hu.blackbelt.judo.meta.esm.ui.Container) parent;
-            hu.blackbelt.judo.meta.ui.Container uiContainer = ctx.equivalent(esmContainer, CONTAINER);
-            if (uiContainer != null) {
-                uiContainer.getChildren().add(target);
-            }
-        }
     }
 
     // ==================== Enum Conversion Helpers ====================

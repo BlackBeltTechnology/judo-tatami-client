@@ -50,6 +50,23 @@
    - ETL format: `ActorType/(esm/_sourceId)/RuleName/(discriminator/...)`
    - Resource alias must be "esm" (not "source")
 
+### Fixed ETL Bugs (historical reference)
+
+1. **TransferObjectTableRowDeleteButtonIcon had wrong XMI ID** (FIXED)
+   - **ETL file:** `transferObjectTable.etl`, rule `TransferObjectTableRowDeleteButtonIcon` (line ~733)
+   - **Was:** `t.setId(..."/TransferObjectTableRowViewButtonIcon")` — copy-paste error using View icon's ID
+   - **Fixed to:** `t.setId(..."/TransferObjectTableRowDeleteButtonIcon")` — correct Delete icon ID
+   - **ZETA:** Workaround removed from `TransferObjectTableTransformations.java`, now uses standard `ctx.createTarget(Icon.class)`
+
+### Known XMI ID Collision Pitfalls
+
+When implementing ZETA rules, avoid creating multiple target objects within the same rule body using `ctx.createTarget()`. Each call to `ctx.createTarget()` within a rule gets an XMI ID derived from the rule name, causing collisions if the rule creates more than one target type.
+
+- ❌ WRONG: Creating a `Tab` inline inside the `GroupVisualElement` rule (which produces `Flex`) — both get ID `.../(esm/_xxx)/GroupVisualElement`
+- ✅ CORRECT: Use a **separate rule** (`GroupTab`) with its own name, so each object gets a unique ID (`GroupVisualElement` for Flex, `GroupTab` for Tab)
+
+If ETL uses separate rules for different objects from the same source, ZETA must also use separate rules — never merge them into one.
+
 ### Legacy Workarounds to Remove
 
 Previous implementations contain workarounds that should be replaced with proper ZETA patterns:

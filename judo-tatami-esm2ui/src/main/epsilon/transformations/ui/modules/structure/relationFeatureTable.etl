@@ -96,7 +96,7 @@ rule RelationFeatureTableBackAction
     to t: UI!ui::Action {
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/RelationFeatureTableBackAction");
  		t.name = s.fqName() + "::Back";
-        t.ownerDataElement = s.equivalent("RelationFeature");
+        t.ownerDataElement = s.equivalent("RelationType");
         t.actionDefinition = s.target.table.equivalent("TransferObjectTableBackActionDefinition");
         log.debug("RelationFeatureTableBackAction: " + t.name);
 }

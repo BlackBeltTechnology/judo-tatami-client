@@ -730,7 +730,7 @@ rule TransferObjectTableRowDeleteButtonIcon
     to t: UI!ui::Icon {
     	t.iconName = "delete_forever";
     	t.name = s.name.anchor("Icon");
-    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowViewButtonIcon");
+    	t.setId(actorType.name + "/(esm/" + s.getId() + ")/TransferObjectTableRowDeleteButtonIcon");
 }
 
 @lazy

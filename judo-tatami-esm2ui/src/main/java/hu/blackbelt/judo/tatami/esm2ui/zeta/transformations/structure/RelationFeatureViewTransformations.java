@@ -252,8 +252,8 @@ public class RelationFeatureViewTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType relationType = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(relationType);
 
             // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewBackActionDefinition")
@@ -277,8 +277,8 @@ public class RelationFeatureViewTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType relationType = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(relationType);
 
             // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewRefreshActionDefinition")
@@ -302,8 +302,8 @@ public class RelationFeatureViewTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType relationType = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(relationType);
 
             // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewUpdateActionDefinition")
@@ -327,8 +327,8 @@ public class RelationFeatureViewTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType relationType = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(relationType);
 
             // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewCancelActionDefinition")
@@ -352,8 +352,8 @@ public class RelationFeatureViewTransformations {
             Action action = ctx.createTarget(Action.class);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
 
-            // ETL: t.ownerDataElement = s.equivalent("RelationFeature")
-            RelationType relationType = ctx.equivalent(source, RELATION_FEATURE);
+            // ETL: t.ownerDataElement = s.equivalent("RelationType")
+            RelationType relationType = ctx.equivalent(source, RELATION_TYPE);
             action.setOwnerDataElement(relationType);
 
             // ETL: t.actionDefinition = s.target.view.equivalent("TransferObjectViewDeleteActionDefinition")

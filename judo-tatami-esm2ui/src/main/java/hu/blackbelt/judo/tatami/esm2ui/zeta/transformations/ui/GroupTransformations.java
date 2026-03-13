@@ -216,23 +216,6 @@ public class GroupTransformations {
                 addToContainer(source, target, ctx);
             }
 
-
-            // If parent is TabBar, create the Tab inline to ensure proper ordering
-            // (Flex must exist before Tab is created since Tab.element references the Flex)
-            if (source.eContainer() instanceof TabBar) {
-                TabBar tabBar = (TabBar) source.eContainer();
-                // Use named rule lookup - TAB_BAR rule creates TabController
-                TabController tabController = ctx.equivalent(tabBar, TAB_BAR);
-                if (tabController != null) {
-                    Tab tab = ctx.createTarget(Tab.class);
-                    tab.setElement(target);
-                    tab.setName(target.getName());
-                    tab.setSourceId(IdExtensions.getId(source));
-                    tabController.getTabs().add(tab);
-                    LOG.debug("GroupTab (inline): {}", tab.getName());
-                }
-            }
-
             LOG.debug("GroupVisualElement: {}", target.getName());
             return target;
         };
@@ -306,9 +289,13 @@ public class GroupTransformations {
     // ==================== Guard Methods ====================
 
     public boolean isGroupInsideTabBar(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        // Tab is now created inline in GroupVisualElement to ensure proper ordering
-        // This guard always returns false to disable the separate GroupTab rule
-        return false;
+        // ETL guard: s.eContainer.isKindOf(ESM!esm::ui::TabBar) and s.getTransferObjectType().isGenerated()
+        if (!(eObject instanceof Group)) {
+            return false;
+        }
+        Group source = (Group) eObject;
+        return source.eContainer() instanceof TabBar
+                && EsmVisualElementExtensions.getTransferObjectType(source) != null;
     }
 
     public boolean isGenerated(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
