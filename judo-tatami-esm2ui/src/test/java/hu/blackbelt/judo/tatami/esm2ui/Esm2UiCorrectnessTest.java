@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.test.profiler.ProfilingExtension;
 import hu.blackbelt.judo.tatami.test.util.AbstractExternalModelTest;
 import hu.blackbelt.judo.tatami.test.util.ExternalModelConfig;
 import hu.blackbelt.judo.tatami.test.util.ModelComparator;
@@ -41,6 +42,10 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Stream;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
@@ -60,7 +65,16 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 @Slf4j
 @Tag("external")
+@ExtendWith(ProfilingExtension.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
+
+    @AfterAll
+    void afterAll() {
+        Path targetDir = resolveModuleBaseDir(Esm2UiCorrectnessTest.class).resolve("target");
+        printSummary("ESM2UI Correctness");
+        writeJsonResults("ESM2UI Correctness", targetDir);
+    }
 
     private static final String MODELS_RELATIVE_PATH = "../../judo-tatami-tests/models";
     private static final String CONVENTION_SUB_PATH = "application/model/target/generated-resources/model";
@@ -88,7 +102,9 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
 
         // Run ETL
         EsmModel etlEsm = loadEsmModel(modelFile, config.modelName() + "-etl");
+        long etlStart = System.currentTimeMillis();
         UiModel etlResult = executeTransformation(etlEsm, TransformationMode.ETL, config.modelName() + "-etl");
+        long etlTime = System.currentTimeMillis() - etlStart;
 
         // Run ZETA (capture stderr to count orphans)
         EsmModel zetaEsm = loadEsmModel(modelFile, config.modelName() + "-zeta");
@@ -102,8 +118,11 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         };
         System.setErr(teeStderr);
         UiModel zetaResult;
+        long zetaTime;
         try {
+            long zetaStart = System.currentTimeMillis();
             zetaResult = executeTransformation(zetaEsm, TransformationMode.ZETA, config.modelName() + "-zeta");
+            zetaTime = System.currentTimeMillis() - zetaStart;
         } finally {
             System.setErr(originalStderr);
         }
@@ -126,6 +145,7 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
                 ModelComparator.getConfiguredMode()
         );
 
+        String comparisonResult;
         if (!result.isEquivalent()) {
             log.warn("Model '{}' has {} difference(s)", config.modelName(), result.getDifferenceList().size());
             result.getDifferenceList().forEach(d -> log.warn("  {}", d.describe()));
@@ -140,11 +160,15 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
             } catch (Exception e) {
                 log.warn("Could not write diff report: {}", e.getMessage());
             }
+            recordResult(config.modelName(), etlTime, zetaTime, 0, 0, "UI Elements",
+                    "FAILED", result.getDifferenceList().size());
             fail("ETL and ZETA models are not equivalent for '" + config.modelName() +
                     "': " + result.getDifferenceList().size() + " difference(s)\n" + result.getSummary());
+            return;
         }
 
         log.info("Model '{}': ETL and ZETA are EQUIVALENT", config.modelName());
+        comparisonResult = "EQUIVALENT";
 
         // Orphan detection: count [ORPHAN] lines from ZETA framework stderr
         String capturedStderr = stderrCapture.toString();
@@ -162,6 +186,9 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
                     " orphan element(s), exceeding the known baseline of " +
                     MAX_KNOWN_ORPHAN_ACTION_DEFINITIONS + ". Investigate before increasing the limit.");
         }
+
+        recordResult(config.modelName(), etlTime, zetaTime, 0, 0, "UI Elements",
+                comparisonResult, 0);
     }
 
     static Stream<ExternalModelConfig> externalModels() {

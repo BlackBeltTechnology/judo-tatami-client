@@ -171,7 +171,7 @@ public class OperationFormInputTransformations {
                 target.setGenerateActionsHook(true);
             }
 
-            LOG.info("CREATED OperationUnmappedInputPageDefinition: {}", target.getName());
+            LOG.debug("CREATED OperationUnmappedInputPageDefinition: {}", target.getName());
             return target;
         };
     }
@@ -298,12 +298,12 @@ public class OperationFormInputTransformations {
                 PageDefinition outputPage = ctx.equivalent(source, OPERATION_OUTPUT_PAGE_DEFINITION);
                 if (outputPage != null) {
                     target.setTargetPageDefinition(outputPage);
-                    LOG.info("OperationUnmappedCallOperationAction: set targetPageDefinition={} (id={}) for action={}",
+                    LOG.debug("OperationUnmappedCallOperationAction: set targetPageDefinition={} (id={}) for action={}",
                         outputPage.getName(), System.identityHashCode(outputPage), target.getName());
                 }
             }
 
-            LOG.info("OperationUnmappedCallOperationAction: {} actionDef={}", target.getName(),
+            LOG.debug("OperationUnmappedCallOperationAction: {} actionDef={}", target.getName(),
                 target.getActionDefinition() != null ? target.getActionDefinition().getName() : "null");
             return target;
         };
@@ -328,10 +328,10 @@ public class OperationFormInputTransformations {
         boolean result = opExists && opInActorType && validPages && hasFormInputFlag;
 
         if (!result) {
-            LOG.info("hasFormInput GUARD FAILED for {}: op={}, opInActorType={}, validPages={}, hasFormInput={}",
+            LOG.debug("hasFormInput GUARD FAILED for {}: op={}, opInActorType={}, validPages={}, hasFormInput={}",
                 sourceFqName, opExists, opInActorType, validPages, hasFormInputFlag);
         } else {
-            LOG.info("hasFormInput GUARD PASSED for {}", sourceFqName);
+            LOG.debug("hasFormInput GUARD PASSED for {}", sourceFqName);
         }
 
         return result;

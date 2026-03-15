@@ -208,14 +208,6 @@ public class UiVisualElementExtensions {
         }
 
         String memberName = member.getName();
-        boolean isDebugTarget = memberName != null && (memberName.contains("completionCertificateIsDefinedOnOffer") || memberName.contains("faultRegistryDocumentGenerationIsHidden"));
-        if (isDebugTarget) {
-            LOG.warn("mapAttributeType CALLED: member={}, targetClassType={}, originalClassType={}, same={}",
-                memberName,
-                targetClassType != null ? targetClassType.getName() : "null",
-                originalClassType != null ? originalClassType.getName() : "null",
-                originalClassType == targetClassType);
-        }
         hu.blackbelt.judo.meta.ui.data.AttributeType attribute = null;
 
         if (targetClassType == null || originalClassType == targetClassType) {

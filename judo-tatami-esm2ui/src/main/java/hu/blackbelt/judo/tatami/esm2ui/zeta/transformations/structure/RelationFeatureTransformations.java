@@ -22,7 +22,6 @@ import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmRelationFeatureExtensions;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
@@ -151,8 +150,7 @@ public class RelationFeatureTransformations {
             return false;
         }
         RelationFeature source = (RelationFeature) eObject;
-        ActorType actorType = ctx.getAttribute("actorType");
-        return !source.isIsQuery() && isExposedRelation(source, actorType);
+        return !source.isIsQuery() && isExposedRelation(source, ctx);
     }
 
     /**
@@ -194,9 +192,8 @@ public class RelationFeatureTransformations {
             return false;
         }
         RelationFeature source = (RelationFeature) eObject;
-        ActorType actorType = ctx.getAttribute("actorType");
         // Same condition as RelationType: not query AND exposed
-        return !source.isIsQuery() && isExposedRelation(source, actorType);
+        return !source.isIsQuery() && isExposedRelation(source, ctx);
     }
 
     // Helper methods
@@ -320,11 +317,12 @@ public class RelationFeatureTransformations {
         return feature.isReadOnly();
     }
 
-    private boolean isExposedRelation(RelationFeature relation, ActorType actorType) {
-        // Match ETL's guard: actorType.getExposedRelations().includes(s)
-        // getExposedRelations() returns both RelationFeatures and Access objects
-        Set<Object> exposed = EsmActorTypeExtensions.getExposedRelations(actorType);
-        // Check using identity comparison for objects in the set
+    private boolean isExposedRelation(RelationFeature relation, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // Use pre-computed set from context (computed once per actor in Esm2UiZetaTransformation)
+        Set<Object> exposed = ctx.getAttribute("exposedRelations");
+        if (exposed == null) {
+            return false;
+        }
         for (Object obj : exposed) {
             if (obj == relation) {
                 return true;

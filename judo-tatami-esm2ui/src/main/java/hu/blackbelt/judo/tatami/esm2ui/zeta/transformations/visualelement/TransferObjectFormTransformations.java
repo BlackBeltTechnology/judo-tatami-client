@@ -152,14 +152,14 @@ public class TransferObjectFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            LOG.info("TransferObjectFormBackActionDefinition ENTERING for: {}", fqName(source));
+            LOG.debug("TransferObjectFormBackActionDefinition ENTERING for: {}", fqName(source));
 
             BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
 
             target.setName(fqName(source) + "::Back");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
 
-            LOG.info("TransferObjectFormBackActionDefinition CREATED: {}", target.getName());
+            LOG.debug("TransferObjectFormBackActionDefinition CREATED: {}", target.getName());
             return target;
         };
     }

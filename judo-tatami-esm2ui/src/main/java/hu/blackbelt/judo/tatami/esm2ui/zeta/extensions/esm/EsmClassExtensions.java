@@ -33,6 +33,7 @@ import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -41,6 +42,19 @@ import java.util.stream.Collectors;
  */
 @ExtensionMethod(Class.class)
 public class EsmClassExtensions {
+
+    /**
+     * Per-transformation cache: actorType identity → set of its transfer objects.
+     * Cleared by {@link #clearCache()} at the start of each actor's transformation.
+     * Avoids the O(n) model walk on every isGenerated() guard evaluation.
+     */
+    private static final ConcurrentHashMap<ActorType, Set<TransferObjectType>> TRANSFER_OBJECTS_CACHE
+            = new ConcurrentHashMap<>();
+
+    /** Call once per actor (before transformation starts) to reset the cache. */
+    public static void clearCache() {
+        TRANSFER_OBJECTS_CACHE.clear();
+    }
 
     public EsmClassExtensions() {
         // Required by Zeta framework
@@ -406,14 +420,17 @@ public class EsmClassExtensions {
 
     /**
      * Check if transfer object type is generated for actor type.
+     * Uses an in-place cache keyed on actorType to avoid re-traversing the full model
+     * on every guard evaluation. The cache is cleared once per actor via {@link #clearCache()}.
      *
      * @param self the transfer object type
      * @param actorType the actor type
      * @return true if generated
      */
-    @Cached
     public static boolean isGenerated(TransferObjectType self, ActorType actorType) {
-        return EsmActorTypeExtensions.getTransferObjects(actorType).contains(self);
+        Set<TransferObjectType> transferObjects = TRANSFER_OBJECTS_CACHE.computeIfAbsent(
+                actorType, EsmActorTypeExtensions::getTransferObjects);
+        return transferObjects.contains(self);
     }
 
     // Helper methods

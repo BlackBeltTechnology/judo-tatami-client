@@ -59,9 +59,9 @@ public class EsmActorTypeExtensions {
     /**
      * Get exposed relations for the actor type.
      *
-     * Note: @Cached removed because this method is called directly from Java code
-     * (not via ctx.call()), so caching won't work. The performance impact is minimal
-     * as this is called per-guard check during transformation.
+     * Note: Called once per actor in Esm2UiZetaTransformation and cached as
+     * ctx.setAttribute("exposedRelations", ...). Guard methods should use
+     * ctx.getAttribute("exposedRelations") to avoid repeated model traversal.
      *
      * @param self the actor type
      * @return set of exposed relations including accesses

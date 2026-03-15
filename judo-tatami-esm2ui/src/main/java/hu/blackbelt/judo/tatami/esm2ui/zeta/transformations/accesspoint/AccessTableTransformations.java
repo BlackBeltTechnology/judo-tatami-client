@@ -38,7 +38,6 @@ import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExten
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.TabularReferenceFieldActionUtils;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmAccessExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmReferenceTypedElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -49,6 +48,8 @@ import hu.blackbelt.judo.zeta.annotation.TransformationContext;
 import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Set;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -545,8 +546,9 @@ public class AccessTableTransformations {
             return false;
         }
 
-        // Must be in exposed relations
-        return EsmActorTypeExtensions.getExposedRelations(actorType).contains(source);
+        // Must be in exposed relations (use pre-computed set from context)
+        Set<Object> exposedRelations = ctx.getAttribute("exposedRelations");
+        return exposedRelations != null && exposedRelations.contains(source);
     }
 
     // ==================== Helper Methods ====================

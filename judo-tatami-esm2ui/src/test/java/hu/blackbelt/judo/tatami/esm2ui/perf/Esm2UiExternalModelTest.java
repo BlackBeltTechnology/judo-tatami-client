@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
+import hu.blackbelt.judo.tatami.test.profiler.ProfilingExtension;
 import hu.blackbelt.judo.tatami.test.util.AbstractExternalModelTest;
 import hu.blackbelt.judo.tatami.test.util.ExternalModelConfig;
 import hu.blackbelt.judo.tatami.test.util.ModelComparator;
@@ -38,6 +39,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.FileInputStream;
 import java.nio.file.Path;
 import java.util.stream.Stream;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
@@ -61,7 +66,16 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 @Slf4j
 @Tag("performance")
+@ExtendWith(ProfilingExtension.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class Esm2UiExternalModelTest extends AbstractExternalModelTest {
+
+    @AfterAll
+    void afterAll() {
+        Path targetDir = resolveModuleBaseDir(Esm2UiExternalModelTest.class).resolve("target");
+        printSummary("ESM2UI External");
+        writeJsonResults("ESM2UI External", targetDir);
+    }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("externalModels")
@@ -159,8 +173,10 @@ public class Esm2UiExternalModelTest extends AbstractExternalModelTest {
                 ModelComparator.getConfiguredMode()
         );
 
+        String comparisonResult;
         if (result.isEquivalent()) {
             log.info("SUCCESS: ETL and ZETA models are EQUIVALENT");
+            comparisonResult = "EQUIVALENT";
         } else {
             log.warn("Models have {} difference(s):\n{}",
                     result.getDifferenceList().size(), result.getSummary());
@@ -172,7 +188,12 @@ public class Esm2UiExternalModelTest extends AbstractExternalModelTest {
             }
             // TODO: Enable fail once ZETA transformation is fully equivalent
             // fail("ETL and ZETA models are not equivalent:\n" + result.getDetailedReport());
+            comparisonResult = "FAILED";
         }
+
+        recordResult(config.modelName(), etlTime, zetaTime,
+                etlUiElements, zetaUiElements, "UI Elements",
+                comparisonResult, result.getDifferenceList().size());
     }
 
     static Stream<ExternalModelConfig> externalModels() {

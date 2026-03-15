@@ -140,10 +140,10 @@ public class OperationFormCallOperationSelectorTransformations {
                 ButtonGroup behaviourGroup = getBehaviourActionGroup(container);
                 if (behaviourGroup != null) {
                     behaviourGroup.getButtons().add(callButton);
-                    LOG.info("Added callButton {} to container's behaviourActionGroup", callButton.getName());
+                    LOG.debug("Added callButton {} to container's behaviourActionGroup", callButton.getName());
                 } else if (!container.getActionButtonGroups().isEmpty()) {
                     container.getActionButtonGroups().get(0).getButtons().add(callButton);
-                    LOG.info("Added callButton {} to container's first actionButtonGroup", callButton.getName());
+                    LOG.debug("Added callButton {} to container's first actionButtonGroup", callButton.getName());
                 } else {
                     // Create a new ButtonGroup for the button
                     ButtonGroup newGroup = ctx.createTarget(ButtonGroup.class);
@@ -151,7 +151,7 @@ public class OperationFormCallOperationSelectorTransformations {
                     newGroup.setLabel("Actions");
                     newGroup.getButtons().add(callButton);
                     container.getActionButtonGroups().add(newGroup);
-                    LOG.info("Created new ButtonGroup for callButton {}", callButton.getName());
+                    LOG.debug("Created new ButtonGroup for callButton {}", callButton.getName());
                 }
             }
 
@@ -164,7 +164,7 @@ public class OperationFormCallOperationSelectorTransformations {
                     callAction.setTargetPageDefinition(target);
                 }
                 target.getActions().add(callAction);
-                LOG.info("Added callAction to PageDefinition: {}", callAction.getName());
+                LOG.debug("Added callAction to PageDefinition: {}", callAction.getName());
             }
 
             try {
@@ -207,7 +207,7 @@ public class OperationFormCallOperationSelectorTransformations {
                 LOG.debug("Could not find Application equivalent");
             }
 
-            LOG.info("OperationFormMappedInputSelectorCallOperationPageDefinition: {} hasActions={}", target.getName(), target.getActions().size());
+            LOG.debug("OperationFormMappedInputSelectorCallOperationPageDefinition: {} hasActions={}", target.getName(), target.getActions().size());
             return target;
         };
     }
@@ -320,7 +320,7 @@ public class OperationFormCallOperationSelectorTransformations {
                 }
             } catch (Exception e) { /* skip */ }
 
-            LOG.info("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations: {}", target.getName());
+            LOG.debug("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations: {}", target.getName());
             return target;
         };
     }
@@ -353,18 +353,18 @@ public class OperationFormCallOperationSelectorTransformations {
 
             // Set action definition - use ctx.equivalent since the rule is now non-lazy with same guard
             try {
-                LOG.info("mappedInputSelectorCallOperationAction: looking for InputSelectorCallOperationActionDefinition for {}", EsmVisualElementExtensions.fqName(source));
+                LOG.debug("mappedInputSelectorCallOperationAction: looking for InputSelectorCallOperationActionDefinition for {}", EsmVisualElementExtensions.fqName(source));
                 // Use named rule lookup instead of class-based
                 InputSelectorCallOperationActionDefinition actionDef = ctx.equivalent(source,
                     OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
                 if (actionDef != null) {
                     target.setActionDefinition(actionDef);
-                    LOG.info("mappedInputSelectorCallOperationAction: SET actionDef={} op={}", actionDef.getName(), actionDef.getOperation() != null ? actionDef.getOperation().getName() : "null");
+                    LOG.debug("mappedInputSelectorCallOperationAction: SET actionDef={} op={}", actionDef.getName(), actionDef.getOperation() != null ? actionDef.getOperation().getName() : "null");
                 } else {
-                    LOG.info("mappedInputSelectorCallOperationAction: actionDef is null for {}", EsmVisualElementExtensions.fqName(source));
+                    LOG.debug("mappedInputSelectorCallOperationAction: actionDef is null for {}", EsmVisualElementExtensions.fqName(source));
                 }
             } catch (Exception e) {
-                LOG.info("mappedInputSelectorCallOperationAction: Could not find action definition equivalent: {}", e.getMessage());
+                LOG.debug("mappedInputSelectorCallOperationAction: Could not find action definition equivalent: {}", e.getMessage());
             }
 
             // Set target page definition based on output parameter
@@ -704,53 +704,53 @@ public class OperationFormCallOperationSelectorTransformations {
         // Check transfer object type
         TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType(source);
         if (tot == null) {
-            LOG.info("hasMappedInputSelector: {} op={} - tot is null", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - tot is null", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         // Check isGenerated
         if (!EsmClassExtensions.isGenerated(tot, actorType)) {
-            LOG.info("hasMappedInputSelector: {} op={} - not generated", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - not generated", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         // Check hasValidParameterPages
         if (!EsmOperationFormExtensions.hasValidParameterPages(source)) {
-            LOG.info("hasMappedInputSelector: {} op={} - no valid parameter pages", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - no valid parameter pages", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         // Check hasInputParameter
         if (!EsmOperationFormExtensions.hasInputParameter(source)) {
-            LOG.info("hasMappedInputSelector: {} op={} - no input parameter", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - no input parameter", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         // Check hasInputAndOutputTransferObjectGenerated
         if (!EsmOperationFormExtensions.hasInputAndOutputTransferObjectGenerated(source, actorType)) {
-            LOG.info("hasMappedInputSelector: {} op={} - input/output TOT not generated", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - input/output TOT not generated", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         // Check input target isTableDefined and isMapped
         if (op == null || op.getInput() == null) {
-            LOG.info("hasMappedInputSelector: {} op={} - op or op.input is null", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - op or op.input is null", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         if (!(op.getInput().getTarget() instanceof TransferObjectType)) {
-            LOG.info("hasMappedInputSelector: {} op={} - input target not TOT", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - input target not TOT", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         TransferObjectType inputTot = (TransferObjectType) op.getInput().getTarget();
         if (!EsmClassExtensions.isTableDefined(inputTot)) {
-            LOG.info("hasMappedInputSelector: {} op={} - input target table not defined", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - input target table not defined", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
         if (!inputTot.isMapped()) {
-            LOG.info("hasMappedInputSelector: {} op={} - input target not mapped", EsmVisualElementExtensions.fqName(source), opName);
+            LOG.debug("hasMappedInputSelector: {} op={} - input target not mapped", EsmVisualElementExtensions.fqName(source), opName);
             return false;
         }
 
@@ -764,7 +764,7 @@ public class OperationFormCallOperationSelectorTransformations {
         // - s.getOperationReference().getMember().input.target.isTableDefined()
         // - s.getOperationReference().getMember().input.target.isMapped()
 
-        LOG.info("hasMappedInputSelector: {} op={} - PASSED all checks", EsmVisualElementExtensions.fqName(source), opName);
+        LOG.debug("hasMappedInputSelector: {} op={} - PASSED all checks", EsmVisualElementExtensions.fqName(source), opName);
         return true;
     }
 
@@ -1089,14 +1089,14 @@ public class OperationFormCallOperationSelectorTransformations {
                 OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
             if (actionDef != null) {
                 target.setActionDefinition(actionDef);
-                LOG.info("createMappedInputSelectorCallOperationAction: SET actionDef={} op={}",
+                LOG.debug("createMappedInputSelectorCallOperationAction: SET actionDef={} op={}",
                     actionDef.getName(), actionDef.getOperation() != null ? actionDef.getOperation().getName() : "null");
             } else {
-                LOG.info("createMappedInputSelectorCallOperationAction: actionDef is null for {}",
+                LOG.debug("createMappedInputSelectorCallOperationAction: actionDef is null for {}",
                     EsmVisualElementExtensions.fqName(source));
             }
         } catch (Exception e) {
-            LOG.info("createMappedInputSelectorCallOperationAction: Could not find action definition equivalent: {}",
+            LOG.debug("createMappedInputSelectorCallOperationAction: Could not find action definition equivalent: {}",
                 e.getMessage());
         }
 
@@ -1107,7 +1107,7 @@ public class OperationFormCallOperationSelectorTransformations {
                     "OperationOutputPageDefinition", null);
                 if (outputPage != null) {
                     target.setTargetPageDefinition(outputPage);
-                    LOG.info("createMappedInputSelectorCallOperationAction: set targetPageDefinition to outputPage {}",
+                    LOG.debug("createMappedInputSelectorCallOperationAction: set targetPageDefinition to outputPage {}",
                         outputPage.getName());
                 }
             }
@@ -1115,7 +1115,7 @@ public class OperationFormCallOperationSelectorTransformations {
             LOG.debug("Could not find target page definition equivalent: {}", e.getMessage());
         }
 
-        LOG.info("createMappedInputSelectorCallOperationAction: created Action {}", target.getName());
+        LOG.debug("createMappedInputSelectorCallOperationAction: created Action {}", target.getName());
         return target;
     }
 }

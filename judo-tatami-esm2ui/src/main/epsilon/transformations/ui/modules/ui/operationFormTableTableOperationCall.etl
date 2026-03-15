@@ -23,6 +23,7 @@ rule OperationFormTableTableCallAction
 rule OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenOperationInputSelectorActionDefinition {
+    guard: s.eContainer().isKindOf(ESM!esm::ui::TableOperation) and s.eContainer().eContainingFeature().name == "tableOperations" and not s.eContainer().isBulk
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition");
         t.targetType = s.getTransferObjectType().equivalent("ClassType");
  		t.name = s.fqName() + "::OperationFormTableNonBulkCallButton::Open::Selector";
@@ -35,6 +36,7 @@ rule OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition
 rule OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::OpenOperationInputFormActionDefinition {
+    guard: s.eContainer().isKindOf(ESM!esm::ui::TableOperation) and s.eContainer().eContainingFeature().name == "tableOperations" and not s.eContainer().isBulk
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition");
     	t.targetType = s.getTransferObjectType().equivalent("ClassType");
         t.name = s.fqName() + "::Open::Operation::Form";
@@ -46,6 +48,7 @@ rule OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition
 rule OperationFormTableNonBulkCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::ParameterlessCallOperationActionDefinition {
+    guard: not (s.eContainer().isKindOf(ESM!esm::ui::TableOperation) and s.eContainer().isBulk)
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableNonBulkCallActionDefinition");
     	t.name = s.fqName() + "::TableOperation";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();

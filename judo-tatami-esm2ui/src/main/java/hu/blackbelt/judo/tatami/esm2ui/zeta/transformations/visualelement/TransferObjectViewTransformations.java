@@ -151,7 +151,7 @@ public class TransferObjectViewTransformations {
             //          t.additionalMaskAttributes.add(attributeType);
             //      }
             if (source.getAdditionalMaskFeatures() != null && classType != null) {
-                LOG.warn("additionalMaskFeatures loop: view={}, classType={}, count={}",
+                LOG.debug("additionalMaskFeatures loop: view={}, classType={}, count={}",
                     source.getName(), classType.getName(), source.getAdditionalMaskFeatures().size());
                 for (var dataFeatureRef : source.getAdditionalMaskFeatures()) {
                     hu.blackbelt.judo.meta.esm.structure.DataMember member = dataFeatureRef.getMember();

@@ -42,7 +42,6 @@ import hu.blackbelt.judo.meta.ui.data.OperationType;
 import hu.blackbelt.judo.meta.ui.data.RelationType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmAccessExtensions;
-import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmContainerExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationFormExtensions;
@@ -62,6 +61,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Set;
 
 import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
 
@@ -283,8 +283,9 @@ public class AccessFormTransformations {
             return false;
         }
 
-        // Check if access is exposed by the actor type
-        if (!EsmActorTypeExtensions.getExposedRelations(actorType).contains(source)) {
+        // Check if access is exposed by the actor type (use pre-computed set from context)
+        Set<Object> exposedRelations = ctx.getAttribute("exposedRelations");
+        if (exposedRelations == null || !exposedRelations.contains(source)) {
             return false;
         }
 

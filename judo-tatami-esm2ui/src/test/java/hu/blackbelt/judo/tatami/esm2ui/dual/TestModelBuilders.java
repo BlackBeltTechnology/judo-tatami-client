@@ -1595,4 +1595,117 @@ public final class TestModelBuilders {
                 .withElements(typesPackage(string), entity, application, actor)
                 .build();
     }
+
+    /**
+     * BUG-F: Orphan OperationFormTableNonBulkCallActionDefinition at resource root.
+     *
+     * The Zeta rule for OperationFormTableNonBulkCallActionDefinition is @Lazy @Greedy
+     * without @Detached. When any non-bulk button triggers the rule, @Greedy creates
+     * ActionDefinitions for ALL OperationForm instances. Only non-bulk OperationForms
+     * get consumed by Button.actionDefinition (containment). OperationForms in bulk
+     * TableOperations produce ActionDefinitions that stay orphaned at resource root.
+     *
+     * This model has TWO OperationForms:
+     * - One in a non-bulk TableOperation → consumed correctly
+     * - One in a bulk TableOperation → orphan in Zeta (not in ETL)
+     */
+    public static Model buildOrphanNonBulkActionDefinitionModel() {
+        StringType string = stringType();
+
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("MixedOpEntity")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // Two operations: one static (non-bulk), one instance (bulk)
+        Operation doStatic = newOperationBuilder()
+                .withName("doStatic")
+                .withOperationType(OperationType.STATIC)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        Operation doBulk = newOperationBuilder()
+                .withName("doBulk")
+                .withOperationType(OperationType.INSTANCE)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(entity).withOperations(doStatic, doBulk).build();
+
+        // Non-bulk OperationForm
+        OperationForm nonBulkForm = newOperationFormBuilder()
+                .withName("doStatic").withLabel("Do Static")
+                .withCol(12).withStretch(Stretch.BOTH)
+                .withOperation("doStatic")
+                .build();
+
+        // Bulk OperationForm
+        OperationForm bulkForm = newOperationFormBuilder()
+                .withName("doBulk").withLabel("Do Bulk")
+                .withCol(12).withStretch(Stretch.BOTH)
+                .withOperation("doBulk")
+                .build();
+
+        // Table with both non-bulk and bulk TableOperations
+        TransferObjectTable table = newTransferObjectTableBuilder()
+                .withName("MixedOpEntity").withLabel("Mixed Op Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .withTableOperations(
+                        newTableOperationBuilder()
+                                .withName("doStatic").withLabel("Do Static")
+                                .withIsBulk(false)
+                                .withOperation(doStatic)
+                                .withOperationForm(nonBulkForm)
+                                .build(),
+                        newTableOperationBuilder()
+                                .withName("doBulk").withLabel("Do Bulk")
+                                .withIsBulk(true)
+                                .withOperation(doBulk)
+                                .withOperationForm(bulkForm)
+                                .build())
+                .build();
+        entity.setTable(table);
+
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("MixedOpEntityView").withLabel("Mixed Op Entity View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("MixedOpEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::MixedOpEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
 }

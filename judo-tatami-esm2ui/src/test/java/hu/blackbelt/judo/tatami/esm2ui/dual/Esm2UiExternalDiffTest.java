@@ -125,4 +125,14 @@ class Esm2UiExternalDiffTest extends AbstractDualTest {
         DualResult result = runDual(model, testInfo);
         assertDualEquivalent(result);
     }
+
+    // ---- BUG-F: Orphan NonBulkCallActionDefinition at resource root ----
+
+    @Test
+    @DisplayName("BUG-F: Mixed bulk/non-bulk ops - no orphan ActionDefinitions at resource root (ETL/Zeta parity)")
+    void testBugF_orphanNonBulkCallActionDefinition(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildOrphanNonBulkActionDefinitionModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
 }

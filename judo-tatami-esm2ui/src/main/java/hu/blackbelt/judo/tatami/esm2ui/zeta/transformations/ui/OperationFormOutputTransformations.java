@@ -118,7 +118,7 @@ public class OperationFormOutputTransformations {
             // 2. The cloned OperationType's output (created later in addMissedInheritedElements)
             if (isInheritedOperation && op.getOutput() != null) {
                 String discriminator = IdExtensions.getId(containerClassType);
-                LOG.info("OperationFormOutputTransformations (inherited): op={}, tot={}, discriminator={}",
+                LOG.debug("OperationFormOutputTransformations (inherited): op={}, tot={}, discriminator={}",
                     op.getName(),
                     containerClassType != null ? containerClassType.getName() : "null",
                     discriminator);
@@ -126,7 +126,7 @@ public class OperationFormOutputTransformations {
                 try {
                     outputParam = ctx.equivalentDiscriminated(op.getOutput(), OperationParameterType.class,
                         OPERATION_OUTPUT_PARAMETER_TYPE, discriminator);
-                    LOG.info("Got discriminated OperationParameterType for inherited output: {} (id={}, discriminator={})",
+                    LOG.debug("Got discriminated OperationParameterType for inherited output: {} (id={}, discriminator={})",
                         outputParam != null ? outputParam.getName() : "null",
                         outputParam != null ? System.identityHashCode(outputParam) : "null",
                         discriminator);
@@ -169,7 +169,7 @@ public class OperationFormOutputTransformations {
                 // If still null, try to create via ctx.equivalent (non-discriminated for same class)
                 if (outputParam == null && op != null && op.getOutput() != null) {
                     outputParam = ctx.equivalent(op.getOutput(), OPERATION_OUTPUT_PARAMETER_TYPE);
-                    LOG.info("Created non-discriminated OperationParameterType for output: {} (id={})",
+                    LOG.debug("Created non-discriminated OperationParameterType for output: {} (id={})",
                         outputParam != null ? outputParam.getName() : "null",
                         outputParam != null ? System.identityHashCode(outputParam) : "null");
 

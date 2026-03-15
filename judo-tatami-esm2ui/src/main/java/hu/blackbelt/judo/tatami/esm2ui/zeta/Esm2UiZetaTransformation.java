@@ -300,6 +300,14 @@ public class Esm2UiZetaTransformation {
         ctx.setAttribute("applicationType", applicationType);
         ctx.setAttribute("applicationColumns", applicationColumns);
 
+        // Pre-compute exposed relations set ONCE per actor and cache in context.
+        // getExposedRelations() does a full recursive model walk; calling it on every guard evaluation
+        // causes 9000+ms overhead. This single pre-computation eliminates that repeated work.
+        ctx.setAttribute("exposedRelations", EsmActorTypeExtensions.getExposedRelations(actorType));
+
+        // Reset the isGenerated() transfer-objects in-place cache for this actor.
+        EsmClassExtensions.clearCache();
+
         // Execute transformations using the builder pattern
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
@@ -309,9 +317,12 @@ public class Esm2UiZetaTransformation {
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
 
-        // Enable metrics and start timing the transformation
+        // Enable metrics only when explicitly requested via system property
+        boolean metricsEnabled = Boolean.getBoolean("judo.zeta.metrics");
         TransformationMetrics.reset();
-        TransformationMetrics.enable();
+        if (metricsEnabled) {
+            TransformationMetrics.enable();
+        }
         TransformationMetrics.startTransformation();
 
         // Use no-arg transform() which collects elements based on rule registration order.
@@ -420,9 +431,10 @@ public class Esm2UiZetaTransformation {
         // End timing the transformation
         TransformationMetrics.endTransformation();
 
-        // Print metrics report (matches tatami-base Psm2AsmZetaTransformation output)
-        log.info("=== TRANSFORMATION METRICS ===\n{}", TransformationMetrics.getReport());
-        TransformationMetrics.disable();
+        if (TransformationMetrics.isEnabled()) {
+            log.info("=== TRANSFORMATION METRICS ===\n{}", TransformationMetrics.getReport());
+            TransformationMetrics.disable();
+        }
 
         log.debug("Completed Zeta transformation for actor type: {}", actorType.getName());
     }
@@ -600,14 +612,14 @@ public class Esm2UiZetaTransformation {
 
         // Debug logging to verify ClassTypes and their attributes
         for (Application app : uiResource.getStreamOfUiApplication().collect(Collectors.toList())) {
-            log.info("postExecution: Application {} has {} dataElements", app.getName(), app.getDataElements().size());
+            log.debug("postExecution: Application {} has {} dataElements", app.getName(), app.getDataElements().size());
             app.getDataElements().stream()
                 .filter(e -> e instanceof ClassType)
                 .map(e -> (ClassType) e)
                 .forEach(ct -> {
-                    log.info("  ClassType {} has {} attributes", ct.getName(), ct.getAttributes().size());
+                    log.debug("  ClassType {} has {} attributes", ct.getName(), ct.getAttributes().size());
                     ct.getAttributes().forEach(a -> {
-                        log.info("    - {} (isProfilePicture={})", a.getName(), a.isIsProfilePicture());
+                        log.debug("    - {} (isProfilePicture={})", a.getName(), a.isIsProfilePicture());
                     });
                 });
         }
@@ -741,7 +753,7 @@ public class Esm2UiZetaTransformation {
         }
 
         if (fixedOperationTypes > 0 || fixedInputParams > 0 || fixedOutputParams > 0 || fixedFaultParams > 0 || fixedClassTypeTargets > 0) {
-            log.info("fixOrphanedOperationTypes: Fixed {} OperationTypes, {} input params, {} output params, {} fault params, {} ClassType targets",
+            log.debug("fixOrphanedOperationTypes: Fixed {} OperationTypes, {} input params, {} output params, {} fault params, {} ClassType targets",
                 fixedOperationTypes, fixedInputParams, fixedOutputParams, fixedFaultParams, fixedClassTypeTargets);
         }
     }
@@ -763,7 +775,7 @@ public class Esm2UiZetaTransformation {
             ClassType classType = ctx.equivalent(exposedClass, CLASS_TYPE);
             if (classType != null && !application.getDataElements().contains(classType)) {
                 application.getDataElements().add(classType);
-                log.info("fixMissingClassTypesInDataElements: Added ClassType {} to Application {} dataElements",
+                log.debug("fixMissingClassTypesInDataElements: Added ClassType {} to Application {} dataElements",
                         classType.getName(), application.getName());
             }
         }
@@ -777,7 +789,7 @@ public class Esm2UiZetaTransformation {
                     ClassType classType = ctx.equivalent(clazz, CLASS_TYPE);
                     if (classType != null && !application.getDataElements().contains(classType)) {
                         application.getDataElements().add(classType);
-                        log.info("fixMissingClassTypesInDataElements: Added ClassType {} (has UI) to Application {} dataElements",
+                        log.debug("fixMissingClassTypesInDataElements: Added ClassType {} (has UI) to Application {} dataElements",
                                 classType.getName(), application.getName());
                     }
                 }
@@ -803,12 +815,12 @@ public class Esm2UiZetaTransformation {
         // Get all CallOperationActionDefinitions (including subtypes like InputFormCallOperationActionDefinition)
         java.util.List<hu.blackbelt.judo.meta.ui.CallOperationActionDefinition> callOpDefs =
             uiResource.getStreamOfUiCallOperationActionDefinition().collect(Collectors.toList());
-        log.info("fixCallOperationActionDefinitions: found {} CallOperationActionDefinitions", callOpDefs.size());
+        log.debug("fixCallOperationActionDefinitions: found {} CallOperationActionDefinitions", callOpDefs.size());
 
         // Also get InputSelectorCallOperationActionDefinition which has operation field but may not extend CallOperationActionDefinition
         java.util.List<hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition> inputSelectorDefs =
             uiResource.getStreamOfUiInputSelectorCallOperationActionDefinition().collect(Collectors.toList());
-        log.info("fixCallOperationActionDefinitions: found {} InputSelectorCallOperationActionDefinitions", inputSelectorDefs.size());
+        log.debug("fixCallOperationActionDefinitions: found {} InputSelectorCallOperationActionDefinitions", inputSelectorDefs.size());
 
         // Get all ClassTypes for lookup
         java.util.Map<String, ClassType> classTypesByName = new java.util.HashMap<>();
@@ -824,7 +836,7 @@ public class Esm2UiZetaTransformation {
         for (hu.blackbelt.judo.meta.ui.CallOperationActionDefinition callOpDef : callOpDefs) {
             OperationType currentOp = callOpDef.getOperation();
             if (currentOp == null) {
-                log.info("fixCallOperationActionDefinitions: skipping {} - no operation", callOpDef.getName());
+                log.debug("fixCallOperationActionDefinitions: skipping {} - no operation", callOpDef.getName());
                 continue;
             }
 
@@ -832,7 +844,7 @@ public class Esm2UiZetaTransformation {
             // and trace up to find the ClassType
             ClassType targetClassType = findContainerClassType(callOpDef, application);
             if (targetClassType == null) {
-                log.info("fixCallOperationActionDefinitions: skipping {} op={} - no target ClassType found",
+                log.debug("fixCallOperationActionDefinitions: skipping {} op={} - no target ClassType found",
                     callOpDef.getName(), currentOp.getName());
                 continue;
             }
@@ -850,7 +862,7 @@ public class Esm2UiZetaTransformation {
             // Update reference if we found a different (cloned) operation
             if (clonedOp != null && clonedOp != currentOp) {
                 callOpDef.setOperation(clonedOp);
-                log.info("fixCallOperationActionDefinitions: Fixed {} from {} to {} for ClassType {}",
+                log.debug("fixCallOperationActionDefinitions: Fixed {} from {} to {} for ClassType {}",
                     callOpDef.getName(), currentOp.getName(), clonedOp.getName(), targetClassType.getName());
 
                 // Also fix the Button's dataElement if it references the original operation
@@ -859,12 +871,12 @@ public class Esm2UiZetaTransformation {
                     hu.blackbelt.judo.meta.ui.Button button = (hu.blackbelt.judo.meta.ui.Button) container;
                     if (button.getDataElement() == currentOp) {
                         button.setDataElement(clonedOp);
-                        log.info("fixCallOperationActionDefinitions: Also fixed Button.dataElement for {}",
+                        log.debug("fixCallOperationActionDefinitions: Also fixed Button.dataElement for {}",
                             button.getName());
                     }
                 }
             } else {
-                log.info("fixCallOperationActionDefinitions: {} op={} targetClass={} - no change needed (clonedOp={})",
+                log.debug("fixCallOperationActionDefinitions: {} op={} targetClass={} - no change needed (clonedOp={})",
                     callOpDef.getName(), opName, targetClassType.getName(), clonedOp != null ? clonedOp.getName() : "null");
             }
         }
@@ -873,14 +885,14 @@ public class Esm2UiZetaTransformation {
         for (hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition inputSelectorDef : inputSelectorDefs) {
             OperationType currentOp = inputSelectorDef.getOperation();
             if (currentOp == null) {
-                log.info("fixCallOperationActionDefinitions: skipping InputSelector {} - no operation", inputSelectorDef.getName());
+                log.debug("fixCallOperationActionDefinitions: skipping InputSelector {} - no operation", inputSelectorDef.getName());
                 continue;
             }
 
             // Find the ClassType from the name pattern
             ClassType targetClassType = findContainerClassTypeFromName(inputSelectorDef.getName(), application);
             if (targetClassType == null) {
-                log.info("fixCallOperationActionDefinitions: skipping InputSelector {} op={} - no target ClassType found",
+                log.debug("fixCallOperationActionDefinitions: skipping InputSelector {} op={} - no target ClassType found",
                     inputSelectorDef.getName(), currentOp.getName());
                 continue;
             }
@@ -898,7 +910,7 @@ public class Esm2UiZetaTransformation {
             // Update reference if we found a different (cloned) operation
             if (clonedOp != null && clonedOp != currentOp) {
                 inputSelectorDef.setOperation(clonedOp);
-                log.info("fixCallOperationActionDefinitions: Fixed InputSelector {} from {} to {} for ClassType {}",
+                log.debug("fixCallOperationActionDefinitions: Fixed InputSelector {} from {} to {} for ClassType {}",
                     inputSelectorDef.getName(), currentOp.getName(), clonedOp.getName(), targetClassType.getName());
 
                 // Also fix the Button's dataElement if it references the original operation
@@ -907,12 +919,12 @@ public class Esm2UiZetaTransformation {
                     hu.blackbelt.judo.meta.ui.Button button = (hu.blackbelt.judo.meta.ui.Button) container;
                     if (button.getDataElement() == currentOp) {
                         button.setDataElement(clonedOp);
-                        log.info("fixCallOperationActionDefinitions: Also fixed InputSelector Button.dataElement for {}",
+                        log.debug("fixCallOperationActionDefinitions: Also fixed InputSelector Button.dataElement for {}",
                             button.getName());
                     }
                 }
             } else {
-                log.info("fixCallOperationActionDefinitions: InputSelector {} op={} targetClass={} - no change needed (clonedOp={})",
+                log.debug("fixCallOperationActionDefinitions: InputSelector {} op={} targetClass={} - no change needed (clonedOp={})",
                     inputSelectorDef.getName(), opName, targetClassType.getName(), clonedOp != null ? clonedOp.getName() : "null");
             }
         }
@@ -956,7 +968,7 @@ public class Esm2UiZetaTransformation {
             .filter(a -> a.getActionDefinition() == null && a.getName() != null && a.getName().contains("::OperationFormMappedInputSelectorCallOperationAction"))
             .collect(Collectors.toList());
 
-        log.info("linkInputSelectorActionDefinitions: found {} Actions without actionDefinition, {} InputSelectorDefs",
+        log.debug("linkInputSelectorActionDefinitions: found {} Actions without actionDefinition, {} InputSelectorDefs",
             actionsWithoutDef.size(), inputSelectorDefs.size());
 
         for (Action action : actionsWithoutDef) {
@@ -967,7 +979,7 @@ public class Esm2UiZetaTransformation {
                 String defNamePrefix = inputSelectorDef.getName().replace("::CallOperation", "");
                 if (actionNamePrefix.equals(defNamePrefix)) {
                     action.setActionDefinition(inputSelectorDef);
-                    log.info("linkInputSelectorActionDefinitions: linked Action {} to InputSelectorDef {}",
+                    log.debug("linkInputSelectorActionDefinitions: linked Action {} to InputSelectorDef {}",
                         action.getName(), inputSelectorDef.getName());
                     break;
                 }
@@ -989,7 +1001,7 @@ public class Esm2UiZetaTransformation {
                             && action.getName().contains("::OperationFormMappedInputSelectorCallOperationAction")
                             && action.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition) {
                             page.getActions().add(action);
-                            log.info("linkInputSelectorActionDefinitions: added Action {} to PageDefinition {}",
+                            log.debug("linkInputSelectorActionDefinitions: added Action {} to PageDefinition {}",
                                 action.getName(), page.getName());
                             break;
                         }
@@ -1007,7 +1019,7 @@ public class Esm2UiZetaTransformation {
                 // Action name: E3::e3View::g::op3::OperationFormMappedInputSelectorCallOperationAction
                 // Output page name: E3::e3View::op3::Output::View
                 String actionName = action.getName();
-                log.info("linkInputSelectorActionDefinitions: looking for targetPage for Action: {}", actionName);
+                log.debug("linkInputSelectorActionDefinitions: looking for targetPage for Action: {}", actionName);
                 if (actionName != null && actionName.contains("::OperationFormMappedInputSelectorCallOperationAction")) {
                     String prefix = actionName.replace("::OperationFormMappedInputSelectorCallOperationAction", "");
                     // prefix is like E3::e3View::g::op3
@@ -1027,13 +1039,13 @@ public class Esm2UiZetaTransformation {
 
                         // Look for output page: basePath::opName::Output::View
                         String outputPagePattern = basePath + "::" + opName + "::Output::View";
-                        log.info("linkInputSelectorActionDefinitions: looking for page with pattern: {}", outputPagePattern);
+                        log.debug("linkInputSelectorActionDefinitions: looking for page with pattern: {}", outputPagePattern);
 
                         boolean found = false;
                         for (PageDefinition page : application.getPages()) {
                             if (page.getName() != null && page.getName().equals(outputPagePattern)) {
                                 action.setTargetPageDefinition(page);
-                                log.info("linkInputSelectorActionDefinitions: set targetPageDefinition {} for Action {}",
+                                log.debug("linkInputSelectorActionDefinitions: set targetPageDefinition {} for Action {}",
                                     page.getName(), action.getName());
                                 found = true;
                                 break;
@@ -1045,7 +1057,7 @@ public class Esm2UiZetaTransformation {
                                 .filter(p -> p.getName() != null && p.getName().contains("::Output::View"))
                                 .map(PageDefinition::getName)
                                 .collect(Collectors.toList());
-                            log.info("linkInputSelectorActionDefinitions: no match found. Available output pages: {}", outputPages);
+                            log.debug("linkInputSelectorActionDefinitions: no match found. Available output pages: {}", outputPages);
                         }
                     }
                 }
@@ -1221,10 +1233,10 @@ public class Esm2UiZetaTransformation {
      * Add inherited elements for a single TransferObjectType.
      */
     private void addMissedInheritedElementsForType(TransferObjectType source, ActorType actorType, TransformationContext ctx) {
-        log.info("addMissedInheritedElementsForType: START processing {}", source.getName());
+        log.debug("addMissedInheritedElementsForType: START processing {}", source.getName());
         ClassType target = ctx.equivalent(source, CLASS_TYPE);
         if (target == null) {
-            log.info("addMissedInheritedElementsForType: No ClassType equivalent found for {}", source.getName());
+            log.debug("addMissedInheritedElementsForType: No ClassType equivalent found for {}", source.getName());
             return;
         }
 
@@ -1233,16 +1245,6 @@ public class Esm2UiZetaTransformation {
                 .map(a -> a.getName())
                 .collect(Collectors.toSet());
 
-        if (source.getName().equals("JobSheet") || source.getName().equals("RegistryHeader")) {
-            log.warn("addMissedInheritedElements: {} ownAttrs={}, allAttrs={}", source.getName(),
-                ownAttributeNames.size(), source.getAllAttributes().size());
-            for (DataFeature a : source.getAllAttributes()) {
-                if (!ownAttributeNames.contains(a.getName()) && !a.isIsQuery()) {
-                    log.warn("  inherited attr: {} (from {})", a.getName(),
-                        a.eContainer() instanceof TransferObjectType ? ((TransferObjectType) a.eContainer()).getName() : "?");
-                }
-            }
-        }
         for (DataFeature attribute : source.getAllAttributes()) {
             if (attribute.isIsQuery()) {
                 continue; // Skip query attributes
@@ -1321,7 +1323,7 @@ public class Esm2UiZetaTransformation {
                 }
             }
         }
-        log.info("addMissedInheritedElementsForType: END processing {}", source.getName());
+        log.debug("addMissedInheritedElementsForType: END processing {}", source.getName());
     }
 
     /**
@@ -1519,7 +1521,7 @@ public class Esm2UiZetaTransformation {
         // Set output using discriminated equivalent
         if (operation.getOutput() != null) {
             try {
-                log.info("mapOperationType: getting output for {} -> {} with discriminator={}",
+                log.debug("mapOperationType: getting output for {} -> {} with discriminator={}",
                     operation.getName(), targetClassType.getName(), discriminator);
                 hu.blackbelt.judo.meta.ui.data.OperationParameterType outputType =
                     ctx.equivalentDiscriminated(operation.getOutput(),
@@ -1527,7 +1529,7 @@ public class Esm2UiZetaTransformation {
                         OPERATION_OUTPUT_PARAMETER_TYPE, discriminator);
                 if (outputType != null) {
                     cloned.setOutput(outputType);
-                    log.info("mapOperationType: set output={} (id={}) for {} -> {}",
+                    log.debug("mapOperationType: set output={} (id={}) for {} -> {}",
                         outputType.getName(), System.identityHashCode(outputType),
                         operation.getName(), targetClassType.getName());
                 }
@@ -1610,7 +1612,7 @@ public class Esm2UiZetaTransformation {
                 .uri(esmModel.getUri())
                 .build();
 
-        log.info("Executing Zeta transformation (parallel={})", parallel);
+        log.debug("Executing Zeta transformation (parallel={})", parallel);
 
         for (ActorType actorType : esmResource.getStreamOfEsmAccesspointActorType().collect(Collectors.toList())) {
             executeForActorType(

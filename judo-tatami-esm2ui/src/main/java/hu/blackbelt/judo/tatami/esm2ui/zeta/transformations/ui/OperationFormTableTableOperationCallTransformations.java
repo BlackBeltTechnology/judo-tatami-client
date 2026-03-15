@@ -111,6 +111,7 @@ public class OperationFormTableTableOperationCallTransformations {
     )
     @Lazy
     @Greedy
+    @Guard(method = "isNonBulkTableOperation")
     public TransformFunction<OperationForm, OpenOperationInputSelectorActionDefinition> tableNonBulkMappedInputCallSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -147,6 +148,7 @@ public class OperationFormTableTableOperationCallTransformations {
     )
     @Lazy
     @Greedy
+    @Guard(method = "isNonBulkTableOperation")
     public TransformFunction<OperationForm, OpenOperationInputFormActionDefinition> tableNonBulkOpenPageUnmappedInputActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -177,6 +179,7 @@ public class OperationFormTableTableOperationCallTransformations {
     )
     @Lazy
     @Greedy
+    @Guard(method = "isNotBulkTableOperation")
     public TransformFunction<OperationForm, ParameterlessCallOperationActionDefinition> tableNonBulkCallActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -303,6 +306,22 @@ public class OperationFormTableTableOperationCallTransformations {
             return containingFeature != null && "tableOperations".equals(containingFeature.getName()) && !tableOp.isIsBulk();
         }
         return false;
+    }
+
+    /**
+     * Guard for parameterless action definition — fires for everything EXCEPT bulk table operations.
+     * Covers both non-bulk table OperationForms and view/form OperationForms.
+     */
+    public boolean isNotBulkTableOperation(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof OperationForm)) {
+            return false;
+        }
+        OperationForm source = (OperationForm) eObject;
+        if (source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.TableOperation) {
+            hu.blackbelt.judo.meta.esm.ui.TableOperation tableOp = (hu.blackbelt.judo.meta.esm.ui.TableOperation) source.eContainer();
+            return !tableOp.isIsBulk();
+        }
+        return true;
     }
 
     public boolean hasIcon(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
