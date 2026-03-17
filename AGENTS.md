@@ -1,5 +1,18 @@
+# JUDO Tatami Client - Project Documentation
 
----
+## Project Overview
+
+
+**Repository:** BlackBeltTechnology/judo-tatami-client
+**License:** Eclipse Public License 2.0 (EPL-2.0)
+**Java Version:** 21
+**Build System:** Maven 3.9.4 with Maven Wrapper (`./mvnw`)
+
+1. Transforms ESM (Enterprise Structural Model) models into UI models using Epsilon ETL transformation scripts
+2. Orchestrates the transformation pipeline through a workflow engine that supports parallel/sequential execution, caching, and metrics collection
+3. Validates generated UI models for correctness
+4. Provides a Maven plugin (`default-workflow` goal) that integrates the full pipeline into any Maven build
+5. Serializes output UI models in both XMI and JSON formats (via EMFCloud Jackson)
 
 ## Code Instructions
 
@@ -12,188 +25,161 @@
 7. For implementation use TDD (Test-Driven Development): write or update tests first to define the expected behaviour, verify they fail, then write the minimal implementation to make them pass.
 8. Use DRY (Don't Repeat Yourself): extract reusable logic into separate classes, utilities, or components. If the same pattern appears in multiple places, refactor it into a shared helper.
 
-## ⚠️ IMPORTANT: ZETA Transformation ETL Semantics Compliance
-
-**When creating or modifying ZETA transformations, you MUST respect the original ETL semantics.**
-
-### Key Rules
-
-1. **CRITICAL: Always use rule name with `equivalent()` and `equivalentDiscriminated()` calls**
-   - ✅ CORRECT: `ctx.equivalent(source, RULE_NAME)` - uses specific rule name constant
-   - ✅ CORRECT: `ctx.equivalentDiscriminated(source, RULE_NAME, discriminator)`
-   - ❌ WRONG: `ctx.equivalent(source, TargetType.class)` - picks any matching rule, creates duplicates!
-   - **Never create target objects inline as fallback** when equivalent() returns null - this creates duplicate elements and breaks the ZETA framework's caching mechanism
-
-2. **CRITICAL: Do NOT call extension class methods directly - use ctx.call() for caching**
-   - ❌ WRONG: `EsmClassExtensions.isGenerated(container, actorType)` - bypasses cache!
-   - ✅ CORRECT: `ctx.call(source, "isGenerated", Boolean.class)` - uses ExtensionMethodRegistry, results cached!
-   - The `@Cached` annotation only works when methods are invoked through `ExtensionMethodRegistry.invoke()` or `ctx.call()`. Direct static method calls completely bypass the caching mechanism.
-
-3. **Do NOT use fallback codes or inline createTarget()**
-   - ❌ WRONG: `if (result == null) { result = ctx.createTarget(...); }` - creates duplicate elements!
-   - Trust the transformation rules and let the framework handle lazy activation
-
-4. **Use `ctx.createTarget()` instead of factory methods**
-   - ✅ CORRECT: `Action action = ctx.createTarget(Action.class);`
-   - ❌ WRONG: `Action action = UiFactory.eINSTANCE.createAction();`
-   - Factory methods create elements outside the resource, breaking XMI ID assignment
-
-5. **Do NOT workaround framework limitations**
-   - If ZETA doesn't support something that ETL does, **document the missing feature and stop**
-
-6. **Match ETL rule patterns exactly**
-   - Use the same annotations: `@Lazy`, `@Greedy`, `@Detached`, `@Abstract`, `@Primary`, `@Extends`
-   - If ETL has a lazy rule → ZETA must use `@Lazy`
-   - If ETL uses discriminators in IDs → ZETA must use `equivalentDiscriminated()`
-
-7. **XMI ID format must match ETL**
-   - ETL format: `ActorType/(esm/_sourceId)/RuleName/(discriminator/...)`
-   - Resource alias must be "esm" (not "source")
-
-### Fixed ETL Bugs (historical reference)
-
-1. **TransferObjectTableRowDeleteButtonIcon had wrong XMI ID** (FIXED)
-   - **ETL file:** `transferObjectTable.etl`, rule `TransferObjectTableRowDeleteButtonIcon` (line ~733)
-   - **Was:** `t.setId(..."/TransferObjectTableRowViewButtonIcon")` — copy-paste error using View icon's ID
-   - **Fixed to:** `t.setId(..."/TransferObjectTableRowDeleteButtonIcon")` — correct Delete icon ID
-   - **ZETA:** Workaround removed from `TransferObjectTableTransformations.java`, now uses standard `ctx.createTarget(Icon.class)`
-
-### Known XMI ID Collision Pitfalls
-
-When implementing ZETA rules, avoid creating multiple target objects within the same rule body using `ctx.createTarget()`. Each call to `ctx.createTarget()` within a rule gets an XMI ID derived from the rule name, causing collisions if the rule creates more than one target type.
-
-- ❌ WRONG: Creating a `Tab` inline inside the `GroupVisualElement` rule (which produces `Flex`) — both get ID `.../(esm/_xxx)/GroupVisualElement`
-- ✅ CORRECT: Use a **separate rule** (`GroupTab`) with its own name, so each object gets a unique ID (`GroupVisualElement` for Flex, `GroupTab` for Tab)
-
-If ETL uses separate rules for different objects from the same source, ZETA must also use separate rules — never merge them into one.
-
-### Legacy Workarounds to Remove
-
-Previous implementations contain workarounds that should be replaced with proper ZETA patterns:
-- Custom cache mechanisms → Use `ctx.equivalent()` / `ctx.equivalentDiscriminated()`
-- `UiFactory.eINSTANCE.create*()` calls → Use `ctx.createTarget()`
-- `IdExtensions.setId()` calls → Let ZETA handle XMI IDs automatically
-- `ctx.equivalent(source, TargetType.class)` → Use `ctx.equivalent(source, RULE_NAME)` with rule name constant
-- Inline fallback creation → Remove fallback, trust the transformation rules
-
-### Implementation Levels (Dependency Order)
-
-When implementing or modifying ZETA transformations, follow this dependency order:
-
-```
-Level 4: Consumer Rules (PageDefinition, VisualElement)
-    ↑ depends on
-Level 3: Action Rules (AccessView, RelationFeature actions)
-    ↑ depends on
-Level 2: ClassType-Dependent ActionDefinitions (InlineCreateRowActionDefinition)
-    ↑ depends on
-Level 1: Leaf ActionDefinitions (TransferObject*ActionDefinition)
-    ↑ depends on
-Level 0: Foundation Types (ClassType, RelationType)
-```
-
----
-
-# Judo Tatami Client - Project Documentation
-
-## Project Overview
-
-**Repository:** BlackBeltTechnology/judo-tatami-client
-**License:** Eclipse Public License 2.0 (EPL-2.0)
-**Java Version:** 21
-**Build System:** Maven 3.9.4+ with OSGi bundles
-
-This project contains the client-side transformation and workflow components for the JUDO platform. It transforms ESM (Extended Semantic Model) models to UI models and provides Maven workflow plugins for client generation using both Epsilon ETL and Zeta (Java-based transformation framework).
-
 ## Directory Structure
 
 ```
 judo-tatami-client/
-├── judo-tatami-esm2ui/                       # ESM to UI transformation (ETL + Zeta dual)
-├── judo-tatami-ui-validation/                # UI model validation
-├── judo-tatami-client-utils/                 # Shared utilities
-├── judo-tatami-client-workflow/              # Transformation workflow
-├── judo-tatami-client-workflow-maven-plugin/ # Maven plugin for workflows
-├── judo-tatami-ui2client/                    # UI to client code generation
-├── docs/                                     # Project documentation
-└── openspec/                                 # OpenSpec change management
+├── judo-tatami-esm2ui/              # Core ESM → UI transformation
+│   └── src/main/
+│       ├── java/                    # Esm2Ui, Esm2UiWork classes
+│       └── epsilon/transformations/ # ETL scripts (.eol, .etl)
+├── judo-tatami-ui-validation/       # UI model validation
+│   └── src/main/java/              # UiValidationWork
+├── judo-tatami-client-workflow/     # Pipeline orchestration
+│   └── src/main/java/              # Workflow clients, helpers, metrics
+├── judo-tatami-client-workflow-maven-plugin/      # Maven plugin
+│   └── src/main/java/              # DefaultWorkflowMojo
+├── judo-tatami-client-workflow-maven-plugin-test/  # Plugin integration tests
+│   └── src/test/java/
+├── judo-tatami-client-workflow-maven-plugin-docs/  # AsciiDoc docs
+├── .github/workflows/               # CI/CD pipelines
+├── pom.xml                          # Parent POM
+└── logback-test.xml                 # Test logging configuration
 ```
 
-## Transformation Pipeline
+## Core Modules
 
-```
-ESM (Extended Semantic Model)
-  ↓ (judo-tatami-esm2ui)
-UI Model (User Interface Model)
-  ↓ (judo-tatami-ui2client)
-Client Code (TypeScript/React/Flutter)
-```
+### Transformation Layer
 
-## Module Structure
+| Module | Type | Purpose |
+|--------|------|---------|
+| `judo-tatami-esm2ui/` | OSGi Bundle | Transforms ESM models into UI models using Epsilon ETL scripts. Contains `Esm2Ui` (transformation engine), `Esm2UiWork` (workflow-compatible work unit), and `.eol`/`.etl` scripts under `src/main/epsilon/transformations/`. |
+| `judo-tatami-ui-validation/` | OSGi Bundle | Validates generated UI models via `UiValidationWork`, which delegates to the `UiValidator` from `judo-meta-ui`. |
 
-| Module | Source | Target | Implementation | Description |
-|--------|--------|--------|----------------|-------------|
-| judo-tatami-esm2ui | ESM | UI | ETL + Zeta (dual) | Transform ESM to UI model |
-| judo-tatami-ui-validation | UI | - | Java (WorkClass) | Validate UI models for correctness |
-| judo-tatami-ui2client | UI | Client Code | Templates | Generate client code |
+### Orchestration Layer
 
-## ETL File Locations
+| Module | Type | Purpose |
+|--------|------|---------|
+| `judo-tatami-client-workflow/` | OSGi Bundle | Pipeline orchestration using Tatami Core's `WorkFlowEngine`. Key classes: `AbstractTatamiClientPipelineWorkflow` (base orchestrator), `DefaultWorkflowClient` and `EsmDefaultWorkflowClient` (concrete pipelines), `WorkflowHelper` (creates work units and loads models), `DefaultClientWorkflowSave` (model persistence), `DefaultWorkflowMetricsCollector` (thread-safe execution timing). |
 
-```
-judo-tatami-<source>2<target>/
-├── src/main/epsilon/
-│   └── transformations/
-│       ├── <source>To<Target>.etl   # Main transformation file
-│       ├── modules/                  # Domain-specific transformations
-│       └── utils/                    # Utility functions (.eol)
-└── src/main/java/.../zeta/           # Zeta Java transformation rules
-```
+### Build Integration Layer
+
+| Module | Type | Purpose |
+|--------|------|---------|
+| `judo-tatami-client-workflow-maven-plugin/` | Maven Plugin | Exposes the pipeline as Maven goal `default-workflow` (compile phase). `DefaultWorkflowMojo` resolves ESM artifacts via Aether, configures the workflow, executes it, and saves output models. Supports `mvn:` and `file:` URL protocols and archive extraction. |
+| `judo-tatami-client-workflow-maven-plugin-test/` | JAR | Integration tests using Maven Verifier. Tests file-based and artifact-based model loading, parallel/sequential execution, and model overrides. |
+| `judo-tatami-client-workflow-maven-plugin-docs/` | POM | AsciiDoc documentation for the Maven plugin. |
+
+## Technology Stack
+
+### Core Technologies
+- **Eclipse EMF** — metamodel framework for ESM and UI models
+- **Epsilon Runtime** (2.8.0) — ETL transformation script execution
+- **Tatami Core** (1.1.4) — workflow engine (`WorkFlowEngine`, `SequentialFlow`, `ParallelFlow`)
+- **EMFCloud Jackson** (2.2.0) — JSON serialization of EMF models
+- **OSGi** (6.0.0) — module system and bundle packaging
+- **Lombok** (1.18.34) — boilerplate reduction
+- **SLF4J** (2.0.16) / **Logback** (1.5.12) — logging
+
+### Model Dependencies
+- `judo-meta-esm` (1.2.0) — ESM metamodel
+- `judo-meta-ui` (1.1.0) — UI metamodel
+
+### Build & Quality
+- **Maven Surefire** (3.5.1) — test runner with `--add-opens` JVM args for Java 21
+- **JaCoCo** (0.8.12) — code coverage
+- **SonarQube** (3.9.1) — code quality analysis
+- **Maven Bundle Plugin** (6.0.0) — OSGi packaging
+- **Flatten Maven Plugin** (1.1.0) — CI-friendly `${revision}` version handling
+- **JUnit 5** (5.5.1), **Hamcrest** (2.1), **Mockito** (3.0.0) — testing
 
 ## Build Commands
 
 ```bash
-./mvnw clean install              # Full build
-./mvnw clean test                 # Tests only
-./mvnw clean install -DskipTests  # Skip tests
+# Full build (uses Maven wrapper)
+./mvnw clean install
 
-# Performance tests (uses -Pperformance profile)
-./execute-performance-tests.sh --test external
-./execute-performance-tests.sh --test all
+# Build without tests
+./mvnw clean install -DskipTests
+
+# Run all tests
+./mvnw test
+
+# Run a specific module's tests
+./mvnw test -pl judo-tatami-esm2ui
+
+# Run a single test class
+./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest
+
+# Run a single test method
+./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest#testEsm2UiApplication
+
+# Build a single module
+./mvnw clean install -pl judo-tatami-client-workflow
+
+# Skip all modules (parent only)
+./mvnw clean install -DskipModules=true
 ```
 
-## Related Projects
+### Maven Profiles
 
-- **judo-zeta** (`/Users/robson/Project/judo-ng/runtime/judo-zeta`) - Zeta transformation framework
-- **judo-ng/models** (`/Users/robson/Project/judo-ng/models`) - All metamodel definitions (PSM, ASM, RDBMS, etc.)
-- **judo-tatami-jsl** - JSL to PSM workflow using these transformations
-- **judo-community** - Parent aggregator project
+| Profile | Purpose |
+|---------|---------|
+| `modules` | Includes all submodules (active by default unless `-DskipModules=true`) |
+| `generate-checksum` | Generates artifact checksums (CSV + XML) |
+| `sign-artifacts` | GPG signs artifacts for release |
+| `release-dummy` | Deploys to local `/tmp/` directory for testing |
+| `release-judong` | Deploys to JudoNG Nexus repository |
+| `release-central` | Deploys to Maven Central via OSSRH |
+| `generate-github-asciidoc-diagrams` | Converts AsciiDoc diagrams to PNG via AsciidoctorJ |
+| `update-source-code-license` | Updates EPL-2.0 license headers on source files |
 
-## ETL ↔ Zeta Annotation Mapping
+## Key Configuration Files
 
-| ETL Annotation | Zeta Annotation | Description |
-|----------------|-----------------|-------------|
-| `@abstract` | `@Abstract` | Abstract rule (not directly executed) |
-| `@lazy` | `@Lazy` | Lazy rule (executed on-demand via equivalent) |
-| `@primary` | `@Primary` | Primary transformation rule |
-| `@greedy` | `@Greedy` | Greedy rule (matches source type AND all subtypes) |
-| `extends RuleName` | `@Extends("RuleName")` | Inherit from parent rule |
-| `guard: condition` | `@Guard(method = "guardMethod")` | Guard condition |
-| N/A | `@Detached` | Output NOT added to Resource.contents (caller adds to container) |
-| N/A | `@Transform(type = X.class)` | Source type specification |
-| N/A | `@To(type = Y.class)` | Target type specification (optional) |
+| File | Purpose |
+|------|---------|
+| `pom.xml` | Parent POM: dependency versions, plugin management, profiles |
+| `logback-test.xml` | Logging configuration for test execution |
+| `.github/workflows/build.yml` | Main CI build, test, deploy, and release workflow |
+| `.github/workflows/release.yml` | Manual release trigger |
+| `.github/workflows/merge-pr-tagged.yml` | Automated PR merge routing |
+| `.github/workflows/create-release-on-master.yml` | GitHub release creation on master push |
+| `.mvn/wrapper/maven-wrapper.properties` | Maven wrapper version configuration |
 
-## Adding New Zeta Rules
+## Development Environment
 
-1. Add rule name constant to `*ConstraintNames.java`
-2. Implement rule in appropriate `*Transformations.java` class
-3. Register the rules class in transformation initialization
-4. Run comparison tests to verify equivalence
+**Required:**
+- Java 21 JDK
+- Maven 3.9.4+ (or use `./mvnw`)
+
+**JVM test arguments** (configured in Surefire plugin):
+```
+--add-opens java.base/java.lang=ALL-UNNAMED
+--add-opens java.base/java.util=ALL-UNNAMED
+--add-opens java.base/java.time=ALL-UNNAMED
+```
+
+## Git Workflow
+
+- **Main Branch:** `develop`
+- **Release Branch:** `master`
+- **Versioning:** `${revision}` = `1.1.0-SNAPSHOT` (CI-friendly, resolved by flatten plugin)
+- **Branch naming:** `feature/JNG-*`, `bugfix/JNG-*`, `support/JNG-*`, `hotfix/JNG-*`, `release/*`
+- **Commit rule:** Every commit must reference a JIRA ticket (`JNG-xxx`)
 
 ## Important Notes
 
-1. **ETL files are the source of truth** for transformation logic
-2. **ZETA must produce identical output to ETL** — verified via ModelComparator in STRICT mode
-3. **`@Cached` only works through `ctx.call()` or `ExtensionMethodRegistry`** — direct static calls bypass caching
-4. **`@Lazy` without `@Detached`** adds elements to Resource.contents; use `@Detached` for contained elements
-5. **Thread safety**: EMF ELists are not thread-safe in parallel mode — use synchronized helpers
-6. **OpenSpec** is used for change management — see `openspec/AGENTS.md`
+1. The project uses CI-friendly versioning via `${revision}` property — actual version resolution happens through the `flatten-maven-plugin` at build time
+2. Epsilon ETL transformation scripts are in `judo-tatami-esm2ui/src/main/epsilon/transformations/` — these are the core logic that maps ESM model elements to UI model elements
+3. The transformation iterates over `ActorType` elements in the ESM model, executing `esmToUi.etl` for each one
+4. `TransformationContext` (from tatami-core) is the shared state container passed between all work units in the pipeline
+5. Models are packaged as OSGi bundles — module exports are configured in each module's `pom.xml` via `maven-bundle-plugin` instructions
+6. The Maven plugin supports loading models from Maven repository artifacts using `mvn:groupId:artifactId:version!path` syntax
+7. Test logging is controlled by `logback-test.xml` at the project root, referenced via Surefire system property
+
+## Related Documentation
+
+- [README.md](README.md) — Project overview and quick start
+- [CONTRIBUTING.md](CONTRIBUTING.md) — How to contribute
+- [.github/CIFLOW.md](.github/CIFLOW.md) — CI/CD pipeline and branch handling details
+- [Maven Plugin README](judo-tatami-client-workflow-maven-plugin/README.md) — Plugin configuration reference

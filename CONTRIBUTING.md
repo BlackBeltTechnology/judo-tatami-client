@@ -1,47 +1,83 @@
-# Contributing to JUDO
+# Contributing to JUDO Tatami Client
 
-## Installing the correct versions of Java, Maven and necessary dependencies
+## Development Environment
 
-Please make sure your development environment complies with the requirements discussed under the relevant section of the parent project's [CONTRIBUTING](https://github.com/BlackBeltTechnology/judo-community/blob/develop/CONTRIBUTING.adoc) guide.
+Make sure your environment meets these requirements:
 
-## Code Structure
+- **Java 21** JDK (Zulu distribution recommended)
+- **Maven 3.9.4+** (or use the included `./mvnw` wrapper)
 
-This project follows a standard Java project structure, governed by Maven, with Maven submodules.
+For full environment setup instructions, see the parent project's [CONTRIBUTING guide](https://github.com/BlackBeltTechnology/judo-community/blob/develop/CONTRIBUTING.adoc).
 
-See [AGENTS.md](AGENTS.md) for detailed module descriptions and project architecture.
+## Project Structure
 
-## Submission Guidelines
+This is a multi-module Maven project. Each module has a distinct role in the ESM-to-UI transformation pipeline:
 
-### Submitting an Issue
+| Module | Role |
+|--------|------|
+| `judo-tatami-esm2ui` | Core transformation — converts ESM models to UI models via Epsilon ETL scripts |
+| `judo-tatami-ui-validation` | Validates generated UI models |
+| `judo-tatami-client-workflow` | Orchestrates the pipeline (parallel/sequential flows, metrics, caching) |
+| `judo-tatami-client-workflow-maven-plugin` | Maven plugin that exposes the pipeline as a build goal |
+| `judo-tatami-client-workflow-maven-plugin-test` | Integration tests for the plugin |
+| `judo-tatami-client-workflow-maven-plugin-docs` | Plugin documentation (AsciiDoc) |
 
-Before you submit an issue, please search the issue tracker. An issue for your problem may already exist and has been resolved, or the discussion might inform you of workarounds readily available.
+```mermaid
+graph TD
+    subgraph "Transformation Layer"
+        ESM2UI[esm2ui]
+        VAL[ui-validation]
+    end
+    subgraph "Orchestration Layer"
+        WF[client-workflow]
+    end
+    subgraph "Build Integration"
+        PLUGIN[maven-plugin]
+        TEST[plugin-test]
+        DOCS[plugin-docs]
+    end
 
-We want to fix all the issues as soon as possible, but before fixing a bug we need to reproduce and confirm it. Having a reproducible scenario gives us wealth of important information without going back and forth with you requiring additional information, such as:
+    WF --> ESM2UI
+    WF --> VAL
+    PLUGIN --> WF
+    TEST -.-> PLUGIN
+    DOCS -.-> PLUGIN
+```
 
-- the output of `java -version`, `mvn -version`
-- `pom.xml` or `.flattened-pom.xml` (when applicable)
-- and most importantly - a use-case that fails
+## Submitting an Issue
 
-A minimal reproduction allows us to quickly confirm a bug (or point out a coding problem) as well as confirm that we are fixing the right problem.
+Before opening a new issue, search the [issue tracker](https://github.com/BlackBeltTechnology/judo-tatami-client/issues) — your problem may already have a resolution or ongoing discussion.
 
-We will be insisting on a minimal reproduction in order to save maintainers' time and ultimately be able to fix more bugs. We understand that sometimes it might be hard to extract essentials bits of code from a larger codebase, but we really need to isolate the problem before we can fix it.
+When filing a bug, include:
 
-You can file new issues by filling out our [issue form](https://github.com/BlackBeltTechnology/judo-tatami-client/issues/new/choose).
+- Output of `java -version` and `mvn -version`
+- Your `pom.xml` or `.flattened-pom.xml` (if relevant)
+- A minimal reproduction case that demonstrates the failure
 
-### Submitting a PR
+A focused, minimal reproduction helps maintainers isolate and fix the problem quickly.
 
-This project follows [GitHub's standard forking model](https://guides.github.com/activities/forking/). Please fork the project to submit pull requests.
+[Open a new issue](https://github.com/BlackBeltTechnology/judo-tatami-client/issues/new/choose)
+
+## Submitting a Pull Request
+
+This project uses [GitHub's standard forking model](https://guides.github.com/activities/forking/). Fork the repository and submit PRs from your fork.
 
 ## Commands
 
-### Run Tests
+### Run tests
 
 ```bash
-mvn clean test
+./mvnw clean test
 ```
 
-### Run Full build
+### Run full build
 
 ```bash
-mvn clean install
+./mvnw clean install
+```
+
+### Run a single module's tests
+
+```bash
+./mvnw test -pl judo-tatami-esm2ui
 ```
