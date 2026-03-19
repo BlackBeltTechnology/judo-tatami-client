@@ -88,6 +88,21 @@ rule OperationFormOpenPageUnmappedInputActionDefinition
 
 @lazy
 @greedy
+rule OperationFormViewCallActionDefinition
+    transform s: ESM!esm::ui::OperationForm
+    to t: UI!ui::ParameterlessCallOperationActionDefinition {
+    guard: not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
+	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormViewCallActionDefinition");
+    	t.name = s.fqName() + "::ViewOperation";
+	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();
+    	var targetClass = s.getTransferObjectType().equivalent("ClassType");
+        t.`operation` = op.mapOperationType(targetClass, s);
+        t.targetType = targetClass;
+        log.debug("OperationFormViewCallActionDefinition: " + t.name);
+}
+
+@lazy
+@greedy
 rule OperationFormCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::InputFormCallOperationActionDefinition {

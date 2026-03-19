@@ -179,7 +179,7 @@ public class OperationFormTableTableOperationCallTransformations {
     )
     @Lazy
     @Greedy
-    @Guard(method = "isNotBulkTableOperation")
+    @Guard(method = "isNonBulkTableOperation")
     public TransformFunction<OperationForm, ParameterlessCallOperationActionDefinition> tableNonBulkCallActionDefinition() {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
@@ -277,10 +277,8 @@ public class OperationFormTableTableOperationCallTransformations {
                 target.setTooltipText(source.getTooltipText());
             }
 
-            // Set action definition - required field
-            // ETL: t.actionDefinition = s.equivalent("OperationFormTableNonBulkCallActionDefinition")
-            ParameterlessCallOperationActionDefinition actionDef = ctx.equivalent(source, OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION);
-            target.setActionDefinition(actionDef);
+            // Note: ETL OperationFormTableNonBulkCallOperationButton does NOT set actionDefinition.
+            // The actionDefinition is set by the caller via getActionDefinitionForTableNonBulk().
 
             LOG.debug("OperationFormTableNonBulkCallOperationButton: {}", target.getName());
             return target;

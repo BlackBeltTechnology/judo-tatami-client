@@ -245,6 +245,38 @@ public class OperationFormTransformations {
         };
     }
 
+    // ==================== Operation Form View Call Action Definition ====================
+
+    @TransformRule(
+        name = OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION,
+        description = "Transform ESM OperationForm to UI ParameterlessCallOperationActionDefinition for view/form context"
+    )
+    @Lazy
+    @Greedy
+    @Guard(method = "isNotTableOperation")
+    public TransformFunction<OperationForm, ParameterlessCallOperationActionDefinition> operationFormViewCallActionDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+
+            target.setName(EsmVisualElementExtensions.fqName(source) + "::ViewOperation");
+
+            // Get operation info
+            Operation op = getOperationMember(source);
+            TransferObjectType tot = getTransferObjectTypeForOperationForm(source);
+            if (op != null && tot != null) {
+                ClassType targetClass = ctx.equivalent(tot, CLASS_TYPE);
+                OperationType opType = mapOperationType(op, targetClass, source, ctx);
+                target.setOperation(opType);
+                target.setTargetType(targetClass);
+            }
+
+            LOG.debug("OperationFormViewCallActionDefinition: {}", target.getName());
+            return target;
+        };
+    }
+
     // ==================== Operation Form Call Action Definition ====================
 
     @TransformRule(
@@ -586,6 +618,18 @@ public class OperationFormTransformations {
         return true;
     }
 
+    /**
+     * Guard for view/form OperationForms — fires only when NOT inside a TableOperation.
+     * ETL: guard: not s.eContainer().isKindOf(ESM!esm::ui::TableOperation)
+     */
+    public boolean isNotTableOperation(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof OperationForm)) {
+            return false;
+        }
+        OperationForm source = (OperationForm) eObject;
+        return !(source.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.TableOperation);
+    }
+
     // ==================== Helper Methods ====================
 
     private void addToContainer(OperationForm source, Button target,
@@ -802,10 +846,10 @@ public class OperationFormTransformations {
             }
         } else {
             // No input - return ParameterlessCallOperationActionDefinition
-            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+            // ETL: ret = self.equivalentDiscriminated("OperationFormViewCallActionDefinition", discriminatorId)
             try {
                 ActionDefinition result = ctx.equivalentDiscriminated(source, ParameterlessCallOperationActionDefinition.class,
-                    OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
+                    OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION, discriminator);
                 if (result != null) {
                     return result;
                 }

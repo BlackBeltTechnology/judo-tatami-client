@@ -48,7 +48,7 @@ rule OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition
 rule OperationFormTableNonBulkCallActionDefinition
     transform s: ESM!esm::ui::OperationForm
     to t: UI!ui::ParameterlessCallOperationActionDefinition {
-    guard: not (s.eContainer().isKindOf(ESM!esm::ui::TableOperation) and s.eContainer().isBulk)
+    guard: s.eContainer().isKindOf(ESM!esm::ui::TableOperation) and s.eContainer().eContainingFeature().name == "tableOperations" and not s.eContainer().isBulk
 	    t.setId(actorType.name + "/(esm/" + s.getId() + ")/OperationFormTableNonBulkCallActionDefinition");
     	t.name = s.fqName() + "::TableOperation";
 	    var op : ESM!esm::`operation`::Operation = s.getOperationReference().getMember();

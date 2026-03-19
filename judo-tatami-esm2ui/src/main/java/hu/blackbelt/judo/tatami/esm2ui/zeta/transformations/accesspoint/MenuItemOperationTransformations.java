@@ -204,12 +204,12 @@ public class MenuItemOperationTransformations {
             }
         }
 
-        // No input - use OperationFormTableNonBulkCallActionDefinition (ParameterlessCallOperationActionDefinition)
-        // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+        // No input - use OperationFormViewCallActionDefinition (ParameterlessCallOperationActionDefinition)
+        // ETL: ret = self.equivalentDiscriminated("OperationFormViewCallActionDefinition", discriminatorId)
         ActorType actorType = ctx.getAttribute("actorType");
         String discriminator = actorType.getName() + "/(esm/" + IdExtensions.getId(operationForm) + ")/OperationForm";
         ActionDefinition result = ctx.equivalentDiscriminated(operationForm, ActionDefinition.class,
-            OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
+            OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION, discriminator);
         if (result != null) {
             return result;
         }

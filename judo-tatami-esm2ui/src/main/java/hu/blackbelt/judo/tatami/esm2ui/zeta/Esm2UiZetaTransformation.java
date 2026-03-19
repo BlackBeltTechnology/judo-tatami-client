@@ -312,7 +312,7 @@ public class Esm2UiZetaTransformation {
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
-                .parallel(false)  // CLONE_CURRENT_STATE + RULE_BY_RULE requires deterministic sequential execution
+                .parallel(parallel)  // Deferred containment proxy makes parallel execution safe.
                 .executionStrategy(ExecutionStrategy.RULE_BY_RULE)
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();

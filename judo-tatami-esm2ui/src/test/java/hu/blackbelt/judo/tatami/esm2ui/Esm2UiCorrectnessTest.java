@@ -170,6 +170,14 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
         log.info("Model '{}': ETL and ZETA are EQUIVALENT", config.modelName());
         comparisonResult = "EQUIVALENT";
 
+        // Diagnostic: count root-level ParameterlessCallOperationActionDefinition in both ETL and ZETA
+        long etlRootActionDefs = countRootActionDefinitions(etlResult);
+        long zetaRootActionDefs = countRootActionDefinitions(zetaResult);
+        if (etlRootActionDefs > 0 || zetaRootActionDefs > 0) {
+            log.info("Model '{}': Root-level ActionDefinitions — ETL={}, ZETA={}",
+                    config.modelName(), etlRootActionDefs, zetaRootActionDefs);
+        }
+
         // Orphan detection: count [ORPHAN] lines from ZETA framework stderr
         String capturedStderr = stderrCapture.toString();
         long orphanCount = capturedStderr.lines()
@@ -228,10 +236,22 @@ public class Esm2UiCorrectnessTest extends AbstractExternalModelTest {
                 .esmModel(esmModel)
                 .uiModel(uiModel)
                 .transformationMode(mode)
-                .parallel(false)
+                .parallel(mode == TransformationMode.ZETA)
                 .build());
 
         return uiModel;
+    }
+
+    private long countRootActionDefinitions(UiModel uiModel) {
+        long count = 0;
+        for (var resource : uiModel.getResourceSet().getResources()) {
+            for (var content : resource.getContents()) {
+                if (content instanceof hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     private Application getApplicationRoot(UiModel uiModel) {

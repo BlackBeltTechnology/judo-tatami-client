@@ -443,7 +443,7 @@ public class AccessFormTransformations {
      * ETL pattern:
      * - hasInputParameter() && hasSelectorInput(): equivalentDiscriminated("OperationFormMappedInputCallSelectorOpenPageActionDefinition", discriminatorId)
      * - hasInputParameter() && !hasSelectorInput(): equivalentDiscriminated("OperationFormOpenPageUnmappedInputActionDefinition", discriminatorId)
-     * - !hasInputParameter(): equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+     * - !hasInputParameter(): equivalentDiscriminated("OperationFormViewCallActionDefinition", discriminatorId)
      */
     private ActionDefinition getActionDefinitionForForm(OperationForm source, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
@@ -465,12 +465,12 @@ public class AccessFormTransformations {
             }
         } else {
             // No input - get ParameterlessCallOperationActionDefinition via equivalentDiscriminated
-            // ETL: ret = self.equivalentDiscriminated("OperationFormTableNonBulkCallActionDefinition", discriminatorId)
+            // ETL: ret = self.equivalentDiscriminated("OperationFormViewCallActionDefinition", discriminatorId)
             hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition actionDef =
                 ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ParameterlessCallOperationActionDefinition.class,
-                    "OperationFormTableNonBulkCallActionDefinition", discriminator);
+                    OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION, discriminator);
             if (actionDef == null) {
-                LOG.debug("Skipping OperationFormCallAction - no OperationFormTableNonBulkCallActionDefinition for: {}",
+                LOG.debug("Skipping OperationFormCallAction - no OperationFormViewCallActionDefinition for: {}",
                     EsmVisualElementExtensions.fqName(source));
             }
             return actionDef;

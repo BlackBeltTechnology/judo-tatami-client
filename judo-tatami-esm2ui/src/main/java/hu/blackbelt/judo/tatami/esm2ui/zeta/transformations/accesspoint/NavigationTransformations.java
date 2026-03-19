@@ -189,7 +189,7 @@ public class NavigationTransformations {
             }
         } else {
             return ctx.equivalentDiscriminated(source, hu.blackbelt.judo.meta.ui.ActionDefinition.class,
-                OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION, discriminator);
+                OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION, discriminator);
         }
     }
 

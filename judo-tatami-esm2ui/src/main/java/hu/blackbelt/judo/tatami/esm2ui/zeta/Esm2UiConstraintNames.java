@@ -228,6 +228,7 @@ public final class Esm2UiConstraintNames {
     public static final String OPERATION_FORM_TABLE_NON_BULK_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION = "OperationFormTableNonBulkMappedInputCallSelectorOpenPageActionDefinition";
     public static final String OPERATION_FORM_TABLE_NON_BULK_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION = "OperationFormTableNonBulkOpenPageUnmappedInputActionDefinition";
     public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION = "OperationFormTableNonBulkCallActionDefinition";
+    public static final String OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION = "OperationFormViewCallActionDefinition";
     public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON = "OperationFormTableNonBulkCallOperationButtonIcon";
     public static final String OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON = "OperationFormTableNonBulkCallOperationButton";
 

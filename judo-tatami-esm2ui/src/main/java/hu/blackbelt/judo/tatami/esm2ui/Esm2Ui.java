@@ -79,7 +79,7 @@ public class Esm2Ui {
         Boolean createTrace = false;
 
         @Builder.Default
-        Boolean parallel = true;
+        Boolean parallel = false;
 
         @Builder.Default
         String applicationType = "default";
