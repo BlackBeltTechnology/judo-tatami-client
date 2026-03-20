@@ -1708,4 +1708,169 @@ public final class TestModelBuilders {
                 .withElements(typesPackage(string), entity, application, actor)
                 .build();
     }
+
+    /**
+     * CROSS-1: Cross-service relation view — transitively exposed entity.
+     *
+     * Tests that RelationFeatureView guard passes for relations on entities that are
+     * transitively reachable (not directly accessed). The key scenario:
+     * - ActorType accesses EntityA (directly exposed)
+     * - EntityA has relation relToB → EntityB (transitively exposed via collectExposed)
+     * - EntityB has relation relToC → EntityC (transitively exposed)
+     * - EntityA's view has TabularReferenceField for relToB
+     * - EntityB's view has TabularReferenceField for relToC
+     * - The RelationViewPage for relToB should contain TabularReferenceTableRowViewAction
+     *   for relToC with a non-null targetPageDefinition
+     *
+     * If isGenerated() fails for EntityB, the RelationFeatureView guard rejects relToC,
+     * and targetPageDefinition will be null in Zeta but non-null in ETL.
+     */
+    public static Model buildCrossServiceRelationViewModel() {
+        StringType string = stringType();
+
+        // EntityC — deepest entity, transitively reachable
+        DataMember cName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        cName.setBinding(cName);
+
+        EntityType entityC = newEntityTypeBuilder()
+                .withName("EntityC")
+                .withAttributes(cName)
+                .build();
+        entityC.setMapping(newMappingBuilder().withTarget(entityC).build());
+        entityC.setView(newTransferObjectViewBuilder()
+                .withName("EntityCView").withLabel("Entity C View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(cName).withCol(6).build())
+                .build());
+        entityC.setForm(newTransferObjectFormBuilder()
+                .withName("EntityCForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(cName).withCol(6).build())
+                .build());
+        entityC.setTable(newTransferObjectTableBuilder()
+                .withName("EntityC").withLabel("Entity C")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(cName).build())
+                .build());
+
+        // EntityB — has relation to EntityC, transitively reachable from ActorType
+        DataMember bName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        bName.setBinding(bName);
+
+        OneWayRelationMember relToC = newOneWayRelationMemberBuilder()
+                .withName("relToC")
+                .withTarget(entityC)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withLower(0).withUpper(-1)
+                .build();
+        relToC.setBinding(relToC);
+
+        EntityType entityB = newEntityTypeBuilder()
+                .withName("EntityB")
+                .withAttributes(bName)
+                .withRelations(relToC)
+                .build();
+        entityB.setMapping(newMappingBuilder().withTarget(entityB).build());
+
+        // EntityB view with TabularReferenceField for relToC
+        TabularReferenceField tabRefToC = newTabularReferenceFieldBuilder()
+                .withName("relToC").withLabel("Rel To C").withRelationFeature(relToC).withCol(12)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(cName).build())
+                .build();
+
+        entityB.setView(newTransferObjectViewBuilder()
+                .withName("EntityBView").withLabel("Entity B View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(bName).withCol(6).build(),
+                        tabRefToC)
+                .build());
+        entityB.setForm(newTransferObjectFormBuilder()
+                .withName("EntityBForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(bName).withCol(6).build())
+                .build());
+        entityB.setTable(newTransferObjectTableBuilder()
+                .withName("EntityB").withLabel("Entity B")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(bName).build())
+                .build());
+
+        // EntityA — directly accessed by ActorType, has relation to EntityB
+        DataMember aName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        aName.setBinding(aName);
+
+        OneWayRelationMember relToB = newOneWayRelationMemberBuilder()
+                .withName("relToB")
+                .withTarget(entityB)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withLower(0).withUpper(-1)
+                .build();
+        relToB.setBinding(relToB);
+
+        EntityType entityA = newEntityTypeBuilder()
+                .withName("EntityA")
+                .withAttributes(aName)
+                .withRelations(relToB)
+                .build();
+        entityA.setMapping(newMappingBuilder().withTarget(entityA).build());
+
+        // EntityA view with TabularReferenceField for relToB
+        TabularReferenceField tabRefToB = newTabularReferenceFieldBuilder()
+                .withName("relToB").withLabel("Rel To B").withRelationFeature(relToB).withCol(12)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(bName).build())
+                .build();
+
+        entityA.setView(newTransferObjectViewBuilder()
+                .withName("EntityAView").withLabel("Entity A View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(aName).withCol(6).build(),
+                        tabRefToB)
+                .build());
+        entityA.setForm(newTransferObjectFormBuilder()
+                .withName("EntityAForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(aName).withCol(6).build())
+                .build());
+        entityA.setTable(newTransferObjectTableBuilder()
+                .withName("EntityA").withLabel("Entity A")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(aName).build())
+                .build());
+
+        // Actor — only accesses EntityA directly (not B or C)
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entitiesA").withTarget(entityA)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::EntityA")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        // Only access to EntityA — EntityB and EntityC are transitively exposed
+        Access accessA = newAccessBuilder()
+                .withName("entitiesA").withTarget(entityA)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(accessA).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entityA, entityB, entityC, application, actor)
+                .build();
+    }
 }

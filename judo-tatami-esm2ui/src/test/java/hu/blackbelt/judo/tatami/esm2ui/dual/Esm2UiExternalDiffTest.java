@@ -135,4 +135,14 @@ class Esm2UiExternalDiffTest extends AbstractDualTest {
         DualResult result = runDual(model, testInfo);
         assertDualEquivalent(result);
     }
+
+    // ---- CROSS-1: Cross-service relation view — transitively exposed entity ----
+
+    @Test
+    @DisplayName("CROSS-1: RelationFeatureView guard passes for transitively exposed entities (cross-service)")
+    void testCross01_crossServiceRelationViewTargetPage(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildCrossServiceRelationViewModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+    }
 }
