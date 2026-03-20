@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
 import hu.blackbelt.judo.tatami.core.workflow.work.AbstractTransformationWork;
 import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
 import lombok.Builder;
@@ -66,7 +66,6 @@ public class Esm2UiWork extends AbstractTransformationWork {
          * Transformation mode to use.
          * Defaults to ETL for backward compatibility during migration.
          * Set to ZETA to use the new Java-based transformation.
-         * Set to BOTH to run both and compare results (for testing/validation).
          */
         @Builder.Default
         TransformationMode transformationMode = TransformationMode.ETL;

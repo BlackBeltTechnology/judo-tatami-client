@@ -31,7 +31,7 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.ui.*;
 import hu.blackbelt.judo.meta.ui.data.*;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;

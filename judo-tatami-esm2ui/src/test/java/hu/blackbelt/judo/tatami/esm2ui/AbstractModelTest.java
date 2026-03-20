@@ -15,9 +15,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
-import hu.blackbelt.judo.tatami.client.utils.ComparisonResult;
-import hu.blackbelt.judo.tatami.client.utils.ModelComparator;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
+import hu.blackbelt.judo.tatami.test.util.ModelComparator;
 import org.eclipse.emf.common.util.URI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -214,16 +213,14 @@ public abstract class AbstractModelTest {
 
         // Compare the two models
         log.info("Comparing ETL and ZETA models...");
-        ModelComparator comparator = new ModelComparator();
-        ComparisonResult result = comparator.compare(etlUiModel, zetaUiModel);
+        ModelComparator.ComparisonResult result = ModelComparator.compare(
+                etlUiModel.getResource(), zetaUiModel.getResource());
 
         if (!result.isEquivalent()) {
             log.error("Model comparison failed with {} differences:", result.getDifferenceCount());
-            for (String diff : result.getDifferences()) {
-                log.error("  - {}", diff);
-            }
+            log.error(result.getDetailedReport());
             if (failOnError) {
-                throw new AssertionError("ETL and ZETA models are not equivalent:\n" + result);
+                throw new AssertionError("ETL and ZETA models are not equivalent:\n" + result.getSummary());
             }
         } else {
             log.info("ETL and ZETA models are equivalent");

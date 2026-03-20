@@ -12,7 +12,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Annotation;
 import hu.blackbelt.judo.meta.esm.ui.MenuOrientation;
 import hu.blackbelt.judo.meta.ui.MenuLayout;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

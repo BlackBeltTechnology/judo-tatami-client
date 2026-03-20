@@ -307,13 +307,6 @@
                 <version>${judo-zeta-version}</version>
             </dependency>
 
-            <!-- Client utils module -->
-            <dependency>
-                <groupId>hu.blackbelt.judo.tatami</groupId>
-                <artifactId>judo-tatami-client-utils</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
         </dependencies>
     </dependencyManagement>
 
@@ -660,7 +653,6 @@
                 </property>
             </activation>
             <modules>
-                <module>judo-tatami-client-utils</module>
                 <module>judo-tatami-esm2ui</module>
                 <module>judo-tatami-ui-validation</module>
                 <module>judo-tatami-client-workflow</module>

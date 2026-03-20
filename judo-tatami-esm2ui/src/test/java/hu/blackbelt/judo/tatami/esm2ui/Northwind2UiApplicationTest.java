@@ -22,7 +22,7 @@ package hu.blackbelt.judo.tatami.esm2ui;
 
 import hu.blackbelt.judo.meta.ui.Application;
 import hu.blackbelt.judo.meta.ui.NavigationController;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
 import hu.blackbelt.model.northwind.esm.NorthwindEsmModel;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -30,7 +30,7 @@ import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.TitleFrom;
 import hu.blackbelt.judo.meta.ui.*;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
+import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
 import org.eclipse.emf.common.util.EList;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;

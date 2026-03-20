@@ -142,10 +142,6 @@
             <artifactId>judo-tatami-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-client-utils</artifactId>
-        </dependency>
-        <dependency>
 	        <groupId>org.eclipse.emfcloud</groupId>
 	        <artifactId>emfjson-jackson</artifactId>
 	        <version>2.2.0</version>

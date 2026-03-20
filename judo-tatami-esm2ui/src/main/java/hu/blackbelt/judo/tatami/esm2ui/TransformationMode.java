@@ -1,8 +1,8 @@
-package hu.blackbelt.judo.tatami.client.utils;
+package hu.blackbelt.judo.tatami.esm2ui;
 
 /*-
  * #%L
- * Judo :: Tatami :: Client :: Utils
+ * Judo :: Tatami :: Esm2Ui
  * %%
  * Copyright (C) 2018 - 2025 BlackBelt Technology
  * %%
@@ -27,7 +27,6 @@ package hu.blackbelt.judo.tatami.client.utils;
  * <ul>
  *   <li>{@link #ZETA} - Use Zeta Java transformation (default, recommended)</li>
  *   <li>{@link #ETL} - Use Epsilon ETL transformation (legacy)</li>
- *   <li>{@link #BOTH} - Run both and compare results (for testing/validation)</li>
  * </ul>
  */
 public enum TransformationMode {
@@ -43,12 +42,5 @@ public enum TransformationMode {
      * Use Epsilon ETL transformation.
      * This is the legacy transformation mode, kept for backward compatibility.
      */
-    ETL,
-
-    /**
-     * Run both ETL and Zeta transformations and compare results.
-     * Useful for testing and validation during migration.
-     * The Zeta result is used as the primary output.
-     */
-    BOTH
+    ETL
 }

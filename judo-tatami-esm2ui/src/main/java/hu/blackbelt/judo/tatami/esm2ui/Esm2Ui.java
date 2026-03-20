@@ -39,9 +39,6 @@ import hu.blackbelt.judo.meta.ui.data.DataElement;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiUtils;
 import hu.blackbelt.judo.meta.ui.support.UiModelResourceSupport;
-import hu.blackbelt.judo.tatami.client.utils.ComparisonResult;
-import hu.blackbelt.judo.tatami.client.utils.ModelComparator;
-import hu.blackbelt.judo.tatami.client.utils.TransformationMode;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiZetaTransformation;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +56,6 @@ import java.util.stream.Collectors;
 import static hu.blackbelt.epsilon.runtime.execution.ExecutionContext.executionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.contexts.EtlExecutionContext.etlExecutionContextBuilder;
 import static hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext.wrappedEmfModelContextBuilder;
-import static hu.blackbelt.judo.meta.ui.runtime.UiModel.buildUiModel;
 
 @Slf4j
 public class Esm2Ui {
@@ -103,7 +99,6 @@ public class Esm2Ui {
          * Transformation mode to use.
          * Defaults to ETL for backward compatibility during migration.
          * Set to ZETA to use the new Java-based transformation.
-         * Set to BOTH to run both and compare results (for testing/validation).
          */
         @Builder.Default
         TransformationMode transformationMode = TransformationMode.ETL;
@@ -118,9 +113,6 @@ public class Esm2Ui {
                 break;
             case ZETA:
                 executeZetaTransformation(parameter);
-                break;
-            case BOTH:
-                executeBothAndCompare(parameter);
                 break;
             default:
                 throw new IllegalArgumentException("Unknown transformation mode: " + parameter.transformationMode);
@@ -224,51 +216,6 @@ public class Esm2Ui {
                 parameter.parallel
         );
         // Note: post-processing is handled inside Esm2UiZetaTransformation
-    }
-
-    /**
-     * Execute both ETL and Zeta transformations and compare results.
-     * Uses Zeta result as primary output.
-     */
-    private static void executeBothAndCompare(Esm2UiParameter parameter) throws Exception {
-        // Create a copy of the UI model for ETL transformation
-        UiModel etlUiModel = buildUiModel()
-                .name(parameter.esmModel.getName() + "-etl")
-                .build();
-
-        // Execute ETL transformation
-        Esm2UiParameter etlParameter = Esm2UiParameter.esm2UiParameter()
-                .esmModel(parameter.esmModel)
-                .uiModel(etlUiModel)
-                .applicationType(parameter.applicationType)
-                .applicationColumns(parameter.applicationColumns)
-                .log(parameter.log)
-                .scriptDir(parameter.scriptDir)
-                .createTrace(parameter.createTrace)
-                .parallel(parameter.parallel)
-                .useCache(parameter.useCache)
-                .transformationMode(TransformationMode.ETL)
-                .build();
-        executeEtlTransformation(etlParameter);
-
-        // Execute Zeta transformation on the original UI model
-        executeZetaTransformation(parameter);
-
-        // Compare results
-        ModelComparator comparator = new ModelComparator();
-        ComparisonResult comparison = comparator.compare(etlUiModel, parameter.uiModel);
-
-        if (!comparison.isEquivalent()) {
-            log.warn("ETL and Zeta transformations produced different results!");
-            log.warn("Differences found: {}", comparison.getDifferences().size());
-            for (String diff : comparison.getDifferences()) {
-                log.warn("  - {}", diff);
-            }
-        } else {
-            log.info("ETL and Zeta transformations produced equivalent results.");
-        }
-
-        // The Zeta result (in parameter.uiModel) is used as the primary output
     }
 
     /**
