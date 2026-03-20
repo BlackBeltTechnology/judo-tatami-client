@@ -67,7 +67,7 @@ public class AccessTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
 
-            RelationType target = ctx.createTarget(RelationType.class);
+            RelationType target = ctx.createTarget(RelationType.class, source, ACCESS);
 
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() == -1);

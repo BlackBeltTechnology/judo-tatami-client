@@ -76,8 +76,7 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Application target = ctx.createTarget(Application.class);
-
+            Application target = ctx.createTarget(Application.class, source, APPLICATION);
 
             LOG.debug("Application: {}", source.getName());
 
@@ -172,8 +171,7 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            Theme target = ctx.createTarget(Theme.class);
-
+            Theme target = ctx.createTarget(Theme.class, source, THEME);
 
             if (source.getTextPrimaryColor() != null) {
                 target.setTextPrimaryColor(source.getTextPrimaryColor());
@@ -213,7 +211,7 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ClassType target = ctx.createTarget(ClassType.class);
+            ClassType target = ctx.createTarget(ClassType.class, source, ACTOR);
 
             // ETL's ActorType.fqName() returns just the simple name, not the full package path
             target.setName(source.getName());
@@ -247,7 +245,7 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            Authentication target = ctx.createTarget(Authentication.class);
+            Authentication target = ctx.createTarget(Authentication.class, source, AUTHENTICATION);
 
             target.setRealm(source.getRealm());
 
@@ -277,7 +275,7 @@ public class ActorTypeTransformations {
             // Get actor ClassType - equivalent() triggers lazy ACTOR rule
             ClassType actorClassType = ctx.equivalent(source, ACTOR);
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, EMPTY_DASHBOARD_PAGE_DEFINITION);
 
             // Set dataElement (required, verified above)
             target.setDataElement(actorClassType);
@@ -320,7 +318,7 @@ public class ActorTypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            PageContainer target = ctx.createTarget(PageContainer.class);
+            PageContainer target = ctx.createTarget(PageContainer.class, source, EMPTY_DASHBOARD_PAGE_CONTAINER);
 
             target.setName(fqName(source) + "::Dashboard");
             target.setLabel("Dashboard");

@@ -93,7 +93,7 @@ public class OperationTransformations {
 
             // Create target with proper ID (using this rule's name)
             hu.blackbelt.judo.meta.ui.data.OperationType target =
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class);
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class, source, OPERATION_TYPE);
 
             // Set abstract properties
             setAbstractOperationTypeProperties(target, source, ctx);
@@ -130,7 +130,7 @@ public class OperationTransformations {
 
             // Create target with proper ID (using this rule's name)
             hu.blackbelt.judo.meta.ui.data.OperationType target =
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class);
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.data.OperationType.class, source, CLONE_OPERATION_TYPE);
 
             // Set abstract properties
             setAbstractOperationTypeProperties(target, source, ctx);
@@ -242,7 +242,7 @@ public class OperationTransformations {
                 return null;
             }
 
-            OperationParameterType target = ctx.createTarget(OperationParameterType.class);
+            OperationParameterType target = ctx.createTarget(OperationParameterType.class, source, OPERATION_OUTPUT_PARAMETER_TYPE);
 
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
@@ -312,7 +312,7 @@ public class OperationTransformations {
                 }
 
                 LOG.debug("operationInputParameterType: Creating target for {}", source.getName());
-                OperationParameterType target = ctx.createTarget(OperationParameterType.class);
+                OperationParameterType target = ctx.createTarget(OperationParameterType.class, source, OPERATION_INPUT_PARAMETER_TYPE);
 
                 target.setName(source.getName());
                 target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);
@@ -392,7 +392,7 @@ public class OperationTransformations {
                 return null;
             }
 
-            OperationParameterType target = ctx.createTarget(OperationParameterType.class);
+            OperationParameterType target = ctx.createTarget(OperationParameterType.class, source, OPERATION_FAULT_PARAMETER_TYPE);
 
             target.setName(source.getName());
             target.setIsCollection(source.getUpper() > 1 || source.getUpper() == -1);

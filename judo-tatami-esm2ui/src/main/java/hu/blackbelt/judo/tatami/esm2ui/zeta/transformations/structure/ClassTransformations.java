@@ -94,7 +94,7 @@ public class ClassTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ClassType target = ctx.createTarget(ClassType.class);
+            ClassType target = ctx.createTarget(ClassType.class, source, CLASS_TYPE);
 
             // Set ID
 

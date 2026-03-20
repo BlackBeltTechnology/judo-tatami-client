@@ -92,7 +92,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, "OperationFormVisualElementIcon");
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -113,7 +113,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_VISUAL_ELEMENT);
 
             // ETL: var id = actorType.name + "/(esm/" + s.getId() + ")/OperationFormVisualElement"
             // Used as discriminator for equivalentDiscriminated calls
@@ -205,7 +205,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
+            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class, source, "OperationFormMappedInputCallSelectorOpenPageActionDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
 
@@ -236,7 +236,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
+            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class, source, "OperationFormOpenPageUnmappedInputActionDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
 
@@ -258,7 +258,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class, source, OPERATION_FORM_VIEW_CALL_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::ViewOperation");
 
@@ -289,7 +289,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            InputFormCallOperationActionDefinition target = ctx.createTarget(InputFormCallOperationActionDefinition.class);
+            InputFormCallOperationActionDefinition target = ctx.createTarget(InputFormCallOperationActionDefinition.class, source, "OperationFormCallActionDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::FormCall");
 
@@ -319,7 +319,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            GetTemplateActionDefinition target = ctx.createTarget(GetTemplateActionDefinition.class);
+            GetTemplateActionDefinition target = ctx.createTarget(GetTemplateActionDefinition.class, source, "OperationFormGetTemplateActionDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::GetTemplate");
 
@@ -351,7 +351,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, "OperationFormCallButtonIcon");
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -373,7 +373,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, "OperationFormCallButton");
 
 
             // ETL: t.icon = s.equivalent("OperationFormCallButtonIcon")
@@ -412,7 +412,8 @@ public class OperationFormTransformations {
             }
             if (actionDef == null) {
                 // Create inline
-                actionDef = ctx.createTarget(InputFormCallOperationActionDefinition.class);
+                String inlineId = ctx.buildSourceBasedId(source, "InlineCallOperationActionDefinition");
+                actionDef = ctx.createTarget(InputFormCallOperationActionDefinition.class, inlineId);
                 actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
                 if (opType != null) {
                     actionDef.setOperation(opType);
@@ -437,7 +438,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, "OperationFormCallAction");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormCallAction");
 
@@ -450,7 +451,8 @@ public class OperationFormTransformations {
                 target.setActionDefinition(actionDef);
             } else {
                 // Fallback: create inline ActionDefinition
-                InputFormCallOperationActionDefinition fallbackDef = ctx.createTarget(InputFormCallOperationActionDefinition.class);
+                String fallbackId = ctx.buildSourceBasedId(source, "FallbackCallOperationActionDefinition");
+                InputFormCallOperationActionDefinition fallbackDef = ctx.createTarget(InputFormCallOperationActionDefinition.class, fallbackId);
                 fallbackDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
                 target.setActionDefinition(fallbackDef);
                 LOG.debug("OperationFormCallAction: Created fallback ActionDefinition for: {}", EsmVisualElementExtensions.fqName(source));
@@ -500,7 +502,7 @@ public class OperationFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            AccessBasedNavigation target = ctx.createTarget(AccessBasedNavigation.class);
+            AccessBasedNavigation target = ctx.createTarget(AccessBasedNavigation.class, source, "OperationFormPostCallAccessNavigation");
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormPostCallAccessNavigation";
 
@@ -888,7 +890,8 @@ public class OperationFormTransformations {
      */
     private OpenOperationInputSelectorActionDefinition createOpenOperationInputSelectorActionDefinition(
             OperationForm source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "OpenOperationInputSelectorActionDefinition");
+        OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class, id);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Selector");
         LOG.debug("Created inline OpenOperationInputSelectorActionDefinition: {}", target.getName());
         return target;
@@ -899,7 +902,8 @@ public class OperationFormTransformations {
      */
     private OpenOperationInputFormActionDefinition createOpenOperationInputFormActionDefinition(
             OperationForm source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "OpenOperationInputFormActionDefinition");
+        OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class, id);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
         LOG.debug("Created inline OpenOperationInputFormActionDefinition: {}", target.getName());
         return target;
@@ -910,7 +914,8 @@ public class OperationFormTransformations {
      */
     private InputFormCallOperationActionDefinition createInputFormCallOperationActionDefinition(
             OperationForm source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        InputFormCallOperationActionDefinition target = ctx.createTarget(InputFormCallOperationActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "InputFormCallOperationActionDefinition");
+        InputFormCallOperationActionDefinition target = ctx.createTarget(InputFormCallOperationActionDefinition.class, id);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::FormCall");
 
         // Set operation
@@ -932,7 +937,8 @@ public class OperationFormTransformations {
      */
     private ParameterlessCallOperationActionDefinition createParameterlessCallOperationActionDefinition(
             OperationForm source, ActorType actorType, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "ParameterlessCallOperationActionDefinition");
+        ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class, id);
         target.setName(EsmVisualElementExtensions.fqName(source) + "::TableOperation");
         // ETL: OperationFormTableNonBulkCallActionDefinition does NOT extend AbstractVisualElementActionDefinition
         // so sourceId is NOT set

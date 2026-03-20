@@ -94,7 +94,7 @@ public class TabularReferenceFieldLinkTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
-            Link target = ctx.createTarget(Link.class);
+            Link target = ctx.createTarget(Link.class, source, TABULAR_REFERENCE_FIELD_LINK);
 
             // Set basic properties - ETL: t.setVisualProperties(s)
             target.setName(source.getName());
@@ -281,7 +281,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Guard(method = "hasIcon")
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_ICON);
             icon.setIconName(source.getIconName());
             icon.setName(source.getName() + "::Icon");
             LOG.debug("TabularReferenceFieldLinkIcon: {}", icon.getName());
@@ -305,7 +305,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkViewButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_VIEW_BUTTON_ICON);
             icon.setIconName("eye");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -320,7 +320,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkCreateButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_CREATE_BUTTON_ICON);
             icon.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -335,7 +335,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_DELETE_BUTTON_ICON);
             icon.setIconName("delete_forever");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -350,7 +350,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkSetSelectorButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BUTTON_ICON);
             icon.setIconName("link");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -365,7 +365,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldLinkUnsetButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_LINK_UNSET_BUTTON_ICON);
             icon.setIconName("link_off");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -383,7 +383,7 @@ public class TabularReferenceFieldLinkTransformations {
     public TransformFunction<TabularReferenceField, ButtonGroup> tabularReferenceFieldLinkButtonGroup() {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
-            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class, source, TABULAR_REFERENCE_FIELD_LINK_BUTTON_GROUP);
             buttonGroup.setName(EsmVisualElementExtensions.fqName(source) + "::Actions");
             buttonGroup.setLabel("Actions");
 
@@ -467,7 +467,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldLinkViewButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_LINK_VIEW_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::View");
             button.setLabel("View");
             button.setButtonStyle("contained");
@@ -488,7 +488,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldLinkCreateButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_LINK_CREATE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
             button.setLabel("Create");
             button.setButtonStyle("contained");
@@ -509,7 +509,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldLinkDeleteButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_LINK_DELETE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
             button.setLabel("Delete");
             button.setButtonStyle("contained");
@@ -530,7 +530,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldLinkSetSelectorButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Set");
             button.setLabel("Set");
             button.setButtonStyle("contained");
@@ -551,7 +551,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceFieldLinkUnsetButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_LINK_UNSET_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
             button.setLabel("Unset");
             button.setButtonStyle("text");
@@ -574,7 +574,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceFieldLinkViewActionDefinition() {
         return (source, ctx) -> {
-            OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
+            OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::View");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -599,7 +599,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenCreateFormActionDefinition> tabularReferenceFieldLinkCreateOpenActionDefinition() {
         return (source, ctx) -> {
-            OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
+            OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_CREATE_OPEN_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Create");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -628,7 +628,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, RowDeleteActionDefinition> tabularReferenceFieldLinkDeleteActionDefinition() {
         return (source, ctx) -> {
-            RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class);
+            RowDeleteActionDefinition actionDef = ctx.createTarget(RowDeleteActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::RowDelete");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -653,7 +653,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenSetSelectorActionDefinition> tabularReferenceFieldLinkSetSelectorOpenPageActionDefinition() {
         return (source, ctx) -> {
-            OpenSetSelectorActionDefinition actionDef = ctx.createTarget(OpenSetSelectorActionDefinition.class);
+            OpenSetSelectorActionDefinition actionDef = ctx.createTarget(OpenSetSelectorActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Set::Open::Selector");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -676,7 +676,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, UnsetActionDefinition> tabularReferenceFieldLinkUnsetActionDefinition() {
         return (source, ctx) -> {
-            UnsetActionDefinition actionDef = ctx.createTarget(UnsetActionDefinition.class);
+            UnsetActionDefinition actionDef = ctx.createTarget(UnsetActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Unset");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -701,7 +701,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteRangeActionDefinition> tabularReferenceFieldLinkAutocompleteRangeActionDefinition() {
         return (source, ctx) -> {
-            AutocompleteRangeActionDefinition actionDef = ctx.createTarget(AutocompleteRangeActionDefinition.class);
+            AutocompleteRangeActionDefinition actionDef = ctx.createTarget(AutocompleteRangeActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -726,7 +726,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteSetActionDefinition> tabularReferenceFieldLinkAutocompleteSetActionDefinition() {
         return (source, ctx) -> {
-            AutocompleteSetActionDefinition actionDef = ctx.createTarget(AutocompleteSetActionDefinition.class);
+            AutocompleteSetActionDefinition actionDef = ctx.createTarget(AutocompleteSetActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteSet");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -751,7 +751,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, RefreshActionDefinition> tabularReferenceFieldLinkRefreshActionDefinition() {
         return (source, ctx) -> {
-            RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class);
+            RefreshActionDefinition actionDef = ctx.createTarget(RefreshActionDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
             actionDef.setSourceId(IdExtensions.getId(source));
             actionDef.setIsContainedRelationAction(true);
@@ -771,7 +771,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkViewAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkViewAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkViewActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_ACTION_DEFINITION));
@@ -795,7 +795,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkCreateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkCreateAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_OPEN_ACTION_DEFINITION));
@@ -818,7 +818,7 @@ public class TabularReferenceFieldLinkTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkDeleteAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION_DEFINITION));
@@ -836,7 +836,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkSetSelectorOpenPageAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkSetSelectorOpenPageAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION));
@@ -857,7 +857,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkUnsetAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkUnsetAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION_DEFINITION));
@@ -875,7 +875,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteRangeAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteRangeAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION_DEFINITION));
@@ -893,7 +893,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteSetAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteSetAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION_DEFINITION));
@@ -911,7 +911,7 @@ public class TabularReferenceFieldLinkTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkRefreshAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkRefreshAction");
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkRefreshActionDefinition")
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION_DEFINITION));

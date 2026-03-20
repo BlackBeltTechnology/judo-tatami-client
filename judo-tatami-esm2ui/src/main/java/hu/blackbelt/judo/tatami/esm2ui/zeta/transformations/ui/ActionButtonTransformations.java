@@ -64,7 +64,7 @@ public class ActionButtonTransformations {
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
     public TransformFunction<ActionButton, CustomActionDefinition> actionButtonSubmitActionDefinition() {
         return (source, ctx) -> {
-            CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
+            CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class, source, "ActionButtonSubmitActionDefinition");
 
             // ETL: AbstractVisualElementActionDefinition sets name = s.fqName() + "::" + t.resolveActionNameAnchor(null)
             // For CustomActionDefinition, resolveActionNameAnchor returns "Action" (the default)
@@ -87,7 +87,7 @@ public class ActionButtonTransformations {
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
     public TransformFunction<ActionButton, BackActionDefinition> actionButtonCancelActionDefinition() {
         return (source, ctx) -> {
-            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
+            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class, source, "ActionButtonCancelActionDefinition");
 
             // ETL: AbstractVisualElementActionDefinition sets name = s.fqName() + "::" + t.resolveActionNameAnchor(null)
             // For BackActionDefinition, resolveActionNameAnchor returns "Back"
@@ -109,7 +109,7 @@ public class ActionButtonTransformations {
     @Extends(ABSTRACT_VISUAL_ELEMENT_ACTION_DEFINITION)
     public TransformFunction<ActionButton, CustomActionDefinition> actionButtonVirtualActionDefinition() {
         return (source, ctx) -> {
-            CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class);
+            CustomActionDefinition target = ctx.createTarget(CustomActionDefinition.class, source, "ActionButtonVirtualActionDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Action");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -132,7 +132,7 @@ public class ActionButtonTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, ACTION_BUTTON);
 
             // Add to parent container
             addToContainer(source, target, ctx);
@@ -271,7 +271,8 @@ public class ActionButtonTransformations {
 
     private Icon createIcon(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.createTarget(Icon.class);
+        String id = ctx.buildSourceBasedId(source, "ActionButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class, id);
         icon.setIconName(source.getIconName());
         icon.setName(source.getName() + "::Icon");
         return icon;
@@ -279,7 +280,8 @@ public class ActionButtonTransformations {
 
     private CustomActionDefinition createSubmitActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "SubmitActionDefinition");
+        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonSubmitActionDefinition");
         action.setSourceId(IdExtensions.getId(source));
         action.setActionName("SUBMIT");
@@ -288,7 +290,8 @@ public class ActionButtonTransformations {
 
     private BackActionDefinition createCancelActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        BackActionDefinition action = ctx.createTarget(BackActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "CancelActionDefinition");
+        BackActionDefinition action = ctx.createTarget(BackActionDefinition.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButtonCancelActionDefinition");
         action.setSourceId(IdExtensions.getId(source));
         return action;
@@ -296,7 +299,8 @@ public class ActionButtonTransformations {
 
     private CustomActionDefinition createCustomActionDefinition(ActionButton source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class);
+        String id = ctx.buildSourceBasedId(source, "CustomActionDefinition");
+        CustomActionDefinition action = ctx.createTarget(CustomActionDefinition.class, id);
         String actionName = source.getAction() != null ? source.getAction().name() : "CUSTOM";
         action.setName(EsmVisualElementExtensions.fqName(source) + "::ActionButton" + actionName + "ActionDefinition");
         action.setSourceId(IdExtensions.getId(source));

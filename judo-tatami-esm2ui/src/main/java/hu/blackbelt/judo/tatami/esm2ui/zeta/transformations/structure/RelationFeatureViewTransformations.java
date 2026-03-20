@@ -139,7 +139,7 @@ public class RelationFeatureViewTransformations {
                     ? ctx.equivalent(tot.getView(), "TransferObjectViewPageContainer")
                     : null;
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, RELATION_FEATURE_VIEW);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureView";
 
@@ -249,7 +249,7 @@ public class RelationFeatureViewTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewBackAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_VIEW_BACK_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -274,7 +274,7 @@ public class RelationFeatureViewTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewRefreshAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_VIEW_REFRESH_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Refresh");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -299,7 +299,7 @@ public class RelationFeatureViewTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewUpdateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_VIEW_UPDATE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Update");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -324,7 +324,7 @@ public class RelationFeatureViewTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewCancelAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_VIEW_CANCEL_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Cancel");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -349,7 +349,7 @@ public class RelationFeatureViewTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureViewDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_VIEW_DELETE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Delete");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")

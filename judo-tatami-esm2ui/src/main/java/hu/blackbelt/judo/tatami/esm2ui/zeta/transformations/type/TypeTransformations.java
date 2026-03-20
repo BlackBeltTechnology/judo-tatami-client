@@ -78,7 +78,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            DataType target = ctx.createTarget(DataType.class);
+            DataType target = ctx.createTarget(DataType.class, source, ABSTRACT_DATA_TYPE);
             target.setName(fqName(source));
             
             // Add to application's data types
@@ -104,7 +104,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.StringType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.StringType.class);
+            hu.blackbelt.judo.meta.ui.data.StringType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.StringType.class, source, STRING_TYPE);
             
             // Set base properties
             target.setName(fqName(source));
@@ -140,7 +140,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
+            hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class, source, NUMERIC_TYPE);
 
             target.setName(fqName(source));
             target.setPrecision(source.getPrecision());
@@ -172,7 +172,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class);
+            hu.blackbelt.judo.meta.ui.data.BooleanType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BooleanType.class, source, BOOLEAN_TYPE);
             
             target.setName(fqName(source));
 
@@ -202,7 +202,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class);
+            hu.blackbelt.judo.meta.ui.data.DateType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.DateType.class, source, DATE_TYPE);
 
             target.setName(fqName(source));
 
@@ -232,7 +232,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class);
+            hu.blackbelt.judo.meta.ui.data.TimeType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimeType.class, source, TIME_TYPE);
 
             target.setName(fqName(source));
 
@@ -262,7 +262,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class);
+            hu.blackbelt.judo.meta.ui.data.TimestampType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.TimestampType.class, source, TIMESTAMP_TYPE);
 
             target.setName(fqName(source));
 
@@ -292,7 +292,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class);
+            hu.blackbelt.judo.meta.ui.data.BinaryType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.BinaryType.class, source, BINARY_TYPE);
             
             target.setName(fqName(source));
             target.setMaxFileSize(source.getMaxFileSize());
@@ -328,7 +328,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class);
+            hu.blackbelt.judo.meta.ui.data.PasswordType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.PasswordType.class, source, PASSWORD_TYPE);
 
             target.setName(fqName(source));
 
@@ -358,7 +358,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class);
+            hu.blackbelt.judo.meta.ui.data.EnumerationType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationType.class, source, ENUMERATION_TYPE);
 
             target.setName(fqName(source));
 
@@ -397,7 +397,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            hu.blackbelt.judo.meta.ui.data.EnumerationMember target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class);
+            hu.blackbelt.judo.meta.ui.data.EnumerationMember target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.EnumerationMember.class, source, ENUMERATION_TYPE_MEMBER);
 
             target.setName(source.getName());
             target.setOrdinal(source.getOrdinal());
@@ -423,7 +423,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.Option target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Option.class);
+            hu.blackbelt.judo.meta.ui.Option target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Option.class, source, ENUMERATION_MEMBER_OPTION);
             
             target.setSelected(false);
             target.setName(source.getName());
@@ -451,7 +451,7 @@ public class TypeTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class);
+            hu.blackbelt.judo.meta.ui.data.NumericType target = ctx.createTarget(hu.blackbelt.judo.meta.ui.data.NumericType.class, source, MEASURED_TYPE);
             
             target.setName(fqName(source));
             target.setPrecision(source.getPrecision());

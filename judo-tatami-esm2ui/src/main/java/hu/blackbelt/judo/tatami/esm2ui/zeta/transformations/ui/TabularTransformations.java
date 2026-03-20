@@ -74,7 +74,7 @@ public class TabularTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Table target = ctx.createTarget(Table.class);
+            Table target = ctx.createTarget(Table.class, source, TABULAR);
 
             target.setCol(APPLICATION_COLUMNS);
             target.setLabel(source.getLabel());
@@ -151,7 +151,7 @@ public class TabularTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Link target = ctx.createTarget(Link.class);
+            Link target = ctx.createTarget(Link.class, source, "TabularLink");
 
             target.setCol(APPLICATION_COLUMNS);
             target.setLabel(source.getLabel());
@@ -220,7 +220,7 @@ public class TabularTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Filter target = ctx.createTarget(Filter.class);
+            Filter target = ctx.createTarget(Filter.class, source, "TabularFilter");
 
             target.setName(source.getName() + "::Filter");
             target.setLabel(EsmTabularExtensions.getUiLabel(source));
@@ -305,7 +305,7 @@ public class TabularTransformations {
      */
     private Icon createIcon(String iconName, String id, String ownerName,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.createTarget(Icon.class);
+        Icon icon = ctx.createTarget(Icon.class, id);
         icon.setIconName(iconName);
         // ETL: icon.name = self.name.anchor("Icon")
         if (ownerName != null) {

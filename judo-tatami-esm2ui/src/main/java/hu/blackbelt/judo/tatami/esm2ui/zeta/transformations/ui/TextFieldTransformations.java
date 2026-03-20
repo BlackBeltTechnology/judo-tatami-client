@@ -59,7 +59,7 @@ public class TextFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Text target = ctx.createTarget(Text.class);
+            Text target = ctx.createTarget(Text.class, source, TEXT_FIELD);
 
             // Add to parent container
             addToContainer(source, target, ctx);

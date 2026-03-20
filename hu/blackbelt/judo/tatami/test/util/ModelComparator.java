@@ -43,18 +43,17 @@ import java.util.stream.Collectors;
  * 
  * <h2>Comparison Modes</h2>
  * <ul>
- *   <li><b>STRICT</b> - All attributes and references must match exactly, annotations compared with order-independent details</li>
- *   <li><b>STRUCTURAL</b> - Element structure must match, annotation differences tolerated</li>
- *   <li><b>LENIENT</b> - Major structural elements must match, minor differences allowed</li>
+ *   <li><b>STRICT</b> - All attributes, references and annotations must match exactly; EAnnotation lists are compared as order-insensitive sets</li>
+ *   <li><b>SKELETON</b> - Element structure must match, annotation differences are tolerated</li>
  * </ul>
  *
  * <p>Note: Derived and transient features are always skipped as they contain computed values.</p>
- * 
+ *
  * <h2>Configuration</h2>
  * The comparator can be configured via system properties:
  * <ul>
  *   <li>{@code judo.test.comparison.enabled} - Enable/disable comparison (default: true)</li>
- *   <li>{@code judo.test.comparison.mode} - Comparison mode (default: STRUCTURAL)</li>
+ *   <li>{@code judo.test.comparison.mode} - Comparison mode (default: STRICT)</li>
  *   <li>{@code judo.test.comparison.maxDifferences} - Max differences to report (default: 50)</li>
  *   <li>{@code judo.test.comparison.reportFile} - Output file for diff report (optional)</li>
  * </ul>
@@ -70,7 +69,7 @@ public class ModelComparator {
 
     // Default values
     private static final int DEFAULT_MAX_DIFFERENCES = 50;
-    private static final ComparisonMode DEFAULT_MODE = ComparisonMode.STRUCTURAL;
+    private static final ComparisonMode DEFAULT_MODE = ComparisonMode.STRICT;
     private static final double EPSILON = 1e-9;
 
     /**
@@ -78,19 +77,15 @@ public class ModelComparator {
      */
     public enum ComparisonMode {
         /**
-         * All attributes and references must match exactly.
+         * All attributes, references and EAnnotations must match exactly.
+         * EAnnotation lists are compared as order-insensitive sets keyed by source URI.
          */
         STRICT,
-        
+
         /**
-         * Element structure must match, annotation differences are tolerated.
+         * Element structure (attributes and references) must match; EAnnotation lists are skipped entirely.
          */
-        STRUCTURAL,
-        
-        /**
-         * Major structural elements must match, minor differences are allowed.
-         */
-        LENIENT
+        SKELETON
     }
 
     /**
@@ -134,8 +129,8 @@ public class ModelComparator {
 
     /**
      * Gets the configured comparison mode from system property.
-     * 
-     * @return the configured ComparisonMode (default: STRUCTURAL)
+     *
+     * @return the configured ComparisonMode (default: STRICT)
      */
     public static ComparisonMode getConfiguredMode() {
         String modeStr = System.getProperty(PROP_COMPARISON_MODE);
@@ -186,7 +181,7 @@ public class ModelComparator {
 
     /**
      * Asserts that two EObjects are structurally equivalent (order-independent).
-     * Uses the default STRUCTURAL comparison mode.
+     * Uses the default STRICT comparison mode.
      *
      * @param expected the expected model
      * @param actual the actual model
@@ -219,7 +214,7 @@ public class ModelComparator {
 
     /**
      * Asserts that two Resources are structurally equivalent (order-independent).
-     * Uses the default STRUCTURAL comparison mode.
+     * Uses the default STRICT comparison mode.
      *
      * @param expected the expected resource
      * @param actual the actual resource
@@ -312,7 +307,7 @@ public class ModelComparator {
 
     /**
      * Compares two EObjects for structural equivalence (order-independent).
-     * Uses the default STRUCTURAL comparison mode.
+     * Uses the default STRICT comparison mode.
      *
      * @param obj1 the first object
      * @param obj2 the second object
@@ -535,15 +530,6 @@ public class ModelComparator {
             return true;
         }
 
-        // In LENIENT mode, skip certain features
-        if (mode == ComparisonMode.LENIENT) {
-            String name = feature.getName();
-            // Skip documentation and metadata-like features
-            if (name.equals("documentation") || name.equals("comment") || name.equals("description")) {
-                return true;
-            }
-        }
-
         return false;
     }
 
@@ -647,9 +633,9 @@ public class ModelComparator {
                 return;
             }
 
-            // Skip EAnnotation comparison in STRUCTURAL and LENIENT modes
+            // Skip EAnnotation comparison in SKELETON mode
             // This must happen BEFORE the size check to avoid reporting annotation count differences
-            if (mode != ComparisonMode.STRICT && !list1.isEmpty() && isEAnnotation(list1.get(0))) {
+            if (mode == ComparisonMode.SKELETON && !list1.isEmpty() && isEAnnotation(list1.get(0))) {
                 return;
             }
 
@@ -1146,6 +1132,15 @@ public class ModelComparator {
             return "EStringToStringMapEntry:" + key;
         }
 
+        // For Expression model Binding objects (AttributeBinding, ReferenceBinding, FilterBinding):
+        // these have no 'name' attribute, but are uniquely identified by typeName + feature + role.
+        // Without this, ModelComparator falls back to positional comparison and reports 50 false
+        // ordering differences when ETL and Zeta produce the same bindings in different resource order.
+        String bindingId = getExpressionBindingIdentifier(obj);
+        if (bindingId != null) {
+            return bindingId;
+        }
+
         // Try 'name' attribute
         String name = getAttributeValue(obj, "name");
         if (name != null) {
@@ -1180,6 +1175,52 @@ public class ModelComparator {
             return value != null ? value.toString() : null;
         }
         return null;
+    }
+
+    /**
+     * Builds a composite identifier for Expression model Binding objects.
+     * <p>
+     * {@code AttributeBinding}, {@code ReferenceBinding}, and {@code FilterBinding} have no
+     * {@code name} attribute, so {@link #getIdentifier} would return {@code null} and fall back
+     * to positional comparison — causing 50 false ordering differences between ETL and Zeta
+     * Expression models that are structurally identical but produced in different resource order.
+     * <p>
+     * Identity key: {@code className:namespace/typeName#featureName#role}
+     *
+     * @return composite identifier, or {@code null} if the object is not a recognised Binding type
+     */
+    private static String getExpressionBindingIdentifier(EObject obj) {
+        String className = obj.eClass().getName();
+        if (!className.equals("AttributeBinding") && !className.equals("ReferenceBinding")
+                && !className.equals("FilterBinding")) {
+            return null;
+        }
+
+        // Resolve typeName reference (containment reference on Binding)
+        EStructuralFeature typeNameFeature = obj.eClass().getEStructuralFeature("typeName");
+        if (typeNameFeature == null) return null;
+        Object typeNameObj = obj.eGet(typeNameFeature);
+        if (!(typeNameObj instanceof EObject)) return null;
+        EObject typeName = (EObject) typeNameObj;
+
+        String tnName = getAttributeValue(typeName, "name");
+        String tnNamespace = getAttributeValue(typeName, "namespace");
+        if (tnName == null) return null;
+
+        String qualifier = (tnNamespace != null ? tnNamespace + "/" : "") + tnName;
+
+        if (className.equals("FilterBinding")) {
+            return "FilterBinding:" + qualifier;
+        }
+
+        // AttributeBinding has 'attributeName', ReferenceBinding has 'referenceName'
+        String featureName = className.equals("AttributeBinding")
+                ? getAttributeValue(obj, "attributeName")
+                : getAttributeValue(obj, "referenceName");
+        String role = getAttributeValue(obj, "role");
+
+        if (featureName == null) return null;
+        return className + ":" + qualifier + "#" + featureName + (role != null ? "#" + role : "");
     }
 
     /**
@@ -1386,7 +1427,8 @@ public class ModelComparator {
      */
     private static final Set<String> SECONDARY_ELEMENT_TYPES = Set.of(
             "EEnumLiteral",           // Enum member literals
-            "EStringToStringMapEntry" // Annotation details
+            "EStringToStringMapEntry", // Annotation details
+            "EGenericType"            // Generic type refs — auto-UUID assigned by EMF, not deterministic across ETL/Zeta
     );
 
     /**
@@ -1410,12 +1452,12 @@ public class ModelComparator {
      * @return list of XMI ID differences
      */
     public static List<Difference> compareXmiIds(Resource expected, Resource actual) {
-        return compareXmiIds(expected, actual, null);
+        return compareXmiIds(expected, actual, null, true);
     }
 
     /**
      * Compares XMI IDs between two resources using custom XMI ID extraction.
-     * Uses flexible matching where rule names can be substrings of each other.
+     * Uses exact matching by default: XMI IDs must be identical strings.
      * <p>
      * This overload allows consumer projects to provide custom XMI ID extraction logic
      * for their specific model types. When the extractor returns null for an element,
@@ -1438,6 +1480,22 @@ public class ModelComparator {
      * @return list of XMI ID differences
      */
     public static List<Difference> compareXmiIds(Resource expected, Resource actual, XmiIdExtractor extractor) {
+        return compareXmiIds(expected, actual, extractor, true);
+    }
+
+    /**
+     * Compares XMI IDs between two resources.
+     *
+     * @param expected the expected resource
+     * @param actual the actual resource
+     * @param extractor custom XMI ID extractor, or null to use default extraction
+     * @param exactMatch if {@code true}, XMI IDs must match exactly (string equality);
+     *                   if {@code false}, flexible rule-name matching is used
+     *                   (known ETL↔Zeta equivalences, "Create" prefix stripping, substring containment)
+     * @return list of XMI ID differences
+     */
+    public static List<Difference> compareXmiIds(Resource expected, Resource actual, XmiIdExtractor extractor,
+                                                  boolean exactMatch) {
         List<Difference> differences = new ArrayList<>();
 
         Map<String, EObject> expectedIds = buildXmiIdMap(expected, extractor);
@@ -1465,18 +1523,20 @@ public class ModelComparator {
                 matchedActualIds.add(expectedXmiId);
                 // XMI ID exists in both - verify element types and containers match
                 EObject actualObj = actualIds.get(expectedXmiId);
-                verifyMatchedElements(expectedXmiId, expectedObj, actualObj, differences);
-            } else {
+                verifyMatchedElements(expectedXmiId, expectedObj, actualObj, differences, exactMatch);
+            } else if (!exactMatch) {
                 // Try flexible matching with rule name substring comparison
                 String matchedActualId = findMatchingXmiId(expectedXmiId, actualIds.keySet(), matchedActualIds);
                 if (matchedActualId != null) {
                     matchedActualIds.add(matchedActualId);
                     // Verify element types and containers match
                     EObject actualObj = actualIds.get(matchedActualId);
-                    verifyMatchedElements(expectedXmiId, expectedObj, actualObj, differences);
+                    verifyMatchedElements(expectedXmiId, expectedObj, actualObj, differences, exactMatch);
                 } else {
                     differences.add(new MissingXmiId(expectedXmiId, getObjectIdentifier(expectedObj)));
                 }
+            } else {
+                differences.add(new MissingXmiId(expectedXmiId, getObjectIdentifier(expectedObj)));
             }
         }
 
@@ -1500,7 +1560,7 @@ public class ModelComparator {
      * @param differences list to add any differences to
      */
     private static void verifyMatchedElements(String xmiId, EObject expectedObj, EObject actualObj,
-                                               List<Difference> differences) {
+                                               List<Difference> differences, boolean exactMatch) {
         // Check type match
         String expectedType = expectedObj.eClass().getName();
         String actualType = actualObj.eClass().getName();
@@ -1512,19 +1572,13 @@ public class ModelComparator {
         // Check container match
         String expectedContainer = getContainerIdentifier(expectedObj);
         String actualContainer = getContainerIdentifier(actualObj);
-        if (!containersMatch(expectedContainer, actualContainer)) {
+        if (!containersMatch(expectedContainer, actualContainer, exactMatch)) {
             differences.add(new XmiIdContainerMismatch(xmiId, expectedType, expectedContainer, actualContainer));
         }
     }
 
     /**
-     * Finds a matching XMI ID using flexible rule name comparison.
-     * XMI IDs have format: "(sourcePath)/RuleName" or "(sourcePath)/RuleName/SubPath"
-     * Matching is successful if:
-     * <ul>
-     *   <li>Source paths are identical</li>
-     *   <li>The shorter rule name is a substring of the longer one (case-insensitive)</li>
-     * </ul>
+     * Finds a matching XMI ID using exact string comparison.
      *
      * @param expectedId the expected XMI ID to find a match for
      * @param actualIds all actual XMI IDs to search
@@ -1532,196 +1586,15 @@ public class ModelComparator {
      * @return the matching actual XMI ID, or null if no match found
      */
     private static String findMatchingXmiId(String expectedId, Set<String> actualIds, Set<String> alreadyMatched) {
-        ParsedXmiId expected = parseXmiId(expectedId);
-        if (expected == null) {
+        if (expectedId == null) {
             return null;
         }
 
-        for (String actualId : actualIds) {
-            if (alreadyMatched.contains(actualId)) {
-                continue;
-            }
-
-            ParsedXmiId actual = parseXmiId(actualId);
-            if (actual == null) {
-                continue;
-            }
-
-            // Source paths must match exactly
-            if (!expected.sourcePath.equals(actual.sourcePath)) {
-                continue;
-            }
-
-            // Rule names must have substring relationship (case-insensitive)
-            if (isRuleNameMatch(expected.ruleName, actual.ruleName)) {
-                // If there are sub-paths, they must also match
-                if (expected.subPath == null && actual.subPath == null) {
-                    return actualId;
-                }
-                if (expected.subPath != null && actual.subPath != null) {
-                    if (isRuleNameMatch(expected.subPath, actual.subPath)) {
-                        return actualId;
-                    }
-                }
-            }
+        if (!alreadyMatched.contains(expectedId) && actualIds.contains(expectedId)) {
+            return expectedId;
         }
 
         return null;
-    }
-
-    /**
-     * Known ETL to Zeta rule name equivalences.
-     * Maps ETL rule names (key) to their Zeta equivalents (value).
-     * This handles cases where rule naming conventions differ between transformations.
-     */
-    private static final Map<String, String> ETL_TO_ZETA_RULE_MAPPINGS = Map.ofEntries(
-            // ActorType rules - ETL uses short names, Zeta uses Create prefix
-            Map.entry("ActorType", "CreateActorType"),
-            Map.entry("ActorTypeWithoutPrincipal", "CreateActorTypeWithoutPrincipal"),
-            Map.entry("MappedActorType", "CreateMappedActorType"),
-
-            // Package rules
-            Map.entry("ExtensionPackage", "CreateExtensionPackage"),
-            Map.entry("ExtensionRootPackage", "CreateExtensionRootPackage"),
-
-            // Type rules
-            Map.entry("AutoGeneratedBooleanType", "CreateAutoGeneratedBooleanType"),
-            Map.entry("AutoGeneratedIntegerType", "CreateAutoGeneratedIntegerType"),
-            Map.entry("AutoGeneratedStringType", "CreateAutoGeneratedStringType"),
-            Map.entry("MetadataSecurityType", "CreateMetadataSecurityType"),
-            Map.entry("MetadataType", "CreateMetadataType"),
-            Map.entry("QueryFilterType", "CreateQueryFilterType"),
-            Map.entry("UploadTokenType", "CreateUploadTokenType"),
-
-            // Enumeration rules
-            Map.entry("BooleanOperationEnumeration", "CreateBooleanOperationEnumeration"),
-            Map.entry("EnumerationOperationEnumeration", "CreateEnumerationOperationEnumeration"),
-            Map.entry("NumericOperationEnumeration", "CreateNumericOperationEnumeration"),
-            Map.entry("StringOperationEnumeration", "CreateStringOperationEnumeration"),
-
-            // AssociationEnd rules - ETL uses WithPartner/WithoutPartner suffix
-            Map.entry("AssociationEndWithPartner", "AssociationEnd"),
-            Map.entry("AssociationEndWithoutPartner", "AssociationEnd"),
-
-            // TransferObjectRelation rules
-            Map.entry("AccessTransferObjectRelationWithBinding", "CreateAccessTransferObjectRelationWithBinding"),
-            Map.entry("AccessTransferObjectRelationWithoutBinding", "CreateAccessTransferObjectRelationWithoutBinding"),
-
-            // Operation rules - ETL uses different naming pattern
-            Map.entry("AddReferenceTransferOperationForRelationFeature", "CreateAddReferenceTransferOperationForRelationFeature"),
-            Map.entry("CreateTransferOperationForRelationFeature", "CreateCreateTransferOperationForRelationFeature"),
-            Map.entry("GetRangeReferenceTransferOperationForRelationFeature", "CreateGetRangeReferenceTransferOperationForRelationFeature"),
-            Map.entry("RemoveReferenceTransferOperationForRelationFeature", "CreateRemoveReferenceTransferOperationForRelationFeature"),
-            Map.entry("SetReferenceTransferOperationForRelationFeature", "CreateSetReferenceTransferOperationForRelationFeature"),
-            Map.entry("UnsetReferenceTransferOperationForRelationFeature", "CreateUnsetReferenceTransferOperationForRelationFeature"),
-            Map.entry("ValidateCreateTransferOperationForRelationFeature", "CreateValidateCreateTransferOperationForRelationFeature")
-    );
-
-    /**
-     * Reverse mapping from Zeta to ETL rule names (computed from ETL_TO_ZETA_RULE_MAPPINGS).
-     */
-    private static final Map<String, String> ZETA_TO_ETL_RULE_MAPPINGS;
-    static {
-        Map<String, String> reverse = new HashMap<>();
-        for (Map.Entry<String, String> entry : ETL_TO_ZETA_RULE_MAPPINGS.entrySet()) {
-            reverse.put(entry.getValue(), entry.getKey());
-        }
-        ZETA_TO_ETL_RULE_MAPPINGS = Collections.unmodifiableMap(reverse);
-    }
-
-    /**
-     * Normalizes a rule name by stripping common prefixes like "Create".
-     * This allows matching ETL patterns (e.g., "ExtensionPackage") with
-     * Zeta patterns (e.g., "CreateExtensionPackage").
-     */
-    private static String normalizeRuleName(String name) {
-        if (name == null) {
-            return null;
-        }
-        // Strip "Create" prefix if present (Zeta often adds this)
-        if (name.startsWith("Create") && name.length() > 6) {
-            return name.substring(6);
-        }
-        return name;
-    }
-
-    /**
-     * Checks if two rule names match using normalization, mapping table and substring comparison.
-     * <p>
-     * Matching logic:
-     * <ol>
-     *   <li>Exact match (case-insensitive)</li>
-     *   <li>Normalized match (strip "Create" prefix, case-insensitive)</li>
-     *   <li>Known ETL-to-Zeta mapping equivalence</li>
-     *   <li>Substring containment (shorter in longer, case-insensitive)</li>
-     * </ol>
-     * <p>
-     * For example: "Package" matches "NamespaceToPackage", "ModelToPackage"
-     *              "ExtensionPackage" matches "CreateExtensionPackage" (via normalization)
-     *              "ActorType" matches "CreateActorType" (via normalization or mapping)
-     */
-    private static boolean isRuleNameMatch(String name1, String name2) {
-        if (name1 == null || name2 == null) {
-            return name1 == null && name2 == null;
-        }
-
-        // Exact match (case-insensitive)
-        if (name1.equalsIgnoreCase(name2)) {
-            return true;
-        }
-
-        // Normalized match - strip "Create" prefix and compare
-        String normalized1 = normalizeRuleName(name1);
-        String normalized2 = normalizeRuleName(name2);
-        if (normalized1.equalsIgnoreCase(normalized2)) {
-            return true;
-        }
-        // Also check normalized vs original
-        if (normalized1.equalsIgnoreCase(name2) || name1.equalsIgnoreCase(normalized2)) {
-            return true;
-        }
-
-        // Check known mappings (ETL -> Zeta)
-        String mapped1 = ETL_TO_ZETA_RULE_MAPPINGS.get(name1);
-        if (mapped1 != null && mapped1.equalsIgnoreCase(name2)) {
-            return true;
-        }
-
-        // Check reverse mappings (Zeta -> ETL)
-        String mapped2 = ZETA_TO_ETL_RULE_MAPPINGS.get(name1);
-        if (mapped2 != null && mapped2.equalsIgnoreCase(name2)) {
-            return true;
-        }
-
-        // Also check the other direction
-        mapped1 = ETL_TO_ZETA_RULE_MAPPINGS.get(name2);
-        if (mapped1 != null && mapped1.equalsIgnoreCase(name1)) {
-            return true;
-        }
-        mapped2 = ZETA_TO_ETL_RULE_MAPPINGS.get(name2);
-        if (mapped2 != null && mapped2.equalsIgnoreCase(name1)) {
-            return true;
-        }
-
-        // Fall back to substring matching
-        String lower1 = name1.toLowerCase();
-        String lower2 = name2.toLowerCase();
-        return lower1.contains(lower2) || lower2.contains(lower1);
-    }
-
-    /**
-     * Parsed representation of a structured XMI ID.
-     */
-    private static class ParsedXmiId {
-        final String sourcePath;  // e.g., "(psm/_xxx)"
-        final String ruleName;    // e.g., "Package" or "NamespaceToPackage"
-        final String subPath;     // e.g., "Literal1" (optional)
-
-        ParsedXmiId(String sourcePath, String ruleName, String subPath) {
-            this.sourcePath = sourcePath;
-            this.ruleName = ruleName;
-            this.subPath = subPath;
-        }
     }
 
     /**
@@ -1756,125 +1629,33 @@ public class ModelComparator {
     }
 
     /**
-     * Checks if two container identifiers match.
-     * Uses flexible matching for XMI IDs (rule name substring comparison).
+     * Checks if two container identifiers match using exact string comparison.
      *
      * @param expectedContainer the expected container identifier
      * @param actualContainer the actual container identifier
+     * @param exactMatch ignored (always uses exact matching)
      * @return true if containers match
      */
-    private static boolean containersMatch(String expectedContainer, String actualContainer) {
+    private static boolean containersMatch(String expectedContainer, String actualContainer, boolean exactMatch) {
         if (expectedContainer == null && actualContainer == null) {
             return true;
         }
         if (expectedContainer == null || actualContainer == null) {
             return false;
         }
-        if (expectedContainer.equals(actualContainer)) {
-            return true;
-        }
-
-        // Try flexible XMI ID matching (for ETL vs Zeta rule name differences)
-        ParsedXmiId expectedParsed = parseXmiId(expectedContainer);
-        ParsedXmiId actualParsed = parseXmiId(actualContainer);
-
-        if (expectedParsed != null && actualParsed != null) {
-            // Both are structured XMI IDs - use flexible matching
-            if (!expectedParsed.sourcePath.equals(actualParsed.sourcePath)) {
-                return false;
-            }
-            return isRuleNameMatch(expectedParsed.ruleName, actualParsed.ruleName);
-        }
-
-        // For non-XMI ID containers, use exact match (already checked above)
-        return false;
+        return expectedContainer.equals(actualContainer);
     }
 
     /**
-     * Parses a structured XMI ID into its components.
-     * Handles two formats:
-     * <ul>
-     *   <li>ETL format: "(psm/_xxx)/RuleName" or "(psm/_xxx)/RuleName/SubPath"</li>
-     *   <li>Zeta format: "ElementName/(psm/_xxx)/RuleName"</li>
-     * </ul>
-     * Also handles non-structured IDs (returns null).
+     * Asserts that two Resources have equivalent XMI IDs using exact matching.
+     * Throws AssertionError if XMI IDs differ.
      *
-     * @param xmiId the XMI ID to parse
-     * @return parsed components, or null if not a structured ID
+     * @param expected the expected resource
+     * @param actual the actual resource
+     * @throws AssertionError if XMI IDs differ
      */
-    private static ParsedXmiId parseXmiId(String xmiId) {
-        if (xmiId == null) {
-            return null;
-        }
-
-        // Check for Zeta format: "ElementName/(psm/_xxx)/RuleName" or "ElementName/(source/_xxx)/RuleName"
-        int sourceStart = xmiId.indexOf("/(psm/");
-        if (sourceStart < 0) {
-            sourceStart = xmiId.indexOf("/(source/");
-        }
-        if (sourceStart >= 0) {
-            // Zeta format: extract the source ID part
-            int closeParenIndex = xmiId.indexOf(')', sourceStart);
-            if (closeParenIndex < 0) {
-                return null;
-            }
-            // Extract source path: "(psm/_xxx)" or "(source/_xxx)"
-            String sourcePath = xmiId.substring(sourceStart + 1, closeParenIndex + 1);
-
-            // The rule name comes after the closing parenthesis
-            String rest = xmiId.substring(closeParenIndex + 1);
-            if (rest.isEmpty() || !rest.startsWith("/")) {
-                return null;
-            }
-            rest = rest.substring(1);  // Remove leading "/"
-
-            // Split remaining path for sub-paths
-            int slashIndex = rest.indexOf('/');
-            String ruleName;
-            String subPath = null;
-            if (slashIndex < 0) {
-                ruleName = rest;
-            } else {
-                ruleName = rest.substring(0, slashIndex);
-                subPath = rest.substring(slashIndex + 1);
-            }
-
-            return new ParsedXmiId(sourcePath, ruleName, subPath);
-        }
-
-        // Check for ETL format: "(psm/_xxx)/RuleName"
-        if (!xmiId.startsWith("(")) {
-            return null;  // Not a structured ID
-        }
-
-        int closeParenIndex = xmiId.indexOf(')');
-        if (closeParenIndex < 0) {
-            return null;
-        }
-
-        String sourcePath = xmiId.substring(0, closeParenIndex + 1);  // "(psm/_xxx)"
-
-        // Rest after source path
-        String rest = xmiId.substring(closeParenIndex + 1);
-        if (rest.isEmpty() || !rest.startsWith("/")) {
-            return null;
-        }
-
-        rest = rest.substring(1);  // Remove leading "/"
-
-        // Split remaining path
-        int slashIndex = rest.indexOf('/');
-        String ruleName;
-        String subPath = null;
-
-        if (slashIndex < 0) {
-            ruleName = rest;
-        } else {
-            ruleName = rest.substring(0, slashIndex);
-            subPath = rest.substring(slashIndex + 1);
-        }
-
-        return new ParsedXmiId(sourcePath, ruleName, subPath);
+    public static void assertXmiIdsEquivalent(Resource expected, Resource actual) {
+        assertXmiIdsEquivalent(expected, actual, true);
     }
 
     /**
@@ -1883,14 +1664,17 @@ public class ModelComparator {
      *
      * @param expected the expected resource
      * @param actual the actual resource
+     * @param exactMatch if {@code true}, XMI IDs must match exactly (string equality);
+     *                   if {@code false}, flexible rule-name matching is used
+     *                   (known ETL↔Zeta equivalences, "Create" prefix stripping, substring containment)
      * @throws AssertionError if XMI IDs differ
      */
-    public static void assertXmiIdsEquivalent(Resource expected, Resource actual) {
+    public static void assertXmiIdsEquivalent(Resource expected, Resource actual, boolean exactMatch) {
         if (!isXmiIdComparisonEnabled()) {
             return;
         }
 
-        List<Difference> xmiDifferences = compareXmiIds(expected, actual);
+        List<Difference> xmiDifferences = compareXmiIds(expected, actual, null, exactMatch);
         if (!xmiDifferences.isEmpty()) {
             StringBuilder sb = new StringBuilder("XMI ID comparison failed:\n");
             sb.append(xmiDifferences.size()).append(" XMI ID difference(s):\n");

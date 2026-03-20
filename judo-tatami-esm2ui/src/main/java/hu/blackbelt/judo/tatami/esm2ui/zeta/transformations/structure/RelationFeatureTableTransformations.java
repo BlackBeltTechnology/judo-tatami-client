@@ -147,7 +147,7 @@ public class RelationFeatureTableTransformations {
             }
 
             // Now create the target since we have a valid container
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, RELATION_FEATURE_TABLE);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTable";
 
@@ -342,7 +342,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableBackAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_BACK_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -369,7 +369,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableTableFilterAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_FILTER_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Filter");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -396,7 +396,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableTableRefreshAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_REFRESH_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Refresh");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -423,7 +423,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableCreateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_CREATE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -460,7 +460,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableInlineCreateRowAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_INLINE_CREATE_ROW_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Inline::Create::Row");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -497,7 +497,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableClearAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_CLEAR_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Clear");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -526,7 +526,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableRowViewAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_ROW_VIEW_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::View");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -557,7 +557,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableRowRemoveAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_ROW_REMOVE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Remove");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -586,7 +586,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableBulkRemoveAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_BULK_REMOVE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkRemove");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -615,7 +615,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableRowDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_ROW_DELETE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::RowDelete");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -642,7 +642,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableBulkDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_BULK_DELETE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::BulkDelete");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -669,7 +669,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableExportAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_EXPORT_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Export");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -696,7 +696,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableAddSelectorOpenPageAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Add::Open");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")
@@ -730,7 +730,7 @@ public class RelationFeatureTableTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureTableSetSelectorOpenPageAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set::Open");
 
             // ETL: t.ownerDataElement = s.equivalent("RelationType")

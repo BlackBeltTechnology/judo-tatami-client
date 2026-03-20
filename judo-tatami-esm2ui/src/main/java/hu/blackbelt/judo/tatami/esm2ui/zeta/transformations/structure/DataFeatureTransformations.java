@@ -114,7 +114,7 @@ public class DataFeatureTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             // Create target with proper ID (using this rule's name)
-            AttributeType target = ctx.createTarget(AttributeType.class);
+            AttributeType target = ctx.createTarget(AttributeType.class, source, ATTRIBUTE_TYPE);
 
             // Set abstract properties
             setAbstractAttributeTypeProperties(target, source, ctx);
@@ -175,7 +175,7 @@ public class DataFeatureTransformations {
     public TransformFunction<DataFeature, AttributeType> cloneAttributeType() {
         return (source, ctx) -> {
             // Create target with proper ID (using this rule's name)
-            AttributeType target = ctx.createTarget(AttributeType.class);
+            AttributeType target = ctx.createTarget(AttributeType.class, source, CLONE_ATTRIBUTE_TYPE);
 
             // Set abstract properties
             setAbstractAttributeTypeProperties(target, source, ctx);

@@ -75,7 +75,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -98,7 +98,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_TABLE_ROW_CALL_OPERATION_BUTTON);
 
             // Set visual properties - ETL: t.setVisualProperties(s)
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
@@ -137,7 +137,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
+            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class, source, OPERATION_FORM_TABLE_ROW_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallButton::Open::Selector");
 
@@ -172,7 +172,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
+            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class, source, OPERATION_FORM_TABLE_ROW_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
 
@@ -201,7 +201,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class, source, OPERATION_FORM_TABLE_ROW_CALL_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::RowOperation");
 
@@ -257,7 +257,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, OPERATION_FORM_TABLE_ROW_CALL_BUTTON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -280,7 +280,7 @@ public class OperationFormTableRowTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_TABLE_ROW_CALL_BUTTON);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallButton");
             if (source.getLabel() != null) {
@@ -332,7 +332,7 @@ public class OperationFormTableRowTransformations {
             LOG.debug("OperationFormTableRowCallAction ENTERED for: {}", source.getName());
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_TABLE_ROW_CALL_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableRowCallAction");
 

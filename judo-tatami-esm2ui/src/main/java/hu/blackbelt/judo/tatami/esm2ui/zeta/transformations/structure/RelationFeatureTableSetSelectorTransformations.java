@@ -96,7 +96,7 @@ public class RelationFeatureTableSetSelectorTransformations {
             }
 
             // Now create the target since we have a valid container
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, RELATION_FEATURE_TABLE_SET_SELECTOR_PAGE_DEFINITION);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureTableSetSelectorPageDefinition";
 
@@ -202,12 +202,14 @@ public class RelationFeatureTableSetSelectorTransformations {
 
     private Action createSetAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, RELATION_FEATURE_TABLE_SET_SELECTOR_SET_ACTION);
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create SetActionDefinition inline
-        SetActionDefinition actionDef = ctx.createTarget(SetActionDefinition.class);
+        String actionDefId = ctx.buildSourceBasedId(source, "SetActionDefinition");
+        SetActionDefinition actionDef = ctx.createTarget(SetActionDefinition.class, actionDefId);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Set");
         actionDef.setSourceId(IdExtensions.getId(source));
         action.setActionDefinition(actionDef);
@@ -218,13 +220,15 @@ public class RelationFeatureTableSetSelectorTransformations {
 
     private Action createCreateOpenAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, RELATION_FEATURE_TABLE_SET_SELECTOR_CREATE_OPEN_ACTION);
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
         // Create OpenCreateFormActionDefinition inline
         TransferObjectType tot = (TransferObjectType) source.getTarget();
-        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class);
+        String actionDefId = ctx.buildSourceBasedId(source, "OpenCreateFormActionDefinition");
+        OpenCreateFormActionDefinition actionDef = ctx.createTarget(OpenCreateFormActionDefinition.class, actionDefId);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create::Open");
         actionDef.setSourceId(IdExtensions.getId(source));
         ClassType classType = ctx.equivalent(tot, CLASS_TYPE);
@@ -237,7 +241,8 @@ public class RelationFeatureTableSetSelectorTransformations {
 
     private Action createBackAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, RELATION_FEATURE_TABLE_SET_SELECTOR_BACK_ACTION);
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement((RelationType) ctx.equivalent(source, RELATION_TYPE));
 
@@ -254,14 +259,16 @@ public class RelationFeatureTableSetSelectorTransformations {
 
     private Action createTableRangeAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, RELATION_FEATURE_TABLE_SET_SELECTOR_RANGE_ACTION);
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Range");
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);
         action.setTargetDataElement(relationType);
 
         // Create SelectorRangeActionDefinition inline
-        SelectorRangeActionDefinition actionDef = ctx.createTarget(SelectorRangeActionDefinition.class);
+        String actionDefId = ctx.buildSourceBasedId(source, "SelectorRangeActionDefinition");
+        SelectorRangeActionDefinition actionDef = ctx.createTarget(SelectorRangeActionDefinition.class, actionDefId);
         actionDef.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Range");
         actionDef.setSourceId(IdExtensions.getId(source));
         action.setActionDefinition(actionDef);
@@ -272,7 +279,8 @@ public class RelationFeatureTableSetSelectorTransformations {
 
     private Action createTableFilterAction(RelationFeature source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, RELATION_FEATURE_TABLE_SET_SELECTOR_FILTER_ACTION);
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Table::Filter");
         RelationType relationType = (RelationType) ctx.equivalent(source, RELATION_TYPE);
         action.setOwnerDataElement(relationType);

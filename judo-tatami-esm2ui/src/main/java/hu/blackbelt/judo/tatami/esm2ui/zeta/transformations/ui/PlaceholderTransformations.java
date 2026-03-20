@@ -58,7 +58,7 @@ public class PlaceholderTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Spacer target = ctx.createTarget(Spacer.class);
+            Spacer target = ctx.createTarget(Spacer.class, source, PLACEHOLDER);
 
             // Add to parent container
             addToContainer(source, target, ctx);

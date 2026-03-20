@@ -83,7 +83,7 @@ public class DataTypeOperationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationType target = ctx.createTarget(EnumerationType.class);
+            EnumerationType target = ctx.createTarget(EnumerationType.class, source, BOOLEAN_OPERATION);
             target.setName("BooleanOperation");
 
             // Add to application's dataTypes
@@ -124,7 +124,7 @@ public class DataTypeOperationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationType target = ctx.createTarget(EnumerationType.class);
+            EnumerationType target = ctx.createTarget(EnumerationType.class, source, NUMERIC_OPERATION);
             target.setName("NumericOperation");
 
             // Add to application's dataTypes
@@ -171,7 +171,7 @@ public class DataTypeOperationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationType target = ctx.createTarget(EnumerationType.class);
+            EnumerationType target = ctx.createTarget(EnumerationType.class, source, ENUMERATION_OPERATION);
             target.setName("EnumerationOperation");
 
             // Add to application's dataTypes
@@ -214,7 +214,7 @@ public class DataTypeOperationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationType target = ctx.createTarget(EnumerationType.class);
+            EnumerationType target = ctx.createTarget(EnumerationType.class, source, STRING_OPERATION);
             target.setName("StringOperation");
 
             // Add to application's dataTypes

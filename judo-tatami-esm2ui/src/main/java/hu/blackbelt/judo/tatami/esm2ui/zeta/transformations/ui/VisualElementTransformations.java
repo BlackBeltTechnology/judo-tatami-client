@@ -82,7 +82,7 @@ public class VisualElementTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, VISUAL_ELEMENT_WRAPPER_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -105,7 +105,7 @@ public class VisualElementTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, VISUAL_ELEMENT_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -128,7 +128,7 @@ public class VisualElementTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, VISUAL_ELEMENT_LABEL);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -148,7 +148,7 @@ public class VisualElementTransformations {
     public TransformFunction<VisualElement, hu.blackbelt.judo.meta.ui.VisualElement> abstractVisualElement() {
         return (source, ctx) -> {
             hu.blackbelt.judo.meta.ui.VisualElement target =
-                ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class);
+                ctx.createTarget(hu.blackbelt.judo.meta.ui.VisualElement.class, source, ABSTRACT_VISUAL_ELEMENT);
 
             // Get icon from the lazy VisualElementIcon rule - ETL: s.equivalent("VisualElementIcon")
             // The guard on VisualElementIcon checks hasIcon, so this may return null

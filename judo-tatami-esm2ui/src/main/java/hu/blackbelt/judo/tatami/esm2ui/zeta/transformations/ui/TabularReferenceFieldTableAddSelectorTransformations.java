@@ -91,7 +91,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
                 return null;
             }
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_PAGE_DEFINITION);
 
             String pageName = EsmVisualElementExtensions.fqName(source) + "::TableAddSelectorPage";
             target.setName(pageName);
@@ -223,7 +223,8 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private Action createAddAction(TabularReferenceField source, ReferenceTypedElement member,
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, "TableAddSelectorAddAction");
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Add");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
@@ -243,7 +244,8 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private Action createBackAction(TabularReferenceField source, ReferenceTypedElement member,
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, "TableAddSelectorBackAction");
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
         action.setOwnerDataElement(ownerDataElement);
 
@@ -262,7 +264,8 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private Action createFilterAction(TabularReferenceField source, ReferenceTypedElement member,
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, "TableAddSelectorFilterAction");
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
@@ -282,7 +285,8 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     private Action createRangeAction(TabularReferenceField source, ReferenceTypedElement member,
             RelationType ownerDataElement, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action action = ctx.createTarget(Action.class);
+        String id = ctx.buildSourceBasedId(source, "TableAddSelectorRangeAction");
+        Action action = ctx.createTarget(Action.class, id);
         action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
         action.setOwnerDataElement(ownerDataElement);
         action.setTargetDataElement(ownerDataElement);
@@ -309,7 +313,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Action> tableAddSelectorTableCreateOpenAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_CREATE_OPEN_ACTION);
             // ETL: t.name = s.fqName() + "::Table::Create::Open"
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
 
@@ -342,7 +346,7 @@ public class TabularReferenceFieldTableAddSelectorTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Action> tableAddSelectorTableInlineCreateRowAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_TABLE_ADD_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION);
             // ETL: t.name = s.fqName() + "::Inline::Create::Row"
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
 

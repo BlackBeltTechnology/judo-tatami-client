@@ -92,7 +92,7 @@ public class DataFieldTransformations {
     @Abstract
     public TransformFunction<DataField, VisualElement> abstractDataFieldVisualElement() {
         return (source, ctx) -> {
-            VisualElement target = ctx.createTarget(VisualElement.class);
+            VisualElement target = ctx.createTarget(VisualElement.class, source, ABSTRACT_DATA_FIELD_VISUAL_ELEMENT);
             
             setVisualProperties(target, source);
 
@@ -148,7 +148,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            BinaryTypeInput target = ctx.createTarget(BinaryTypeInput.class);
+            BinaryTypeInput target = ctx.createTarget(BinaryTypeInput.class, source, BINARY_TYPE_INPUT);
 
             // Apply abstract visual properties with icon
             setVisualPropertiesWithIcon(target, source, ctx);
@@ -183,7 +183,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            TrinaryLogicCombo target = ctx.createTarget(TrinaryLogicCombo.class);
+            TrinaryLogicCombo target = ctx.createTarget(TrinaryLogicCombo.class, source, BOOLEAN_TYPE_TRINARY_LOGIC_COMBO);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -216,7 +216,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Checkbox target = ctx.createTarget(Checkbox.class);
+            Checkbox target = ctx.createTarget(Checkbox.class, source, BOOLEAN_TYPE_CHECKBOX);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -246,7 +246,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            DateInput target = ctx.createTarget(DateInput.class);
+            DateInput target = ctx.createTarget(DateInput.class, source, DATE_TYPE_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -293,7 +293,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationRadio target = ctx.createTarget(EnumerationRadio.class);
+            EnumerationRadio target = ctx.createTarget(EnumerationRadio.class, source, ENUMERATION_TYPE_RADIO);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeRadio";
@@ -342,7 +342,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationCombo target = ctx.createTarget(EnumerationCombo.class);
+            EnumerationCombo target = ctx.createTarget(EnumerationCombo.class, source, ENUMERATION_TYPE_COMBO);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/EnumerationTypeCombo";
@@ -391,7 +391,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            NumericInput target = ctx.createTarget(NumericInput.class);
+            NumericInput target = ctx.createTarget(NumericInput.class, source, NUMERIC_TYPE_VISUAL_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -427,7 +427,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            NumericInput target = ctx.createTarget(NumericInput.class);
+            NumericInput target = ctx.createTarget(NumericInput.class, source, MEASURED_TYPE_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -456,7 +456,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            TextInput target = ctx.createTarget(TextInput.class);
+            TextInput target = ctx.createTarget(TextInput.class, source, STRING_TYPE_TEXT_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -500,7 +500,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            TextArea target = ctx.createTarget(TextArea.class);
+            TextArea target = ctx.createTarget(TextArea.class, source, STRING_TYPE_TEXT_AREA);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -533,7 +533,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            DateTimeInput target = ctx.createTarget(DateTimeInput.class);
+            DateTimeInput target = ctx.createTarget(DateTimeInput.class, source, TIMESTAMP_TYPE_DATE_TIME_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -580,7 +580,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            TimeInput target = ctx.createTarget(TimeInput.class);
+            TimeInput target = ctx.createTarget(TimeInput.class, source, TIME_TYPE_TIME_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -627,7 +627,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            PasswordInput target = ctx.createTarget(PasswordInput.class);
+            PasswordInput target = ctx.createTarget(PasswordInput.class, source, PASSWORD_TYPE_INPUT);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -660,7 +660,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Formatted target = ctx.createTarget(Formatted.class);
+            Formatted target = ctx.createTarget(Formatted.class, source, STRING_TYPE_FORMATTED);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);
@@ -691,7 +691,7 @@ public class DataFieldTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            EnumerationToggleButtonbar target = ctx.createTarget(EnumerationToggleButtonbar.class);
+            EnumerationToggleButtonbar target = ctx.createTarget(EnumerationToggleButtonbar.class, source, ENUMERATION_TYPE_TOGGLE_BUTTONBAR);
 
             setVisualPropertiesWithIcon(target, source, ctx);
             addToContainer(source, target, ctx);

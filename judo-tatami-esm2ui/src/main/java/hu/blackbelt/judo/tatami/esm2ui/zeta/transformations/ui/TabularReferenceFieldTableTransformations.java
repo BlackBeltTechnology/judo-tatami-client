@@ -143,7 +143,7 @@ public class TabularReferenceFieldTableTransformations {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
-            Table target = ctx.createTarget(Table.class);
+            Table target = ctx.createTarget(Table.class, source, TABULAR_REFERENCE_FIELD_TABLE);
             target.setSourceId(IdExtensions.getId(source));
 
             // Set visual properties - ETL: t.setVisualProperties(s)
@@ -322,7 +322,7 @@ public class TabularReferenceFieldTableTransformations {
     @Guard(method = "hasIcon")
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceFieldTableIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_FIELD_TABLE_ICON);
             icon.setIconName(source.getIconName());
             icon.setName(source.getName() + "::Icon");
             LOG.debug("TabularReferenceFieldTableIcon: {}", icon.getName());
@@ -338,7 +338,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableFilterButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_FILTER_BUTTON_ICON);
             icon.setIconName("filter");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -353,7 +353,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableRefreshButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_REFRESH_BUTTON_ICON);
             icon.setIconName("refresh");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -368,7 +368,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableExportButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_EXPORT_BUTTON_ICON);
             icon.setIconName("file-export-outline");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -383,7 +383,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableCreateButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_CREATE_BUTTON_ICON);
             icon.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -398,7 +398,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableInlineCreateButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_BUTTON_ICON);
             icon.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -413,7 +413,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableAddSelectorButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_ADD_SELECTOR_BUTTON_ICON);
             icon.setIconName("attachment-plus");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -428,7 +428,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableClearButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_CLEAR_BUTTON_ICON);
             icon.setIconName("link_off");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -443,7 +443,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableBulkRemoveButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_BUTTON_ICON);
             icon.setIconName("link_off");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -458,7 +458,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableBulkDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_BUTTON_ICON);
             icon.setIconName("delete_forever");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -473,7 +473,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableRowViewButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_BUTTON_ICON);
             icon.setIconName("visibility");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -488,7 +488,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableRowRemoveButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_BUTTON_ICON);
             icon.setIconName("link_off");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -503,7 +503,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Icon> tabularReferenceTableRowDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon icon = ctx.createTarget(Icon.class);
+            Icon icon = ctx.createTarget(Icon.class, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_BUTTON_ICON);
             icon.setIconName("delete_forever");
             icon.setName(source.getName() + "::Icon");
             return icon;
@@ -520,7 +520,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableFilterButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_FILTER_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
             button.setLabel("Set Filters");
             button.setButtonStyle("text");
@@ -539,7 +539,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRefreshButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_REFRESH_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
             button.setLabel("Refresh");
             button.setButtonStyle("text");
@@ -558,7 +558,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableExportButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_EXPORT_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
             button.setLabel("Export");
             button.setButtonStyle("text");
@@ -578,7 +578,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableCreateButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_CREATE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Create");
             button.setLabel("Create");
             button.setButtonStyle("text");
@@ -598,7 +598,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableInlineCreateButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::InlineCreate");
             button.setLabel("Create");
             button.setButtonStyle("text");
@@ -617,7 +617,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableAddSelectorButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_ADD_SELECTOR_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Add");
             button.setLabel("Add");
             button.setButtonStyle("text");
@@ -636,7 +636,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableClearButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_CLEAR_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
             button.setLabel("Clear");
             button.setButtonStyle("text");
@@ -655,7 +655,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableBulkRemoveButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
             button.setLabel("Remove");
             button.setButtonStyle("text");
@@ -674,7 +674,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableBulkDeleteButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
             button.setLabel("Delete");
             button.setButtonStyle("text");
@@ -693,7 +693,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRowViewButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::View");
             button.setLabel("View");
             button.setButtonStyle("contained");
@@ -712,7 +712,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRowRemoveButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
             button.setLabel("Remove");
             button.setButtonStyle("contained");
@@ -731,7 +731,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Button> tabularReferenceTableRowDeleteButton() {
         return (source, ctx) -> {
-            Button button = ctx.createTarget(Button.class);
+            Button button = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_BUTTON);
             button.setName(EsmVisualElementExtensions.fqName(source) + "::RowDelete");
             button.setLabel("Delete");
             button.setButtonStyle("contained");
@@ -754,7 +754,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
 
-            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class, source, TABULAR_REFERENCE_TABLE_BUTTON_GROUP);
             buttonGroup.setName(EsmVisualElementExtensions.fqName(source) + "::PageActions");
             buttonGroup.setLabel("Actions");
 
@@ -957,7 +957,7 @@ public class TabularReferenceFieldTableTransformations {
         return (source, ctx) -> {
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
 
-            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup buttonGroup = ctx.createTarget(ButtonGroup.class, source, TABULAR_REFERENCE_TABLE_ROW_BUTTON_GROUP);
             buttonGroup.setName(EsmVisualElementExtensions.fqName(source) + "::RowActions");
             buttonGroup.setLabel("Actions");
 
@@ -1069,7 +1069,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, FilterActionDefinition> tabularReferenceTableFilterActionDefinition() {
         return (source, ctx) -> {
-            FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class);
+            FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class, source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Filter");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1086,7 +1086,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, RefreshActionDefinition> tabularReferenceTableRefreshActionDefinition() {
         return (source, ctx) -> {
-            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
+            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class, source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1103,7 +1103,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, ExportActionDefinition> tabularReferenceTableExportActionDefinition() {
         return (source, ctx) -> {
-            ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class);
+            ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class, source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Export");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1120,7 +1120,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenCreateFormActionDefinition> tabularReferenceTableOpenCreateFormActionDefinition() {
         return (source, ctx) -> {
-            OpenCreateFormActionDefinition target = ctx.createTarget(OpenCreateFormActionDefinition.class);
+            OpenCreateFormActionDefinition target = ctx.createTarget(OpenCreateFormActionDefinition.class, source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Create::Open");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1149,7 +1149,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, InlineCreateRowActionDefinition> tabularReferenceTableInlineCreateRowActionDefinition() {
         return (source, ctx) -> {
-            InlineCreateRowActionDefinition target = ctx.createTarget(InlineCreateRowActionDefinition.class);
+            InlineCreateRowActionDefinition target = ctx.createTarget(InlineCreateRowActionDefinition.class, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1176,7 +1176,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenAddSelectorActionDefinition> tabularReferenceTableOpenAddSelectorActionDefinition() {
         return (source, ctx) -> {
-            OpenAddSelectorActionDefinition target = ctx.createTarget(OpenAddSelectorActionDefinition.class);
+            OpenAddSelectorActionDefinition target = ctx.createTarget(OpenAddSelectorActionDefinition.class, source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Add::Open::Selector");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1199,7 +1199,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, ClearActionDefinition> tabularReferenceTableClearActionDefinition() {
         return (source, ctx) -> {
-            ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
+            ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class, source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Clear");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1216,7 +1216,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, BulkRemoveActionDefinition> tabularReferenceTableBulkRemoveActionDefinition() {
         return (source, ctx) -> {
-            BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
+            BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkRemove");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1243,7 +1243,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, BulkDeleteActionDefinition> tabularReferenceTableBulkDeleteActionDefinition() {
         return (source, ctx) -> {
-            BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
+            BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::BulkDelete");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1270,7 +1270,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceTableRowViewActionDefinition() {
         return (source, ctx) -> {
-            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
+            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::View");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1296,7 +1296,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, RemoveActionDefinition> tabularReferenceTableRowRemoveActionDefinition() {
         return (source, ctx) -> {
-            RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
+            RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Remove");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1322,7 +1322,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, RowDeleteActionDefinition> tabularReferenceTableRowDeleteActionDefinition() {
         return (source, ctx) -> {
-            RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
+            RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1348,7 +1348,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteAddActionDefinition> tabularReferenceTableAutocompleteAddActionDefinition() {
         return (source, ctx) -> {
-            AutocompleteAddActionDefinition target = ctx.createTarget(AutocompleteAddActionDefinition.class);
+            AutocompleteAddActionDefinition target = ctx.createTarget(AutocompleteAddActionDefinition.class, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::AutocompleteAdd");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1374,7 +1374,7 @@ public class TabularReferenceFieldTableTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, AutocompleteRangeActionDefinition> tabularReferenceTableAutocompleteRangeActionDefinition() {
         return (source, ctx) -> {
-            AutocompleteRangeActionDefinition target = ctx.createTarget(AutocompleteRangeActionDefinition.class);
+            AutocompleteRangeActionDefinition target = ctx.createTarget(AutocompleteRangeActionDefinition.class, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION_DEFINITION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Autocomplete");
             target.setSourceId(IdExtensions.getId(source));
             target.setIsContainedRelationAction(true);
@@ -1403,7 +1403,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableFilterAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_FILTER_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableFilterAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_FILTER_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableFilterAction: {}", action.getName());
@@ -1420,7 +1420,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRefreshAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRefreshAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_REFRESH_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableRefreshAction: {}", action.getName());
@@ -1437,7 +1437,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableExportAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableExportAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_EXPORT_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableExportAction: {}", action.getName());
@@ -1454,7 +1454,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableCreateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_CREATE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableCreateAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_CREATE_FORM_ACTION_DEFINITION));
 
@@ -1480,7 +1480,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableInlineCreateRowAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableInlineCreateRowAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION));
 
@@ -1506,7 +1506,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAddSelectorOpenPageAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableAddSelectorOpenPageAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_OPEN_ADD_SELECTOR_ACTION_DEFINITION));
 
@@ -1528,7 +1528,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableClearAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableClearAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_CLEAR_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableClearAction: {}", action.getName());
@@ -1545,7 +1545,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableBulkRemoveAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableBulkRemoveAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_REMOVE_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableBulkRemoveAction: {}", action.getName());
@@ -1562,7 +1562,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableBulkDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableBulkDeleteAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_BULK_DELETE_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableBulkDeleteAction: {}", action.getName());
@@ -1579,7 +1579,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowViewAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowViewAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_VIEW_ACTION_DEFINITION));
 
@@ -1605,7 +1605,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowRemoveAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowRemoveAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_REMOVE_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableRowRemoveAction: {}", action.getName());
@@ -1622,7 +1622,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableRowDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableRowDeleteAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_ROW_DELETE_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableRowDeleteAction: {}", action.getName());
@@ -1639,7 +1639,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAutocompleteRangeAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableAutocompleteRangeAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_RANGE_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableAutocompleteRangeAction: {}", action.getName());
@@ -1656,7 +1656,7 @@ public class TabularReferenceFieldTableTransformations {
 
     public TransformFunction<TabularReferenceField, Action> tabularReferenceTableAutocompleteAddAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceTableAutocompleteAddAction");
             action.setActionDefinition(ctx.equivalent(source, TABULAR_REFERENCE_TABLE_AUTOCOMPLETE_ADD_ACTION_DEFINITION));
             LOG.debug("TabularReferenceTableAutocompleteAddAction: {}", action.getName());

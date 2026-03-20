@@ -72,7 +72,7 @@ public class ContainerTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, CONTAINER_VISUAL_ELEMENT_ICON);
             
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -93,7 +93,7 @@ public class ContainerTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            Frame target = ctx.createTarget(Frame.class);
+            Frame target = ctx.createTarget(Frame.class, source, CONTAINER_FRAME);
             return target;
         };
     }
@@ -107,7 +107,7 @@ public class ContainerTransformations {
     @Abstract
     public TransformFunction<Container, Flex> abstractContainerVisualElement() {
         return (source, ctx) -> {
-            Flex target = ctx.createTarget(Flex.class);
+            Flex target = ctx.createTarget(Flex.class, source, ABSTRACT_CONTAINER_VISUAL_ELEMENT);
             
             // Set properties based on container type
             if (source instanceof Component) {

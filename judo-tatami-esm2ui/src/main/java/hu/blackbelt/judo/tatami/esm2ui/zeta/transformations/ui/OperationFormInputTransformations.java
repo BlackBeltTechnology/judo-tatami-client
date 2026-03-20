@@ -90,7 +90,7 @@ public class OperationFormInputTransformations {
             // OperationParameterType is created lazily when needed
             OperationParameterType inputParam = uiOp != null ? uiOp.getInput() : null;
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, OPERATION_UNMAPPED_INPUT_PAGE_DEFINITION);
 
             // Set dataElement to uiOp.input (matches ETL: t.dataElement = uiOp.input;)
             target.setDataElement(inputParam);
@@ -203,7 +203,7 @@ public class OperationFormInputTransformations {
                 return null;
             }
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_UNMAPPED_INPUT_BACK_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
@@ -233,7 +233,7 @@ public class OperationFormInputTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_UNMAPPED_GET_TEMPLATE_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationUnmappedGetTemplateAction");
 
@@ -271,7 +271,7 @@ public class OperationFormInputTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_UNMAPPED_CALL_OPERATION_ACTION);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationUnmappedCallOperationAction";
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationUnmappedCallOperationAction");
@@ -445,8 +445,8 @@ public class OperationFormInputTransformations {
      */
     private PageContainer createPageContainer(OperationForm source, ActorType actorType, String suffix,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.createTarget(PageContainer.class);
-        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + suffix + "PageContainer";
+        String id = ctx.buildSourceBasedId(source, suffix + "PageContainer");
+        PageContainer container = ctx.createTarget(PageContainer.class, id);
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
 
         // Add to Application's containers to avoid dangling reference

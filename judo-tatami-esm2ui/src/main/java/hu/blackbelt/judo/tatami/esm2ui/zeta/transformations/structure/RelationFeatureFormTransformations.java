@@ -143,7 +143,7 @@ public class RelationFeatureFormTransformations {
             }
 
             // Now create the target since we have a valid container
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, RELATION_FEATURE_FORM);
 
             String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/RelationFeatureForm";
 
@@ -226,7 +226,7 @@ public class RelationFeatureFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_FORM_BACK_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Back");
 
             // ETL: t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
@@ -254,7 +254,7 @@ public class RelationFeatureFormTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_FORM_CREATE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::Create");
 
             // ETL: t.ownerDataElement = s.mapRelationType(s.eContainer.equivalent("ClassType"))
@@ -286,7 +286,7 @@ public class RelationFeatureFormTransformations {
     @Greedy
     public TransformFunction<RelationFeature, Action> relationFeatureFormGetTemplateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, RELATION_FEATURE_FORM_GET_TEMPLATE_ACTION);
             action.setName(EsmRelationFeatureExtensions.fqName(source) + "::GetTemplate");
 
             // ETL: t.actionDefinition = s.target.form.equivalent("TransferObjectFormGetTemplateActionDefinition")

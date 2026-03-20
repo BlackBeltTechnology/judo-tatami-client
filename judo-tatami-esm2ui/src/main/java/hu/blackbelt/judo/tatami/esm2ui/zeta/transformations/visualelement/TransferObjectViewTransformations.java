@@ -77,7 +77,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            PageContainer target = ctx.createTarget(PageContainer.class);
+            PageContainer target = ctx.createTarget(PageContainer.class, source, TRANSFER_OBJECT_VIEW_PAGE_CONTAINER);
 
             target.setName(fqName(source));
             target.setLabel(source.getLabel());
@@ -192,7 +192,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Flex> transferObjectViewVisualElement() {
         return (source, ctx) -> {
-            Flex target = ctx.createTarget(Flex.class);
+            Flex target = ctx.createTarget(Flex.class, source, TRANSFER_OBJECT_VIEW_VISUAL_ELEMENT);
 
             Integer applicationColumns = ctx.getAttribute("applicationColumns");
             if (applicationColumns == null) applicationColumns = 12;
@@ -273,7 +273,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
+            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class, source, TRANSFER_OBJECT_VIEW_BACK_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Back");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -296,7 +296,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
+            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class, source, TRANSFER_OBJECT_VIEW_REFRESH_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Refresh");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -317,7 +317,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, UpdateActionDefinition> transferObjectViewUpdateActionDefinition() {
         return (source, ctx) -> {
-            UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class);
+            UpdateActionDefinition target = ctx.createTarget(UpdateActionDefinition.class, source, TRANSFER_OBJECT_VIEW_UPDATE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Update");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -345,7 +345,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            CancelActionDefinition target = ctx.createTarget(CancelActionDefinition.class);
+            CancelActionDefinition target = ctx.createTarget(CancelActionDefinition.class, source, TRANSFER_OBJECT_VIEW_CANCEL_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Cancel");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -368,7 +368,7 @@ public class TransferObjectViewTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
             
-            DeleteActionDefinition target = ctx.createTarget(DeleteActionDefinition.class);
+            DeleteActionDefinition target = ctx.createTarget(DeleteActionDefinition.class, source, TRANSFER_OBJECT_VIEW_DELETE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Delete");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -389,7 +389,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewBackButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_VIEW_BACK_BUTTON_ICON);
             target.setIconName("arrow-left");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewBackButtonIcon: {}", target.getName());
@@ -408,7 +408,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewBackButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_VIEW_BACK_BUTTON);
             target.setName(fqName(source) + "::Back");
             target.setLabel("Back");
             // ETL: t.buttonStyle = "text"
@@ -439,7 +439,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewRefreshButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_VIEW_REFRESH_BUTTON_ICON);
             target.setIconName("refresh");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewRefreshButtonIcon: {}", target.getName());
@@ -458,7 +458,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewRefreshButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_VIEW_REFRESH_BUTTON);
             target.setName(fqName(source) + "::Refresh");
             target.setLabel("Refresh");
             // ETL: t.buttonStyle = "contained"
@@ -489,7 +489,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_VIEW_DELETE_BUTTON_ICON);
             target.setIconName("delete_forever");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewDeleteButtonIcon: {}", target.getName());
@@ -508,7 +508,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewDeleteButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_VIEW_DELETE_BUTTON);
             target.setName(fqName(source) + "::Delete");
             target.setLabel("Delete");
             // ETL: t.buttonStyle = "contained"
@@ -539,7 +539,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewCancelButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_VIEW_CANCEL_BUTTON_ICON);
             target.setIconName("cancel");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewCancelButtonIcon: {}", target.getName());
@@ -558,7 +558,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewCancelButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_VIEW_CANCEL_BUTTON);
             target.setName(fqName(source) + "::Cancel");
             target.setLabel("Cancel");
             // ETL: t.buttonStyle = "text"
@@ -589,7 +589,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Icon> transferObjectViewUpdateButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_VIEW_UPDATE_BUTTON_ICON);
             target.setIconName("content-save");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectViewUpdateButtonIcon: {}", target.getName());
@@ -608,7 +608,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, Button> transferObjectViewUpdateButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_VIEW_UPDATE_BUTTON);
             target.setName(fqName(source) + "::Update");
             target.setLabel("Save");
             // ETL: t.buttonStyle = "contained"
@@ -639,7 +639,7 @@ public class TransferObjectViewTransformations {
     @Greedy
     public TransformFunction<TransferObjectView, ButtonGroup> transferObjectViewButtonGroup() {
         return (source, ctx) -> {
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, TRANSFER_OBJECT_VIEW_BUTTON_GROUP);
 
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");

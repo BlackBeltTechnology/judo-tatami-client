@@ -121,7 +121,7 @@ public class RelationFeatureTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
 
             // Create target with proper ID (using this rule's name)
-            RelationType target = ctx.createTarget(RelationType.class);
+            RelationType target = ctx.createTarget(RelationType.class, source, RELATION_TYPE);
 
             // Set abstract properties
             setAbstractRelationTypeProperties(target, source, ctx);
@@ -173,7 +173,7 @@ public class RelationFeatureTransformations {
     public TransformFunction<RelationFeature, RelationType> cloneRelationType() {
         return (source, ctx) -> {
             // Create target with proper ID (using this rule's name)
-            RelationType target = ctx.createTarget(RelationType.class);
+            RelationType target = ctx.createTarget(RelationType.class, source, CLONE_RELATION_TYPE);
 
             // Set abstract properties
             setAbstractRelationTypeProperties(target, source, ctx);

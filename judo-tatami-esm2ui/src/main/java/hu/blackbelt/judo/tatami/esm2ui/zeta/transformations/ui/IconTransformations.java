@@ -59,7 +59,7 @@ public class IconTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            IconImage target = ctx.createTarget(IconImage.class);
+            IconImage target = ctx.createTarget(IconImage.class, source, ICON);
 
             // Add to parent container
             addToContainer(source, target, ctx);
@@ -107,7 +107,7 @@ public class IconTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, ICON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");

@@ -87,7 +87,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
                 return null;
             }
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION);
 
             String pageName = EsmVisualElementExtensions.fqName(source) + "::LinkSetSelectorPage";
             target.setName(pageName);
@@ -141,7 +141,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorSetAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_SET_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Set");
 
             var relationFeature = source.getRelationFeature();
@@ -177,7 +177,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorBackAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BACK_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
             var relationFeature = source.getRelationFeature();
@@ -211,7 +211,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorTableFilterAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_FILTER_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
 
             var relationFeature = source.getRelationFeature();
@@ -245,7 +245,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorTableRangeAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_RANGE_ACTION);
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
 
             var relationFeature = source.getRelationFeature();
@@ -280,7 +280,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorTableCreateOpenAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_CREATE_OPEN_ACTION);
             // ETL: t.name = s.fqName() + "::Table::Create::Open"
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Create::Open");
 
@@ -317,7 +317,7 @@ public class TabularReferenceFieldLinkSetSelectorTransformations {
     @Guard(method = "linkSetSelectorGuard")
     public TransformFunction<TabularReferenceField, Action> linkSetSelectorTableInlineCreateRowAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_TABLE_INLINE_CREATE_ROW_ACTION);
             // ETL: t.name = s.fqName() + "::Inline::Create::Row"
             action.setName(EsmVisualElementExtensions.fqName(source) + "::Inline::Create::Row");
 

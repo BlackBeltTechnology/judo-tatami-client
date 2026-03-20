@@ -62,7 +62,7 @@ public class ButtonGroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, BUTTON_GROUP);
 
             // Determine where to add the button group
             if (source.getActionContainer() != null) {

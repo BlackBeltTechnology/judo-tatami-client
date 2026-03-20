@@ -106,7 +106,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
 
-            PageContainer target = ctx.createTarget(PageContainer.class);
+            PageContainer target = ctx.createTarget(PageContainer.class, source, TRANSFER_OBJECT_TABLE_PAGE_CONTAINER);
 
             target.setName(fqName(source));
             target.setLabel(source.getLabel());
@@ -189,7 +189,7 @@ public class TransferObjectTableTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Frame target = ctx.createTarget(Frame.class);
+            Frame target = ctx.createTarget(Frame.class, source, TRANSFER_OBJECT_TABLE_FRAME);
 
 
             LOG.debug("TransferObjectTableFrame created for: {}", source.getName());
@@ -218,7 +218,7 @@ public class TransferObjectTableTransformations {
                 applicationColumns = 12;
             }
 
-            hu.blackbelt.judo.meta.ui.Flex target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Flex.class);
+            hu.blackbelt.judo.meta.ui.Flex target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Flex.class, source, TRANSFER_OBJECT_TABLE_VISUAL_ELEMENT);
 
             target.setName(source.getName());
             target.setDirection(hu.blackbelt.judo.meta.ui.Axis.VERTICAL);
@@ -269,7 +269,7 @@ public class TransferObjectTableTransformations {
                 applicationColumns = 12;
             }
 
-            hu.blackbelt.judo.meta.ui.Table target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Table.class);
+            hu.blackbelt.judo.meta.ui.Table target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Table.class, source, TRANSFER_OBJECT_TABLE_TABLE);
 
             // From TabularTable (abstract parent):
             target.setCol(applicationColumns.doubleValue());
@@ -404,7 +404,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
 
-            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class);
+            BackActionDefinition target = ctx.createTarget(BackActionDefinition.class, source, TRANSFER_OBJECT_TABLE_BACK_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Back");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -428,7 +428,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
             
-            FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class);
+            FilterActionDefinition target = ctx.createTarget(FilterActionDefinition.class, source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Table::Filter");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -452,7 +452,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
             
-            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class);
+            RefreshActionDefinition target = ctx.createTarget(RefreshActionDefinition.class, source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Table::Refresh");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -476,7 +476,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
 
-            hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class);
+            hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition.class, source, TRANSFER_OBJECT_TABLE_CREATE_OPEN_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Create::Open");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -510,7 +510,7 @@ public class TransferObjectTableTransformations {
             
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class);
+            OpenPageActionDefinition target = ctx.createTarget(OpenPageActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ROW_VIEW_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::View");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -536,7 +536,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class);
+            RowDeleteActionDefinition target = ctx.createTarget(RowDeleteActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ROW_DELETE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Delete");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -562,7 +562,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class);
+            RemoveActionDefinition target = ctx.createTarget(RemoveActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Remove");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -588,7 +588,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class);
+            BulkDeleteActionDefinition target = ctx.createTarget(BulkDeleteActionDefinition.class, source, TRANSFER_OBJECT_TABLE_BULK_DELETE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::BulkDelete");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -615,7 +615,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class);
+            BulkRemoveActionDefinition target = ctx.createTarget(BulkRemoveActionDefinition.class, source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::BulkRemove");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -641,7 +641,7 @@ public class TransferObjectTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             TransferObjectType owner = getOwner(source);
 
-            ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class);
+            ExportActionDefinition target = ctx.createTarget(ExportActionDefinition.class, source, TRANSFER_OBJECT_TABLE_EXPORT_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Export");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -666,7 +666,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            SetActionDefinition target = ctx.createTarget(SetActionDefinition.class);
+            SetActionDefinition target = ctx.createTarget(SetActionDefinition.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Set");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -692,7 +692,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            AddActionDefinition target = ctx.createTarget(AddActionDefinition.class);
+            AddActionDefinition target = ctx.createTarget(AddActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Add");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -714,7 +714,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, ClearActionDefinition> transferObjectTableClearActionDefinition() {
         return (source, ctx) -> {
-            ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class);
+            ClearActionDefinition target = ctx.createTarget(ClearActionDefinition.class, source, TRANSFER_OBJECT_TABLE_CLEAR_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Clear");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -739,7 +739,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class);
+            hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.InlineCreateRowActionDefinition.class, source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_ROW_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Inline::Create::Row");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -769,7 +769,7 @@ public class TransferObjectTableTransformations {
                 owner != null ? owner.getName() : "null", actorType != null ? actorType.getName() : "null");
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class);
+            hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition target = ctx.createTarget(hu.blackbelt.judo.meta.ui.OpenAddSelectorActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Add::Open::Selector");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -799,7 +799,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            OpenSetSelectorActionDefinition target = ctx.createTarget(OpenSetSelectorActionDefinition.class);
+            OpenSetSelectorActionDefinition target = ctx.createTarget(OpenSetSelectorActionDefinition.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Set::Open::Selector");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -828,7 +828,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            AddActionDefinition target = ctx.createTarget(AddActionDefinition.class);
+            AddActionDefinition target = ctx.createTarget(AddActionDefinition.class, source, TRANSFER_OBJECT_TABLE_ADD_ACTION_DEFINITION);
 
             target.setName(fqName(source) + "::Add");
             target.setSourceId(EsmVisualElementExtensions.getID(source));
@@ -849,7 +849,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableBackButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_BACK_BUTTON_ICON);
             target.setIconName("arrow-left");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableBackButtonIcon: {}", target.getName());
@@ -865,7 +865,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableSetSelectorSetButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON_ICON);
             target.setIconName("attachment-plus");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableSetSelectorSetButtonIcon: {}", target.getName());
@@ -881,7 +881,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddSelectorAddButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON_ICON);
             target.setIconName("attachment-plus");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableAddSelectorAddButtonIcon: {}", target.getName());
@@ -897,7 +897,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableTableFilterButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON_ICON);
             target.setIconName("filter");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableTableFilterButtonIcon: {}", target.getName());
@@ -913,7 +913,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableTableRefreshButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON_ICON);
             target.setIconName("refresh");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableTableRefreshButtonIcon: {}", target.getName());
@@ -929,7 +929,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableExportButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_EXPORT_BUTTON_ICON);
             target.setIconName("file-export-outline");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableExportButtonIcon: {}", target.getName());
@@ -945,7 +945,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableCreateButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_CREATE_BUTTON_ICON);
             // ETL: t.iconName = s.getCreateButtonIconName()
             target.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
             target.setName(source.getName() + "::Icon");
@@ -962,7 +962,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableInlineCreateButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON_ICON);
             // ETL: t.iconName = s.getCreateButtonIconName()
             target.setIconName(EsmVisualElementExtensions.getCreateButtonIconName(source));
             target.setName(source.getName() + "::Icon");
@@ -979,7 +979,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddSelectorButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON_ICON);
             target.setIconName("attachment-plus");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableAddSelectorButtonIcon: {}", target.getName());
@@ -995,7 +995,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableSetSelectorButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON_ICON);
             target.setIconName("attachment-plus");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableSetSelectorButtonIcon: {}", target.getName());
@@ -1011,7 +1011,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableAddButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ADD_BUTTON_ICON);
             target.setIconName("attachment-plus");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableAddButtonIcon: {}", target.getName());
@@ -1027,7 +1027,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableClearButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_CLEAR_BUTTON_ICON);
             target.setIconName("link_off");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableClearButtonIcon: {}", target.getName());
@@ -1043,7 +1043,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableBulkRemoveButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON_ICON);
             target.setIconName("link_off");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableBulkRemoveButtonIcon: {}", target.getName());
@@ -1059,7 +1059,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableBulkDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON_ICON);
             target.setIconName("delete_forever");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableBulkDeleteButtonIcon: {}", target.getName());
@@ -1075,7 +1075,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowViewButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON_ICON);
             target.setIconName("visibility");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableRowViewButtonIcon: {}", target.getName());
@@ -1091,7 +1091,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowDeleteButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON_ICON);
             target.setIconName("delete_forever");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableRowDeleteButtonIcon: {}", target.getName());
@@ -1107,7 +1107,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Icon> transferObjectTableRowRemoveButtonIcon() {
         return (source, ctx) -> {
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON_ICON);
             target.setIconName("link_off");
             target.setName(source.getName() + "::Icon");
             LOG.debug("TransferObjectTableRowRemoveButtonIcon: {}", target.getName());
@@ -1125,7 +1125,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableBackButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_BACK_BUTTON);
 
             target.setName(fqName(source) + "::Back");
             target.setLabel("Back");
@@ -1154,7 +1154,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableSetSelectorSetButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_SET_BUTTON);
 
             target.setName(fqName(source) + "::Set");
             target.setLabel("Set");
@@ -1182,7 +1182,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableAddSelectorAddButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_ADD_BUTTON);
 
             target.setName(fqName(source) + "::Add");
             target.setLabel("Add");
@@ -1210,7 +1210,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableTableFilterButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_TABLE_FILTER_BUTTON);
 
             target.setName(fqName(source) + "::Table::Filter");
             target.setLabel("Set Filters");
@@ -1238,7 +1238,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableTableRefreshButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_TABLE_REFRESH_BUTTON);
 
             target.setName(fqName(source) + "::Table::Refresh");
             target.setLabel("Refresh");
@@ -1266,7 +1266,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableExportButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_EXPORT_BUTTON);
 
             target.setName(fqName(source) + "::Export");
             target.setLabel("Export");
@@ -1294,7 +1294,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableCreateButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_CREATE_BUTTON);
 
             target.setName(fqName(source) + "::Create");
             target.setLabel("Create");
@@ -1322,7 +1322,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableInlineCreateButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_INLINE_CREATE_BUTTON);
 
             target.setName(fqName(source) + "::InlineCreate");
             target.setLabel("Create");
@@ -1350,7 +1350,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableAddSelectorButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ADD_SELECTOR_BUTTON);
 
             target.setName(fqName(source) + "::Add");
             target.setLabel("Add");
@@ -1378,7 +1378,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableSetSelectorButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_SET_SELECTOR_BUTTON);
 
             target.setName(fqName(source) + "::Set");
             target.setLabel("Set");
@@ -1406,7 +1406,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableAddButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ADD_BUTTON);
 
             target.setName(fqName(source) + "::Add");
             target.setLabel("Add");
@@ -1434,7 +1434,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableClearButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_CLEAR_BUTTON);
 
             target.setName(fqName(source) + "::Clear");
             target.setLabel("Clear");
@@ -1462,7 +1462,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableBulkRemoveButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_BULK_REMOVE_BUTTON);
 
             target.setName(fqName(source) + "::BulkRemove");
             target.setLabel("Remove");
@@ -1490,7 +1490,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableBulkDeleteButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_BULK_DELETE_BUTTON);
 
             target.setName(fqName(source) + "::BulkDelete");
             target.setLabel("Delete");
@@ -1518,7 +1518,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableRowViewButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ROW_VIEW_BUTTON);
 
             target.setName(fqName(source) + "::View");
             target.setLabel("View");
@@ -1546,7 +1546,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableRowDeleteButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ROW_DELETE_BUTTON);
 
             target.setName(fqName(source) + "::Delete");
             target.setLabel("Delete");
@@ -1574,7 +1574,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, Button> transferObjectTableRowRemoveButton() {
         return (source, ctx) -> {
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TRANSFER_OBJECT_TABLE_ROW_REMOVE_BUTTON);
 
             target.setName(fqName(source) + "::Remove");
             target.setLabel("Remove");
@@ -1604,7 +1604,7 @@ public class TransferObjectTableTransformations {
     @Greedy
     public TransformFunction<TransferObjectTable, ButtonGroup> transferObjectTableButtonGroup() {
         return (source, ctx) -> {
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, TRANSFER_OBJECT_TABLE_BUTTON_GROUP);
 
             target.setName(fqName(source) + "::PageActions");
             target.setLabel("Actions");
@@ -1644,7 +1644,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, TRANSFER_OBJECT_TABLE_ROW_BUTTON_GROUP);
 
             target.setName(fqName(source) + "::RowActions");
             target.setLabel("Actions");
@@ -1739,7 +1739,7 @@ public class TransferObjectTableTransformations {
             TransferObjectType owner = getOwner(source);
             ClassType classType = ctx.equivalent(owner, CLASS_TYPE);
 
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, TRANSFER_OBJECT_TABLE_TABLE_BUTTON_GROUP);
 
             target.setName(fqName(source) + "::TableActions");
             target.setLabel("Actions");

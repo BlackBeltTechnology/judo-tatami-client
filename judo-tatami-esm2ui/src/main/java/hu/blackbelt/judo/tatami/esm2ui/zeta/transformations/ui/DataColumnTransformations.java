@@ -54,7 +54,7 @@ public class DataColumnTransformations {
     @Greedy
     public TransformFunction<DataColumn, Column> dataColumn() {
         return (source, ctx) -> {
-            Column target = ctx.createTarget(Column.class);
+            Column target = ctx.createTarget(Column.class, source, DATA_COLUMN);
 
             target.setName(source.getName());
             target.setCol(2.0);

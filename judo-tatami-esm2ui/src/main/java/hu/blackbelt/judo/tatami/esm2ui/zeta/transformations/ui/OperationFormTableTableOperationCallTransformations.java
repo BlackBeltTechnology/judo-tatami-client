@@ -73,7 +73,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_TABLE_TABLE_CALL_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableTableCallAction");
 
@@ -116,7 +116,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class);
+            OpenOperationInputSelectorActionDefinition target = ctx.createTarget(OpenOperationInputSelectorActionDefinition.class, source, OPERATION_FORM_TABLE_NON_BULK_MAPPED_INPUT_CALL_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableNonBulkCallButton::Open::Selector");
             // Note: ETL does NOT extend AbstractVisualElementActionDefinition, so no sourceId
@@ -153,7 +153,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class);
+            OpenOperationInputFormActionDefinition target = ctx.createTarget(OpenOperationInputFormActionDefinition.class, source, OPERATION_FORM_TABLE_NON_BULK_OPEN_PAGE_UNMAPPED_INPUT_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Open::Operation::Form");
             // Note: ETL does NOT extend AbstractVisualElementActionDefinition, so no sourceId
@@ -184,7 +184,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class);
+            ParameterlessCallOperationActionDefinition target = ctx.createTarget(ParameterlessCallOperationActionDefinition.class, source, OPERATION_FORM_TABLE_NON_BULK_CALL_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::TableOperation");
             // ETL: OperationFormTableNonBulkCallActionDefinition does NOT extend AbstractVisualElementActionDefinition
@@ -223,7 +223,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -246,7 +246,7 @@ public class OperationFormTableTableOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_TABLE_NON_BULK_CALL_OPERATION_BUTTON);
 
             // ETL: t.setVisualProperties(s)
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(

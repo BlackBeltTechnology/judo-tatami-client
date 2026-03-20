@@ -65,7 +65,7 @@ public class NavigationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            NavigationController target = ctx.createTarget(NavigationController.class);
+            NavigationController target = ctx.createTarget(NavigationController.class, source, NAVIGATION_CONTROLLER);
 
             LOG.debug("NavigationController: {}", source.getName());
             target.setName(fqName(source) + "::NavigationController");

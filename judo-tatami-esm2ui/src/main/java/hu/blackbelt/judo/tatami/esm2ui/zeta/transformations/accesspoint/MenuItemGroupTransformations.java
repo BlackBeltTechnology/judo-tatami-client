@@ -62,7 +62,7 @@ public class MenuItemGroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            NavigationItem target = ctx.createTarget(NavigationItem.class);
+            NavigationItem target = ctx.createTarget(NavigationItem.class, source, MENU_ITEM_GROUP);
 
 
             LOG.debug("Create Navigation Group: {}", source.getName());
@@ -104,7 +104,7 @@ public class MenuItemGroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, MENU_ITEM_GROUP_ICON);
 
             target.setIconName(source.getIconName());
             // ETL: s.eContainer.fqName().anchor("MenuItemGroupIcon", s.name)

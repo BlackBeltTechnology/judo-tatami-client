@@ -69,7 +69,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -92,7 +92,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_TABLE_BULK_CALL_OPERATION_BUTTON);
 
             // Set visual properties - ETL: t.setVisualProperties(s)
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setVisualProperties(
@@ -141,7 +141,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            BulkCallOperationActionDefinition target = ctx.createTarget(BulkCallOperationActionDefinition.class);
+            BulkCallOperationActionDefinition target = ctx.createTarget(BulkCallOperationActionDefinition.class, source, OPERATION_FORM_TABLE_BULK_CALL_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Bulk");
             // Note: ETL does NOT set sourceId on BulkCallActionDefinition
@@ -179,7 +179,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, OPERATION_FORM_TABLE_BULK_CALL_BUTTON_ICON);
 
             target.setIconName(source.getIconName());
             target.setName(source.getName() + "::Icon");
@@ -202,7 +202,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, OPERATION_FORM_TABLE_BULK_CALL_BUTTON);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableBulkCallButton");
             if (source.getLabel() != null) {
@@ -255,7 +255,7 @@ public class OperationFormTableBulkOperationCallTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_TABLE_BULK_CALL_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormTableBulkCallAction");
 

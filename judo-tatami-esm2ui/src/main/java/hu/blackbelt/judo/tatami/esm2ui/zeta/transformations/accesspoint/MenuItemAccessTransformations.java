@@ -129,7 +129,8 @@ public class MenuItemAccessTransformations {
 
     private NavigationItem createBaseNavigationItem(MenuItemAccess source,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, ActorType actorType) {
-        NavigationItem target = ctx.createTarget(NavigationItem.class);
+        String id = ctx.buildSourceBasedId(source, ACCESS_MENU_NAVIGATION_ITEM_TABLE);
+        NavigationItem target = ctx.createTarget(NavigationItem.class, id);
 
         LOG.debug("Create Access Navigation: {}", EsmAccessExtensions.fqName(source.getAccess()));
         target.setName(EsmAccessExtensions.fqName(source.getAccess()) + "::NavigationItem");

@@ -182,7 +182,7 @@ public class OperationFormOutputTransformations {
             }
 
             // ETL equivalent: t.dataElement = uiOp.output; (no null checks for target/eResource)
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, OPERATION_OUTPUT_PAGE_DEFINITION);
 
             // Set dataElement to the output OperationParameterType (matches ETL: t.dataElement = uiOp.output;)
             target.setDataElement(outputParam);
@@ -424,7 +424,7 @@ public class OperationFormOutputTransformations {
     @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputBackAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_OUTPUT_BACK_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
@@ -465,7 +465,7 @@ public class OperationFormOutputTransformations {
     @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputRefreshAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_OUTPUT_REFRESH_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Refresh");
 
@@ -502,7 +502,7 @@ public class OperationFormOutputTransformations {
     @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputUpdateAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_OUTPUT_UPDATE_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Update");
 
@@ -539,7 +539,7 @@ public class OperationFormOutputTransformations {
     @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputCancelAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_OUTPUT_CANCEL_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Cancel");
 
@@ -571,7 +571,7 @@ public class OperationFormOutputTransformations {
     @Greedy
     public TransformFunction<OperationForm, Action> operationFormOutputDeleteAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, OPERATION_FORM_OUTPUT_DELETE_ACTION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Delete");
 
@@ -758,8 +758,8 @@ public class OperationFormOutputTransformations {
      */
     private PageContainer createPageContainer(OperationForm source, ActorType actorType, String suffix,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.createTarget(PageContainer.class);
-        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + suffix + "PageContainer";
+        String id = ctx.buildSourceBasedId(source, suffix + "PageContainer");
+        PageContainer container = ctx.createTarget(PageContainer.class, id);
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
         // Set type to VIEW to ensure isTable() returns false
         container.setType(hu.blackbelt.judo.meta.ui.PageContainerType.VIEW);

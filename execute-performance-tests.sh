@@ -12,6 +12,7 @@
 #   --models-dir PATH     Additional directory to discover models
 #   --no-warmup           Disable warmup phase
 #   --comparison-mode M   ModelComparator mode: STRICT (default), STRUCTURAL, LENIENT
+#   --xmi-ids             Enable exact XMI ID comparison between ETL and ZETA output
 #   --metrics             Enable ZETA transformation metrics report (OFF by default)
 #   --profiler            Enable JVM profiling and hotspot analysis (OFF by default)
 #   -h, --help            Show this help
@@ -26,6 +27,7 @@ ITERATIONS=3
 WARMUP=true
 COMPARISON_MODE=STRICT
 MODELS_DIR=""
+XMI_IDS=false
 METRICS_ENABLED=false
 PROFILER_ENABLED=false
 
@@ -54,6 +56,10 @@ while [[ $# -gt 0 ]]; do
         --comparison-mode)
             COMPARISON_MODE="$2"
             shift 2
+            ;;
+        --xmi-ids)
+            XMI_IDS=true
+            shift
             ;;
         --metrics)
             METRICS_ENABLED=true
@@ -102,6 +108,7 @@ run_test() {
     echo "  Iterations:      $ITERATIONS"
     echo "  Warmup:          $WARMUP"
     echo "  Comparison mode: $COMPARISON_MODE"
+    echo "  XMI ID match:   $XMI_IDS"
     echo "  Profiling:       $PROFILER_ENABLED"
     [ -n "$extra_basedir" ] && echo "  Models dir:      $extra_basedir"
     echo ""
@@ -114,6 +121,7 @@ run_test() {
         "-Djudo.test.warmup=$WARMUP"
         "-Djudo.test.comparison.mode=$COMPARISON_MODE"
         "-Djudo.zeta.metrics=${METRICS_ENABLED}"
+        "-Djudo.test.comparison.xmiIds=${XMI_IDS}"
         "-Dgroups=$tag"
         "-DexcludedGroups="
     )

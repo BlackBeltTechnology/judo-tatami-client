@@ -58,7 +58,7 @@ public class DividerTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Divider target = ctx.createTarget(Divider.class);
+            Divider target = ctx.createTarget(Divider.class, source, DIVIDER);
 
             // Add to parent container
             addToContainer(source, target, ctx);

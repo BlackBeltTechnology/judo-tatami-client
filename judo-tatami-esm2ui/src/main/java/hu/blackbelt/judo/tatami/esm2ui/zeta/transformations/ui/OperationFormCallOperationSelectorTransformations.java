@@ -87,7 +87,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Map operation type for dataElement (ETL: var uiOp = op.mapOperationType(targetClass, s);)
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, "OperationFormMappedInputSelectorCallOperationPageDefinition");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Relation::Table::CallSelector");
 
@@ -146,7 +146,8 @@ public class OperationFormCallOperationSelectorTransformations {
                     LOG.debug("Added callButton {} to container's first actionButtonGroup", callButton.getName());
                 } else {
                     // Create a new ButtonGroup for the button
-                    ButtonGroup newGroup = ctx.createTarget(ButtonGroup.class);
+                    String bgId = ctx.buildSourceBasedId(source, "SelectorButtonGroup");
+                    ButtonGroup newGroup = ctx.createTarget(ButtonGroup.class, bgId);
                     newGroup.setName(EsmVisualElementExtensions.fqName(source) + "::Behaviour");
                     newGroup.setLabel("Actions");
                     newGroup.getButtons().add(callButton);
@@ -232,7 +233,7 @@ public class OperationFormCallOperationSelectorTransformations {
             ClassType targetClass = tot != null ? ctx.equivalent(tot, CLASS_TYPE) : null;
             OperationType uiOp = mapOperationType(op, targetClass, source, ctx);
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, "OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Relation::Table::CallSelector");
             target.setDataElement(uiOp);
 
@@ -337,7 +338,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, "OperationFormMappedInputSelectorCallOperationAction");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormMappedInputSelectorCallOperationAction");
 
@@ -404,7 +405,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, "OperationFormMappedInputSelectorBackAction");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Back");
 
@@ -453,7 +454,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            InputSelectorCallOperationActionDefinition target = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
+            InputSelectorCallOperationActionDefinition target = ctx.createTarget(InputSelectorCallOperationActionDefinition.class, source, OPERATION_FORM_MAPPED_INPUT_CALL_OPERATION_SELECTOR_CALL_OPERATION_ACTION_DEFINITION);
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
             // ETL: extends AbstractVisualElementActionDefinition which sets sourceId = s.getID()
@@ -486,7 +487,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Icon target = ctx.createTarget(Icon.class);
+            Icon target = ctx.createTarget(Icon.class, source, "OperationFormMappedInputCallOperationSelectorCallOperationButtonIcon");
 
             target.setIconName("rocket-launch");
             target.setName(source.getName() + "::Icon");
@@ -509,7 +510,7 @@ public class OperationFormCallOperationSelectorTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton";
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, "OperationFormMappedInputCallOperationSelectorCallOperationButton");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
             target.setLabel("Submit");
@@ -544,7 +545,8 @@ public class OperationFormCallOperationSelectorTransformations {
                 LOG.debug("Button actionDef set to: {}", actionDef.getName());
             } else {
                 // Create fallback action definition inline - required field
-                actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
+                String fallbackId = ctx.buildSourceBasedId(source, "FallbackSelectorCallOperationActionDefinition");
+                actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class, fallbackId);
                 actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
                 // Set required 'operation' field
                 if (opType != null) {
@@ -589,7 +591,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, "OperationFormMappedInputSelectorTableRangeAction");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Range");
 
@@ -642,7 +644,7 @@ public class OperationFormCallOperationSelectorTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, "OperationFormMappedInputSelectorTableFilterAction");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::Table::Filter");
 
@@ -890,8 +892,8 @@ public class OperationFormCallOperationSelectorTransformations {
             }
 
             // Create cloned OperationType
-            OperationType cloned = ctx.createTarget(OperationType.class);
-            String id = actorType.getName() + "/(esm/" + IdExtensions.getId(op) + ")/ClonedOperationType/" + IdExtensions.getId(ownerClass);
+            String id = ctx.buildSourceBasedId(op, "ClonedOperationType/" + IdExtensions.getId(ownerClass));
+            OperationType cloned = ctx.createTarget(OperationType.class, id);
             cloned.setName(op.getName());
             cloned.setIsStateful(op.isStateful());
             if (op.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {
@@ -959,8 +961,8 @@ public class OperationFormCallOperationSelectorTransformations {
      */
     private PageContainer createPageContainer(OperationForm source, ActorType actorType, String suffix,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        PageContainer container = ctx.createTarget(PageContainer.class);
-        String id = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/" + suffix + "PageContainer";
+        String id = ctx.buildSourceBasedId(source, suffix + "PageContainer");
+        PageContainer container = ctx.createTarget(PageContainer.class, id);
         container.setName(EsmVisualElementExtensions.fqName(source) + "::" + suffix + "::Container");
 
         // Add to Application's containers to avoid dangling reference
@@ -1007,14 +1009,16 @@ public class OperationFormCallOperationSelectorTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/OperationFormMappedInputCallOperationSelectorCallOperationButton";
 
-        Button target = ctx.createTarget(Button.class);
+        String buttonId = ctx.buildSourceBasedId(source, "CallOperationButton");
+        Button target = ctx.createTarget(Button.class, buttonId);
 
         target.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
         target.setLabel("Submit");
         target.setButtonStyle("contained");
 
         // Set icon
-        Icon icon = ctx.createTarget(Icon.class);
+        String iconId = ctx.buildSourceBasedId(source, "CallOperationButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class, iconId);
         icon.setIconName("rocket-launch");
         icon.setName(source.getName() + "::Icon");
         target.setIcon(icon);
@@ -1034,7 +1038,8 @@ public class OperationFormCallOperationSelectorTransformations {
             LOG.debug("Button actionDef set to: {}", actionDef.getName());
         } else {
             // Create fallback action definition inline - required field
-            actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class);
+            String fallbackActionDefId = ctx.buildSourceBasedId(source, "FallbackSelectorCallOperationActionDef");
+            actionDef = ctx.createTarget(InputSelectorCallOperationActionDefinition.class, fallbackActionDefId);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::CallOperation");
             // Set required 'operation' field
             if (opType != null) {
@@ -1073,7 +1078,8 @@ public class OperationFormCallOperationSelectorTransformations {
     private Action createMappedInputSelectorCallOperationAction(OperationForm source, ActorType actorType,
             Operation op, ClassType targetClass,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Action target = ctx.createTarget(Action.class);
+        String actionId = ctx.buildSourceBasedId(source, "MappedInputSelectorCallOperationAction");
+        Action target = ctx.createTarget(Action.class, actionId);
 
         target.setName(EsmVisualElementExtensions.fqName(source) + "::OperationFormMappedInputSelectorCallOperationAction");
 

@@ -71,7 +71,7 @@ public class GroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Frame target = ctx.createTarget(Frame.class);
+            Frame target = ctx.createTarget(Frame.class, source, "GroupFrame");
 
 
             return target;
@@ -91,7 +91,7 @@ public class GroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Flex target = ctx.createTarget(Flex.class);
+            Flex target = ctx.createTarget(Flex.class, source, GROUP);
 
             // Set name (required) - from AbstractContainerVisualElement
             target.setName(source.getName());
@@ -234,7 +234,7 @@ public class GroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            ButtonGroup target = ctx.createTarget(ButtonGroup.class);
+            ButtonGroup target = ctx.createTarget(ButtonGroup.class, source, "GroupButtonGroup");
 
             target.setName(EsmVisualElementExtensions.fqName(source) + "::GroupActions");
             target.setLabel("Actions");
@@ -256,7 +256,7 @@ public class GroupTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Tab target = ctx.createTarget(Tab.class);
+            Tab target = ctx.createTarget(Tab.class, source, "GroupTab");
 
             // Get parent TabBar and add this tab to it
             if (source.eContainer() instanceof TabBar) {

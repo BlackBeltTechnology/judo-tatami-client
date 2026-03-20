@@ -83,7 +83,7 @@ public class AccessTableTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             EsmUtils esmUtils = ctx.getAttribute("esmUtils");
 
-            PageDefinition target = ctx.createTarget(PageDefinition.class);
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, ACCESS_TABLE_PAGE_DEFINITION);
 
             target.setName(EsmAccessExtensions.fqName(source) + "::AccessTablePage");
 
@@ -270,7 +270,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableBackAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_BACK_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Back");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -297,7 +297,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableTableFilterAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_TABLE_FILTER_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Table::Filter");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -324,7 +324,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableTableRefreshAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_TABLE_REFRESH_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Table::Refresh");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -351,7 +351,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableCreateAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_CREATE_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Create::Open");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -382,7 +382,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableInlineCreateRowAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_INLINE_CREATE_ROW_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Inline::Create::Row");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -413,7 +413,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableRowViewAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_ROW_VIEW_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::View");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -444,7 +444,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableRowDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_ROW_DELETE_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::RowDelete");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -471,7 +471,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableBulkDeleteAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_BULK_DELETE_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::BulkDelete");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")
@@ -498,7 +498,7 @@ public class AccessTableTransformations {
     @Greedy
     public TransformFunction<Access, Action> accessTableExportAction() {
         return (source, ctx) -> {
-            Action action = ctx.createTarget(Action.class);
+            Action action = ctx.createTarget(Action.class, source, ACCESS_TABLE_EXPORT_ACTION);
             action.setName(EsmAccessExtensions.fqName(source) + "::Export");
 
             // ETL: t.ownerDataElement = s.equivalent("Access")

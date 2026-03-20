@@ -100,20 +100,19 @@ Zeta transformation guards MUST produce the same set of elements as ETL guards.
 
 ### Requirement: XMI ID Consistency
 
-Zeta transformation MUST generate XMI IDs that match the ETL pattern including rule names.
+Zeta transformation MUST generate XMI IDs that are **exactly identical** to ETL output — not just structurally similar. The dual-test comparison SHALL use exact string equality for XMI ID matching.
 
 #### Scenario: ActionDefinition IDs Match ETL Pattern
-
-**Given** any ActionDefinition created by Zeta
-**When** examining the XMI ID
-**Then** it follows the pattern: `{actorType.name}/(esm/{source.id})/{RuleName}`
-**And** RuleName matches the ETL lazy rule name exactly
+- **WHEN** any ActionDefinition is created by Zeta
+- **THEN** its XMI ID is an exact string match to the ETL-generated ID for the same source element
 
 #### Scenario: Discriminated Element IDs Include Discriminator
+- **WHEN** an element is created via equivalentDiscriminated
+- **THEN** its XMI ID includes both the rule name and the discriminator context and is an exact string match to ETL
 
-**Given** an element created via equivalentDiscriminated
-**When** examining the XMI ID
-**Then** it includes both the rule name and the discriminator context
+#### Scenario: All rule-level element IDs match ETL exactly
+- **WHEN** any element is created by a Zeta transformation rule
+- **THEN** its XMI ID is character-for-character identical to the ETL-generated ID for the same source element and rule
 
 ---
 

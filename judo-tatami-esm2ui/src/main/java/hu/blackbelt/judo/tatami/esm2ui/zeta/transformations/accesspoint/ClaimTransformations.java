@@ -58,7 +58,7 @@ public class ClaimTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            hu.blackbelt.judo.meta.ui.Claim target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Claim.class);
+            hu.blackbelt.judo.meta.ui.Claim target = ctx.createTarget(hu.blackbelt.judo.meta.ui.Claim.class, source, CLAIM);
 
 
             // Set claim type

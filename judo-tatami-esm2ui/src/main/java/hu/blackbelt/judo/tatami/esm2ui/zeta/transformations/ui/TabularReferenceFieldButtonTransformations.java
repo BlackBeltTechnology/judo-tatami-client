@@ -75,7 +75,7 @@ public class TabularReferenceFieldButtonTransformations {
             ActorType actorType = ctx.getAttribute("actorType");
             String baseId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")";
 
-            Button target = ctx.createTarget(Button.class);
+            Button target = ctx.createTarget(Button.class, source, TABULAR_REFERENCE_FIELD_BUTTON);
 
             // Set visual properties (ETL: t.setVisualProperties(s))
             target.setName(source.getName());
@@ -185,7 +185,8 @@ public class TabularReferenceFieldButtonTransformations {
 
     private Icon createButtonIcon(TabularReferenceField source, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        Icon icon = ctx.createTarget(Icon.class);
+        String id = ctx.buildSourceBasedId(source, "ButtonIcon");
+        Icon icon = ctx.createTarget(Icon.class, id);
         icon.setIconName(source.getIconName());
         icon.setName(source.getName() + "::Icon");
         return icon;
@@ -206,7 +207,7 @@ public class TabularReferenceFieldButtonTransformations {
     @Guard(method = "isButtonType")
     public TransformFunction<TabularReferenceField, OpenPageActionDefinition> tabularReferenceFieldButtonOpenPageActionDefinition() {
         return (source, ctx) -> {
-            OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class);
+            OpenPageActionDefinition actionDef = ctx.createTarget(OpenPageActionDefinition.class, source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::OpenPage");
             actionDef.setSourceId(IdExtensions.getId(source));
 
@@ -237,7 +238,7 @@ public class TabularReferenceFieldButtonTransformations {
     @Guard(method = "isButtonTypeWithSingleValuedRelation")
     public TransformFunction<TabularReferenceField, PreFetchActionDefinition> tabularReferenceFieldButtonPreFetchActionDefinition() {
         return (source, ctx) -> {
-            PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class);
+            PreFetchActionDefinition actionDef = ctx.createTarget(PreFetchActionDefinition.class, source, TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION_DEFINITION);
             actionDef.setName(EsmVisualElementExtensions.fqName(source) + "::PreFetch");
             actionDef.setSourceId(IdExtensions.getId(source));
 
@@ -272,7 +273,7 @@ public class TabularReferenceFieldButtonTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldButtonOpenPageAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_BUTTON_OPEN_PAGE_ACTION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonOpenPageAction");
 
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonOpenPageActionDefinition")
@@ -320,7 +321,7 @@ public class TabularReferenceFieldButtonTransformations {
     @Greedy
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldButtonPreFetchAction() {
         return (source, ctx) -> {
-            Action target = ctx.createTarget(Action.class);
+            Action target = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_BUTTON_PRE_FETCH_ACTION);
             target.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldButtonPreFetchAction");
 
             // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldButtonPreFetchActionDefinition")

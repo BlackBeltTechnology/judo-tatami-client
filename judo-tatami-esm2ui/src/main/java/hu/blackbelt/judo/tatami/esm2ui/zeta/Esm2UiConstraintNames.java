@@ -200,7 +200,7 @@ public final class Esm2UiConstraintNames {
     public static final String STRING_TYPE_TEXT_AREA = "StringTypeTextArea";
     public static final String STRING_TYPE_FORMATTED = "StringTypeFormatted";
     public static final String TIMESTAMP_TYPE_DATE_TIME_INPUT = "TimestampTypeDateTimeInput";
-    public static final String TIME_TYPE_TIME_INPUT = "TimeTypeTimeInput";
+    public static final String TIME_TYPE_TIME_INPUT = "TimeTypeTypeTimeInput";
     public static final String PASSWORD_TYPE_INPUT = "PasswordTypeInput";
     public static final String DIVIDER = "Divider";
     public static final String GROUP = "GroupVisualElement";

@@ -67,7 +67,7 @@ public class ColumnTransformations {
     @Greedy
     public TransformFunction<DataColumn, Column> tableColumn() {
         return (source, ctx) -> {
-            Column target = ctx.createTarget(Column.class);
+            Column target = ctx.createTarget(Column.class, source, COLUMN);
 
             target.setName(source.getName());
             target.setCol(2.0);
@@ -117,7 +117,7 @@ public class ColumnTransformations {
     @Guard(method = "shouldCreateFilter")
     public TransformFunction<DataColumn, Filter> tableColumnFilter() {
         return (source, ctx) -> {
-            Filter target = ctx.createTarget(Filter.class);
+            Filter target = ctx.createTarget(Filter.class, source, "TableColumnFilter");
 
             target.setName(source.getName() + "::Filter");
             target.setLabel(EsmDataColumnExtensions.getUiLabel(source));

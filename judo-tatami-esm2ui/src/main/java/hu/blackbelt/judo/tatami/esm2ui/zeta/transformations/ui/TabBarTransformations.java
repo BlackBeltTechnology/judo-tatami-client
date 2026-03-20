@@ -62,7 +62,7 @@ public class TabBarTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            TabController target = ctx.createTarget(TabController.class);
+            TabController target = ctx.createTarget(TabController.class, source, TAB_BAR);
 
             // Set visual properties
             target.setName(source.getName());

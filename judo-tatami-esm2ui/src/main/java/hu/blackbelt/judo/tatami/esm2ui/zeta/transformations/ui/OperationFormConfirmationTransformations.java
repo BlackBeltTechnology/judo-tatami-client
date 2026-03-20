@@ -67,7 +67,7 @@ public class OperationFormConfirmationTransformations {
         return (source, ctx) -> {
             ActorType actorType = ctx.getAttribute("actorType");
 
-            Confirmation target = ctx.createTarget(Confirmation.class);
+            Confirmation target = ctx.createTarget(Confirmation.class, source, OPERATION_FORM_CONFIRMATION);
 
             target.setConfirmationMessage(source.getConfirmationMessage());
 
