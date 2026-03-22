@@ -145,4 +145,70 @@ class Esm2UiExternalDiffTest extends AbstractDualTest {
         DualResult result = runDual(model, testInfo);
         assertDualEquivalent(result);
     }
+
+    // ---- DIFF-1: NavigationItem label fallback divergence ----
+
+    @Test
+    @DisplayName("DIFF-1: NavigationItem label uses VisualElement.getName() fallback, not Access name")
+    void testDiff01_navigationItemLabelFallback(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildNavigationItemLabelModel();
+        DualResult result = runDual(model, testInfo);
+        // GREEN: Zeta now uses EsmVisualElementExtensions.getUiLabel(source)
+        assertDualEquivalent(result);
+    }
+
+    // ---- DIFF-2: ActionButton stretch not mapped ----
+
+    @Test
+    @DisplayName("DIFF-2: ActionButton stretch=HORIZONTAL mapped in Zeta (not defaulting to BOTH)")
+    void testDiff02_actionButtonStretchMapping(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildActionButtonStretchModel();
+        DualResult result = runDual(model, testInfo);
+        // GREEN: Zeta now maps stretch via asUiStretch()
+        assertDualEquivalent(result);
+    }
+
+    // ---- DIFF-3: Inherited operation faults missing on cloned OperationType ----
+
+    @Test
+    @DisplayName("DIFF-3: Inherited operation faults mapped on child's cloned OperationType")
+    void testDiff03_inheritedOperationFaultPlacement(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildInheritedOperationFaultModel();
+        DualResult result = runDual(model, testInfo);
+        // RED: Zeta's mapOperationType() maps input/output but never maps faults
+        assertDualDiffers(result);
+    }
+
+    // ---- DIFF-4: Operation form page dataElement for inherited operations ----
+
+    @Test
+    @DisplayName("DIFF-4: PageDefinition.dataElement correct for inherited operation form pages")
+    void testDiff04_operationFormPageDataElement(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildOperationFormPageDataElementModel();
+        DualResult result = runDual(model, testInfo);
+        // RED: Zeta sets dataElement to OperationParameterType on inherited op pages; ETL sets null
+        assertDualDiffers(result);
+    }
+
+    // ---- DIFF-5: OperationFormCallAction.targetDataElement null for inherited ops ----
+
+    @Test
+    @DisplayName("DIFF-5: OperationFormCallAction.targetDataElement set for inherited operations")
+    void testDiff05_operationFormCallActionTargetDataElement(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildOperationFormCallActionTargetDataElementModel();
+        DualResult result = runDual(model, testInfo);
+        // RED: Zeta leaves targetDataElement null for inherited operation call actions
+        assertDualDiffers(result);
+    }
+
+    // ---- DIFF-6: Full inherited operation parity (integration) ----
+
+    @Test
+    @DisplayName("DIFF-6: Full inherited operation parity — input, output, faults, dataElement, targetDataElement")
+    void testDiff06_inheritedOperationFullParity(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildInheritedOperationFullParityModel();
+        DualResult result = runDual(model, testInfo);
+        // RED: Combines all inherited operation parameter mapping issues
+        assertDualDiffers(result);
+    }
 }

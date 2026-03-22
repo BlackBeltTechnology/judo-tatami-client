@@ -106,10 +106,7 @@ public class GroupTransformations {
                 target.setSubTheme(source.getSubTheme());
             }
 
-            // Set stretch if defined
-            if (source.getStretch() != null) {
-                target.setStretch(asUiStretch(source.getStretch()));
-            }
+            target.setStretch(asUiStretch(source.getStretch()));
 
             // Set customImplementation
             if (source.isCustomImplementation()) {
@@ -456,14 +453,14 @@ public class GroupTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case HORIZONTAL: return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
             case VERTICAL: return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
             case BOTH: return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             case NONE: return hu.blackbelt.judo.meta.ui.Stretch.NONE;
-            default: return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            default: return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

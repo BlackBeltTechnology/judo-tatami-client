@@ -901,9 +901,7 @@ public class DataFieldTransformations {
         target.setCol((double) source.getCol());
         target.setRow((double) source.getRow());
         // Set stretch and fit
-        if (source.getStretch() != null) {
-            target.setStretch(asUiStretch(source.getStretch()));
-        }
+        target.setStretch(asUiStretch(source.getStretch()));
         if (source.getFit() != null) {
             target.setFit(asUiFit(source.getFit()));
         }
@@ -1094,7 +1092,7 @@ public class DataFieldTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case NONE:
@@ -1106,7 +1104,7 @@ public class DataFieldTransformations {
             case BOTH:
                 return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             default:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

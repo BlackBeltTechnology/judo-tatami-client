@@ -790,9 +790,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION,
         description = "Create Create action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkCreateAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION);
@@ -815,7 +813,6 @@ public class TabularReferenceFieldLinkTransformations {
         description = "Create Delete action"
     )
     @Lazy
-    @Greedy
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkDeleteAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION);
@@ -831,9 +828,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION,
         description = "Create Set Selector Open Page action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkSetSelectorOpenPageAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION);
@@ -852,9 +847,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION,
         description = "Create Unset action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkUnsetAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION);
@@ -870,9 +863,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION,
         description = "Create Autocomplete Range action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteRangeAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION);
@@ -888,9 +879,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION,
         description = "Create Autocomplete Set action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkAutocompleteSetAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION);
@@ -906,9 +895,7 @@ public class TabularReferenceFieldLinkTransformations {
         name = TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION,
         description = "Create Refresh action"
     )
-    @Greedy
     @Lazy
-
     public TransformFunction<TabularReferenceField, Action> tabularReferenceFieldLinkRefreshAction() {
         return (source, ctx) -> {
             Action action = ctx.createTarget(Action.class, source, TABULAR_REFERENCE_FIELD_LINK_REFRESH_ACTION);

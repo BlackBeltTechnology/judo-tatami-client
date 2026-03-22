@@ -93,7 +93,8 @@ public class UiVisualElementExtensions {
             self.setFit(Fit.TIGHT);
         }
 
-        // Map stretch enum
+        // Map stretch enum — match ETL's visualElement.eol lines 28-36
+        // ETL: unset stretch returns default NONE (first enum literal, value=0), matching the NONE case
         if (component.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.NONE) {
             self.setStretch(Stretch.NONE);
         } else if (component.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.HORIZONTAL) {

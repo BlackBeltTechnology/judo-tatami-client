@@ -76,9 +76,7 @@ public class TextFieldTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            if (source.getStretch() != null) {
-                target.setStretch(asUiStretch(source.getStretch()));
-            }
+            target.setStretch(asUiStretch(source.getStretch()));
 
             // Set isInCard - ETL: self.isInCard = component.isInCard() (from setVisualProperties)
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
@@ -146,7 +144,7 @@ public class TextFieldTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case NONE:
@@ -158,7 +156,7 @@ public class TextFieldTransformations {
             case BOTH:
                 return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             default:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

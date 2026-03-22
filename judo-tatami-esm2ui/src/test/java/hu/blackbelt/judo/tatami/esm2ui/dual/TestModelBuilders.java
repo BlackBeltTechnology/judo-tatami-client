@@ -1873,4 +1873,831 @@ public final class TestModelBuilders {
                 .withElements(typesPackage(string), entityA, entityB, entityC, application, actor)
                 .build();
     }
+
+    // ========================================================================
+    // DIFF tests — reproduce ETL/Zeta parity bugs before fixing
+    // ========================================================================
+
+    /**
+     * DIFF-1: NavigationItem label fallback divergence.
+     *
+     * MenuItemAccess has no label but has its own name ("ordersByCustomer").
+     * The Access it points to has a different name ("orders").
+     *
+     * ETL uses VisualElement.getUiLabel() → falls back to self.getName()
+     *   → "ordersByCustomer" → "Orders By Customer" (camelCase split)
+     * Zeta uses local getUiLabel() → falls back to access.getAccess().getName()
+     *   → "orders"
+     */
+    public static Model buildNavigationItemLabelModel() {
+        StringType string = stringType();
+
+        // Entity accessed via the menu item
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("Order")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("OrderView").withLabel("Order View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("OrderForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setTable(newTransferObjectTableBuilder()
+                .withName("Order").withLabel("Orders")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appOrders = newOneWayRelationMemberBuilder()
+                .withName("orders").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::Order")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appOrders).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        // Access with name "orders" (different from MenuItemAccess name)
+        Access access = newAccessBuilder()
+                .withName("orders").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        // MenuItemAccess: name="ordersByCustomer" (no label set), access points to "orders"
+        // ETL label → "Orders By Customer" (from self.getName() + camelCase split)
+        // Zeta label → "orders" (from access.getAccess().getName())
+        MenuItemAccess menuItem = newMenuItemAccessBuilder()
+                .withName("ordersByCustomer")
+                // NO .withLabel() — forces fallback path
+                .withAccess(access)
+                .build();
+        useActorType(actor).withMenuItems(menuItem).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * DIFF-2: ActionButton stretch not mapped in Zeta.
+     *
+     * ActionButton with stretch=HORIZONTAL. ETL maps stretch via setVisualProperties(s),
+     * but Zeta only calls setConditionalProperties() which omits stretch.
+     * Result: ETL button has stretch=HORIZONTAL, Zeta button has stretch=BOTH (default).
+     */
+    public static Model buildActionButtonStretchModel() {
+        StringType string = stringType();
+
+        DataMember entityName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        entityName.setBinding(entityName);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("StretchEntity")
+                .withAttributes(entityName)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        // View with ActionButton that has explicit stretch=HORIZONTAL
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("StretchEntityView").withLabel("Stretch Entity View").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(entityName).withCol(10).build(),
+                        newActionButtonBuilder()
+                                .withName("doAction").withLabel("Do Action")
+                                .withAction(Action.VIRTUAL)
+                                .withCol(2)
+                                .withStretch(Stretch.HORIZONTAL) // ETL maps this; Zeta misses it
+                                .build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("StretchEntityForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(entityName).withCol(6).build())
+                .build());
+        entity.setTable(newTransferObjectTableBuilder()
+                .withName("StretchEntity").withLabel("Stretch Entities")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(entityName).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appEntities = newOneWayRelationMemberBuilder()
+                .withName("entities").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::StretchEntity")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appEntities).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("entities").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
+     * DIFF-3: Inherited operation faults not mapped on cloned OperationType.
+     *
+     * ParentEntity defines operation "changeShipment" with a fault parameter.
+     * ChildEntity extends ParentEntity, inheriting the operation.
+     * Both are accessible via actor accesses.
+     *
+     * ETL's mapParameterTypes() has two branches:
+     *   - same class: f.equivalent("OperationFaultParameterType")
+     *   - inherited: f.equivalentDiscriminated("OperationFaultParameterType", targetClassType.getId())
+     *
+     * Zeta's mapOperationType() sets input/output via equivalentDiscriminated but
+     * NEVER maps faults for cloned operations → faults missing on ChildEntity's OperationType.
+     */
+    public static Model buildInheritedOperationFaultModel() {
+        StringType string = stringType();
+
+        // Fault transfer object type
+        DataMember faultMsg = newDataMemberBuilder()
+                .withName("message").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+
+        TransferObjectType faultType = newTransferObjectTypeBuilder()
+                .withName("ShipmentFault")
+                .withAttributes(faultMsg)
+                .build();
+        faultType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentFaultView").withLabel("Shipment Fault").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(faultMsg).withCol(12).build())
+                .build());
+        faultType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentFaultForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(faultMsg).withCol(12).build())
+                .build());
+        faultType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentFault").withLabel("Shipment Faults")
+                .withColumns(newDataColumnBuilder().withName("message").withLabel("Message")
+                        .withVisible(true).withDataFeature(faultMsg).build())
+                .build());
+
+        // Input transfer object type
+        DataMember inputAddr = newDataMemberBuilder()
+                .withName("address").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+
+        TransferObjectType inputType = newTransferObjectTypeBuilder()
+                .withName("ShipmentInput")
+                .withAttributes(inputAddr)
+                .build();
+        inputType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentInputView").withLabel("Shipment Input").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentInputForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentInput").withLabel("Shipment Inputs")
+                .withColumns(newDataColumnBuilder().withName("address").withLabel("Address")
+                        .withVisible(true).withDataFeature(inputAddr).build())
+                .build());
+
+        // Parent entity with operation that has fault
+        DataMember parentName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        parentName.setBinding(parentName);
+
+        EntityType parentEntity = newEntityTypeBuilder()
+                .withName("OrderInfo")
+                .withAttributes(parentName)
+                .build();
+        parentEntity.setMapping(newMappingBuilder().withTarget(parentEntity).build());
+
+        Operation changeShipment = newOperationBuilder()
+                .withName("changeShipment")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType)
+                        .withLower(1).withUpper(1).build())
+                .withFaults(newParameterBuilder().withName("shipmentFault").withTarget(faultType)
+                        .withLower(1).withUpper(1).build())
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(parentEntity).withOperations(changeShipment).build();
+
+        // Parent UI with OperationForm
+        parentEntity.setView(newTransferObjectViewBuilder()
+                .withName("OrderInfoView").withLabel("Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(parentName).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build())
+                .build());
+        parentEntity.setForm(newTransferObjectFormBuilder()
+                .withName("OrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(parentName).withCol(6).build())
+                .build());
+        parentEntity.setTable(newTransferObjectTableBuilder()
+                .withName("OrderInfo").withLabel("Order Infos")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(parentName).build())
+                .build());
+
+        // Child entity inheriting from parent
+        DataMember childExtra = newDataMemberBuilder()
+                .withName("country").withMemberType(MemberType.STORED).withDataType(string).build();
+        childExtra.setBinding(childExtra);
+
+        EntityType childEntity = newEntityTypeBuilder()
+                .withName("InternationalOrderInfo")
+                .withAttributes(childExtra)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parentEntity).build())
+                .build();
+        childEntity.setMapping(newMappingBuilder().withTarget(childEntity).build());
+
+        // Child UI (inherits operation from parent)
+        childEntity.setView(newTransferObjectViewBuilder()
+                .withName("InternationalOrderInfoView").withLabel("International Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("country").withLabel("Country")
+                                .withDataFeature(childExtra).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build())
+                .build());
+        childEntity.setForm(newTransferObjectFormBuilder()
+                .withName("InternationalOrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("country").withLabel("Country")
+                        .withDataFeature(childExtra).withCol(6).build())
+                .build());
+        childEntity.setTable(newTransferObjectTableBuilder()
+                .withName("InternationalOrderInfo").withLabel("International Order Infos")
+                .withColumns(newDataColumnBuilder().withName("country").withLabel("Country")
+                        .withVisible(true).withDataFeature(childExtra).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appParents = newOneWayRelationMemberBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::OrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        OneWayRelationMember appChildren = newOneWayRelationMemberBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::InternationalOrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appParents, appChildren).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessParent = newAccessBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessChild = newAccessBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(accessParent, accessChild).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), parentEntity, childEntity,
+                        faultType, inputType, application, actor)
+                .build();
+    }
+
+    /**
+     * DIFF-4: Operation form page dataElement for inherited operations.
+     *
+     * Parent defines operation with input parameter. Child inherits via Generalization.
+     * Both are accessible via actor accesses.
+     *
+     * ETL sets PageDefinition.dataElement = null for the inheriting entity's operation
+     * form pages (Input::Form, Output::View), because the cloned OperationType has no
+     * parameters of its own. Zeta incorrectly sets dataElement to the original
+     * OperationParameterType.
+     */
+    public static Model buildOperationFormPageDataElementModel() {
+        StringType string = stringType();
+
+        // Input transfer object type
+        DataMember inputAddr = newDataMemberBuilder()
+                .withName("address").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+
+        TransferObjectType inputType = newTransferObjectTypeBuilder()
+                .withName("ShipmentInput")
+                .withAttributes(inputAddr)
+                .build();
+        inputType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentInputView").withLabel("Shipment Input").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentInputForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentInput").withLabel("Shipment Inputs")
+                .withColumns(newDataColumnBuilder().withName("address").withLabel("Address")
+                        .withVisible(true).withDataFeature(inputAddr).build())
+                .build());
+
+        // Parent entity with operation
+        DataMember parentName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        parentName.setBinding(parentName);
+
+        EntityType parentEntity = newEntityTypeBuilder()
+                .withName("OrderInfo")
+                .withAttributes(parentName)
+                .build();
+        parentEntity.setMapping(newMappingBuilder().withTarget(parentEntity).build());
+
+        Operation changeShipment = newOperationBuilder()
+                .withName("changeShipment")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType)
+                        .withLower(1).withUpper(1).build())
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(parentEntity).withOperations(changeShipment).build();
+
+        parentEntity.setView(newTransferObjectViewBuilder()
+                .withName("OrderInfoView").withLabel("Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(parentName).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build())
+                .build());
+        parentEntity.setForm(newTransferObjectFormBuilder()
+                .withName("OrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(parentName).withCol(6).build())
+                .build());
+        parentEntity.setTable(newTransferObjectTableBuilder()
+                .withName("OrderInfo").withLabel("Order Infos")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(parentName).build())
+                .build());
+
+        // Child entity inheriting from parent
+        DataMember childExtra = newDataMemberBuilder()
+                .withName("country").withMemberType(MemberType.STORED).withDataType(string).build();
+        childExtra.setBinding(childExtra);
+
+        EntityType childEntity = newEntityTypeBuilder()
+                .withName("InternationalOrderInfo")
+                .withAttributes(childExtra)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parentEntity).build())
+                .build();
+        childEntity.setMapping(newMappingBuilder().withTarget(childEntity).build());
+
+        childEntity.setView(newTransferObjectViewBuilder()
+                .withName("InternationalOrderInfoView").withLabel("International Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("country").withLabel("Country")
+                                .withDataFeature(childExtra).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build())
+                .build());
+        childEntity.setForm(newTransferObjectFormBuilder()
+                .withName("InternationalOrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("country").withLabel("Country")
+                        .withDataFeature(childExtra).withCol(6).build())
+                .build());
+        childEntity.setTable(newTransferObjectTableBuilder()
+                .withName("InternationalOrderInfo").withLabel("International Order Infos")
+                .withColumns(newDataColumnBuilder().withName("country").withLabel("Country")
+                        .withVisible(true).withDataFeature(childExtra).build())
+                .build());
+
+        // Actor
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appParents = newOneWayRelationMemberBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::OrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        OneWayRelationMember appChildren = newOneWayRelationMemberBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::InternationalOrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appParents, appChildren).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessParent = newAccessBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessChild = newAccessBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(accessParent, accessChild).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), parentEntity, childEntity,
+                        inputType, application, actor)
+                .build();
+    }
+
+    /**
+     * DIFF-5: OperationFormCallAction.targetDataElement null for inherited operations.
+     *
+     * Parent defines two operations (changeShipment with input, ship without params).
+     * Child inherits both. Actor accesses only the child via a relation (RelationViewPage).
+     *
+     * ETL sets targetDataElement on OperationFormCallAction to the OperationType.
+     * Zeta leaves it null because the cloned OperationType lookup fails for inherited ops.
+     */
+    public static Model buildOperationFormCallActionTargetDataElementModel() {
+        StringType string = stringType();
+
+        // Input transfer object type for changeShipment
+        DataMember inputAddr = newDataMemberBuilder()
+                .withName("address").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+
+        TransferObjectType inputType = newTransferObjectTypeBuilder()
+                .withName("ShipmentInput")
+                .withAttributes(inputAddr)
+                .build();
+        inputType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentInputView").withLabel("Shipment Input").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentInputForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentInput").withLabel("Shipment Inputs")
+                .withColumns(newDataColumnBuilder().withName("address").withLabel("Address")
+                        .withVisible(true).withDataFeature(inputAddr).build())
+                .build());
+
+        // Parent entity with two operations
+        DataMember parentName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        parentName.setBinding(parentName);
+
+        EntityType parentEntity = newEntityTypeBuilder()
+                .withName("OrderInfo")
+                .withAttributes(parentName)
+                .build();
+        parentEntity.setMapping(newMappingBuilder().withTarget(parentEntity).build());
+
+        Operation changeShipment = newOperationBuilder()
+                .withName("changeShipment")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType)
+                        .withLower(1).withUpper(1).build())
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        Operation ship = newOperationBuilder()
+                .withName("ship")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(parentEntity).withOperations(changeShipment, ship).build();
+
+        parentEntity.setView(newTransferObjectViewBuilder()
+                .withName("OrderInfoView").withLabel("Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(parentName).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build(),
+                        newOperationFormBuilder().withName("ship").withLabel("Ship")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("ship").build())
+                .build());
+        parentEntity.setForm(newTransferObjectFormBuilder()
+                .withName("OrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(parentName).withCol(6).build())
+                .build());
+        parentEntity.setTable(newTransferObjectTableBuilder()
+                .withName("OrderInfo").withLabel("Order Infos")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(parentName).build())
+                .build());
+
+        // Child entity inheriting from parent
+        DataMember childExtra = newDataMemberBuilder()
+                .withName("country").withMemberType(MemberType.STORED).withDataType(string).build();
+        childExtra.setBinding(childExtra);
+
+        EntityType childEntity = newEntityTypeBuilder()
+                .withName("InternationalOrderInfo")
+                .withAttributes(childExtra)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parentEntity).build())
+                .build();
+        childEntity.setMapping(newMappingBuilder().withTarget(childEntity).build());
+
+        childEntity.setView(newTransferObjectViewBuilder()
+                .withName("InternationalOrderInfoView").withLabel("International Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("country").withLabel("Country")
+                                .withDataFeature(childExtra).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build(),
+                        newOperationFormBuilder().withName("ship").withLabel("Ship")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("ship").build())
+                .build());
+        childEntity.setForm(newTransferObjectFormBuilder()
+                .withName("InternationalOrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("country").withLabel("Country")
+                        .withDataFeature(childExtra).withCol(6).build())
+                .build());
+        childEntity.setTable(newTransferObjectTableBuilder()
+                .withName("InternationalOrderInfo").withLabel("International Order Infos")
+                .withColumns(newDataColumnBuilder().withName("country").withLabel("Country")
+                        .withVisible(true).withDataFeature(childExtra).build())
+                .build());
+
+        // Actor with access to child only (triggers RelationViewPage)
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appChildren = newOneWayRelationMemberBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::InternationalOrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appChildren).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessChild = newAccessBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(accessChild).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), parentEntity, childEntity,
+                        inputType, application, actor)
+                .build();
+    }
+
+    /**
+     * DIFF-6: Full inherited operation parity — integration test covering all 3 categories.
+     *
+     * Combines: input + output + fault parameters, inherited ops, 2 actor accesses.
+     * Mirrors the Northwind pattern that produces 15 differences.
+     *
+     * Categories covered:
+     *   1. Operation parameters on correct ClassType (parent has params, child has discriminated copies)
+     *   2. OperationFormCallAction.targetDataElement non-null for inherited ops
+     *   3. PageDefinition.dataElement correct for inherited operation forms
+     */
+    public static Model buildInheritedOperationFullParityModel() {
+        StringType string = stringType();
+
+        // Fault transfer object type
+        DataMember faultMsg = newDataMemberBuilder()
+                .withName("message").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+        TransferObjectType faultType = newTransferObjectTypeBuilder()
+                .withName("ShipmentFault")
+                .withAttributes(faultMsg)
+                .build();
+        faultType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentFaultView").withLabel("Shipment Fault").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(faultMsg).withCol(12).build())
+                .build());
+        faultType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentFaultForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("message").withLabel("Message")
+                        .withDataFeature(faultMsg).withCol(12).build())
+                .build());
+        faultType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentFault").withLabel("Shipment Faults")
+                .withColumns(newDataColumnBuilder().withName("message").withLabel("Message")
+                        .withVisible(true).withDataFeature(faultMsg).build())
+                .build());
+
+        // Input transfer object type
+        DataMember inputAddr = newDataMemberBuilder()
+                .withName("address").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+        TransferObjectType inputType = newTransferObjectTypeBuilder()
+                .withName("ShipmentInput")
+                .withAttributes(inputAddr)
+                .build();
+        inputType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentInputView").withLabel("Shipment Input").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentInputForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("address").withLabel("Address")
+                        .withDataFeature(inputAddr).withCol(12).build())
+                .build());
+        inputType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentInput").withLabel("Shipment Inputs")
+                .withColumns(newDataColumnBuilder().withName("address").withLabel("Address")
+                        .withVisible(true).withDataFeature(inputAddr).build())
+                .build());
+
+        // Output transfer object type
+        DataMember outputStatus = newDataMemberBuilder()
+                .withName("status").withMemberType(MemberType.TRANSIENT).withDataType(string).build();
+        TransferObjectType outputType = newTransferObjectTypeBuilder()
+                .withName("ShipmentOutput")
+                .withAttributes(outputStatus)
+                .build();
+        outputType.setView(newTransferObjectViewBuilder()
+                .withName("ShipmentOutputView").withLabel("Shipment Output").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("status").withLabel("Status")
+                        .withDataFeature(outputStatus).withCol(12).build())
+                .build());
+        outputType.setForm(newTransferObjectFormBuilder()
+                .withName("ShipmentOutputForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("status").withLabel("Status")
+                        .withDataFeature(outputStatus).withCol(12).build())
+                .build());
+        outputType.setTable(newTransferObjectTableBuilder()
+                .withName("ShipmentOutput").withLabel("Shipment Outputs")
+                .withColumns(newDataColumnBuilder().withName("status").withLabel("Status")
+                        .withVisible(true).withDataFeature(outputStatus).build())
+                .build());
+
+        // Parent entity with operation that has input, output, and fault
+        DataMember parentName = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        parentName.setBinding(parentName);
+
+        EntityType parentEntity = newEntityTypeBuilder()
+                .withName("OrderInfo")
+                .withAttributes(parentName)
+                .build();
+        parentEntity.setMapping(newMappingBuilder().withTarget(parentEntity).build());
+
+        Operation changeShipment = newOperationBuilder()
+                .withName("changeShipment")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType)
+                        .withLower(1).withUpper(1).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(outputType)
+                        .withLower(1).withUpper(1).build())
+                .withFaults(newParameterBuilder().withName("shipmentFault").withTarget(faultType)
+                        .withLower(1).withUpper(1).build())
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(parentEntity).withOperations(changeShipment).build();
+
+        parentEntity.setView(newTransferObjectViewBuilder()
+                .withName("OrderInfoView").withLabel("Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("name").withLabel("Name")
+                                .withDataFeature(parentName).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build())
+                .build());
+        parentEntity.setForm(newTransferObjectFormBuilder()
+                .withName("OrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("name").withLabel("Name")
+                        .withDataFeature(parentName).withCol(6).build())
+                .build());
+        parentEntity.setTable(newTransferObjectTableBuilder()
+                .withName("OrderInfo").withLabel("Order Infos")
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name")
+                        .withVisible(true).withDataFeature(parentName).build())
+                .build());
+
+        // Child entity inheriting from parent, plus its own operation "ship"
+        DataMember childExtra = newDataMemberBuilder()
+                .withName("country").withMemberType(MemberType.STORED).withDataType(string).build();
+        childExtra.setBinding(childExtra);
+
+        EntityType childEntity = newEntityTypeBuilder()
+                .withName("InternationalOrderInfo")
+                .withAttributes(childExtra)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parentEntity).build())
+                .build();
+        childEntity.setMapping(newMappingBuilder().withTarget(childEntity).build());
+
+        Operation ship = newOperationBuilder()
+                .withName("ship")
+                .withOperationType(hu.blackbelt.judo.meta.esm.operation.OperationType.INSTANCE)
+                .withBinding("")
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .build();
+        useEntityType(childEntity).withOperations(ship).build();
+
+        childEntity.setView(newTransferObjectViewBuilder()
+                .withName("InternationalOrderInfoView").withLabel("International Order Info").withFrame(false)
+                .withComponents(
+                        newDataFieldBuilder().withName("country").withLabel("Country")
+                                .withDataFeature(childExtra).withCol(6).build(),
+                        newOperationFormBuilder().withName("changeShipment").withLabel("Change Shipment")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("changeShipment").build(),
+                        newOperationFormBuilder().withName("ship").withLabel("Ship")
+                                .withCol(6).withStretch(Stretch.BOTH).withOperation("ship").build())
+                .build());
+        childEntity.setForm(newTransferObjectFormBuilder()
+                .withName("InternationalOrderInfoForm").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("country").withLabel("Country")
+                        .withDataFeature(childExtra).withCol(6).build())
+                .build());
+        childEntity.setTable(newTransferObjectTableBuilder()
+                .withName("InternationalOrderInfo").withLabel("International Order Infos")
+                .withColumns(newDataColumnBuilder().withName("country").withLabel("Country")
+                        .withVisible(true).withDataFeature(childExtra).build())
+                .build());
+
+        // Actor with two accesses
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appParents = newOneWayRelationMemberBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::OrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        OneWayRelationMember appChildren = newOneWayRelationMemberBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::InternationalOrderInfo")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appParents, appChildren).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access accessParent = newAccessBuilder()
+                .withName("orders").withTarget(parentEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        Access accessChild = newAccessBuilder()
+                .withName("intlOrders").withTarget(childEntity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(accessParent, accessChild).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), parentEntity, childEntity,
+                        faultType, inputType, outputType, application, actor)
+                .build();
+    }
 }

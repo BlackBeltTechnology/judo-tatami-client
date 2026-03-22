@@ -152,6 +152,8 @@ public class ActionButtonTransformations {
                 target.setFit(asUiFit(source.getFit()));
             }
 
+            target.setStretch(asUiStretch(source.getStretch()));
+
             // Set isInCard - ETL: t.isInCard = s.isInCard()
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
 
@@ -318,6 +320,18 @@ public class ActionButtonTransformations {
             case TIGHT: return hu.blackbelt.judo.meta.ui.Fit.TIGHT;
             case LOOSE: return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
             default: return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
+        }
+    }
+
+    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
+        if (stretch == null) {
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
+        }
+        switch (stretch) {
+            case NONE: return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            case HORIZONTAL: return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
+            case VERTICAL: return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
+            default: return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

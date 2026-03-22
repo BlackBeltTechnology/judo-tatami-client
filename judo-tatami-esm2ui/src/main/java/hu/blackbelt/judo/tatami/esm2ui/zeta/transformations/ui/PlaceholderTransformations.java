@@ -75,9 +75,7 @@ public class PlaceholderTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            if (source.getStretch() != null) {
-                target.setStretch(asUiStretch(source.getStretch()));
-            }
+            target.setStretch(asUiStretch(source.getStretch()));
 
             target.setSourceId(IdExtensions.getId(source));
 
@@ -133,7 +131,7 @@ public class PlaceholderTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case NONE:
@@ -145,7 +143,7 @@ public class PlaceholderTransformations {
             case BOTH:
                 return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             default:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

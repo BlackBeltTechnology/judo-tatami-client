@@ -623,6 +623,9 @@ public class TransferObjectFormTransformations {
     private Button createOperationFormCallButton(OperationForm operationForm, String buttonGroupId,
             String discriminatorId, ActorType actorType,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        // ETL uses equivalentDiscriminated("OperationFormCallButton", buttonGroupId) but in Zeta
+        // using equivalentDiscriminated on OperationForm triggers CLONE_CURRENT_STATE side effects
+        // that create dangling OperationParameterType clones. Use createTarget instead.
         String btnId = ctx.buildSourceBasedId(operationForm, "OperationFormCallButton");
         Button button = ctx.createTarget(Button.class, btnId);
         button.setName(EsmVisualElementExtensions.fqName(operationForm) + "::OperationFormCallButton");

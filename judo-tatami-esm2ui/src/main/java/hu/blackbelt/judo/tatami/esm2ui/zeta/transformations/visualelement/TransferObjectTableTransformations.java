@@ -277,6 +277,17 @@ public class TransferObjectTableTransformations {
             target.setSourceId(EsmVisualElementExtensions.getID(source));
             target.setRow(12.0);
 
+            // Create icon for labeled element (from TabularTable abstract parent)
+            if (source.getIconName() != null && !source.getIconName().isEmpty()) {
+                Icon icon = ctx.createTarget(Icon.class,
+                    actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/Icon");
+                icon.setIconName(source.getIconName());
+                if (source.getName() != null) {
+                    icon.setName(source.getName() + "::Icon");
+                }
+                target.setIcon(icon);
+            }
+
             // ETL: t.showTotalCount = s.countRows (from TabularTable)
             target.setShowTotalCount(source.isCountRows());
 

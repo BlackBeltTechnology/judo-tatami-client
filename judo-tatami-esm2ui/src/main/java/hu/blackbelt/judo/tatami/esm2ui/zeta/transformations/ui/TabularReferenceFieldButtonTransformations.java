@@ -89,6 +89,13 @@ public class TabularReferenceFieldButtonTransformations {
             } else if (source.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
                 target.setFit(hu.blackbelt.judo.meta.ui.Fit.TIGHT);
             }
+            // Set stretch — ETL: unset stretch defaults to NONE (first enum literal)
+            switch (source.getStretch()) {
+                case NONE: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.NONE); break;
+                case HORIZONTAL: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL); break;
+                case VERTICAL: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL); break;
+                default: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH); break;
+            }
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
             if (source.isCustomImplementation()) {
                 target.setCustomImplementation(true);

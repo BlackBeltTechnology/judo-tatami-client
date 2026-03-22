@@ -75,9 +75,7 @@ public class DividerTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            if (source.getStretch() != null) {
-                target.setStretch(asUiStretch(source.getStretch()));
-            }
+            target.setStretch(asUiStretch(source.getStretch()));
 
             // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
@@ -146,7 +144,7 @@ public class DividerTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case NONE:
@@ -158,7 +156,7 @@ public class DividerTransformations {
             case BOTH:
                 return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             default:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

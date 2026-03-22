@@ -812,14 +812,31 @@ public class Esm2UiZetaTransformation {
                 .uri(uiModel.getUri())
                 .build();
 
-        // Get all CallOperationActionDefinitions (including subtypes like InputFormCallOperationActionDefinition)
-        java.util.List<hu.blackbelt.judo.meta.ui.CallOperationActionDefinition> callOpDefs =
-            uiResource.getStreamOfUiCallOperationActionDefinition().collect(Collectors.toList());
-        log.debug("fixCallOperationActionDefinitions: found {} CallOperationActionDefinitions", callOpDefs.size());
-
-        // Also get InputSelectorCallOperationActionDefinition which has operation field but may not extend CallOperationActionDefinition
-        java.util.List<hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition> inputSelectorDefs =
-            uiResource.getStreamOfUiInputSelectorCallOperationActionDefinition().collect(Collectors.toList());
+        // Get all CallOperationActionDefinitions and InputSelectorCallOperationActionDefinitions
+        // Use manual iteration with null safety — the generated getStreamOf* methods call getClass()
+        // on each element internally, causing NPE if the resource has null entries from parallel writes
+        java.util.List<hu.blackbelt.judo.meta.ui.CallOperationActionDefinition> callOpDefs = new java.util.ArrayList<>();
+        java.util.List<hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition> inputSelectorDefs = new java.util.ArrayList<>();
+        java.util.List<Action> allActions = new java.util.ArrayList<>();
+        for (org.eclipse.emf.ecore.resource.Resource res : uiModel.getResourceSet().getResources()) {
+            for (org.eclipse.emf.ecore.EObject root : new java.util.ArrayList<>(res.getContents())) {
+                if (root == null) continue;
+                java.util.Iterator<org.eclipse.emf.ecore.EObject> it = root.eAllContents();
+                while (it.hasNext()) {
+                    org.eclipse.emf.ecore.EObject obj = it.next();
+                    if (obj == null) continue;
+                    if (obj instanceof hu.blackbelt.judo.meta.ui.CallOperationActionDefinition) {
+                        callOpDefs.add((hu.blackbelt.judo.meta.ui.CallOperationActionDefinition) obj);
+                    }
+                    if (obj instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition) {
+                        inputSelectorDefs.add((hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition) obj);
+                    }
+                    if (obj instanceof Action) {
+                        allActions.add((Action) obj);
+                    }
+                }
+            }
+        }
         log.debug("fixCallOperationActionDefinitions: found {} InputSelectorCallOperationActionDefinitions", inputSelectorDefs.size());
 
         // Get all ClassTypes for lookup
@@ -964,7 +981,7 @@ public class Esm2UiZetaTransformation {
         UiModelResourceSupport uiResource = uiResourceTemp;
 
         // Find Actions that don't have actionDefinition set and match by name pattern
-        java.util.List<Action> actionsWithoutDef = uiResource.getStreamOfUiAction()
+        java.util.List<Action> actionsWithoutDef = allActions.stream()
             .filter(a -> a.getActionDefinition() == null && a.getName() != null && a.getName().contains("::OperationFormMappedInputSelectorCallOperationAction"))
             .collect(Collectors.toList());
 
@@ -996,7 +1013,7 @@ public class Esm2UiZetaTransformation {
                 if (!hasInputSelectorAction) {
                     // Find the corresponding action
                     String pageNamePrefix = page.getName().replace("::Relation::Table::CallSelector", "");
-                    for (Action action : uiResource.getStreamOfUiAction().collect(Collectors.toList())) {
+                    for (Action action : allActions) {
                         if (action.getName() != null && action.getName().startsWith(pageNamePrefix)
                             && action.getName().contains("::OperationFormMappedInputSelectorCallOperationAction")
                             && action.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition) {
@@ -1012,7 +1029,7 @@ public class Esm2UiZetaTransformation {
 
         // Set targetPageDefinition for Actions with InputSelectorCallOperationActionDefinition
         // The targetPageDefinition should be the output PageDefinition for the operation
-        for (Action action : uiResource.getStreamOfUiAction().collect(Collectors.toList())) {
+        for (Action action : allActions) {
             if (action.getActionDefinition() instanceof hu.blackbelt.judo.meta.ui.InputSelectorCallOperationActionDefinition
                 && action.getTargetPageDefinition() == null) {
                 // Find the output page by name pattern
@@ -1550,6 +1567,21 @@ public class Esm2UiZetaTransformation {
                 }
             } catch (Exception e) {
                 log.debug("Could not set input for {}: {}", operation.getName(), e.getMessage());
+            }
+        }
+
+        // Set faults using discriminated equivalent — ETL: f.equivalentDiscriminated("OperationFaultParameterType", targetClassType.getId())
+        for (hu.blackbelt.judo.meta.esm.operation.Parameter fault : operation.getFaults()) {
+            try {
+                hu.blackbelt.judo.meta.ui.data.OperationParameterType faultType =
+                    ctx.equivalentDiscriminated(fault,
+                        hu.blackbelt.judo.meta.ui.data.OperationParameterType.class,
+                        OPERATION_FAULT_PARAMETER_TYPE, discriminator);
+                if (faultType != null && !cloned.getFaults().stream().anyMatch(f -> f.getName().equals(faultType.getName()))) {
+                    cloned.getFaults().add(faultType);
+                }
+            } catch (Exception e) {
+                log.debug("Could not set fault {} for {}: {}", fault.getName(), operation.getName(), e.getMessage());
             }
         }
 

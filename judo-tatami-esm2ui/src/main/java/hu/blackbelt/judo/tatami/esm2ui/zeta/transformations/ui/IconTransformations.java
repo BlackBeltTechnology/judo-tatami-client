@@ -76,9 +76,7 @@ public class IconTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            if (source.getStretch() != null) {
-                target.setStretch(asUiStretch(source.getStretch()));
-            }
+            target.setStretch(asUiStretch(source.getStretch()));
 
             // Set the icon reference - use ICON_ICON rule to create UI Icon (not IconImage)
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
@@ -190,7 +188,7 @@ public class IconTransformations {
 
     private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
         if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
         switch (stretch) {
             case NONE:
@@ -202,7 +200,7 @@ public class IconTransformations {
             case BOTH:
                 return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
             default:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
+                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }
