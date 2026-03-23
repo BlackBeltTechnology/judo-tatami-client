@@ -361,6 +361,15 @@ public class Esm2UiZetaTransformation {
             TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
         }
 
+        // Fix OperationFormCallAction.targetDataElement for inherited operations
+        // Must run AFTER addMissedInheritedElements (clones exist) and fixCallOperationActionDefinitions
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        fixInheritedOperationTargetDataElements(actorType, ctx);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
+
         // Post-processing
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         postExecution(uiModel);
@@ -1083,6 +1092,50 @@ public class Esm2UiZetaTransformation {
     }
 
     /**
+    /**
+     * Fix targetDataElement on OperationFormCallActions for inherited operations.
+     * During main transformation, the cloned OperationType doesn't exist yet, so
+     * targetDataElement is null. After addMissedInheritedElements creates the clones,
+     * we scan pages for actions with null targetDataElement and fix them.
+     */
+    private void fixInheritedOperationTargetDataElements(ActorType actorType, TransformationContext ctx) {
+        Application application = ctx.equivalent(actorType, APPLICATION);
+        if (application == null) return;
+
+        for (PageDefinition page : application.getPages()) {
+            for (Action action : page.getActions()) {
+                if (action == null) continue;
+                if (action.getTargetDataElement() != null) continue;
+                String actionName = action.getName();
+                if (actionName == null || !actionName.contains("::OperationFormCallAction")) continue;
+
+                // Extract ClassType name and operation name from action name
+                // Pattern: ClassType::View::opName::OperationFormCallAction
+                String[] parts = actionName.split("::");
+                if (parts.length < 3) continue;
+                String classTypeName = parts[0];
+                String opName = parts[parts.length - 2];
+
+                // Find the ClassType and OperationType
+                for (DataElement de : application.getDataElements()) {
+                    if (de instanceof ClassType && de.getName().equals(classTypeName)) {
+                        ClassType ct = (ClassType) de;
+                        for (OperationType opType : ct.getOperations()) {
+                            if (opType.getName().equals(opName)) {
+                                action.setTargetDataElement(opType);
+                                log.debug("fixInheritedOperationTargetDataElements: set targetDataElement={} on {}",
+                                    opType.getName(), actionName);
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Find the ClassType from a name string.
      * The naming pattern is "E2::e2View::g::op1::..." where E2 is the ClassType name.
      */
@@ -1330,7 +1383,7 @@ public class Esm2UiZetaTransformation {
                     .anyMatch(o -> o.getName().equals(operation.getName()));
             if (!exists) {
                 try {
-                    OperationType clonedOperation = mapOperationType(operation, target, actorType, ctx);
+                    OperationType clonedOperation = mapOperationType(operation, target, source, actorType, ctx);
                     if (clonedOperation != null && !target.getOperations().contains(clonedOperation)) {
                         target.getOperations().add(clonedOperation);
                         log.debug("Added inherited operation {} to {}", operation.getName(), target.getName());
@@ -1457,7 +1510,7 @@ public class Esm2UiZetaTransformation {
      * containment issues. Instead, the originalOperationType reference allows access to the
      * shared OperationParameterType instances.
      */
-    private OperationType mapOperationType(Operation operation, ClassType targetClassType, ActorType actorType, TransformationContext ctx) {
+    private OperationType mapOperationType(Operation operation, ClassType targetClassType, TransferObjectType targetSource, ActorType actorType, TransformationContext ctx) {
         hu.blackbelt.judo.meta.esm.structure.Class originalContainer = (hu.blackbelt.judo.meta.esm.structure.Class) operation.eContainer();
         ClassType originalClassType = ctx.equivalent(originalContainer, CLASS_TYPE);
 
@@ -1529,10 +1582,11 @@ public class Esm2UiZetaTransformation {
             cloned.setOriginalOperationType(original);
         }
 
-        // Create SEPARATE OperationParameterType instances for this ClassType context
-        // This avoids EMF containment issues where multiple OperationTypes can't share
-        // the same OperationParameterType as output (containment would move it).
-        // The discriminator ensures each ClassType gets its own OperationParameterType.
+        // Discriminator for parameter types — keep using the raw ClassType ID to avoid
+        // CLONE_CURRENT_STATE side effects. The OriginalTracker uses (sourceIdentity, ruleName)
+        // as key (NOT discriminator), so changing the discriminator format would cause the
+        // first-call to return and modify the ORIGINAL OperationParameterType, breaking
+        // references held by non-inherited operations.
         String discriminator = IdExtensions.getId(targetClassType);
 
         // Set output using discriminated equivalent

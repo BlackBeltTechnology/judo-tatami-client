@@ -158,9 +158,39 @@ Full dual comparison must be EQUIVALENT. This single test covers all 15 Northwin
 
 ## Summary
 
-| Test | Category | Diffs Covered | Model Builder | Status |
-|------|----------|---------------|---------------|--------|
-| DIFF-3 | Faults on cloned OperationType | 8 | `buildInheritedOperationFaultModel` (existing) | Flip RED→GREEN |
-| DIFF-4 | PageDefinition.dataElement | 4 | `buildOperationFormPageDataElementModel` (new) | New RED test |
-| DIFF-5 | Action.targetDataElement | 2 | `buildOperationFormCallActionTargetDataElementModel` (new) | New RED test |
-| DIFF-6 | All categories combined | 15 | `buildInheritedOperationFullParityModel` (new) | New RED test |
+| Test | Category | Structural Diffs | Model Builder | Status |
+|------|----------|-----------------|---------------|--------|
+| DIFF-3 | Faults + dataElement | 1 remaining | `buildInheritedOperationFaultModel` | RED (dataElement on declaring class) |
+| DIFF-4 | PageDefinition.dataElement | 1 remaining | `buildOperationFormPageDataElementModel` | RED (dataElement on declaring class) |
+| DIFF-5 | Action.targetDataElement + params | 5 remaining | `buildOperationFormCallActionTargetDataElementModel` | RED (targetDataElement FIXED, dataElement+params remain) |
+| DIFF-6 | All categories combined | TBD | `buildInheritedOperationFullParityModel` | RED |
+
+## Investigation Findings
+
+### CLONE_CURRENT_STATE + OriginalTracker Limitation
+
+The Zeta framework's `TransformationContext.equivalentDiscriminated()` uses `OriginalTracker` which keys on `(sourceIdentity, ruleName)` — NOT the discriminator. When `CLONE_CURRENT_STATE` is active:
+- **First call** for a given `(source, ruleName)` pair returns the ORIGINAL object (not a clone)
+- **Subsequent calls** return clones of the current state
+- Changing the discriminator format causes the first-call to modify the ORIGINAL's XMI ID, breaking references held by non-inherited operations
+
+**Impact**: Cannot change discriminator format from raw ClassType ID to expected XMI ID pattern without framework-level changes to `OriginalTracker`.
+
+### dataElement on Declaring Class — Root Cause
+
+ETL produces `dataElement=null` on the declaring class's Input/Output::Form page because:
+1. ETL's `OperationUnmappedInputPageDefinition` calls `op.mapOperationType(targetClass, s)` which returns a **clone** (not the original)
+2. The clone's `input`/`output` are null because `mapParameterTypes` hasn't been called in this context
+3. So `t.dataElement = uiOp.input` assigns null
+
+In Zeta:
+1. The `@Greedy` `operationType()` rule eagerly calls `mapOperationParameterTypes()`
+2. `mapOperationType` returns the original OperationType (not a clone)
+3. The original's `input`/`output` are already populated → non-null dataElement
+
+**Failed approaches**:
+- `isDeclaringClassWithInheritedOperation` heuristic: too broad, incorrectly nulls operations on classes with unrelated subclasses
+- Post-processing `fixDisplacedDataElements`: params aren't displaced because Zeta creates separate discriminated instances
+- ETL `mapParameterTypes` eagerness: `mapParameterTypes` is NOT idempotent, causes 50+ value mismatches
+
+**Requires**: Matching ETL's lazy clone-from-base semantics in the form rules, which depends on `CLONE_CURRENT_STATE` first-call ordering — a framework-level concern.
