@@ -70,6 +70,32 @@ operation ESM!esm::ui::OperationForm hasOutputParameter() : Boolean {
 	return self.getOperationReference().getMember().output.isDefined();
 }
 
+// Single-source resolver for the target page an OperationFormCallAction (and its table-row /
+// table-bulk / table-table variants) should navigate to. Mirrors the canonical
+// `OperationFormCallAction` rule body in
+// transformations/ui/modules/ui/operationForm.etl exactly (see design D1 in change
+// `fix-self-referential-operation-form-call-action-target-page`). Every transclusion site
+// (relationFeatureView.etl, accessView.etl, operationFormOutput.etl, tabularReferenceField.eol)
+// MUST invoke this helper instead of relying on EMF-copy cross-reference inheritance, which
+// is fragile for self-referential and bulk variants.
+@cached
+operation ESM!esm::ui::OperationForm getTargetPageDefinition() : UI!ui::PageDefinition {
+    if (self.hasInputParameter()) {
+        if (self.hasSelectorInput()) {
+            if (self.eContainer.isKindOf(ESM!esm::ui::MenuItemOperation)) {
+                return self.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinitionForMenuOperations");
+            } else {
+                return self.equivalent("OperationFormMappedInputSelectorCallOperationPageDefinition");
+            }
+        } else {
+            return self.equivalent("OperationUnmappedInputPageDefinition");
+        }
+    } else if (self.hasOutputParameter()) {
+        return self.equivalent("OperationOutputPageDefinition");
+    }
+    return null;
+}
+
 
 operation ESM!esm::ui::OperationForm getActionDefinitionForTableRow(discriminatorId : String) : UI!ui::ActionDefinition {
 	var ret = null;

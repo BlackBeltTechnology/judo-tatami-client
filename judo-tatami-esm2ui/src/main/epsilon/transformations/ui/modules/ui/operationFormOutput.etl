@@ -48,9 +48,10 @@ rule OperationOutputPageDefinition
 		        operationCallAction.ownerDataElement = uiOp;
 		        operationCallAction.targetDataElement = uiOp;
 
-		        if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
-                    operationCallAction.targetPageDefinition = t;
-                }
+		        // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+		        // For the same-I/O-type case this resolves to the same OperationOutputPageDefinition
+		        // (== current `t`) by construction, preserving the legacy conditional's semantics.
+		        operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
 
 	    		t.actions.add(operationCallAction);
         	}

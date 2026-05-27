@@ -32,6 +32,8 @@ rule AccessViewPageDefinition
 	    	operationCallAction.actionDefinition = operationForm.getActionDefinitionForView(operationForm.getDiscriminator());
 	        operationCallAction.ownerDataElement = s.equivalent("Access");
 	        operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
+	        // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+	        operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
     		t.actions.add(operationCallAction);
         }
         for (tabularReferenceField in targetView.getAllTabularReferenceFields().select(f | f.isAvailable())) {
