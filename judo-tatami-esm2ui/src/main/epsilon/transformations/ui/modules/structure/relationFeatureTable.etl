@@ -55,6 +55,8 @@ rule RelationFeatureTablePageDefinition
             operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableRow(discriminatorId);
             operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
             operationCallAction.ownerDataElement = s.equivalent("RelationType");
+            // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+            operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
             t.actions.add(operationCallAction);
         }
 
@@ -68,12 +70,16 @@ rule RelationFeatureTablePageDefinition
                 operationCallAction.actionDefinition.targetType = s.target.equivalent("ClassType");
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = s.equivalent("RelationType");
+                // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+                operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
                 t.actions.add(operationCallAction);
             } else {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", id);
                 operationCallAction.actionDefinition = operationForm.getActionDefinitionForTableNonBulk(discriminatorId);
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(s.target.equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = s.equivalent("RelationType");
+                // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+                operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
                 t.actions.add(operationCallAction);
             }
         }

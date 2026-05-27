@@ -292,6 +292,8 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableAnd
             operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
             operationCallAction.ownerDataElement = relation.equivalent("RelationType");
             operationCallAction.name += "::" + relation.name;
+            // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+            operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
 
             actionsToAdd.add(operationCallAction);
         }
@@ -307,6 +309,10 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableAnd
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(relation.target.equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
                 operationCallAction.name += "::" + relation.name;
+                // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+                // For BULK ops (no input/output) the helper returns null, matching today's
+                // behaviour for that shape — React's bulk template path does not deref TPD here.
+                operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
                 actionsToAdd.add(operationCallAction);
             } else {
                 var operationCallAction = operationForm.equivalentDiscriminated("OperationFormTableTableCallAction", discriminator);
@@ -315,6 +321,8 @@ operation ESM!esm::ui::TabularReferenceField calculateReferencedRelationTableAnd
                 operationCallAction.targetDataElement = operationForm.getOperationReference().getMember().mapOperationType(self.getTransferObjectType().equivalent("ClassType"), operationForm);
                 operationCallAction.ownerDataElement = relation.equivalent("RelationType");
                 operationCallAction.name += "::" + relation.name;
+                // Single-source TPD assignment (see operationForm.eol::getTargetPageDefinition).
+                operationCallAction.targetPageDefinition = operationForm.getTargetPageDefinition();
                 actionsToAdd.add(operationCallAction);
             }
         }

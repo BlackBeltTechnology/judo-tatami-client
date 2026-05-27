@@ -140,6 +140,12 @@ rule OperationFormCallButton
         log.debug("OperationFormCallButton: " + t.name);    
 }
 
+// NOTE: the branching below MUST stay in lock-step with
+// `getTargetPageDefinition()` in operations/esm/ui/operationForm.eol.
+// Every transclusion site (relationFeatureView.etl, accessView.etl,
+// operationFormOutput.etl, tabularReferenceField.eol) explicitly invokes that helper
+// rather than relying on EMF-copy cross-reference inheritance (see change
+// `fix-self-referential-operation-form-call-action-target-page`, design D3).
 @greedy
 @lazy
 rule OperationFormCallAction
