@@ -1,37 +1,20 @@
 package hu.blackbelt.judo.tatami.esm2ui.osgi;
 
-/*-
- * #%L
- * Judo :: Tatami :: Esm2Ui
- * %%
- * Copyright (C) 2018 - 2023 BlackBelt Technology
- * %%
- * This program and the accompanying materials are made available under the
- * terms of the Eclipse Public License 2.0 which is available at
- * http://www.eclipse.org/legal/epl-2.0.
- *
- * This Source Code may also be made available under the following Secondary
- * Licenses when the conditions for such availability set forth in the Eclipse
- * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
- * with the GNU Classpath Exception which is
- * available at https://www.gnu.org/software/classpath/license.html.
- *
- * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
- * #L%
- */
-
-import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
-import hu.blackbelt.judo.tatami.esm2ui.Esm2Ui;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.esm2ui.Esm2UiWork;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.URI;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.slf4j.Logger;
 
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.executeEsm2UiTransformation;
-
+/**
+ * Karaf ESM to UI service. Delegates to {@link Esm2UiWork}: Zeta by default ({@code judo.transformation.mode}); ETL needs
+ * the {@code judo-tatami-esm2ui-etl} bundle. See change: split-etl-artifacts.
+ */
 @Component(immediate = true, service = Esm2UiTransformationService.class)
 @Slf4j
 public class Esm2UiTransformationService {
@@ -50,26 +33,18 @@ public class Esm2UiTransformationService {
                 .uri(URI.createURI("ui:" + esmModel.getName() + ".model"))
                 .build();
 
-        java.net.URI scriptUri =
-                bundleContext.getBundle()
-                        .getEntry("/tatami/esm2ui/transformations/ui/esmToUi.etl")
-                        .toURI()
-                        .resolve(".");
-        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                    .esmModel(esmModel)
-                    .applicationType(applicationType)
-                    .applicationColumns(applicationColumns)
-                    .uiModel(uiModel)
-                    .log(bufferedLog)
-                    .scriptDir(scriptUri)
-                    .build());
-        }
+        TransformationContext context = new TransformationContext(esmModel.getName());
+        context.put(esmModel);
+        context.put(uiModel);
+        context.put(Logger.class, log);
+        context.put(Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter()
+                .applicationType(applicationType)
+                .applicationColumns(applicationColumns)
+                .build());
+        new Esm2UiWork(context).execute();
         return uiModel;
     }
 
-
     public void uninstall(EsmModel esmModel) {
     }
-
 }

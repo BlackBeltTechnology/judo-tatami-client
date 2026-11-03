@@ -1,3 +1,7 @@
+> **Status: superseded** by judo-ng change `split-etl-artifacts` (task 5.8, 2026-11-03): `judo-tatami-esm2ui` was split
+> into a Zeta-only core (Zeta kept in core, core `TransformationMode`, default `fromSystemProperty()`) plus
+> `judo-tatami-esm2ui-etl`. No separate `-zeta` module. Do not implement this change.
+
 ## 1. TransformationMode Migration
 
 - [ ] 1.1 Delete local `hu.blackbelt.judo.tatami.esm2ui.TransformationMode` enum

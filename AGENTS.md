@@ -15,12 +15,15 @@ the `-ui.json` EMFCloud-Jackson rendering this reactor emits. A wrong or
 missing element here does not surface as a compile error — it surfaces as a
 screen the generated application never renders.
 
-The transformation itself exists in two implementations that must stay
-behaviour-equivalent: the original Epsilon ETL/EOL script tree under
-`judo-tatami-esm2ui/src/main/epsilon/`, and the Java "zeta" rewrite under
-`.../esm2ui/zeta/`. `TransformationMode` selects between them, and
-`docs/ETL_ZETA_DIFFERENCES.md` records where they diverge — a change to one
-side without the other is a defect, not a partial improvement.
+The transformation exists in two implementations that must stay
+behaviour-equivalent: the Java "zeta" rewrite under `.../esm2ui/zeta/` (core
+`judo-tatami-esm2ui`, Epsilon-free, the default) and the Epsilon ETL/EOL script
+tree under `judo-tatami-esm2ui-etl/src/main/epsilon/` (optional add-on). Core
+`Esm2UiWork` picks the engine via core `hu.blackbelt.judo.tatami.core.TransformationMode`
+(default `fromSystemProperty()` → ZETA; ETL needs the add-on, else
+`EtlEngineMissingException`; DUAL rejected). `docs/ETL_ZETA_DIFFERENCES.md`
+records where they diverge — a change to one side without the other is a
+defect, not a partial improvement. See change: split-etl-artifacts.
 
 **Repository:** BlackBeltTechnology/judo-tatami-client ·
 **Artifact:** `hu.blackbelt.judo.tatami:judo-tatami-client-parent`
@@ -35,6 +38,7 @@ transformation bundle is produced before anything that orchestrates it.
 
 <modules>
   <module>judo-tatami-esm2ui</module>
+  <module>judo-tatami-esm2ui-etl</module>
   <module>judo-tatami-ui-validation</module>
   <module>judo-tatami-client-workflow</module>
   <module>judo-tatami-client-workflow-maven-plugin</module>
@@ -44,7 +48,8 @@ transformation bundle is produced before anything that orchestrates it.
 
 | Module | Packaging | What it contributes |
 |---|---|---|
-| `judo-tatami-esm2ui` | `bundle` (OSGi) | The ESM → UI transformation itself, in both available flavours: the Epsilon ETL/EOL script tree (`src/main/epsilon/transformations/ui/modules/...`, one module per ESM concern — accesspoint, structure, type, ui, visualelement) and the Java zeta rewrite (`.../esm2ui/zeta/transformations/...` plus its `extensions/` helper layer). `Esm2Ui` drives one `ActorType` at a time; `Esm2UiWork` wraps that as a workflow work unit; `Esm2UiPreview` renders a preview variant; `TransformationMode` picks ETL or zeta. Everything else in the reactor consumes this. |
+| `judo-tatami-esm2ui` | `bundle` (OSGi) | Epsilon-free ESM → UI core: the Java zeta rewrite (`.../esm2ui/zeta/transformations/...` plus `extensions/`), `Esm2UiWork` (workflow work unit; Zeta default) and the `Esm2UiEtlEngine` SPI for the ETL add-on. Everything else in the reactor consumes this. |
+| `judo-tatami-esm2ui-etl` | `bundle` (OSGi) | Optional ETL add-on: Epsilon ETL/EOL scripts (`src/main/epsilon/transformations/ui/modules/...`, one module per ESM concern — accesspoint, structure, type, ui, visualelement), `etl.Esm2Ui` (dual facade; drives one `ActorType` at a time), `etl.Esm2UiPreview`, `Esm2UiEtlEngineImpl` + DS `Esm2UiEtlEngineComponent`. Holds the ETL/dual/perf tests. Pipeline users get it via `judo-tatami-workflow-pipeline-etl`. See change: split-etl-artifacts. |
 | `judo-tatami-ui-validation` | `bundle` (OSGi) | The gate that refuses a structurally invalid UI model before it reaches a generator. `UiValidationWork` delegates to `judo-meta-ui`'s validator and reports through `StringBuilderLogger`/`LogLevel`, so a validation run yields one collected diagnostic block rather than scattered log lines. |
 | `judo-tatami-client-workflow` | `bundle` (OSGi) | Sequences transformation and validation into one executable pipeline over Tatami Core's `WorkFlowEngine`. `AbstractTatamiClientPipelineWorkflow` is the base orchestrator; `DefaultWorkflowClient` and `EsmDefaultWorkflowClient` are the concrete entry points; `WorkflowHelper` builds work units and loads models into the shared `TransformationContext`; `DefaultClientWorkflowSave` writes `<model>-esm.model`, `<model>-ui.model` and `<model>-ui.json` (validation deliberately disabled on save — `VALIDATE_MODELS_ON_SAVE = false`); `DefaultWorkflowMetricsCollector`/`WorkflowMetrics` capture per-work timing thread-safely. |
 | `judo-tatami-client-workflow-maven-plugin` | `maven-plugin` | Makes the pipeline runnable from any consumer build. `DefaultWorkflowMojo` binds to `compile` as goal `default-workflow`, resolves ESM inputs through Aether (`mvn:groupId:artifactId:version!path` as well as `file:` URLs, including extraction from archives), configures and runs the workflow, and saves the output models to the configured destination. |
@@ -73,10 +78,10 @@ Use the bundled Maven wrapper (`./mvnw`), never a repo-root `mvn`.
 ./mvnw test -pl judo-tatami-esm2ui
 
 # Run a single test class
-./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest
+./mvnw test -pl judo-tatami-esm2ui-etl -Dtest=Esm2UiApplicationTest
 
 # Run a single test method
-./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest#testEsm2UiApplication
+./mvnw test -pl judo-tatami-esm2ui-etl -Dtest=Esm2UiApplicationTest#testEsm2UiApplication
 
 # Build a single module
 ./mvnw clean install -pl judo-tatami-client-workflow
@@ -106,7 +111,7 @@ the bundles into a Karaf container.
 ## Technology stack
 
 - **Eclipse EMF** — metamodel framework for the ESM and UI models
-- **Epsilon Runtime** 2.8.0 — ETL/EOL transformation script execution
+- **Epsilon Runtime** 2.8.0 — ETL/EOL script execution (only in `judo-tatami-esm2ui-etl`)
 - **Tatami Core** 1.1.4 — workflow engine (`WorkFlowEngine`, `SequentialFlow`, `ParallelFlow`)
 - **Judo Zeta** (`annotations`, `common`, `transformation-core`) — Java transformation framework backing the zeta rewrite
 - **EMFCloud Jackson** 2.2.0 — JSON serialisation of the UI model
@@ -155,9 +160,10 @@ Surefire runs tests with Java 21 module opens:
 1. **CI-friendly versioning** — the module version is `${revision}`; real
    resolution happens in `flatten-maven-plugin` at build time. Never hardcode.
 2. **ETL and zeta must move together** — the Epsilon scripts under
-   `judo-tatami-esm2ui/src/main/epsilon/transformations/` and the Java
-   transformations under `.../esm2ui/zeta/transformations/` are two
-   implementations of one contract, selected by `TransformationMode`. Record any
+   `judo-tatami-esm2ui-etl/src/main/epsilon/transformations/` and the Java
+   transformations under `judo-tatami-esm2ui/.../esm2ui/zeta/transformations/`
+   are two implementations of one contract, selected by core
+   `TransformationMode` (default ZETA). Core must never import `.etl`. Record any
    intended divergence in `docs/ETL_ZETA_DIFFERENCES.md`.
 3. **The transformation is per-`ActorType`** — `esmToUi.etl` executes once for
    each `ActorType` in the ESM model. Logic assuming a single global pass is wrong.

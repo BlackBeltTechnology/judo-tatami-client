@@ -1,3 +1,7 @@
+> **Status: superseded** by judo-ng change `split-etl-artifacts` (task 5.8, 2026-11-03): `judo-tatami-esm2ui` was split
+> into a Zeta-only core (Zeta kept in core, core `TransformationMode`, default `fromSystemProperty()`) plus
+> `judo-tatami-esm2ui-etl`. No separate `-zeta` module. Do not implement this change.
+
 ## Why
 
 The `judo-tatami-esm2ui` module bundles both Epsilon ETL scripts (`.etl`/`.eol`) and Zeta Java transformations in a single Maven module. This means deploying Zeta always pulls in the Epsilon runtime dependency (`epsilon-runtime-execution`, `epsilon-runtime-osgi`), and the JAR ships both transformation engines. As Zeta reaches parity and becomes the production engine, the Epsilon code should be removable without affecting Zeta consumers.

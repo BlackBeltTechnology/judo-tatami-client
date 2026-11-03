@@ -1,0 +1,701 @@
+package hu.blackbelt.judo.tatami.esm2ui;
+
+/*-
+ * #%L
+ * Judo :: Tatami :: Esm2Ui
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
+import hu.blackbelt.judo.meta.esm.accesspoint.Access;
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.namespace.Annotation;
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.RelationKind;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.ui.*;
+import hu.blackbelt.judo.meta.ui.data.*;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
+
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.List;
+import java.util.Optional;
+
+import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newAnnotationBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class Esm2UiPageDefinitionTest extends AbstractModelTest {
+	@Override
+	public String getModelName() {
+		return "Model";
+	}
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testCreateParameterPages(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ENTITY_TYPE_NAME_3 = "E3";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        DataMember inputID = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType inputType = newEntityTypeBuilder()
+                .withName("input")
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(inputID)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                        .withName("inputTable")
+                        .withColumns(
+                                newDataColumnBuilder()
+                                .withName("id")
+                                .withLabel("id")
+                                .withDataFeature(inputID).build()))
+                .withForm(
+                        newTransferObjectFormBuilder()
+                        .withName("inputForm")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newDataFieldBuilder()
+                                        .withName("id")
+                                        .withDataFeature(inputID).build()).build()))
+                .build();
+        useEntityType(inputType).withMappedEntity(inputType).build();
+
+        DataMember outputID = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType outputType = newEntityTypeBuilder()
+                .withName("output")
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(outputID)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                        .withName("outputTable")
+                        .withColumns(
+                                newDataColumnBuilder()
+                                .withName("id")
+                                .withLabel("id")
+                                .withDataFeature(outputID).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                        .withName("outputView")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newDataFieldBuilder()
+                                        .withName("id")
+                                        .withDataFeature(outputID).build()).build()))
+                .build();
+        useEntityType(outputType).withMappedEntity(outputType).build();
+
+        Operation operation1 = newOperationBuilder().withName("op1")
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op1")
+                .build();
+        Operation operation2 = newOperationBuilder().withName("op2")
+                .withOutput(newParameterBuilder().withName("output").withTarget(outputType).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op2")
+                .build();
+        Operation operation3 = newOperationBuilder().withName("op3")
+                .withInput(newParameterBuilder().withName("input").withTarget(inputType).withUpper(-1).build())
+                .withOutput(newParameterBuilder().withName("output").withTarget(outputType).withUpper(-1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op3")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withView(
+                        newTransferObjectViewBuilder()
+                        .withName("e1View")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newOperationFormBuilder()
+                                        .withName("op1")
+                                        .withOperation("op1")
+                                        .withLabel("op1")
+                                        .build(),
+                                        newOperationFormBuilder()
+                                        .withName("op2")
+                                        .withOperation("op2")
+                                        .withLabel("op2")
+                                        .build())
+                                .build()))
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+        useEntityType(e1).withOperations(operation1, operation2).build();
+
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
+                .withView(
+                        newTransferObjectViewBuilder()
+                        .withName("e2View")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newOperationFormBuilder()
+                                        .withName("op1")
+                                        .withOperation("op1")
+                                        .withLabel("op1")
+                                        .build(),
+                                        newOperationFormBuilder()
+                                        .withName("op2")
+                                        .withOperation("op2")
+                                        .withLabel("op2")
+                                        .build())
+                                .build()))
+                .build();
+        
+        useEntityType(e2).withMappedEntity(e2).build();
+
+        final EntityType e3 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_3)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(e2).build())
+                .withView(
+                        newTransferObjectViewBuilder()
+                        .withName("e3View")
+                        .withComponents(
+                                newGroupBuilder()
+                                .withName("g")
+                                .withComponents(
+                                        newOperationFormBuilder()
+                                        .withName("op1")
+                                        .withOperation("op1")
+                                        .withLabel("op1")
+                                        .build(),
+                                        newOperationFormBuilder()
+                                        .withName("op2")
+                                        .withOperation("op2")
+                                        .withLabel("op2")
+                                        .build(),
+                                        newOperationFormBuilder()
+                                        .withName("op3")
+                                        .withOperation("op3")
+                                        .withLabel("op3")
+                                        .build())
+                                .build()))
+                .build();
+        useEntityType(e3).withMappedEntity(e3).build();
+        useEntityType(e3).withOperations(operation3).build();
+
+        Access access3 = newAccessBuilder().withName("e3")
+                .withTarget(e3)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(false)
+                .build();
+        Access access2 = newAccessBuilder().withName("e2")
+                .withTarget(e2)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(false)
+                .build();
+
+        useActorType(actor).withAccesses(access2, access3).build();
+        
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, e2, e3, inputType, outputType, str).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Application application = allUi(Application.class)
+        		.filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
+        final ClassType uiE1 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1")).findAny().orElseThrow();
+        final ClassType uiE2 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E2")).findAny().orElseThrow();
+        final ClassType uiE3 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3")).findAny().orElseThrow();
+
+        final PageDefinition e2op1InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e2op1InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e2op1InputPage.getDataElement().eContainer().equals(uiE2));
+
+        final PageDefinition e2op2OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e2.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow();
+        assertTrue(e2op2OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e2op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE2));
+
+        final PageDefinition e3op1InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation1.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e3op1InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e3op1InputPage.getDataElement().eContainer().equals(uiE3));
+
+        final PageDefinition e3op2OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation2.getName() + "::Output::View"))
+                .findAny().orElseThrow();
+        assertTrue(e3op2OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e3op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE3));
+
+        final PageDefinition e3op3InputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Relation::Table::CallSelector"))
+                .findAny().orElseThrow();
+        assertTrue(e3op3InputPage.getDataElement() instanceof OperationType);
+        assertTrue(e3op3InputPage.getDataElement().eContainer().equals(uiE3));
+
+        final PageDefinition e3op3OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e3.getName()) && c.getName().contains(operation3.getName() + "::Output::View"))
+                .findAny().orElseThrow();
+        assertTrue(e3op3OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e3op3OutputPage.getDataElement().eContainer().eContainer().equals(uiE3));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testMappedOperationPage(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        DataMember outputID1 = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType mappedOutputType = newEntityTypeBuilder()
+                .withName("mappedOutputType")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(outputID1)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID1).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID1).build()).build()))
+                .build();
+        useEntityType(mappedOutputType).withMappedEntity(mappedOutputType).build();
+
+        DataMember outputID2 = newDataMemberBuilder().withName("id").withDataType(str).build();
+        final EntityType mappedDeletableUpdatableOutputType = newEntityTypeBuilder()
+                .withName("mappedDeletableUpdatableOutputType")
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withAttributes(outputID2)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID2).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID2).build()).build()))
+                .build();
+        useEntityType(mappedDeletableUpdatableOutputType).withMappedEntity(mappedDeletableUpdatableOutputType).build();
+
+        DataMember outputID3 = newDataMemberBuilder().withName("id").withDataType(str).withMemberType(MemberType.TRANSIENT).build();
+        final TransferObjectType unmappedOutputType = newTransferObjectTypeBuilder()
+                .withName("unmappedOutputType")
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(outputID3)
+                .withTable(
+                        newTransferObjectTableBuilder()
+                                .withName("outputTable")
+                                .withColumns(
+                                        newDataColumnBuilder()
+                                                .withName("id")
+                                                .withLabel("id")
+                                                .withDataFeature(outputID3).build()))
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("outputView")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newDataFieldBuilder()
+                                                                .withName("id")
+                                                                .withDataFeature(outputID3).build()).build()))
+                .build();
+
+        Operation mappedOperation = newOperationBuilder().withName("op1")
+                .withOutput(newParameterBuilder().withName("mappedOutputType").withTarget(mappedOutputType).withLower(0).withUpper(1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op1")
+                .build();
+        Operation mappedDeletableUpdatableOperation = newOperationBuilder().withName("op2")
+                .withOutput(newParameterBuilder().withName("mappedDeletableUpdatableOutputType").withTarget(mappedDeletableUpdatableOutputType).withDeleteable(true).withLower(0).withUpper(1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op2")
+                .build();
+        Operation unmappedOperation = newOperationBuilder().withName("op3")
+                .withOutput(newParameterBuilder().withName("unmappedOutputType").withTarget(unmappedOutputType).withLower(0).withUpper(1).build())
+                .withInherited(newInheritedOperationReferenceBuilder().build())
+                .withBinding("op3")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(true)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withView(
+                        newTransferObjectViewBuilder()
+                                .withName("e1View")
+                                .withComponents(
+                                        newGroupBuilder()
+                                                .withName("g")
+                                                .withComponents(
+                                                        newOperationFormBuilder()
+                                                                .withName("op1")
+                                                                .withOperation("op1")
+                                                                .withLabel("op1")
+                                                                .build(),
+                                                        newOperationFormBuilder()
+                                                                .withName("op2")
+                                                                .withOperation("op2")
+                                                                .withLabel("op2")
+                                                                .build(),
+                                                        newOperationFormBuilder()
+                                                                .withName("op3")
+                                                                .withOperation("op3")
+                                                                .withLabel("op3")
+                                                                .build())
+                                                .build()))
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+        useEntityType(e1).withOperations(mappedOperation, mappedDeletableUpdatableOperation, unmappedOperation).build();
+
+        Access access1 = newAccessBuilder().withName("e1")
+                .withTarget(e1)
+                .withLower(0)
+                .withUpper(-1)
+                .build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, mappedOutputType, mappedDeletableUpdatableOutputType, unmappedOutputType, str).build();
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Application application = allUi(Application.class)
+        		.filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
+        final ClassType uiE1 = application.getDataElements().stream()
+        		.filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1")).findAny().orElseThrow();
+
+        final PageDefinition e1op1OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(mappedOperation.getName())).findAny().orElseThrow();
+        assertTrue(e1op1OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op1OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
+
+         assertTrue(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+         assertFalse(e1op1OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+
+        final PageDefinition e1op2OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(mappedDeletableUpdatableOperation.getName())).findAny().orElseThrow();
+        assertTrue(e1op2OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op2OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
+
+        assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+        assertTrue(e1op2OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+
+        final PageDefinition e1op3OutputPage = application.getPages().stream()
+                .filter(c -> c.getName().contains(e1.getName()) && c.getName().contains(unmappedOperation.getName())).findAny().orElseThrow();
+        assertTrue(e1op3OutputPage.getDataElement() instanceof OperationParameterType);
+        assertTrue(e1op3OutputPage.getDataElement().eContainer().eContainer().equals(uiE1));
+
+        assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof RefreshActionDefinition));
+        assertFalse(e1op3OutputPage.getActions().stream().anyMatch(action -> action.getActionDefinition() instanceof DeleteActionDefinition));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformationModes")  // TODO: Change to transformationModes when ZETA is fully implemented
+    void testSkipPageDefinitionForMissingViewsTablesAndForms(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+        StringType str = newStringTypeBuilder().withName("string").withMaxLength(8).build();
+
+        final String MODEL_NAME = "Model";
+        final String ENTITY_TYPE_NAME_1 = "E1";
+        final String ENTITY_TYPE_NAME_2 = "E2";
+        final String ENTITY_TYPE_NAME_3 = "E3";
+        final String ENTITY_TYPE_NAME_4 = "E4";
+        final String ENTITY_TYPE_NAME_5 = "E5";
+        final String ENTITY_TYPE_NAME_6 = "E6";
+        final String ACTOR_TYPE_NAME = "Actor";
+
+        ActorType actor = newActorTypeBuilder()
+                .withName(ACTOR_TYPE_NAME)
+                .withRealm("sandbox")
+                .build();
+
+        final EntityType e1 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_1)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("id")
+                            .withDataType(str)
+                            .withMemberType(MemberType.STORED)
+                            .build())
+                .build();
+        useEntityType(e1).withMappedEntity(e1).build();
+        final EntityType e2 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_2)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withGeneralizations(newGeneralizationBuilder().withTarget(e1).build())
+                .build();
+        useEntityType(e2).withMappedEntity(e2).build();
+        final EntityType e3 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_3)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("id")
+                            .withDataType(str)
+                            .withMemberType(MemberType.STORED)
+                            .build())
+                .build();
+        useEntityType(e3).withMappedEntity(e3).build();
+
+        final EntityType e4 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_4)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("id")
+                            .withDataType(str)
+                            .withMemberType(MemberType.STORED)
+                            .build())
+                .build();
+        useEntityType(e4).withMappedEntity(e4).build();
+
+        final EntityType e5 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_5)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("id")
+                            .withDataType(str)
+                            .withMemberType(MemberType.STORED)
+                            .build())
+                .build();
+        useEntityType(e5).withMappedEntity(e5).build();
+
+        final EntityType e6 = newEntityTypeBuilder()
+                .withName(ENTITY_TYPE_NAME_6)
+                .withCreateable(false)
+                .withUpdateable(false)
+                .withDeleteable(false)
+                .withAttributes(
+                        newDataMemberBuilder().withName("id")
+                            .withDataType(str)
+                            .withMemberType(MemberType.STORED)
+                            .build())
+                .build();
+        useEntityType(e6).withMappedEntity(e6).build();
+
+                
+        Access access1 = newAccessBuilder().withName("e2")
+                .withTarget(e2)
+                .withLower(0)
+                .withUpper(-1)
+                .withCreateable(true)
+                .build();
+
+        OneWayRelationMember relation1 = newOneWayRelationMemberBuilder()
+                .withName("relation1")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e3)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withCreateable(true)
+                .build();
+        OneWayRelationMember relation2 = newOneWayRelationMemberBuilder()
+                .withName("relation2")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e4)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .build();
+        OneWayRelationMember relation3 = newOneWayRelationMemberBuilder()
+                .withName("relation3")
+                .withLower(0)
+                .withUpper(-1)
+                .withTarget(e5)
+                .withMemberType(MemberType.DERIVED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withDeleteable(true)
+                .withGetterExpression(MODEL_NAME + "::" + ENTITY_TYPE_NAME_5)
+                .build();
+        OneWayRelationMember relation4 = newOneWayRelationMemberBuilder()
+                .withName("relation4")
+                .withLower(0)
+                .withUpper(1)
+                .withTarget(e6)
+                .withMemberType(MemberType.DERIVED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withGetterExpression(MODEL_NAME + "::" + ENTITY_TYPE_NAME_6)
+                .build();
+        useEntityType(e1).withRelations(relation1, relation2, relation3).build();
+        useEntityType(e2).withRelations(relation4).build();
+
+        useActorType(actor).withAccesses(access1).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(actor, e1, e2, e3, e4, e5, e6, str).build();
+        SimpleOrderModel.addUiElementsToTransferObjects(model);
+
+        esmModel.addContent(model);
+
+        transform();
+
+        final Application application = allUi(Application.class).filter(a -> actor.getFQName().endsWith(a.getName()))
+                .findAny().orElseThrow();
+        final ClassType uiE1 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E1")).findAny().orElseThrow();
+
+        final ClassType uiE2 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E2")).findAny().orElseThrow();
+        final ClassType uiE3 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E3")).findAny().orElseThrow();
+        final ClassType uiE4 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E4")).findAny().orElseThrow();
+        final ClassType uiE5 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E5")).findAny().orElseThrow();
+        final ClassType uiE6 = application.getDataElements().stream().filter(e -> e instanceof ClassType)
+                .map(e -> (ClassType) e).filter(c -> c.getName().equals("E6")).findAny().orElseThrow();
+
+        //exposed stored creatable association: view, create, table
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation1::RelationViewPage")).findAny().isPresent());
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation1::::RelationFormPage")).findAny().isPresent());
+
+        //exposed stored composition: view
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation2::RelationViewPage")).findAny().isPresent());
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation2::RelationFormPage")).findAny().isPresent());
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation2::RelationTablePage")).findAny().isPresent());
+
+        //exposed derived deletable aggregation: view
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation3::RelationViewPage")).findAny().isPresent());
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation3::RelationFormPage")).findAny().isPresent());
+
+        //exposed derived updateable association: view, create, update, table
+        final PageDefinition rel4Page = application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation4::RelationViewPage")).findAny().orElseThrow();
+        assertTrue(uiE2.getRelations().contains(rel4Page.getDataElement()) && rel4Page.getDataElement().getName().equals(relation4.getName()));
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation4::RelationFormPage")).findAny().isPresent());
+
+        assertFalse(application.getPages().stream()
+                .filter(c -> c.getName().equals("E2::relation4::RelationTablePage")).findAny().isPresent());
+    }
+}

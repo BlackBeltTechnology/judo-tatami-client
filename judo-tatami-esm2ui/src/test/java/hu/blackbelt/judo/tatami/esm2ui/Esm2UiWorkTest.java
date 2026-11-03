@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.tatami.esm2ui;
 
+
 /*-
  * #%L
  * Judo :: Tatami :: Esm2Ui
@@ -23,7 +24,6 @@ package hu.blackbelt.judo.tatami.esm2ui;
 import static hu.blackbelt.judo.meta.ui.runtime.UiModel.SaveArguments.uiSaveArgumentsBuilder;
 import static hu.blackbelt.judo.tatami.core.workflow.engine.WorkFlowEngineBuilder.aNewWorkFlowEngine;
 import static hu.blackbelt.judo.tatami.core.workflow.flow.SequentialFlow.Builder.aNewSequentialFlow;
-import static hu.blackbelt.judo.tatami.esm2ui.Esm2Ui.calculateEsm2UiTransformationScriptURI;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +32,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
 
-import hu.blackbelt.judo.tatami.esm2ui.TransformationMode;
+import hu.blackbelt.judo.tatami.core.TransformationMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -64,7 +64,7 @@ class Esm2UiWorkTest {
         transformationContext.put(esmModel);
         transformationContext.put(Esm2UiWork.Esm2UiWorkParameter.esm2UiWorkParameter().build());
 
-        esm2UiWork = new Esm2UiWork(transformationContext, calculateEsm2UiTransformationScriptURI());
+        esm2UiWork = new Esm2UiWork(transformationContext);
     }
 
 //    @Test
