@@ -80,6 +80,22 @@ public class Esm2UiZetaTransformation {
 
     private static final Logger log = LoggerFactory.getLogger(Esm2UiZetaTransformation.class);
 
+    private static final java.util.concurrent.atomic.AtomicBoolean PARALLEL_WARNED = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * esm2ui always runs its rules sequentially. The parallel rule-by-rule path is not thread-safe on real models:
+     * on rackinspect it fails with random EMF list exceptions (index out of bounds, class cast) or yields thousands
+     * of stray roots and XMI ID collisions, while sequential runs are deterministic. A requested parallel run is
+     * logged once and executed sequentially until the deferred-containment layer is fixed.
+     * See change: split-etl-artifacts.
+     */
+    static boolean effectiveParallel(boolean requested) {
+        if (requested && PARALLEL_WARNED.compareAndSet(false, true)) {
+            log.warn("Parallel esm2ui execution is not thread-safe yet; running sequentially.");
+        }
+        return false;
+    }
+
     private final TransformationRegistry registry;
     private final ExtensionMethodRegistry extensionRegistry;
 
@@ -312,7 +328,7 @@ public class Esm2UiZetaTransformation {
         TransformationExecutor executor = TransformationExecutor.builder()
                 .registry(registry)
                 .context(ctx)
-                .parallel(parallel)  // Deferred containment proxy makes parallel execution safe.
+                .parallel(effectiveParallel(parallel))
                 .executionStrategy(ExecutionStrategy.RULE_BY_RULE)
                 .etlCompatibilityMode(true)  // Enable activity-based processing for @ActivityBased rules
                 .build();
