@@ -1,0 +1,443 @@
+package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.accesspoint;
+
+/*-
+ * #%L
+ * Judo :: Tatami :: ESM2UI :: Zeta Transformations
+ * %%
+ * Copyright (C) 2018 - 2024 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ * #L%
+ */
+
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.ui.MenuOrientation;
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.namespace.Package;
+import hu.blackbelt.judo.meta.ui.Application;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmActorTypeExtensions;
+import hu.blackbelt.judo.meta.ui.Authentication;
+import hu.blackbelt.judo.meta.ui.MenuLayout;
+import hu.blackbelt.judo.meta.ui.NavigationController;
+import hu.blackbelt.judo.meta.ui.PageContainer;
+import hu.blackbelt.judo.meta.ui.PageContainerType;
+import hu.blackbelt.judo.meta.ui.PageDefinition;
+import hu.blackbelt.judo.meta.ui.Theme;
+import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.zeta.annotation.Greedy;
+import hu.blackbelt.judo.zeta.annotation.Guard;
+import hu.blackbelt.judo.zeta.annotation.Lazy;
+import hu.blackbelt.judo.zeta.annotation.Primary;
+import hu.blackbelt.judo.zeta.annotation.TransformRule;
+import hu.blackbelt.judo.zeta.annotation.TransformationContext;
+import hu.blackbelt.judo.zeta.transformation.core.TransformFunction;
+import org.eclipse.emf.ecore.EObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static hu.blackbelt.judo.tatami.esm2ui.zeta.Esm2UiConstraintNames.*;
+
+/**
+ * Transformation rules for ESM ActorType to UI Application, Theme, Actor, etc.
+ *
+ * <p>ETL Source: transformations/ui/modules/accesspoint/actorType.etl</p>
+ */
+@TransformationContext(
+    source = ActorType.class,
+    target = Application.class
+)
+public class ActorTypeTransformations {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ActorTypeTransformations.class);
+
+    public ActorTypeTransformations() {
+        // No-arg constructor required by TransformationRegistry
+    }
+
+    // ==================== Application ====================
+
+    @TransformRule(
+        name = APPLICATION,
+        description = "Transform ESM ActorType to UI Application"
+    )
+    @Primary
+    @Lazy
+    @Greedy
+    @Guard(method = "isCurrentActor")
+    public TransformFunction<ActorType, Application> application() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            Application target = ctx.createTarget(Application.class, source, APPLICATION);
+
+            LOG.debug("Application: {}", source.getName());
+
+            // Set version from model - ETL: t.version = esmUtils.getModel(s).version
+            hu.blackbelt.judo.meta.esm.namespace.Model esmModel = getModel(source);
+            if (esmModel != null && esmModel.getVersion() != null) {
+                target.setVersion(esmModel.getVersion());
+            }
+
+            target.setName(fqName(source));
+            target.setModelName(getModelName(source));
+
+            // Set navigation controller
+            NavigationController navController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
+            target.setNavigationController(navController);
+
+            // Set actor - equivalent() triggers lazy ACTOR rule (not CLASS_TYPE - Actor is a separate rule for ActorType)
+            ClassType actor = ctx.equivalent(source, ACTOR);
+            target.setActor(actor);
+            if (actor != null) {
+                target.getDataElements().add(actor);
+                // Note: annotations are added to availableAnnotations by AnnotationTransformations.annotation()
+            }
+
+            // Set optional properties
+            if (source.getDefaultLanguage() != null) {
+                target.setDefaultLanguage(source.getDefaultLanguage());
+            }
+            if (source.getApplicationLogo() != null) {
+                target.setLogo(source.getApplicationLogo());
+            }
+            if (source.getApplicationIcon() != null) {
+                target.setIcon(source.getApplicationIcon());
+            }
+            if (source.getApplicationTitle() != null) {
+                target.setTitle(source.getApplicationTitle());
+            }
+            if (source.getApplicationBackgroundImage() != null) {
+                target.setBackgroundImage(source.getApplicationBackgroundImage());
+            }
+
+            // Set principal - use equivalent() which will trigger lazy ClassType rule
+            if (source.getPrincipal() != null) {
+                LOG.debug("Principal found: {}", source.getPrincipal().getName());
+                ClassType principalType = ctx.equivalent(source.getPrincipal(), CLASS_TYPE);
+                // Always ensure principal is in dataElements
+                if (principalType != null && !target.getDataElements().contains(principalType)) {
+                    target.getDataElements().add(principalType);
+                }
+                target.setPrincipal(principalType);
+            }
+
+            // Set guest access
+            target.setSupportGuestAccess(source.isSupportGuestAccess());
+
+            // Set menu layout
+            if (source.getMenuOrientation() != null) {
+                target.setDefaultMenuLayout(convertMenuLayout(source.getMenuOrientation()));
+            }
+
+            // Set theme via equivalent() to match ETL: t.theme = s.equivalent("Theme")
+            Theme theme = ctx.equivalent(source, THEME);
+            target.setTheme(theme);
+
+            // Set navigation controller - equivalent() triggers lazy NAVIGATION_CONTROLLER rule if not yet run
+            NavigationController navigationController = ctx.equivalent(source, NAVIGATION_CONTROLLER);
+            target.setNavigationController(navigationController);
+
+            // Note: ClassTypes add themselves to Application.dataElements when transformed
+            // This is done by ClassTransformations.classType() rule, similar to ETL behavior
+
+            // Note: Annotations are added to availableAnnotations by AnnotationTransformations.annotation()
+            // which runs as a greedy rule for all ESM annotations. We don't add them here to avoid duplicates.
+
+            // Explicitly add Application to the Resource - this is the only true root element
+            // With autoAddRootElements=false, we must add root elements explicitly
+            ctx.addToResource(target);
+
+            return target;
+        };
+    }
+
+    // ==================== Theme ====================
+
+    @TransformRule(
+        name = THEME,
+        description = "Transform ESM ActorType to UI Theme",
+        targetTypes = Theme.class
+    )
+    @Guard(method = "isCurrentActor")
+    public TransformFunction<ActorType, Theme> theme() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            
+            Theme target = ctx.createTarget(Theme.class, source, THEME);
+
+            if (source.getTextPrimaryColor() != null) {
+                target.setTextPrimaryColor(source.getTextPrimaryColor());
+            }
+            if (source.getTextSecondaryColor() != null) {
+                target.setTextSecondaryColor(source.getTextSecondaryColor());
+            }
+            if (source.getPrimaryColor() != null) {
+                target.setPrimaryColor(source.getPrimaryColor());
+            }
+            if (source.getSubtitleColor() != null) {
+                target.setSubtitleColor(source.getSubtitleColor());
+            }
+            if (source.getSecondaryColor() != null) {
+                target.setSecondaryColor(source.getSecondaryColor());
+            }
+            if (source.getBackgroundColor() != null) {
+                target.setBackgroundColor(source.getBackgroundColor());
+            }
+            if (source.getPaperBackgroundColor() != null) {
+                target.setPaperBackgroundColor(source.getPaperBackgroundColor());
+            }
+
+            return target;
+        };
+    }
+
+    // ==================== Actor (ClassType) ====================
+
+    @TransformRule(
+        name = ACTOR,
+        description = "Transform ESM ActorType to UI Actor ClassType",
+        targetTypes = ClassType.class
+    )
+    @Guard(method = "isCurrentActor")
+    public TransformFunction<ActorType, ClassType> actor() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            ClassType target = ctx.createTarget(ClassType.class, source, ACTOR);
+
+            // ETL's ActorType.fqName() returns just the simple name, not the full package path
+            target.setName(source.getName());
+            target.setSimpleName(source.getName());
+            setPackageNameTokens(target, source);
+            target.setIsActor(true);
+
+            // Add annotations - equivalent() triggers lazy ANNOTATION rule if not yet run
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation =
+                    ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
+
+            LOG.debug("Create class type (Actor): {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Authentication ====================
+
+    @TransformRule(
+        name = AUTHENTICATION,
+        description = "Transform ESM ActorType to UI Authentication",
+        targetTypes = Authentication.class
+    )
+    @Guard(method = "hasAuthentication")
+    public TransformFunction<ActorType, Authentication> authentication() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            
+            Authentication target = ctx.createTarget(Authentication.class, source, AUTHENTICATION);
+
+            target.setRealm(source.getRealm());
+
+            // Add to application
+            Application application = ctx.equivalent(actorType, APPLICATION);
+            if (application != null) {
+                application.setAuthentication(target);
+            }
+
+            LOG.debug("Create authentication: {}", target.getRealm());
+            return target;
+        };
+    }
+
+    // ==================== Empty Dashboard Page ====================
+
+    @TransformRule(
+        name = EMPTY_DASHBOARD_PAGE_DEFINITION,
+        description = "Transform ESM ActorType to empty dashboard page",
+        targetTypes = PageDefinition.class
+    )
+    @Guard(method = "needsEmptyDashboard")
+    public TransformFunction<ActorType, PageDefinition> emptyDashboardPageDefinition() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+
+            // Get actor ClassType - equivalent() triggers lazy ACTOR rule
+            ClassType actorClassType = ctx.equivalent(source, ACTOR);
+
+            PageDefinition target = ctx.createTarget(PageDefinition.class, source, EMPTY_DASHBOARD_PAGE_DEFINITION);
+
+            // Set dataElement (required, verified above)
+            target.setDataElement(actorClassType);
+
+            Application application = ctx.equivalent(actorType, APPLICATION);
+            if (application != null) {
+                application.getPages().add(target);
+            }
+
+            target.setName(fqName(source) + "::DashboardPage");
+
+            // Get container - equivalent() triggers lazy EMPTY_DASHBOARD_PAGE_CONTAINER rule if not yet run
+            PageContainer container = ctx.equivalent(source, EMPTY_DASHBOARD_PAGE_CONTAINER);
+            target.setContainer(container);
+            target.setDashboard(true);
+
+            // Add annotations
+            source.getAppliedAnnotations().forEach(annotation -> {
+                hu.blackbelt.judo.meta.ui.data.Annotation uiAnnotation = 
+                    ctx.equivalent(annotation, ANNOTATION);
+                if (uiAnnotation != null) {
+                    target.getAnnotations().add(uiAnnotation);
+                }
+            });
+
+            LOG.debug("EmptyDashboardPageDefinition [{}]", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Empty Dashboard Page Container ====================
+
+    @TransformRule(
+        name = EMPTY_DASHBOARD_PAGE_CONTAINER,
+        description = "Transform ESM ActorType to empty dashboard page container",
+        targetTypes = PageContainer.class
+    )
+    @Guard(method = "needsEmptyDashboard")
+    public TransformFunction<ActorType, PageContainer> emptyDashboardPageContainer() {
+        return (source, ctx) -> {
+            ActorType actorType = ctx.getAttribute("actorType");
+            
+            PageContainer target = ctx.createTarget(PageContainer.class, source, EMPTY_DASHBOARD_PAGE_CONTAINER);
+
+            target.setName(fqName(source) + "::Dashboard");
+            target.setLabel("Dashboard");
+            target.setType(PageContainerType.TABLE);
+
+            Application application = ctx.equivalent(actorType, APPLICATION);
+            if (application != null) {
+                application.getPageContainers().add(target);
+            }
+
+            ClassType actorClassType = ctx.equivalent(source, ACTOR);
+            target.setDataElement(actorClassType);
+
+            LOG.debug("EmptyDashboardPageContainer: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Guard Methods ====================
+
+    public boolean isCurrentActor(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof ActorType)) {
+            return false;
+        }
+        ActorType source = (ActorType) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return source.equals(actorType);
+    }
+
+    public boolean hasAuthentication(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof ActorType)) {
+            return false;
+        }
+        ActorType source = (ActorType) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return source.equals(actorType) && source.getPrincipal() != null;
+    }
+
+    public boolean needsEmptyDashboard(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof ActorType)) {
+            return false;
+        }
+        ActorType source = (ActorType) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return source.equals(actorType) && !hasDashboard(source);
+    }
+
+    // ==================== Helper Methods ====================
+
+    private boolean hasDashboard(ActorType actor) {
+        // Check if actor has a dashboard defined (via annotation on accesses)
+        return EsmActorTypeExtensions.hasDashboard(actor);
+    }
+
+    private String fqName(NamespaceElement element) {
+        // ETL: ActorType.fqName() returns just the simple name
+        // ETL: Class/NamespaceElement.fqName() returns package-qualified name
+        if (element instanceof ActorType) {
+            return EsmActorTypeExtensions.fqName((ActorType) element);
+        }
+        StringBuilder fqName = new StringBuilder(element.getName());
+        EObject container = element.eContainer();
+        while (container instanceof Package) {
+            fqName.insert(0, ((Package) container).getName() + "::");
+            container = container.eContainer();
+        }
+        return fqName.toString();
+    }
+
+    private void setPackageNameTokens(ClassType target, ActorType source) {
+        List<String> tokens = new ArrayList<>();
+        EObject container = source.eContainer();
+        while (container instanceof Package) {
+            tokens.add(0, ((Package) container).getName());
+            container = container.eContainer();
+        }
+        target.getPackageNameTokens().addAll(tokens);
+    }
+
+    private MenuLayout convertMenuLayout(MenuOrientation orientation) {
+        if (orientation == null) {
+            return MenuLayout.VERTICAL;  // Default is VERTICAL when not specified
+        }
+        switch (orientation) {
+            case HORIZONTAL:
+                return MenuLayout.HORIZONTAL;
+            case VERTICAL:
+            default:
+                return MenuLayout.VERTICAL;
+        }
+    }
+
+    private String getModelName(ActorType source) {
+        hu.blackbelt.judo.meta.esm.namespace.Model model = getModel(source);
+        return model != null ? model.getName() : "Model";
+    }
+
+    /**
+     * Get the Model containing the given ActorType by navigating up the containment hierarchy.
+     */
+    private hu.blackbelt.judo.meta.esm.namespace.Model getModel(ActorType source) {
+        EObject container = source.eContainer();
+        while (container != null) {
+            if (container instanceof hu.blackbelt.judo.meta.esm.namespace.Model) {
+                return (hu.blackbelt.judo.meta.esm.namespace.Model) container;
+            }
+            container = container.eContainer();
+        }
+        return null;
+    }
+
+
+    private void setPackageNameTokens(ClassType target, hu.blackbelt.judo.meta.esm.structure.Class source) {
+        java.util.List<String> tokens = new java.util.ArrayList<>();
+        EObject container = source.eContainer();
+        while (container instanceof Package) {
+            tokens.add(0, ((Package) container).getName());
+            container = container.eContainer();
+        }
+        target.getPackageNameTokens().addAll(tokens);
+    }
+}

@@ -36,14 +36,14 @@ sequenceDiagram
     participant Client as DefaultWorkflowClient
     participant Helper as WorkflowHelper
     participant E2U as Esm2UiWork
-    participant Epsilon as Epsilon ETL Runtime
+    participant Epsilon as Zeta engine (ETL via add-on)
     participant Val as UiValidationWork
 
     Mojo->>Client: startDefaultWorkflow()
     Client->>Helper: loadModels()
     Helper-->>Client: TransformationContext loaded
     Client->>E2U: execute()
-    E2U->>Epsilon: executeEsm2UiTransformation()
+    E2U->>Epsilon: Esm2UiZetaTransformation.execute() (ETL mode: Esm2UiEtlEngine add-on)
     Epsilon-->>E2U: UI model populated
     Client->>Val: execute()
     Val-->>Client: validation result
