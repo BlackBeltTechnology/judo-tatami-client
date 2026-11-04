@@ -559,4 +559,65 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(table.getFilters().stream()
                 .noneMatch(f -> f.getName().contains("relatedE3")));
     }
+
+    /**
+     * ETL AccessTablePageDefinition guard: s.target.isTableDefined() (at least one non-query column; an empty table has none).
+     * Zeta checked only table != null, so a table without usable columns got an AccessTablePage whose
+     * Filter/Refresh actions referenced uncontained action definitions (rackinspect AiService).
+     */
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testAccessTablePageRequiresNonQueryColumn(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
+        StringType string = newStringTypeBuilder().withName("string").withMaxLength(64).build();
+
+        DataMember withColumnName = newDataMemberBuilder().withName("name")
+                .withMemberType(MemberType.STORED).withDataType(string).build();
+        withColumnName.setBinding(withColumnName);
+        EntityType withColumn = newEntityTypeBuilder().withName("WithColumn")
+                .withAttributes(withColumnName)
+                .withTable(newTransferObjectTableBuilder().withName("withColumnTable")
+                        .withColumns(newDataColumnBuilder().withName("name").withDataFeature(withColumnName).build())
+                        .build())
+                .build();
+        withColumn.setMapping(newMappingBuilder().withTarget(withColumn).build());
+
+        DataMember noColumnName = newDataMemberBuilder().withName("name")
+                .withMemberType(MemberType.STORED).withDataType(string).build();
+        noColumnName.setBinding(noColumnName);
+        EntityType noColumns = newEntityTypeBuilder().withName("NoColumns")
+                .withAttributes(noColumnName)
+                .withTable(newTransferObjectTableBuilder().withName("noColumnsTable").build())
+                .build();
+        noColumns.setMapping(newMappingBuilder().withTarget(noColumns).build());
+
+        Access withColumnAccess = newAccessBuilder().withName("withColumns").withTarget(withColumn)
+                .withLower(0).withUpper(-1).withCreateable(false).withUpdateable(false).withDeleteable(false).build();
+        Access noColumnsAccess = newAccessBuilder().withName("noColumns").withTarget(noColumns)
+                .withLower(0).withUpper(-1).withCreateable(false).withUpdateable(false).withDeleteable(false).build();
+
+        // SYSTEM actor, like rackinspect AiService: ESM validation allows its accessed tables to have no columns
+        ActorType actor = newActorTypeBuilder().withName("Actor").withRealm("sandbox")
+                .withKind(hu.blackbelt.judo.meta.esm.accesspoint.ActorKind.SYSTEM).build();
+        useActorType(actor).withAccesses(withColumnAccess, noColumnsAccess).build();
+
+        esmModel.addContent(newModelBuilder().withName("Model")
+                .withElements(actor, withColumn, noColumns, string).build());
+
+        transform();
+
+        Application application = allUi(Application.class)
+                .filter(a -> actor.getFQName().endsWith(a.getName())).findAny().orElseThrow();
+        assertTrue(application.getPages().stream()
+                        .anyMatch(p -> p.getName().endsWith("withColumns::AccessTablePage")),
+                "table with a column gets an AccessTablePage");
+        assertTrue(application.getPages().stream()
+                        .noneMatch(p -> p.getName().endsWith("noColumns::AccessTablePage")),
+                "table without a non-query column gets no AccessTablePage");
+        // Nothing may be left outside the Application (uncontained action definitions)
+        assertTrue(uiModel.getResource().getContents().stream().allMatch(o -> o instanceof Application),
+                "UI resource roots: " + uiModel.getResource().getContents().stream()
+                        .map(o -> o.eClass().getName()).toList());
+    }
 }

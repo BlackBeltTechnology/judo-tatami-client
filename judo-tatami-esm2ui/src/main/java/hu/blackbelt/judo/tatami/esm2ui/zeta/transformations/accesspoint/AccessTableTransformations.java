@@ -537,12 +537,14 @@ public class AccessTableTransformations {
             return false;
         }
 
-        // Target must have table defined
+        // ETL: s.target.isTableDefined() — a table with at least one non-query column. A table holding only
+        // query columns gets no TransferObjectTable page container, so a page here would reference
+        // uncontained Filter/Refresh action definitions.
         if (!(source.getTarget() instanceof TransferObjectType)) {
             return false;
         }
         TransferObjectType targetType = (TransferObjectType) source.getTarget();
-        if (targetType.getTable() == null) {
+        if (!hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isTableDefined(targetType)) {
             return false;
         }
 
