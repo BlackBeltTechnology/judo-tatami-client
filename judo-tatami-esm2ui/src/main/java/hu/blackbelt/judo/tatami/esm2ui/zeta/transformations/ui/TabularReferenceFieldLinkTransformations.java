@@ -394,7 +394,7 @@ public class TabularReferenceFieldLinkTransformations {
                 // ETL: if ((relation.target.isViewDefined() and relation.memberType <> ESM!esm::structure::MemberType#TRANSIENT) or relation.isInlineCreateSupported()) {
                 //          t.buttons.add(s.equivalent("TabularReferenceFieldLinkViewButton"))
                 //      }
-                if ((targetTot != null && targetTot.getView() != null
+                if ((targetTot != null && hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isViewDefined(targetTot)
                         && relationFeature.getMemberType() != MemberType.TRANSIENT)
                         || EsmRelationFeatureExtensions.isInlineCreateSupported(relationFeature, esmUtils)) {
                     Button viewButton = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_VIEW_BUTTON);
@@ -407,7 +407,7 @@ public class TabularReferenceFieldLinkTransformations {
                 //          t.buttons.add(s.equivalent("TabularReferenceFieldLinkCreateButton"))
                 //      }
                 if ((EsmReferenceTypedElementExtensions.isCreateSupported(relation, esmUtils)
-                        && targetTot != null && targetTot.getView() != null)
+                        && targetTot != null && hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isViewDefined(targetTot))
                         || EsmRelationFeatureExtensions.isInlineCreateSupported(relationFeature, esmUtils)) {
                     Button createButton = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_BUTTON);
                     if (createButton != null) {
@@ -428,7 +428,7 @@ public class TabularReferenceFieldLinkTransformations {
                 // ETL: if (relation.target.isTableDefined() and relation.isSetSupported()) {
                 //          t.buttons.add(s.equivalent("TabularReferenceFieldLinkSetSelectorButton"))
                 //      }
-                if (targetTot != null && targetTot.getTable() != null
+                if (targetTot != null && hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isTableDefined(targetTot)
                         && EsmRelationFeatureExtensions.isSetSupported(relationFeature, esmUtils)) {
                     Button setSelectorButton = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_BUTTON);
                     if (setSelectorButton != null) {
@@ -439,7 +439,7 @@ public class TabularReferenceFieldLinkTransformations {
                 // ETL: if ((relation.target.isTableDefined() and relation.isUnsetSupported()) or relation.isInlineCreateSupported()) {
                 //          t.buttons.add(s.equivalent("TabularReferenceFieldLinkUnsetButton"))
                 //      }
-                if ((targetTot != null && targetTot.getTable() != null
+                if ((targetTot != null && hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isTableDefined(targetTot)
                         && EsmRelationFeatureExtensions.isUnsetSupported(relationFeature, esmUtils))
                         || EsmRelationFeatureExtensions.isInlineCreateSupported(relationFeature, esmUtils)) {
                     Button unsetButton = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_BUTTON);

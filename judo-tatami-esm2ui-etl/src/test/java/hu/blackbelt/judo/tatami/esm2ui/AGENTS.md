@@ -8,7 +8,7 @@ ETL ESM→UI tests (moved from core; import `etl.Esm2Ui` / core `TransformationM
 | `Esm2UiApplicationTest.java` | Application-level UI generation. |
 | `Esm2UiAuthenticationTest.java` | Authentication-related UI elements. |
 | `Esm2UiBenchmarkTest.java` | ETL timing benchmark. |
-| `Esm2UiCorrectnessTest.java` | ETL vs Zeta correctness on external models; `rackinspect` case non-deterministic (0/21/25/47 diffs; external local model). |
+| `Esm2UiCorrectnessTest.java` | ETL vs Zeta correctness on external models (`@Tag("external")`, run with `-Dgroups=external`); `rackinspect` (sibling checkout) EQUIVALENT since the isTableDefined/isViewDefined fixes. See change: jng-6266-zeta-port. |
 | `Esm2UiDataTest.java` | Data field/column mapping. |
 | `Esm2UiLabelTest.java` | Label generation. |
 | `Esm2UiOperationsTest.java` | Operation forms and call-operation actions. |
@@ -16,7 +16,7 @@ ETL ESM→UI tests (moved from core; import `etl.Esm2Ui` / core `TransformationM
 | `Esm2UiPageTitleTest.java` | Page titles. |
 | `Esm2UiPreviewTest.java` | `Esm2UiPreview` ETL preview. |
 | `Esm2UiTableFilterTest.java` | Table filters. |
-| `Esm2UiTableTest.java` | Tables. `testRelationColumns` (relation column, `customImplementation`) and `testAccessTablePageRequiresNonQueryColumn` (no page, no orphan roots for an empty table) run ETL + ZETA. See change: jng-6266-zeta-port. |
+| `Esm2UiTableTest.java` | Tables. `testRelationColumns` (relation column, `customImplementation`) `testAccessTablePageRequiresNonQueryColumn` (no page, no orphan roots for an empty table) and `testLinkViewButtonRequiresNonEmptyTargetView` run ETL + ZETA. See change: jng-6266-zeta-port. |
 | `Esm2UiVisualElementTest.java` | Visual elements. JNG-6266 FAB/alignment, VIRTUAL, ActionGroup buttons, SWITCH tests run ETL + ZETA. See change: jng-6266-zeta-port. |
 | `EsmAccesspoint2UiApplicationTest.java` | Access-point application mapping. |
 | `Northwind2UiApplicationTest.java` | Northwind end-to-end UI. |

@@ -620,4 +620,74 @@ public class Esm2UiTableTest extends AbstractModelTest {
                 "UI resource roots: " + uiModel.getResource().getContents().stream()
                         .map(o -> o.eClass().getName()).toList());
     }
+
+    /**
+     * ETL TabularReferenceFieldLinkButtonGroup: View/Create need relation.target.isViewDefined() (view with
+     * components), Set/Unset need isTableDefined(). Zeta checked only view/table != null, so a link to a
+     * target with an empty view got a View button (rackinspect WorkReport.supervisor).
+     */
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testLinkViewButtonRequiresNonEmptyTargetView(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
+
+        StringType string = newStringTypeBuilder().withName("string").withMaxLength(64).build();
+
+        DataMember personName = newDataMemberBuilder().withName("name")
+                .withMemberType(MemberType.STORED).withDataType(string).build();
+        personName.setBinding(personName);
+        EntityType person = newEntityTypeBuilder().withName("Person")
+                .withAttributes(personName)
+                .withTable(newTransferObjectTableBuilder().withName("personTable")
+                        .withColumns(newDataColumnBuilder().withName("name").withLabel("Name").withDataFeature(personName).build())
+                        .build())
+                .withView(newTransferObjectViewBuilder().withName("personView").build()) // empty view
+                .build();
+        person.setMapping(newMappingBuilder().withTarget(person).build());
+
+        DataMember reportTitle = newDataMemberBuilder().withName("title")
+                .withMemberType(MemberType.STORED).withDataType(string).build();
+        reportTitle.setBinding(reportTitle);
+        OneWayRelationMember supervisor = newOneWayRelationMemberBuilder().withName("supervisor")
+                .withTarget(person).withLower(0).withUpper(1)
+                .withMemberType(MemberType.STORED).withRelationKind(RelationKind.AGGREGATION)
+                .withCreateable(false).withUpdateable(false).withDeleteable(false)
+                .build();
+        supervisor.setBinding(supervisor);
+
+        TabularReferenceField supervisorLink = newTabularReferenceFieldBuilder()
+                .withName("supervisorLink").withLabel("Supervisor")
+                .withRelationFeature(supervisor)
+                .withColumns(newDataColumnBuilder().withName("name").withLabel("Name").withDataFeature(personName).build())
+                .build();
+        EntityType report = newEntityTypeBuilder().withName("Report")
+                .withAttributes(reportTitle)
+                .withRelations(supervisor)
+                .withTable(newTransferObjectTableBuilder().withName("reportTable")
+                        .withColumns(newDataColumnBuilder().withName("title").withLabel("Title").withDataFeature(reportTitle).build())
+                        .build())
+                .withView(newTransferObjectViewBuilder().withName("reportView").withComponents(supervisorLink).build())
+                .build();
+        report.setMapping(newMappingBuilder().withTarget(report).build());
+
+        Access reports = newAccessBuilder().withName("reports").withTarget(report)
+                .withLower(0).withUpper(-1).withCreateable(false).withUpdateable(false).withDeleteable(false).build();
+        ActorType actor = newActorTypeBuilder().withName("Actor").withRealm("sandbox").build();
+        useActorType(actor).withAccesses(reports).build();
+
+        esmModel.addContent(newModelBuilder().withName("Model")
+                .withElements(actor, person, report, string).build());
+
+        transform();
+
+        List<String> linkButtons = allUi(Link.class)
+                .filter(l -> l.getName().startsWith("supervisorLink"))
+                .filter(l -> l.getActionButtonGroup() != null)
+                .flatMap(l -> l.getActionButtonGroup().getButtons().stream())
+                .map(NamedElement::getName)
+                .toList();
+        assertFalse(allUi(Link.class).noneMatch(l -> l.getName().startsWith("supervisorLink")), "supervisor link generated");
+        assertTrue(linkButtons.stream().noneMatch(n -> n.endsWith("::View")),
+                "no View button for a target with an empty view: " + linkButtons);
+    }
 }
