@@ -42,6 +42,7 @@ import hu.blackbelt.judo.meta.ui.Formatted;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.NumericInput;
 import hu.blackbelt.judo.meta.ui.PasswordInput;
+import hu.blackbelt.judo.meta.ui.Switch;
 import hu.blackbelt.judo.meta.ui.Placement;
 import hu.blackbelt.judo.meta.ui.TextArea;
 import hu.blackbelt.judo.meta.ui.TextInput;
@@ -229,6 +230,36 @@ public class DataFieldTransformations {
             }
 
             LOG.debug("BooleanTypeCheckbox: {}", target.getName());
+            return target;
+        };
+    }
+
+    // ==================== Boolean Type Switch ====================
+
+    @TransformRule(
+        name = BOOLEAN_TYPE_SWITCH,
+        description = "Transform ESM DataField with BooleanType and SWITCH widget to UI Switch"
+    )
+    @Greedy
+    @Extends(ABSTRACT_DATA_FIELD_VISUAL_ELEMENT)
+    @Guard(method = "isBooleanTypeSwitch")
+    public TransformFunction<DataField, Switch> booleanTypeSwitch() {
+        return (source, ctx) -> {
+            Switch target = ctx.createTarget(Switch.class, source, BOOLEAN_TYPE_SWITCH);
+
+            setVisualPropertiesWithIcon(target, source, ctx);
+            addToContainer(source, target, ctx);
+
+            AttributeType attrType = mapAttributeTypeForDataField(source, ctx);
+            if (attrType != null) {
+                target.setAttributeType(attrType);
+            }
+
+            if (source.getTooltipText() != null) {
+                target.setTooltipText(source.getTooltipText());
+            }
+
+            LOG.debug("BooleanTypeSwitch: {}", target.getName());
             return target;
         };
     }
@@ -758,7 +789,19 @@ public class DataFieldTransformations {
         ActorType actorType = ctx.getAttribute("actorType");
         return isGenerated(source, actorType) && !isQuery(source) && 
             getDataType(source) instanceof BooleanType &&
-            (source.getBooleanWidget() == null || source.getBooleanWidget() != BooleanWidget.COMBO);
+            (source.getBooleanWidget() == null
+                || (source.getBooleanWidget() != BooleanWidget.COMBO && source.getBooleanWidget() != BooleanWidget.SWITCH));
+    }
+
+    public boolean isBooleanTypeSwitch(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        if (!(eObject instanceof DataField)) {
+            return false;
+        }
+        DataField source = (DataField) eObject;
+        ActorType actorType = ctx.getAttribute("actorType");
+        return isGenerated(source, actorType) && !isQuery(source) &&
+            getDataType(source) instanceof BooleanType &&
+            source.getBooleanWidget() == BooleanWidget.SWITCH;
     }
 
     public boolean isDateTypeInput(org.eclipse.emf.ecore.EObject eObject, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {

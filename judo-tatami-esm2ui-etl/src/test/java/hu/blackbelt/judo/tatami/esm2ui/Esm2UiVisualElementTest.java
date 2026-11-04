@@ -1832,8 +1832,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(0, thirdGroup.getFeaturedActions());
     }
 
-    @Test
-    void testActionGroupFabAndAlignment() throws Exception {
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testActionGroupFabAndAlignment(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 
@@ -1913,8 +1915,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals(1, fabGroup.getFeaturedActions());
     }
 
-    @Test
-    void testVirtualActionButton() throws Exception {
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testVirtualActionButton(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 
@@ -1990,8 +1994,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
         assertEquals("SUBMIT", ((CustomActionDefinition) submitButton.get().getActionDefinition()).getActionName());
     }
 
-    @Test
-    void testActionButtonInActionGroup() throws Exception {
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testActionButtonInActionGroup(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 
@@ -2077,8 +2083,10 @@ public class Esm2UiVisualElementTest extends AbstractModelTest {
                 mixedGroup.getButtons().stream().map(NamedElement::getName).collect(Collectors.toSet()));
     }
 
-    @Test
-    void testBooleanSwitchWidget() throws Exception {
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testBooleanSwitchWidget(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
         final String ACTOR_TYPE_NAME = "Actor";
 

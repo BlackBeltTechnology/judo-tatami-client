@@ -246,22 +246,21 @@ public class TabularReferenceFieldTableTransformations {
             String id = baseId + "/TabularReferenceFieldRelationDefinedTable";
             boolean userDefinedFilters = EsmTabularExtensions.userDefinedFilters(source);
             for (hu.blackbelt.judo.meta.esm.ui.Column esmColumn : source.getColumns()) {
-                if (esmColumn instanceof DataColumn) {
-                    DataColumn dataColumn = (DataColumn) esmColumn;
-                    if (EsmDataColumnExtensions.isQueryComponent(dataColumn)) {
-                        continue;
-                    }
-                    // ETL: var col = column.equivalentDiscriminated("TableColumn", id)
-                    Column uiColumn = ctx.equivalentDiscriminated(dataColumn, Column.class, "TableColumn", id);
-                    if (uiColumn != null) {
-                        target.getColumns().add(uiColumn);
-                        if (!userDefinedFilters && uiColumn.getAttributeType() != null
-                                && uiColumn.getAttributeType().isIsFilterable()) {
-                            // ETL: t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id))
-                            Filter filter = ctx.equivalentDiscriminated(dataColumn, Filter.class, "TableColumnFilter", id);
-                            if (filter != null) {
-                                target.getFilters().add(filter);
-                            }
+                if (hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.isQueryComponent(esmColumn)) {
+                    continue;
+                }
+                // ETL: var col = column.toUiColumn(id) — TableColumn or TableRelationColumn
+                Column uiColumn = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.toUiColumn(esmColumn, id, ctx);
+                if (uiColumn != null) {
+                    target.getColumns().add(uiColumn);
+                    // ETL: if (col.attributeType.isDefined() and col.attributeType.isFilterable ...) — a
+                    // relation column has no attributeType, so it never gets a filter
+                    if (!userDefinedFilters && uiColumn.getAttributeType() != null
+                            && uiColumn.getAttributeType().isIsFilterable()) {
+                        // ETL: t.filters.add(column.equivalentDiscriminated("TableColumnFilter", id))
+                        Filter filter = ctx.equivalentDiscriminated(esmColumn, Filter.class, "TableColumnFilter", id);
+                        if (filter != null) {
+                            target.getFilters().add(filter);
                         }
                     }
                 }

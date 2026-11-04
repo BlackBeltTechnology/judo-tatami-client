@@ -391,7 +391,7 @@ public class EsmClassExtensions {
     public static boolean isTableDefined(TransferObjectType self) {
         return self.getTable() != null
                 && self.getTable().getColumns().stream()
-                .anyMatch(c -> !isQueryComponent(c));
+                .anyMatch(c -> !EsmColumnExtensions.isQueryComponent(c));
     }
 
     /**
@@ -440,9 +440,4 @@ public class EsmClassExtensions {
         return op.getInput() != null && op.getInput().isIsQuery();
     }
 
-    private static boolean isQueryComponent(Object component) {
-        // Check if component is a query component
-        // Implementation depends on the actual component type
-        return false;
-    }
 }

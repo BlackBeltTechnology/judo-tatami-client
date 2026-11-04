@@ -16,8 +16,8 @@ ETL ESM→UI tests (moved from core; import `etl.Esm2Ui` / core `TransformationM
 | `Esm2UiPageTitleTest.java` | Page titles. |
 | `Esm2UiPreviewTest.java` | `Esm2UiPreview` ETL preview. |
 | `Esm2UiTableFilterTest.java` | Table filters. |
-| `Esm2UiTableTest.java` | Tables. |
-| `Esm2UiVisualElementTest.java` | Visual elements. |
+| `Esm2UiTableTest.java` | Tables. `testRelationColumns` runs ETL + ZETA (relation column, `customImplementation`). See change: jng-6266-zeta-port. |
+| `Esm2UiVisualElementTest.java` | Visual elements. JNG-6266 FAB/alignment, VIRTUAL, ActionGroup buttons, SWITCH tests run ETL + ZETA. See change: jng-6266-zeta-port. |
 | `EsmAccesspoint2UiApplicationTest.java` | Access-point application mapping. |
 | `Northwind2UiApplicationTest.java` | Northwind end-to-end UI. |
 | `SimpleOrder2UiApplicationTest.java` | SimpleOrder end-to-end UI. |

@@ -321,8 +321,9 @@ public class TransferObjectTableTransformations {
             // Columns
             String tableId = actorType.getName() + "/(esm/" + IdExtensions.getId(source) + ")/TransferObjectTableTable";
             for (hu.blackbelt.judo.meta.esm.ui.Column column : source.getColumns()) {
-                if (!(column instanceof DataColumn) || !EsmDataColumnExtensions.isQueryComponent((DataColumn) column)) {
-                    hu.blackbelt.judo.meta.ui.Column uiCol = ctx.equivalentDiscriminated(column, hu.blackbelt.judo.meta.ui.Column.class, "TableColumn", tableId);
+                if (!hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.isQueryComponent(column)) {
+                    // ETL: column.toUiColumn(id) — TableColumn or TableRelationColumn
+                    hu.blackbelt.judo.meta.ui.Column uiCol = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.toUiColumn(column, tableId, ctx);
                     if (uiCol != null) {
                         target.getColumns().add(uiCol);
                         // Add filter if filterable

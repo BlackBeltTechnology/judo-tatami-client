@@ -185,15 +185,12 @@ public class TabularReferenceFieldLinkTransformations {
             //          t.parts.add(col);
             //      }
             for (hu.blackbelt.judo.meta.esm.ui.Column esmColumn : source.getColumns()) {
-                if (esmColumn instanceof hu.blackbelt.judo.meta.esm.ui.DataColumn) {
-                    hu.blackbelt.judo.meta.esm.ui.DataColumn dataColumn = (hu.blackbelt.judo.meta.esm.ui.DataColumn) esmColumn;
-                    if (!EsmDataColumnExtensions.isQueryComponent(dataColumn)) {
-                        // ETL uses equivalentDiscriminated with the baseId
-                        hu.blackbelt.judo.meta.ui.Column uiColumn = ctx.equivalentDiscriminated(
-                            dataColumn, hu.blackbelt.judo.meta.ui.Column.class, COLUMN, baseId);
-                        if (uiColumn != null) {
-                            target.getParts().add(uiColumn);
-                        }
+                if (!hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.isQueryComponent(esmColumn)) {
+                    // ETL: column.toUiColumn(id) — TableColumn or TableRelationColumn
+                    hu.blackbelt.judo.meta.ui.Column uiColumn =
+                        hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions.toUiColumn(esmColumn, baseId, ctx);
+                    if (uiColumn != null) {
+                        target.getParts().add(uiColumn);
                     }
                 }
             }

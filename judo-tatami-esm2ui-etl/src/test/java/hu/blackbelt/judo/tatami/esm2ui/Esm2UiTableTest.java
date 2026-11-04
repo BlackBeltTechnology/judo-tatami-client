@@ -341,8 +341,10 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(TableRepresentation.CARD, table3.getRepresentationComponent());
     }
 
-    @Test
-    void testRelationColumns() throws Exception {
+    @ParameterizedTest
+    @MethodSource("transformationModes")
+    void testRelationColumns(TransformationMode mode, TestInfo testInfo) throws Exception {
+        setUpWithMode(mode, testInfo);
         final String MODEL_NAME = "Model";
 
         StringType string = newStringTypeBuilder().withName("string")
@@ -464,6 +466,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                         newDataColumnBuilder()
                                 .withName("email")
                                 .withSort(ColumnSort.ASC)
+                                .withCustomImplementation(true)
                                 .withDataFeature(emailAttribute)
                                 .build(),
                         newRelationColumnBuilder()
@@ -537,6 +540,10 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals("email", emailCol.getAttributeType().getName());
         assertNull(emailCol.getRepresentsRelation());
         assertEquals(Sort.ASC, emailCol.getSort());
+        // customImplementation is carried to the UI column (ETL TableColumn rule)
+        assertTrue(emailCol.isCustomImplementation());
+        assertFalse(table.getColumns().stream()
+                .filter(c -> c.getName().equals("relatedE3")).findAny().orElseThrow().isCustomImplementation());
 
         // 6.4: RelationColumn-based column has representsRelation and representationOfRelation set, attributeType null
         assertNull(relationCol.getAttributeType());

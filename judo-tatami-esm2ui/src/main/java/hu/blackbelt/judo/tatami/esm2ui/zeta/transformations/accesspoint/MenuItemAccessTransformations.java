@@ -214,8 +214,8 @@ public class MenuItemAccessTransformations {
     private boolean isTableDefined(hu.blackbelt.judo.meta.esm.structure.Class clazz) {
         // Table is only available on TransferObjectType
         if (clazz instanceof TransferObjectType) {
-            TransferObjectType tot = (TransferObjectType) clazz;
-            return tot.getTable() != null && !tot.getTable().getColumns().isEmpty();
+            // ETL: isTableDefined() — at least one non-query column
+            return hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmClassExtensions.isTableDefined((TransferObjectType) clazz);
         }
         return false;
     }

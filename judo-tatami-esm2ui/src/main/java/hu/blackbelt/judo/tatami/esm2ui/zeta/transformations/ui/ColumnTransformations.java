@@ -74,6 +74,9 @@ public class ColumnTransformations {
             target.setRow(1.0);
             target.setFormat("%s");
             target.setLabel(EsmDataColumnExtensions.getUiLabel(source));
+            // ETL: if (s.customImplementation.isDefined()) { t.customImplementation = s.customImplementation; }
+            // (primitive boolean, always defined)
+            target.setCustomImplementation(source.isCustomImplementation());
 
             if (source.getSort() != null) {
                 target.setSort(EsmDataColumnExtensions.getUiSort(source));
@@ -163,7 +166,16 @@ public class ColumnTransformations {
      *    if not found: clone via equivalentDiscriminated("CloneAttributeType", discriminator, targetClassType.getId())
      */
     private AttributeType mapAttributeType(DataColumn source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        DataFeatureReference dataFeatureRef = source.getDataFeature();
+        return mapAttributeType(source.getDataFeature(), source, ctx);
+    }
+
+    /**
+     * Shared by DataColumn (dataFeature) and RelationColumn (dataFeatureOfRelationFeature):
+     * maps {@code dataFeatureRef.member} into the ClassType of the column's table owner
+     * ({@code column.eContainer.eContainer}).
+     */
+    static AttributeType mapAttributeType(DataFeatureReference dataFeatureRef, EObject source,
+                                          hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         if (dataFeatureRef == null) {
             return null;
         }
@@ -210,10 +222,6 @@ public class ColumnTransformations {
         } else {
             // Different class: look up in targetClassType first
             String attrName = member.getName();
-            if (attrName != null && (attrName.contains("documentGenerationIsHidden") || attrName.contains("completionCertificateIsDefinedOnOffer"))) {
-                LOG.warn("ColumnTransformations CLONE path: member={}, originalClassType={}, targetClassType={}",
-                    attrName, originalClassType.getName(), targetClassType.getName());
-            }
             for (AttributeType attr : targetClassType.getAttributes()) {
                 if (attrName.equals(attr.getName())) {
                     return attr;

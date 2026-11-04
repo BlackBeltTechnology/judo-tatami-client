@@ -104,10 +104,9 @@ public class EsmTabularReferenceFieldExtensions {
         if (isQueryComponent(self)) {
             return false;
         }
+        // ETL: self.columns.select(c | not c.isQueryComponent()).size() > 0 (RelationColumn included)
         return self.getColumns().stream()
-                .filter(c -> c instanceof hu.blackbelt.judo.meta.esm.ui.DataColumn)
-                .map(c -> (hu.blackbelt.judo.meta.esm.ui.DataColumn) c)
-                .anyMatch(c -> !EsmDataColumnExtensions.isQueryComponent(c));
+                .anyMatch(c -> !EsmColumnExtensions.isQueryComponent(c));
     }
 
     /**

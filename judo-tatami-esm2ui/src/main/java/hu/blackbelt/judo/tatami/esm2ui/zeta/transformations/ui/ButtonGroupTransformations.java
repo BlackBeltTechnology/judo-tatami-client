@@ -16,8 +16,10 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.ui.ActionGroup;
+import hu.blackbelt.judo.meta.esm.ui.ActionGroupAlignment;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
+import hu.blackbelt.judo.meta.ui.Alignment;
 import hu.blackbelt.judo.meta.ui.ButtonGroup;
 import hu.blackbelt.judo.meta.ui.Icon;
 import hu.blackbelt.judo.meta.ui.PageContainer;
@@ -100,6 +102,10 @@ public class ButtonGroupTransformations {
                 target.setFeaturedActions(source.getFeaturedActions());
             }
 
+            // ETL: t.isFab = s.isFloatingActionButton; t.alignment = s.getUiActionGroupAlignment();
+            target.setIsFab(source.isIsFloatingActionButton());
+            target.setAlignment(toUiAlignment(source.getAlignment()));
+
             LOG.debug("ButtonGroupVisualElement: {}", target.getName());
             return target;
         };
@@ -117,6 +123,21 @@ public class ButtonGroupTransformations {
     }
 
     // ==================== Helper Methods ====================
+
+    /**
+     * ETL: ESM!esm::ui::ActionGroup getUiActionGroupAlignment() (visualElement.eol).
+     * Corner literals map 1:1; anything else (including unset) is BOTTOM_RIGHT.
+     */
+    static Alignment toUiAlignment(ActionGroupAlignment alignment) {
+        if (alignment == ActionGroupAlignment.TOP_LEFT) {
+            return Alignment.TOP_LEFT;
+        } else if (alignment == ActionGroupAlignment.TOP_RIGHT) {
+            return Alignment.TOP_RIGHT;
+        } else if (alignment == ActionGroupAlignment.BOTTOM_LEFT) {
+            return Alignment.BOTTOM_LEFT;
+        }
+        return Alignment.BOTTOM_RIGHT;
+    }
 
     /**
      * Add ButtonGroup to its parent UI container.

@@ -151,6 +151,7 @@ public class Esm2UiZetaTransformation {
         registry.register(ActionButtonTransformations.class);
         registry.register(ButtonGroupTransformations.class);
         registry.register(ColumnTransformations.class);
+        registry.register(RelationColumnTransformations.class);
         registry.register(DividerTransformations.class);
         registry.register(GroupTransformations.class);
         registry.register(IconTransformations.class);

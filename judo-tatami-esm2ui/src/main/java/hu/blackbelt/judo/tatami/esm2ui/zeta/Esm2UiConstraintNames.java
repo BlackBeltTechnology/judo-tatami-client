@@ -181,6 +181,7 @@ public final class Esm2UiConstraintNames {
     public static final String ACTION_BUTTON = "ActionButtonVisualElement";
     public static final String BUTTON_GROUP = "ButtonGroup";
     public static final String COLUMN = "TableColumn";
+    public static final String TABLE_RELATION_COLUMN = "TableRelationColumn";
     public static final String CONTAINER_VISUAL_ELEMENT_ICON = "ContainerVisualElementIcon";
     public static final String CONTAINER_FRAME = "ContainerFrame";
     public static final String ABSTRACT_CONTAINER_VISUAL_ELEMENT = "AbstractContainerVisualElement";
@@ -190,6 +191,7 @@ public final class Esm2UiConstraintNames {
     public static final String BINARY_TYPE_INPUT = "BinaryTypeInput";
     public static final String BOOLEAN_TYPE_TRINARY_LOGIC_COMBO = "BooleanTypeTrinaryLogicCombo";
     public static final String BOOLEAN_TYPE_CHECKBOX = "BooleanTypeCheckbox";
+    public static final String BOOLEAN_TYPE_SWITCH = "BooleanTypeSwitch";
     public static final String DATE_TYPE_INPUT = "DateTypeInput";
     public static final String ENUMERATION_TYPE_RADIO = "EnumerationTypeRadio";
     public static final String ENUMERATION_TYPE_COMBO = "EnumerationTypeCombo";
