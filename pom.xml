@@ -62,13 +62,13 @@
         <epsilon-runtime-version>2.8.0.20260312_044533_9e4fdaca_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0-SNAPSHOT</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0-SNAPSHOT</judo-meta-ui-version>
-        <judo-tatami-core-version>1.1.4-SNAPSHOT</judo-tatami-core-version>
-        <judo-tatami-base-version>1.1.6-SNAPSHOT</judo-tatami-base-version>
+        <judo-meta-esm-version>1.2.0.20261104_063837_aec1bfae_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0.20261103_233522_a8e5901c_feature_JNG_6349_AddZetaValidatiob</judo-meta-ui-version>
+        <judo-tatami-core-version>1.1.4.20261103_232959_4c567754_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
+        <judo-tatami-base-version>1.1.6.20261104_004642_efa27143_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
 
         <!-- Zeta framework version -->
-        <judo-zeta-version>1.0.0-SNAPSHOT</judo-zeta-version>
+        <judo-zeta-version>1.0.0.20261103_232955_e4f2b661_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
