@@ -1,102 +1,71 @@
-# JUDO Tatami Client - Project Documentation
+# judo-tatami-client — module agent doctrine
 
-## Project Overview
+## Module purpose
 
+`judo-tatami-client` is the half of Tatami that decides **what the generated
+application's screens are**. Where the server-side Tatami chain turns a JUDO
+model into persistence and service artifacts, this reactor takes a validated
+ESM (Enterprise Structural Model) and derives, per `ActorType`, a complete UI
+model instance — pages, page containers, visual elements, action definitions,
+the data elements each widget is bound to, and the relation/filter/ordering
+metadata that tells the client which service call backs each interaction. That
+UI model is the *contract handed to frontend code generation*: the downstream
+React/TypeScript generators never read ESM, they read the `-ui.model` XMI and
+the `-ui.json` EMFCloud-Jackson rendering this reactor emits. A wrong or
+missing element here does not surface as a compile error — it surfaces as a
+screen the generated application never renders.
 
-**Repository:** BlackBeltTechnology/judo-tatami-client
-**License:** Eclipse Public License 2.0 (EPL-2.0)
-**Java Version:** 21
-**Build System:** Maven 3.9.4 with Maven Wrapper (`./mvnw`)
+The transformation exists in two implementations that must stay
+behaviour-equivalent: the Java "zeta" rewrite under `.../esm2ui/zeta/` (core
+`judo-tatami-esm2ui`, Epsilon-free, the default) and the Epsilon ETL/EOL script
+tree under `judo-tatami-esm2ui-etl/src/main/epsilon/` (optional add-on). Core
+`Esm2UiWork` picks the engine via core `hu.blackbelt.judo.tatami.core.TransformationMode`
+(default `fromSystemProperty()` → ZETA; ETL needs the add-on, else
+`EtlEngineMissingException`; DUAL rejected). `docs/ETL_ZETA_DIFFERENCES.md`
+records where they diverge — a change to one side without the other is a
+defect, not a partial improvement. See change: split-etl-artifacts.
 
-1. Transforms ESM (Enterprise Structural Model) models into UI models using Epsilon ETL transformation scripts
-2. Orchestrates the transformation pipeline through a workflow engine that supports parallel/sequential execution, caching, and metrics collection
-3. Validates generated UI models for correctness
-4. Provides a Maven plugin (`default-workflow` goal) that integrates the full pipeline into any Maven build
-5. Serializes output UI models in both XMI and JSON formats (via EMFCloud Jackson)
+**Repository:** BlackBeltTechnology/judo-tatami-client ·
+**Artifact:** `hu.blackbelt.judo.tatami:judo-tatami-client-parent`
+(packaging `pom`, version `${revision}` = `1.1.0-SNAPSHOT`) ·
+**License:** EPL-2.0 · **Java:** 21 · **Build:** Maven 3.9.4 / `./mvnw`.
 
-## Code Instructions
+## Reactor map
 
-1. First think through the problem, read the codebase for relevant files.
-2. Before you make any major changes, check in with me and I will verify the plan.
-3. Please every step of the way just give me a high level explanation of what changes you made.
-4. Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
-5. Maintain a documentation file that describes how the architecture of the app works inside and out.
-6. Never speculate about code you have not opened. If the user references a specific file, you MUST read the file before answering. Make sure to investigate and read relevant files BEFORE answering questions about the codebase. Never make any claims about code before investigating unless you are certain of the correct answer - give grounded and hallucination-free answers.
-7. For implementation use TDD (Test-Driven Development): write or update tests first to define the expected behaviour, verify they fail, then write the minimal implementation to make them pass.
-8. Use DRY (Don't Repeat Yourself): extract reusable logic into separate classes, utilities, or components. If the same pattern appears in multiple places, refactor it into a shared helper.
+The root `pom.xml` declares its `<modules>` inside the `modules` profile, active
+unless `-DskipModules=true` is passed. Declared order is build order — the
+transformation bundle is produced before anything that orchestrates it.
 
-## Directory Structure
+<modules>
+  <module>judo-tatami-esm2ui</module>
+  <module>judo-tatami-esm2ui-etl</module>
+  <module>judo-tatami-ui-validation</module>
+  <module>judo-tatami-client-workflow</module>
+  <module>judo-tatami-client-workflow-maven-plugin</module>
+  <module>judo-tatami-client-workflow-maven-plugin-docs</module>
+  <module>judo-tatami-client-workflow-maven-plugin-test</module>
+</modules>
 
-```
-judo-tatami-client/
-├── judo-tatami-esm2ui/              # Core ESM → UI transformation
-│   └── src/main/
-│       ├── java/                    # Esm2Ui, Esm2UiWork classes
-│       └── epsilon/transformations/ # ETL scripts (.eol, .etl)
-├── judo-tatami-ui-validation/       # UI model validation
-│   └── src/main/java/              # UiValidationWork
-├── judo-tatami-client-workflow/     # Pipeline orchestration
-│   └── src/main/java/              # Workflow clients, helpers, metrics
-├── judo-tatami-client-workflow-maven-plugin/      # Maven plugin
-│   └── src/main/java/              # DefaultWorkflowMojo
-├── judo-tatami-client-workflow-maven-plugin-test/  # Plugin integration tests
-│   └── src/test/java/
-├── judo-tatami-client-workflow-maven-plugin-docs/  # AsciiDoc docs
-├── .github/workflows/               # CI/CD pipelines
-├── pom.xml                          # Parent POM
-└── logback-test.xml                 # Test logging configuration
-```
+| Module | Packaging | What it contributes |
+|---|---|---|
+| `judo-tatami-esm2ui` | `bundle` (OSGi) | Epsilon-free ESM → UI core: the Java zeta rewrite (`.../esm2ui/zeta/transformations/...` plus `extensions/`), `Esm2UiWork` (workflow work unit; Zeta default) and the `Esm2UiEtlEngine` SPI for the ETL add-on. Everything else in the reactor consumes this. |
+| `judo-tatami-esm2ui-etl` | `bundle` (OSGi) | Optional ETL add-on: Epsilon ETL/EOL scripts (`src/main/epsilon/transformations/ui/modules/...`, one module per ESM concern — accesspoint, structure, type, ui, visualelement), `etl.Esm2Ui` (dual facade; drives one `ActorType` at a time), `etl.Esm2UiPreview`, `Esm2UiEtlEngineImpl` + DS `Esm2UiEtlEngineComponent`. Holds the ETL/dual/perf tests. Pipeline users get it via `judo-tatami-workflow-pipeline-etl`. See change: split-etl-artifacts. |
+| `judo-tatami-ui-validation` | `bundle` (OSGi) | The gate that refuses a structurally invalid UI model before it reaches a generator. `UiValidationWork` delegates to `judo-meta-ui`'s validator and reports through `StringBuilderLogger`/`LogLevel`, so a validation run yields one collected diagnostic block rather than scattered log lines. |
+| `judo-tatami-client-workflow` | `bundle` (OSGi) | Sequences transformation and validation into one executable pipeline over Tatami Core's `WorkFlowEngine`. `AbstractTatamiClientPipelineWorkflow` is the base orchestrator; `DefaultWorkflowClient` and `EsmDefaultWorkflowClient` are the concrete entry points; `WorkflowHelper` builds work units and loads models into the shared `TransformationContext`; `DefaultClientWorkflowSave` writes `<model>-esm.model`, `<model>-ui.model` and `<model>-ui.json` (validation deliberately disabled on save — `VALIDATE_MODELS_ON_SAVE = false`); `DefaultWorkflowMetricsCollector`/`WorkflowMetrics` capture per-work timing thread-safely. |
+| `judo-tatami-client-workflow-maven-plugin` | `maven-plugin` | Makes the pipeline runnable from any consumer build. `DefaultWorkflowMojo` binds to `compile` as goal `default-workflow`, resolves ESM inputs through Aether (`mvn:groupId:artifactId:version!path` as well as `file:` URLs, including extraction from archives), configures and runs the workflow, and saves the output models to the configured destination. |
+| `judo-tatami-client-workflow-maven-plugin-docs` | `jar` | AsciiDoc reference for the plugin's goals and parameters. No transformation logic; it exists so plugin configuration is documented where it is released. |
+| `judo-tatami-client-workflow-maven-plugin-test` | `jar` | Executes the published plugin against real Northwind ESM input via Maven Verifier — file-based and artifact-based model loading, parallel vs. sequential execution, and model override resolution. Failure here means the plugin is broken as *consumers* invoke it, which unit tests inside the workflow bundle cannot detect. |
 
-## Core Modules
+`judo-tatami-client-utils/`, `judo-tatami-northwind-esm-client/`, `hu/` and
+`model/` sit in the working tree but are **not** referenced by any `<modules>`
+block — they are outside the reactor and are not built.
 
-### Transformation Layer
+## Build commands
 
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-tatami-esm2ui/` | OSGi Bundle | Transforms ESM models into UI models using Epsilon ETL scripts. Contains `Esm2Ui` (transformation engine), `Esm2UiWork` (workflow-compatible work unit), and `.eol`/`.etl` scripts under `src/main/epsilon/transformations/`. |
-| `judo-tatami-ui-validation/` | OSGi Bundle | Validates generated UI models via `UiValidationWork`, which delegates to the `UiValidator` from `judo-meta-ui`. |
-
-### Orchestration Layer
-
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-tatami-client-workflow/` | OSGi Bundle | Pipeline orchestration using Tatami Core's `WorkFlowEngine`. Key classes: `AbstractTatamiClientPipelineWorkflow` (base orchestrator), `DefaultWorkflowClient` and `EsmDefaultWorkflowClient` (concrete pipelines), `WorkflowHelper` (creates work units and loads models), `DefaultClientWorkflowSave` (model persistence), `DefaultWorkflowMetricsCollector` (thread-safe execution timing). |
-
-### Build Integration Layer
-
-| Module | Type | Purpose |
-|--------|------|---------|
-| `judo-tatami-client-workflow-maven-plugin/` | Maven Plugin | Exposes the pipeline as Maven goal `default-workflow` (compile phase). `DefaultWorkflowMojo` resolves ESM artifacts via Aether, configures the workflow, executes it, and saves output models. Supports `mvn:` and `file:` URL protocols and archive extraction. |
-| `judo-tatami-client-workflow-maven-plugin-test/` | JAR | Integration tests using Maven Verifier. Tests file-based and artifact-based model loading, parallel/sequential execution, and model overrides. |
-| `judo-tatami-client-workflow-maven-plugin-docs/` | POM | AsciiDoc documentation for the Maven plugin. |
-
-## Technology Stack
-
-### Core Technologies
-- **Eclipse EMF** — metamodel framework for ESM and UI models
-- **Epsilon Runtime** (2.8.0) — ETL transformation script execution
-- **Tatami Core** (1.1.4) — workflow engine (`WorkFlowEngine`, `SequentialFlow`, `ParallelFlow`)
-- **EMFCloud Jackson** (2.2.0) — JSON serialization of EMF models
-- **OSGi** (6.0.0) — module system and bundle packaging
-- **Lombok** (1.18.34) — boilerplate reduction
-- **SLF4J** (2.0.16) / **Logback** (1.5.12) — logging
-
-### Model Dependencies
-- `judo-meta-esm` (1.2.0) — ESM metamodel
-- `judo-meta-ui` (1.1.0) — UI metamodel
-
-### Build & Quality
-- **Maven Surefire** (3.5.1) — test runner with `--add-opens` JVM args for Java 21
-- **JaCoCo** (0.8.12) — code coverage
-- **SonarQube** (3.9.1) — code quality analysis
-- **Maven Bundle Plugin** (6.0.0) — OSGi packaging
-- **Flatten Maven Plugin** (1.1.0) — CI-friendly `${revision}` version handling
-- **JUnit 5** (5.5.1), **Hamcrest** (2.1), **Mockito** (3.0.0) — testing
-
-## Build Commands
+Use the bundled Maven wrapper (`./mvnw`), never a repo-root `mvn`.
 
 ```bash
-# Full build (uses Maven wrapper)
+# Full build
 ./mvnw clean install
 
 # Build without tests
@@ -109,10 +78,10 @@ judo-tatami-client/
 ./mvnw test -pl judo-tatami-esm2ui
 
 # Run a single test class
-./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest
+./mvnw test -pl judo-tatami-esm2ui-etl -Dtest=Esm2UiApplicationTest
 
 # Run a single test method
-./mvnw test -pl judo-tatami-esm2ui -Dtest=Esm2UiApplicationTest#testEsm2UiApplication
+./mvnw test -pl judo-tatami-esm2ui-etl -Dtest=Esm2UiApplicationTest#testEsm2UiApplication
 
 # Build a single module
 ./mvnw clean install -pl judo-tatami-client-workflow
@@ -121,7 +90,12 @@ judo-tatami-client/
 ./mvnw clean install -DskipModules=true
 ```
 
-### Maven Profiles
+Repo-root helper scripts exist alongside the wrapper: `local-build.sh` and
+`reckless-build.sh` for local build variants, `execute-performance-tests.sh` for
+the transformation performance runs, and `install_tatami.karaf` for installing
+the bundles into a Karaf container.
+
+### Maven profiles
 
 | Profile | Purpose |
 |---------|---------|
@@ -134,52 +108,151 @@ judo-tatami-client/
 | `generate-github-asciidoc-diagrams` | Converts AsciiDoc diagrams to PNG via AsciidoctorJ |
 | `update-source-code-license` | Updates EPL-2.0 license headers on source files |
 
-## Key Configuration Files
+## Technology stack
 
-| File | Purpose |
-|------|---------|
-| `pom.xml` | Parent POM: dependency versions, plugin management, profiles |
-| `logback-test.xml` | Logging configuration for test execution |
-| `.github/workflows/build.yml` | Main CI build, test, deploy, and release workflow |
-| `.github/workflows/release.yml` | Manual release trigger |
-| `.github/workflows/merge-pr-tagged.yml` | Automated PR merge routing |
-| `.github/workflows/create-release-on-master.yml` | GitHub release creation on master push |
-| `.mvn/wrapper/maven-wrapper.properties` | Maven wrapper version configuration |
+- **Eclipse EMF** — metamodel framework for the ESM and UI models
+- **Epsilon Runtime** 2.8.0 — ETL/EOL script execution (only in `judo-tatami-esm2ui-etl`)
+- **Tatami Core** 1.1.4 — workflow engine (`WorkFlowEngine`, `SequentialFlow`, `ParallelFlow`)
+- **Judo Zeta** (`annotations`, `common`, `transformation-core`) — Java transformation framework backing the zeta rewrite
+- **EMFCloud Jackson** 2.2.0 — JSON serialisation of the UI model
+- **OSGi** 6.0.0 — bundle packaging via `maven-bundle-plugin` 6.0.0
+- **Lombok** 1.18.34 · **SLF4J** 2.0.16 / **Logback** 1.5.12
+- **judo-meta-esm** 1.2.0 (input metamodel) · **judo-meta-ui** 1.1.0 (output metamodel + validator)
+- **JUnit 5** 5.5.1 · **Hamcrest** 2.1 · **Mockito** 3.0.0 · **Maven Surefire** 3.5.1 · **JaCoCo** 0.8.12 · **SonarQube** 3.9.1 · **Flatten Maven Plugin** 1.1.0
 
-## Development Environment
+## Architecture pointers
 
-**Required:**
-- Java 21 JDK
-- Maven 3.9.4+ (or use `./mvnw`)
+- The root `pom.xml` is the parent POM: `${revision}` versioning, dependency and
+  plugin management, and every profile listed above.
+- Test logging is driven by the repo-root `logback-test.xml`, handed to Surefire
+  as a system property.
+- CI lives under `.github/workflows/` — `build.yml` (build/test/deploy/release),
+  `release.yml` (manual release trigger), `merge-pr-tagged.yml` (PR merge
+  routing), `create-release-on-master.yml` (GitHub release on master push).
+  `.mvn/wrapper/maven-wrapper.properties` pins the wrapper's Maven version.
+- [README.md](README.md) — overview with pipeline sequence diagrams.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution process.
+- [.github/CIFLOW.md](.github/CIFLOW.md) — CI/CD pipeline and branch handling.
+- [Maven Plugin README](judo-tatami-client-workflow-maven-plugin/README.md) — plugin configuration reference.
+- [docs/ETL_ZETA_DIFFERENCES.md](docs/ETL_ZETA_DIFFERENCES.md) — recorded divergence between the ETL and zeta implementations.
 
-**JVM test arguments** (configured in Surefire plugin):
+## Development environment
+
+**Required:** Java 21 JDK · Maven 3.9.4+ (or `./mvnw`).
+
+Surefire runs tests with Java 21 module opens:
+
 ```
 --add-opens java.base/java.lang=ALL-UNNAMED
 --add-opens java.base/java.util=ALL-UNNAMED
 --add-opens java.base/java.time=ALL-UNNAMED
 ```
 
-## Git Workflow
+## Git workflow
 
-- **Main Branch:** `develop`
-- **Release Branch:** `master`
-- **Versioning:** `${revision}` = `1.1.0-SNAPSHOT` (CI-friendly, resolved by flatten plugin)
+- **Main branch:** `develop` · **Release branch:** `master`
+- **Versioning:** `${revision}` = `1.1.0-SNAPSHOT`, resolved by the flatten plugin
 - **Branch naming:** `feature/JNG-*`, `bugfix/JNG-*`, `support/JNG-*`, `hotfix/JNG-*`, `release/*`
-- **Commit rule:** Every commit must reference a JIRA ticket (`JNG-xxx`)
+- **Rule:** every commit must reference a Jira ticket (`JNG-xxx`)
 
-## Important Notes
+## Scope guard — invariants an edit must not break
 
-1. The project uses CI-friendly versioning via `${revision}` property — actual version resolution happens through the `flatten-maven-plugin` at build time
-2. Epsilon ETL transformation scripts are in `judo-tatami-esm2ui/src/main/epsilon/transformations/` — these are the core logic that maps ESM model elements to UI model elements
-3. The transformation iterates over `ActorType` elements in the ESM model, executing `esmToUi.etl` for each one
-4. `TransformationContext` (from tatami-core) is the shared state container passed between all work units in the pipeline
-5. Models are packaged as OSGi bundles — module exports are configured in each module's `pom.xml` via `maven-bundle-plugin` instructions
-6. The Maven plugin supports loading models from Maven repository artifacts using `mvn:groupId:artifactId:version!path` syntax
-7. Test logging is controlled by `logback-test.xml` at the project root, referenced via Surefire system property
+1. **CI-friendly versioning** — the module version is `${revision}`; real
+   resolution happens in `flatten-maven-plugin` at build time. Never hardcode.
+2. **ETL and zeta must move together** — the Epsilon scripts under
+   `judo-tatami-esm2ui-etl/src/main/epsilon/transformations/` and the Java
+   transformations under `judo-tatami-esm2ui/.../esm2ui/zeta/transformations/`
+   are two implementations of one contract, selected by core
+   `TransformationMode` (default ZETA). Core must never import `.etl`. Record any
+   intended divergence in `docs/ETL_ZETA_DIFFERENCES.md`.
+3. **The transformation is per-`ActorType`** — `esmToUi.etl` executes once for
+   each `ActorType` in the ESM model. Logic assuming a single global pass is wrong.
+4. **`TransformationContext` is the only shared state** — every work unit in the
+   pipeline reads and writes through it; side channels break parallel execution.
+5. **Models save unvalidated** — `DefaultClientWorkflowSave` sets
+   `VALIDATE_MODELS_ON_SAVE = false`. Validation is `judo-tatami-ui-validation`'s
+   job, in the pipeline, not a side effect of writing files.
+6. **OSGi exports are POM-declared** — each bundle module's exported packages
+   live in its `maven-bundle-plugin` `<instructions>`; a new public package that
+   is not exported is invisible to Karaf consumers.
+7. **The plugin's model URL syntax is a consumer contract** —
+   `mvn:groupId:artifactId:version!path` and `file:` are relied on by downstream
+   builds; changing resolution semantics breaks them silently.
 
-## Related Documentation
+## Code instructions
 
-- [README.md](README.md) — Project overview and quick start
-- [CONTRIBUTING.md](CONTRIBUTING.md) — How to contribute
-- [.github/CIFLOW.md](.github/CIFLOW.md) — CI/CD pipeline and branch handling details
-- [Maven Plugin README](judo-tatami-client-workflow-maven-plugin/README.md) — Plugin configuration reference
+1. First think through the problem, read the codebase for relevant files.
+2. Before you make any major changes, check in with me and I will verify the plan.
+3. Please every step of the way just give me a high level explanation of what changes you made.
+4. Make every task and code change you do as simple as possible. We want to avoid making any massive or complex changes. Every change should impact as little code as possible. Everything is about simplicity.
+5. Maintain a documentation file that describes how the architecture of the app works inside and out.
+6. Never speculate about code you have not opened. If the user references a specific file, you MUST read the file before answering. Make sure to investigate and read relevant files BEFORE answering questions about the codebase. Never make any claims about code before investigating unless you are certain of the correct answer - give grounded and hallucination-free answers.
+7. For implementation use TDD (Test-Driven Development): write or update tests first to define the expected behaviour, verify they fail, then write the minimal implementation to make them pass.
+8. Use DRY (Don't Repeat Yourself): extract reusable logic into separate classes, utilities, or components. If the same pattern appears in multiple places, refactor it into a shared helper.
+
+<!-- dox-doctrine -->
+## Documentation Update Protocol (WRITE discipline)
+
+Per-directory `AGENTS.md` files form a tree. Each directory `AGENTS.md` is the
+per-file record for the files in that directory. This module-root `AGENTS.md`
+holds doctrine + architecture pointers only — never a per-file index.
+
+**Keep the root lean.** This file loads into every agent turn — every byte costs
+tokens on every turn. A verbose root file buries the rules the model must follow
+(signal dilution) and measurably degrades adherence; a lean file keeps doctrine
+salient. Default assumption: your update does NOT belong in the root — route it
+by the table below.
+
+**Route every doc update by kind:**
+
+| Kind of update | Goes in |
+|---|---|
+| New file in a directory, or its per-file detail / change history | Nearest directory `AGENTS.md`. Add a `` | `<basename>` | <purpose> | `` row, path-alphabetical. |
+| Data flow, protocol, architecture rationale | `docs/architecture.md` or a `docs/<topic>.md` |
+| End-user / developer setup | `README.md` |
+| Cross-cutting rule every agent needs every turn (rare) | this module-root `AGENTS.md` |
+
+**Read before editing (chain walk).** Before editing a file, read the nearest
+`AGENTS.md` chain root→leaf so you know the file's recorded purpose, contracts,
+and change history. Do not edit blind.
+
+**Update after editing (closeout pass).** After changing a file, update its row
+in the nearest directory `AGENTS.md`: find the file's row, update its purpose in
+place; if absent, add it in path-alphabetical order. New directory → scaffold
+its `AGENTS.md`. One row per file. The purpose carries a one-line summary, key
+exported symbols, contracts/invariants, and `See change: <id>` history.
+
+**Row style (caveman).** Short declarative fragments. Drop articles. Subject →
+verb → object, present tense. One fact per row. Prefer concrete tokens (paths,
+symbols, env vars) over prose. Keep identifiers verbatim.
+
+**Size rule — split an over-large directory `AGENTS.md` file-based.** pi
+auto-injects a directory `AGENTS.md` on every turn when cwd sits at/below it, so
+an over-large directory `AGENTS.md` is not supported. Split it file-based: a row
+exceeding the length threshold promotes to a per-file `<File>.AGENTS.md`
+sidecar carrying that file's full detail (including every `See change:`). The
+sidecar is pull-only — its name is not `AGENTS.md`, so pi never auto-injects it
+— yet it stays search-indexed (`agents` doc_type). The directory `AGENTS.md`
+keeps a one-line summary plus a `→ see `<File>.AGENTS.md`` pointer. Rows within
+the threshold stay verbatim (lossless).
+
+## Finding docs (READ discipline)
+
+`kb_*` tools are faster and cheaper than raw search — they return a one-line
+purpose + key exports per file, not raw bytes. **This fires on the ACTION, not
+the intent** — before you `grep`/`rg` for a symbol, `cat`/read a file to learn
+what it does, or chase an import, the kb call goes first. It fires **even
+mid-task when you already know the file**; knowing the file does not exempt you.
+When your reflex is the left column, run the right column instead:
+
+| You're about to… | Do this FIRST instead |
+|---|---|
+| `grep -rn "SymbolName" src/` — find where a fn / type / const lives | `kb_search --doc-type agents "SymbolName"` — tree indexes key exports per file |
+| `grep -rn "feature\|topic" src/` — how does X work / where's X handled | `kb_search "feature topic"` |
+| `cat` / read a file just to learn its purpose before editing | `kb agents <path>` — one-line purpose + exports + change history |
+| chase imports / callers across files | `kb_neighbors <path\|heading>` |
+| read one doc section in full | `kb_get <path> <section>` |
+
+**Fall-through (explicit):** if the kb call returns nothing relevant, `rg` /
+source read is allowed — then add the missing directory `AGENTS.md` row per the
+WRITE discipline. kb does NOT replace grep; it goes first.
