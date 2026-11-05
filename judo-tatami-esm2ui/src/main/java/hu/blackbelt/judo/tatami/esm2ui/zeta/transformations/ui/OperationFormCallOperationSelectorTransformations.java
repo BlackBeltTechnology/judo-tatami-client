@@ -908,7 +908,7 @@ public class OperationFormCallOperationSelectorTransformations {
             // Create SEPARATE OperationParameterType instances for this ClassType context
             // This avoids EMF containment issues where setting input/output on a clone
             // MOVES the child from the original, leaving the original with null.
-            String discriminator = IdExtensions.getId(ownerClass);
+            String discriminator = IdExtensions.getTargetId(ctx, ownerClass);
             if (op.getInput() != null) {
                 try {
                     hu.blackbelt.judo.meta.ui.data.OperationParameterType inputType =

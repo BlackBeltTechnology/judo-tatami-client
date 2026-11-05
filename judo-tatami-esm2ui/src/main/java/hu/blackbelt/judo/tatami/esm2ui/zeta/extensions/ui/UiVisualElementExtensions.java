@@ -233,7 +233,7 @@ public class UiVisualElementExtensions {
                     .findFirst()
                     .orElse(null);
             if (attribute == null && originalClassType != null) {
-                String targetClassId = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions.getId(targetClassType);
+                String targetClassId = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions.getTargetId(ctx, targetClassType);
                 try {
                     attribute = ctx.equivalentDiscriminated(member,
                             hu.blackbelt.judo.meta.ui.data.AttributeType.class,

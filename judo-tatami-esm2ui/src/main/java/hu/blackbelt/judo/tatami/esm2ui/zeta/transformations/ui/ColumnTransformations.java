@@ -229,7 +229,7 @@ public class ColumnTransformations {
             }
             // Not found — clone via equivalentDiscriminated
             // ETL: self.equivalentDiscriminated("CloneAttributeType", actorType.name + "/(esm/" + self.getId() + ")/AttributeType", targetClassType.getId())
-            String targetClassId = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions.getId(targetClassType);
+            String targetClassId = hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions.getTargetId(ctx, targetClassType);
             try {
                 AttributeType cloned = ctx.equivalentDiscriminated(member, AttributeType.class, CLONE_ATTRIBUTE_TYPE, targetClassId);
                 if (cloned != null) {

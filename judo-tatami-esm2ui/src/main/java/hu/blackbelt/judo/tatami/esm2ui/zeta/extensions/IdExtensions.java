@@ -91,6 +91,29 @@ public class IdExtensions {
     }
 
     /**
+     * XMI ID of a TARGET (UI) element for building ids/discriminators: the context's pending deterministic
+     * id first, else the resource id. While a target is still staged (e.g. a ClassType whose rule is running)
+     * the resource holds only a temporary EMF UUID, so {@link #getId(EObject)} would bake a random value into
+     * discriminated ids (non-deterministic output across runs).
+     *
+     * @param ctx the transformation context (may be null)
+     * @param element the target element
+     * @return the deterministic id, or the resource id when nothing is pending
+     */
+    public static String getTargetId(hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx, EObject element) {
+        if (element == null) {
+            return null;
+        }
+        if (ctx != null) {
+            String pending = ctx.getPendingXmiId(element);
+            if (pending != null) {
+                return pending;
+            }
+        }
+        return getId(element);
+    }
+
+    /**
      * Simple setId method that only sets the XMI ID in the resource.
      * Use this when you don't need cache/original map tracking.
      *

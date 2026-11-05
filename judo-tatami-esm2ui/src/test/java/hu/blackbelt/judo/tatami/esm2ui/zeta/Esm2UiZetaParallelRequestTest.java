@@ -81,7 +81,7 @@ class Esm2UiZetaParallelRequestTest {
 
     /**
      * Element multiset (class + XMI id). Order is not compared: sequential esm2ui does not yet produce a stable
-     * order inside some containment lists, and generated discriminator UUIDs differ on every run.
+     * order inside some containment lists. XMI ids are deterministic (Esm2UiZetaDeterministicIdTest).
      */
     private static Map<String, Long> transform(byte[] input, boolean parallel) throws Exception {
         EsmModel esm = EsmModel.loadEsmModel(esmLoadArgumentsBuilder().inputStream(new ByteArrayInputStream(input)));
@@ -92,8 +92,7 @@ class Esm2UiZetaParallelRequestTest {
         ids.put("roots=" + resource.getContents().size(), 1L);
         for (var it = resource.getAllContents(); it.hasNext(); ) {
             EObject o = it.next();
-            String id = o.eClass().getName() + ":"
-                    + resource.getURIFragment(o).replaceAll("\\(discriminator/_[^)]*\\)", "(discriminator/*)");
+            String id = o.eClass().getName() + ":" + resource.getURIFragment(o);
             ids.merge(id, 1L, Long::sum);
         }
         return ids;

@@ -1442,7 +1442,7 @@ public class Esm2UiZetaTransformation {
 
         // Try to use equivalentDiscriminated to invoke CloneAttributeType rule
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(attribute) + ")/AttributeType";
-        String discriminator = IdExtensions.getId(targetClassType);
+        String discriminator = IdExtensions.getTargetId(ctx, targetClassType);
 
         try {
             AttributeType cloned = ctx.equivalentDiscriminated(attribute, AttributeType.class, CLONE_ATTRIBUTE_TYPE, discriminator);
@@ -1492,7 +1492,7 @@ public class Esm2UiZetaTransformation {
 
         // Try to use equivalentDiscriminated to invoke CloneRelationType rule
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(relation) + ")/RelationType";
-        String discriminator = IdExtensions.getId(targetClassType);
+        String discriminator = IdExtensions.getTargetId(ctx, targetClassType);
 
         try {
             RelationType cloned = ctx.equivalentDiscriminated(relation, RelationType.class, CLONE_RELATION_TYPE, discriminator);
@@ -1604,7 +1604,7 @@ public class Esm2UiZetaTransformation {
         // as key (NOT discriminator), so changing the discriminator format would cause the
         // first-call to return and modify the ORIGINAL OperationParameterType, breaking
         // references held by non-inherited operations.
-        String discriminator = IdExtensions.getId(targetClassType);
+        String discriminator = IdExtensions.getTargetId(ctx, targetClassType);
 
         // Set output using discriminated equivalent
         if (operation.getOutput() != null) {

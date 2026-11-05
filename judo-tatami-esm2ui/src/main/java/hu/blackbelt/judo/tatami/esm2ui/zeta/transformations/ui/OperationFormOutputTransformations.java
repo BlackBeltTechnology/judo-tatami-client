@@ -117,7 +117,7 @@ public class OperationFormOutputTransformations {
             // 1. This PageDefinition's dataElement
             // 2. The cloned OperationType's output (created later in addMissedInheritedElements)
             if (isInheritedOperation && op.getOutput() != null) {
-                String discriminator = IdExtensions.getId(containerClassType);
+                String discriminator = IdExtensions.getTargetId(ctx, containerClassType);
                 LOG.debug("OperationFormOutputTransformations (inherited): op={}, tot={}, discriminator={}",
                     op.getName(),
                     containerClassType != null ? containerClassType.getName() : "null",
