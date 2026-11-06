@@ -19,7 +19,8 @@ Key facts:
 
 ## Modules — Transformation
 
-- [judo-tatami-esm2ui/pom.xml](judo-tatami-esm2ui/pom.xml): Core ESM to UI transformation engine using Epsilon ETL scripts; contains transformation rules, EOL operations, and Java orchestration classes
+- [judo-tatami-esm2ui/pom.xml](judo-tatami-esm2ui/pom.xml): Core ESM to UI transformation (Zeta, Java rules) and `Esm2UiWork`; Epsilon-free. Default engine from `judo.transformation.mode` (ZETA when unset)
+- [judo-tatami-esm2ui-etl/pom.xml](judo-tatami-esm2ui-etl/pom.xml): Optional ETL (Epsilon) add-on: `Esm2Ui` / `Esm2UiPreview` entry points, ETL scripts and EOL operations, `Esm2UiEtlEngine` implementation
 - [judo-tatami-ui-validation/pom.xml](judo-tatami-ui-validation/pom.xml): Validates generated UI models for correctness via UiValidationWork
 
 ## Modules — Orchestration
