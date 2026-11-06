@@ -1,55 +1,20 @@
 schema: spec-driven
 
-context: |
-  ## Project: judo-tatami-client
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
 
-  ESM-to-UI model transformation engine using Eclipse Epsilon ETL.
-  Transforms Entity-Service Model (ESM) into UI model for frontend code generation.
-
-  ## Tech Stack
-  - Java 21
-  - Eclipse Epsilon ETL/EOL/EVL (transformation language)
-  - Eclipse EMF (metamodel framework)
-  - Maven (build) with CI-friendly ${revision} versioning
-  - OSGi bundles
-  - JUnit 5 (testing)
-  - Lombok, Jackson, Guava
-
-  ## Module Structure
-  - judo-tatami-esm2ui: Core transformation (~40 ETL + ~30 EOL files)
-  - judo-tatami-ui-validation: UI model validation
-  - judo-tatami-client-workflow: Pipeline orchestration
-  - judo-tatami-client-workflow-maven-plugin: Maven integration
-
-  ## Key Conventions
-  - ETL rules use @greedy (auto-fire), @lazy (explicit), @abstract (base), @primary patterns
-  - XMI IDs are deterministic: "actorTypeName/(esm/" + element.getId() + ")/RuleSuffix"
-  - Position tracking via __pos ConcurrentMap (missing = hard error)
-  - Post-processing sorts elements alphabetically
-  - Changes typically involve: adding/modifying ETL rules, EOL helpers, and corresponding tests
-  - Tests build ESM models programmatically, run transform(), assert on UI model
-
-  ## Build Commands
-  - Full build: mvn clean install
-  - Quick build: mvn clean install -DskipTests
-  - Single test: mvn test -pl judo-tatami-esm2ui -Dtest=TestClassName
-  - Single module: mvn install -pl judo-tatami-esm2ui -DskipTests
-
-  ## Domain
-  - ESM: Entities, TransferObjects, Operations, Access points, ActorTypes
-  - UI: Applications, Pages, Actions (50+ types), Widgets, Navigation
-
-rules:
-  proposal:
-    - Identify which ETL/EOL files are affected
-    - Note whether new ETL rules or modifications to existing rules
-    - Specify the ESM source type and UI target type
-  design:
-    - Include the ETL rule pattern (@greedy/@lazy/@abstract)
-    - Describe XMI ID format for any new rules
-    - Document position tracking requirements
-    - List affected EOL helper operations
-  tasks:
-    - Group tasks by file (ETL, EOL, Java, Test)
-    - Include a task for updating/adding tests
-    - Verify transformation with existing test fixtures (SimpleOrderModel, NorthwindEsmModel)
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

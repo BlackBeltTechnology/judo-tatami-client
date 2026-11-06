@@ -39,55 +39,9 @@
                            </sources>
                        </configuration>
                    </execution>
-                   <execution>
-                       <id>add-resource</id>
-                       <phase>generate-resources</phase>
-                       <goals>
-                           <goal>add-resource</goal>
-                       </goals>
-                       <configuration>
-                           <resources>
-                               <resource>
-                                   <directory>src/main/epsilon</directory>
-                                   <targetPath>${project.basedir}/target/classes/tatami/esm2ui</targetPath>
-                               </resource>
-                           </resources>
-                       </configuration>
-                   </execution>
 
                </executions>
             </plugin>
-            <!--plugin>
-                <groupId>hu.blackbelt</groupId>
-                <artifactId>unpack-artifact-maven-plugin</artifactId>
-                <version>1.0.0</version>
-                <executions>
-                    <execution>
-                        <id>copy-ui-scripts</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>unpack</goal>
-                        </goals>
-
-                        <configuration>
-                            <outDirectory>${basedir}/src/main/epsilon</outDirectory>
-                            <artifacts>
-                                <artifact>
-                                    <groupId>hu.blackbelt.judo.meta</groupId>
-                                    <artifactId>judo-meta-ui</artifactId>
-                                    <version>${judo-meta-ui-version}</version>
-                                    <resources>
-                                        <resource>
-                                            <source>judo/ui/operations</source>
-                                            <destination>operations/ui</destination>
-                                        </resource>
-                                    </resources>
-                                </artifact>
-                            </artifacts>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin-->
 
             <plugin>
                 <groupId>org.apache.felix</groupId>
@@ -99,16 +53,12 @@
                         <Export-Package>
                             hu.blackbelt.judo.tatami.esm2ui.*;version=${project.version}
                         </Export-Package>
-                        <Include-Resource>
-                            tatami=target/classes/tatami
-                        </Include-Resource>
 
                         <Import-Package>
                             ${osgi-default-import},
                             *
                         </Import-Package>
 
-                        <Esm2Ui-Transformation-ScriptRoot>tatami/esm2ui/transformations/ui</Esm2Ui-Transformation-ScriptRoot>
                     </instructions>
                 </configuration>
             </plugin>
@@ -117,14 +67,6 @@
     </build>
 
     <dependencies>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-execution</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>hu.blackbelt.epsilon</groupId>
-            <artifactId>epsilon-runtime-osgi</artifactId>
-        </dependency>
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.esm.model</artifactId>
@@ -163,5 +105,50 @@
             <artifactId>jackson-core</artifactId>
             <version>${jackson-version}</version>
         </dependency>
+
+        <!-- Zeta transformation framework -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.zeta</groupId>
+            <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
+        </dependency>
+
+        <!-- Test dependencies -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-test-utils</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>profiling</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <argLine>
+                                -Dfile.encoding=UTF-8
+                                --add-opens java.base/java.lang=ALL-UNNAMED
+                                --add-opens java.base/java.util=ALL-UNNAMED
+                                --add-opens java.base/java.time=ALL-UNNAMED
+                                -Djudo.test.profiler.enabled=true
+                                -javaagent:../../judo-tatami-base/judo-tatami-test-utils/lib/jvm-profiler.jar=reporter=com.uber.profiling.reporters.FileOutputReporter,outputDir=target/profiler-output,sampleInterval=100,metricInterval=1000
+                            </argLine>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

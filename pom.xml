@@ -62,9 +62,13 @@
         <epsilon-runtime-version>2.8.0.20260312_044533_9e4fdaca_develop</epsilon-runtime-version>
 
         <!-- Model versions -->
-        <judo-meta-esm-version>1.2.0.20261103_123046_b78cc703_develop</judo-meta-esm-version>
-        <judo-meta-ui-version>1.1.0.20260316_094025_bc053f8c_develop</judo-meta-ui-version>
-        <judo-tatami-core-version>1.1.4.20260312_044536_3538de70_develop</judo-tatami-core-version>
+        <judo-meta-esm-version>1.2.0.20261105_084617_6be5c643_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
+        <judo-meta-ui-version>1.1.0.20261105_084611_10ea41cf_feature_JNG_6349_AddZetaValidatiob</judo-meta-ui-version>
+        <judo-tatami-core-version>1.1.4.20261103_232959_4c567754_feature_JNG_6349_AddZetaValidatiob</judo-tatami-core-version>
+        <judo-tatami-base-version>1.1.6.20261106_090712_e62f8fd8_feature_JNG_6349_AddZetaValidatiob</judo-tatami-base-version>
+
+        <!-- Zeta framework version -->
+        <judo-zeta-version>1.0.0.20261103_232955_e4f2b661_feature_JNG_6349_AddZetaValidatiob</judo-zeta-version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
@@ -244,6 +248,11 @@
                 <artifactId>judo-tatami-core</artifactId>
                 <version>${judo-tatami-core-version}</version>
             </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-test-utils</artifactId>
+                <version>${judo-tatami-base-version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.hamcrest</groupId>
@@ -254,6 +263,11 @@
             <dependency>
                 <groupId>hu.blackbelt.judo.tatami</groupId>
                 <artifactId>judo-tatami-esm2ui</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.tatami</groupId>
+                <artifactId>judo-tatami-esm2ui-etl</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -279,6 +293,23 @@
                 <groupId>hu.blackbelt.bundles.throwing-function</groupId>
                 <artifactId>com.pivovarit.throwing-function</artifactId>
                 <version>1.5.1_1</version>
+            </dependency>
+
+            <!-- Zeta framework dependencies -->
+            <dependency>
+                <groupId>hu.blackbelt.judo.zeta</groupId>
+                <artifactId>hu.blackbelt.judo.zeta.annotations</artifactId>
+                <version>${judo-zeta-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.zeta</groupId>
+                <artifactId>hu.blackbelt.judo.zeta.transformation-core</artifactId>
+                <version>${judo-zeta-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.zeta</groupId>
+                <artifactId>hu.blackbelt.judo.zeta.common</artifactId>
+                <version>${judo-zeta-version}</version>
             </dependency>
 
         </dependencies>
@@ -353,6 +384,8 @@
                             --add-opens java.base/java.time=ALL-UNNAMED
                         </argLine>
                         <trimStackTrace>false</trimStackTrace>
+                        <!-- Exclude performance tests by default. Run with -Pperformance to include them -->
+                        <excludedGroups>performance</excludedGroups>
                     </configuration>
                 </plugin>
 
@@ -626,6 +659,7 @@
             </activation>
             <modules>
                 <module>judo-tatami-esm2ui</module>
+                <module>judo-tatami-esm2ui-etl</module>
                 <module>judo-tatami-ui-validation</module>
                 <module>judo-tatami-client-workflow</module>
                 <module>judo-tatami-client-workflow-maven-plugin</module>
@@ -938,6 +972,21 @@
                                 </configuration>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>performance</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <excludedGroups combine.self="override" />
+                            <groups>performance</groups>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>
