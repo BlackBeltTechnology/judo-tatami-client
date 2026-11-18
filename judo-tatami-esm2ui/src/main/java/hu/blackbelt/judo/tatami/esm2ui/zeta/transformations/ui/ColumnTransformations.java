@@ -24,6 +24,7 @@ import hu.blackbelt.judo.meta.ui.Column;
 import hu.blackbelt.judo.meta.ui.Filter;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -89,6 +90,8 @@ public class ColumnTransformations {
             if (source.getWidth() != null) {
                 target.setWidth(source.getWidth());
             }
+
+            target.setPinned(EsmColumnExtensions.getUiPin(source));
 
             // ETL: if (s.formatValue.isDefined()) { t.formatValue = s.formatValue; }
             if (source.eIsSet(UiPackage.Literals.COLUMN__FORMAT_VALUE)) {

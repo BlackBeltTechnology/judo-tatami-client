@@ -80,6 +80,8 @@ public class RelationColumnTransformations {
             if (source.getWidth() != null) {
                 target.setWidth(source.getWidth());
             }
+
+            target.setPinned(EsmColumnExtensions.getUiPin(source));
             if (source.eIsSet(UiPackage.Literals.COLUMN__FORMAT_VALUE)) {
                 target.setFormatValue(source.isFormatValue());
             }

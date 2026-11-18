@@ -18,6 +18,16 @@ operation ESM!esm::ui::Column getUiSort() : Any {
 }
 
 @cached
+operation ESM!esm::ui::Column getUiPin() : Any {
+    if (self.pinned == ESM!esm::ui::ColumnPin#LEFT) {
+        return UI!ui::Pin#LEFT;
+    } else if (self.pinned == ESM!esm::ui::ColumnPin#RIGHT) {
+        return UI!ui::Pin#RIGHT;
+    }
+    return UI!ui::Pin#NONE;
+}
+
+@cached
 operation ESM!esm::ui::RelationColumn isQueryComponent() : Boolean {
     return false;
 }

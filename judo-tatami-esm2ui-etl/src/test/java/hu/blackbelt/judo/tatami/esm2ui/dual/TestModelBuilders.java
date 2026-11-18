@@ -1298,6 +1298,75 @@ public final class TestModelBuilders {
     }
 
     /**
+     * Column pinning: a table with a LEFT, a RIGHT and an unpinned column. ETL and Zeta must emit the same UI pinned values.
+     */
+    public static Model buildPinnedColumnsModel() {
+        StringType string = stringType();
+
+        DataMember code = newDataMemberBuilder()
+                .withName("code").withMemberType(MemberType.STORED).withDataType(string).build();
+        code.setBinding(code);
+        DataMember name = newDataMemberBuilder()
+                .withName("name").withMemberType(MemberType.STORED).withDataType(string).build();
+        name.setBinding(name);
+        DataMember note = newDataMemberBuilder()
+                .withName("note").withMemberType(MemberType.STORED).withDataType(string).build();
+        note.setBinding(note);
+
+        EntityType entity = newEntityTypeBuilder()
+                .withName("E1")
+                .withAttributes(code, name, note)
+                .build();
+        entity.setMapping(newMappingBuilder().withTarget(entity).build());
+
+        entity.setView(newTransferObjectViewBuilder()
+                .withName("E1View").withLabel("E1 View").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("code").withLabel("Code")
+                        .withDataFeature(code).withCol(6).build())
+                .build());
+        entity.setForm(newTransferObjectFormBuilder()
+                .withName("E1Form").withFrame(false)
+                .withComponents(newDataFieldBuilder().withName("code").withLabel("Code")
+                        .withDataFeature(code).withCol(6).build())
+                .build());
+        entity.setTable(newTransferObjectTableBuilder()
+                .withName("E1").withLabel("E1s")
+                .withColumns(
+                        newDataColumnBuilder().withName("code").withLabel("Code").withVisible(true)
+                                .withDataFeature(code).withWidth("120").withPinned(ColumnPin.LEFT).build(),
+                        newDataColumnBuilder().withName("note").withLabel("Note").withVisible(true)
+                                .withDataFeature(note).build(),
+                        newDataColumnBuilder().withName("name").withLabel("Name").withVisible(true)
+                                .withDataFeature(name).withWidth("200").withPinned(ColumnPin.RIGHT).build())
+                .build());
+
+        TransferObjectType application = newTransferObjectTypeBuilder()
+                .withName("TestApplication").build();
+
+        OneWayRelationMember appItems = newOneWayRelationMemberBuilder()
+                .withName("items").withTarget(entity)
+                .withMemberType(MemberType.DERIVED).withRelationKind(RelationKind.AGGREGATION)
+                .withGetterExpression("TestModel::E1")
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .withLower(0).withUpper(-1).build();
+        useTransferObjectType(application).withRelations(appItems).build();
+
+        ActorType actor = newActorTypeBuilder()
+                .withName("actor").withPrincipal(application).withRealm("sandbox").withManaged(false).build();
+        useTransferObjectType(application).withActorType(actor).build();
+
+        Access access = newAccessBuilder()
+                .withName("items").withTarget(entity)
+                .withLower(0).withUpper(-1).withCreateable(true).build();
+        useActorType(actor).withAccesses(access).build();
+
+        return newModelBuilder()
+                .withName("TestModel")
+                .withElements(typesPackage(string), entity, application, actor)
+                .build();
+    }
+
+    /**
      * BUG-C: Unreachable TransferObjectType should NOT produce ClassType in dataElements.
      *
      * Structure:
