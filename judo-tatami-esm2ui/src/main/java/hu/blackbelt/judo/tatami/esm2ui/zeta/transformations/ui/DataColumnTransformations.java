@@ -16,6 +16,7 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
 
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
 import hu.blackbelt.judo.meta.ui.Column;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmColumnExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Lazy;
@@ -76,6 +77,8 @@ public class DataColumnTransformations {
             if (source.getWidth() != null) {
                 target.setWidth(source.getWidth());
             }
+
+            target.setPinned(EsmColumnExtensions.getUiPin(source));
 
             LOG.debug("DataColumn: {}", target.getName());
             return target;
