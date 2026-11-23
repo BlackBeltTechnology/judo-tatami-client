@@ -22,11 +22,16 @@ ETL ESM→UI tests (moved from core; import `etl.Esm2Ui` / core `TransformationM
 | `Northwind2UiApplicationTest.java` | Northwind end-to-end UI. |
 | `SimpleOrder2UiApplicationTest.java` | SimpleOrder end-to-end UI. |
 | `SimpleOrderModel.java` | SimpleOrder ESM fixture builder. |
-| `dual/AbstractDualTest.java` | Base for dual ETL+Zeta comparison tests. |
+| `dual/AbstractDualTest.java` | Base for dual ETL+Zeta comparison tests. `runDual(Model, TestInfo)`; `runDualOn(EsmModel, name)` for a prebuilt ESM model (Northwind, Tatami models). See change: zeta-esm2ui-canonical-order. |
 | `dual/Esm2UiAnnotationDiffTest.java` | Dual: annotation / discriminated-call diffs. |
 | `dual/Esm2UiBodyLogicDiffTest.java` | Dual: body-logic diffs. |
+| `dual/Esm2UiCanonicalOrderDualTest.java` | Dual order tests: ordered `children` / `items` lists equal ETL (TP-1..TP-4 widget kinds, nesting, empty / single child, synthesized siblings; TP-6 navigation; TP-7 two actors, second pass leaves the first application alone; TP-8 Northwind with log capture and a ratchet of the known remaining id differences). See change: zeta-esm2ui-canonical-order. |
 | `dual/Esm2UiConcurrencyTest.java` | Dual: concurrent transformation runs. |
+| `dual/Esm2UiEtlParityDualTest.java` | Dual parity tests: TRF / TOT table filter `attributeType` (TP-11..TP-13), `buttonStyle` null / empty / text (TP-14), discriminated Link action ids of access views, no id collision (TP-15). See change: zeta-esm2ui-canonical-order. |
 | `dual/Esm2UiExternalDiffTest.java` | Dual: external model diffs. |
 | `dual/Esm2UiRuntimeDiffTest.java` | Dual: runtime diffs. |
+| `dual/Esm2UiTatamiModelsOrderTest.java` | Dual: five Tatami models (RelationTest, CRUDActionsTest, OperationParametersTest, ActionGroupTest, DebateTest): ordered lists equal ETL, `ModelComparator` clean, no id collision / ambiguous position; skipped when `judo-tatami-tests/models` is absent (TP-16). See change: zeta-esm2ui-canonical-order. |
+| `dual/OrderModelBuilders.java` | ESM fixtures for the order / parity dual tests (mixed widgets, nested containers, boundary groups, framed group, navigation, two actors, filters, button styles, two accesses). See change: zeta-esm2ui-canonical-order. |
+| `dual/OrderedUiLists.java` | Order-sensitive comparison helpers (list signatures by containment path, `LogCapture` for `XMI ID COLLISION DETECTED` / `Ambiguous canonical position`). See change: zeta-esm2ui-canonical-order. |
 | `dual/TestModelBuilders.java` | Hand-built ESM model builders for dual tests. |
 | `perf/Esm2UiExternalModelTest.java` | Perf run on external models from `external-model-tests.properties`. |

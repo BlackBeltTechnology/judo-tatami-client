@@ -32,8 +32,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.file.Files;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.ArrayList;
+import java.util.List;
 
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.LoadArguments.esmLoadArgumentsBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
@@ -73,28 +73,28 @@ class Esm2UiZetaParallelRequestTest {
     }
 
     private static void assertParallelRequestMatchesSequential(byte[] input) throws Exception {
-        Map<String, Long> sequential = transform(input, false);
+        List<String> sequential = transform(input, false);
         for (int i = 0; i < 3; i++) {
             assertEquals(sequential, transform(input, true), "parallel request run " + i);
         }
     }
 
     /**
-     * Element multiset (class + XMI id). Order is not compared: sequential esm2ui does not yet produce a stable
-     * order inside some containment lists. XMI ids are deterministic (Esm2UiZetaDeterministicIdTest).
+     * Number of roots, then every element (class + XMI id) in document order, so the order of the containment lists
+     * is compared as well. XMI ids are deterministic (Esm2UiZetaDeterministicIdTest), the order of the children and
+     * navigation items is canonical (Esm2UiCanonicalOrder). See change: zeta-esm2ui-canonical-order.
      */
-    private static Map<String, Long> transform(byte[] input, boolean parallel) throws Exception {
+    private static List<String> transform(byte[] input, boolean parallel) throws Exception {
         EsmModel esm = EsmModel.loadEsmModel(esmLoadArgumentsBuilder().inputStream(new ByteArrayInputStream(input)));
         UiModel ui = UiModel.buildUiModel().name("model").build();
         new Esm2UiZetaTransformation().execute(esm, ui, "DESKTOP", 12, parallel);
         Resource resource = ui.getResource();
-        Map<String, Long> ids = new TreeMap<>();
-        ids.put("roots=" + resource.getContents().size(), 1L);
+        List<String> elements = new ArrayList<>();
+        elements.add("roots=" + resource.getContents().size());
         for (var it = resource.getAllContents(); it.hasNext(); ) {
             EObject o = it.next();
-            String id = o.eClass().getName() + ":" + resource.getURIFragment(o);
-            ids.merge(id, 1L, Long::sum);
+            elements.add(o.eClass().getName() + ":" + resource.getURIFragment(o));
         }
-        return ids;
+        return elements;
     }
 }

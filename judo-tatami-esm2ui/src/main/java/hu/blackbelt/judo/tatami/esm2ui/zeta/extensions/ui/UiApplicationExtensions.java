@@ -27,7 +27,7 @@ import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -50,7 +50,7 @@ public class UiApplicationExtensions {
      */
     @Cached
     public static Set<ClassType> getExposedTransferObjects(Application self) {
-        Set<ClassType> collected = new HashSet<>();
+        Set<ClassType> collected = new LinkedHashSet<>();
 
         // Find actor class type
         ClassType actor = self.getDataElements().stream()

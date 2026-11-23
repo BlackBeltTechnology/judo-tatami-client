@@ -105,8 +105,8 @@ public class TabularReferenceFieldButtonTransformations {
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 
-            // Set button style
-            if (source.getButtonStyle() != null) {
+            // Set button style (ETL: if (s.buttonStyle.isDefined()) - Epsilon isDefined() is false for null and "")
+            if (source.getButtonStyle() != null && !source.getButtonStyle().isEmpty()) {
                 target.setButtonStyle(source.getButtonStyle());
             }
 

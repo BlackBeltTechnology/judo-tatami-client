@@ -31,7 +31,7 @@ import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -163,7 +163,7 @@ public class EsmClassExtensions {
     @Cached
     public static Set<TransferObjectType> getExposedTransferObjects(Class self) {
         Set<RelationFeature> relations = getExposedRelations(self);
-        Set<TransferObjectType> result = new HashSet<>();
+        Set<TransferObjectType> result = new LinkedHashSet<>();
         for (RelationFeature r : relations) {
             if (r.eContainer() instanceof TransferObjectType) {
                 result.add((TransferObjectType) r.eContainer());
@@ -180,7 +180,7 @@ public class EsmClassExtensions {
      */
     @Cached
     public static Set<RelationFeature> getExposedRelations(Class self) {
-        return collectExposedRelations(self, new HashSet<>());
+        return collectExposedRelations(self, new LinkedHashSet<>());
     }
 
     /**
@@ -197,14 +197,14 @@ public class EsmClassExtensions {
         // Get non-query relations from the class
         Set<RelationFeature> relations = self.getAllRelations().stream()
                 .filter(r -> !r.isIsQuery())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         // Only TransferObjectType has getAllOperations()
         if (self instanceof TransferObjectType) {
             TransferObjectType tot = (TransferObjectType) self;
             Set<Operation> operations = tot.getAllOperations().stream()
                     .filter(op -> !hasQueryParameters(op))
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
 
             // Add relations from operation inputs
             for (Operation o : operations) {
@@ -268,15 +268,15 @@ public class EsmClassExtensions {
         // Get non-query relations
         Set<RelationFeature> relations = self.getAllRelations().stream()
                 .filter(r -> !r.isIsQuery())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         // Get non-query operations - only TransferObjectType has getAllOperations()
-        Set<Operation> operations = new HashSet<>();
+        Set<Operation> operations = new LinkedHashSet<>();
         if (self instanceof TransferObjectType) {
             TransferObjectType tot = (TransferObjectType) self;
             operations = tot.getAllOperations().stream()
                     .filter(op -> !hasQueryParameters(op))
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
         }
 
         // Add relations from operation inputs/outputs
@@ -303,7 +303,7 @@ public class EsmClassExtensions {
         }
 
         // Collect all Class types from relations and operations
-        Set<Class> referencedClasses = new HashSet<>();
+        Set<Class> referencedClasses = new LinkedHashSet<>();
         for (RelationFeature r : relations) {
             if (r.getTarget() != null) {
                 referencedClasses.add(r.getTarget());
@@ -321,7 +321,7 @@ public class EsmClassExtensions {
         // Add generalizations of referenced classes
         // NOTE: ETL does NOT add generalizations of `self` here, only of relation/operation targets.
         // Adding self.generalizations would incorrectly include unreachable superclasses.
-        for (Class c : new HashSet<>(referencedClasses)) {
+        for (Class c : new LinkedHashSet<>(referencedClasses)) {
             c.getGeneralizations().stream()
                     .map(g -> g.getTarget())
                     .filter(target -> target != null)
@@ -337,7 +337,7 @@ public class EsmClassExtensions {
         }
 
         // Recursively collect from referenced classes
-        for (Class referencedClass : new HashSet<>(referencedClasses)) {
+        for (Class referencedClass : new LinkedHashSet<>(referencedClasses)) {
             if (!collectedClasses.contains(referencedClass)) {
                 collectExposed(referencedClass, collectedRelations, collectedClasses, collectedOperations);
             }
@@ -375,7 +375,7 @@ public class EsmClassExtensions {
             Class self,
             EsmUtils esmUtils) {
 
-        Set<RelationBehaviourType> behaviours = new HashSet<>();
+        Set<RelationBehaviourType> behaviours = new LinkedHashSet<>();
         // This would need access to all RelationFeatures and Accesses that target this class
         // Implementation depends on model traversal capabilities
         return behaviours;

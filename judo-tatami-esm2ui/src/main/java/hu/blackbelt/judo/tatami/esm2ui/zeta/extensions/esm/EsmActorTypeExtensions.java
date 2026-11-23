@@ -30,7 +30,7 @@ import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 import org.eclipse.emf.ecore.EObject;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -67,7 +67,7 @@ public class EsmActorTypeExtensions {
      * @return set of exposed relations including accesses
      */
     public static Set<Object> getExposedRelations(ActorType self) {
-        Set<Object> result = collectExposedRelations(self, new HashSet<>());
+        Set<Object> result = collectExposedRelations(self, new LinkedHashSet<>());
         // Add non-query accesses
         self.getAccesses().stream()
                 .filter(a -> !a.isIsQuery())
@@ -84,7 +84,7 @@ public class EsmActorTypeExtensions {
      */
     public static Set<Object> collectExposedRelations(ActorType self, Set<Object> collected) {
         // Create a mutable set to collect RelationFeatures
-        Set<RelationFeature> relationCollector = new HashSet<>();
+        Set<RelationFeature> relationCollector = new LinkedHashSet<>();
 
         if (self.getPrincipal() != null) {
             EsmClassExtensions.collectExposedRelations(self.getPrincipal(), relationCollector);
@@ -115,7 +115,7 @@ public class EsmActorTypeExtensions {
                 .map(r -> ((RelationFeature) r).getTarget())
                 .filter(t -> t instanceof TransferObjectType)
                 .map(t -> (TransferObjectType) t)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
@@ -176,8 +176,8 @@ public class EsmActorTypeExtensions {
      */
     @Cached
     public static Set<hu.blackbelt.judo.meta.esm.structure.Class> getExposedClasses(ActorType self) {
-        Set<hu.blackbelt.judo.meta.esm.structure.Class> classes = new HashSet<>();
-        collectExposed(self, new HashSet<>(), classes, new HashSet<>());
+        Set<hu.blackbelt.judo.meta.esm.structure.Class> classes = new LinkedHashSet<>();
+        collectExposed(self, new LinkedHashSet<>(), classes, new LinkedHashSet<>());
         return classes;
     }
 
@@ -197,8 +197,8 @@ public class EsmActorTypeExtensions {
      */
     @Cached
     public static Set<hu.blackbelt.judo.meta.esm.structure.Class> getDirectlyExposedClasses(ActorType self) {
-        Set<hu.blackbelt.judo.meta.esm.structure.Class> classes = new HashSet<>();
-        collectDirectlyExposed(self, classes, new HashSet<>());
+        Set<hu.blackbelt.judo.meta.esm.structure.Class> classes = new LinkedHashSet<>();
+        collectDirectlyExposed(self, classes, new LinkedHashSet<>());
         return classes;
     }
 
@@ -284,7 +284,7 @@ public class EsmActorTypeExtensions {
         return getExposedClasses(self).stream()
                 .filter(c -> c instanceof TransferObjectType)
                 .map(c -> (TransferObjectType) c)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
@@ -295,8 +295,8 @@ public class EsmActorTypeExtensions {
      */
     @Cached
     public static Set<Operation> getOperations(ActorType self) {
-        Set<Operation> operations = new HashSet<>();
-        collectExposed(self, new HashSet<>(), new HashSet<>(), operations);
+        Set<Operation> operations = new LinkedHashSet<>();
+        collectExposed(self, new LinkedHashSet<>(), new LinkedHashSet<>(), operations);
         return operations;
     }
 

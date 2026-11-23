@@ -1113,108 +1113,59 @@ public class AccessViewTransformations {
     private Action createTabularReferenceFieldLinkDeleteAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkDeleteAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkDeleteActionDefinition")
-        hu.blackbelt.judo.meta.ui.RowDeleteActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        return action;
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_DELETE_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
     }
 
     private Action createTabularReferenceFieldLinkAutocompleteSetAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteSetAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteSetActionDefinition")
-        hu.blackbelt.judo.meta.ui.AutocompleteSetActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        return action;
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_SET_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
     }
 
     private Action createTabularReferenceFieldLinkAutocompleteRangeAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkAutocompleteRangeAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkAutocompleteRangeActionDefinition")
-        hu.blackbelt.judo.meta.ui.AutocompleteRangeActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        return action;
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_AUTOCOMPLETE_RANGE_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
     }
 
     private Action createTabularReferenceFieldLinkSetSelectorOpenPageAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkSetSelectorOpenPageAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorOpenPageActionDefinition")
-        hu.blackbelt.judo.meta.ui.OpenSelectorActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        // ETL: t.targetPageDefinition = s.equivalent("TabularReferenceFieldLinkSetSelectorPageDefinition")
-        PageDefinition selectorPage = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_PAGE_DEFINITION);
-        if (selectorPage != null) {
-            action.setTargetPageDefinition(selectorPage);
-        }
-
-        return action;
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_SET_SELECTOR_OPEN_PAGE_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
     }
 
     private Action createTabularReferenceFieldLinkUnsetAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkUnsetAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
-
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkUnsetActionDefinition")
-        hu.blackbelt.judo.meta.ui.UnsetActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        return action;
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_UNSET_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
     }
 
     private Action createTabularReferenceFieldLinkCreateAction(TabularReferenceField source, ReferenceTypedElement relation,
             RelationType targetDataElement, RelationType ownerDataElement, ActorType actorType, String discriminator,
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        String id = ctx.buildSourceBasedId(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION);
-        Action action = ctx.createTarget(Action.class, id);
-        action.setName(EsmVisualElementExtensions.fqName(source) + "::TabularReferenceFieldLinkCreateAction");
-        action.setTargetDataElement(targetDataElement);
-        action.setOwnerDataElement(ownerDataElement);
+        return discriminatedLinkAction(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_ACTION, discriminator,
+                targetDataElement, ownerDataElement, ctx);
+    }
 
-        // ETL: t.actionDefinition = s.equivalent("TabularReferenceFieldLinkCreateOpenActionDefinition")
-        hu.blackbelt.judo.meta.ui.OpenCreateFormActionDefinition actionDef = ctx.equivalent(source, TABULAR_REFERENCE_FIELD_LINK_CREATE_OPEN_ACTION_DEFINITION);
-        action.setActionDefinition(actionDef);
-
-        // ETL: t.targetPageDefinition = s.relationFeature.getMember().equivalent("RelationFeatureForm")
-        PageDefinition formPage = ctx.equivalent(relation, RELATION_FEATURE_FORM);
-        if (formPage != null) {
-            action.setTargetPageDefinition(formPage);
+    /**
+     * ETL: {@code self.equivalentDiscriminated("<Rule>", discriminator)}. The rule (see
+     * {@code TabularReferenceFieldLinkTransformations}) sets name, actionDefinition and targetPageDefinition; the
+     * discriminated id ({@code .../<Rule>/(discriminator/<disc>)}) keeps the actions reached from different accesses
+     * apart, so no XMI id collides. See change: zeta-esm2ui-canonical-order.
+     */
+    private Action discriminatedLinkAction(TabularReferenceField source, String ruleName, String discriminator,
+            RelationType targetDataElement, RelationType ownerDataElement,
+            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
+        Action action = ctx.equivalentDiscriminated(source, Action.class, ruleName, discriminator);
+        if (action != null) {
+            action.setTargetDataElement(targetDataElement);
+            action.setOwnerDataElement(ownerDataElement);
         }
-
         return action;
     }
 
