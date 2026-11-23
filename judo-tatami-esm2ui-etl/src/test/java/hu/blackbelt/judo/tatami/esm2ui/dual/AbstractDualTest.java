@@ -111,17 +111,18 @@ public abstract class AbstractDualTest {
         assertTrue(etlEsmModel.isValid(),
                 "ESM model validation failed:\n" + etlEsmModel.getDiagnosticsAsString());
 
-        // Build ESM model for Zeta (separate resource to avoid shared state)
-        EsmModel zetaEsmModel = buildEsmModel()
-                .uri(URI.createURI("urn:" + testName + "-zeta-esm"))
-                .build();
-        // Re-add same model content - need to reload from ETL's resource
-        // Since model elements can only be in one resource, we need to use the same ESM model
-        // for both transformations. ETL and Zeta share the read-only source model.
-        // Reset: move model back to ETL's resource
-        // Actually - both transformations read from the same ESM model (it's read-only source)
-        // We just need separate UI models as targets.
+        return runDualOn(etlEsmModel, testName);
+    }
 
+    /**
+     * Runs both ETL and Zeta on an already built (and, if needed, validated) ESM model, e.g. the Northwind demo.
+     * Both transformations read the same source model; each writes its own UI model.
+     *
+     * @param etlEsmModel the ESM model to transform
+     * @param testName    name used for the model URIs and in log output
+     * @return DualResult with both outputs and comparison
+     */
+    protected DualResult runDualOn(EsmModel etlEsmModel, String testName) throws Exception {
         // Create ETL UI model
         UiModel etlUiModel = buildUiModel()
                 .uri(URI.createURI("urn:" + testName + "-etl-ui"))

@@ -15,7 +15,6 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.transformations.ui;
  */
 
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.esm.structure.DataFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
 import hu.blackbelt.judo.meta.esm.ui.DataFilter;
@@ -232,39 +231,11 @@ public class TabularTransformations {
             target.setSourceId(IdExtensions.getId(source));
             target.setRow((double) source.getRow());
 
-            // Set attributeType from dataFeature
             // ETL: t.attributeType = s.dataFeature.getMember().mapAttributeType(s.eContainer.eContainer.equivalent("ClassType"))
-            if (source.getDataFeature() != null && source.getDataFeature().getMember() != null) {
-                DataFeature dataFeature = source.getDataFeature().getMember();
-                // Get the parent container's parent: DataFilter → Tabular → TransferObjectType
-                EObject container = source.eContainer();
-                if (container != null) {
-                    EObject grandparent = container.eContainer();
-                    ClassType classType = null;
-                    if (grandparent instanceof TransferObjectType) {
-                        // Direct TransferObjectType grandparent (e.g., TransferObjectTable in TransferObjectType)
-                        try {
-                            classType = ctx.equivalent((TransferObjectType) grandparent, CLASS_TYPE);
-                        } catch (Exception e) {
-                            LOG.debug("Could not get ClassType for TransferObjectType grandparent: {}", e.getMessage());
-                        }
-                    } else if (grandparent instanceof VisualElement) {
-                        // VisualElement grandparent (e.g., TabularReferenceField in a view)
-                        TransferObjectType tot = EsmVisualElementExtensions.getTransferObjectType((VisualElement) grandparent);
-                        if (tot != null) {
-                            try {
-                                classType = ctx.equivalent(tot, CLASS_TYPE);
-                            } catch (Exception e) {
-                                LOG.debug("Could not get ClassType for VisualElement grandparent: {}", e.getMessage());
-                            }
-                        }
-                    }
-                    if (classType != null) {
-                        AttributeType attrType = mapAttributeType(dataFeature, classType, ctx);
-                        target.setAttributeType(attrType);
-                    }
-                }
-            }
+            // Same port as the column rules: the target ClassType is defined only when the tabular sits directly
+            // in a TransferObjectType (clone branch for inherited members); a TabularReferenceField in a view
+            // has an undefined target, so the member's declaring ClassType attribute is used.
+            target.setAttributeType(ColumnTransformations.mapAttributeType(source.getDataFeature(), source, ctx));
 
             // Create icon for labeled element
             // ETL: t.createIconForLabeledElement(s.iconName, ...) which sets icon.iconName and icon.name = self.name.anchor("Icon")
@@ -326,56 +297,5 @@ public class TabularTransformations {
             return (VisualElement) current;
         }
         return self;
-    }
-
-    /**
-     * Map ESM DataFeature to UI AttributeType.
-     * Used for TabularFilter attributeType and column attributeType.
-     * ETL equivalent: dataFeature.eol mapAttributeType() — simple name lookup (no clone).
-     */
-    private AttributeType mapAttributeType(DataFeature dataFeature, ClassType targetClass,
-            hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
-        if (dataFeature == null || targetClass == null) {
-            return null;
-        }
-
-        // ETL: self = dataFeature.getMember()
-        hu.blackbelt.judo.meta.esm.structure.DataMember member = dataFeature.getMember();
-        if (member == null) {
-            return null;
-        }
-
-        // ETL: var originalClassType = self.eContainer.equivalent("ClassType")
-        ClassType originalClassType = null;
-        if (member.eContainer() instanceof TransferObjectType) {
-            originalClassType = ctx.equivalent((TransferObjectType) member.eContainer(), CLASS_TYPE);
-        }
-
-        String memberName = member.getName();
-
-        // Try targetClass first (covers both same-class and cross-class cases)
-        for (AttributeType attr : targetClass.getAttributes()) {
-            if (memberName.equals(attr.getName())) {
-                return attr;
-            }
-        }
-
-        // Try originalClassType if different
-        if (originalClassType != null && originalClassType != targetClass) {
-            for (AttributeType attr : originalClassType.getAttributes()) {
-                if (memberName.equals(attr.getName())) {
-                    return attr;
-                }
-            }
-        }
-
-        // Fallback: direct equivalent
-        try {
-            return ctx.equivalent(member, ATTRIBUTE_TYPE);
-        } catch (Exception e) {
-            LOG.debug("Could not find AttributeType equivalent for: {}", memberName);
-        }
-
-        return null;
     }
 }
