@@ -26,6 +26,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.ui.ColumnPin;
 import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectView;
@@ -129,6 +130,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
                                                 .withName("email")
                                                 .withLabel("email")
                                                 .withWidth("300")
+                                                .withPinned(ColumnPin.LEFT)
                                                 .withDataFeature(emailAttribute)
                                                 .build(),
                                         newDataColumnBuilder()
@@ -336,6 +338,8 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertEquals(15, table2.getSelectorRowsPerPage());
         assertEquals(Sort.NONE, table2.getColumns().get(0).getSort());
         assertEquals("300", table2.getColumns().get(0).getWidth());
+        assertEquals(Pin.LEFT, table2.getColumns().get(0).getPinned());
+        assertEquals(Pin.NONE, table2.getColumns().get(1).getPinned());
         assertFalse(table2.getColumns().get(1).isFormatValue());
 
         assertEquals(TableRepresentation.CARD, table3.getRepresentationComponent());
@@ -472,6 +476,8 @@ public class Esm2UiTableTest extends AbstractModelTest {
                         newRelationColumnBuilder()
                                 .withName("relatedE3")
                                 .withSort(ColumnSort.DESC)
+                                .withWidth("150")
+                                .withPinned(ColumnPin.RIGHT)
                                 .withRelationFeature(e3Relation)
                                 .withDataFeatureOfRelationFeature(labelAttribute)
                                 .build()
@@ -554,6 +560,7 @@ public class Esm2UiTableTest extends AbstractModelTest {
         assertTrue(relationCol.getRepresentationOfRelation() instanceof AttributeType);
         assertEquals("label", relationCol.getRepresentationOfRelation().getName());
         assertEquals(Sort.DESC, relationCol.getSort());
+        assertEquals(Pin.RIGHT, relationCol.getPinned());
 
         // 6.5: No filter created for the RelationColumn
         assertTrue(table.getFilters().stream()

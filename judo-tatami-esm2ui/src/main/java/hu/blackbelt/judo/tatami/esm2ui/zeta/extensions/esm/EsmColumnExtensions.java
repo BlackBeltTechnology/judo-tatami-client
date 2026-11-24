@@ -15,8 +15,10 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm;
  */
 
 import hu.blackbelt.judo.meta.esm.ui.Column;
+import hu.blackbelt.judo.meta.esm.ui.ColumnPin;
 import hu.blackbelt.judo.meta.esm.ui.ColumnSort;
 import hu.blackbelt.judo.meta.esm.ui.DataColumn;
+import hu.blackbelt.judo.meta.ui.Pin;
 import hu.blackbelt.judo.meta.ui.Sort;
 import hu.blackbelt.judo.zeta.transformation.core.TransformationContext;
 
@@ -59,6 +61,18 @@ public final class EsmColumnExtensions {
             return Sort.DESC;
         }
         return Sort.NONE;
+    }
+
+    /**
+     * ETL: {@code ESM!esm::ui::Column getUiPin()}.
+     */
+    public static Pin getUiPin(Column column) {
+        if (column.getPinned() == ColumnPin.LEFT) {
+            return Pin.LEFT;
+        } else if (column.getPinned() == ColumnPin.RIGHT) {
+            return Pin.RIGHT;
+        }
+        return Pin.NONE;
     }
 
     /**

@@ -20,6 +20,7 @@ rule TableColumn
         if (s.width.isDefined()) {
             t.width = s.width;
         }
+        t.pinned = s.getUiPin();
         if (s.formatValue.isDefined()) {
             t.formatValue = s.formatValue;
         }
@@ -51,6 +52,7 @@ rule TableRelationColumn
         if (s.width.isDefined()) {
             t.width = s.width;
         }
+        t.pinned = s.getUiPin();
         if (s.formatValue.isDefined()) {
             t.formatValue = s.formatValue;
         }

@@ -15,6 +15,12 @@ package hu.blackbelt.judo.tatami.esm2ui.dual;
  */
 
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.ui.Column;
+import hu.blackbelt.judo.meta.ui.Pin;
+import java.util.Map;
+import java.util.Spliterators;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.*;
 
 /**
@@ -94,6 +100,26 @@ class Esm2UiExternalDiffTest extends AbstractDualTest {
         Model model = TestModelBuilders.buildTableWithAdditionalMaskFeaturesModel();
         DualResult result = runDual(model, testInfo);
         assertDualEquivalent(result);
+    }
+
+    // ---- Column pinning: ETL and Zeta emit the same pinned values ----
+
+    @Test
+    @DisplayName("PIN: Table with LEFT, RIGHT and unpinned columns is identical in ETL and Zeta")
+    void testPinnedColumns(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildPinnedColumnsModel();
+        DualResult result = runDual(model, testInfo);
+        assertDualEquivalent(result);
+
+        // The diff alone would also pass if both engines dropped the value.
+        Map<String, Pin> pinnedByColumn = StreamSupport.stream(Spliterators.spliteratorUnknownSize(
+                        result.zetaUiModel().getResourceSet().getAllContents(), 0), false)
+                .filter(Column.class::isInstance)
+                .map(Column.class::cast)
+                .collect(Collectors.toMap(Column::getName, Column::getPinned, (a, b) -> a));
+        Assertions.assertEquals(Pin.LEFT, pinnedByColumn.get("code"));
+        Assertions.assertEquals(Pin.NONE, pinnedByColumn.get("note"));
+        Assertions.assertEquals(Pin.RIGHT, pinnedByColumn.get("name"));
     }
 
     // ---- BUG-C: Unreachable ClassType emitted ----
