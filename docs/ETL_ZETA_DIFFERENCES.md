@@ -340,16 +340,13 @@ In ETL, `@lazy` without `@greedy` means exact type matching only. Adding `@Greed
 
 ---
 
-### BODY-9: Position Tracking (`__pos`) Missing
+### BODY-9: Position Tracking (`__pos`) Missing — RESOLVED (zeta-esm2ui-canonical-order)
 
-**Impact:** Low — may affect element ordering in output
-
-ETL tracks element positions using `__pos.put(t, __pos.get(s) ?: 0)` in several rules. Zeta has no equivalent position tracking.
-
-**Affected rules:**
-- `OperationFormVisualElement` (`operationForm.etl:65`)
-- `TransferObjectTableVisualElement` (`transferObjectTable.etl:206`)
-- `AbstractDataFieldVisualElement` (`dataField.etl:9`)
+**Status:** resolved. Zeta now orders `Container.children`, `NavigationController.items` and `NavigationItem.items`
+like the ETL post block (`esmToUi.etl:85-114`): `Esm2UiCanonicalOrder.apply(ctx)` derives the position from the trace
+(1-based index of the ESM component in its own `Container.components`, 0-based index of the menu item in its group's
+or actor's `menuItems`, 0 for everything else) and sorts stably, once per actor, before `postExecution`. See
+"Resolved by zeta-esm2ui-canonical-order" below.
 
 ---
 
@@ -382,6 +379,34 @@ Zeta's `mapOperationType` helpers first search `ownerClass.getOperations()` by n
 
 ---
 
+## Resolved by zeta-esm2ui-canonical-order (JNG-6444)
+
+| Item | Before | Now | Tests |
+|------|--------|-----|-------|
+| Child / navigation order | Zeta kept rule creation order (BODY-9); `ModelComparator` ignores list order, so no test saw it | `Esm2UiCanonicalOrder`: stable sort of the three ETL-sorted lists by ESM position; ties (position 0, synthesized) keep creation order; only lists of the transformed actor's application; `WARN Ambiguous canonical position` when a target has several qualifying sources with different positions (none on Northwind or the Tatami models) | `Esm2UiCanonicalOrderDualTest`, `Esm2UiTatamiModelsOrderTest`, `Esm2UiCanonicalOrderTest` |
+| Byte-identical output | Hash-ordered `HashSet`s in `EsmActorTypeExtensions` / `EsmClassExtensions`, `actionDefs`, `orphanClassTypes` | `LinkedHashSet` (ESM model order). `Application.dataTypes` is sorted by (name, class, rule-based id): its creation order follows the rule method order, which `Class.getDeclaredMethods()` leaves JVM-run dependent | `Esm2UiZetaDeterministicOrderTest` (two child JVMs, Northwind + Tatami models) |
+| `TabularFilter.attributeType` | Private `mapAttributeType`: resolved against the enclosing view's ClassType (TRF), no clone branch (TOT table, inherited member) | `ColumnTransformations.mapAttributeType` (ETL `dataFeature.eol` port): TRF filter -> declaring ClassType attribute; TOT table filter -> own attribute or clone with `originalAttributeType` | `Esm2UiEtlParityDualTest` TP-11..TP-13 |
+| `buttonStyle` | `""` copied (`!= null`) | copied only when non-empty (Epsilon `isDefined()` is false for `""`) | TP-14 |
+| TRF Link action ids (AccessView) | `buildSourceBasedId` ignoring the discriminator: ids collided per Access (`XMI ID COLLISION DETECTED`, ids differ from ETL) | `equivalentDiscriminated(source, Action.class, RULE, discriminator)`; dead `AccessFormTransformations.calculateTabularReferenceFieldActions` and its helpers removed | TP-15, TP-8, TP-16 (log capture) |
+
+Creation-order gaps (task 1.10): the ordered dual tests (TP-4 icon / action group / reference field in a framed group,
+TP-8 Northwind, TP-16 five Tatami models) show no pos-0 sibling pair and no `Ambiguous canonical position`, so no rule
+or add site needed a change. In the Northwind and Tatami models no `Container.children` list holds a pos-0 element
+next to others (the pos-0 elements are single page-container children); the pos-0 tie rule is covered by
+`Esm2UiCanonicalOrderTest` only.
+
+### Still open (found while writing the ordered tests; not part of this change)
+
+| Id | Difference | Evidence |
+|----|------------|----------|
+| ID-1 | XMI id rule names: Zeta `Divider`, `TabBar`, `ButtonGroup` vs ETL `DividerVisualElement`, `TabBarVisualElement`, `ButtonGroupVisualElement` (the `Tab` container ids follow) | `Esm2UiCanonicalOrderDualTest` TP-1 / TP-2 / TP-4 models: `assertDualEquivalent` would report them, so the order tests compare ordered lists only |
+| ID-2 | `IconImage.isInCard` differs for an icon in a framed group | TP-4 model |
+| ID-3 | Access table page of an entity whose view has no components: ETL adds the row `View` action, Zeta does not | empty-view model used while writing TP-3 |
+| ID-4 | Northwind: 539 XMI id differences (554 before this change; mostly `RelationFeatureView` / `RelationFeatureForm` / `TableColumn` / `ContainerFrame` rule names, and Link actions of `RelationFeatureView` / `AccessFormPageDefinition` pages that Zeta does not create) and 2 structural ones (`changeShipment` operation pages `dataElement`) | ratcheted in `Esm2UiCanonicalOrderDualTest` TP-8 |
+| ID-5 | `TabularReferenceFieldLinkRefreshAction` of the access view pages missing in Zeta | TP-15 model, id set of the Refresh rule |
+
+---
+
 ## Priority Fix Order
 
 | Priority | Category | Impact | Effort | Description |
@@ -400,7 +425,7 @@ Zeta's `mapOperationType` helpers first search `ownerClass.getOperations()` by n
 | P2 | BODY-7 | Extra logic | Low | Audit and remove logic not present in ETL |
 | P3 | CAT-1 | 147 rules | Medium | Verify if extra `@Greedy` is intentional or harmful |
 | P3 | CAT-4 | ~200 rules | Medium | Audit all `@Lazy` rules for missing `@Detached` |
-| P3 | BODY-8/9/10/11 | Edge cases | Low | Fix MAPPED semantics, position tracking, mapOperationType, method diffs |
+| P3 | BODY-8/10/11 | Edge cases | Low | Fix MAPPED semantics, mapOperationType, method diffs |
 
 ---
 

@@ -387,6 +387,14 @@ public class Esm2UiZetaTransformation {
         }
 
 
+        // Canonical order of Container.children, NavigationController.items and NavigationItem.items of this
+        // actor's application (ETL post block sortBy). Must run after every step that adds children or items.
+        postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
+        Esm2UiCanonicalOrder.apply(ctx);
+        if (TransformationMetrics.isEnabled()) {
+            TransformationMetrics.addPostProcessingNanos(System.nanoTime() - postProcStart);
+        }
+
         // Post-processing
         postProcStart = TransformationMetrics.isEnabled() ? System.nanoTime() : 0;
         postExecution(uiModel);
@@ -478,7 +486,7 @@ public class Esm2UiZetaTransformation {
         }
 
         // Use TreeIterator to find all Actions in the model
-        java.util.Set<hu.blackbelt.judo.meta.ui.ActionDefinition> actionDefs = new java.util.HashSet<>();
+        java.util.Set<hu.blackbelt.judo.meta.ui.ActionDefinition> actionDefs = new java.util.LinkedHashSet<>();
         for (org.eclipse.emf.ecore.EObject root : new java.util.ArrayList<>(resource.getContents())) {
             org.eclipse.emf.common.util.TreeIterator<org.eclipse.emf.ecore.EObject> iter = root.eAllContents();
             while (iter.hasNext()) {
@@ -515,7 +523,7 @@ public class Esm2UiZetaTransformation {
         }
 
         // Find all orphan ClassTypes referenced by any element in the model
-        java.util.Set<ClassType> orphanClassTypes = new java.util.HashSet<>();
+        java.util.Set<ClassType> orphanClassTypes = new java.util.LinkedHashSet<>();
         for (org.eclipse.emf.ecore.EObject root : new java.util.ArrayList<>(resource.getContents())) {
             org.eclipse.emf.common.util.TreeIterator<org.eclipse.emf.ecore.EObject> iter = root.eAllContents();
             while (iter.hasNext()) {
