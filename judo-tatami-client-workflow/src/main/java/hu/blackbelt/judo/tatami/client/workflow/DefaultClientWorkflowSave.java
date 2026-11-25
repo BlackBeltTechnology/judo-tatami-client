@@ -65,20 +65,54 @@ public class DefaultClientWorkflowSave {
 
     public static void saveModels(boolean catchError, TransformationContext transformationContext, File dest) {
 
+        checkDestination(dest);
+
+        transformationContext.getByClass(EsmModel.class).ifPresent(executeWrapper(catchError, (m) ->
+                m.saveEsmModel(esmSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-esm.model"))))));
+
+        saveUiModel(catchError, transformationContext, dest);
+    }
+
+    /**
+     * Saves only the UI model of the given context (if present) into the destination directory.
+     * <p>
+     * Two files are written, in this order, inside ONE guarded step (same semantics as the former inline block of
+     * {@code saveModels}):
+     * <ol>
+     *     <li>{@code <modelName>-ui.model} - the UI model in XMI format</li>
+     *     <li>{@code <modelName>-ui.json} - the UI applications in JSON format</li>
+     * </ol>
+     * Regular files at the target paths are deleted first (overwritten); a directory at a target path is left in
+     * place and the write fails. No ESM model is written. If the context contains no {@link UiModel}, nothing is
+     * written (and existing files are left untouched).
+     * <p>
+     * With {@code catchError=true} a failure of the step is swallowed; a failing {@code .model} write skips the
+     * {@code .json} write (the {@code .json} is neither deleted nor rewritten). With {@code catchError=false} the
+     * failure is propagated as {@link RuntimeException}. Because the {@code .model} is written first, a failing JSON
+     * export leaves the already written {@code .model} on disk (in both modes).
+     *
+     * @param catchError            swallow errors of the write step when {@code true}, propagate them otherwise
+     * @param transformationContext context holding the {@link UiModel} and the model name
+     * @param dest                  existing destination directory
+     * @throws IllegalArgumentException if {@code dest} does not exist or is not a directory
+     */
+    public static void saveUiModel(boolean catchError, TransformationContext transformationContext, File dest) {
+
+        checkDestination(dest);
+
+        transformationContext.getByClass(UiModel.class).ifPresent(executeWrapper(catchError, (m) -> {
+            m.saveUiModel(uiSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-ui.model"))));
+            saveToJson(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-ui.json")));
+        }));
+    }
+
+    private static void checkDestination(File dest) {
         if (!dest.exists()) {
             throw new IllegalArgumentException("Destination doesn't exist!");
         }
         if (!dest.isDirectory()) {
             throw new IllegalArgumentException("Destination is not a directory!");
         }
-
-        transformationContext.getByClass(EsmModel.class).ifPresent(executeWrapper(catchError, (m) ->
-                m.saveEsmModel(esmSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-esm.model"))))));
-
-        transformationContext.getByClass(UiModel.class).ifPresent(executeWrapper(catchError, (m) -> {
-            m.saveUiModel(uiSaveArgumentsBuilder().validateModel(VALIDATE_MODELS_ON_SAVE).file(deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-ui.model"))));
-            saveToJson(m, deleteFileIfExists(new File(dest, transformationContext.getModelName() + "-ui.json")));
-        }));
     }
 
     private static File deleteFileIfExists(File file) {
