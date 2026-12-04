@@ -346,8 +346,14 @@ public class OperationFormOutputTransformations {
                             // ETL: operationCallAction.targetDataElement = uiOp
                             operationCallAction.setTargetDataElement(uiOp);
 
-                            // ETL: if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target)
+                            // ETL: if (not operationForm.hasInputParameter()
+                            //          and op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target)
                             //          operationCallAction.targetPageDefinition = t;
+                            // JNG-6004 "recursive outputs": a parameterless call re-runs the operation and shows the
+                            // result in place, so it targets this output page (stops endless output-page generation).
+                            // An input-form / input-selector call must open its input page and never targets its
+                            // container (JNG-6460, shared ETL+Zeta change); it keeps the canonical target set by
+                            // the lazy OperationFormCallAction rule.
                             // In Epsilon, ?. returns null when receiver is null, and null == null is true.
                             // So we compare the full chain results with null propagation.
                             Object opInputTarget = (op != null && op.getInput() != null)
@@ -356,7 +362,8 @@ public class OperationFormOutputTransformations {
                                 ? operationForm.getOperationReference().getMember() : null;
                             Object formOpInputTarget = (formOp != null && formOp.getInput() != null)
                                 ? formOp.getInput().getTarget() : null;
-                            if (opInputTarget == formOpInputTarget) {
+                            if (!EsmOperationFormExtensions.hasInputParameter(operationForm)
+                                    && opInputTarget == formOpInputTarget) {
                                 operationCallAction.setTargetPageDefinition(target);
                             }
 
