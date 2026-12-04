@@ -123,35 +123,9 @@ public abstract class AbstractDualTest {
      * @return DualResult with both outputs and comparison
      */
     protected DualResult runDualOn(EsmModel etlEsmModel, String testName) throws Exception {
-        // Create ETL UI model
-        UiModel etlUiModel = buildUiModel()
-                .uri(URI.createURI("urn:" + testName + "-etl-ui"))
-                .name("DualTest")
-                .build();
-
-        // Create Zeta UI model
-        UiModel zetaUiModel = buildUiModel()
-                .uri(URI.createURI("urn:" + testName + "-zeta-ui"))
-                .name("DualTest")
-                .build();
-
-        // Run ETL
-        log.info("Running ETL transformation for {}...", testName);
-        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                .esmModel(etlEsmModel)
-                .uiModel(etlUiModel)
-                .transformationMode(TransformationMode.ETL)
-                .parallel(false)
-                .build());
-
-        // Run Zeta
-        log.info("Running Zeta transformation for {}...", testName);
-        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
-                .esmModel(etlEsmModel)  // Same source model (read-only)
-                .uiModel(zetaUiModel)
-                .transformationMode(TransformationMode.ZETA)
-                .parallel(false)
-                .build());
+        UiModel etlUiModel = runEngineOn(etlEsmModel, testName, TransformationMode.ETL);
+        // Same source model (read-only)
+        UiModel zetaUiModel = runEngineOn(etlEsmModel, testName, TransformationMode.ZETA);
 
         // Compare using STRICT mode
         Application etlApp = getApplicationRoot(etlUiModel);
@@ -179,6 +153,30 @@ public abstract class AbstractDualTest {
         }
 
         return result;
+    }
+
+    /**
+     * Runs one engine on an already built ESM model into a fresh UI model ({@code urn:<testName>-etl-ui} /
+     * {@code -zeta-ui}).
+     *
+     * @param esmModel the ESM model to transform (read-only)
+     * @param testName name used for the model URI and in log output
+     * @param mode     {@link TransformationMode#ETL} or {@link TransformationMode#ZETA}
+     * @return the UI model written by that engine
+     */
+    protected UiModel runEngineOn(EsmModel esmModel, String testName, TransformationMode mode) throws Exception {
+        UiModel uiModel = buildUiModel()
+                .uri(URI.createURI("urn:" + testName + "-" + mode.name().toLowerCase() + "-ui"))
+                .name("DualTest")
+                .build();
+        log.info("Running {} transformation for {}...", mode, testName);
+        executeEsm2UiTransformation(Esm2Ui.Esm2UiParameter.esm2UiParameter()
+                .esmModel(esmModel)
+                .uiModel(uiModel)
+                .transformationMode(mode)
+                .parallel(false)
+                .build());
+        return uiModel;
     }
 
     /**

@@ -407,6 +407,17 @@ next to others (the pos-0 elements are single page-container children); the pos-
 
 ---
 
+## Intended shared ETL + Zeta changes (no divergence)
+
+Changes made to both engines together. ETL and Zeta stay equal; listed so a reader comparing either engine with an
+older ETL release knows the change is deliberate.
+
+| Change | Rule | Before | Now | Tests |
+|--------|------|--------|-----|-------|
+| adopt-yaml-pipeline D9 (JNG-6460): input-form call actions never self-target | JNG-6004 "recursive outputs": ETL `operationFormOutput.etl` (`OperationOutputPageDefinition`, call-action loop); Zeta `OperationFormOutputTransformations` (same loop) | Output-page `OperationFormCallAction` targeted the output page itself when `op.input.target == formOp.input.target`, also for equal non-null inputs. Northwind: the inherited `changeShipment` copy on the InternationalOrderInfo output page (InternalUser, AuthInternalUser) targeted its container; ui-react then calls an undeclared `open<OutputView>` (TS2552) | Self-target only when the called operation has no input parameter (`not operationForm.hasInputParameter()` / `!EsmOperationFormExtensions.hasInputParameter(operationForm)`); an input-form / input-selector call keeps its input page target. Blast radius: the 2 Northwind actions only; judo-tatami-tests models and rackinspect unchanged (parameterless self-targets kept) | `Esm2UiOperationCallTargetDualTest` TP-30 (Northwind, ETL+Zeta), TP-31 (ActionGroupTest `hateGod` self-target kept), TP-32 (judo-tatami-tests golden) |
+
+---
+
 ## Priority Fix Order
 
 | Priority | Category | Impact | Effort | Description |
