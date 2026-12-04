@@ -1302,7 +1302,8 @@ public class Esm2UiZetaTransformation {
     private void propagateOutputPageTargetPageDefinitions(ActorType actorType, TransformationContext ctx, UiModel uiModel) {
         // No-op: The previous implementation incorrectly propagated targetPageDefinition from
         // Output::View pages to other pages. In ETL, each discriminated clone of OperationFormCallAction
-        // has its own targetPageDefinition set only when the condition matches (op.input.target == formOp.input.target).
+        // has its own targetPageDefinition set only when the condition matches (the called operation has no input
+        // parameter and op.input.target == formOp.input.target; JNG-6460).
         // Other pages correctly have null targetPageDefinition. ZETA's CLONE_CURRENT_STATE semantics
         // already produce the correct behavior per-clone.
     }
