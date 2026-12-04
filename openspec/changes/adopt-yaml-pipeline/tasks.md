@@ -8,7 +8,7 @@ Source: openspec/changes/adopt-yaml-pipeline/ (master design D9, spec esm2ui-ope
 
 ## 1. judo-tatami-client (rank 8)
 
-- [ ] 1.1 Test first: copy the ActionGroupTest ESM model from judo-tatami-tests into test resources (TP-31 fixture), write TP-30, TP-31 and TP-32 (section F) and capture TP-32's golden target ids from the current code. Confirm TP-30 fails with exactly the 2 self-targets in both engines, and TP-31/TP-32 pass.
+- [x] 1.1 Test first: copy the ActionGroupTest ESM model from judo-tatami-tests into test resources (TP-31 fixture), write TP-30, TP-31 and TP-32 (section F) and capture TP-32's golden target ids from the current code. Confirm TP-30 fails with exactly the 2 self-targets in both engines, and TP-31/TP-32 pass.
 - [ ] 1.2 ETL fix: `judo-tatami-esm2ui-etl/src/main/epsilon/transformations/ui/modules/ui/operationFormOutput.etl:51`. Add `not operationForm.hasInputParameter() and` to the JNG-6004 self-target condition.
 - [ ] 1.3 Zeta fix: `judo-tatami-esm2ui/.../zeta/transformations/ui/OperationFormOutputTransformations.java:359`. Add `!EsmOperationFormExtensions.hasInputParameter(operationForm) &&`. Update the rule's rationale comment in `OperationFormOutputTransformations.java` (~348-361).
 - [ ] 1.4 Record the shared change in `docs/ETL_ZETA_DIFFERENCES.md` (or as an intended shared ETL+Zeta change) and update the directory `AGENTS.md` rows of the changed files.
