@@ -48,7 +48,9 @@ rule OperationOutputPageDefinition
 		        operationCallAction.ownerDataElement = uiOp;
 		        operationCallAction.targetDataElement = uiOp;
 
-		        if (op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
+		        // JNG-6004 recursive outputs: a parameterless call re-runs in place (self-target). An input-form or
+		        // input-selector call keeps its input page target, never its container (JNG-6460).
+		        if (not operationForm.hasInputParameter() and op?.input?.target == operationForm?.getOperationReference()?.getMember()?.input?.target) {
                     operationCallAction.targetPageDefinition = t;
                 }
 
