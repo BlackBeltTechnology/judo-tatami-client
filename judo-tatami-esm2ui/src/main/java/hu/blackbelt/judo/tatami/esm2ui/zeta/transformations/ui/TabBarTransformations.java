@@ -88,6 +88,10 @@ public class TabBarTransformations {
             // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
 
+            // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             // Set orientation
             if (source.getOrientation() != null) {
                 if (source.getOrientation() == hu.blackbelt.judo.meta.esm.ui.TabOrientation.VERTICAL) {

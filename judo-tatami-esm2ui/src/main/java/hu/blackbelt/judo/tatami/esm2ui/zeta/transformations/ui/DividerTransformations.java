@@ -80,6 +80,10 @@ public class DividerTransformations {
             // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
             target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
 
+            // Set conditional properties (enabledBy, hiddenBy, requiredBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             // Set icon
             Icon icon = ctx.equivalent(source, VISUAL_ELEMENT_ICON);
             target.setIcon(icon);
