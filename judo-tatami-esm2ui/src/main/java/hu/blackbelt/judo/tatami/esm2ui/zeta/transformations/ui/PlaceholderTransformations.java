@@ -77,6 +77,10 @@ public class PlaceholderTransformations {
             }
             target.setStretch(asUiStretch(source.getStretch()));
 
+            // Set conditional properties (enabledBy, hiddenBy, requiredBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             target.setSourceId(IdExtensions.getId(source));
 
             LOG.debug("PlaceholderVisualElement: {}", target.getName());

@@ -210,6 +210,10 @@ public class OperationFormTableBulkOperationCallTransformations {
             }
             target.setButtonStyle("contained");
 
+            // Set conditional properties (enabledBy, hiddenBy, requiredBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             // ETL: t.icon = s.equivalent("OperationFormTableBulkCallButtonIcon")
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
                 Icon icon = ctx.equivalent(source, OPERATION_FORM_TABLE_BULK_CALL_BUTTON_ICON);
