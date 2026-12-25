@@ -78,6 +78,10 @@ public class IconTransformations {
             }
             target.setStretch(asUiStretch(source.getStretch()));
 
+            // Set conditional properties (enabledBy, hiddenBy, requiredBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
+                    target, source, ctx);
+
             // Set the icon reference - use ICON_ICON rule to create UI Icon (not IconImage)
             if (source.getIconName() != null && !source.getIconName().isEmpty()) {
                 Icon icon = ctx.equivalent(source, ICON_ICON);
