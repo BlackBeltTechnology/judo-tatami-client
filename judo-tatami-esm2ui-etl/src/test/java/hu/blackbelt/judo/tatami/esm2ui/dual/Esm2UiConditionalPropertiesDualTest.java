@@ -25,6 +25,9 @@ import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.Component;
+import hu.blackbelt.judo.meta.esm.ui.Container;
+import hu.blackbelt.judo.meta.esm.ui.Fit;
+import hu.blackbelt.judo.meta.esm.ui.Stretch;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectTable;
 import hu.blackbelt.judo.meta.esm.ui.Widget;
 import hu.blackbelt.judo.meta.ui.VisualElement;
@@ -49,12 +52,13 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newBooleanTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * DUAL audit of the ETL {@code setVisualProperties} conditions (JNG-6473): every ESM component of the fixtures gets
+ * DUAL audit of the ETL {@code setVisualProperties} (JNG-6473): every ESM component of the fixtures gets
  * {@code hiddenBy} / {@code enabledBy} / {@code requiredBy}; Zeta must set the same conditions on the same UI elements
- * as ETL.
+ * as ETL. The same for the other visual properties, such as {@code subTheme} (JNG-6479).
  */
 @Tag("dual")
 @Tag("etl-parity")
@@ -108,6 +112,22 @@ class Esm2UiConditionalPropertiesDualTest extends AbstractDualTest {
         assertEquals(lines(allEtl), lines(allZeta));
         allEtl.keySet().forEach(id -> EXPECTED_RULES.stream().filter(r -> id.contains("/" + r)).forEach(rules::add));
         assertEquals(new TreeSet<>(EXPECTED_RULES), rules, "rules covered by the fixtures");
+    }
+
+    @Test
+    @DisplayName("JNG-6479: every UI element carries the same visual properties as in ETL")
+    void visualPropertiesEqualEtl(TestInfo testInfo) throws Exception {
+        Map<String, String> allEtl = new TreeMap<>();
+        Map<String, String> allZeta = new TreeMap<>();
+        for (int i = 0; i < FIXTURES.size(); i++) {
+            Model model = FIXTURES.get(i).get();
+            addVisualProperties(model);
+            DualResult result = runDual(model, testInfo);
+            String fixture = "fixture " + i + " ";
+            visualProperties(result.etlUiModel()).forEach((id, text) -> allEtl.put(fixture + id, text));
+            visualProperties(result.zetaUiModel()).forEach((id, text) -> allZeta.put(fixture + id, text));
+        }
+        assertEquals(lines(allEtl), lines(allZeta));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -180,6 +200,53 @@ class Esm2UiConditionalPropertiesDualTest extends AbstractDualTest {
         }
     }
 
+    /** Sets the visual properties of every component to non-default values; frames make the content "in card". */
+    private static void addVisualProperties(Model model) {
+        int[] index = {0};
+        model.eAllContents().forEachRemaining(o -> {
+            if (o instanceof Component component) {
+                int i = index[0]++;
+                component.setSubTheme("theme" + i);
+                component.setCustomImplementation(true);
+                component.setStretch(Stretch.values()[i % Stretch.values().length]);
+                component.setFit(Fit.values()[i % Fit.values().length]);
+                component.setRow(1 + i % 5);
+            }
+            if (o instanceof Widget widget) {
+                widget.setOnBlur(true);
+            }
+            if (o instanceof Container container) {
+                // a framed group must not contain another one
+                container.setFrame(!(container.eContainer() instanceof hu.blackbelt.judo.meta.esm.ui.VisualElement));
+            }
+        });
+    }
+
+    /** XMI id to visual properties of every UI element. */
+    private static Map<String, String> visualProperties(UiModel ui) {
+        Map<String, String> properties = new TreeMap<>();
+        ui.getResource().getAllContents().forEachRemaining(o -> {
+            if (o instanceof VisualElement e) {
+                String previous = properties.put(ruleId(ui, e), e.eClass().getName() + " " + e.getName()
+                        + " subTheme=" + e.getSubTheme() + " custom=" + e.isCustomImplementation()
+                        + " onBlur=" + e.getOnBlur() + " isInCard=" + e.isIsInCard() + " stretch=" + e.getStretch()
+                        + " fit=" + e.getFit() + " col=" + e.getCol() + " row=" + e.getRow());
+                assertNull(previous, () -> "ambiguous id: " + ruleId(ui, e));
+            }
+        });
+        return properties;
+    }
+
+    /** XMI id without the known rule name differences, which are not part of this test. */
+    private static String ruleId(UiModel ui, VisualElement element) {
+        return ui.getResource().getURIFragment(element)
+                .replaceFirst("/(TextField|Placeholder|Divider|TabBar|ButtonGroup)$", "/$1VisualElement")
+                .replaceFirst("/TabularReferenceFieldLink$", "/TabularReferenceFieldRelationDefinedLink")
+                .replaceFirst("/TabularReferenceFieldLinkSetSelectorButton$", "/TabularReferenceTableSetSelectorOpenButton")
+                .replaceFirst("/TabularReferenceFieldRelationDefinedLink\\)$", ")")
+                .replaceFirst("(/OperationFormCallButton)/\\(discriminator/.*/TransferObjectFormButtonGroup\\)$", "$1");
+    }
+
     private static DataFeature member(TransferObjectType owner, String name, BooleanType bool) {
         // members of a sub type must not hide the ones of its super type: names are unique per owner
         String unique = name + owner.getName();
@@ -200,11 +267,7 @@ class Esm2UiConditionalPropertiesDualTest extends AbstractDualTest {
         ui.getResource().getAllContents().forEachRemaining(o -> {
             if (o instanceof VisualElement e
                     && (e.getHiddenBy() != null || e.getEnabledBy() != null || e.getRequiredBy() != null)) {
-                // known rule name differences, not part of this test
-                String id = ui.getResource().getURIFragment(e)
-                        .replaceFirst("/(TextField|Placeholder|Divider|TabBar|ButtonGroup)$", "/$1VisualElement")
-                        .replaceFirst("/TabularReferenceFieldLink$", "/TabularReferenceFieldRelationDefinedLink");
-                conditions.put(id, e.eClass().getName() + " " + e.getName()
+                conditions.put(ruleId(ui, e), e.eClass().getName() + " " + e.getName()
                         + " hiddenBy=" + describe(e.getHiddenBy()) + " enabledBy=" + describe(e.getEnabledBy())
                         + " requiredBy=" + describe(e.getRequiredBy()));
             }
