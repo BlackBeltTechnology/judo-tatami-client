@@ -115,12 +115,6 @@ public class TabularReferenceFieldLinkTransformations {
             } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.BOTH) {
                 target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
             }
-            // Set isInCard
-            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
-            // Set customImplementation
-            if (source.isCustomImplementation()) {
-                target.setCustomImplementation(true);
-            }
             target.setSourceId(IdExtensions.getId(source));
 
             // Set onBlur - ETL only sets when true (leaves unset/null otherwise)
@@ -130,6 +124,7 @@ public class TabularReferenceFieldLinkTransformations {
 
             // Set conditional properties (enabledBy, hiddenBy, requiredBy, minValueBy, maxValueBy)
             // ETL: t.setVisualProperties(s) also calls these via visualElement.eol lines 40-58
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 

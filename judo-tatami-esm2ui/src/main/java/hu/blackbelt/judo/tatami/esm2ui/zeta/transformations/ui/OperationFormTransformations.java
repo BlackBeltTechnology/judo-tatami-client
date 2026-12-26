@@ -130,11 +130,8 @@ public class OperationFormTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            target.setStretch(asUiStretch(source.getStretch()));
             // sourceId is set via the id naming convention
 
-            // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
-            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
 
             // ETL: t.icon = s.equivalent("OperationFormVisualElementIcon")
             // Uses the lazy OperationFormVisualElementIcon rule - guard checks hasIcon
@@ -168,6 +165,7 @@ public class OperationFormTransformations {
             }
 
             // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 
@@ -968,24 +966,6 @@ public class OperationFormTransformations {
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
             default:
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
-        }
-    }
-
-    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
-        if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-        }
-        switch (stretch) {
-            case NONE:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
-            case HORIZONTAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
-            case VERTICAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
-            case BOTH:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-            default:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

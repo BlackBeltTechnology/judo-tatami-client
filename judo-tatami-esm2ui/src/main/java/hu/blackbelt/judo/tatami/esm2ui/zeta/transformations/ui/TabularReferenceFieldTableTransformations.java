@@ -165,8 +165,6 @@ public class TabularReferenceFieldTableTransformations {
             } else if (source.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.BOTH) {
                 target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH);
             }
-            // Set isInCard
-            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
             // Set customImplementation
             target.setCustomImplementation(source.isCustomImplementation());
 
@@ -179,6 +177,7 @@ public class TabularReferenceFieldTableTransformations {
             }
 
             // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 

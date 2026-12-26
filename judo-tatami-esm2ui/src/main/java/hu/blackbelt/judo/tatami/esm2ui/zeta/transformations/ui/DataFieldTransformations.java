@@ -944,16 +944,9 @@ public class DataFieldTransformations {
         target.setCol((double) source.getCol());
         target.setRow((double) source.getRow());
         // Set stretch and fit
-        target.setStretch(asUiStretch(source.getStretch()));
         if (source.getFit() != null) {
             target.setFit(asUiFit(source.getFit()));
         }
-        // Set customImplementation
-        if (source.isCustomImplementation()) {
-            target.setCustomImplementation(true);
-        }
-        // Set isInCard - ETL: t.isInCard = s.isInCard()
-        target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
         // Set onBlur - ETL: if (component.isOnBlur) { self.onBlur = true }
         if (source.isOnBlur()) {
             target.setOnBlur(true);
@@ -964,6 +957,7 @@ public class DataFieldTransformations {
             hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         setVisualProperties(target, source);
         // Set conditional visibility properties (enabledBy, hiddenBy) - ETL: setVisualProperties lines 40-46
+        hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
         hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                 target, source, ctx);
         // Get icon - ETL: s.equivalent("VisualElementIcon")
@@ -1130,24 +1124,6 @@ public class DataFieldTransformations {
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
             default:
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
-        }
-    }
-
-    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
-        if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-        }
-        switch (stretch) {
-            case NONE:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
-            case HORIZONTAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
-            case VERTICAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
-            case BOTH:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-            default:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }
