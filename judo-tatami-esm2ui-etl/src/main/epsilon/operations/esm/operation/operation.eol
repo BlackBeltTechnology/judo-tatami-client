@@ -87,3 +87,13 @@ operation ESM!esm::`operation`::Operation mapOperationType(targetClassType : UI!
 	
     return `operation`;
 }
+
+// flag of the operation the backend executes: a MAPPED operation runs the bound operation of the entity
+@cached
+operation ESM!esm::`operation`::Operation isExecutedStateful() : Boolean {
+    var executed = self;
+    if (self.operationType == ESM!esm::`operation`::OperationType#MAPPED) {
+        executed = esmUtils.resolveBindingOfOperation(self.eContainer, self).orElse(null);
+    }
+    return executed.isUndefined() or executed.operationType == ESM!esm::`operation`::OperationType#ABSTRACT or executed.stateful;
+}
