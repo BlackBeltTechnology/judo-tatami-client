@@ -99,7 +99,7 @@ final class OrderModelBuilders {
     }
 
     /** Default form and table of an entity (view is left to the caller). */
-    static void formAndTable(EntityType entity) {
+    static void formAndTable(TransferObjectType entity) {
         SimpleOrderModel.setFormForTransferObjectType(entity);
         SimpleOrderModel.setTableForTransferObjectType(entity, false);
     }
@@ -132,11 +132,11 @@ final class OrderModelBuilders {
     record ActorParts(TransferObjectType application, ActorType actor, List<Access> accesses) {
     }
 
-    static ActorParts actor(String actorName, String applicationName, EntityType... targets) {
+    static ActorParts actor(String actorName, String applicationName, TransferObjectType... targets) {
         TransferObjectType application = newTransferObjectTypeBuilder().withName(applicationName).build();
         List<OneWayRelationMember> relations = new ArrayList<>();
         List<Access> accesses = new ArrayList<>();
-        for (EntityType target : targets) {
+        for (TransferObjectType target : targets) {
             String relationName = applicationName + "_" + target.getName().toLowerCase();
             relations.add(newOneWayRelationMemberBuilder()
                     .withName(relationName).withTarget(target)

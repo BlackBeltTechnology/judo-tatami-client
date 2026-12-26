@@ -28,6 +28,7 @@ import hu.blackbelt.judo.meta.ui.data.OperationParameterType;
 import hu.blackbelt.judo.meta.ui.data.OperationTargetBehaviourType;
 import hu.blackbelt.judo.meta.ui.data.OperationTypeEnum;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
 import hu.blackbelt.judo.zeta.annotation.Extends;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
@@ -67,7 +68,7 @@ public class OperationTransformations {
     private void setAbstractOperationTypeProperties(hu.blackbelt.judo.meta.ui.data.OperationType target,
             Operation source, hu.blackbelt.judo.zeta.transformation.core.TransformationContext ctx) {
         target.setName(source.getName());
-        target.setIsStateful(source.isStateful());
+        target.setIsStateful(EsmOperationExtensions.isExecutedStateful(source));
 
         // Set operation type
         if (source.getOperationType() == OperationType.MAPPED) {

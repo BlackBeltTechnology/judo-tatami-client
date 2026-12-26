@@ -895,7 +895,8 @@ public class OperationFormCallOperationSelectorTransformations {
             String id = ctx.buildSourceBasedId(op, "ClonedOperationType/" + IdExtensions.getId(ownerClass));
             OperationType cloned = ctx.createTarget(OperationType.class, id);
             cloned.setName(op.getName());
-            cloned.setIsStateful(op.isStateful());
+            cloned.setIsStateful(hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmOperationExtensions
+                    .isExecutedStateful(op));
             if (op.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {
                 cloned.setOperationType(hu.blackbelt.judo.meta.ui.data.OperationTypeEnum.MAPPED);
             } else if (op.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.STATIC) {

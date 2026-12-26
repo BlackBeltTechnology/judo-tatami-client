@@ -22,6 +22,9 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm;
 
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
@@ -58,5 +61,20 @@ public class EsmOperationExtensions {
     public static boolean hasQueryParameters(Operation self) {
         return (self.getInput() != null && self.getInput().isIsQuery())
                 || (self.getOutput() != null && self.getOutput().isIsQuery());
+    }
+
+    /**
+     * Stateful flag of the operation the backend executes. A MAPPED operation runs the bound operation of the mapped
+     * entity type, so its own flag is not used. An operation without implementation (abstract or unresolved) is
+     * stateful, as in the JAX-RS generator.
+     *
+     * @param self the operation
+     * @return true if the executed operation is stateful
+     */
+    public static boolean isExecutedStateful(Operation self) {
+        Operation executed = self.getOperationType() == OperationType.MAPPED
+                ? EsmUtils.resolveBindingOfOperation((TransferObjectType) self.eContainer(), self).orElse(null)
+                : self;
+        return executed == null || executed.getOperationType() == OperationType.ABSTRACT || executed.isStateful();
     }
 }

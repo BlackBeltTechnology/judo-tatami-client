@@ -1596,7 +1596,7 @@ public class Esm2UiZetaTransformation {
         OperationType cloned = ctx.createTarget(OperationType.class);
         String id = actorType.getName() + "/(esm/" + IdExtensions.getId(operation) + ")/CloneOperationType/" + IdExtensions.getId(targetClassType);
         cloned.setName(operation.getName());
-        cloned.setIsStateful(operation.isStateful());
+        cloned.setIsStateful(EsmOperationExtensions.isExecutedStateful(operation));
         if (operation.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.MAPPED) {
             cloned.setOperationType(hu.blackbelt.judo.meta.ui.data.OperationTypeEnum.MAPPED);
         } else if (operation.getOperationType() == hu.blackbelt.judo.meta.esm.operation.OperationType.STATIC) {
