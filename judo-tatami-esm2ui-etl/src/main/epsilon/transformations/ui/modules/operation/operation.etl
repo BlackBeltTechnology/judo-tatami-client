@@ -4,7 +4,7 @@ rule AbstractOperationType
     to t: UI!ui::data::OperationType {
 
 	    t.name = s.name;
-	    t.isStateful = s.stateful;
+	    t.isStateful = s.isExecutedStateful();
 	
 	    if (s.operationType == ESM!esm::`operation`::OperationType#MAPPED) {
 	        t.operationType = UI!ui::data::OperationTypeEnum#MAPPED;
