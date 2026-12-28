@@ -75,12 +75,10 @@ public class DividerTransformations {
             if (source.getFit() != null) {
                 target.setFit(asUiFit(source.getFit()));
             }
-            target.setStretch(asUiStretch(source.getStretch()));
 
-            // Set isInCard - ETL: t.isInCard = s.isInCard() (from setVisualProperties)
-            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
 
             // Set conditional properties (enabledBy, hiddenBy, requiredBy) - ETL: t.setVisualProperties(s)
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 
@@ -90,10 +88,6 @@ public class DividerTransformations {
 
             target.setSourceId(IdExtensions.getId(source));
 
-            // Set customImplementation
-            if (source.isCustomImplementation()) {
-                target.setCustomImplementation(true);
-            }
 
             LOG.debug("DividerVisualElement: {}", target.getName());
             return target;
@@ -143,24 +137,6 @@ public class DividerTransformations {
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
             default:
                 return hu.blackbelt.judo.meta.ui.Fit.LOOSE;
-        }
-    }
-
-    private hu.blackbelt.judo.meta.ui.Stretch asUiStretch(hu.blackbelt.judo.meta.esm.ui.Stretch stretch) {
-        if (stretch == null) {
-            return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-        }
-        switch (stretch) {
-            case NONE:
-                return hu.blackbelt.judo.meta.ui.Stretch.NONE;
-            case HORIZONTAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.HORIZONTAL;
-            case VERTICAL:
-                return hu.blackbelt.judo.meta.ui.Stretch.VERTICAL;
-            case BOTH:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
-            default:
-                return hu.blackbelt.judo.meta.ui.Stretch.BOTH;
         }
     }
 }

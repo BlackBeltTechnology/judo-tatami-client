@@ -96,12 +96,9 @@ public class TabularReferenceFieldButtonTransformations {
                 case VERTICAL: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.VERTICAL); break;
                 default: target.setStretch(hu.blackbelt.judo.meta.ui.Stretch.BOTH); break;
             }
-            target.setIsInCard(EsmVisualElementExtensions.isInCard(source));
-            if (source.isCustomImplementation()) {
-                target.setCustomImplementation(true);
-            }
 
             // Set conditional properties (enabledBy, hiddenBy) - ETL: t.setVisualProperties(s) includes these
+            hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setAppearanceProperties(target, source);
             hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.ui.UiVisualElementExtensions.setConditionalProperties(
                     target, source, ctx);
 

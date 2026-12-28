@@ -67,6 +67,34 @@ public class UiVisualElementExtensions {
             positionMap.put(self, 0);
         }
 
+        self.setCol(component.getCol());
+        self.setRow(component.getRow());
+
+        // Map fit enum
+        if (component.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
+            self.setFit(Fit.LOOSE);
+        } else if (component.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
+            self.setFit(Fit.TIGHT);
+        }
+
+        setAppearanceProperties(self, component);
+
+        // enabledBy, hiddenBy, requiredBy, minValueBy, maxValueBy
+        // require transformation context - call setConditionalProperties separately
+    }
+
+    /**
+     * Set subTheme, customImplementation, onBlur, stretch and isInCard from an ESM component. Rules that set name, label
+     * and layout themselves have to call this together with {@link #setConditionalProperties}: the two cover the rest of
+     * the ETL {@code setVisualProperties}.
+     *
+     * @param self the UI visual element
+     * @param component the source ESM component
+     */
+    public static void setAppearanceProperties(
+            VisualElement self,
+            hu.blackbelt.judo.meta.esm.ui.Component component) {
+
         if (component.getSubTheme() != null) {
             self.setSubTheme(component.getSubTheme());
         }
@@ -83,16 +111,6 @@ public class UiVisualElementExtensions {
             }
         }
 
-        self.setCol(component.getCol());
-        self.setRow(component.getRow());
-
-        // Map fit enum
-        if (component.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.LOOSE) {
-            self.setFit(Fit.LOOSE);
-        } else if (component.getFit() == hu.blackbelt.judo.meta.esm.ui.Fit.TIGHT) {
-            self.setFit(Fit.TIGHT);
-        }
-
         // Map stretch enum — match ETL's visualElement.eol lines 28-36
         // ETL: unset stretch returns default NONE (first enum literal, value=0), matching the NONE case
         if (component.getStretch() == hu.blackbelt.judo.meta.esm.ui.Stretch.NONE) {
@@ -106,9 +124,6 @@ public class UiVisualElementExtensions {
         }
 
         self.setIsInCard(isInCard(component));
-
-        // enabledBy, hiddenBy, requiredBy, minValueBy, maxValueBy
-        // require transformation context - call setConditionalProperties separately
     }
 
     /**
