@@ -116,9 +116,9 @@ the bundles into a Karaf container.
 - **Judo Zeta** (`annotations`, `common`, `transformation-core`) — Java transformation framework backing the zeta rewrite
 - **EMFCloud Jackson** 2.2.0 — JSON serialisation of the UI model
 - **OSGi** 6.0.0 — bundle packaging via `maven-bundle-plugin` 6.0.0
-- **Lombok** 1.18.34 · **SLF4J** 2.0.16 / **Logback** 1.5.12
+- **Lombok** 1.18.48 · **SLF4J** 2.0.16 / **Logback** 1.5.12
 - **judo-meta-esm** 1.2.0 (input metamodel) · **judo-meta-ui** 1.1.0 (output metamodel + validator)
-- **JUnit 5** 5.5.1 · **Hamcrest** 2.1 · **Mockito** 3.0.0 · **Maven Surefire** 3.5.1 · **JaCoCo** 0.8.12 · **SonarQube** 3.9.1 · **Flatten Maven Plugin** 1.1.0
+- **JUnit 5** 5.5.1 · **Hamcrest** 2.1 · **Mockito** 5.25.0 · **Maven Surefire** 3.5.1 · **JaCoCo** 0.8.16 · **SonarQube** 3.9.1 · **Flatten Maven Plugin** 1.1.0
 
 ## Architecture pointers
 
