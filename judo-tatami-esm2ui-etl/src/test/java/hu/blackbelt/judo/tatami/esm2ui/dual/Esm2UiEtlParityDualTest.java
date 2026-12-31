@@ -14,12 +14,21 @@ package hu.blackbelt.judo.tatami.esm2ui.dual;
  * #L%
  */
 
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.ui.DataFilter;
+import hu.blackbelt.judo.meta.esm.ui.FilterOperationType;
+import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
 import hu.blackbelt.judo.meta.ui.Action;
 import hu.blackbelt.judo.meta.ui.Button;
 import hu.blackbelt.judo.meta.ui.Filter;
+import hu.blackbelt.judo.meta.ui.NavigationItem;
 import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.meta.ui.runtime.UiModel;
+import hu.blackbelt.judo.meta.ui.runtime.UiValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.EObject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -29,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,11 +47,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * DUAL tests for the ETL parity fixes of {@code zeta-esm2ui-canonical-order}: tabular filter {@code attributeType}
- * (TP-11 .. TP-13), {@code buttonStyle} (TP-14) and discriminated Link action ids (TP-15).
+ * (TP-11 .. TP-13), {@code buttonStyle} (TP-14) and discriminated Link action ids (TP-15); JNG-6543: operation forms (TP-16),
+ * filter default operation (TP-17), menu labels (TP-18).
  *
  * <p>Each test compares the Zeta element with the ETL one explicitly and states the expected value itself, so the
  * result does not depend on unrelated differences between the engines.</p>
  */
+@Slf4j
 @Tag("dual")
 @Tag("etl-parity")
 class Esm2UiEtlParityDualTest extends AbstractDualTest {
@@ -117,7 +129,78 @@ class Esm2UiEtlParityDualTest extends AbstractDualTest {
         }
     }
 
+    @Test
+    @DisplayName("TP-16: no call action for an operation form whose input form has no components (JNG-6543)")
+    void tp16_operationFormWithoutInputPage(TestInfo testInfo) throws Exception {
+        Model model = TestModelBuilders.buildOperationFormPageDataElementModel();
+        elements(model, TransferObjectForm.class).filter(f -> "ShipmentInputForm".equals(f.getName()))
+                .findFirst().orElseThrow().getComponents().clear();
+        DualResult result = runDual(model, testInfo);
+        assertValid(result);
+        assertEquals(actionNames(result.etlUiModel()), actionNames(result.zetaUiModel()));
+    }
+
+    @Test
+    @DisplayName("TP-17: every default operation of a table filter is kept (JNG-6543)")
+    void tp17_filterDefaultOperation(TestInfo testInfo) throws Exception {
+        for (FilterOperationType operation : FilterOperationType.values()) {
+            Model model = OrderModelBuilders.referenceFilters();
+            elements(model, DataFilter.class).forEach(f -> f.setDefaultOperation(operation));
+            DualResult result = runDual(model, testInfo);
+            List<String> zeta = filterOperations(result.zetaUiModel());
+            assertEquals(filterOperations(result.etlUiModel()), zeta);
+            // filters without "Filter" in the name are made from the columns, they have no default operation in ESM
+            for (String filter : List.of("labelFilter", "codeFilter", "extraFilter", "baseExtraFilter")) {
+                assertTrue(zeta.contains(filter + "::Filter=" + operation.getName()), zeta.toString());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("TP-18: menu group and menu operation without label and icon are labelled from the name (JNG-6543)")
+    void tp18_menuLabelFromName(TestInfo testInfo) throws Exception {
+        DualResult result = runDual(OrderModelBuilders.navigationWithoutLabels(), testInfo);
+        assertValid(result);
+        for (UiModel ui : List.of(result.etlUiModel(), result.zetaUiModel())) {
+            Set<String> labels = new TreeSet<>();
+            uiElements(ui, NavigationItem.class).forEach(i -> labels.add(i.getLabel()));
+            assertTrue(labels.containsAll(Set.of("Order Group", "Create Order")), "labels " + labels);
+        }
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    private static <T extends EObject> Stream<T> elements(EObject root, Class<T> type) {
+        List<T> found = new ArrayList<>();
+        root.eAllContents().forEachRemaining(o -> {
+            if (type.isInstance(o)) {
+                found.add(type.cast(o));
+            }
+        });
+        return found.stream();
+    }
+
+    private static <T extends EObject> Stream<T> uiElements(UiModel ui, Class<T> type) {
+        return ui.getResource().getContents().stream().flatMap(root -> elements(root, type));
+    }
+
+    /** Names of the filters with their default operation. */
+    private static List<String> filterOperations(UiModel ui) {
+        return uiElements(ui, Filter.class).map(f -> f.getName() + "=" + f.getDefaultOperation()).sorted().toList();
+    }
+
+    private static List<String> actionNames(UiModel ui) {
+        return uiElements(ui, Action.class).map(Action::getName).sorted().toList();
+    }
+
+    /** Both engines have to give a valid UI model. */
+    private static void assertValid(DualResult result) throws Exception {
+        for (UiModel ui : List.of(result.etlUiModel(), result.zetaUiModel())) {
+            try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
+                UiValidator.validateUi(bufferedLog, ui, null, null, true);
+            }
+        }
+    }
 
     private static List<String> shorten(Set<String> ids) {
         return ids.stream().map(id -> id.replaceAll("\\(esm/_[A-Za-z0-9_-]{6}[A-Za-z0-9_-]*\\)", "(esm/..)")).toList();

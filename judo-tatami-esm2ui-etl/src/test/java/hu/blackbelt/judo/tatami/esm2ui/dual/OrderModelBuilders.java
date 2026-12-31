@@ -16,6 +16,7 @@ package hu.blackbelt.judo.tatami.esm2ui.dual;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.*;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders.*;
@@ -24,6 +25,8 @@ import hu.blackbelt.judo.meta.esm.accesspoint.Access;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
@@ -40,6 +43,7 @@ import hu.blackbelt.judo.meta.esm.ui.DataFilter;
 import hu.blackbelt.judo.meta.esm.ui.Group;
 import hu.blackbelt.judo.meta.esm.ui.MenuItemAccess;
 import hu.blackbelt.judo.meta.esm.ui.MenuItemGroup;
+import hu.blackbelt.judo.meta.esm.ui.MenuItemOperation;
 import hu.blackbelt.judo.meta.esm.ui.TabBar;
 import hu.blackbelt.judo.meta.esm.ui.TabularReferenceField;
 import hu.blackbelt.judo.meta.esm.ui.TransferObjectForm;
@@ -299,6 +303,27 @@ final class OrderModelBuilders {
         ActorParts actor = actor("actor", "TestApplication", first, second, third, fourth);
         addMenu(actor, "");
         return model(string, first, second, third, fourth, actor.application(), actor.actor());
+    }
+
+    /** Actor with a menu group {@code orderGroup} and a menu operation {@code createOrder} that have no label and icon. */
+    static Model navigationWithoutLabels() {
+        StringType string = string();
+        EntityType order = entity("Order", List.of(attribute(string, "name")), List.of());
+        Operation create = newOperationBuilder().withName("create").withOperationType(OperationType.STATIC)
+                .withBinding("").withInitializer(false).build();
+        useEntityType(order).withOperations(create).build();
+        defaultUi(order);
+
+        ActorParts actor = actor("actor", "TestApplication", order);
+        MenuItemGroup group = newMenuItemGroupBuilder().withName("orderGroup").build();
+        MenuItemAccess orders = newMenuItemAccessBuilder().withName("orders").withLabel("Orders")
+                .withAccess(actor.accesses().get(0)).build();
+        MenuItemOperation createOrder = newMenuItemOperationBuilder().withName("createOrder")
+                .withTargetTransferObjectType(order).withTargetOperation(create)
+                .withOperationForm(newOperationFormBuilder().withName("create").withOperation("create")).build();
+        useActorType(actor.actor()).withMenuItems(group, orders, createOrder).build();
+        orders.setMenuGroup(group);
+        return model(string, order, actor.application(), actor.actor());
     }
 
     /** Two actors, each with its own entities, views and menu. */
