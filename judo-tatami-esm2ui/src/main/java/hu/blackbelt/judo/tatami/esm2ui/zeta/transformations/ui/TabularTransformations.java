@@ -28,6 +28,7 @@ import hu.blackbelt.judo.meta.ui.data.AttributeType;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmDataColumnExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmFilterOperationTypeExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmTabularExtensions;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Abstract;
@@ -246,7 +247,7 @@ public class TabularTransformations {
             }
 
             if (source.getDefaultOperation() != null) {
-                target.setDefaultOperation(EsmTabularExtensions.asUiFilterOperationType(source.getDefaultOperation()));
+                target.setDefaultOperation(EsmFilterOperationTypeExtensions.asUiFilterOperationType(source.getDefaultOperation()));
             }
 
             // Add annotations
