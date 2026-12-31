@@ -27,7 +27,7 @@ defect, not a partial improvement. See change: split-etl-artifacts.
 
 **Repository:** BlackBeltTechnology/judo-tatami-client ·
 **Artifact:** `hu.blackbelt.judo.tatami:judo-tatami-client-parent`
-(packaging `pom`, version `${revision}` = `2.0.0-SNAPSHOT`) ·
+(packaging `pom`, version `${revision}` = `1.1.0-SNAPSHOT`) ·
 **License:** EPL-2.0 · **Java:** 21 · **Build:** Maven 3.9.4 / `./mvnw`.
 
 ## Reactor map
@@ -151,7 +151,7 @@ Surefire runs tests with Java 21 module opens:
 ## Git workflow
 
 - **Main branch:** `develop` · **Release branch:** `master`
-- **Versioning:** `${revision}` = `2.0.0-SNAPSHOT`, resolved by the flatten plugin
+- **Versioning:** `${revision}` = `1.1.0-SNAPSHOT`, resolved by the flatten plugin
 - **Branch naming:** `feature/JNG-*`, `bugfix/JNG-*`, `support/JNG-*`, `hotfix/JNG-*`, `release/*`
 - **Rule:** every commit must reference a Jira ticket (`JNG-xxx`)
 
