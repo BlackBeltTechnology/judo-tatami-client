@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.ui.NavigationController;
 import hu.blackbelt.judo.meta.ui.NavigationItem;
 import hu.blackbelt.judo.meta.ui.data.ClassType;
 import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.IdExtensions;
+import hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm.EsmVisualElementExtensions;
 import hu.blackbelt.judo.zeta.annotation.Greedy;
 import hu.blackbelt.judo.zeta.annotation.Guard;
 import hu.blackbelt.judo.zeta.annotation.TransformRule;
@@ -94,7 +95,7 @@ public class MenuItemOperationTransformations {
 
             // Set label if not labeled and no icon
             if (!isLabeled(target) && !hasIcon(target)) {
-                target.setLabel(getUiLabel(source));
+                target.setLabel(EsmVisualElementExtensions.getUiLabel(source));
             }
 
             // Add to parent
@@ -139,10 +140,6 @@ public class MenuItemOperationTransformations {
 
     private boolean hasIcon(NavigationItem item) {
         return item.getIcon() != null;
-    }
-
-    private String getUiLabel(MenuItemOperation op) {
-        return op.getLabel() != null ? op.getLabel() : op.getName();
     }
 
     private String fqName(NamespaceElement element) {

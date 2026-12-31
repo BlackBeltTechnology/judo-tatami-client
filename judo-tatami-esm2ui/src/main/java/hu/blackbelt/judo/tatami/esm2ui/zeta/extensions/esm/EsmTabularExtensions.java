@@ -21,7 +21,6 @@ package hu.blackbelt.judo.tatami.esm2ui.zeta.extensions.esm;
  */
 
 import hu.blackbelt.judo.meta.esm.ui.DataFilter;
-import hu.blackbelt.judo.meta.esm.ui.FilterOperationType;
 import hu.blackbelt.judo.meta.esm.ui.Tabular;
 import hu.blackbelt.judo.meta.ui.CheckboxSelection;
 import hu.blackbelt.judo.zeta.annotation.Cached;
@@ -88,36 +87,5 @@ public class EsmTabularExtensions {
                     " ");
         }
         return lab != null ? lab : "";
-    }
-
-    /**
-     * Convert ESM filter operation type to UI filter operation type.
-     *
-     * @param type the ESM filter operation type
-     * @return the UI filter operation type
-     */
-    @Cached
-    public static hu.blackbelt.judo.meta.ui.FilterOperationType asUiFilterOperationType(FilterOperationType type) {
-        if (type == null) {
-            return null;
-        }
-        switch (type) {
-            case EQUAL:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.EQUAL;
-            case NOT_EQUAL:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.NOT_EQUAL;
-            case LIKE:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.LIKE;
-            case LESS:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.LESS;
-            case LESS_OR_EQUAL:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.LESS_OR_EQUAL;
-            case GREATER:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.GREATER;
-            case GREATER_OR_EQUAL:
-                return hu.blackbelt.judo.meta.ui.FilterOperationType.GREATER_OR_EQUAL;
-            default:
-                return null;
-        }
     }
 }
