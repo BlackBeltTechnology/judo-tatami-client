@@ -110,8 +110,9 @@ public class Esm2UiPreviewTest extends AbstractModelTest {
 
         String json;
         try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
-            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getFormForTest(), "default", 12, uiModel, bufferedLog);
+            json = executeEsm2UiTransformation(esmModel, SimpleOrderModel.getTableForTest(), "default", 12, uiModel, bufferedLog);
         }
+        assertTrue(json.contains("\"" + SimpleOrderModel.getTableForTest().getName() + "::Preview\""), json);
         saveJson(json, SimpleOrderModel.getTableForTest().getName());
         savePrettyJson(json, SimpleOrderModel.getTableForTest().getName());
 
