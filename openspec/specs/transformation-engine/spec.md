@@ -39,10 +39,9 @@ judo-tatami-esm2ui/src/main/epsilon/
 │   ├── esm/              # ESM-side helpers (accesspoint, structure, type, ui)
 │   └── ui/               # UI-side helpers (actionDefinition, pageContainer, etc.)
 └── transformations/
-    ├── ui/
-    │   ├── esmToUi.etl   # Main entry point
-    │   └── modules/      # ~40 ETL modules organized by domain
-    └── preview/          # Lightweight single-element preview
+    └── ui/
+        ├── esmToUi.etl   # Main entry point
+        └── modules/      # ~40 ETL modules organized by domain
 ```
 
 ### ETL Rule Patterns

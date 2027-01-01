@@ -78,7 +78,7 @@ public class EsmContainerExtensions {
         self.getComponents().stream()
                 .filter(c -> c instanceof OperationForm)
                 .map(c -> (OperationForm) c)
-                .filter(EsmContainerExtensions::hasValidParameterPages)
+                .filter(EsmOperationFormExtensions::hasValidParameterPages)
                 .forEach(operationForms::add);
 
         // From nested containers and action groups
@@ -168,12 +168,6 @@ public class EsmContainerExtensions {
     }
 
     // Helper methods
-
-    private static boolean hasValidParameterPages(OperationForm form) {
-        // Check if operation form has valid parameter pages
-        // Implementation depends on OperationForm structure
-        return true; // Placeholder
-    }
 
     private static String getID(EObject obj) {
         Resource resource = obj.eResource();
