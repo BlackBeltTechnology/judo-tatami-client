@@ -2,7 +2,7 @@
 
 Currently `judo-tatami-esm2ui` is a single Maven module containing:
 - **Shared API** — local `TransformationMode` (ETL/ZETA only), `Esm2UiWork`, `Esm2Ui.Esm2UiParameter`
-- **ETL engine** — `Esm2Ui.executeEtlTransformation()`, `Esm2UiPreview`, `src/main/epsilon/**`, Epsilon runtime imports
+- **ETL engine** — `Esm2Ui.executeEtlTransformation()`, `src/main/epsilon/**`, Epsilon runtime imports
 - **Zeta engine** — `zeta/` package (~60 Java files), Zeta framework imports
 - **Tests** — dual tests (both engines), unit tests (single engine), performance tests
 

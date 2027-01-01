@@ -22,7 +22,7 @@ No separation has been done in tatami-base either. The same split pattern would 
 
 - **Split `judo-tatami-esm2ui` into 3 modules:**
   - `judo-tatami-esm2ui` — shared API: `Esm2UiWork`, `Esm2UiParameter`, common ESM/UI model dependencies. Uses `TransformationMode` from `judo-tatami-core`.
-  - `judo-tatami-esm2ui-etl` — `Esm2Ui.executeEtlTransformation()`, `Esm2UiPreview`, `src/main/epsilon/**`, Epsilon runtime dependencies
+  - `judo-tatami-esm2ui-etl` — `Esm2Ui.executeEtlTransformation()`, `src/main/epsilon/**`, Epsilon runtime dependencies
   - `judo-tatami-esm2ui-zeta` — `zeta/` package (transformations, extensions, `Esm2UiZetaTransformation`, `Esm2UiConstraintNames`), Zeta framework dependencies
 - **Remove local `TransformationMode`** — use `hu.blackbelt.judo.tatami.core.TransformationMode` from tatami-core instead (already has ETL/ZETA/DUAL + system property support)
 - **Introduce `Esm2UiTransformationEngine` interface** in the shared module so `Esm2UiWork` can dispatch to either engine without importing either implementation

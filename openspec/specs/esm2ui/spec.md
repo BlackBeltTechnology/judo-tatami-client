@@ -10,7 +10,6 @@ The module has three main components:
 
 - **Esm2Ui** — Static transformation engine that executes Epsilon ETL scripts (`esmToUi.etl`) against ESM models to produce UI model elements. Iterates over `ActorType` elements in the ESM model. Configurable via `Esm2Ui.Esm2UiParameter` (builder pattern).
 - **Esm2UiWork** — Workflow-compatible work unit (`extends AbstractTransformationWork`) that wraps `Esm2Ui` for use in the tatami-core `WorkFlowEngine`. Configured via `Esm2UiWork.Esm2UiWorkParameter`.
-- **Esm2UiPreview** — Preview transformation that generates JSON for a single `VisualElement` without running the full pipeline. Used for live preview scenarios.
 
 OSGi integration:
 - **Esm2UiTransformationEsmModelTracker** — Tracks ESM model registrations and automatically produces UI models
@@ -53,19 +52,6 @@ The module SHALL provide a `Work` implementation compatible with the tatami-core
 - **WHEN** `execute()` is called
 - **THEN** the transformation SHALL load ETL scripts from the provided URI instead of the default classpath location
 
-### Requirement: Preview transformation
-
-The module SHALL support generating a JSON preview of a single `VisualElement` without running the full pipeline.
-
-#### Scenario: Generate preview JSON for a PageDefinition
-- **GIVEN** a valid ESM model and a `VisualElement` reference
-- **WHEN** `Esm2UiPreview.executeEsm2UiTransformation()` is called
-- **THEN** a JSON string representing the resulting `PageDefinition` SHALL be returned
-
-#### Scenario: Export PageDefinition to JSON
-- **WHEN** `Esm2UiPreview.exportPageDefinitionToJson(page)` is called with a `PageDefinition`
-- **THEN** a JSON string representation of the page SHALL be returned
-
 ### Requirement: Script URI calculation
 
 The module SHALL provide methods to locate transformation scripts at runtime.
@@ -73,10 +59,6 @@ The module SHALL provide methods to locate transformation scripts at runtime.
 #### Scenario: Calculate default script URI
 - **WHEN** `Esm2Ui.calculateEsm2UiTransformationScriptURI()` is called
 - **THEN** a URI pointing to `tatami/esm2ui/transformations/ui/` relative to the class location SHALL be returned
-
-#### Scenario: Calculate preview script URI
-- **WHEN** `Esm2UiPreview.calculateEsm2UiPreviewTransformationScriptURI()` is called
-- **THEN** a URI pointing to `tatami/esm2ui/transformations/preview/` SHALL be returned
 
 ### Requirement: OSGi service registration
 

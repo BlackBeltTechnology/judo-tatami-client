@@ -111,58 +111,6 @@ operation ESM!esm::structure::Class transferObjectTypeName() : String {
 }
 
 @cached
-operation ESM!esm::structure::Class getAllPossibleRelationBehaviours() : Set {
-
-    var references : Set = ESM!esm::structure::RelationFeature.all()
-        .select(r | r.target == self).asSet()
-        .includingAll(ESM!esm::accesspoint::Access.all()
-            .select(a | a.target == self).asSet())
-        .select(r | not r.isQuery);
-    var behaviours : Set = new Set;
-    for (ref in references) {
-        if (ref.isListSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#LIST);
-        }
-        if (ref.isCreateSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#CREATE);
-        }
-        if (ref.isValidateCreateSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_CREATE);
-        }
-        if (ref.isRefreshSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#REFRESH);
-        }
-        if (ref.isUpdateSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#UPDATE);
-        }
-        if (ref.isValidateUpdateSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#VALIDATE_UPDATE);
-        }
-        if (ref.isDeleteSupported()) {
-            behaviours.add(UI!ui::data::RelationBehaviourType#DELETE);
-        }
-
-        if (ref.isKindOf(ESM!esm::structure::RelationFeature)) {
-            if (ref.isSetSupported()) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#SET);
-            }
-            if (ref.isUnsetSupported()) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#UNSET);
-            }
-            if (ref.isAddSupported()) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#ADD);
-            }
-            if (ref.isRemoveSupported()) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#REMOVE);
-            }
-            if (ref.isGetRangeSupported()) {
-                behaviours.add(UI!ui::data::RelationBehaviourType#RANGE);
-            }
-        }
-    }
-
-    return behaviours;
-}
 
 @cached
 operation ESM!esm::structure::TransferObjectType isTableDefined() : Boolean {

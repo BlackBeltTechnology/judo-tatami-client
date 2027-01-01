@@ -23,7 +23,6 @@ Transforms ESM structural elements (classes, attributes, relations) into UI data
 - `isValidateUpdateSupported()`, `isGetTemplateSupported()`
 - `getExposedTransferObjects()`, `getExposedRelations()`
 - `collectExposed()` -- recursive relation/type collection
-- `getAllPossibleRelationBehaviours()` -- computes behavior set
 - `isTableDefined()`, `isFormDefined()`, `isViewDefined()`
 - `isGenerated()` -- checks if class is in generated model
 - `addMissedInheritedElements()` -- post-processing for inheritance

@@ -26,7 +26,6 @@ import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
-import hu.blackbelt.judo.meta.ui.data.RelationBehaviourType;
 import hu.blackbelt.judo.zeta.annotation.Cached;
 import hu.blackbelt.judo.zeta.annotation.ExtensionMethod;
 
@@ -361,24 +360,6 @@ public class EsmClassExtensions {
             return "_default_transferobjecttypes::" + fqName;
         }
         return EsmNamespaceExtensions.namespaceElementFqName(self);
-    }
-
-    /**
-     * Get all possible relation behaviours for this class.
-     *
-     * @param self the class
-     * @param esmUtils the ESM utility instance
-     * @return set of relation behaviour types
-     */
-    @Cached
-    public static Set<RelationBehaviourType> getAllPossibleRelationBehaviours(
-            Class self,
-            EsmUtils esmUtils) {
-
-        Set<RelationBehaviourType> behaviours = new LinkedHashSet<>();
-        // This would need access to all RelationFeatures and Accesses that target this class
-        // Implementation depends on model traversal capabilities
-        return behaviours;
     }
 
     /**

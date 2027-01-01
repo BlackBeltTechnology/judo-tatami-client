@@ -14,7 +14,6 @@ ETL ESM→UI tests (moved from core; import `etl.Esm2Ui` / core `TransformationM
 | `Esm2UiOperationsTest.java` | Operation forms and call-operation actions. |
 | `Esm2UiPageDefinitionTest.java` | Page definitions. |
 | `Esm2UiPageTitleTest.java` | Page titles. |
-| `Esm2UiPreviewTest.java` | `Esm2UiPreview` ETL preview. |
 | `Esm2UiTableFilterTest.java` | Table filters. |
 | `Esm2UiTableTest.java` | Tables. `testRelationColumns` (relation column, `customImplementation`) `testAccessTablePageRequiresNonQueryColumn` (no page, no orphan roots for an empty table) and `testLinkViewButtonRequiresNonEmptyTargetView` run ETL + ZETA. See change: jng-6266-zeta-port. |
 | `Esm2UiVisualElementTest.java` | Visual elements. JNG-6266 FAB/alignment, VIRTUAL, ActionGroup buttons, SWITCH tests run ETL + ZETA. See change: jng-6266-zeta-port. |

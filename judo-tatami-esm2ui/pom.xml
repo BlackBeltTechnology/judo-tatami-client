@@ -12,10 +12,6 @@
     <packaging>bundle</packaging>
     <name>Judo :: Tatami :: Esm2Ui</name>
     
-    <properties>
-        <jackson-version>2.17.2</jackson-version>
-    </properties>
-
     <build>
         <plugins>
             <plugin>
@@ -82,28 +78,6 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-core</artifactId>
-        </dependency>
-        <dependency>
-	        <groupId>org.eclipse.emfcloud</groupId>
-	        <artifactId>emfjson-jackson</artifactId>
-	        <version>2.2.0</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson-version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-annotations</artifactId>
-            <version>${jackson-version}</version>
-        </dependency>
-        
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-core</artifactId>
-            <version>${jackson-version}</version>
         </dependency>
 
         <!-- Zeta transformation framework -->
