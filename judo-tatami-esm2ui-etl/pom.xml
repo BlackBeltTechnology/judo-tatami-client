@@ -12,7 +12,7 @@
     <packaging>bundle</packaging>
     <name>Judo :: Tatami :: Esm2Ui :: ETL add-on</name>
     <description>
-        Optional ETL (Epsilon) engine for esm2ui: Esm2Ui / Esm2UiPreview entry points, the .etl/.eol scripts and the
+        Optional ETL (Epsilon) engine for esm2ui: Esm2Ui entry point, the .etl/.eol scripts and the
         Esm2UiEtlEngine implementation (ServiceLoader + OSGi DS). The core judo-tatami-esm2ui is Zeta-only.
         See change: split-etl-artifacts.
     </description>

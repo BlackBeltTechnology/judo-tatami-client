@@ -140,7 +140,6 @@ Test files to parametrize:
 - `SimpleOrder2UiApplicationTest.java`
 - `Esm2UiApplicationTest.java`
 - `Esm2UiTableFilterTest.java`
-- `Esm2UiPreviewTest.java`
 - `Esm2UiTableTest.java`
 - `Esm2UiLabelTest.java`
 - `Esm2UiPageDefinitionTest.java`

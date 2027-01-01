@@ -5,11 +5,10 @@ ETL add-on for the ESM→UI stage. Epsilon reaches a classpath only through this
 ## Contents
 
 - `src/main/java/.../esm2ui/etl/Esm2Ui.java` — dual facade (moved from core); default ETL, ZETA delegates to core `Esm2UiZetaTransformation`.
-- `src/main/java/.../esm2ui/etl/Esm2UiPreview.java` — ETL-only VisualElement preview (moved from core).
 - `src/main/java/.../esm2ui/etl/Esm2UiEtlEngineImpl.java` — implements core `Esm2UiEtlEngine` by delegating to `Esm2Ui` in ETL mode.
 - `src/main/java/.../esm2ui/etl/osgi/Esm2UiEtlEngineComponent.java` — DS component; registers the engine in `EtlEngineRegistry` (script root = bundle entry `/tatami/esm2ui/transformations/ui/esmToUi.etl` resolved to `.`).
 - `src/main/resources/META-INF/services/hu.blackbelt.judo.tatami.esm2ui.Esm2UiEtlEngine` — `ServiceLoader` registration.
-- `src/main/epsilon/**` — ETL/EOL scripts (moved from core `src/main/epsilon`): `transformations/ui/esmToUi.etl` + `modules/**`, `transformations/preview/**`, `operations/**`. Pom copies them to `target/classes/tatami/esm2ui` (`Include-Resource` `{maven-resources}, tatami=…`) and sets the `Esm2Ui-Transformation-ScriptRoot` bundle header.
+- `src/main/epsilon/**` — ETL/EOL scripts (moved from core `src/main/epsilon`): `transformations/ui/esmToUi.etl` + `modules/**`, `operations/**`. Pom copies them to `target/classes/tatami/esm2ui` (`Include-Resource` `{maven-resources}, tatami=…`) and sets the `Esm2Ui-Transformation-ScriptRoot` bundle header.
 - `src/test/java/**`, `src/test/resources/**` — ETL, dual (ETL vs Zeta) and perf tests + fixtures (moved from core).
 
 ## Discovery

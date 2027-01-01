@@ -21,7 +21,7 @@
 
 - [ ] 3.1 Create `judo-tatami-esm2ui-etl/pom.xml` with dependency on `judo-tatami-esm2ui` (shared API), Epsilon runtime, tatami-core
 - [ ] 3.2 Move `Esm2Ui.executeEtlTransformation()` logic to `EtlTransformationEngine implements Esm2UiTransformationEngine` in `hu.blackbelt.judo.tatami.esm2ui.etl` package
-- [ ] 3.3 Move `Esm2UiPreview` to the ETL module (it uses Epsilon)
+- [x] 3.3 Move `Esm2UiPreview` to the ETL module (not needed: removed by JNG-6560)
 - [ ] 3.4 Move `src/main/epsilon/` to `judo-tatami-esm2ui-etl/src/main/epsilon/` with same resource target path
 - [ ] 3.5 Move Epsilon-related resource unpacking config (maven-dependency-plugin for ETL scripts) to ETL module POM
 - [ ] 3.6 Register `EtlTransformationEngine` via `META-INF/services/hu.blackbelt.judo.tatami.esm2ui.Esm2UiTransformationEngine`
@@ -51,5 +51,5 @@
 
 - [ ] 7.1 Remove `src/main/epsilon/` from `judo-tatami-esm2ui` (now in ETL module)
 - [ ] 7.2 Remove `zeta/` package from `judo-tatami-esm2ui` (now in Zeta module)
-- [ ] 7.3 Remove `Esm2UiPreview.java` from shared module (moved to ETL)
+- [x] 7.3 Remove `Esm2UiPreview.java` from shared module (not needed: removed by JNG-6560)
 - [ ] 7.4 Verify `mvn dependency:tree` for each module confirms clean separation
