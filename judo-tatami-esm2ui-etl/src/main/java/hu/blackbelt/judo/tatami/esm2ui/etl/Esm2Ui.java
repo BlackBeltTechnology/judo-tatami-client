@@ -2,7 +2,6 @@ package hu.blackbelt.judo.tatami.esm2ui.etl;
 
 import hu.blackbelt.judo.tatami.core.TransformationMode;
 
-import com.fasterxml.jackson.databind.type.ReferenceType;
 
 /*-
  * #%L
