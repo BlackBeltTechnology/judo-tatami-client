@@ -1,6 +1,6 @@
 # AGENTS.md — `judo-tatami-esm2ui-etl/src/main/epsilon/transformations/ui/modules/namespace`
 
-Epsilon (ETL) rules that map ESM namespace elements (annotations, MIME types) to UI data objects on the `Application` actor type. The rules use `actorType` and `equivalent(...)`, which these files do not declare.
+Epsilon (ETL) rules that map ESM namespace elements (annotations, MIME types) to UI data objects added to the `Application`. The rules use `actorType` and `equivalent(...)`, which these files do not declare.
 
 | File | Purpose |
 | --- | --- |

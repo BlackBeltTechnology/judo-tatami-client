@@ -15,4 +15,4 @@ ESM UI helpers: container, column, tabular and table-reference-field actions, op
 | `placement.eol` | `asUiPlacement` maps `Placement` values. It has no default, so an unknown value returns undefined. |
 | `tabular.eol` | `Tabular.userDefinedFilters` is true when `filters` is non-empty. |
 | `tabularReferenceField.eol` | `TabularReferenceField` helpers: `isQueryComponent`, `isAvailable`, discriminators, `calculateActions` and `calculateReferencedRelationTableAndRowActions`. The create-target block (`staticCreateAccess` or `RelationFeatureForm`) is repeated inline many times. |
-| `visualElement.eol` | Cached `VisualElement` helpers: `getUiLabel` (splits camel case), `getTransferObjectType`, `fqName`, `hasLabel`, `hasIcon`, `getContainerType`, `isInCard`. `uiContainer` throws on an unknown element. `getCheckboxSelection` has no default return. |
+| `visualElement.eol` | Cached `VisualElement` helpers: `getUiLabel` (`label`, else `name` split at camel case), `getTransferObjectType`, `fqName`, `hasLabel`, `hasIcon`, `getContainerType`, `isInCard`. `uiContainer` throws on an unknown element. `getCheckboxSelection` has no default return. |

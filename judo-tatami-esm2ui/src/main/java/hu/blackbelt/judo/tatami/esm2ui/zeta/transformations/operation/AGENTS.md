@@ -4,4 +4,4 @@ Zeta transformation rules for ESM operations and their parameters, producing UI 
 
 | File | Purpose |
 | --- | --- |
-| `OperationTransformations.java` | `operationType` (greedy) and `cloneOperationType` (lazy) map `Operation` to UI `OperationType`. Lazy rules map output, input and fault `Parameter`. `operationInputParameterType` has no `@Guard`, although its comment names `isInputParameter`, and that method is not referenced in the file. Parameter mapping swallows exceptions at debug level only. `IdExtensions` is imported and not used. |
+| `OperationTransformations.java` | `operationType` (greedy) and `cloneOperationType` (lazy, greedy) map `Operation` to UI `OperationType`. Lazy rules map output, input and fault `Parameter`. `operationInputParameterType` has no `@Guard`, although its comment names `isInputParameter`, and that method is not referenced in the file. Parameter mapping swallows exceptions at debug level only. `IdExtensions` is imported and not used. |

@@ -4,4 +4,4 @@ Test-scope diagnostics for null results of `equivalent()` calls during the Zeta 
 
 | File | Purpose |
 | --- | --- |
-| `NullReturnTracer.java` | Collects `NullReturnEntry` records through `recordNullEquivalent` and `recordNullEquivalentDiscriminated`. `isEnabled` reads system property `zeta.trace.nullReturns`. Nothing in this file calls the record methods. The class doc says detection happens in `DualTraceComparator`, which this file does not contain. |
+| `NullReturnTracer.java` | Collects `NullReturnEntry` records through `recordNullEquivalent` and `recordNullEquivalentDiscriminated`. `isEnabled` reads system property `zeta.trace.nullReturns`. No other Java file in this repository uses `NullReturnTracer`. The class doc names `DualTraceComparator` for detection, but no such Java file exists here. |
