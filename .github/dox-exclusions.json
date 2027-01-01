@@ -1,0 +1,6 @@
+[
+  {
+    "path": "judo-tatami-esm2ui-etl/src/test/resources/esm2ui-call-targets",
+    "reason": "Test data: input or expected output that tests read or compare"
+  }
+]
