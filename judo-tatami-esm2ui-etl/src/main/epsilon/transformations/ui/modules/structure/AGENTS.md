@@ -1,0 +1,14 @@
+# AGENTS.md — `judo-tatami-esm2ui-etl/src/main/epsilon/transformations/ui/modules/structure`
+
+Epsilon (ETL) rules that map ESM classes, attributes and relations to UI data types and pages (form, view, table, selector). Rules use `actorType` and `equivalent(...)`, which these files do not declare.
+
+| File | Purpose |
+| --- | --- |
+| `class.etl` | Rule `ClassType` (`@greedy @primary @lazy`, from `ESM!esm::structure::Class`). Sets names, package tokens and behaviours from `isRefreshSupported`, `isUpdateSupported` and others. Maps annotations with `equivalent("Annotation")`. Sets `isOptional` from `isMapped()`, then true for template support. |
+| `dataFeature.etl` | `@abstract` rule `AbstractAttributeType` maps `memberType` (unknown values become STORED) and `isFilterable`. Rule `AttributeType` (guard `isGenerated()` and `not s.isQuery`) sets `isProfilePicture` from annotation `profilePicture`. `CloneAttributeType` sets no id or container. |
+| `relationFeature.etl` | `@abstract` rule `AbstractRelationType` maps member type, relation kind and behaviours. A MAPPED member whose binding is neither STORED nor DERIVED leaves `memberType` unset. Adds annotations through `s.getAnnotations()`, which returns their `equivalent("Annotation")`. |
+| `relationFeatureForm.etl` | Rule `RelationFeatureForm` (`@greedy`) builds the create form page of the relation target. Imports `../ui/visualElement.etl`, which exists. `RelationFeatureFormGetTemplateAction` sets no `ownerDataElement`, unlike the Create and Back actions. |
+| `relationFeatureTable.etl` | Rule `RelationFeatureTablePageDefinition` (`@greedy`) applies to ASSOCIATION relations with `upper == -1` and a table target. Adds actions by feature flags and by table operations. 14 `@lazy @greedy` action rules. `RelationFeatureTableSetSelectorOpenPageAction` is referenced nowhere in the epsilon tree. |
+| `relationFeatureTableAddSelector.etl` | Rule `RelationFeatureTableAddSelectorPageDefinition` builds a selector page (`isSelector`, `openInDialog`), dialog size defaults to `UI!ui::DialogSize#MD`. Five action rules. `RelationFeatureTableAddSelectorCreateOpenAction` sets `targetPageDefinition` twice; the first value is always overwritten. |
+| `relationFeatureTableSetSelector.etl` | Rule `RelationFeatureTableSetSelectorPageDefinition` builds the set-selector page, same pattern as the add selector. Five action rules. `RelationFeatureTableSetSelectorTableRangeAction` maps range to the table refresh definition, as its comment says. |
+| `relationFeatureView.etl` | Rule `RelationFeatureView` (`@greedy`) builds the view page of the relation target when it has a view. Adds back unconditionally; refresh, cancel, update and delete by feature flags; and one call action per operation form of the target view. Five `@lazy @greedy` action rules. |
